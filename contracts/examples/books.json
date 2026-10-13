@@ -1,0 +1,28 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "id": "mock-book",
+        "subject_id": "mock-subject",
+        "title": "Synthetic contract fixture — not NCTB",
+        "edition_id": "mock-edition-2026",
+        "edition_year": 2026,
+        "grades": [
+          6
+        ],
+        "medium": "bangla",
+        "track": "general_secondary",
+        "origin_url": null,
+        "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "provenance_status": "mock",
+        "rights_status": "synthetic",
+        "ingestion_status": "mock",
+        "pdf_page_count": null
+      }
+    ],
+    "next_cursor": null
+  }
+}

@@ -1,0 +1,307 @@
+"""Build synthetic interface examples; these are never curriculum seeds."""
+
+import hashlib
+import json
+
+from contracts.build import OPERATIONS, ROOT
+from services.api.schemas import ErrorResponse, StreamFixture
+
+OUT = ROOT / "contracts/examples"
+RID = "00000000-0000-4000-8000-000000000001"
+TEXT = "Synthetic evidence for API tests only. The fixture marker is BLUE. This is not an NCTB passage."
+HASH = hashlib.sha256(TEXT.encode()).hexdigest()
+SCOPE = {
+    "grade": 6,
+    "medium": "bangla",
+    "track": "general_secondary",
+    "edition_id": "mock-edition-2026",
+    "book_id": "mock-book",
+    "chapter_ids": ["mock-chapter"],
+}
+QUOTE = "The fixture marker is BLUE."
+CITATION = {
+    "id": "mock-citation",
+    "source_chunk_id": "mock-chunk",
+    "source_page_id": "mock-page",
+    "book_id": "mock-book",
+    "edition_id": "mock-edition-2026",
+    "source_sha256": HASH,
+    "page_text_sha256": HASH,
+    "pdf_page_index": None,
+    "printed_page_label": None,
+    "span_start": TEXT.index(QUOTE),
+    "span_end": TEXT.index(QUOTE) + len(QUOTE),
+    "quote": QUOTE,
+    "verification_status": "mock",
+}
+ANSWER = {
+    "answer_status": "grounded",
+    "text": QUOTE,
+    "claims": [{"text": QUOTE, "citation_ids": ["mock-citation"], "support_status": "mock"}],
+    "citations": [CITATION],
+    "limitations": [
+        "Synthetic interface fixture, not an NCTB answer. No factual entailment evaluation has run."
+    ],
+}
+
+
+def envelope(data):
+    return {"status": "mock", "request_id": RID, "contract_version": "1.0.0-draft.1", "data": data}
+
+
+def page(*items):
+    return {"items": list(items), "next_cursor": None}
+
+
+def event(sequence, name, data):
+    return {
+        "status": "mock",
+        "request_id": RID,
+        "contract_version": "1.0.0-draft.1",
+        "sequence": sequence,
+        "turn_id": "mock-turn",
+        "event": name,
+        "data": data,
+    }
+
+
+DATA = {
+    "profile": {
+        "uid": "mock-student-a",
+        "display_name": "Demo student",
+        "grade": 6,
+        "medium": "bangla",
+        "language": "bn",
+        "role": "student",
+    },
+    "capabilities": {
+        "catalog": True,
+        "tutor": True,
+        "assessments": True,
+        "analytics": True,
+        "image_upload": False,
+        "jev_mode": "off",
+        "curriculum_status": "mock",
+    },
+    "grades": page(*[{"id": f"grade-{n}", "grade": n} for n in range(6, 11)]),
+    "subjects": page(
+        {
+            "id": "mock-subject",
+            "title": "Synthetic fixture subject — not NCTB",
+            "provenance_status": "mock",
+        }
+    ),
+    "books": page(
+        {
+            "id": "mock-book",
+            "subject_id": "mock-subject",
+            "title": "Synthetic contract fixture — not NCTB",
+            "edition_id": "mock-edition-2026",
+            "edition_year": 2026,
+            "grades": [6],
+            "medium": "bangla",
+            "track": "general_secondary",
+            "origin_url": None,
+            "source_sha256": HASH,
+            "provenance_status": "mock",
+            "rights_status": "synthetic",
+            "ingestion_status": "mock",
+            "pdf_page_count": None,
+        }
+    ),
+    "chapters": page(
+        {
+            "id": "mock-chapter",
+            "book_id": "mock-book",
+            "title": "Synthetic chapter",
+            "order": 0,
+            "mapping_status": "mock",
+        }
+    ),
+    "sections": page(
+        {
+            "id": "mock-section",
+            "chapter_id": "mock-chapter",
+            "title": "Fixture evidence",
+            "source_page_ids": ["mock-page"],
+        }
+    ),
+    "page": {
+        "id": "mock-page",
+        "book_id": "mock-book",
+        "edition_id": "mock-edition-2026",
+        "source_kind": "synthetic_fixture",
+        "pdf_page_index": None,
+        "printed_page_label": None,
+        "original_text": TEXT,
+        "text_sha256": HASH,
+        "source_sha256": HASH,
+        "origin_url": None,
+        "provenance_status": "mock",
+    },
+    "citation": CITATION,
+    "session": {"id": "mock-session", "scope": SCOPE, "mode": "explain"},
+    "turn": {
+        "id": "mock-turn",
+        "session_id": "mock-session",
+        "state": "completed",
+        "events_path": "/v1/tutor/turns/mock-turn/events",
+    },
+    "assessment": {
+        "id": "mock-assessment",
+        "scope": SCOPE,
+        "questions": [
+            {
+                "id": "mock-question",
+                "concept_id": "mock-concept",
+                "prompt": "Which marker appears in the synthetic fixture?",
+                "options": [{"id": x.lower(), "text": x} for x in ["BLUE", "RED", "GREEN", "GOLD"]],
+                "time_limit_seconds": 60,
+                "provenance_status": "mock",
+            }
+        ],
+        "use": "formative",
+    },
+    "attempt": {"id": "mock-attempt", "assessment_id": "mock-assessment", "state": "in_progress"},
+    "result": {
+        "attempt_id": "mock-attempt",
+        "correct_count": 1,
+        "total_count": 1,
+        "items": [
+            {
+                "question_id": "mock-question",
+                "selected_option_id": "blue",
+                "correct_option_id": "blue",
+                "correct": True,
+                "rationale": "The synthetic fixture explicitly says BLUE.",
+                "citations": [CITATION],
+            }
+        ],
+        "policy_version": "formative-v1",
+    },
+    "mastery": page(
+        {
+            "concept_id": "mock-concept",
+            "evidence_status": "no_evidence",
+            "observed_attempts": 0,
+            "estimate": None,
+            "evidence_attempt_ids": [],
+            "policy_version": "beta-binomial-v1",
+        }
+    ),
+    "study-plan": page(),
+    "upload": {
+        "upload_id": "mock-upload",
+        "upload_url": "https://example.invalid/mock-upload-disabled",
+        "method": "PUT",
+        "required_headers": {"Content-Type": "image/png"},
+        "expires_in_seconds": 60,
+        "max_size_bytes": 5242880,
+    },
+    "feedback": {"id": "mock-feedback", "accepted": True},
+}
+REQUESTS = {
+    "updateProfile": {"language": "bn", "grade": 6},
+    "createSession": {"scope": SCOPE, "mode": "explain"},
+    "createTurn": {
+        "question": "এই কৃত্রিম উদাহরণের মার্কারটি কী?",
+        "language": "bn",
+        "allow_broader_scope": False,
+    },
+    "createAssessment": {"scope": SCOPE, "item_count": 1, "difficulty": "easy"},
+    "createAttempt": {"assessment_id": "mock-assessment"},
+    "submitAttempt": {"answers": [{"question_id": "mock-question", "option_id": "blue"}]},
+    "requestUpload": {
+        "content_type": "image/png",
+        "size_bytes": 100,
+        "purpose": "question_image",
+        "consent": True,
+    },
+    "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
+}
+
+
+def write(name, value):
+    (OUT / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
+def build():
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "synthetic-source.txt").write_text(TEXT)
+    index = []
+    for op in OPERATIONS:
+        if op.body:
+            op.body.model_validate(REQUESTS[op.name])
+            write(f"request-{op.name}", REQUESTS[op.name])
+        if op.name == "readTurnEvents":
+            continue
+        data = op.response.model_validate(envelope(DATA[op.fixture]))
+        write(op.fixture, data.model_dump(mode="json"))
+        index.append({"fixture": f"{op.fixture}.json", "operation": op.name, "status": "mock"})
+    sequences = {
+        "grounded": [
+            event(1, "start", {"turn_id": "mock-turn"}),
+            event(2, "status", {"stage": "retrieving"}),
+            event(3, "citation", CITATION),
+            event(4, "delta", {"text": QUOTE}),
+            event(5, "quiz_prompt", {"assessment_id": "mock-assessment"}),
+            event(6, "complete", ANSWER),
+        ],
+        "abstain": [
+            event(1, "start", {"turn_id": "mock-turn"}),
+            event(
+                2,
+                "complete",
+                {
+                    "answer_status": "not_found",
+                    "text": "যাচাই করা পাঠ্যসূত্র পাওয়া যায়নি।",
+                    "claims": [],
+                    "citations": [],
+                    "limitations": ["No verified NCTB corpus is installed."],
+                },
+            ),
+        ],
+        "error": [
+            event(1, "start", {"turn_id": "mock-turn"}),
+            event(
+                2,
+                "error",
+                {
+                    "code": "dependency_unavailable",
+                    "message": "Synthetic provider failure.",
+                    "retryable": True,
+                },
+            ),
+        ],
+    }
+    for scenario, events in sequences.items():
+        value = StreamFixture(status="mock", scenario=scenario, events=events)
+        write(f"stream-{scenario}", value.model_dump(mode="json"))
+    for code in [
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "validation_error",
+        "quota_exceeded",
+        "capability_disabled",
+        "dependency_unavailable",
+        "timeout",
+        "version_mismatch",
+        "internal_error",
+    ]:
+        error = ErrorResponse(
+            status="mock",
+            request_id=RID,
+            error={
+                "code": code,
+                "message": f"Synthetic {code} example.",
+                "retryable": code in {"quota_exceeded", "dependency_unavailable", "timeout"},
+            },
+        )
+        write(f"error-{code}", error.model_dump(mode="json"))
+    write("index", {"status": "mock", "contract_version": "1.0.0-draft.1", "responses": index})
+
+
+if __name__ == "__main__":
+    build()

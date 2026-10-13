@@ -1,0 +1,46 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "id": "mock-assessment",
+    "scope": {
+      "grade": 6,
+      "medium": "bangla",
+      "track": "general_secondary",
+      "edition_id": "mock-edition-2026",
+      "book_id": "mock-book",
+      "chapter_ids": [
+        "mock-chapter"
+      ]
+    },
+    "questions": [
+      {
+        "id": "mock-question",
+        "concept_id": "mock-concept",
+        "prompt": "Which marker appears in the synthetic fixture?",
+        "options": [
+          {
+            "id": "blue",
+            "text": "BLUE"
+          },
+          {
+            "id": "red",
+            "text": "RED"
+          },
+          {
+            "id": "green",
+            "text": "GREEN"
+          },
+          {
+            "id": "gold",
+            "text": "GOLD"
+          }
+        ],
+        "time_limit_seconds": 60,
+        "provenance_status": "mock"
+      }
+    ],
+    "use": "formative"
+  }
+}

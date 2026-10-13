@@ -1,0 +1,18 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "concept_id": "mock-concept",
+        "evidence_status": "no_evidence",
+        "observed_attempts": 0,
+        "estimate": null,
+        "evidence_attempt_ids": [],
+        "policy_version": "beta-binomial-v1"
+      }
+    ],
+    "next_cursor": null
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "status": "mock",
+  "contract_version": "1.0.0-draft.1",
+  "responses": [
+    {
+      "fixture": "profile.json",
+      "operation": "getProfile",
+      "status": "mock"
+    },
+    {
+      "fixture": "profile.json",
+      "operation": "updateProfile",
+      "status": "mock"
+    },
+    {
+      "fixture": "capabilities.json",
+      "operation": "getCapabilities",
+      "status": "mock"
+    },
+    {
+      "fixture": "grades.json",
+      "operation": "listGrades",
+      "status": "mock"
+    },
+    {
+      "fixture": "subjects.json",
+      "operation": "listSubjects",
+      "status": "mock"
+    },
+    {
+      "fixture": "books.json",
+      "operation": "listBooks",
+      "status": "mock"
+    },
+    {
+      "fixture": "chapters.json",
+      "operation": "listChapters",
+      "status": "mock"
+    },
+    {
+      "fixture": "sections.json",
+      "operation": "listSections",
+      "status": "mock"
+    },
+    {
+      "fixture": "page.json",
+      "operation": "getSourcePage",
+      "status": "mock"
+    },
+    {
+      "fixture": "citation.json",
+      "operation": "getCitation",
+      "status": "mock"
+    },
+    {
+      "fixture": "session.json",
+      "operation": "createSession",
+      "status": "mock"
+    },
+    {
+      "fixture": "turn.json",
+      "operation": "createTurn",
+      "status": "mock"
+    },
+    {
+      "fixture": "assessment.json",
+      "operation": "createAssessment",
+      "status": "mock"
+    },
+    {
+      "fixture": "assessment.json",
+      "operation": "getAssessment",
+      "status": "mock"
+    },
+    {
+      "fixture": "attempt.json",
+      "operation": "createAttempt",
+      "status": "mock"
+    },
+    {
+      "fixture": "attempt.json",
+      "operation": "getAttempt",
+      "status": "mock"
+    },
+    {
+      "fixture": "result.json",
+      "operation": "submitAttempt",
+      "status": "mock"
+    },
+    {
+      "fixture": "result.json",
+      "operation": "getResult",
+      "status": "mock"
+    },
+    {
+      "fixture": "mastery.json",
+      "operation": "getMastery",
+      "status": "mock"
+    },
+    {
+      "fixture": "study-plan.json",
+      "operation": "getStudyPlan",
+      "status": "mock"
+    },
+    {
+      "fixture": "upload.json",
+      "operation": "requestUpload",
+      "status": "mock"
+    },
+    {
+      "fixture": "feedback.json",
+      "operation": "createFeedback",
+      "status": "mock"
+    }
+  ]
+}

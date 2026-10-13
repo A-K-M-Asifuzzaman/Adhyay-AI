@@ -1,0 +1,30 @@
+{
+  "status": "mock",
+  "scenario": "error",
+  "events": [
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 1,
+      "turn_id": "mock-turn",
+      "event": "start",
+      "data": {
+        "turn_id": "mock-turn"
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 2,
+      "turn_id": "mock-turn",
+      "event": "error",
+      "data": {
+        "code": "dependency_unavailable",
+        "message": "Synthetic provider failure.",
+        "retryable": true
+      }
+    }
+  ]
+}

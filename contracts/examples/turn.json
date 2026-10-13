@@ -1,0 +1,11 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "id": "mock-turn",
+    "session_id": "mock-session",
+    "state": "completed",
+    "events_path": "/v1/tutor/turns/mock-turn/events"
+  }
+}

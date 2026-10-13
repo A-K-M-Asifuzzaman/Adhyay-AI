@@ -1,0 +1,443 @@
+"""Proposed v1 wire types. No curriculum facts or provider credentials live here."""
+
+from enum import StrEnum
+from typing import Annotated, Generic, Literal, TypeVar
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+
+Id = Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")]
+Text = Annotated[str, Field(min_length=1, max_length=4000)]
+Grade = Annotated[int, Field(ge=6, le=10)]
+Sha256 = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+T = TypeVar("T")
+
+
+class Wire(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Envelope(Wire, Generic[T]):
+    status: Literal["mock", "live"]
+    request_id: UUID
+    contract_version: Literal["1.0.0-draft.1"] = "1.0.0-draft.1"
+    data: T
+
+
+class Page(Wire, Generic[T]):
+    items: list[T]
+    next_cursor: str | None = None
+
+
+class ErrorCode(StrEnum):
+    unauthenticated = "unauthenticated"
+    forbidden = "forbidden"
+    not_found = "not_found"
+    conflict = "conflict"
+    validation_error = "validation_error"
+    quota_exceeded = "quota_exceeded"
+    capability_disabled = "capability_disabled"
+    dependency_unavailable = "dependency_unavailable"
+    timeout = "timeout"
+    version_mismatch = "version_mismatch"
+    internal_error = "internal_error"
+
+
+class ErrorDetail(Wire):
+    code: ErrorCode
+    message: str
+    retryable: bool
+
+
+class ErrorResponse(Wire):
+    status: Literal["mock", "live"]
+    request_id: UUID
+    contract_version: Literal["1.0.0-draft.1"] = "1.0.0-draft.1"
+    error: ErrorDetail
+
+
+class ProfilePatch(Wire):
+    display_name: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    grade: Grade | None = None
+    medium: Literal["bangla", "english"] | None = None
+    language: Literal["bn", "en"] | None = None
+
+
+class Profile(Wire):
+    uid: Id
+    display_name: str
+    grade: Grade | None
+    medium: Literal["bangla", "english"]
+    language: Literal["bn", "en"]
+    role: Literal["student", "teacher", "admin"]
+
+
+class Capabilities(Wire):
+    catalog: bool
+    tutor: bool
+    assessments: bool
+    analytics: bool
+    image_upload: bool
+    jev_mode: Literal["off", "shadow"]
+    curriculum_status: Literal["mock", "empty", "verified_subset"]
+
+
+class GradeItem(Wire):
+    id: Id
+    grade: Grade
+
+
+class Subject(Wire):
+    id: Id
+    title: Text
+    provenance_status: Literal["mock", "verified", "unverified"]
+
+
+class Book(Wire):
+    id: Id
+    subject_id: Id
+    title: Text
+    edition_id: Id
+    edition_year: Annotated[int, Field(ge=2000, le=2100)]
+    grades: Annotated[list[Grade], Field(min_length=1, max_length=5)]
+    medium: Literal["bangla", "english"]
+    track: Literal["general_secondary"]
+    origin_url: HttpUrl | None
+    source_sha256: Sha256 | None
+    provenance_status: Literal["mock", "verified", "unverified"]
+    rights_status: Literal["unknown", "source_link_only", "rehosting_authorized", "synthetic"]
+    ingestion_status: Literal["mock", "pending", "review_required", "indexed", "rejected"]
+    pdf_page_count: Annotated[int, Field(ge=1)] | None
+
+
+class Chapter(Wire):
+    id: Id
+    book_id: Id
+    title: Text
+    order: Annotated[int, Field(ge=0)]
+    mapping_status: Literal["mock", "review_required", "verified"]
+
+
+class Section(Wire):
+    id: Id
+    chapter_id: Id
+    title: Text
+    source_page_ids: list[Id]
+
+
+class SourcePage(Wire):
+    id: Id
+    book_id: Id
+    edition_id: Id
+    source_kind: Literal["official_pdf", "synthetic_fixture"]
+    pdf_page_index: Annotated[int, Field(ge=0)] | None
+    printed_page_label: str | None
+    original_text: Annotated[str, Field(max_length=100000)]
+    text_sha256: Sha256
+    source_sha256: Sha256
+    origin_url: HttpUrl | None
+    provenance_status: Literal["mock", "verified", "unverified"]
+
+    @model_validator(mode="after")
+    def official_page_has_locator(self):
+        if self.source_kind == "official_pdf" and (
+            self.pdf_page_index is None or self.origin_url is None
+        ):
+            raise ValueError("official_pdf requires a PDF index and origin URL")
+        if self.source_kind == "synthetic_fixture" and self.provenance_status != "mock":
+            raise ValueError("synthetic evidence must be marked mock")
+        return self
+
+
+class Citation(Wire):
+    id: Id
+    source_chunk_id: Id
+    source_page_id: Id
+    book_id: Id
+    edition_id: Id
+    source_sha256: Sha256
+    page_text_sha256: Sha256
+    pdf_page_index: Annotated[int, Field(ge=0)] | None
+    printed_page_label: str | None
+    span_start: Annotated[int, Field(ge=0)]
+    span_end: Annotated[int, Field(ge=1)]
+    quote: Text
+    verification_status: Literal["mock", "verified_excerpt", "unverified"]
+
+    @model_validator(mode="after")
+    def ordered_span(self):
+        if self.span_end <= self.span_start:
+            raise ValueError("span_end must exceed span_start")
+        return self
+
+
+class Scope(Wire):
+    grade: Grade
+    medium: Literal["bangla", "english"]
+    track: Literal["general_secondary"]
+    edition_id: Id
+    book_id: Id
+    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)]
+
+
+class SessionCreate(Wire):
+    scope: Scope
+    mode: Literal[
+        "explain",
+        "guided_lesson",
+        "hint",
+        "practice_review",
+        "exam_review",
+        "remediate",
+        "compare_chapters",
+    ] = "explain"
+
+
+class Session(Wire):
+    id: Id
+    scope: Scope
+    mode: str
+
+
+class TurnCreate(Wire):
+    question: Text
+    language: Literal["bn", "en"]
+    allow_broader_scope: bool = False
+
+
+class TurnAccepted(Wire):
+    id: Id
+    session_id: Id
+    state: Literal["queued", "completed", "failed"]
+    events_path: str
+
+
+class Claim(Wire):
+    text: Text
+    citation_ids: Annotated[list[Id], Field(min_length=1)]
+    support_status: Literal["mock", "excerpt_only", "human_reviewed"]
+
+
+class Answer(Wire):
+    answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
+    text: str
+    claims: list[Claim]
+    citations: list[Citation]
+    limitations: list[str]
+
+    @model_validator(mode="after")
+    def citation_references_exist(self):
+        ids = {c.id for c in self.citations}
+        if len(ids) != len(self.citations):
+            raise ValueError("duplicate citation IDs")
+        if any(not set(c.citation_ids) <= ids for c in self.claims):
+            raise ValueError("claim references missing citation")
+        if self.answer_status == "grounded" and not self.claims:
+            raise ValueError("grounded answers require cited claims")
+        if self.answer_status in {"not_found", "unsupported"} and (self.claims or self.citations):
+            raise ValueError("abstention must not include asserted source claims")
+        return self
+
+
+class StartData(Wire):
+    turn_id: Id
+
+
+class StatusData(Wire):
+    stage: Literal["retrieving", "verifying", "answering"]
+
+
+class DeltaData(Wire):
+    text: str
+
+
+class QuizPromptData(Wire):
+    assessment_id: Id
+
+
+class EventBase(Wire):
+    status: Literal["mock", "live"]
+    contract_version: Literal["1.0.0-draft.1"] = "1.0.0-draft.1"
+    request_id: UUID
+    sequence: Annotated[int, Field(ge=1)]
+    turn_id: Id
+
+
+class StartEvent(EventBase):
+    event: Literal["start"]
+    data: StartData
+
+
+class StatusEvent(EventBase):
+    event: Literal["status"]
+    data: StatusData
+
+
+class DeltaEvent(EventBase):
+    event: Literal["delta"]
+    data: DeltaData
+
+
+class CitationEvent(EventBase):
+    event: Literal["citation"]
+    data: Citation
+
+
+class QuizPromptEvent(EventBase):
+    event: Literal["quiz_prompt"]
+    data: QuizPromptData
+
+
+class CompleteEvent(EventBase):
+    event: Literal["complete"]
+    data: Answer
+
+
+class ErrorEvent(EventBase):
+    event: Literal["error"]
+    data: ErrorDetail
+
+
+StreamEvent = Annotated[
+    StartEvent
+    | StatusEvent
+    | DeltaEvent
+    | CitationEvent
+    | QuizPromptEvent
+    | CompleteEvent
+    | ErrorEvent,
+    Field(discriminator="event"),
+]
+
+
+class StreamFixture(Wire):
+    status: Literal["mock"]
+    scenario: Literal["grounded", "abstain", "error"]
+    events: Annotated[list[StreamEvent], Field(min_length=2)]
+
+
+class AssessmentCreate(Wire):
+    scope: Scope
+    item_count: Annotated[int, Field(ge=1, le=20)] = 5
+    difficulty: Literal["easy", "medium", "hard"] = "easy"
+
+
+class Option(Wire):
+    id: Id
+    text: Text
+
+
+class Question(Wire):
+    id: Id
+    concept_id: Id
+    prompt: Text
+    options: Annotated[list[Option], Field(min_length=4, max_length=4)]
+    time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
+    provenance_status: Literal["mock", "human_reviewed"]
+
+    @model_validator(mode="after")
+    def unique_options(self):
+        if len({x.id for x in self.options}) != len(self.options):
+            raise ValueError("option IDs must be unique")
+        return self
+
+
+class Assessment(Wire):
+    id: Id
+    scope: Scope
+    questions: Annotated[list[Question], Field(min_length=1, max_length=20)]
+    use: Literal["formative"]
+
+
+class AttemptCreate(Wire):
+    assessment_id: Id
+
+
+class Attempt(Wire):
+    id: Id
+    assessment_id: Id
+    state: Literal["in_progress", "submitted"]
+
+
+class Selection(Wire):
+    question_id: Id
+    option_id: Id
+
+
+class Submission(Wire):
+    answers: Annotated[list[Selection], Field(min_length=1, max_length=20)]
+
+    @model_validator(mode="after")
+    def unique_questions(self):
+        if len({x.question_id for x in self.answers}) != len(self.answers):
+            raise ValueError("duplicate question answers")
+        return self
+
+
+class ItemResult(Wire):
+    question_id: Id
+    selected_option_id: Id
+    correct_option_id: Id
+    correct: bool
+    rationale: Text
+    citations: Annotated[list[Citation], Field(min_length=1)]
+
+
+class Result(Wire):
+    attempt_id: Id
+    correct_count: Annotated[int, Field(ge=0)]
+    total_count: Annotated[int, Field(ge=1)]
+    items: list[ItemResult]
+    policy_version: Literal["formative-v1"]
+
+    @model_validator(mode="after")
+    def consistent_score(self):
+        if self.total_count != len(self.items) or self.correct_count != sum(
+            i.correct for i in self.items
+        ):
+            raise ValueError("score must match item evidence")
+        return self
+
+
+class MasteryItem(Wire):
+    concept_id: Id
+    evidence_status: Literal["mock", "no_evidence", "observed"]
+    observed_attempts: Annotated[int, Field(ge=0)]
+    estimate: Annotated[float, Field(ge=0, le=1)] | None
+    evidence_attempt_ids: list[Id]
+    policy_version: Literal["beta-binomial-v1"]
+
+
+class StudyPlanItem(Wire):
+    concept_id: Id
+    reason: Text
+    evidence_attempt_ids: list[Id]
+    recommended_section_id: Id | None
+    due_date: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None
+
+
+class UploadRequest(Wire):
+    content_type: Literal["image/jpeg", "image/png"]
+    size_bytes: Annotated[int, Field(ge=1, le=5242880)]
+    purpose: Literal["question_image"]
+    consent: Literal[True]
+
+
+class UploadGrant(Wire):
+    upload_id: Id
+    upload_url: HttpUrl
+    method: Literal["PUT"]
+    required_headers: dict[str, str]
+    expires_in_seconds: Annotated[int, Field(ge=1, le=300)]
+    max_size_bytes: Annotated[int, Field(ge=1, le=5242880)]
+
+
+class FeedbackCreate(Wire):
+    turn_id: Id
+    rating: Literal["helpful", "unhelpful", "incorrect_citation"]
+    comment: Annotated[str, Field(max_length=1000)] | None = None
+
+
+class Feedback(Wire):
+    id: Id
+    accepted: Literal[True]

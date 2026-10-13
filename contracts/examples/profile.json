@@ -1,0 +1,13 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "uid": "mock-student-a",
+    "display_name": "Demo student",
+    "grade": 6,
+    "medium": "bangla",
+    "language": "bn",
+    "role": "student"
+  }
+}

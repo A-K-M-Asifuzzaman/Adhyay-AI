@@ -1,0 +1,30 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "id": "grade-6",
+        "grade": 6
+      },
+      {
+        "id": "grade-7",
+        "grade": 7
+      },
+      {
+        "id": "grade-8",
+        "grade": 8
+      },
+      {
+        "id": "grade-9",
+        "grade": 9
+      },
+      {
+        "id": "grade-10",
+        "grade": 10
+      }
+    ],
+    "next_cursor": null
+  }
+}

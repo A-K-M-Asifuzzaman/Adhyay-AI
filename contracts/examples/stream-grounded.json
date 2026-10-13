@@ -1,0 +1,114 @@
+{
+  "status": "mock",
+  "scenario": "grounded",
+  "events": [
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 1,
+      "turn_id": "mock-turn",
+      "event": "start",
+      "data": {
+        "turn_id": "mock-turn"
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 2,
+      "turn_id": "mock-turn",
+      "event": "status",
+      "data": {
+        "stage": "retrieving"
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 3,
+      "turn_id": "mock-turn",
+      "event": "citation",
+      "data": {
+        "id": "mock-citation",
+        "source_chunk_id": "mock-chunk",
+        "source_page_id": "mock-page",
+        "book_id": "mock-book",
+        "edition_id": "mock-edition-2026",
+        "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "page_text_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "pdf_page_index": null,
+        "printed_page_label": null,
+        "span_start": 39,
+        "span_end": 66,
+        "quote": "The fixture marker is BLUE.",
+        "verification_status": "mock"
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 4,
+      "turn_id": "mock-turn",
+      "event": "delta",
+      "data": {
+        "text": "The fixture marker is BLUE."
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 5,
+      "turn_id": "mock-turn",
+      "event": "quiz_prompt",
+      "data": {
+        "assessment_id": "mock-assessment"
+      }
+    },
+    {
+      "status": "mock",
+      "contract_version": "1.0.0-draft.1",
+      "request_id": "00000000-0000-4000-8000-000000000001",
+      "sequence": 6,
+      "turn_id": "mock-turn",
+      "event": "complete",
+      "data": {
+        "answer_status": "grounded",
+        "text": "The fixture marker is BLUE.",
+        "claims": [
+          {
+            "text": "The fixture marker is BLUE.",
+            "citation_ids": [
+              "mock-citation"
+            ],
+            "support_status": "mock"
+          }
+        ],
+        "citations": [
+          {
+            "id": "mock-citation",
+            "source_chunk_id": "mock-chunk",
+            "source_page_id": "mock-page",
+            "book_id": "mock-book",
+            "edition_id": "mock-edition-2026",
+            "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+            "page_text_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+            "pdf_page_index": null,
+            "printed_page_label": null,
+            "span_start": 39,
+            "span_end": 66,
+            "quote": "The fixture marker is BLUE.",
+            "verification_status": "mock"
+          }
+        ],
+        "limitations": [
+          "Synthetic interface fixture, not an NCTB answer. No factual entailment evaluation has run."
+        ]
+      }
+    }
+  ]
+}

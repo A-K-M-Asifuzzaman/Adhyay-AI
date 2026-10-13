@@ -1,0 +1,13 @@
+{
+  "scope": {
+    "grade": 6,
+    "medium": "bangla",
+    "track": "general_secondary",
+    "edition_id": "mock-edition-2026",
+    "book_id": "mock-book",
+    "chapter_ids": [
+      "mock-chapter"
+    ]
+  },
+  "mode": "explain"
+}

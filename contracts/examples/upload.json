@@ -1,0 +1,15 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "upload_id": "mock-upload",
+    "upload_url": "https://example.invalid/mock-upload-disabled",
+    "method": "PUT",
+    "required_headers": {
+      "Content-Type": "image/png"
+    },
+    "expires_in_seconds": 60,
+    "max_size_bytes": 5242880
+  }
+}

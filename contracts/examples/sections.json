@@ -1,0 +1,18 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "id": "mock-section",
+        "chapter_id": "mock-chapter",
+        "title": "Fixture evidence",
+        "source_page_ids": [
+          "mock-page"
+        ]
+      }
+    ],
+    "next_cursor": null
+  }
+}

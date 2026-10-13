@@ -1,0 +1,34 @@
+# Runtime secrets and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.keystore
+*service-account*.json
+*.sqlite3
+*.log
+.DS_Store
+
+# Private development material is stored outside Git
+private-coordination/
+private_hooks/
+internal-prompts/
+prompts/
+transcripts/
+coordination/
+
+# Dependencies, caches and builds
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.dart_tool/
+build/
+node_modules/
+.worktrees/

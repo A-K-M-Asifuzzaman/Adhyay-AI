@@ -1,0 +1,14 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "catalog": true,
+    "tutor": true,
+    "assessments": true,
+    "analytics": true,
+    "image_upload": false,
+    "jev_mode": "off",
+    "curriculum_status": "mock"
+  }
+}
