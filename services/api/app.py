@@ -4,6 +4,7 @@ operation not yet implemented answers 503 `capability_disabled` instead of mock 
 import json
 import logging
 import time
+from contextlib import asynccontextmanager
 from typing import Annotated
 from uuid import uuid4
 
@@ -67,12 +68,19 @@ def disabled(_: Annotated[Principal, Depends(current_principal)]):
     raise ApiError(503, ErrorCode.capability_disabled, "This feature is not available yet.")
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
+
+
 def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     configure_logging(settings)
     public_docs = settings.env != "production"
     app = FastAPI(
         title="Adhyay API",
+        lifespan=lifespan,
         version=VERSION,
         docs_url="/docs" if public_docs else None,
         redoc_url=None,
@@ -105,12 +113,18 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
             )
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
     def fail(request: Request, status: int, code: ErrorCode, message: str, headers=None):
         rid = getattr(request.state, "request_id", str(uuid4()))
         # Set here too: crash responses are rendered outside the request middleware.
-        headers = {**(headers or {}), "X-Request-ID": rid, "Cache-Control": "no-store"}
+        headers = {
+            **(headers or {}),
+            "X-Request-ID": rid,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        }
         return JSONResponse(error_body(rid, status, code, message), status, headers=headers)
 
     @app.exception_handler(ApiError)

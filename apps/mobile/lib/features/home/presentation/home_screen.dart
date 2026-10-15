@@ -70,7 +70,7 @@ class _Wordmark extends StatelessWidget {
     final p = context.palette;
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: 'Adhyay',
+      label: AppLocalizations.of(context).appName,
       excludeSemantics: true,
       // Wrap, not Row: at large text sizes the Latin label drops to its own line.
       child: Wrap(

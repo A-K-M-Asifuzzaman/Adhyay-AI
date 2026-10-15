@@ -67,6 +67,7 @@ def assert_error(response, status, code):
     assert body.status == "live" and body.error.code == code
     assert body.error.retryable == (status in {429, 503, 504})
     assert response.headers["x-request-id"] == str(body.request_id)
+    assert response.headers["x-content-type-options"] == "nosniff"
 
 
 def test_migrations_upgrade_downgrade_and_reupgrade():
