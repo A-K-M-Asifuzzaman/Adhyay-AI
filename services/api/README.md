@@ -1,6 +1,29 @@
-# Adhyay API — phase-zero mock only
+# Adhyay API
 
-This is a runnable **local contract mock**, not the production backend. It contains no Firebase SDK, PostgreSQL persistence, Qdrant retrieval or OpenAI calls. The v1 proposal remains unfrozen pending interface review; production implementation has not begun. Do not deploy this server or use real tokens/student data with it.
+This directory holds two apps that share one contract (`contracts/openapi.yaml`, `1.0.0-draft.1`):
+
+- **`app.py` — live service (S1 foundation).** It runs on PostgreSQL with Alembic migrations, typed settings, the JSON error envelope and allowlisted JSON logs. Only `GET /v1/catalog/grades` is implemented. Every other contract operation answers `503 capability_disabled`. Firebase token verification is not wired yet (S2), so authenticated routes fail closed with `503 dependency_unavailable` outside tests. See `docs/adr/0002-live-api-foundation.md`.
+- **`mock.py` — contract fixture server.** It is described below. All of its data is synthetic and every response is marked `mock`.
+
+## Live service
+
+Prerequisites: Python 3.12, uv and a local PostgreSQL 16 with databases `adhyay_dev` and `adhyay_test` (`createdb adhyay_dev && createdb adhyay_test`). Docker is not required.
+
+```sh
+cp .env.example .env && set -a && . ./.env && set +a
+uv sync --locked
+make migrate          # alembic upgrade head on ADHYAY_DATABASE_URL
+make test             # contract + live tests; live tests use ADHYAY_TEST_DATABASE_URL
+make api              # http://127.0.0.1:8000
+```
+
+- `GET /health` reports liveness only and does not touch the database.
+- `GET /ready` returns 200 only when the database is reachable and the schema is at the Alembic head this build expects. Otherwise it returns 503 with `migrations: pending` or `database: unreachable`.
+- `/docs` and `/openapi.json` are served outside `ADHYAY_ENV=production`.
+
+New migration: `uv run alembic revision -m "..."`. Then write the upgrade and downgrade by hand and keep the models in step. A test fails if models and migrations drift.
+
+# Contract mock
 
 ## Run and verify
 

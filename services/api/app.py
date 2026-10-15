@@ -1,0 +1,176 @@
+"""Live Adhyay API on PostgreSQL. Contract operations are implemented slice by slice; every
+operation not yet implemented answers 503 `capability_disabled` instead of mock data."""
+
+import json
+import logging
+import time
+from typing import Annotated
+from uuid import uuid4
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
+from starlette.exceptions import HTTPException
+
+from contracts.build import OPERATIONS, ROOT, VERSION, document
+from services.api import catalog
+from services.api.db import make_sessions
+from services.api.identity import Principal, TokenVerifier, current_principal
+from services.api.responses import ApiError, error_body
+from services.api.schemas import ErrorCode
+from services.api.settings import Settings
+
+log = logging.getLogger("adhyay.api")
+
+IMPLEMENTED = {"listGrades": catalog.list_grades}
+
+
+class JsonFormatter(logging.Formatter):
+    """One JSON object per line. Only allowlisted fields: never headers, bodies or query strings."""
+
+    FIELDS = ("request_id", "method", "route", "status", "duration_ms")
+
+    def __init__(self, traces: bool):
+        super().__init__()
+        self.traces = traces
+
+    def format(self, record):
+        value = {"level": record.levelname, "event": record.getMessage()}
+        value.update({k: getattr(record, k) for k in self.FIELDS if hasattr(record, k)})
+        if record.exc_info:
+            # Exception messages can embed SQL parameters; production logs keep the type only.
+            value["exception"] = (
+                self.formatException(record.exc_info)
+                if self.traces
+                else record.exc_info[0].__name__
+            )
+        return json.dumps(value)
+
+
+def configure_logging(settings: Settings) -> None:
+    handler = logging.StreamHandler()
+    handler.setFormatter(JsonFormatter(traces=settings.env != "production"))
+    log.handlers[:] = [handler]
+    log.setLevel(settings.log_level)
+    log.propagate = False
+
+
+def migration_head() -> str | None:
+    return ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
+
+
+def disabled(_: Annotated[Principal, Depends(current_principal)]):
+    raise ApiError(503, ErrorCode.capability_disabled, "This feature is not available yet.")
+
+
+def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:
+    settings = settings or Settings.from_env()
+    configure_logging(settings)
+    public_docs = settings.env != "production"
+    app = FastAPI(
+        title="Adhyay API",
+        version=VERSION,
+        docs_url="/docs" if public_docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if public_docs else None,
+    )
+    app.openapi = document
+    app.state.sessions = make_sessions(settings.database_url.get_secret_value())
+    app.state.verifier = verifier
+    app.state.migration_head = migration_head()
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        request.state.request_id = str(uuid4())
+        start, status = time.perf_counter(), 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+        finally:
+            route = request.scope.get("route")
+            log.info(
+                "request",
+                extra={
+                    "request_id": request.state.request_id,
+                    "method": request.method,
+                    # Route template, not the concrete path: object IDs stay out of logs.
+                    "route": getattr(route, "path", "<unmatched>"),
+                    "status": status,
+                    "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+                },
+            )
+        response.headers["X-Request-ID"] = request.state.request_id
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def fail(request: Request, status: int, code: ErrorCode, message: str, headers=None):
+        rid = getattr(request.state, "request_id", str(uuid4()))
+        # Set here too: crash responses are rendered outside the request middleware.
+        headers = {**(headers or {}), "X-Request-ID": rid, "Cache-Control": "no-store"}
+        return JSONResponse(error_body(rid, status, code, message), status, headers=headers)
+
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError):
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
+        return fail(request, exc.status, exc.code, exc.message, headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, _):
+        # Never echo rejected input back: it may contain tokens or student text.
+        return fail(request, 422, ErrorCode.validation_error, "Invalid request.")
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        if exc.status_code in {404, 405}:
+            return fail(request, exc.status_code, ErrorCode.not_found, "Not found.")
+        return fail(request, exc.status_code, ErrorCode.internal_error, "Request failed.")
+
+    @app.exception_handler(OperationalError)
+    async def database_down(request: Request, _):
+        log.warning("database_unavailable", extra={"request_id": request.state.request_id})
+        return fail(
+            request, 503, ErrorCode.dependency_unavailable, "Service temporarily unavailable."
+        )
+
+    @app.exception_handler(Exception)
+    async def crash(request: Request, _):
+        log.exception("unhandled_error", extra={"request_id": request.state.request_id})
+        return fail(request, 500, ErrorCode.internal_error, "Something went wrong.")
+
+    @app.get("/health", include_in_schema=False)
+    def health():
+        """Liveness only: the process is serving. Does not touch the database."""
+        return {"status": "ok", "service": "adhyay-api", "contract_version": VERSION}
+
+    @app.get("/ready", include_in_schema=False)
+    def ready(request: Request):
+        """Readiness: database reachable and schema at the Alembic head this build expects."""
+        try:
+            with app.state.sessions() as db:
+                revision = db.scalar(text("SELECT version_num FROM alembic_version"))
+        except ProgrammingError:
+            revision = None  # alembic_version does not exist: never migrated
+        except SQLAlchemyError:
+            log.warning("database_unavailable", extra={"request_id": request.state.request_id})
+            body = {"status": "unavailable", "database": "unreachable", "migrations": "unknown"}
+            return JSONResponse(body, 503)
+        if revision != app.state.migration_head:
+            body = {"status": "unavailable", "database": "ok", "migrations": "pending"}
+            return JSONResponse(body, 503)
+        return {"status": "ready", "database": "ok", "migrations": "current"}
+
+    for op in OPERATIONS:
+        handler = IMPLEMENTED.get(op.name, disabled)
+        app.add_api_route(
+            op.path,
+            handler,
+            methods=[op.method.upper()],
+            name=op.name,
+            status_code=op.code,
+            response_model=None if handler is disabled else op.response,
+        )
+    return app

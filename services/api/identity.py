@@ -1,0 +1,36 @@
+"""Bearer-token seam. S2 plugs in Firebase ID-token verification; until then requests fail closed."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from fastapi import Request
+
+from services.api.responses import ApiError
+from services.api.schemas import ErrorCode
+
+
+@dataclass(frozen=True)
+class Principal:
+    uid: str
+
+
+class InvalidToken(Exception):
+    """Raised by a verifier for any rejected token. Never carries the token itself."""
+
+
+TokenVerifier = Callable[[str], Principal]
+
+
+def current_principal(request: Request) -> Principal:
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise ApiError(401, ErrorCode.unauthenticated, "Sign in to continue.")
+    verifier: TokenVerifier | None = request.app.state.verifier
+    if verifier is None:
+        raise ApiError(
+            503, ErrorCode.dependency_unavailable, "Identity verification is not configured."
+        )
+    try:
+        return verifier(token)
+    except InvalidToken:
+        raise ApiError(401, ErrorCode.unauthenticated, "Sign in to continue.") from None
