@@ -1,0 +1,20 @@
+# HawkScan DAST config for the live API (services/api/app.py). No secrets here:
+# run with HAWK_API_KEY in the environment. Start the API first (`make migrate && make api`).
+# Assumption (S1): no authentication block yet. Firebase verification lands in S2, so every
+# /v1 operation answers 401 to the scanner; only the unauthenticated surface is exercised.
+app:
+  applicationId: ${APP_ID:29253cea-7279-458c-a7f5-a0c4836c9342}
+  env: ${APP_ENV:Development}
+  host: ${APP_HOST:http://127.0.0.1:8000}
+  openApiConf:
+    path: /openapi.json
+
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}
+  - name: git_origin
+    value: a-k-m-asifuzzaman/adhyay-ai
