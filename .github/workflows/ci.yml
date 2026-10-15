@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev, "feature/**", "fix/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: adhyay
+          POSTGRES_PASSWORD: adhyay-ci-only
+          POSTGRES_DB: adhyay_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U adhyay"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Disposable CI container credentials, not a secret.
+      ADHYAY_TEST_DATABASE_URL: postgresql+psycopg://adhyay:adhyay-ci-only@localhost:5432/adhyay_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.14"
+      - run: uv sync --locked
+      - name: Lint and format
+        run: make check
+      - name: Tests (contract + PostgreSQL integration)
+        run: make test
+      - name: OpenAPI drift
+        run: uv run python -m contracts.build && git diff --exit-code contracts/openapi.yaml
+
+  mobile:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+      - run: flutter pub get
+      - name: Generated localizations are committed and current
+        run: flutter gen-l10n && git diff --exit-code lib/l10n/generated
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - run: flutter analyze
+      - run: flutter test

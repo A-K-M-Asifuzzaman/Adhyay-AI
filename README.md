@@ -1,38 +1,65 @@
-# Adhyay AI
+# Adhyay AI (অধ্যায় AI)
 
-Curriculum-grounded learning for NCTB Classes 6–10.
+Curriculum-grounded learning for NCTB Classes 6–10: read the textbook page, ask an AI teacher that cites that page, practise, and see progress built from real answers.
 
-## Current status
+| Daylight Scholar | Night Sky |
+|---|---|
+| <img src="docs/screenshots/s1/light-home.png" width="260" alt="Home screen, light theme"> | <img src="docs/screenshots/s1/dark-home.png" width="260" alt="Home screen, dark theme"> |
 
-This checkout preserves an existing **local contract mock and proposed API**, not a production educational service. It includes typed schemas, OpenAPI generation, synthetic fixtures and regression tests. All mock responses are identified as mock. Authentication is synthetic, storage is in-memory, and restarting loses state. Do not deploy this mock or use real student data or Firebase tokens with it.
+## Current status (S1 foundation)
 
-Flutter, production Firebase verification, PostgreSQL persistence/migrations, textbook ingestion, live AI retrieval, real PDF citations and release builds are not implemented here. There are no verified NCTB documents or pages. No working APK, iOS build or Figma prototype is claimed.
+| Area | Status |
+|---|---|
+| Flutter app: five-tab shell, light/dark design system, English/Bangla, typed API client | Working. Tests pass; checked on the iOS 26 simulator; Android debug APK builds |
+| FastAPI live service on PostgreSQL with Alembic migrations, health/readiness, error envelope | Working. Tests run against real PostgreSQL 16 |
+| `GET /v1/catalog/grades` (Classes 6–10) | Implemented. Requires identity verification, which arrives in S2 |
+| Firebase sign-in and token verification | Not started (S2). Authenticated routes fail closed |
+| Textbook catalogue, reader, cited tutor, quizzes, progress | Not started. The app shows explicit empty states |
+| Contract mock (`services/api/mock.py`) | Kept as the fixture server for the v1 contract |
+
+There are no NCTB documents, pages or answer keys in this repository. Nothing in the app is sample curriculum content. The FastAPI + PostgreSQL backend stack still awaits instructor confirmation against the CSE 464 outline.
 
 ## Run locally
 
-Prerequisites: Python 3.12 and uv. Dependencies are pinned in `uv.lock`.
+Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), PostgreSQL 16, and Flutter 3.44 (with Xcode for iOS and the Android SDK for Android). Docker is not required.
 
 ```sh
+# Backend
+createdb adhyay_dev && createdb adhyay_test
+cp .env.example .env && set -a && . ./.env && set +a
 uv sync --locked
-uv run pytest -q
-uv run ruff check services contracts
-uv run ruff format --check services contracts
-uv run uvicorn services.api.mock:create_app --factory --host 127.0.0.1 --port 8000
+make migrate && make api        # http://127.0.0.1:8000  (/health, /ready, /docs)
+
+# Mobile (second terminal)
+cd apps/mobile
+flutter pub get
+flutter run
 ```
 
-The loopback mock serves `/health`, `/docs` and `/openapi.json`. `/health` explicitly returns `production_ready: false`. See `services/api/README.md` for synthetic identities and examples.
+## Test
+
+```sh
+make check && make test                 # ruff + 89 backend tests (contract + PostgreSQL)
+cd apps/mobile && flutter analyze && flutter test
+flutter test integration_test -d <device-id>   # on-device journey
+```
+
+CI (`.github/workflows/ci.yml`) runs the same checks with a PostgreSQL 16 service.
 
 ## Layout
 
-- `services/api/`: mock app, Pydantic wire types and tests.
-- `services/ingestion/`: documented future ingestion boundary; no ingestion pipeline.
-- `contracts/`: proposed OpenAPI generator, synthetic fixtures and draft interface rules.
-- `docs/adr/`: technical decisions and implementation limitations.
-
-The API draft is not frozen. See `contracts/README.md`; contract agreement and production verification precede client integration. Generate contract/examples with `make contract`, then verify with `make test` and `make check`.
+- `apps/mobile/`: Flutter app. See `apps/mobile/README.md`.
+- `services/api/`: live FastAPI service (`app.py`), contract mock (`mock.py`), Pydantic wire types, Alembic migrations and tests. See `services/api/README.md`.
+- `services/ingestion/`: documented future ingestion boundary. No pipeline yet.
+- `contracts/`: OpenAPI v1 (`1.0.0-draft.1`, generated from the wire types), synthetic fixtures and wire rules.
+- `docs/adr/`: technical decisions. `docs/screenshots/`: real simulator captures.
+- `stackhawk.yml`: HawkScan DAST configuration for the live API.
 
 ## Recovery and contributions
 
-This foundation was recovered from a surviving file snapshot after its referenced Git metadata became unavailable. The new local history records recovery work; it does not recreate historical authorship or earlier commits. Team contributions and course deliverables must be documented from actual evidence as work proceeds.
+The backend contract foundation was recovered from a surviving file snapshot after its referenced Git metadata became unavailable. The local history records recovery work and does not recreate historical authorship. Team contributions, reviews and course deliverables are documented from actual evidence as work proceeds.
 
-Dependencies and upstream documentation are listed in the lockfile and technical ADR. No textbook content, third-party application template or production dataset is included.
+## Third-party notices
+
+- Inter, © The Inter Project Authors, and Noto Sans Bengali, © The Noto Project Authors. Both are licensed under the SIL Open Font License 1.1 and bundled in `apps/mobile/assets/fonts/` with their licence texts.
+- Package dependencies and versions are listed in `uv.lock` and `apps/mobile/pubspec.lock`.
