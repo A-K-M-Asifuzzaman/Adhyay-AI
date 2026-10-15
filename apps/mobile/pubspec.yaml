@@ -1,0 +1,39 @@
+name: adhyay
+description: "Curriculum-grounded learning for NCTB Classes 6-10"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  dio: ^5.11.1
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.0
+  intl: ^0.20.2
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/NotoSansBengali-OFL.txt
+  # Variable fonts (SIL OFL 1.1). Weights are applied through the `wght` axis in app/theme.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: NotoSansBengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali.ttf

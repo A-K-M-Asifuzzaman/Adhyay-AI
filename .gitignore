@@ -32,3 +32,6 @@ htmlcov/
 build/
 node_modules/
 .worktrees/
+
+# Re-include test suites: some developer global ignores exclude "test" directories.
+!apps/mobile/test/

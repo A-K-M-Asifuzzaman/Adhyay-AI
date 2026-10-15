@@ -1,0 +1,231 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/material.dart';
+
+import 'palette.dart';
+
+/// Spacing scale on a 4px base.
+abstract final class Space {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+
+  /// Horizontal inset for phone layouts.
+  static const gutter = 20.0;
+
+  /// Reading measure: content never stretches wider than this on tablets.
+  static const maxContentWidth = 720.0;
+}
+
+abstract final class Radii {
+  static const card = 16.0;
+  static const control = 12.0;
+}
+
+/// Gentle motion that collapses to zero when the OS asks for reduced motion.
+Duration motion(
+  BuildContext context, [
+  Duration base = const Duration(milliseconds: 200),
+]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : base;
+
+/// Inter for Latin script with Noto Sans Bengali as fallback, so mixed
+/// Bangla/English text renders each script in its own designed face.
+/// Both are variable fonts: weight is set on the `wght` axis explicitly.
+TextStyle _style(double size, double height, FontWeight weight, Color color) =>
+    TextStyle(
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['NotoSansBengali'],
+      fontSize: size,
+      height: height,
+      fontWeight: weight,
+      fontVariations: [FontVariation.weight(weight.value.toDouble())],
+      color: color,
+      letterSpacing: 0,
+    );
+
+TextTheme _textTheme(AdhyayPalette p) {
+  final primary = p.textPrimary;
+  final secondary = p.textSecondary;
+  return TextTheme(
+    displaySmall: _style(32, 1.25, FontWeight.w700, primary),
+    headlineMedium: _style(28, 1.3, FontWeight.w700, primary),
+    headlineSmall: _style(24, 1.33, FontWeight.w600, primary),
+    titleLarge: _style(20, 1.4, FontWeight.w600, primary),
+    titleMedium: _style(16, 1.5, FontWeight.w600, primary),
+    titleSmall: _style(14, 1.43, FontWeight.w600, primary),
+    // Reading text: 17px at 1.6 line-height suits Bangla conjuncts and long passages.
+    bodyLarge: _style(17, 1.6, FontWeight.w400, primary),
+    bodyMedium: _style(15, 1.55, FontWeight.w400, secondary),
+    bodySmall: _style(13, 1.5, FontWeight.w400, secondary),
+    labelLarge: _style(15, 1.33, FontWeight.w600, primary),
+    labelMedium: _style(13, 1.38, FontWeight.w500, secondary),
+    labelSmall: _style(12, 1.33, FontWeight.w500, secondary),
+  );
+}
+
+ThemeData buildTheme(Brightness brightness) {
+  final p = brightness == Brightness.light
+      ? AdhyayPalette.light
+      : AdhyayPalette.dark;
+  final text = _textTheme(p);
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: p.action,
+    onPrimary: p.onAction,
+    primaryContainer: p.actionSoft,
+    onPrimaryContainer: p.textPrimary,
+    secondary: p.science,
+    onSecondary: p.canvas,
+    error: p.danger,
+    onError: p.surface,
+    surface: p.surface,
+    onSurface: p.textPrimary,
+    onSurfaceVariant: p.textSecondary,
+    surfaceContainerLowest: p.surface,
+    surfaceContainerLow: p.surface,
+    surfaceContainer: p.surfaceMuted,
+    surfaceContainerHigh: p.surfaceMuted,
+    surfaceContainerHighest: p.surfaceMuted,
+    outline: p.outlineStrong,
+    outlineVariant: p.border,
+  );
+  final controlShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(Radii.control),
+  );
+  OutlineInputBorder outline(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: p.canvas,
+    canvasColor: p.canvas,
+    textTheme: text,
+    fontFamily: 'Inter',
+    extensions: [p],
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    visualDensity: VisualDensity.standard,
+    dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.canvas,
+      foregroundColor: p.textPrimary,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: text.titleLarge,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: p.actionSoft,
+      height: 72,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => text.labelMedium!.copyWith(
+          color: states.contains(WidgetState.selected)
+              ? p.textPrimary
+              : p.textSecondary,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w500,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? p.action
+              : p.textSecondary,
+          size: 24,
+        ),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: p.surface,
+      indicatorColor: p.actionSoft,
+      selectedIconTheme: IconThemeData(color: p.action),
+      unselectedIconTheme: IconThemeData(color: p.textSecondary),
+      selectedLabelTextStyle: text.labelMedium!.copyWith(
+        color: p.textPrimary,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: text.labelMedium,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, 52),
+        shape: controlShape,
+        textStyle: text.labelLarge,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 52),
+        shape: controlShape,
+        textStyle: text.labelLarge,
+        foregroundColor: p.textPrimary,
+        side: BorderSide(color: p.outlineStrong),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: controlShape,
+        textStyle: text.labelLarge,
+        foregroundColor: p.action,
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        selectedBackgroundColor: p.actionSoft,
+        selectedForegroundColor: p.textPrimary,
+        foregroundColor: p.textSecondary,
+        side: BorderSide(color: p.outlineStrong),
+        textStyle: text.labelLarge,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.surface,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Space.lg,
+        vertical: 14,
+      ),
+      labelStyle: text.bodyMedium,
+      hintStyle: text.bodyMedium,
+      helperStyle: text.bodySmall,
+      errorStyle: text.bodySmall!.copyWith(color: p.danger),
+      border: outline(p.outlineStrong),
+      enabledBorder: outline(p.outlineStrong),
+      focusedBorder: outline(p.action, 2),
+      errorBorder: outline(p.danger),
+      focusedErrorBorder: outline(p.danger, 2),
+      disabledBorder: outline(p.border),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: p.action,
+      linearTrackColor: p.surfaceMuted,
+      circularTrackColor: p.surfaceMuted,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: p.textSecondary,
+      textColor: p.textPrimary,
+      titleTextStyle: text.titleMedium,
+      subtitleTextStyle: text.bodyMedium,
+      minVerticalPadding: Space.md,
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+  );
+}
