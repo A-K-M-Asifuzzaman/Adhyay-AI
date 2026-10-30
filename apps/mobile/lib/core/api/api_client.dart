@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,6 +133,85 @@ class ApiClient {
       return ApiEnvelope.parse(response.data, parseData);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<ApiEnvelope<T>> post<T>(
+    String path,
+    Object body,
+    T Function(Object? data) parseData, {
+    Map<String, String> headers = const {},
+  }) async {
+    try {
+      final response = await _dio.post<Object?>(
+        path,
+        data: body,
+        options: Options(headers: headers),
+      );
+      return ApiEnvelope.parse(response.data, parseData);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Raw bytes, e.g. a book's source PDF.
+  Future<Uint8List> getBytes(
+    String path, {
+    Map<String, Object?> query = const {},
+  }) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        queryParameters: query,
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'application/pdf'},
+        ),
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Server-sent events from [path]. Each yielded map is the contract event object; when the
+  /// `data:` payload lacks an `event` field, the SSE `event:` line supplies it.
+  Stream<Map<String, Object?>> events(String path) async* {
+    final Response<ResponseBody> response;
+    try {
+      response = await _dio.get<ResponseBody>(
+        path,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: {'Accept': 'text/event-stream'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+    String? name;
+    final data = StringBuffer();
+    final lines = response.data!.stream
+        .cast<List<int>>()
+        .transform(utf8.decoder)
+        .transform(const LineSplitter());
+    await for (final line in lines) {
+      if (line.isEmpty) {
+        if (data.isNotEmpty) {
+          final decoded = jsonDecode(data.toString());
+          if (decoded is! Map) {
+            throw const ApiException(ApiErrorCode.badResponse);
+          }
+          yield {'event': ?name, ...decoded.cast<String, Object?>()};
+        }
+        name = null;
+        data.clear();
+      } else if (line.startsWith('event:')) {
+        name = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        if (data.isNotEmpty) data.write('\n');
+        data.write(line.substring(5).trimLeft());
+      }
     }
   }
 
