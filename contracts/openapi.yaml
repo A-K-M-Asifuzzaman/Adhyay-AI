@@ -901,6 +901,18 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": false,
+            "description": "Pin the immutable source revision; mismatches return 404.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
           }
         ],
         "responses": {
@@ -1052,6 +1064,18 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": false,
+            "description": "Pin the immutable source revision; mismatches return 404.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
           }
         ],
         "responses": {
@@ -1183,6 +1207,18 @@
               "maxLength": 128,
               "pattern": "^[A-Za-z0-9_.:-]+$"
             }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": false,
+            "description": "Pin the immutable source revision; mismatches return 404.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
           }
         ],
         "responses": {
@@ -1308,6 +1344,18 @@
             "name": "citation_id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": false,
+            "description": "Pin the immutable source revision; mismatches return 404.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -3297,6 +3345,109 @@
           }
         }
       }
+    },
+    "/v1/catalog/books/{book_id}/source.pdf": {
+      "get": {
+        "operationId": "getSourcePdf",
+        "summary": "Get the exact source revision PDF",
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Source access error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Authenticated original PDF; demo-only in Phase 0C",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3312,6 +3463,17 @@
       "Answer": {
         "additionalProperties": false,
         "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "answer_status": {
             "enum": [
               "grounded",
@@ -3479,6 +3641,21 @@
       "Book": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
           "id": {
             "maxLength": 128,
             "minLength": 1,
@@ -3680,6 +3857,21 @@
       "Chapter": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
           "id": {
             "maxLength": 128,
             "minLength": 1,
@@ -3728,6 +3920,59 @@
       "Citation": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
+          "pdf_asset_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Asset Path"
+          },
+          "offset_unit": {
+            "anyOf": [
+              {
+                "const": "unicode_code_points",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Offset Unit"
+          },
+          "highlight_mode": {
+            "anyOf": [
+              {
+                "const": "text_span_beside_pdf",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Highlight Mode"
+          },
           "id": {
             "maxLength": 128,
             "minLength": 1,
@@ -3984,6 +4229,74 @@
           "data"
         ],
         "title": "CompleteEvent",
+        "type": "object"
+      },
+      "ContentBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "order": {
+            "minimum": 0,
+            "title": "Order",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "heading",
+              "paragraph",
+              "pdf_fallback"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_page_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Source Page Id",
+            "type": "string"
+          },
+          "span_start": {
+            "minimum": 0,
+            "title": "Span Start",
+            "type": "integer"
+          },
+          "span_end": {
+            "minimum": 1,
+            "title": "Span End",
+            "type": "integer"
+          },
+          "citation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Citation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "kind",
+          "text",
+          "source_page_id",
+          "span_start",
+          "span_end",
+          "citation_id"
+        ],
+        "title": "ContentBlock",
         "type": "object"
       },
       "DeltaData": {
@@ -5532,6 +5845,21 @@
       "Scope": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
           "grade": {
             "maximum": 10,
             "minimum": 6,
@@ -5592,6 +5920,36 @@
       "Section": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ContentBlock"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocks"
+          },
           "id": {
             "maxLength": 128,
             "minLength": 1,
@@ -5713,6 +6071,88 @@
       "SourcePage": {
         "additionalProperties": false,
         "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
+          "extraction_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extraction Method"
+          },
+          "extraction_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extraction Confidence"
+          },
+          "representation": {
+            "anyOf": [
+              {
+                "enum": [
+                  "structured",
+                  "pdf_fallback"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Representation"
+          },
+          "pdf_asset_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Asset Path"
+          },
+          "offset_unit": {
+            "anyOf": [
+              {
+                "const": "unicode_code_points",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Offset Unit"
+          },
           "id": {
             "maxLength": 128,
             "minLength": 1,
@@ -6306,6 +6746,45 @@
           "consent"
         ],
         "title": "UploadRequest",
+        "type": "object"
+      },
+      "Usage": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "const": "deterministic_demo",
+            "title": "Provider",
+            "type": "string"
+          },
+          "input_tokens": {
+            "const": 0,
+            "default": 0,
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "const": 0,
+            "default": 0,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "const": "0",
+            "default": "0",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "pricing_version": {
+            "const": "demo-zero-v1",
+            "default": "demo-zero-v1",
+            "title": "Pricing Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "title": "Usage",
         "type": "object"
       }
     }

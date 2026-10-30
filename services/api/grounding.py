@@ -1,0 +1,174 @@
+"""Independent, exact-extractive verification. No model ID or generated assertion is proof."""
+
+from dataclasses import dataclass
+from typing import Protocol, Sequence
+
+from services.api.schemas import Answer, Citation, Scope
+from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, checked_page, digest
+
+
+@dataclass(frozen=True)
+class Evidence:
+    revision: RevisionRow
+    chapter: ChapterRow
+    page: PageRow
+    block: BlockRow
+
+
+def in_scope(e: Evidence, scope: Scope) -> bool:
+    r, c, p, b = e.revision, e.chapter, e.page, e.block
+    return (
+        r.approved
+        and r.book_id == scope.book_id
+        and r.edition_id == scope.edition_id
+        and r.id == scope.revision_id
+        and r.grade_id == f"grade-{scope.grade}"
+        and r.medium == scope.medium
+        and scope.track == "general_secondary"
+        and c.id in scope.chapter_ids
+        and c.revision_id == r.id
+        and p.chapter_id == c.id
+        and p.revision_id == r.id
+        and b.page_id == p.id
+    )
+
+
+def asset_path(r: RevisionRow) -> str:
+    return f"/v1/catalog/books/{r.book_id}/source.pdf?revision_id={r.id}"
+
+
+def make_citation(e: Evidence) -> Citation:
+    r, p, b = e.revision, e.page, e.block
+    checked_page(r, p)
+    if (
+        not 0 <= b.span_start < b.span_end <= len(p.original_text)
+        or b.span_end - b.span_start > 4000
+    ):
+        from services.api.responses import ApiError
+        from services.api.schemas import ErrorCode
+
+        raise ApiError(503, ErrorCode.dependency_unavailable, "Source span unavailable.")
+    return Citation(
+        id=b.citation_id,
+        source_chunk_id=b.id,
+        source_page_id=p.id,
+        book_id=r.book_id,
+        edition_id=r.edition_id,
+        revision_id=r.id,
+        source_sha256=r.source_sha256,
+        page_text_sha256=p.text_sha256,
+        pdf_page_index=p.pdf_page_index,
+        printed_page_label=p.printed_page_label,
+        span_start=b.span_start,
+        span_end=b.span_end,
+        quote=p.original_text[b.span_start : b.span_end],
+        verification_status="unverified",
+        pdf_asset_path=asset_path(r),
+        offset_unit="unicode_code_points",
+        highlight_mode="text_span_beside_pdf",
+    )
+
+
+def verify_citation(candidate: Citation, records: Sequence[Evidence], scope: Scope) -> Citation:
+    # IDs narrow the lookup only. Ambiguous records and every mismatched field fail closed.
+    matches = [e for e in records if e.block.id == candidate.source_chunk_id]
+    if len(matches) != 1:
+        raise ValueError("missing or ambiguous locator")
+    e = matches[0]
+    if not in_scope(e, scope):
+        raise ValueError("out-of-scope evidence")
+    checked_page(e.revision, e.page)
+    b, p = e.block, e.page
+    if not 0 <= b.span_start < b.span_end <= len(p.original_text):
+        raise ValueError("invalid span")
+    if digest(p.original_text) != p.text_sha256:
+        raise ValueError("text checksum mismatch")
+    expected = make_citation(e)
+    # Never accept provider-supplied verification_status as an input assertion.
+    if candidate.model_dump(exclude={"verification_status"}) != expected.model_dump(
+        exclude={"verification_status"}
+    ):
+        raise ValueError("citation mismatch")
+    return expected.model_copy(update={"verification_status": "verified_excerpt"})
+
+
+def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
+    answer = Answer.model_validate(answer.model_dump())
+    if answer.answer_status in {"not_found", "unsupported"}:
+        if answer.claims or answer.citations:
+            raise ValueError("abstention cannot cite")
+        return answer
+    if answer.answer_status != "grounded":
+        raise ValueError("only exact grounded answers supported by this verifier")
+    citations = [verify_citation(c, records, scope) for c in answer.citations]
+    by_id = {c.id: c for c in citations}
+    used = []
+    for claim in answer.claims:
+        if (
+            len(claim.citation_ids) != 1
+            or claim.text != by_id[claim.citation_ids[0]].quote
+            or claim.support_status != "excerpt_only"
+        ):
+            raise ValueError("claim is not the verified excerpt")
+        used.extend(claim.citation_ids)
+    if set(used) != set(by_id) or answer.text != "\n\n".join(c.text for c in answer.claims):
+        raise ValueError("unverified prose or unused evidence")
+    return answer.model_copy(update={"citations": citations})
+
+
+class TutorProvider(Protocol):
+    async def generate(
+        self, question: str, language: str, evidence: Sequence[Evidence]
+    ) -> Answer: ...
+
+
+class EmbeddingProvider(Protocol):
+    """Future backend-only OpenAI large/small benchmark seam; not instantiated in this slice."""
+
+    async def embed(self, texts: Sequence[str], *, model: str) -> Sequence[Sequence[float]]: ...
+
+
+class EvidenceRetriever(Protocol):
+    """Future scoped Qdrant + BM25 + RRF/reranking seam; PostgreSQL revalidation remains mandatory."""
+
+    def retrieve(self, question: str, evidence: Sequence[Evidence]) -> Sequence[Evidence]: ...
+
+
+QUESTIONS = {
+    "what does evaporation do?": ("demo-r1-p1-evaporation",),
+    "what is condensation?": ("demo-r1-p2-condensation",),
+    "describe the two changes of state.": ("demo-r1-p1-evaporation", "demo-r1-p2-condensation"),
+}
+
+
+class DemoRetriever:
+    def retrieve(self, question: str, evidence: Sequence[Evidence]) -> Sequence[Evidence]:
+        ids = QUESTIONS.get(question.strip().casefold(), ())
+        return [e for key in ids for e in evidence if e.block.id == key]
+
+
+class DeterministicTutor:
+    async def generate(self, question: str, language: str, evidence: Sequence[Evidence]) -> Answer:
+        limitations = [
+            "DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+            "Exact excerpts only; no generative reasoning or curriculum validation.",
+        ]
+        if not evidence or language != "en":
+            return Answer(
+                answer_status="unsupported",
+                text="No supported answer in this demo scope.",
+                claims=[],
+                citations=[],
+                limitations=limitations,
+            )
+        citations = [make_citation(e) for e in evidence]
+        return Answer(
+            answer_status="grounded",
+            text="\n\n".join(c.quote for c in citations),
+            claims=[
+                {"text": c.quote, "citation_ids": [c.id], "support_status": "excerpt_only"}
+                for c in citations
+            ],
+            citations=citations,
+            limitations=limitations,
+        )

@@ -1,0 +1,355 @@
+"""Authenticated, bounded demonstration catalogue on the S1 routes."""
+
+from typing import Annotated, Literal
+
+from fastapi import Depends, Query, Request, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session, defer
+
+from services.api.catalog import Cursor, Limit
+from services.api.db import get_db
+from services.api.grounding import Evidence, asset_path, make_citation, verify_citation
+from services.api.identity import Principal, current_principal
+from services.api.responses import ApiError, envelope
+from services.api.schemas import ErrorCode, Grade, Id, Scope
+from services.api.sources import (
+    BlockRow,
+    ChapterRow,
+    PageRow,
+    RevisionRow,
+    checked_page,
+    checked_pdf,
+)
+
+DB = Annotated[Session, Depends(get_db)]
+User = Annotated[Principal, Depends(current_principal)]
+
+
+def missing():
+    raise ApiError(404, ErrorCode.not_found, "Source not found in this scope.")
+
+
+def revision(db: Session, book_id: str, revision_id: str | None) -> RevisionRow:
+    query = select(RevisionRow).where(
+        RevisionRow.book_id == book_id, RevisionRow.approved.is_(True)
+    )
+    if revision_id is not None:
+        query = query.where(RevisionRow.id == revision_id)
+    rows = db.scalars(query.limit(2)).all()
+    if not rows:
+        missing()
+    if len(rows) != 1:
+        raise ApiError(409, ErrorCode.version_mismatch, "Select an exact source revision.")
+    return rows[0]
+
+
+def chapter(
+    db: Session, chapter_id: str, revision_id: str | None
+) -> tuple[ChapterRow, RevisionRow]:
+    row = db.get(ChapterRow, chapter_id)
+    if row is None:
+        missing()
+    r = db.get(RevisionRow, row.revision_id)
+    if r is None or not r.approved or (revision_id is not None and revision_id != r.id):
+        missing()
+    return row, r
+
+
+def scope_for(r: RevisionRow, chapters: list[str]) -> Scope:
+    return Scope(
+        grade=int(r.grade_id.removeprefix("grade-")),
+        medium=r.medium,
+        track="general_secondary",
+        edition_id=r.edition_id,
+        book_id=r.book_id,
+        revision_id=r.id,
+        chapter_ids=chapters,
+    )
+
+
+def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
+    r = revision(db, scope.book_id, scope.revision_id)
+    if (
+        scope.edition_id != r.edition_id
+        or scope.medium != r.medium
+        or f"grade-{scope.grade}" != r.grade_id
+        or len(set(scope.chapter_ids)) != len(scope.chapter_ids)
+    ):
+        missing()
+    rows = db.scalars(
+        select(ChapterRow.id).where(
+            ChapterRow.id.in_(scope.chapter_ids), ChapterRow.revision_id == r.id
+        )
+    ).all()
+    if set(rows) != set(scope.chapter_ids):
+        missing()
+    return r, scope.model_copy(update={"revision_id": r.id})
+
+
+def evidence(db: Session, r: RevisionRow, chapter_ids: list[str]) -> list[Evidence]:
+    rows = db.execute(
+        select(ChapterRow, PageRow, BlockRow)
+        .join(PageRow, PageRow.chapter_id == ChapterRow.id)
+        .join(BlockRow, BlockRow.page_id == PageRow.id)
+        .where(ChapterRow.revision_id == r.id, ChapterRow.id.in_(chapter_ids))
+        .order_by(PageRow.pdf_page_index, BlockRow.ordinal)
+        .limit(101)
+    ).all()
+    if len(rows) > 100:
+        raise ApiError(503, ErrorCode.dependency_unavailable, "Source exceeds demo limits.")
+    return [Evidence(r, c, p, b) for c, p, b in rows]
+
+
+def page_payload(r: RevisionRow, p: PageRow) -> dict:
+    checked_page(r, p)
+    return dict(
+        id=p.id,
+        book_id=r.book_id,
+        edition_id=r.edition_id,
+        revision_id=r.id,
+        source_kind="synthetic_fixture",
+        pdf_page_index=p.pdf_page_index,
+        printed_page_label=p.printed_page_label,
+        original_text=p.original_text,
+        text_sha256=p.text_sha256,
+        source_sha256=r.source_sha256,
+        origin_url=None,
+        provenance_status="mock",
+        extraction_method=p.extraction_method,
+        extraction_confidence=p.confidence,
+        representation=p.representation,
+        pdf_asset_path=asset_path(r),
+        offset_unit="unicode_code_points",
+    )
+
+
+def page_result(request, values, cursor, limit):
+    offset = int(cursor)
+    return envelope(
+        request,
+        {
+            "items": values[offset : offset + limit],
+            "next_cursor": str(offset + limit) if len(values) > offset + limit else None,
+        },
+    )
+
+
+def list_subjects(
+    request: Request,
+    _: User,
+    db: DB,
+    grade: Grade,
+    medium: Literal["bangla", "english"],
+    edition_id: Id,
+    cursor: Cursor = "0",
+    limit: Limit = 20,
+):
+    rows = db.execute(
+        select(RevisionRow.subject_id, RevisionRow.subject_title)
+        .where(
+            RevisionRow.approved.is_(True),
+            RevisionRow.grade_id == f"grade-{grade}",
+            RevisionRow.medium == medium,
+            RevisionRow.edition_id == edition_id,
+        )
+        .distinct()
+        .order_by(RevisionRow.subject_id)
+        .offset(int(cursor))
+        .limit(limit + 1)
+    ).all()
+    values = [
+        {"id": sid, "title": title, "provenance_status": "mock"} for sid, title in rows[:limit]
+    ]
+    return envelope(
+        request,
+        {"items": values, "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None},
+    )
+
+
+def list_books(
+    request: Request,
+    _: User,
+    db: DB,
+    grade: Grade,
+    medium: Literal["bangla", "english"],
+    edition_id: Id,
+    cursor: Cursor = "0",
+    limit: Limit = 20,
+):
+    rows = db.scalars(
+        select(RevisionRow)
+        .options(defer(RevisionRow.pdf_bytes))
+        .where(
+            RevisionRow.approved.is_(True),
+            RevisionRow.grade_id == f"grade-{grade}",
+            RevisionRow.medium == medium,
+            RevisionRow.edition_id == edition_id,
+        )
+        .order_by(RevisionRow.book_id, RevisionRow.id)
+        .offset(int(cursor))
+        .limit(limit + 1)
+    ).all()
+    return envelope(
+        request,
+        {
+            "items": [
+                dict(
+                    id=r.book_id,
+                    subject_id=r.subject_id,
+                    title=r.title,
+                    edition_id=r.edition_id,
+                    edition_year=2026,
+                    grades=[grade],
+                    medium=r.medium,
+                    track="general_secondary",
+                    origin_url=None,
+                    source_sha256=r.source_sha256,
+                    provenance_status="mock",
+                    rights_status="synthetic",
+                    ingestion_status="mock",
+                    pdf_page_count=r.pdf_page_count,
+                    revision_id=r.id,
+                )
+                for r in rows[:limit]
+            ],
+            "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
+        },
+    )
+
+
+def list_chapters(
+    request: Request,
+    _: User,
+    db: DB,
+    book_id: Id,
+    revision_id: Id | None = None,
+    cursor: Cursor = "0",
+    limit: Limit = 20,
+):
+    r = revision(db, book_id, revision_id)
+    rows = db.scalars(
+        select(ChapterRow)
+        .where(ChapterRow.revision_id == r.id)
+        .order_by(ChapterRow.ordinal)
+        .offset(int(cursor))
+        .limit(limit + 1)
+    ).all()
+    return envelope(
+        request,
+        {
+            "items": [
+                dict(
+                    id=c.id,
+                    book_id=r.book_id,
+                    title=c.title,
+                    order=c.ordinal,
+                    mapping_status="mock",
+                    revision_id=r.id,
+                )
+                for c in rows[:limit]
+            ],
+            "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
+        },
+    )
+
+
+def list_sections(
+    request: Request,
+    _: User,
+    db: DB,
+    chapter_id: Id,
+    revision_id: Id | None = None,
+    cursor: Cursor = "0",
+    limit: Limit = 20,
+):
+    c, r = chapter(db, chapter_id, revision_id)
+    records = evidence(db, r, [c.id])
+    pages = {}
+    values = []
+    for e in records:
+        citation = verify_citation(make_citation(e), records, scope_for(r, [c.id]))
+        p, b = e.page, e.block
+        if p.id not in pages:
+            item = dict(
+                id=p.section_id,
+                chapter_id=c.id,
+                title=p.section_title,
+                source_page_ids=[p.id],
+                revision_id=r.id,
+                blocks=[],
+            )
+            pages[p.id] = item
+            values.append(item)
+        pages[p.id]["blocks"].append(
+            dict(
+                id=b.id,
+                order=b.ordinal,
+                kind=b.kind,
+                text=citation.quote,
+                source_page_id=p.id,
+                span_start=b.span_start,
+                span_end=b.span_end,
+                citation_id=b.citation_id,
+            )
+        )
+    return page_result(request, values, cursor, limit)
+
+
+def get_page(request: Request, _: User, db: DB, page_id: Id, revision_id: Id | None = None):
+    p = db.get(PageRow, page_id)
+    if p is None:
+        missing()
+    _, r = chapter(db, p.chapter_id, revision_id)
+    return envelope(request, page_payload(r, p))
+
+
+def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id: Id | None = None):
+    b = db.scalar(select(BlockRow).where(BlockRow.citation_id == citation_id))
+    if b is None:
+        missing()
+    p = db.get(PageRow, b.page_id)
+    c, r = chapter(db, p.chapter_id, revision_id)
+    e = Evidence(r, c, p, b)
+    citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
+    return envelope(request, citation.model_dump(mode="json"))
+
+
+def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
+    r = revision(db, book_id, revision_id)
+    checked_pdf(r)
+    return Response(
+        r.pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'inline; filename="demonstration-content.pdf"',
+            "X-Source-SHA256": r.source_sha256,
+            "X-Data-Status": "mock",
+            "Content-Security-Policy": "sandbox; default-src 'none'",
+        },
+    )
+
+
+def capabilities(request: Request, _: User):
+    return envelope(
+        request,
+        dict(
+            catalog=True,
+            tutor=True,
+            assessments=False,
+            analytics=False,
+            image_upload=False,
+            jev_mode="off",
+            curriculum_status="mock",
+        ),
+    )
+
+
+HANDLERS = dict(
+    listSubjects=list_subjects,
+    listBooks=list_books,
+    listChapters=list_chapters,
+    listSections=list_sections,
+    getSourcePage=get_page,
+    getCitation=get_citation,
+    getCapabilities=capabilities,
+)

@@ -250,6 +250,21 @@ def document():
                     },
                 ]
             )
+        if op.name in {"listChapters", "listSections", "getSourcePage", "getCitation"}:
+            parameters.append(
+                {
+                    "name": "revision_id",
+                    "in": "query",
+                    "required": False,
+                    "description": "Pin the immutable source revision; mismatches return 404.",
+                    "schema": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9_.:-]+$",
+                    },
+                }
+            )
         if op.idempotent:
             parameters.append(
                 {
@@ -323,6 +338,39 @@ def document():
                 "Bearer-authenticated SSE. id=sequence, event=event discriminator, data=full event JSON. Exactly one complete or error terminal event. Delta text is provisional; complete is authoritative. Never include hidden reasoning. GET cannot generate or bill a model call."
             )
         paths.setdefault(op.path, {})[op.method] = item
+    # Binary source retrieval is not a JSON fixture operation; S1 mock keeps it unavailable.
+    source_responses = {
+        str(code): {
+            "description": "Source access error",
+            "content": {"application/json": {"schema": refs[(s.ErrorResponse, "validation")]}},
+        }
+        for code in (401, 404, 422, 500, 503, 504)
+    }
+    source_responses["200"] = {
+        "description": "Authenticated original PDF; demo-only in Phase 0C",
+        "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+    }
+    paths["/v1/catalog/books/{book_id}/source.pdf"] = {
+        "get": {
+            "operationId": "getSourcePdf",
+            "summary": "Get the exact source revision PDF",
+            "parameters": [
+                {
+                    "name": name,
+                    "in": location,
+                    "required": True,
+                    "schema": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9_.:-]+$",
+                    },
+                }
+                for name, location in (("book_id", "path"), ("revision_id", "query"))
+            ],
+            "responses": source_responses,
+        }
+    }
     return {
         "openapi": "3.1.0",
         "info": {

@@ -1,6 +1,7 @@
 """Live Adhyay API on PostgreSQL. Contract operations are implemented slice by slice; every
 operation not yet implemented answers 503 `capability_disabled` instead of mock data."""
 
+import asyncio
 import json
 import logging
 import time
@@ -18,8 +19,9 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog
+from services.api import catalog, reader, tutor
 from services.api.db import make_sessions
+from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
 from services.api.responses import ApiError, error_body
 from services.api.schemas import ErrorCode
@@ -54,7 +56,7 @@ class JsonFormatter(logging.Formatter):
 
 def configure_logging(settings: Settings) -> None:
     handler = logging.StreamHandler()
-    handler.setFormatter(JsonFormatter(traces=settings.env != "production"))
+    handler.setFormatter(JsonFormatter(traces=False))
     log.handlers[:] = [handler]
     log.setLevel(settings.log_level)
     log.propagate = False
@@ -74,8 +76,14 @@ async def lifespan(app: FastAPI):
     app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
 
 
-def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    verifier: TokenVerifier | None = None,
+    provider: TutorProvider | None = None,
+) -> FastAPI:
     settings = settings or Settings.from_env()
+    if provider is not None and not settings.demo_enabled:
+        raise ValueError("Injected tutor providers require explicit demo activation")
     configure_logging(settings)
     public_docs = settings.env != "production"
     app = FastAPI(
@@ -89,6 +97,10 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
     app.openapi = document
     app.state.sessions = make_sessions(settings.database_url.get_secret_value())
     app.state.verifier = verifier
+    app.state.demo_enabled = settings.demo_enabled
+    if settings.demo_enabled:
+        app.state.tutor_provider = provider or DeterministicTutor()
+        app.state.retriever = DemoRetriever()
     app.state.migration_head = migration_head()
 
     @app.middleware("http")
@@ -96,7 +108,23 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
         request.state.request_id = str(uuid4())
         start, status = time.perf_counter(), 500
         try:
+            if settings.demo_enabled and request.method in {"POST", "PATCH", "PUT"}:
+                raw = bytearray()
+                try:
+                    async with asyncio.timeout(2):
+                        async for chunk in request.stream():
+                            raw.extend(chunk)
+                            if len(raw) > 16384:
+                                raise ApiError(
+                                    422, ErrorCode.validation_error, "Request body exceeds 16 KiB."
+                                )
+                    request._body = bytes(raw)
+                except TimeoutError:
+                    raise ApiError(504, ErrorCode.timeout, "Request body timed out.") from None
             response = await call_next(request)
+            status = response.status_code
+        except ApiError as exc:
+            response = fail(request, exc.status, exc.code, exc.message)
             status = response.status_code
         finally:
             route = request.scope.get("route")
@@ -111,9 +139,11 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
                     "duration_ms": round((time.perf_counter() - start) * 1000, 1),
                 },
             )
-        response.headers["X-Request-ID"] = request.state.request_id
+        response.headers.setdefault("X-Request-ID", request.state.request_id)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if settings.demo_enabled:
+            response.headers["X-Data-Status"] = "mock"
         return response
 
     def fail(request: Request, status: int, code: ErrorCode, message: str, headers=None):
@@ -125,11 +155,17 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
         }
-        return JSONResponse(error_body(rid, status, code, message), status, headers=headers)
+        body = error_body(rid, status, code, message)
+        if settings.demo_enabled:
+            body["status"] = "mock"
+            headers["X-Data-Status"] = "mock"
+        return JSONResponse(body, status, headers=headers)
 
     @app.exception_handler(ApiError)
     async def api_error(request: Request, exc: ApiError):
-        headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else {}
+        if exc.status == 429:
+            headers["Retry-After"] = "60"
         return fail(request, exc.status, exc.code, exc.message, headers)
 
     @app.exception_handler(RequestValidationError)
@@ -145,6 +181,8 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
 
     @app.exception_handler(OperationalError)
     async def database_down(request: Request, _):
+        if getattr(_.orig, "sqlstate", None) in {"57014", "55P03"}:
+            return fail(request, 504, ErrorCode.timeout, "Database request timed out.")
         log.warning("database_unavailable", extra={"request_id": request.state.request_id})
         return fail(
             request, 503, ErrorCode.dependency_unavailable, "Service temporarily unavailable."
@@ -178,7 +216,12 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
         return {"status": "ready", "database": "ok", "migrations": "current"}
 
     for op in OPERATIONS:
-        handler = IMPLEMENTED.get(op.name, disabled)
+        implemented = (
+            {**IMPLEMENTED, **reader.HANDLERS, **tutor.HANDLERS}
+            if settings.demo_enabled
+            else IMPLEMENTED
+        )
+        handler = implemented.get(op.name, disabled)
         app.add_api_route(
             op.path,
             handler,
@@ -187,4 +230,10 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
             status_code=op.code,
             response_model=None if handler is disabled else op.response,
         )
+    app.add_api_route(
+        "/v1/catalog/books/{book_id}/source.pdf",
+        reader.source_pdf if settings.demo_enabled else disabled,
+        methods=["GET"],
+        name="getSourcePdf",
+    )
     return app
