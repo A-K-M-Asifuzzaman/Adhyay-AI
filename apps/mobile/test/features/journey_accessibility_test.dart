@@ -217,6 +217,36 @@ void main() {
       });
     }
 
+    testWidgets(
+      'the home map ripple never starts under reduced motion (first frames)',
+      (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        // Measured before anything settles: a settle would let a short animation finish
+        // and hide it.
+        await pumpApp(
+          tester,
+          settle: false,
+          prefs: {
+            'reader.position':
+                '{"chapter":"demo-ch-1","section":"demo-sec-1-2","offset":0}',
+          },
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          find.text('Continue reading'),
+          findsOneWidget,
+          reason: 'map has a current stop',
+        );
+        expect(tester.hasRunningAnimations, isFalse);
+      },
+    );
+
     testWidgets('teacher progress is static while a turn runs', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
