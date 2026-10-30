@@ -125,12 +125,12 @@ class _AtlasMapState extends State<AtlasMap>
 class _Geometry {
   _Geometry(this.size, int count) : river = _river(size) {
     final metric = river.computeMetrics().first;
+    // Stops sit in the upper part: the continue panel overlaps the map's foot.
     stops = [
       for (var i = 0; i < count; i++)
         metric
             .getTangentForOffset(
-              metric.length *
-                  (count == 1 ? 0.5 : 0.12 + 0.76 * i / (count - 1)),
+              metric.length * (count == 1 ? 0.3 : 0.1 + 0.58 * i / (count - 1)),
             )!
             .position,
     ];

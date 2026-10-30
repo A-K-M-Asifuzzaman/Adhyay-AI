@@ -205,7 +205,11 @@ class _SourceHeader extends StatelessWidget {
         const SizedBox(height: Space.sm),
         Semantics(
           header: true,
-          child: Text(labels.join(', '), style: text.headlineSmall),
+          child: Text(
+            labels.join(', '),
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
         ),
       ],
     );

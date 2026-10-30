@@ -57,6 +57,12 @@ TextStyle _display(double size, double height, Color color) => TextStyle(
   letterSpacing: 0,
 );
 
+/// Display and headline text keep the operating system's scaler (and its curve) up to 1.5×;
+/// beyond that they stop growing so a 30px heading does not fill a phone at 200%.
+/// Body, reading text, labels and controls always take the full system factor.
+TextScaler headingScaler(BuildContext context) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+
 /// Long-form textbook reading: Tiro Bangla at 19/1.75 keeps conjuncts and matras clear.
 /// It scales with the operating-system text size like every other style.
 TextStyle readingStyle(AdhyayPalette p) => _display(19, 1.75, p.textPrimary);

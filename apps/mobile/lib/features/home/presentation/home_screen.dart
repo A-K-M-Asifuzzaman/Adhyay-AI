@@ -196,7 +196,11 @@ class _ContinuePanel extends ConsumerWidget {
             style: text.labelMedium,
           ),
           const SizedBox(height: Space.xs),
-          Text(section.title, style: text.headlineSmall),
+          Text(
+            section.title,
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
           Text('${book.title}, ${chapter.title}', style: text.bodyMedium),
           const SizedBox(height: Space.lg),
           Wrap(

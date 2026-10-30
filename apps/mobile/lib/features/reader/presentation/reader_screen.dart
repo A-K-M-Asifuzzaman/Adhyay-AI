@@ -233,7 +233,11 @@ class _SectionBody extends ConsumerWidget {
       const SizedBox(height: Space.lg),
       Semantics(
         header: true,
-        child: Text(section.title, style: text.headlineMedium),
+        child: Text(
+          section.title,
+          style: text.headlineMedium,
+          textScaler: headingScaler(context),
+        ),
       ),
       const SizedBox(height: Space.md),
     ];
@@ -262,7 +266,11 @@ class _SectionBody extends ConsumerWidget {
             padding: const EdgeInsets.only(top: Space.lg, bottom: Space.sm),
             child: Semantics(
               header: true,
-              child: Text(block.text, style: text.headlineSmall),
+              child: Text(
+                block.text,
+                style: text.headlineSmall,
+                textScaler: headingScaler(context),
+              ),
             ),
           ),
           ContentBlock.paragraph => Padding(

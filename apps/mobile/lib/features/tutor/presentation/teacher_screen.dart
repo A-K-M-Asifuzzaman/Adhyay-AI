@@ -111,7 +111,11 @@ class _QuestionHeading extends StatelessWidget {
         Text(l10n.teacherComposerLabel, style: text.labelMedium),
         Semantics(
           header: true,
-          child: Text(question, style: text.headlineSmall),
+          child: Text(
+            question,
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
         ),
         const SizedBox(height: Space.md),
       ],
@@ -276,13 +280,14 @@ class _Answer extends ConsumerWidget {
         if (isMock)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
-            child: Row(
+            // Wrap, not Row: at large text the label flows under the badge.
+            child: Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const DemoBadge(),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Text(l10n.teacherDemoAnswer, style: text.bodySmall),
-                ),
+                Text(l10n.teacherDemoAnswer, style: text.bodySmall),
               ],
             ),
           ),

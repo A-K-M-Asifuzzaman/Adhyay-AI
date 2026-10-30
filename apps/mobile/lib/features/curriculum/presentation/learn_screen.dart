@@ -44,6 +44,7 @@ class LearnScreen extends ConsumerWidget {
                   child: Text(
                     chapter.title,
                     style: Theme.of(context).textTheme.headlineSmall,
+                    textScaler: headingScaler(context),
                   ),
                 ),
                 const SizedBox(height: Space.sm),

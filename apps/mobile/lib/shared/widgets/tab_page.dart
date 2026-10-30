@@ -87,6 +87,7 @@ class TabPage extends StatelessWidget {
                                     style: Theme.of(
                                       context,
                                     ).textTheme.headlineMedium,
+                                    textScaler: headingScaler(context),
                                   ),
                                 ),
                               ],
