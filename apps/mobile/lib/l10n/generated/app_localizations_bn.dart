@@ -24,9 +24,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get tabPractice => 'অনুশীলন';
 
   @override
-  String get tabProfile => 'প্রোফাইল';
-
-  @override
   String get retry => 'আবার চেষ্টা করো';
 
   @override
@@ -71,21 +68,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'অধ্যায়ের প্রশ্নের উত্তর দাও এবং তোমার আসল উত্তর থেকে তৈরি অগ্রগতি দেখো।';
 
   @override
-  String get homeClassEmptyTitle => 'এখনো কোনো শ্রেণি বাছাই করা হয়নি';
-
-  @override
-  String get homeClassEmptyBody =>
-      'সাইন ইন করার পর তোমার শ্রেণি (৬–১০) ও মাধ্যম বেছে নাও, তাহলে এখানে তোমার বইগুলো দেখতে পাবে।';
-
-  @override
   String get learnTitle => 'তোমার লাইব্রেরি';
-
-  @override
-  String get learnEmptyTitle => 'এখনো কোনো পাঠ্যবই নেই';
-
-  @override
-  String get learnEmptyBody =>
-      'তোমার শ্রেণির যাচাইকৃত NCTB পাঠ্যবই যুক্ত হলে এখানে দেখা যাবে। নিশ্চিত উৎস ছাড়া অধ্যায় কোনো বই দেখায় না।';
 
   @override
   String get teacherTitle => 'এআই শিক্ষক';
@@ -99,10 +82,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get teacherComposerLabel => 'তোমার প্রশ্ন';
-
-  @override
-  String get teacherComposerHelper =>
-      'প্রশ্ন করতে আগে বইয়ের একটি অধ্যায় খোলো।';
 
   @override
   String get practiceTitle => 'অনুশীলন';
@@ -248,9 +227,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeChaptersTitle => 'এই বইয়ে';
-
-  @override
-  String get learnOpenPdf => 'মূল বই (PDF)';
 
   @override
   String get learnPdfOnly => 'শুধু মূল পৃষ্ঠা';

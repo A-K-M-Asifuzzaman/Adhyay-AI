@@ -24,9 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPractice => 'Practice';
 
   @override
-  String get tabProfile => 'Profile';
-
-  @override
   String get retry => 'Try again';
 
   @override
@@ -70,21 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Answer chapter questions and see progress built from your real answers.';
 
   @override
-  String get homeClassEmptyTitle => 'No class chosen yet';
-
-  @override
-  String get homeClassEmptyBody =>
-      'After you sign in, choose your class (6–10) and medium to see your books here.';
-
-  @override
   String get learnTitle => 'Your library';
-
-  @override
-  String get learnEmptyTitle => 'No textbooks yet';
-
-  @override
-  String get learnEmptyBody =>
-      'Books appear here once verified NCTB textbooks for your class are added. Adhyay never shows a book without a confirmed source.';
 
   @override
   String get teacherTitle => 'AI Teacher';
@@ -98,10 +81,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherComposerLabel => 'Your question';
-
-  @override
-  String get teacherComposerHelper =>
-      'Open a book chapter first to ask a question.';
 
   @override
   String get practiceTitle => 'Practice';
@@ -247,9 +226,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeChaptersTitle => 'In this book';
-
-  @override
-  String get learnOpenPdf => 'Original book (PDF)';
 
   @override
   String get learnPdfOnly => 'Original page only';

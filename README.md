@@ -10,7 +10,8 @@ Curriculum-grounded learning for NCTB Classes 6–10: read the textbook page, as
 
 | Area | Status |
 |---|---|
-| Flutter app: five-tab shell, light/dark design system, English/Bangla, typed API client | Working. Tests pass; checked on the iOS 26 simulator; Android debug APK builds |
+| Flutter app: app shell (four tabs since Phase 0C), light/dark design system, English/Bangla, typed API client | Working. Tests pass; checked on the iOS 26 simulator; Android debug APK builds |
+| Phase 0C reader-to-evidence journey (Living Atlas): chapter, reader, AI teacher, cited evidence, original PDF page | Working on a self-authored demonstration book and a deterministic demonstration tutor (no live AI). Tests pass; checked on the iOS 26.5 simulator and an Android 16 emulator |
 | FastAPI live service on PostgreSQL with Alembic migrations, health/readiness, error envelope | Working. Tests run against real PostgreSQL 16 |
 | `GET /v1/catalog/grades` (Classes 6–10) | Implemented. Requires identity verification, which arrives in S2 |
 | Firebase sign-in and token verification | Not started (S2). Authenticated routes fail closed |

@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'Practice'**
   String get tabPractice;
 
-  /// No description provided for @tabProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get tabProfile;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -212,35 +206,11 @@ abstract class AppLocalizations {
   /// **'Answer chapter questions and see progress built from your real answers.'**
   String get homeStepPracticeBody;
 
-  /// No description provided for @homeClassEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No class chosen yet'**
-  String get homeClassEmptyTitle;
-
-  /// No description provided for @homeClassEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'After you sign in, choose your class (6–10) and medium to see your books here.'**
-  String get homeClassEmptyBody;
-
   /// No description provided for @learnTitle.
   ///
   /// In en, this message translates to:
   /// **'Your library'**
   String get learnTitle;
-
-  /// No description provided for @learnEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No textbooks yet'**
-  String get learnEmptyTitle;
-
-  /// No description provided for @learnEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Books appear here once verified NCTB textbooks for your class are added. Adhyay never shows a book without a confirmed source.'**
-  String get learnEmptyBody;
 
   /// No description provided for @teacherTitle.
   ///
@@ -265,12 +235,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your question'**
   String get teacherComposerLabel;
-
-  /// No description provided for @teacherComposerHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a book chapter first to ask a question.'**
-  String get teacherComposerHelper;
 
   /// No description provided for @practiceTitle.
   ///
@@ -529,12 +493,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In this book'**
   String get homeChaptersTitle;
-
-  /// No description provided for @learnOpenPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'Original book (PDF)'**
-  String get learnOpenPdf;
 
   /// No description provided for @learnPdfOnly.
   ///
