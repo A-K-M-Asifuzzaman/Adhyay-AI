@@ -1,0 +1,190 @@
+[
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 1,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "start",
+    "data": {
+      "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 2,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "status",
+    "data": {
+      "stage": "retrieving"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 3,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "status",
+    "data": {
+      "stage": "verifying"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 4,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "citation",
+    "data": {
+      "revision_id": "demo-water-r1",
+      "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+      "offset_unit": "unicode_code_points",
+      "highlight_mode": "text_span_beside_pdf",
+      "id": "demo-r1-cite-1-evaporation",
+      "source_chunk_id": "demo-r1-p1-evaporation",
+      "source_page_id": "demo-r1-page-0",
+      "book_id": "demo-water",
+      "edition_id": "demo-original-2026",
+      "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+      "page_text_sha256": "0a8c604087ee0e88d392127ec58119083329c039f34722060dcbad5122a6fbad",
+      "pdf_page_index": 0,
+      "printed_page_label": "D-7",
+      "span_start": 86,
+      "span_end": 137,
+      "quote": "Evaporation changes liquid water into water vapour.",
+      "verification_status": "verified_excerpt"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 5,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "citation",
+    "data": {
+      "revision_id": "demo-water-r1",
+      "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+      "offset_unit": "unicode_code_points",
+      "highlight_mode": "text_span_beside_pdf",
+      "id": "demo-r1-cite-2-condensation",
+      "source_chunk_id": "demo-r1-p2-condensation",
+      "source_page_id": "demo-r1-page-1",
+      "book_id": "demo-water",
+      "edition_id": "demo-original-2026",
+      "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+      "page_text_sha256": "fde157ce3a980bff070653285f46a6d8a457cf5999fba40d07e1f6faca380ac6",
+      "pdf_page_index": 1,
+      "printed_page_label": "D-8",
+      "span_start": 87,
+      "span_end": 139,
+      "quote": "Condensation changes water vapour into liquid water.",
+      "verification_status": "verified_excerpt"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 6,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "status",
+    "data": {
+      "stage": "answering"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 7,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "delta",
+    "data": {
+      "text": "Evaporation changes liquid water into water vapour.\n\nCondensation changes water vapour into liquid water."
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "58aa3420-3b2b-4366-8fb9-06fab2b0d74b",
+    "sequence": 8,
+    "turn_id": "22c38440-c5a8-4cae-8863-f05b593170cc",
+    "event": "complete",
+    "data": {
+      "usage": {
+        "provider": "deterministic_demo",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": "0",
+        "pricing_version": "demo-zero-v1"
+      },
+      "answer_status": "grounded",
+      "text": "Evaporation changes liquid water into water vapour.\n\nCondensation changes water vapour into liquid water.",
+      "claims": [
+        {
+          "text": "Evaporation changes liquid water into water vapour.",
+          "citation_ids": [
+            "demo-r1-cite-1-evaporation"
+          ],
+          "support_status": "excerpt_only"
+        },
+        {
+          "text": "Condensation changes water vapour into liquid water.",
+          "citation_ids": [
+            "demo-r1-cite-2-condensation"
+          ],
+          "support_status": "excerpt_only"
+        }
+      ],
+      "citations": [
+        {
+          "revision_id": "demo-water-r1",
+          "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+          "offset_unit": "unicode_code_points",
+          "highlight_mode": "text_span_beside_pdf",
+          "id": "demo-r1-cite-1-evaporation",
+          "source_chunk_id": "demo-r1-p1-evaporation",
+          "source_page_id": "demo-r1-page-0",
+          "book_id": "demo-water",
+          "edition_id": "demo-original-2026",
+          "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+          "page_text_sha256": "0a8c604087ee0e88d392127ec58119083329c039f34722060dcbad5122a6fbad",
+          "pdf_page_index": 0,
+          "printed_page_label": "D-7",
+          "span_start": 86,
+          "span_end": 137,
+          "quote": "Evaporation changes liquid water into water vapour.",
+          "verification_status": "verified_excerpt"
+        },
+        {
+          "revision_id": "demo-water-r1",
+          "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+          "offset_unit": "unicode_code_points",
+          "highlight_mode": "text_span_beside_pdf",
+          "id": "demo-r1-cite-2-condensation",
+          "source_chunk_id": "demo-r1-p2-condensation",
+          "source_page_id": "demo-r1-page-1",
+          "book_id": "demo-water",
+          "edition_id": "demo-original-2026",
+          "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+          "page_text_sha256": "fde157ce3a980bff070653285f46a6d8a457cf5999fba40d07e1f6faca380ac6",
+          "pdf_page_index": 1,
+          "printed_page_label": "D-8",
+          "span_start": 87,
+          "span_end": 139,
+          "quote": "Condensation changes water vapour into liquid water.",
+          "verification_status": "verified_excerpt"
+        }
+      ],
+      "limitations": [
+        "DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+        "Exact excerpts only; no generative reasoning or curriculum validation."
+      ]
+    }
+  }
+]

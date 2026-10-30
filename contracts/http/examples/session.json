@@ -1,0 +1,20 @@
+{
+  "status": "mock",
+  "request_id": "36ccf343-f613-41dd-b13e-609a43262055",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "id": "26da7f61-7803-45d7-8775-085383f6d0f3",
+    "scope": {
+      "revision_id": "demo-water-r1",
+      "grade": 6,
+      "medium": "english",
+      "track": "general_secondary",
+      "edition_id": "demo-original-2026",
+      "book_id": "demo-water",
+      "chapter_ids": [
+        "demo-r1-changes"
+      ]
+    },
+    "mode": "explain"
+  }
+}
