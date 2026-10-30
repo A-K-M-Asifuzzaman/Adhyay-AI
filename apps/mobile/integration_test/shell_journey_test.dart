@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// On-device journey through the shell: every tab in Daylight, a theme switch from
-/// Profile, then every tab in Night Sky.
+/// On-device journey through the shell: every tab in Daylight, Profile from the profile
+/// button, a theme switch, then every tab in Night Sky.
 ///
 /// At each screen it prints `ADHYAY_SHOT:<name>` and holds briefly so a host script can
 /// capture a real simulator frame (`xcrun simctl io booted screenshot`), see
@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('five-tab shell in both themes', (tester) async {
+  testWidgets('four-tab shell and profile in both themes', (tester) async {
     // Start from a clean install state; the theme choice persists between runs.
     (await SharedPreferences.getInstance()).clear();
     await app.main();
@@ -33,17 +33,28 @@ void main() {
 
     const tabs = [
       ('Home', 'How a lesson works', 'home'),
-      ('Learn', 'No textbooks yet', 'learn'),
+      ('Learn', 'Your library', 'learn'),
       ('AI Teacher', 'Ask about a page you are reading', 'teacher'),
       ('Practice', 'No practice sets yet', 'practice'),
-      ('Profile', 'Appearance', 'profile'),
     ];
 
     for (final (tab, expected, name) in tabs) {
       await visit(tab, expected, 'light-$name');
     }
 
+    await tester.tap(
+      find.byTooltip('Profile and settings').hitTestable().first,
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance'), findsOneWidget);
+    debugPrint('ADHYAY_SHOT:light-profile');
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+
     await tester.tap(find.text('Night Sky'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(Theme.of(tester.element(nav)).brightness, Brightness.dark);
 
