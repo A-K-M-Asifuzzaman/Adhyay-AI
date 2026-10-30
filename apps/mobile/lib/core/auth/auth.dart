@@ -29,6 +29,10 @@ final ({String host, int port})? authEmulator = () {
   return (host: parts[0], port: port);
 }();
 
+/// Not a credential. Firebase Installations aborts the app unless the key has the shape of
+/// a Google API key (`A` + 38 word characters); the emulator ignores its value.
+const emulatorApiKey = 'Aemulator-only-not-a-real-key-000000000';
+
 @immutable
 class AuthUser {
   const AuthUser({required this.uid, this.email});
@@ -79,7 +83,7 @@ class FirebaseAuthGateway implements AuthGateway {
     // The emulator needs no real project, key or app: these are placeholders it accepts.
     final app = await Firebase.initializeApp(
       options: FirebaseOptions(
-        apiKey: 'emulator-only',
+        apiKey: emulatorApiKey,
         appId: defaultTargetPlatform == TargetPlatform.android
             ? '1:000000000000:android:0000000000000000'
             : '1:000000000000:ios:0000000000000000',

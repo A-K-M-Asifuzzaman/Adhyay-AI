@@ -255,6 +255,11 @@ void main() {
       expect(find.textContaining('Changes of state'), findsWidgets);
       await ask(tester, question);
 
+      expect(
+        tester.testTextInput.isVisible,
+        isFalse,
+        reason: 'the keyboard closes so the answer is not covered',
+      );
       expect(find.text('From 2 pages of the book'), findsOneWidget);
       expect(
         find.text('Prepared demonstration answer, not generated live'),
@@ -286,6 +291,11 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byType(TeacherScreen), findsOneWidget);
+      expect(
+        tester.testTextInput.isVisible,
+        isFalse,
+        reason: 'returning to the answer does not reopen the keyboard',
+      );
       expect(find.text('From 2 pages of the book'), findsOneWidget);
     },
   );

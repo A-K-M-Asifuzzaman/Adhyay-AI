@@ -44,15 +44,24 @@ Spacing uses a 4px scale (`Space`), touch targets are at least 48dp, and content
 
 ```sh
 flutter pub get
-flutter run                                   # debug: talks to http://127.0.0.1:8000 (iOS)
-                                              # or http://10.0.2.2:8000 (Android emulator)
-flutter run --dart-define=ADHYAY_API_BASE_URL=https://api.example.org   # any other origin
-flutter run --dart-define=ADHYAY_DATA_SOURCE=api   # book and tutor from the API instead of the demo
+flutter run                                   # bundled demonstration book, no network
 ```
+
+Against the local backend (see the root README for starting it and the Firebase Auth Emulator on loopback):
+
+```sh
+adb reverse tcp:8000 tcp:8000 && adb reverse tcp:9099 tcp:9099   # Android only
+flutter run \
+  --dart-define=ADHYAY_DATA_SOURCE=api \
+  --dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099 \
+  --dart-define=ADHYAY_EDITION_ID=demo-original-2026
+```
+
+Debug builds talk to `http://127.0.0.1:8000` on every platform (`ADHYAY_API_BASE_URL` overrides it); the backend accepts only loopback peers, so Android reaches it through `adb reverse`, not `10.0.2.2`. Sign-in uses Firebase email/password. The Auth Emulator is honoured only in debug and profile builds, only on a loopback host and a `demo-` project; release builds ignore it, and no production Firebase project is configured yet, so a release build reports sign-in as unavailable. Accounts created against the emulator are throwaway test accounts.
 
 The app never holds an AI provider key and never calls a model provider; every AI feature goes through the Adhyay API (ADR 0003 on the design branch). The demonstration book is generated, PDF and fixtures together, by `tool/demo_content/build_demo_textbook.py`.
 
-Start the API first: from the repo root run `make migrate && make api`. Release builds accept only an `https://` origin; without one, the app reports that no server is configured. Debug-only cleartext is limited to local networking: `NSAllowsLocalNetworking` on iOS, and the debug manifest on Android.
+Release builds accept only an `https://` origin; without one, the app reports that no server is configured. Debug-only cleartext is limited to local networking: `NSAllowsLocalNetworking` on iOS, and the debug manifest on Android.
 
 Deep links: `adhyay://app/home|learn|teacher|practice|profile`, plus `learn/chapter/<id>/section/<id>`, `learn/page/<id>` and `teacher/source/<citation-id>`.
 

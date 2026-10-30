@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhyay/core/api/api_client.dart';
+import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/content/models.dart';
 import 'package:adhyay/core/content/pdf_page_renderer.dart';
@@ -98,6 +99,10 @@ class Backend {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the emulator placeholder key has the shape Firebase requires', () {
+    expect(emulatorApiKey, matches(RegExp(r'^A[\w-]{38}$')));
+  });
 
   group('authentication on every request', () {
     test(

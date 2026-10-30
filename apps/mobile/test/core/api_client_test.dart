@@ -162,6 +162,31 @@ void main() {
     }
   });
 
+  test(
+    'a connection dropped mid-request is a retryable network error',
+    () async {
+      for (final cause in [
+        const HttpException(
+          'Connection closed before full header was received',
+        ),
+        const SocketException('Connection reset by peer'),
+      ]) {
+        final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+          ..httpClientAdapter = FakeAdapter(
+            (o) async => throw DioException(requestOptions: o, error: cause),
+          );
+        await expectLater(
+          ApiClient(dio).get('/x', (d) => d),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.code, 'code', ApiErrorCode.network)
+                .having((e) => e.retryable, 'retryable', isTrue),
+          ),
+        );
+      }
+    },
+  );
+
   test('health reads the live service probe', () async {
     final health = await clientReturning({
       'status': 'ok',

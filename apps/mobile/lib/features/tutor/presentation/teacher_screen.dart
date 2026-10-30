@@ -654,6 +654,10 @@ class _ComposerState extends ConsumerState<_Composer> {
 
   void _send() {
     if (widget.scope case final scope?) {
+      // Close the keyboard so the answer and its sources are not hidden behind it, and
+      // drop the field from the route's focus history so returning from a source page
+      // does not reopen it.
+      FocusManager.instance.primaryFocus?.unfocus();
       ref.read(teacherProvider.notifier).send(scope);
     }
   }

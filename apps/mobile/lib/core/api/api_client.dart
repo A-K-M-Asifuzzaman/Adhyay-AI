@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -79,6 +80,11 @@ class ApiException implements Exception {
         ApiErrorCode.network,
         retryable: true,
       ),
+      // A connection dropped mid-request (a server going away, or `adb reverse` with
+      // nothing listening behind it) is a network failure, not a malformed response.
+      DioExceptionType.unknown
+          when e.error is SocketException || e.error is HttpException =>
+        const ApiException(ApiErrorCode.network, retryable: true),
       // An HTTP error without a v1 envelope still keeps its meaning.
       _ => ApiException(switch (response?.statusCode) {
         401 => ApiErrorCode.unauthenticated,
