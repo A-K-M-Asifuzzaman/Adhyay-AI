@@ -477,32 +477,17 @@ def test_production_and_unconfigured_apps_fail_closed():
         create_app(Settings(env="test", database_url=URL, demo_enabled=True))
     ) as no_identity:
         assert no_identity.get(ASSET, headers=headers()).status_code == 503
-    with TestClient(create_app(Settings(env="production", database_url=URL), verifier)) as prod:
-        assert prod.get(ASSET, headers=headers()).json()["error"]["code"] == "capability_disabled"
+    with pytest.raises(ValueError, match="automated tests"):
+        create_app(Settings(env="production", database_url=URL), verifier)
+    with TestClient(create_app(Settings(env="production", database_url=URL))) as prod:
+        assert prod.get(ASSET).status_code == 401
     assert Settings.from_env({"ADHYAY_DATABASE_URL": URL}).demo_enabled is False
 
 
-def test_demo_entrypoint_gating_and_loopback_only(monkeypatch):
+def test_legacy_synthetic_token_entrypoint_is_retired():
     from services.api.demo import create_app as demo_app
 
-    monkeypatch.setenv("ADHYAY_DATABASE_URL", URL)
-    monkeypatch.setenv("ADHYAY_ENV", "development")
-    monkeypatch.delenv("ADHYAY_DEMO_ENABLED", raising=False)
-    with pytest.raises(RuntimeError):
-        demo_app()
-    monkeypatch.setenv("ADHYAY_DEMO_ENABLED", "true")
-    with TestClient(demo_app(), client=("192.0.2.1", 123)) as remote:
-        assert remote.get("/health").status_code == 403
-    with TestClient(demo_app(), client=("127.0.0.1", 123)) as local:
-        assert local.get("/health").status_code == 200
-        assert (
-            local.get(
-                "/v1/catalog/grades", headers={"Authorization": "Bearer demo-student-a"}
-            ).status_code
-            == 200
-        )
-    monkeypatch.setenv("ADHYAY_ENV", "production")
-    with pytest.raises(ValidationError):
+    with pytest.raises(RuntimeError, match="retired"):
         demo_app()
 
 

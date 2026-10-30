@@ -48,7 +48,9 @@ def migrated():
 
 def make_client(url=URL, verifier=fake_verifier, env="test"):
     settings = Settings(env=env, database_url=url)
-    return TestClient(create_app(settings, verifier), raise_server_exceptions=False)
+    return TestClient(
+        create_app(settings, verifier if env == "test" else None), raise_server_exceptions=False
+    )
 
 
 @pytest.fixture

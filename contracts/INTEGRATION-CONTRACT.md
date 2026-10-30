@@ -29,7 +29,7 @@ Every `/v1` request, including PDF and SSE, carries `Authorization: Bearer <runt
 | GET `/v1/tutor/turns/{turn_id}/events` | `Last-Event-ID` optional nonnegative integer; authenticated SSE replay |
 | GET `/v1/capabilities` | Reader/tutor on only for demo; assessments/analytics/uploads/JEV off |
 
-Pagination is `cursor` decimal offset and `limit` 1–100; follow next_cursor. There is no edition-discovery endpoint, subject query on books, glossary endpoint or structured figure/table/equation schema in this slice. Filter by returned subject_id; do not invent selectors. Empty grade/medium/edition combinations return empty lists, never arbitrary substitution. Pin returned revision explicitly thereafter. Omission is legacy-compatible only when exactly one approved revision exists; ambiguity returns 409 version_mismatch. Stale/foreign source IDs return 404. IDs match `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`.
+Pagination is `cursor` decimal offset and `limit` 1–100; follow next_cursor. There is no edition-discovery endpoint, subject query on books, glossary endpoint or structured figure/table/equation schema in this slice. Filter by returned subject_id; do not invent selectors. Empty grade/medium/edition combinations return empty lists, never arbitrary substitution. Pin returned revision explicitly thereafter. Omission is legacy-compatible only when exactly one approved revision exists; ambiguity returns 409 version_mismatch. Stale/foreign source IDs return 404. IDs match `^[A-Za-z0-9_.:-]+$`, length 1–128.
 
 ## Approved fixture and structured reader
 
@@ -63,7 +63,7 @@ Server UID comes solely from verified bearer. Every tutor operation filters owne
 
 ## Compatibility and scope
 
-No endpoint rename, removed field, new required JSON field or OpenAPI version change is planned. Explicit environment auth modes and rejection of emulator variables in signed/production configurations are intentional startup-security restrictions. Existing public-string demo entrypoint is legacy, not the Phase 0E authenticated path. Existing injected test identities remain tests only. Any further incompatible change must be recorded here before consumption.
+No endpoint rename, removed field, new required JSON field or OpenAPI version change is planned. Explicit environment auth modes and rejection of emulator variables in signed/production configurations are intentional startup-security restrictions. The old public-string demo entrypoint is retired; it now refuses startup and directs callers to the Auth Emulator. Production/development reject injected test verifiers; only env=test permits them. This intentionally removes an insecure development shortcut without changing HTTP routes. Existing injected test identities remain tests only. Any further incompatible change must be recorded here before consumption.
 
 Machine-readable requests: `requests.json`; captured actual Phase 0C responses/events in `examples/` (IDs in these captures are examples, not reusable sessions). OpenAPI: `contracts/openapi.json`, generated from contracts/build.py and schemas.py. The separate 19-case `audit-requirements.json` maps every failed audit assertion; D01 missing auth, D10 privacy, D12 zoom/accessibility are additional review findings, not invented twentieth assertions.
 

@@ -21,7 +21,7 @@ from services.api.sources import (
     checked_pdf,
 )
 
-DB = Annotated[Session, Depends(get_db)]
+DB = Annotated[Session, Depends(get_db, scope="function")]
 User = Annotated[Principal, Depends(current_principal)]
 
 

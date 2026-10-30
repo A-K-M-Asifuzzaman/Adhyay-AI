@@ -4,6 +4,7 @@ operation not yet implemented answers 503 `capability_disabled` instead of mock 
 import asyncio
 import json
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -74,6 +75,8 @@ def disabled(_: Annotated[Principal, Depends(current_principal)]):
 async def lifespan(app: FastAPI):
     yield
     app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
+    if app.state.firebase_verifier is not None:
+        app.state.firebase_verifier.close()
 
 
 def create_app(
@@ -84,6 +87,19 @@ def create_app(
     settings = settings or Settings.from_env()
     if provider is not None and not settings.demo_enabled:
         raise ValueError("Injected tutor providers require explicit demo activation")
+    if verifier is not None and settings.env != "test":
+        raise ValueError("Injected identity verifiers are restricted to automated tests")
+    if (
+        settings.auth_mode != "firebase_emulator"
+        and os.environ.get("FIREBASE_AUTH_EMULATOR_HOST") is not None
+    ):
+        raise ValueError("Emulator SDK configuration forbidden outside explicit emulator mode")
+    firebase_verifier = None
+    if verifier is None and settings.auth_mode != "disabled":
+        from services.api.firebase_identity import FirebaseVerifier
+
+        firebase_verifier = FirebaseVerifier(settings)
+        verifier = firebase_verifier
     configure_logging(settings)
     public_docs = settings.env != "production"
     app = FastAPI(
@@ -97,6 +113,7 @@ def create_app(
     app.openapi = document
     app.state.sessions = make_sessions(settings.database_url.get_secret_value())
     app.state.verifier = verifier
+    app.state.firebase_verifier = firebase_verifier
     app.state.demo_enabled = settings.demo_enabled
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
@@ -108,6 +125,10 @@ def create_app(
         request.state.request_id = str(uuid4())
         start, status = time.perf_counter(), 500
         try:
+            if settings.auth_mode == "firebase_emulator" and (
+                request.client is None or request.client.host not in {"127.0.0.1", "::1"}
+            ):
+                raise ApiError(403, ErrorCode.forbidden, "Local emulator access only.")
             if settings.demo_enabled and request.method in {"POST", "PATCH", "PUT"}:
                 raw = bytearray()
                 try:

@@ -1,4 +1,4 @@
-"""Bearer-token seam. S2 plugs in Firebase ID-token verification; until then requests fail closed."""
+"""Bearer-token seam. Firebase Admin verifies identity; unconfigured requests fail closed."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -23,7 +23,12 @@ TokenVerifier = Callable[[str], Principal]
 
 def current_principal(request: Request) -> Principal:
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not token:
+    if (
+        scheme.lower() != "bearer"
+        or not token
+        or len(token) > 16384
+        or any(c.isspace() for c in token)
+    ):
         raise ApiError(401, ErrorCode.unauthenticated, "Sign in to continue.")
     verifier: TokenVerifier | None = request.app.state.verifier
     if verifier is None:

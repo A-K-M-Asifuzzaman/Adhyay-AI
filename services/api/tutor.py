@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from fastapi import Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select, text
 
 from services.api.grounding import verify_answer
@@ -42,6 +43,19 @@ def replay(row, fp, code):
     if row.fingerprint != fp:
         raise ApiError(409, ErrorCode.conflict, "Idempotency key reused with different input.")
     return JSONResponse(row.response, code, headers={"X-Request-ID": row.response["request_id"]})
+
+
+def event_data(answer, turn_id):
+    """One canonical finite transcript for acceptance and durable replay validation."""
+    return [
+        ("start", {"turn_id": turn_id}),
+        ("status", {"stage": "retrieving"}),
+        ("status", {"stage": "verifying"}),
+        *[("citation", c.model_dump(mode="json")) for c in answer.citations],
+        ("status", {"stage": "answering"}),
+        ("delta", {"text": answer.text}),
+        ("complete", answer.model_dump(mode="json")),
+    ]
 
 
 def create_session(request: Request, user: User, db: DB, body: SessionCreate, idempotency_key: Key):
@@ -88,7 +102,8 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
 async def create_turn(
     request: Request, user: User, db: DB, session_id: Id, body: TurnCreate, idempotency_key: Key
 ):
-    owner_lock(db, user.uid)
+    # Waiting on another request's transaction must not block this worker's event loop.
+    await run_in_threadpool(owner_lock, db, user.uid)
     session = db.scalar(
         select(TutorSessionRow).where(
             TutorSessionRow.id == session_id, TutorSessionRow.owner_uid == user.uid
@@ -165,14 +180,8 @@ async def create_turn(
         )
         events.append(EVENT.validate_python(payload).model_dump(mode="json"))
 
-    event("start", {"turn_id": tid})
-    event("status", {"stage": "retrieving"})
-    event("status", {"stage": "verifying"})
-    for citation in answer.citations:
-        event("citation", citation.model_dump(mode="json"))
-    event("status", {"stage": "answering"})
-    event("delta", {"text": answer.text})
-    event("complete", answer.model_dump(mode="json"))
+    for name, data in event_data(answer, tid):
+        event(name, data)
     db.add(
         TutorTurnRow(
             id=tid,
@@ -210,8 +219,30 @@ def read_events(
 
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
-    verify_answer(Answer.model_validate(row.events[-1]["data"]), records, scope)
-    pending = [e for e in row.events if e["sequence"] > last_event_id]
+    try:
+        values = [EVENT.validate_python(e).model_dump(mode="json") for e in row.events]
+        if (
+            not values
+            or values[0]["event"] != "start"
+            or values[-1]["event"] != "complete"
+            or any(
+                e["sequence"] != i + 1
+                or e["status"] != "mock"
+                or e["turn_id"] != turn_id
+                or e["request_id"] != row.response["request_id"]
+                for i, e in enumerate(values)
+            )
+            or any(e["event"] == "complete" for e in values[:-1])
+        ):
+            raise ValueError("Invalid persisted event log")
+        answer = verify_answer(Answer.model_validate(values[-1]["data"]), records, scope)
+        if [(e["event"], e["data"]) for e in values] != event_data(answer, turn_id):
+            raise ValueError("Event transcript differs from verified answer")
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise ApiError(
+            503, ErrorCode.dependency_unavailable, "Saved evidence unavailable."
+        ) from None
+    pending = [e for e in values if e["sequence"] > last_event_id]
 
     async def stream():
         for e in pending:
