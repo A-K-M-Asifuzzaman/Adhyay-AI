@@ -50,9 +50,29 @@ class FakePdfRenderer implements PdfPageRenderer {
   }
 }
 
-void setScreen(WidgetTester tester, Size size) {
-  tester.view.physicalSize = size * 3;
-  tester.view.devicePixelRatio = 3;
+/// Serves the real demo PDF pages, rasterised once by PDFKit into test/fixtures/pdf_pages,
+/// so rendered screens show the actual page.
+class PageImageRenderer extends FakePdfRenderer {
+  @override
+  Future<RenderedPdfPage> render({
+    required String documentKey,
+    required Future<Uint8List> Function() bytes,
+    required int pageIndex,
+    required int widthPx,
+  }) async {
+    requests.add(pageIndex);
+    return RenderedPdfPage(
+      png: File('test/fixtures/pdf_pages/p$pageIndex.png').readAsBytesSync(),
+      width: 700,
+      height: 993,
+      pageCount: 5,
+    );
+  }
+}
+
+void setScreen(WidgetTester tester, Size size, {double dpr = 3}) {
+  tester.view.physicalSize = size * dpr;
+  tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
 }
 
@@ -67,12 +87,16 @@ Future<SharedPreferences> pumpApp(
   PdfPageRenderer? pdf,
   TutorRepository? tutor,
   bool settle = true,
+  double dpr = 3,
 }) async {
-  setScreen(tester, size);
+  setScreen(tester, size, dpr: dpr);
   SharedPreferences.setMockInitialValues(prefs);
   final store = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
+      // A fresh key per call: each pumpApp is a cold start with new provider state,
+      // never an update of the previous tree.
+      key: UniqueKey(),
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(store),

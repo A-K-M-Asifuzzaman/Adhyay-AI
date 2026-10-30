@@ -27,14 +27,30 @@ void main() {
           );
           expect(contrast(p.success, bg), greaterThanOrEqualTo(4.5));
         }
-        for (final bg in [p.canvas, p.surface]) {
-          // Action-coloured text is only allowed on canvas and surface (see AdhyayPalette).
+        for (final bg in [p.canvas, p.surface, p.surfaceMuted]) {
           expect(
-            contrast(p.action, bg),
+            contrast(p.actionInk, bg),
             greaterThanOrEqualTo(4.5),
-            reason: 'text buttons',
+            reason: 'text buttons, links and glossary terms',
           );
         }
+        expect(
+          contrast(p.onSignal, p.signal),
+          greaterThanOrEqualTo(4.5),
+          reason: 'source number on its badge',
+        );
+        for (final bg in [p.canvas, p.surface]) {
+          expect(
+            contrast(p.signal, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: 'reference marks in answer text',
+          );
+        }
+        expect(
+          contrast(p.textPrimary, p.highlight),
+          greaterThanOrEqualTo(4.5),
+          reason: 'cited passage on its highlight',
+        );
         expect(
           contrast(p.onAction, p.action),
           greaterThanOrEqualTo(4.5),
