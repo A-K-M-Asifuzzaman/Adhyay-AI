@@ -13,6 +13,7 @@ Future<void> main() async {
   for (final (family, file) in [
     ('Inter', 'Inter'),
     ('Noto Sans Bengali', 'NotoSansBengali'),
+    ('Tiro Bangla', 'TiroBangla'),
   ]) {
     LicenseRegistry.addLicense(() async* {
       yield LicenseEntryWithLineBreaks([

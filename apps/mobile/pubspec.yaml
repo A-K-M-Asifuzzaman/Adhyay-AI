@@ -29,6 +29,10 @@ flutter:
   assets:
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/NotoSansBengali-OFL.txt
+    - assets/fonts/TiroBangla-OFL.txt
+    # Self-authored demonstration textbook (not NCTB): tool/demo_content/build_demo_textbook.py
+    - assets/demo/demo_textbook.json
+    - assets/demo/demo_textbook.pdf
   # Variable fonts (SIL OFL 1.1). Weights are applied through the `wght` axis in app/theme.
   fonts:
     - family: Inter
@@ -37,3 +41,6 @@ flutter:
     - family: NotoSansBengali
       fonts:
         - asset: assets/fonts/NotoSansBengali.ttf
+    - family: TiroBangla
+      fonts:
+        - asset: assets/fonts/TiroBangla.ttf
