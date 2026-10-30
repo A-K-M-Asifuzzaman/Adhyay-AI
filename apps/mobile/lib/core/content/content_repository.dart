@@ -1,22 +1,28 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../auth/auth.dart';
+import '../settings/settings.dart';
 import 'models.dart';
 
 /// Where book content comes from. The demo adapter reads the bundled, self-authored
-/// demonstration textbook; the API adapter reads the same contract shapes over Dio.
+/// demonstration textbook; the API adapter reads the backend catalogue over Dio. Every
+/// request after book discovery pins the book's revision.
 abstract interface class ContentRepository {
   Future<Book> activeBook();
-  Future<List<Chapter>> chapters(String bookId);
-  Future<List<Section>> sections(String chapterId);
-  Future<SourcePage> page(String pageId);
-  Future<Citation> citation(String citationId);
-  Future<Uint8List> sourcePdf(Book book);
+  Future<List<Chapter>> chapters(String bookId, String? revisionId);
+  Future<List<Section>> sections(String chapterId, String? revisionId);
+  Future<SourcePage> page(String pageId, String? revisionId);
+  Future<Citation> citation(String citationId, String? revisionId);
 
-  /// Client-side glossary (proposed; the contract has none yet). Empty when unavailable.
+  /// The original PDF at a page's or citation's `pdf_asset_path`.
+  Future<Uint8List> sourcePdf(String assetPath);
+
+  /// Client-side glossary (the contract has none). Empty when unavailable.
   Future<List<GlossaryEntry>> glossary();
 }
 
@@ -26,6 +32,86 @@ const dataSource = String.fromEnvironment(
   'ADHYAY_DATA_SOURCE',
   defaultValue: 'demo',
 );
+
+/// True when content and the teacher come from the backend (overridable in tests).
+final usesApiProvider = Provider<bool>((ref) => dataSource == 'api');
+
+/// The textbook edition this build serves. The contract has no edition discovery, so the
+/// edition is deployment configuration (`--dart-define=ADHYAY_EDITION_ID=…`).
+const catalogueEditionId = String.fromEnvironment('ADHYAY_EDITION_ID');
+
+final catalogueEditionProvider = Provider<String>((ref) => catalogueEditionId);
+
+/// The learner's class, medium and subject. Books are only ever looked up for exactly this
+/// choice; nothing else is substituted when it has no book.
+@immutable
+class CatalogueSelection {
+  const CatalogueSelection({
+    required this.grade,
+    required this.medium,
+    this.subjectId,
+  });
+
+  final int grade;
+
+  /// `bangla` or `english`.
+  final String medium;
+  final String? subjectId;
+
+  Map<String, Object?> toJson() => {
+    'grade': grade,
+    'medium': medium,
+    'subject': subjectId,
+  };
+
+  static CatalogueSelection? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final grade = json['grade'];
+    final medium = json['medium'];
+    if (grade is! int || medium is! String) return null;
+    return CatalogueSelection(
+      grade: grade,
+      medium: medium,
+      subjectId: json['subject'] as String?,
+    );
+  }
+}
+
+/// Saved per learner under `private.<uid>.`, which sign-out deletes.
+class CatalogueSelectionController extends Notifier<CatalogueSelection?> {
+  String? get _key {
+    final owner = ref.read(sessionOwnerProvider);
+    return owner == null ? null : 'private.$owner.catalogue';
+  }
+
+  @override
+  CatalogueSelection? build() {
+    ref.watch(sessionOwnerProvider);
+    final key = _key;
+    final raw = key == null
+        ? null
+        : ref.read(sharedPreferencesProvider).getString(key);
+    try {
+      return raw == null ? null : CatalogueSelection.fromJson(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  void choose(CatalogueSelection selection) {
+    state = selection;
+    if (_key case final key?) {
+      ref
+          .read(sharedPreferencesProvider)
+          .setString(key, jsonEncode(selection.toJson()));
+    }
+  }
+}
+
+final catalogueSelectionProvider =
+    NotifierProvider<CatalogueSelectionController, CatalogueSelection?>(
+      CatalogueSelectionController.new,
+    );
 
 class DemoBundle {
   DemoBundle(Map<String, Object?> json)
@@ -83,12 +169,19 @@ class DemoContentRepository implements ContentRepository {
 
   static Never _missing() => throw const ApiException(ApiErrorCode.notFound);
 
+  /// The bundle holds exactly one revision; asking for any other one finds nothing.
+  Future<DemoBundle> _at(String? revisionId) async {
+    final b = await _bundle();
+    if (revisionId != null && revisionId != b.book.revisionId) _missing();
+    return b;
+  }
+
   @override
   Future<Book> activeBook() async => (await _bundle()).book;
 
   @override
-  Future<List<Chapter>> chapters(String bookId) async {
-    final b = await _bundle();
+  Future<List<Chapter>> chapters(String bookId, String? revisionId) async {
+    final b = await _at(revisionId);
     return [
       for (final c in b.chapters)
         if (c.bookId == bookId) c,
@@ -96,21 +189,22 @@ class DemoContentRepository implements ContentRepository {
   }
 
   @override
-  Future<List<Section>> sections(String chapterId) async => [
-    for (final s in (await _bundle()).sections)
-      if (s.chapterId == chapterId) s,
-  ];
+  Future<List<Section>> sections(String chapterId, String? revisionId) async =>
+      [
+        for (final s in (await _at(revisionId)).sections)
+          if (s.chapterId == chapterId) s,
+      ];
 
   @override
-  Future<SourcePage> page(String pageId) async =>
-      (await _bundle()).pages[pageId] ?? _missing();
+  Future<SourcePage> page(String pageId, String? revisionId) async =>
+      (await _at(revisionId)).pages[pageId] ?? _missing();
 
   @override
-  Future<Citation> citation(String citationId) async =>
-      (await _bundle()).citations[citationId] ?? _missing();
+  Future<Citation> citation(String citationId, String? revisionId) async =>
+      (await _at(revisionId)).citations[citationId] ?? _missing();
 
   @override
-  Future<Uint8List> sourcePdf(Book book) async {
+  Future<Uint8List> sourcePdf(String assetPath) async {
     final data = await rootBundle.load(DemoBundle.pdfAsset);
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
@@ -119,87 +213,189 @@ class DemoContentRepository implements ContentRepository {
   Future<List<GlossaryEntry>> glossary() async => (await _bundle()).glossary;
 }
 
-/// Catalogue routes from contract `1.0.0-draft.1`, plus the proposed source PDF route.
+/// The backend catalogue (Phase 0E contract): grade, medium and edition select the books;
+/// the chosen subject picks one of them; every later request pins its revision.
 class ApiContentRepository implements ContentRepository {
-  ApiContentRepository(this._api, {this.grade = 7, this.medium = 'bangla'});
+  ApiContentRepository(
+    this._api, {
+    required this.selection,
+    this.editionId = catalogueEditionId,
+  });
 
   final ApiClient _api;
+  final CatalogueSelection? selection;
+  final String editionId;
 
-  /// Until class selection exists (sign-in slice), the active book is the first book for
-  /// this grade and medium.
-  final int grade;
-  final String medium;
+  static String _q(String path, Map<String, Object?> query) {
+    final params = {
+      for (final MapEntry(:key, :value) in query.entries)
+        if (value != null) key: '$value',
+    };
+    return params.isEmpty
+        ? path
+        : '$path?${Uri(queryParameters: params).query}';
+  }
 
-  List<T> _items<T>(Object? data, T Function(Map<String, Object?>) parse) => [
-    for (final item in (asJson(data)['items'] as List? ?? const []))
-      parse(asJson(item)),
-  ];
+  /// Every page of a list endpoint (`cursor`/`next_cursor`).
+  Future<List<T>> _all<T>(
+    String path,
+    Map<String, Object?> query,
+    T Function(Map<String, Object?>) parse,
+  ) async {
+    final items = <T>[];
+    String? cursor;
+    do {
+      final page = await _api.get(
+        _q(path, {...query, 'cursor': ?cursor}),
+        (data) => asJson(data),
+      );
+      items.addAll([
+        for (final item in (page.data['items'] as List? ?? const []))
+          parse(asJson(item)),
+      ]);
+      cursor = page.data['next_cursor']?.toString();
+    } while (cursor != null);
+    return items;
+  }
+
+  /// Grades the catalogue offers.
+  Future<List<int>> grades() =>
+      _all('/v1/catalog/grades', const {}, (json) => json['grade']! as int);
+
+  /// Subjects for a grade and medium in this build's edition.
+  Future<List<({String id, String title})>> subjects(
+    int grade,
+    String medium,
+  ) => _all(
+    '/v1/catalog/subjects',
+    {'grade': grade, 'medium': medium, 'edition_id': editionId},
+    (json) => (id: json['id']! as String, title: json['title']! as String),
+  );
 
   @override
   Future<Book> activeBook() async {
-    final books = await _api.get(
-      '/v1/catalog/books?grade=$grade&medium=$medium',
-      (data) => _items(data, Book.fromJson),
-    );
-    if (books.data.isEmpty) throw const ApiException(ApiErrorCode.notFound);
-    return books.data.first;
+    final choice = selection;
+    if (editionId.isEmpty) {
+      throw const ApiException(ApiErrorCode.notConfigured);
+    }
+    if (choice == null || choice.subjectId == null) {
+      throw const ApiException(ApiErrorCode.noSelection);
+    }
+    final books = await _all('/v1/catalog/books', {
+      'grade': choice.grade,
+      'medium': choice.medium,
+      'edition_id': editionId,
+    }, Book.fromJson);
+    // The server already filters; re-check so a different edition is never shown in its place.
+    for (final b in books) {
+      if (b.subjectId == choice.subjectId &&
+          b.editionId == editionId &&
+          b.medium == choice.medium &&
+          b.grades.contains(choice.grade) &&
+          b.revisionId != null) {
+        return b;
+      }
+    }
+    throw const ApiException(ApiErrorCode.notFound);
   }
 
   @override
-  Future<List<Chapter>> chapters(String bookId) async => (await _api.get(
-    '/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters',
-    (data) => _items(data, Chapter.fromJson),
-  )).data;
+  Future<List<Chapter>> chapters(String bookId, String? revisionId) async =>
+      (await _all('/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters', {
+        'revision_id': revisionId,
+      }, Chapter.fromJson))..sort((a, z) => a.order.compareTo(z.order));
 
   @override
-  Future<List<Section>> sections(String chapterId) async => (await _api.get(
+  Future<List<Section>> sections(String chapterId, String? revisionId) => _all(
     '/v1/catalog/chapters/${Uri.encodeComponent(chapterId)}/sections',
-    (data) => _items(data, Section.fromJson),
-  )).data;
-
-  @override
-  Future<SourcePage> page(String pageId) async => (await _api.get(
-    '/v1/catalog/pages/${Uri.encodeComponent(pageId)}',
-    (data) => SourcePage.fromJson(asJson(data)),
-  )).data;
-
-  @override
-  Future<Citation> citation(String citationId) async => (await _api.get(
-    '/v1/catalog/citations/${Uri.encodeComponent(citationId)}',
-    (data) => Citation.fromJson(asJson(data)),
-  )).data;
-
-  @override
-  Future<Uint8List> sourcePdf(Book book) => _api.getBytes(
-    '/v1/catalog/books/${Uri.encodeComponent(book.id)}/source.pdf',
-    query: {'revision_id': ?book.revisionId},
+    {'revision_id': revisionId},
+    Section.fromJson,
   );
+
+  @override
+  Future<SourcePage> page(String pageId, String? revisionId) async =>
+      (await _api.get(
+        _q('/v1/catalog/pages/${Uri.encodeComponent(pageId)}', {
+          'revision_id': revisionId,
+        }),
+        (data) => SourcePage.fromJson(asJson(data)),
+      )).data;
+
+  @override
+  Future<Citation> citation(String citationId, String? revisionId) async =>
+      (await _api.get(
+        _q('/v1/catalog/citations/${Uri.encodeComponent(citationId)}', {
+          'revision_id': revisionId,
+        }),
+        (data) => Citation.fromJson(asJson(data)),
+      )).data;
+
+  @override
+  Future<Uint8List> sourcePdf(String assetPath) {
+    // Server-supplied, so only a path on this API's own catalogue is followed.
+    if (!assetPath.startsWith('/v1/catalog/books/')) {
+      throw const ApiException(ApiErrorCode.badResponse);
+    }
+    return _api.getBytes(assetPath);
+  }
 
   @override
   Future<List<GlossaryEntry>> glossary() async => const [];
 }
 
+/// Rebuilt when the learner or their class choice changes, which drops every cached
+/// catalogue response with it.
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
-  if (dataSource == 'api') {
-    return ApiContentRepository(ref.watch(apiClientProvider));
+  ref.watch(sessionOwnerProvider);
+  if (ref.watch(usesApiProvider)) {
+    return ApiContentRepository(
+      ref.watch(apiClientProvider),
+      selection: ref.watch(catalogueSelectionProvider),
+      editionId: ref.watch(catalogueEditionProvider),
+    );
   }
   return DemoContentRepository(() => ref.read(demoBundleProvider.future));
 });
+
+ApiContentRepository? _apiRepository(Ref ref) =>
+    switch (ref.watch(contentRepositoryProvider)) {
+      final ApiContentRepository api => api,
+      _ => null,
+    };
+
+final gradesProvider = FutureProvider<List<int>>(
+  (ref) async => await _apiRepository(ref)?.grades() ?? const [],
+);
+
+final subjectsProvider =
+    FutureProvider.family<
+      List<({String id, String title})>,
+      ({int grade, String medium})
+    >(
+      (ref, key) async =>
+          await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
+          const [],
+    );
 
 final activeBookProvider = FutureProvider<Book>(
   (ref) => ref.watch(contentRepositoryProvider).activeBook(),
 );
 
-final chaptersProvider = FutureProvider.family<List<Chapter>, String>(
-  (ref, bookId) => ref.watch(contentRepositoryProvider).chapters(bookId),
+/// A record id pinned to the revision it was read from.
+typedef Pinned = ({String id, String? revision});
+
+final chaptersProvider = FutureProvider.family<List<Chapter>, Pinned>(
+  (ref, key) =>
+      ref.watch(contentRepositoryProvider).chapters(key.id, key.revision),
 );
 
-final sectionsProvider = FutureProvider.family<List<Section>, String>(
-  (ref, chapterId) => ref.watch(contentRepositoryProvider).sections(chapterId),
+final sectionsProvider = FutureProvider.family<List<Section>, Pinned>(
+  (ref, key) =>
+      ref.watch(contentRepositoryProvider).sections(key.id, key.revision),
 );
 
-final sourcePageProvider = FutureProvider.family<SourcePage, String>(
-  (ref, pageId) => ref.watch(contentRepositoryProvider).page(pageId),
+final sourcePageProvider = FutureProvider.family<SourcePage, Pinned>(
+  (ref, key) => ref.watch(contentRepositoryProvider).page(key.id, key.revision),
 );
 
 final glossaryProvider = FutureProvider<List<GlossaryEntry>>(
@@ -211,12 +407,30 @@ typedef BookOutline = ({Book book, List<(Chapter, List<Section>)> chapters});
 
 final bookOutlineProvider = FutureProvider<BookOutline>((ref) async {
   final book = await ref.watch(activeBookProvider.future);
-  final chapters = await ref.watch(chaptersProvider(book.id).future);
+  final chapters = await ref.watch(
+    chaptersProvider((id: book.id, revision: book.revisionId)).future,
+  );
   return (
     book: book,
     chapters: [
       for (final c in chapters)
-        (c, await ref.watch(sectionsProvider(c.id).future)),
+        (
+          c,
+          await ref.watch(
+            sectionsProvider((id: c.id, revision: book.revisionId)).future,
+          ),
+        ),
     ],
   );
 });
+
+/// "Try again" for anything built on the catalogue: drops the whole chain, including the
+/// failed upstream request, rather than only the provider that showed the error.
+void retryCatalogue(WidgetRef ref) {
+  ref
+    ..invalidate(activeBookProvider)
+    ..invalidate(chaptersProvider)
+    ..invalidate(sectionsProvider)
+    ..invalidate(sourcePageProvider)
+    ..invalidate(bookOutlineProvider);
+}

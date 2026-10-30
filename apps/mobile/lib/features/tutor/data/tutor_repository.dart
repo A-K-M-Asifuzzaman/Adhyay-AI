@@ -4,41 +4,90 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/text_spans.dart';
 
-/// What the teacher may search. Mirrors contract `Scope`.
+/// What the teacher may search. Mirrors contract `Scope`: one exact book revision and the
+/// chapters within it (the server requires at least one).
 @immutable
 class TutorScope {
-  const TutorScope({required this.book, this.chapter});
+  const TutorScope({
+    required this.book,
+    required this.chapter,
+    required this.grade,
+  });
 
   final Book book;
+  final Chapter chapter;
+  final int grade;
 
-  /// Null searches the whole book.
-  final Chapter? chapter;
+  /// Answers are asked for in the book's own language, not the interface language.
+  String get language => book.medium == 'english' ? 'en' : 'bn';
 
   Map<String, Object?> toJson() => {
-    'grade': book.grades.first,
-    'medium': 'bangla',
-    'track': 'general_secondary',
+    'grade': grade,
+    'medium': book.medium ?? 'bangla',
+    'track': book.track ?? 'general_secondary',
     'edition_id': book.editionId,
     'book_id': book.id,
-    'chapter_ids': [?chapter?.id],
     'revision_id': ?book.revisionId,
+    'chapter_ids': [chapter.id],
   };
+
+  List<Object?> get _identity => [
+    grade,
+    book.medium,
+    book.track,
+    book.editionId,
+    book.id,
+    book.revisionId,
+    chapter.id,
+  ];
 
   @override
   bool operator ==(Object other) =>
-      other is TutorScope &&
-      other.book.id == book.id &&
-      other.chapter?.id == chapter?.id;
+      other is TutorScope && listEquals(other._identity, _identity);
 
   @override
-  int get hashCode => Object.hash(book.id, chapter?.id);
+  int get hashCode => Object.hashAll(_identity);
 }
 
-/// Events a turn produces, mapped from the contract stream (`status`, `complete`).
+/// The scope for a chapter of the active book, in the learner's chosen class.
+TutorScope scopeFor(WidgetRef ref, Book book, Chapter chapter) => TutorScope(
+  book: book,
+  chapter: chapter,
+  grade: ref.read(catalogueSelectionProvider)?.grade ?? book.grades.first,
+);
+
+final _random = Random.secure();
+
+/// A fresh `Idempotency-Key` (contract: 8–128 of `[A-Za-z0-9_.:-]`).
+String newIdempotencyKey(String prefix) =>
+    '$prefix-${List.generate(32, (_) => _random.nextInt(16).toRadixString(16)).join()}';
+
+/// One logical question. Its key and its place in the answer stream survive retries, so a
+/// repeated request is recognised by the server instead of saving a second turn.
+class TutorAttempt {
+  TutorAttempt({required this.question, required this.scope, String? turnKey})
+    : turnKey = turnKey ?? newIdempotencyKey('turn');
+
+  final String question;
+  final TutorScope scope;
+  final String turnKey;
+
+  /// Set once the server accepted the turn; from then on only the stream is retried.
+  String? sessionId;
+  String? turnId;
+  String? eventsPath;
+  String? requestId;
+
+  /// Sequence number of the last fully processed event (`Last-Event-ID`).
+  int lastSequence = 0;
+}
+
+/// Events a turn produces, mapped from the contract stream.
 sealed class TutorEvent {
   const TutorEvent();
 }
@@ -48,6 +97,12 @@ class TutorStage extends TutorEvent {
 
   /// Contract `StatusData.stage`: retrieving, verifying, answering.
   final String stage;
+}
+
+/// Answer text received before the terminal event. Not yet a verified answer.
+class TutorPartial extends TutorEvent {
+  const TutorPartial(this.text);
+  final String text;
 }
 
 class TutorCompleted extends TutorEvent {
@@ -60,16 +115,13 @@ class TutorCompleted extends TutorEvent {
 }
 
 abstract interface class TutorRepository {
-  /// Errors arrive as [ApiException] on the stream.
-  Stream<TutorEvent> ask({
-    required String question,
-    required TutorScope scope,
-    required String language,
-  });
+  /// Runs or resumes [attempt]. Errors arrive as [ApiException] on the stream.
+  Stream<TutorEvent> ask(TutorAttempt attempt);
 }
 
 /// Deterministic demonstration tutor over the bundled demo book. Exact catalogue questions
-/// get prepared extractive answers; everything else abstains. No model or network call.
+/// get prepared extractive answers when all their sources lie in the scoped chapter;
+/// everything else abstains. No model or network call.
 class DemoTutorRepository implements TutorRepository {
   DemoTutorRepository(
     this._bundle, {
@@ -85,22 +137,24 @@ class DemoTutorRepository implements TutorRepository {
       .replaceAll(RegExp(r'[\s?？।]+$'), '');
 
   @override
-  Stream<TutorEvent> ask({
-    required String question,
-    required TutorScope scope,
-    required String language,
-  }) async* {
+  Stream<TutorEvent> ask(TutorAttempt attempt) async* {
     final bundle = await _bundle();
     yield const TutorStage('retrieving');
     await Future<void>.delayed(step);
     yield const TutorStage('verifying');
     await Future<void>.delayed(step);
-    final key = normalize(question);
+    final inScope = {
+      for (final s in bundle.sections)
+        if (s.chapterId == attempt.scope.chapter.id) ...s.sourcePageIds,
+    };
+    final key = normalize(attempt.question);
     TutorAnswer? answer;
     for (final entry in bundle.tutor['questions']! as List) {
       final item = asJson(entry);
-      if (normalize(item['question']! as String) == key) {
-        answer = TutorAnswer.fromJson(asJson(item['answer']));
+      if (normalize(item['question']! as String) != key) continue;
+      final prepared = TutorAnswer.fromJson(asJson(item['answer']));
+      if (prepared.citations.every((c) => inScope.contains(c.sourcePageId))) {
+        answer = prepared;
       }
     }
     answer ??= TutorAnswer.fromJson(asJson(bundle.tutor['not_found']));
@@ -109,7 +163,13 @@ class DemoTutorRepository implements TutorRepository {
       answer.withCitations([
         for (final c in answer.citations)
           switch (bundle.pages[c.sourcePageId]) {
-            final page? when checkEvidence(c, page) == EvidenceMatch.matched =>
+            final page?
+                when checkEvidence(
+                      c,
+                      page,
+                      canonical: bundle.citations[c.id] ?? c,
+                    ) ==
+                    EvidenceMatch.matched =>
               c,
             _ => c.withStatus(Citation.unverified),
           },
@@ -125,73 +185,121 @@ class DemoTutorRepository implements TutorRepository {
   ];
 }
 
-/// Contract tutor flow over the existing Dio client: create a session for the scope, post the
-/// turn with an Idempotency-Key, then read its server-sent events.
+/// Contract tutor flow: create (or reuse) a session for the scope, post the turn, then read
+/// its saved events. Both POSTs carry an `Idempotency-Key` that is kept for the logical
+/// action, so retrying after a lost response recovers the original result. Once a turn is
+/// accepted it is never posted again: a broken stream resumes from `Last-Event-ID`.
 class ApiTutorRepository implements TutorRepository {
   ApiTutorRepository(this._api);
 
   final ApiClient _api;
-  final _sessions = <TutorScope, String>{};
-  final _random = Random.secure();
 
-  String _idempotencyKey() =>
-      List.generate(24, (_) => _random.nextInt(16).toRadixString(16)).join();
+  /// Per scope: the session-create key (kept until it succeeds) and the session id.
+  final _sessions = <TutorScope, ({String key, String? id})>{};
 
-  @override
-  Stream<TutorEvent> ask({
-    required String question,
-    required TutorScope scope,
-    required String language,
-  }) async* {
-    final session = _sessions[scope] ??= (await _api.post(
+  Future<String> _session(TutorScope scope) async {
+    final known = _sessions[scope] ??= (
+      key: newIdempotencyKey('session'),
+      id: null,
+    );
+    if (known.id case final id?) return id;
+    final created = await _api.post(
       '/v1/tutor/sessions',
       {'scope': scope.toJson(), 'mode': 'explain'},
       (data) => asJson(data)['id']! as String,
-    )).data;
-    final turn = await _api.post(
-      '/v1/tutor/sessions/${Uri.encodeComponent(session)}/turns',
-      {
-        'question': question,
-        'language': language,
-        'allow_broader_scope': false,
-      },
-      (data) => asJson(data),
-      headers: {'Idempotency-Key': _idempotencyKey()},
+      headers: {'Idempotency-Key': known.key},
     );
-    final path =
-        turn.data['events_path'] as String? ??
-        '/v1/tutor/turns/${Uri.encodeComponent(turn.data['id']! as String)}/events';
-    await for (final event in _api.events(path)) {
-      final data = asJson(event['data'] ?? const <String, Object?>{});
-      switch (event['event']) {
-        case 'status':
-          yield TutorStage(data['stage']! as String);
-        case 'complete':
-          yield TutorCompleted(
-            TutorAnswer.fromJson(data),
-            isMock: event['status'] != 'live',
-          );
-          return;
-        case 'error':
-          throw ApiException(
-            data['code'] as String? ?? ApiErrorCode.internalError,
-            retryable: data['retryable'] == true,
-          );
+    _sessions[scope] = (key: known.key, id: created.data);
+    return created.data;
+  }
+
+  Future<void> _accept(TutorAttempt a) async {
+    a.sessionId ??= await _session(a.scope);
+    final ApiEnvelope<Map<String, Object?>> accepted;
+    try {
+      accepted = await _api.post(
+        '/v1/tutor/sessions/${Uri.encodeComponent(a.sessionId!)}/turns',
+        {
+          'question': a.question,
+          'language': a.scope.language,
+          'allow_broader_scope': false,
+        },
+        (data) => asJson(data),
+        headers: {'Idempotency-Key': a.turnKey},
+      );
+    } on ApiException catch (e) {
+      // The session is gone (for example a reset server): start a new one on retry.
+      if (e.code == ApiErrorCode.notFound) {
+        _sessions.remove(a.scope);
+        a.sessionId = null;
       }
+      rethrow;
     }
-    throw const ApiException(ApiErrorCode.badResponse);
+    final id = accepted.data['id'];
+    if (id is! String) throw const ApiException(ApiErrorCode.badResponse);
+    final path =
+        accepted.data['events_path'] as String? ??
+        '/v1/tutor/turns/${Uri.encodeComponent(id)}/events';
+    if (!path.startsWith('/v1/tutor/turns/')) {
+      throw const ApiException(ApiErrorCode.badResponse);
+    }
+    a
+      ..turnId = id
+      ..eventsPath = path
+      ..requestId = accepted.requestId;
+  }
+
+  @override
+  Stream<TutorEvent> ask(TutorAttempt a) async* {
+    if (a.eventsPath == null) await _accept(a);
+    var partial = '';
+    await for (final event in _api.events(
+      a.eventsPath!,
+      lastEventId: a.lastSequence,
+    )) {
+      final sequence = event['sequence'];
+      if (sequence is! int) throw const ApiException(ApiErrorCode.badResponse);
+      if (sequence <= a.lastSequence) continue; // A replayed duplicate.
+      if (sequence != a.lastSequence + 1 ||
+          event['turn_id'] != a.turnId ||
+          event['request_id'] != a.requestId) {
+        throw const ApiException(ApiErrorCode.badResponse);
+      }
+      final data = asJson(event['data'] ?? const <String, Object?>{});
+      final mapped = switch (event['event']) {
+        'status' => TutorStage(data['stage']! as String),
+        'delta' => TutorPartial(partial += data['text'] as String? ?? ''),
+        'complete' => TutorCompleted(
+          TutorAnswer.fromJson(data),
+          isMock: event['status'] != 'live',
+        ),
+        'error' => throw ApiException(
+          data['code'] as String? ?? ApiErrorCode.internalError,
+          retryable: data['retryable'] == true,
+        ),
+        _ =>
+          null, // start, citation: nothing to show until the answer completes.
+      };
+      a.lastSequence = sequence;
+      if (mapped != null) yield mapped;
+      if (mapped is TutorCompleted) return;
+    }
+    // The stream ended before its terminal event: resumable, never a finished answer.
+    throw const ApiException(ApiErrorCode.network, retryable: true);
   }
 }
 
+/// One repository (and session cache) per learner: a new sign-in starts empty.
 final tutorRepositoryProvider = Provider<TutorRepository>((ref) {
-  if (dataSource == 'api') {
+  ref.watch(sessionOwnerProvider);
+  if (ref.watch(usesApiProvider)) {
     return ApiTutorRepository(ref.watch(apiClientProvider));
   }
   return DemoTutorRepository(() => ref.read(demoBundleProvider.future));
 });
 
 final tutorSuggestionsProvider = FutureProvider<List<String>>((ref) async {
-  if (dataSource == 'api') return const [];
+  if (ref.watch(usesApiProvider)) return const [];
   return DemoTutorRepository.suggestions(
     await ref.watch(demoBundleProvider.future),
   );

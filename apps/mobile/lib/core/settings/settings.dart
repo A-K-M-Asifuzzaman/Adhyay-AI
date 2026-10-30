@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Phase 0C kept one device-wide draft question and reading place; they are deleted so no
+/// account can inherit another's. Learner state now lives under `private.<owner>.`.
+Future<void> forgetDeviceWideState(SharedPreferences prefs) async {
+  for (final legacy in ['teacher.draft', 'reader.position']) {
+    await prefs.remove(legacy);
+  }
+}
+
 /// Overridden in `main` (and tests) with a loaded instance.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) =>

@@ -7,8 +7,11 @@ import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/auth.dart';
+import '../../../core/content/content_repository.dart';
 import '../../../core/settings/settings.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/adhyay_button.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
@@ -23,6 +26,9 @@ class ProfileScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
+    final user = ref.watch(usesApiProvider)
+        ? ref.watch(authUserProvider).value
+        : null;
     return TabPage(
       title: l10n.profileTitle,
       showProfile: false,
@@ -50,9 +56,19 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.profileSignedOutTitle, style: text.titleMedium),
+                      Text(
+                        user == null
+                            ? l10n.profileSignedOutTitle
+                            : l10n.profileSignedInTitle,
+                        style: text.titleMedium,
+                      ),
                       const SizedBox(height: Space.xs),
-                      Text(l10n.profileSignedOutBody, style: text.bodyMedium),
+                      Text(
+                        user == null
+                            ? l10n.profileSignedOutBody
+                            : (user.email ?? ''),
+                        style: text.bodyMedium,
+                      ),
                     ],
                   ),
                 ),
@@ -60,6 +76,17 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
         ),
+        if (user != null) ...[
+          const SizedBox(height: Space.md),
+          Text(l10n.profileSignOutNote, style: text.bodyMedium),
+          const SizedBox(height: Space.sm),
+          AdhyayButton(
+            label: l10n.profileSignOut,
+            icon: Icons.logout,
+            variant: AdhyayButtonVariant.secondary,
+            onPressed: () => signOutAndForget(ref),
+          ),
+        ],
         SectionHeader(l10n.appearanceTitle),
         _Choice<ThemeMode>(
           selected: settings.themeMode,

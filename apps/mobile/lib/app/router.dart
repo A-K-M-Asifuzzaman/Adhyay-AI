@@ -1,7 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/auth/auth.dart';
 import '../features/account/presentation/profile_screen.dart';
+import '../features/account/presentation/sign_in_screen.dart';
+import '../features/curriculum/presentation/choose_book_screen.dart';
 import '../features/curriculum/presentation/learn_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
@@ -16,6 +20,10 @@ abstract final class Routes {
   static const teacher = '/teacher';
   static const practice = '/practice';
   static const profile = '/profile';
+  static const signIn = '/sign-in';
+
+  /// Choose class, medium and subject (API mode).
+  static const choose = '/learn/choose';
 
   static String section(String chapterId, String sectionId) =>
       '$learn/chapter/${Uri.encodeComponent(chapterId)}/section/${Uri.encodeComponent(sectionId)}';
@@ -32,10 +40,24 @@ abstract final class Routes {
 /// Four primary destinations keep their own stacks (indexed stack). The reader and source
 /// pages are pushed inside their tab, so switching tabs and coming back restores them.
 /// Profile is a pushed route reached from the profile button; `/profile` still deep-links.
+/// With the backend, nothing but sign-in is reachable until a learner is signed in; leaving
+/// the shell on sign-out also disposes every tab's screens.
 final routerProvider = Provider<GoRouter>((ref) {
+  final signedIn = ValueNotifier<bool>(ref.read(sessionOwnerProvider) != null);
+  ref.listen(
+    sessionOwnerProvider,
+    (_, owner) => signedIn.value = owner != null,
+  );
   final router = GoRouter(
     initialLocation: Routes.home,
+    refreshListenable: signedIn,
+    redirect: (context, state) {
+      final atSignIn = state.matchedLocation == Routes.signIn;
+      if (!signedIn.value) return atSignIn ? null : Routes.signIn;
+      return atSignIn ? Routes.home : null;
+    },
     routes: [
+      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -51,8 +73,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const LearnScreen(),
                 routes: [
                   GoRoute(
+                    path: 'choose',
+                    builder: (_, _) => const ChooseBookScreen(),
+                  ),
+                  GoRoute(
                     path: 'chapter/:chapterId/section/:sectionId',
+                    // Keyed by section: a new section is a new reader with its own scroll
+                    // position, not the previous one's state reused.
                     builder: (_, state) => ReaderScreen(
+                      key: ValueKey(state.matchedLocation),
                       chapterId: state.pathParameters['chapterId']!,
                       sectionId: state.pathParameters['sectionId']!,
                     ),
@@ -97,6 +126,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     // Unknown deep links land on Home rather than an error page.
     onException: (context, state, router) => router.go(Routes.home),
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    signedIn.dispose();
+  });
   return router;
 });

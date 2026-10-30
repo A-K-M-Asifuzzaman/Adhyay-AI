@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
+import '../../../core/api/api_client.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/text_spans.dart';
@@ -13,33 +14,52 @@ import '../../../shared/widgets/states.dart';
 import '../../tutor/application/teacher_controller.dart';
 import 'pdf_page_image.dart';
 
-/// The citation as the teacher showed it; falls back to the catalogue for deep links.
-final citationProvider = FutureProvider.autoDispose.family<Citation, String>((
-  ref,
-  id,
-) {
+/// What the answer showed for a citation, when it is the current answer.
+Citation? _citedInAnswer(Ref ref, String id) {
   if (ref.read(teacherProvider).turn case TurnAnswered(:final answer)) {
     for (final c in answer.citations) {
       if (c.id == id) return c;
     }
   }
-  return ref.watch(contentRepositoryProvider).citation(id);
+  return null;
+}
+
+typedef _Source = ({
+  SourcePage page,
+  Citation? cited,
+  Citation? canonical,
+  Book? book,
 });
 
-typedef _Source = ({Book book, SourcePage page, Citation? citation});
-
-/// Resolves what to show for (page id, citation id); exactly one of the two is set.
+/// Resolves what to show for (page id, citation id); exactly one of the two is set. A
+/// citation is resolved by its own book revision, never by whichever book is active, and
+/// its canonical record is fetched from the authenticated catalogue for comparison.
 final _sourceProvider = FutureProvider.autoDispose
     .family<_Source, (String?, String?)>((ref, key) async {
       final (pageId, citationId) = key;
-      final citation = citationId == null
-          ? null
-          : await ref.watch(citationProvider(citationId).future);
-      final page = await ref.watch(
-        sourcePageProvider(citation?.sourcePageId ?? pageId!).future,
+      final repository = ref.watch(contentRepositoryProvider);
+      final active = await ref.watch(activeBookProvider.future);
+      if (citationId == null) {
+        final page = await ref.watch(
+          sourcePageProvider((id: pageId!, revision: active.revisionId)).future,
+        );
+        return (page: page, cited: null, canonical: null, book: active);
+      }
+      final cited = _citedInAnswer(ref, citationId);
+      final revision = cited?.revisionId ?? active.revisionId;
+      final canonical = await repository.citation(citationId, revision);
+      final page = await repository.page(
+        (cited ?? canonical).sourcePageId,
+        revision,
       );
-      final book = await ref.watch(activeBookProvider.future);
-      return (book: book, page: page, citation: citation);
+      final sameBook =
+          active.id == page.bookId && active.revisionId == page.revisionId;
+      return (
+        page: page,
+        cited: cited ?? canonical,
+        canonical: canonical,
+        book: sameBook ? active : null,
+      );
     });
 
 /// The original page: the rendered PDF page beside its text, with the cited span
@@ -56,17 +76,33 @@ class SourcePageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final key = (pageId, citationId);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sourceTitle)),
-      body: switch (ref.watch(_sourceProvider((pageId, citationId)))) {
+      body: switch (ref.watch(_sourceProvider(key))) {
         AsyncData(:final value) => _SourceLayout(source: value),
         AsyncError(:final error) => SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
-          child: ErrorState(
-            message: describeError(l10n, error),
-            onRetry: () =>
-                ref.invalidate(_sourceProvider((pageId, citationId))),
-          ),
+          child:
+              error is ApiException &&
+                  citationId != null &&
+                  {
+                    ApiErrorCode.notFound,
+                    ApiErrorCode.versionMismatch,
+                  }.contains(error.code)
+              // Removed or from another revision: say so, never show it as evidence.
+              ? EmptyState(
+                  icon: Icons.link_off,
+                  title: l10n.sourceGoneTitle,
+                  body: l10n.sourceGoneBody,
+                )
+              : ErrorState(
+                  message: describeError(l10n, error),
+                  onRetry: () {
+                    retryCatalogue(ref);
+                    ref.invalidate(_sourceProvider(key));
+                  },
+                ),
         ),
         _ => LoadingState(label: l10n.sourceRendering),
       },
@@ -82,8 +118,10 @@ class _SourceLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (:book, :page, :citation) = source;
-    final match = citation == null ? null : checkEvidence(citation, page);
+    final (:book, :page, cited: citation, :canonical) = source;
+    final match = citation == null
+        ? null
+        : checkEvidence(citation, page, canonical: canonical!);
     final highlight = match == EvidenceMatch.matched
         ? utf16Range(page.originalText, citation!.spanStart, citation.spanEnd)
         : null;
@@ -105,11 +143,7 @@ class _SourceLayout extends StatelessWidget {
     ];
     final image = page.pdfPageIndex == null
         ? Text(l10n.sourceNoPdfPage)
-        : PdfPageImage(
-            book: book,
-            pageIndex: page.pdfPageIndex!,
-            pageName: pageName,
-          );
+        : PdfPageImage(page: page, pageName: pageName);
     final pageText = _PageText(page: page, highlight: highlight);
 
     return LayoutBuilder(
@@ -170,7 +204,9 @@ class _SourceLayout extends StatelessWidget {
 class _SourceHeader extends StatelessWidget {
   const _SourceHeader({required this.book, required this.page});
 
-  final Book book;
+  /// Null when the page belongs to a book or revision other than the active one: then only
+  /// its identifiers are shown, never the active book's title.
+  final Book? book;
   final SourcePage page;
 
   @override
@@ -191,17 +227,24 @@ class _SourceHeader extends StatelessWidget {
           runSpacing: Space.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(book.title, style: text.titleMedium),
-            if (book.isDemonstration) const DemoBadge(),
+            Text(book?.title ?? page.bookId, style: text.titleMedium),
+            if (book?.isDemonstration ?? page.provenanceStatus != 'verified')
+              const DemoBadge(),
           ],
         ),
-        Text(
-          l10n.bookMeta(
-            localDigits(context, book.grades.join(', ')),
-            localDigits(context, book.editionYear),
+        if (book != null)
+          Text(
+            l10n.bookMeta(
+              localDigits(context, book!.grades.join(', ')),
+              localDigits(context, book!.editionYear),
+            ),
+            style: text.bodyMedium,
           ),
-          style: text.bodyMedium,
-        ),
+        if (page.revisionId case final revision?)
+          Text(
+            l10n.readerRevision(page.editionId, revision),
+            style: text.bodySmall,
+          ),
         const SizedBox(height: Space.sm),
         Semantics(
           header: true,

@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'models.dart';
 
 /// Converts a Unicode code-point range (the contract's offset unit) into UTF-16 indices of
@@ -20,27 +25,61 @@ import 'models.dart';
 
 /// Outcome of checking a citation against the page text it points to.
 enum EvidenceMatch {
-  /// Server says `verified_excerpt` and the quote is exactly the cited span of this page.
+  /// The server says `verified_excerpt`, the answer's citation is identical to the
+  /// authenticated canonical record, and the quote is exactly that span of this page.
   matched,
 
-  /// Server says `verified_excerpt`, but this page's text disagrees: never highlight.
+  /// The server claims a match, but some locator, hash or the span disagrees: never highlight.
   mismatched,
 
   /// Not claimed as verified (`mock`, `unverified` or unknown status).
   unverified,
 }
 
-/// The client never upgrades a citation; it can only refuse a claimed match it cannot confirm.
-EvidenceMatch checkEvidence(Citation citation, SourcePage page) {
-  if (!citation.isVerifiedExcerpt) return EvidenceMatch.unverified;
-  if (citation.sourcePageId != page.id) return EvidenceMatch.mismatched;
-  final range = utf16Range(
-    page.originalText,
-    citation.spanStart,
-    citation.spanEnd,
-  );
+/// SHA-256 of [text] as UTF-8, lower-case hex.
+String textSha256(String text) => sha256.convert(utf8.encode(text)).toString();
+
+/// The server is the authority on evidence; this is a defensive consistency check that can
+/// only refuse a claimed match, never upgrade one. [cited] is the copy the answer carried,
+/// [canonical] the record fetched from the catalogue, [page] the cited source page.
+EvidenceMatch checkEvidence(
+  Citation cited,
+  SourcePage page, {
+  required Citation canonical,
+}) {
+  if (!cited.isVerifiedExcerpt) return EvidenceMatch.unverified;
+  final pageAgrees =
+      listEquals(
+        [
+          page.id,
+          page.bookId,
+          page.editionId,
+          page.revisionId,
+          page.sourceSha256,
+          page.textSha256,
+          page.pdfPageIndex,
+          page.printedPageLabel,
+        ],
+        [
+          cited.sourcePageId,
+          cited.bookId,
+          cited.editionId,
+          cited.revisionId,
+          cited.sourceSha256,
+          cited.pageTextSha256,
+          cited.pdfPageIndex,
+          cited.printedPageLabel,
+        ],
+      ) &&
+      page.textSha256 == textSha256(page.originalText);
+  if (!pageAgrees ||
+      !listEquals(cited.locator, canonical.locator) ||
+      cited.locator.contains(null)) {
+    return EvidenceMatch.mismatched;
+  }
+  final range = utf16Range(page.originalText, cited.spanStart, cited.spanEnd);
   if (range == null) return EvidenceMatch.mismatched;
-  return page.originalText.substring(range.$1, range.$2) == citation.quote
+  return page.originalText.substring(range.$1, range.$2) == cited.quote
       ? EvidenceMatch.matched
       : EvidenceMatch.mismatched;
 }

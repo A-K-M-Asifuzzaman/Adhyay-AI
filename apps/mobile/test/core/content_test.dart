@@ -1,24 +1,30 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/content/models.dart';
 import 'package:adhyay/core/content/text_spans.dart';
 import 'package:adhyay/features/tutor/data/tutor_repository.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
-import 'api_client_test.dart' show FakeAdapter, fixture;
 
-SourcePage pageWith(String text) => SourcePage(
-  id: 'p',
-  bookId: 'b',
-  editionId: 'e',
-  originalText: text,
-  provenanceStatus: 'mock',
-);
+const sample = 'প্রথম বাক্য। দ্বিতীয় বাক্য।';
+final pdfDigest = 'f' * 64;
+
+SourcePage pageWith(String text, {String id = 'p', String? textHash}) =>
+    SourcePage(
+      id: id,
+      bookId: 'b',
+      editionId: 'e',
+      originalText: text,
+      provenanceStatus: 'mock',
+      pdfPageIndex: 0,
+      printedPageLabel: '1',
+      revisionId: 'r',
+      textSha256: textHash ?? textSha256(text),
+      sourceSha256: pdfDigest,
+    );
 
 Citation citing(
   int start,
@@ -34,7 +40,16 @@ Citation citing(
   spanEnd: end,
   quote: quote,
   verificationStatus: status,
+  pdfPageIndex: 0,
+  printedPageLabel: '1',
+  sourceChunkId: 'k',
+  revisionId: 'r',
+  sourceSha256: pdfDigest,
+  pageTextSha256: textSha256(sample),
 );
+
+EvidenceMatch check(Citation c, SourcePage page) =>
+    checkEvidence(c, page, canonical: c);
 
 void main() {
   group('code-point offsets', () {
@@ -59,48 +74,74 @@ void main() {
   });
 
   group('evidence check never upgrades a citation', () {
-    final page = pageWith('প্রথম বাক্য। দ্বিতীয় বাক্য।');
+    final page = pageWith(sample);
 
     test('matched only when the quote is exactly the cited span', () {
-      expect(
-        checkEvidence(citing(0, 12, 'প্রথম বাক্য।'), page),
-        EvidenceMatch.matched,
-      );
+      expect(check(citing(0, 12, 'প্রথম বাক্য।'), page), EvidenceMatch.matched);
     });
 
     test('shifted span or edited quote is a mismatch', () {
       expect(
-        checkEvidence(citing(1, 13, 'প্রথম বাক্য।'), page),
+        check(citing(1, 13, 'প্রথম বাক্য।'), page),
         EvidenceMatch.mismatched,
       );
       expect(
-        checkEvidence(citing(0, 12, 'প্রথম বাক্য!'), page),
+        check(citing(0, 12, 'প্রথম বাক্য!'), page),
         EvidenceMatch.mismatched,
       );
       expect(
-        checkEvidence(citing(0, 99, 'প্রথম বাক্য।'), page),
+        check(citing(0, 99, 'প্রথম বাক্য।'), page),
         EvidenceMatch.mismatched,
       );
     });
 
     test('a citation for another page is a mismatch', () {
-      final other = SourcePage(
-        id: 'other',
-        bookId: 'b',
-        editionId: 'e',
-        originalText: page.originalText,
-        provenanceStatus: 'mock',
-      );
       expect(
-        checkEvidence(citing(0, 12, 'প্রথম বাক্য।'), other),
+        check(citing(0, 12, 'প্রথম বাক্য।'), pageWith(sample, id: 'other')),
         EvidenceMatch.mismatched,
       );
+    });
+
+    test('page text that no longer hashes to its digest is a mismatch', () {
+      expect(
+        check(
+          citing(0, 12, 'প্রথম বাক্য।'),
+          pageWith(sample, textHash: textSha256('edited')),
+        ),
+        EvidenceMatch.mismatched,
+      );
+    });
+
+    test('the server withdrawing verification wins over the answer copy', () {
+      final cited = citing(0, 12, 'প্রথম বাক্য।');
+      expect(
+        checkEvidence(
+          cited,
+          page,
+          canonical: cited.withStatus(Citation.unverified),
+        ),
+        EvidenceMatch.mismatched,
+      );
+    });
+
+    test('a citation missing any locator field is never matched', () {
+      final bare = Citation(
+        id: 'c',
+        sourcePageId: 'p',
+        bookId: 'b',
+        editionId: 'e',
+        spanStart: 0,
+        spanEnd: 12,
+        quote: 'প্রথম বাক্য।',
+        verificationStatus: Citation.verifiedExcerpt,
+      );
+      expect(check(bare, page), EvidenceMatch.mismatched);
     });
 
     test('mock and unverified stay unverified even when the text matches', () {
       for (final status in ['mock', Citation.unverified, 'something_new']) {
         expect(
-          checkEvidence(citing(0, 12, 'প্রথম বাক্য।', status: status), page),
+          check(citing(0, 12, 'প্রথম বাক্য।', status: status), page),
           EvidenceMatch.unverified,
         );
       }
@@ -130,7 +171,7 @@ void main() {
       expect(citations, hasLength(greaterThan(10)));
       for (final c in citations) {
         expect(
-          checkEvidence(c, demoBundle.pages[c.sourcePageId]!),
+          check(c, demoBundle.pages[c.sourcePageId]!),
           EvidenceMatch.matched,
           reason: c.id,
         );
@@ -169,16 +210,25 @@ void main() {
   });
 
   group('demo tutor', () {
-    Future<TutorAnswer> ask(String q, {DemoBundle? bundle}) async {
+    Future<TutorAnswer> ask(
+      String q, {
+      DemoBundle? bundle,
+      Chapter? chapter,
+    }) async {
       final events =
           await DemoTutorRepository(
                 () async => bundle ?? demoBundle,
                 step: Duration.zero,
               )
               .ask(
-                question: q,
-                scope: TutorScope(book: demoBundle.book),
-                language: 'bn',
+                TutorAttempt(
+                  question: q,
+                  scope: TutorScope(
+                    book: demoBundle.book,
+                    chapter: chapter ?? demoBundle.chapters.first,
+                    grade: 7,
+                  ),
+                ),
               )
               .toList();
       expect(events.whereType<TutorStage>().map((e) => e.stage), [
@@ -196,6 +246,16 @@ void main() {
         expect(a.citations.map((c) => c.pdfPageIndex), [2, 3, 3]);
       },
     );
+
+    test('a prepared answer outside the scoped chapter abstains', () async {
+      // Phase 0D probe 17: the chapter-1 question asked in chapter 2's scope.
+      final a = await ask(
+        'আলো না থাকলে কি উদ্ভিদ খাদ্য তৈরি করতে পারে?',
+        chapter: demoBundle.chapters.last,
+      );
+      expect(a.hasClaims, isFalse);
+      expect(a.citations, isEmpty);
+    });
 
     test('anything else abstains with no citations', () async {
       final a = await ask('মাশরুম কীভাবে খাদ্য পায়?');
@@ -222,124 +282,6 @@ void main() {
         );
         expect(a.citations.first.verificationStatus, Citation.unverified);
         expect(a.citations.last.verificationStatus, Citation.verifiedExcerpt);
-      },
-    );
-  });
-
-  group('Dio adapters read the shared contract fixtures', () {
-    ApiClient client(Future<ResponseBody> Function(RequestOptions) handler) =>
-        ApiClient(
-          Dio(BaseOptions(baseUrl: 'http://test'))
-            ..httpClientAdapter = FakeAdapter(handler),
-        );
-
-    ResponseBody json(Object body) => ResponseBody.fromString(
-      jsonEncode(body),
-      200,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-
-    String sse(String name) => [
-      for (final e in fixture(name)['events']! as List)
-        'id: ${(e as Map)['sequence']}\nevent: ${e['event']}\ndata: ${jsonEncode(e)}\n\n',
-    ].join();
-
-    test(
-      'tutor: session, idempotent turn, then a grounded SSE answer',
-      () async {
-        final seen = <String>[];
-        final repo = ApiTutorRepository(
-          client((o) async {
-            seen.add('${o.method} ${o.path}');
-            if (o.method == 'POST' && o.path.endsWith('/turns')) {
-              expect(
-                o.headers['Idempotency-Key'],
-                matches(RegExp(r'^[a-f0-9]{24}$')),
-              );
-              return json(fixture('turn.json'));
-            }
-            if (o.method == 'POST') return json(fixture('session.json'));
-            expect(o.headers['Accept'], 'text/event-stream');
-            return ResponseBody.fromString(sse('stream-grounded.json'), 200);
-          }),
-        );
-        final events = await repo
-            .ask(
-              question: 'q',
-              scope: TutorScope(book: demoBundle.book),
-              language: 'bn',
-            )
-            .toList();
-        expect(seen, [
-          'POST /v1/tutor/sessions',
-          'POST /v1/tutor/sessions/mock-session/turns',
-          'GET /v1/tutor/turns/mock-turn/events',
-        ]);
-        expect((events.first as TutorStage).stage, 'retrieving');
-        final done = events.last as TutorCompleted;
-        expect(done.isMock, isTrue, reason: 'fixture events are status "mock"');
-        expect(done.answer.status, 'grounded');
-        expect(done.answer.claims.single.citationIds, ['mock-citation']);
-        expect(done.answer.citations.single.verificationStatus, 'mock');
-      },
-    );
-
-    test('tutor: an error event surfaces as its contract code', () async {
-      final repo = ApiTutorRepository(
-        client(
-          (o) async => o.method == 'GET'
-              ? ResponseBody.fromString(sse('stream-error.json'), 200)
-              : json(
-                  fixture(
-                    o.path.endsWith('/turns') ? 'turn.json' : 'session.json',
-                  ),
-                ),
-        ),
-      );
-      expect(
-        repo
-            .ask(
-              question: 'q',
-              scope: TutorScope(book: demoBundle.book),
-              language: 'bn',
-            )
-            .toList(),
-        throwsA(
-          isA<ApiException>()
-              .having((e) => e.code, 'code', 'dependency_unavailable')
-              .having((e) => e.retryable, 'retryable', isTrue),
-        ),
-      );
-    });
-
-    test(
-      'content: page and citation parse; the PDF is requested for its revision',
-      () async {
-        final repo = ApiContentRepository(
-          client((o) async {
-            if (o.path.endsWith('source.pdf')) {
-              expect(o.queryParameters['revision_id'], 'demo-rev-1');
-              return ResponseBody.fromBytes([37, 80, 68, 70], 200);
-            }
-            return json(
-              fixture(
-                o.path.contains('/pages/') ? 'page.json' : 'citation.json',
-              ),
-            );
-          }),
-        );
-        final page = await repo.page('mock-page');
-        expect(page.originalText, contains('BLUE'));
-        expect(page.pdfPageIndex, isNull, reason: 'fixture has no PDF page');
-        final citation = await repo.citation('mock-citation');
-        expect(
-          checkEvidence(citation, page),
-          EvidenceMatch.unverified,
-          reason: 'status is mock',
-        );
-        expect(await repo.sourcePdf(demoBundle.book), [37, 80, 68, 70]);
       },
     );
   });

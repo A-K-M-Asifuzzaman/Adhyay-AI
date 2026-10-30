@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 
-/// Contract wire models (contracts/openapi.yaml `1.0.0-draft.1`). Fields marked *proposed*
-/// come from the Phase 0C contract draft (revision-scoped sections with ordered blocks) and
-/// are optional so that current server responses still parse.
+/// Contract wire models (`1.0.0-draft.1`, as bound by the Phase 0E integration contract).
+/// Source-locator fields parse as optional so older fixtures still decode, but evidence is
+/// only ever treated as matched when every one of them is present and agrees.
 
 T _req<T>(Map<String, Object?> json, String key) {
   final value = json[key];
@@ -31,6 +31,9 @@ class Book {
     required this.grades,
     required this.provenanceStatus,
     required this.rightsStatus,
+    this.subjectId,
+    this.medium,
+    this.track,
     this.sourceSha256,
     this.revisionId,
   });
@@ -43,6 +46,9 @@ class Book {
     grades: [for (final g in _req<List>(json, 'grades')) g as int],
     provenanceStatus: _req(json, 'provenance_status'),
     rightsStatus: _req(json, 'rights_status'),
+    subjectId: json['subject_id'] as String?,
+    medium: json['medium'] as String?,
+    track: json['track'] as String?,
     sourceSha256: json['source_sha256'] as String?,
     revisionId: json['revision_id'] as String?,
   );
@@ -54,9 +60,14 @@ class Book {
   final List<int> grades;
   final String provenanceStatus;
   final String rightsStatus;
+  final String? subjectId;
+
+  /// `bangla` or `english`: the language the book is written in.
+  final String? medium;
+  final String? track;
   final String? sourceSha256;
 
-  /// *Proposed.* Content revision the citations and PDF belong to.
+  /// Immutable content revision; pinned on every later catalogue request.
   final String? revisionId;
 
   /// Anything not verified as an official source is presented as demonstration content.
@@ -71,6 +82,7 @@ class Chapter {
     required this.bookId,
     required this.title,
     required this.order,
+    this.revisionId,
   });
 
   factory Chapter.fromJson(Map<String, Object?> json) => Chapter(
@@ -78,16 +90,18 @@ class Chapter {
     bookId: _req(json, 'book_id'),
     title: _req(json, 'title'),
     order: _req(json, 'order'),
+    revisionId: json['revision_id'] as String?,
   );
 
   final String id;
   final String bookId;
   final String title;
   final int order;
+  final String? revisionId;
 }
 
-/// *Proposed* structured block. Kinds the client does not know render as an
-/// original-page fallback rather than being dropped.
+/// Structured block. The contract defines `heading`, `paragraph` and `pdf_fallback`; any
+/// other kind renders as its original page rather than being dropped.
 @immutable
 class ContentBlock {
   const ContentBlock({
@@ -96,6 +110,7 @@ class ContentBlock {
     required this.text,
     required this.sourcePageId,
     required this.citationId,
+    this.order = 0,
   });
 
   factory ContentBlock.fromJson(Map<String, Object?> json) => ContentBlock(
@@ -104,10 +119,14 @@ class ContentBlock {
     text: _req(json, 'text'),
     sourcePageId: _req(json, 'source_page_id'),
     citationId: json['citation_id'] as String?,
+    order: json['order'] as int? ?? 0,
   );
 
   static const heading = 'heading';
   static const paragraph = 'paragraph';
+
+  /// Server reading order.
+  final int order;
 
   final String id;
   final String kind;
@@ -124,6 +143,7 @@ class Section {
     required this.title,
     required this.sourcePageIds,
     this.blocks,
+    this.revisionId,
   });
 
   factory Section.fromJson(Map<String, Object?> json) => Section(
@@ -135,13 +155,16 @@ class Section {
     ],
     blocks: json['blocks'] == null
         ? null
-        : [for (final b in _list(json['blocks'], ContentBlock.fromJson)) b],
+        : (_list(json['blocks'], ContentBlock.fromJson)
+            ..sort((a, b) => a.order.compareTo(b.order))),
+    revisionId: json['revision_id'] as String?,
   );
 
   final String id;
   final String chapterId;
   final String title;
   final List<String> sourcePageIds;
+  final String? revisionId;
 
   /// Null when the server only offers the original pages for this section.
   final List<ContentBlock>? blocks;
@@ -157,6 +180,10 @@ class SourcePage {
     required this.provenanceStatus,
     this.pdfPageIndex,
     this.printedPageLabel,
+    this.revisionId,
+    this.textSha256,
+    this.sourceSha256,
+    this.pdfAssetPath,
   });
 
   factory SourcePage.fromJson(Map<String, Object?> json) => SourcePage(
@@ -167,6 +194,10 @@ class SourcePage {
     provenanceStatus: _req(json, 'provenance_status'),
     pdfPageIndex: json['pdf_page_index'] as int?,
     printedPageLabel: json['printed_page_label'] as String?,
+    revisionId: json['revision_id'] as String?,
+    textSha256: json['text_sha256'] as String?,
+    sourceSha256: json['source_sha256'] as String?,
+    pdfAssetPath: json['pdf_asset_path'] as String?,
   );
 
   final String id;
@@ -178,6 +209,16 @@ class SourcePage {
   /// Zero-based physical page in the PDF; distinct from the printed label.
   final int? pdfPageIndex;
   final String? printedPageLabel;
+  final String? revisionId;
+
+  /// SHA-256 of [originalText] as UTF-8.
+  final String? textSha256;
+
+  /// SHA-256 of the whole original PDF this page belongs to.
+  final String? sourceSha256;
+
+  /// Server path of that PDF (`/v1/catalog/books/{id}/source.pdf?revision_id=…`).
+  final String? pdfAssetPath;
 }
 
 @immutable
@@ -193,6 +234,11 @@ class Citation {
     required this.verificationStatus,
     this.pdfPageIndex,
     this.printedPageLabel,
+    this.sourceChunkId,
+    this.revisionId,
+    this.sourceSha256,
+    this.pageTextSha256,
+    this.pdfAssetPath,
   });
 
   factory Citation.fromJson(Map<String, Object?> json) => Citation(
@@ -206,6 +252,11 @@ class Citation {
     verificationStatus: _req(json, 'verification_status'),
     pdfPageIndex: json['pdf_page_index'] as int?,
     printedPageLabel: json['printed_page_label'] as String?,
+    sourceChunkId: json['source_chunk_id'] as String?,
+    revisionId: json['revision_id'] as String?,
+    sourceSha256: json['source_sha256'] as String?,
+    pageTextSha256: json['page_text_sha256'] as String?,
+    pdfAssetPath: json['pdf_asset_path'] as String?,
   );
 
   static const verifiedExcerpt = 'verified_excerpt';
@@ -225,8 +276,31 @@ class Citation {
   final String verificationStatus;
   final int? pdfPageIndex;
   final String? printedPageLabel;
+  final String? sourceChunkId;
+  final String? revisionId;
+  final String? sourceSha256;
+  final String? pageTextSha256;
+  final String? pdfAssetPath;
 
   bool get isVerifiedExcerpt => verificationStatus == verifiedExcerpt;
+
+  /// Every field that identifies where the evidence is, for exact comparison.
+  List<Object?> get locator => [
+    id,
+    sourceChunkId,
+    sourcePageId,
+    bookId,
+    editionId,
+    revisionId,
+    sourceSha256,
+    pageTextSha256,
+    pdfPageIndex,
+    printedPageLabel,
+    spanStart,
+    spanEnd,
+    quote,
+    verificationStatus,
+  ];
 
   Citation withStatus(String status) => Citation(
     id: id,
@@ -239,6 +313,11 @@ class Citation {
     verificationStatus: status,
     pdfPageIndex: pdfPageIndex,
     printedPageLabel: printedPageLabel,
+    sourceChunkId: sourceChunkId,
+    revisionId: revisionId,
+    sourceSha256: sourceSha256,
+    pageTextSha256: pageTextSha256,
+    pdfAssetPath: pdfAssetPath,
   );
 }
 

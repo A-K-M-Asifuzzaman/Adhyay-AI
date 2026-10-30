@@ -14,6 +14,8 @@ String describeError(AppLocalizations l10n, Object error) {
     ApiErrorCode.network => l10n.errorNetwork,
     ApiErrorCode.timeout => l10n.errorTimeout,
     ApiErrorCode.unauthenticated => l10n.errorSignIn,
+    ApiErrorCode.forbidden => l10n.errorForbidden,
+    ApiErrorCode.integrity => l10n.errorIntegrity,
     ApiErrorCode.notConfigured => l10n.errorNotConfigured,
     ApiErrorCode.dependencyUnavailable ||
     ApiErrorCode.capabilityDisabled ||
@@ -199,6 +201,7 @@ class AsyncValueView<T> extends StatelessWidget {
     this.onRetry,
     this.compact = false,
     this.loadingLabel,
+    this.error,
   });
 
   final AsyncValue<T> value;
@@ -207,15 +210,20 @@ class AsyncValueView<T> extends StatelessWidget {
   final bool compact;
   final String? loadingLabel;
 
+  /// A specific view for some errors; returning null keeps the generic error and retry.
+  final Widget? Function(BuildContext context, Object error)? error;
+
   @override
   Widget build(BuildContext context) {
     return switch (value) {
       AsyncData(:final value) => data(value),
-      AsyncError(:final error) => ErrorState(
-        message: describeError(AppLocalizations.of(context), error),
-        onRetry: onRetry,
-        compact: compact,
-      ),
+      AsyncError(error: final e) =>
+        error?.call(context, e) ??
+            ErrorState(
+              message: describeError(AppLocalizations.of(context), e),
+              onRetry: onRetry,
+              compact: compact,
+            ),
       _ => LoadingState(label: loadingLabel, compact: compact),
     };
   }

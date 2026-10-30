@@ -406,4 +406,147 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get teacherBackToReading => 'পড়ায় ফেরো';
+
+  @override
+  String get signInTitle => 'সাইন ইন';
+
+  @override
+  String get signInBody =>
+      'তোমার শ্রেণির বই খুলতে আর এআই শিক্ষককে প্রশ্ন করতে সাইন ইন করো।';
+
+  @override
+  String get signInEmail => 'ইমেইল';
+
+  @override
+  String get signInPassword => 'পাসওয়ার্ড';
+
+  @override
+  String get signInAction => 'সাইন ইন';
+
+  @override
+  String get signInCreate => 'অ্যাকাউন্ট খোলো';
+
+  @override
+  String get signInRequired => 'ইমেইল আর পাসওয়ার্ড লেখো।';
+
+  @override
+  String get signInEmulatorNotice =>
+      'স্থানীয় Firebase Auth Emulator দিয়ে ডেভেলপমেন্ট সাইন-ইন। এখানের অ্যাকাউন্ট কেবল পরীক্ষার জন্য: আসল পাসওয়ার্ড বা কোনো শিক্ষার্থীর তথ্য ব্যবহার কোরো না।';
+
+  @override
+  String get signInUnavailable => 'এই সংস্করণে সাইন-ইন চালু করা নেই।';
+
+  @override
+  String get signInErrorCredentials =>
+      'এই ইমেইল আর পাসওয়ার্ডে কোনো অ্যাকাউন্ট মেলেনি।';
+
+  @override
+  String get signInErrorEmailInUse =>
+      'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করো।';
+
+  @override
+  String get signInErrorWeakPassword => 'অন্তত ৬ অক্ষরের পাসওয়ার্ড দাও।';
+
+  @override
+  String get signInErrorInvalidEmail => 'এটি ঠিক ইমেইল ঠিকানা মনে হচ্ছে না।';
+
+  @override
+  String get signInErrorNetwork =>
+      'সাইন-ইন সেবায় পৌঁছানো যাচ্ছে না। সংযোগ দেখো।';
+
+  @override
+  String get signInErrorTooMany =>
+      'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করো।';
+
+  @override
+  String get profileSignedInTitle => 'সাইন ইন করা আছে';
+
+  @override
+  String get profileSignOut => 'সাইন আউট';
+
+  @override
+  String get profileSignOutNote =>
+      'সাইন আউট করলে এই ডিভাইস থেকে তোমার প্রশ্ন, পড়ার জায়গা আর শ্রেণি বাছাই মুছে যাবে।';
+
+  @override
+  String get chooseTitle => 'তোমার শ্রেণি ও বিষয়';
+
+  @override
+  String get chooseBody =>
+      'ঠিক এই বাছাই আর সংস্করণের বই-ই দেখানো হয়। বই না থাকলে তার জায়গায় অন্য কিছু দেখানো হয় না।';
+
+  @override
+  String get chooseClass => 'শ্রেণি';
+
+  @override
+  String chooseClassValue(String grade) {
+    return 'শ্রেণি $grade';
+  }
+
+  @override
+  String get chooseMedium => 'মাধ্যম';
+
+  @override
+  String get mediumBangla => 'বাংলা';
+
+  @override
+  String get mediumEnglish => 'ইংরেজি';
+
+  @override
+  String get chooseSubject => 'বিষয়';
+
+  @override
+  String get chooseNoSubjects =>
+      'এই সংস্করণে এই শ্রেণি ও মাধ্যমের কোনো বিষয় নেই।';
+
+  @override
+  String get chooseAction => 'শ্রেণি ও বিষয় বাছো';
+
+  @override
+  String get chooseChange => 'শ্রেণি বা বিষয় বদলাও';
+
+  @override
+  String get choosePromptTitle => 'তোমার শ্রেণি বাছো';
+
+  @override
+  String get choosePromptBody => 'বই খুলতে শ্রেণি, মাধ্যম আর বিষয় বাছো।';
+
+  @override
+  String get bookUnavailableTitle => 'বইটি পাওয়া যাচ্ছে না';
+
+  @override
+  String get bookUnavailableBody =>
+      'এই শ্রেণি, মাধ্যম, বিষয় ও সংস্করণের কোনো বই নেই। তার জায়গায় অন্য কিছু দেখানো হয়নি।';
+
+  @override
+  String readerRevision(String edition, String revision) {
+    return 'সংস্করণ $edition, পরিমার্জন $revision';
+  }
+
+  @override
+  String get errorForbidden => 'এটি দেখার অনুমতি তোমার নেই।';
+
+  @override
+  String get errorIntegrity =>
+      'মূল ফাইলটি প্রকাশিত চেকসামের সঙ্গে মেলেনি, তাই দেখানো হচ্ছে না।';
+
+  @override
+  String get teacherStop => 'থামাও';
+
+  @override
+  String get teacherPartial => 'খসড়া উত্তর, এখনও যাচাই চলছে';
+
+  @override
+  String get teacherCancelledTitle => 'থামানো হয়েছে';
+
+  @override
+  String get teacherCancelledBody =>
+      'তোমার প্রশ্নটা রাখা আছে। সার্ভার আগেই পেয়ে থাকলে আবার চেষ্টা করলে দ্বিতীয়বার না জিজ্ঞেস করে সেই উত্তরটাই আনবে।';
+
+  @override
+  String get sourceGoneTitle => 'এই উৎসটি আর পাওয়া যাচ্ছে না';
+
+  @override
+  String get sourceGoneBody =>
+      'এটি হয়তো বইয়ের পুরোনো পরিমার্জনের অংশ বা তুলে নেওয়া হয়েছে। এটি উত্তরটি নিশ্চিত করে না।';
 }

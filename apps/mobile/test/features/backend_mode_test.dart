@@ -1,0 +1,426 @@
+// The app in API mode: real repositories, auth interceptor and screens over an in-process
+// HTTP fake that serves the captured Phase 0E responses. Device runs against the real
+// backend are separate (integration_test/backend_journey_test.dart).
+import 'dart:async';
+
+import 'package:adhyay/app/app.dart';
+import 'package:adhyay/app/router.dart';
+import 'package:adhyay/core/api/api_client.dart';
+import 'package:adhyay/core/auth/auth.dart';
+import 'package:adhyay/core/content/content_repository.dart';
+import 'package:adhyay/core/settings/settings.dart';
+import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
+import 'package:adhyay/features/reader/presentation/reader_screen.dart';
+import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/api_client_test.dart' show FakeAdapter;
+import '../core/backend_contract_test.dart'
+    show data, events, firstItem, frames, json, raw;
+import '../helpers.dart';
+import 'reader_journey_test.dart' show tapNav, tapVisible;
+
+const question = 'Describe the two changes of state.';
+const selection = '{"grade":6,"medium":"english","subject":"demo-science"}';
+
+class WidgetBackend {
+  final requests = <RequestOptions>[];
+  int bookFailures = 0;
+  int citationStatus = 200;
+  Map<String, Object?> Function(Map<String, Object?>)? canonical;
+
+  /// While set, event requests wait for it (a slow or stalled stream).
+  Completer<void>? hold;
+  int eventFailures = 0;
+
+  List<String> get turnKeys => [
+    for (final o in requests)
+      if (o.method == 'POST' && o.uri.path.endsWith('/turns'))
+        o.headers['Idempotency-Key'] as String,
+  ];
+
+  Future<ResponseBody> handle(RequestOptions o) async {
+    requests.add(o);
+    final path = o.uri.path;
+    if (o.headers['Authorization'] is! String) {
+      return json({
+        'status': 'error',
+        'request_id': 'r',
+        'error': {'code': 'unauthenticated', 'retryable': false},
+      }, 401);
+    }
+    if (path == '/v1/catalog/grades') {
+      return json({
+        ...raw('books'),
+        'data': {
+          'items': [
+            {'id': 'grade-6', 'grade': 6},
+          ],
+          'next_cursor': null,
+        },
+      });
+    }
+    if (path == '/v1/catalog/subjects') {
+      return json({
+        ...raw('books'),
+        'data': {
+          'items': [
+            {
+              'id': 'demo-science',
+              'title': 'DEMONSTRATION CONTENT - Science',
+              'provenance_status': 'mock',
+            },
+          ],
+          'next_cursor': null,
+        },
+      });
+    }
+    if (path == '/v1/catalog/books') {
+      if (bookFailures-- > 0) {
+        return json({
+          'status': 'error',
+          'request_id': 'r',
+          'error': {'code': 'dependency_unavailable', 'retryable': true},
+        }, 503);
+      }
+      return json(raw('books'));
+    }
+    if (path.endsWith('/chapters')) return json(raw('chapters'));
+    if (path.endsWith('/sections')) return json(raw('sections'));
+    if (path.contains('/pages/')) {
+      return json(raw(path.endsWith('page-1') ? 'page-1' : 'page-0'));
+    }
+    if (path.contains('/citations/')) {
+      if (citationStatus != 200) {
+        return json({
+          'status': 'error',
+          'request_id': 'r',
+          'error': {'code': 'not_found', 'retryable': false},
+        }, citationStatus);
+      }
+      final id = path.split('/').last;
+      final record = [
+        for (final c in asJsonList(events('grounded').last['data']))
+          if (c['id'] == id) c,
+      ].single;
+      return json({
+        ...raw('citation'),
+        'data': canonical?.call(record) ?? record,
+      });
+    }
+    if (o.method == 'POST' && path.endsWith('/turns')) {
+      final asked = (o.data as Map)['question'];
+      return json(
+        raw(asked == question ? 'turn-grounded' : 'turn-unsupported'),
+        202,
+      );
+    }
+    if (o.method == 'POST') return json(raw('session'), 201);
+    await hold?.future;
+    if (eventFailures-- > 0) {
+      throw DioException(
+        requestOptions: o,
+        type: DioExceptionType.connectionError,
+      );
+    }
+    final grounded = path.contains(data('turn-grounded')['id']! as String);
+    final after = int.tryParse('${o.headers['Last-Event-ID'] ?? 0}') ?? 0;
+    return ResponseBody.fromString(
+      frames(
+        events(
+          grounded ? 'grounded' : 'unsupported',
+        ).where((e) => (e['sequence']! as int) > after),
+      ),
+      200,
+    );
+  }
+}
+
+List<Map<String, Object?>> asJsonList(Object? answer) => [
+  for (final c in (answer! as Map)['citations'] as List) (c as Map).cast(),
+];
+
+Future<FakeAuthGateway> pumpBackend(
+  WidgetTester tester,
+  WidgetBackend backend, {
+  String? signedInAs = 'a@example.test',
+  bool chosen = true,
+  FakePdfRenderer? pdf,
+  Size size = phone,
+}) async {
+  final auth = FakeAuthGateway(signedInAs: signedInAs);
+  await pumpApp(
+    tester,
+    apiMode: true,
+    pdf: pdf,
+    size: size,
+    prefs: {
+      if (chosen && signedInAs != null)
+        'private.uid-$signedInAs.catalogue': selection,
+    },
+    overrides: [
+      authGatewayProvider.overrideWithValue(auth),
+      catalogueEditionProvider.overrideWithValue('demo-original-2026'),
+      apiClientProvider.overrideWith((ref) {
+        final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'))
+          ..httpClientAdapter = FakeAdapter(backend.handle);
+        dio.interceptors.add(AuthInterceptor(dio, auth.idToken));
+        return ApiClient(dio);
+      }),
+    ],
+  );
+  return auth;
+}
+
+GoRouter routerOf(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(AdhyayApp)),
+).read(routerProvider);
+
+Future<void> ask(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pump();
+  await tester.tap(find.byTooltip('Send question'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('signed out, only sign-in is reachable; signing in opens Home', (
+    tester,
+  ) async {
+    final backend = WidgetBackend();
+    await pumpBackend(tester, backend, signedInAs: null);
+    expect(find.byType(SignInScreen), findsOneWidget);
+    routerOf(tester).go(Routes.teacher);
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInScreen), findsOneWidget);
+    expect(backend.requests, isEmpty, reason: 'nothing is fetched signed out');
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'a@example.test');
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong');
+    await tester.tap(find.text('Sign in').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text("That email and password don't match an account."),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret-pass');
+    await tester.tap(find.text('Sign in').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInScreen), findsNothing);
+    expect(find.text('Choose your class'), findsOneWidget);
+  });
+
+  testWidgets('class, medium and subject come from the catalogue', (
+    tester,
+  ) async {
+    final backend = WidgetBackend();
+    await pumpBackend(tester, backend, chosen: false);
+    await tapVisible(tester, find.text('Choose class and subject'));
+    await tester.tap(find.text('Class 6'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DEMONSTRATION CONTENT - Science'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Water changes (not NCTB)'),
+      findsWidgets,
+      reason: 'the book for exactly that choice',
+    );
+    final books = backend.requests.lastWhere(
+      (o) => o.uri.path == '/v1/catalog/books',
+    );
+    expect(books.uri.queryParameters, {
+      'grade': '6',
+      'medium': 'english',
+      'edition_id': 'demo-original-2026',
+    });
+  });
+
+  testWidgets(
+    'read → ask → server-verified evidence → exact PDF page → back to the answer',
+    (tester) async {
+      final backend = WidgetBackend();
+      final pdf = FakePdfRenderer();
+      await pumpBackend(tester, backend, pdf: pdf);
+      await tapNav(tester, 'Learn');
+      await tapVisible(tester, find.text('Condensation').first);
+      expect(find.byType(ReaderScreen), findsOneWidget);
+      expect(find.textContaining('revision demo-water-r1'), findsOneWidget);
+      await tapVisible(tester, find.byTooltip('Ask about this section'));
+      expect(find.textContaining('Changes of state'), findsWidgets);
+      await ask(tester, question);
+
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+      expect(
+        find.text('Prepared demonstration answer, not generated live'),
+        findsOneWidget,
+        reason: 'mock envelope: never presented as live AI',
+      );
+      expect(find.text('Page D-7, PDF page 1'), findsOneWidget);
+      expect(find.text('Page D-8, PDF page 2'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Open page D-8'));
+      expect(
+        find.text("The quote matches this page's text exactly."),
+        findsOneWidget,
+      );
+      expect(pdf.requests.last, 1, reason: 'zero-based index of D-8');
+      expect(pdf.digests.last, firstItem('books')['source_sha256']);
+      final canonical = backend.requests.lastWhere(
+        (o) => o.uri.path.contains('/citations/'),
+      );
+      expect(canonical.uri.path, endsWith('demo-r1-cite-2-condensation'));
+      expect(canonical.uri.queryParameters['revision_id'], 'demo-water-r1');
+      expect(
+        backend.requests.every(
+          (o) => (o.headers['Authorization'] as String).startsWith('Bearer '),
+        ),
+        isTrue,
+      );
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherScreen), findsOneWidget);
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+    },
+  );
+
+  testWidgets('evidence the server no longer has is shown as unavailable', (
+    tester,
+  ) async {
+    final backend = WidgetBackend()..citationStatus = 404;
+    await pumpBackend(tester, backend);
+    await tapNav(tester, 'AI Teacher');
+    await ask(tester, question);
+    await tapVisible(tester, find.text('Open page D-7'));
+    expect(find.text('This source is no longer available'), findsOneWidget);
+    expect(find.textContaining('matches this page'), findsNothing);
+  });
+
+  testWidgets('a canonical record that disagrees with the answer is refused', (
+    tester,
+  ) async {
+    final backend = WidgetBackend()
+      ..canonical = (c) => {...c, 'source_chunk_id': 'another-chunk'};
+    await pumpBackend(tester, backend);
+    await tapNav(tester, 'AI Teacher');
+    await ask(tester, question);
+    await tapVisible(tester, find.text('Open page D-7'));
+    expect(
+      find.text(
+        'This quote does not match the page text, so nothing is highlighted.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an unsupported question abstains, with no sources', (
+    tester,
+  ) async {
+    final backend = WidgetBackend();
+    await pumpBackend(tester, backend);
+    await tapNav(tester, 'AI Teacher');
+    await ask(tester, 'Why is the sky blue?');
+    expect(find.text('Sources'), findsNothing);
+    expect(find.textContaining('Open page'), findsNothing);
+  });
+
+  testWidgets(
+    'Stop, then Try again, loads the same turn: one POST, same key, resumed stream',
+    (tester) async {
+      final backend = WidgetBackend()..hold = Completer<void>();
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await tester.enterText(find.byType(TextField), question);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send question'));
+      await tester.tap(find.byTooltip('Send question'), warnIfMissed: false);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Stop'), findsOneWidget);
+      // Switching tabs keeps the running turn.
+      await tapNav(tester, 'Learn');
+      await tapNav(tester, 'AI Teacher');
+      await tapVisible(tester, find.text('Stop'));
+      expect(find.text('Stopped'), findsOneWidget);
+
+      backend.hold!.complete();
+      backend.hold = null;
+      await tapVisible(tester, find.text('Try again'));
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+      expect(
+        backend.turnKeys,
+        hasLength(1),
+        reason: 'double tap, stop and retry',
+      );
+    },
+  );
+
+  testWidgets('a lost connection keeps the question; Try again resumes it', (
+    tester,
+  ) async {
+    final backend = WidgetBackend()..eventFailures = 1;
+    await pumpBackend(tester, backend);
+    await tapNav(tester, 'AI Teacher');
+    await ask(tester, question);
+    expect(find.text('You seem to be offline'), findsOneWidget);
+    await tapVisible(tester, find.text('Try again'));
+    expect(find.text('From 2 pages of the book'), findsOneWidget);
+    expect(backend.turnKeys, hasLength(1));
+  });
+
+  testWidgets('Phase 0D 18: Try again re-requests the failed book lookup', (
+    tester,
+  ) async {
+    final backend = WidgetBackend()..bookFailures = 1;
+    await pumpBackend(tester, backend);
+    expect(
+      find.text('This service is temporarily unavailable.'),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.text('Try again'));
+    expect(
+      backend.requests.where((o) => o.uri.path == '/v1/catalog/books'),
+      hasLength(2),
+    );
+    expect(find.textContaining('Water changes'), findsWidgets);
+  });
+
+  testWidgets(
+    'switching account: the next learner sees none of the previous one',
+    (tester) async {
+      final backend = WidgetBackend();
+      final auth = await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      await tester.enterText(find.byType(TextField), 'A private follow-up');
+      await tester.pump();
+      final store = ProviderScope.containerOf(
+        tester.element(find.byType(AdhyayApp)),
+      ).read(sharedPreferencesProvider);
+      expect(store.getKeys(), contains('private.uid-a@example.test.catalogue'));
+
+      await tapVisible(tester, find.byTooltip('Profile and settings'));
+      await tapVisible(tester, find.text('Sign out'));
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(
+        store.getKeys().where((k) => k.contains('uid-a@example.test')),
+        isEmpty,
+        reason: 'sign-out deletes the learner\'s saved state',
+      );
+
+      await auth.signIn('b@example.test', 'secret-pass');
+      await tester.pumpAndSettle();
+      expect(find.text('Choose your class'), findsOneWidget);
+      await tapNav(tester, 'AI Teacher');
+      expect(find.text('A private follow-up'), findsNothing);
+      expect(find.text(question), findsNothing);
+      expect(find.text('From 2 pages of the book'), findsNothing);
+    },
+  );
+}

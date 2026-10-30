@@ -16,6 +16,7 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
+import '../../curriculum/presentation/choose_book_screen.dart';
 import '../../curriculum/presentation/section_tile.dart';
 import '../../reader/application/reader_position.dart';
 import '../../tutor/application/teacher_controller.dart';
@@ -41,7 +42,8 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: Space.xl),
         AsyncValueView(
           value: ref.watch(bookOutlineProvider),
-          onRetry: () => ref.invalidate(bookOutlineProvider),
+          onRetry: () => retryCatalogue(ref),
+          error: catalogueProblem,
           data: (outline) => _BookJourney(outline: outline),
         ),
         SectionHeader(l10n.homeHowTitle),
@@ -219,7 +221,7 @@ class _ContinuePanel extends ConsumerWidget {
                 onPressed: () {
                   ref
                       .read(teacherProvider.notifier)
-                      .setScope(TutorScope(book: book, chapter: chapter));
+                      .setScope(scopeFor(ref, book, chapter));
                   context.go(Routes.teacher);
                 },
                 child: Text(l10n.homeAskAction),

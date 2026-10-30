@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/auth.dart';
 import '../../../core/content/models.dart';
-import '../../../core/settings/settings.dart';
 import '../data/tutor_repository.dart';
 
 sealed class TurnState {
@@ -17,9 +17,13 @@ class TurnIdle extends TurnState {
 }
 
 class TurnSending extends TurnState {
-  const TurnSending(this.question, this.stage);
-  final String question;
+  const TurnSending(this.attempt, this.stage, {this.partial});
+  final TutorAttempt attempt;
   final String? stage;
+
+  /// Answer text streamed so far; shown only as an unchecked draft.
+  final String? partial;
+  String get question => attempt.question;
 }
 
 class TurnAnswered extends TurnState {
@@ -29,11 +33,12 @@ class TurnAnswered extends TurnState {
   final bool isMock;
 }
 
-/// The question is kept so it can be retried or edited without retyping.
+/// The attempt is kept so Retry repeats the same logical question (same key, same stream).
 class TurnFailed extends TurnState {
-  const TurnFailed(this.question, this.error);
-  final String question;
+  const TurnFailed(this.attempt, this.error);
+  final TutorAttempt attempt;
   final Object error;
+  String get question => attempt.question;
 }
 
 @immutable
@@ -44,7 +49,8 @@ class TeacherState {
     this.turn = const TurnIdle(),
   });
 
-  /// Unsent text in the composer. Survives tab switches and app restarts.
+  /// Unsent text in the composer. Held in memory only: it survives tab switches but is
+  /// never written to disk, and it is discarded with the account that typed it.
   final String draft;
   final TutorScope? scope;
   final TurnState turn;
@@ -57,39 +63,47 @@ class TeacherState {
       );
 }
 
+/// Rebuilt from empty whenever the signed-in learner changes; the previous learner's
+/// stream is cancelled with it.
 class TeacherController extends Notifier<TeacherState> {
-  static const _draftKey = 'teacher.draft';
   StreamSubscription<TutorEvent>? _subscription;
 
   @override
   TeacherState build() {
+    ref.watch(sessionOwnerProvider);
     ref.onDispose(() => _subscription?.cancel());
-    return TeacherState(
-      draft: ref.read(sharedPreferencesProvider).getString(_draftKey) ?? '',
-    );
+    return const TeacherState();
   }
 
   void setDraft(String text) {
-    if (text == state.draft) return;
-    state = state.copyWith(draft: text);
-    final prefs = ref.read(sharedPreferencesProvider);
-    text.isEmpty ? prefs.remove(_draftKey) : prefs.setString(_draftKey, text);
+    if (text != state.draft) state = state.copyWith(draft: text);
   }
 
   void setScope(TutorScope scope) => state = state.copyWith(scope: scope);
 
-  /// Sends the draft. Ignored while a turn is running or without a scope.
-  void send({required String language}) {
+  /// Sends the draft as a new question. Ignored while a turn is running, so a double tap
+  /// cannot start a second one.
+  void send(TutorScope scope) {
     final question = state.draft.trim();
-    if (question.isEmpty || state.scope == null || state.turn is TurnSending) {
-      return;
-    }
-    setDraft('');
-    _run(question, language);
+    if (question.isEmpty || state.turn is TurnSending) return;
+    state = state.copyWith(draft: '', scope: scope);
+    _run(TutorAttempt(question: question, scope: scope));
   }
 
-  void retry({required String language}) {
-    if (state.turn case TurnFailed(:final question)) _run(question, language);
+  /// Repeats the failed question with its original identity.
+  void retry() {
+    if (state.turn case TurnFailed(:final attempt)) _run(attempt);
+  }
+
+  /// Stops waiting. An accepted turn stays saved on the server; Retry loads it.
+  void cancel() {
+    if (state.turn case TurnSending(:final attempt)) {
+      _subscription?.cancel();
+      _subscription = null;
+      state = state.copyWith(
+        turn: TurnFailed(attempt, const ApiException(ApiErrorCode.cancelled)),
+      );
+    }
   }
 
   /// Puts the last question back into the composer for editing.
@@ -101,31 +115,40 @@ class TeacherController extends Notifier<TeacherState> {
     if (question != null) setDraft(question);
   }
 
-  void _run(String question, String language) {
+  void _run(TutorAttempt attempt) {
     _subscription?.cancel();
-    state = state.copyWith(turn: TurnSending(question, null));
+    state = state.copyWith(turn: TurnSending(attempt, null));
     _subscription = ref
         .read(tutorRepositoryProvider)
-        .ask(question: question, scope: state.scope!, language: language)
+        .ask(attempt)
         .listen(
           (event) => state = state.copyWith(
             turn: switch (event) {
-              TutorStage(:final stage) => TurnSending(question, stage),
+              TutorStage(:final stage) => TurnSending(
+                attempt,
+                stage,
+                partial: _partial,
+              ),
+              TutorPartial(:final text) => TurnSending(
+                attempt,
+                _stage,
+                partial: text,
+              ),
               TutorCompleted(:final answer, :final isMock) => TurnAnswered(
-                question,
+                attempt.question,
                 answer,
                 isMock: isMock,
               ),
             },
           ),
           onError: (Object error) =>
-              state = state.copyWith(turn: TurnFailed(question, error)),
+              state = state.copyWith(turn: TurnFailed(attempt, error)),
           onDone: () {
             // A stream that ends without an answer is a broken response, not success.
             if (state.turn is TurnSending) {
               state = state.copyWith(
                 turn: TurnFailed(
-                  question,
+                  attempt,
                   const ApiException(ApiErrorCode.badResponse),
                 ),
               );
@@ -133,6 +156,16 @@ class TeacherController extends Notifier<TeacherState> {
           },
         );
   }
+
+  String? get _stage => switch (state.turn) {
+    TurnSending(:final stage) => stage,
+    _ => null,
+  };
+
+  String? get _partial => switch (state.turn) {
+    TurnSending(:final partial) => partial,
+    _ => null,
+  };
 }
 
 final teacherProvider = NotifierProvider<TeacherController, TeacherState>(

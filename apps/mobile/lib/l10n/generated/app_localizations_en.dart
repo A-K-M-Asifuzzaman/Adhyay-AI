@@ -409,4 +409,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherBackToReading => 'Back to reading';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInBody =>
+      'Sign in to open your class\'s book and ask the AI teacher about it.';
+
+  @override
+  String get signInEmail => 'Email';
+
+  @override
+  String get signInPassword => 'Password';
+
+  @override
+  String get signInAction => 'Sign in';
+
+  @override
+  String get signInCreate => 'Create account';
+
+  @override
+  String get signInRequired => 'Enter your email and password.';
+
+  @override
+  String get signInEmulatorNotice =>
+      'Development sign-in through the local Firebase Auth Emulator. Accounts here are throwaway test accounts: do not use a real password or a student\'s details.';
+
+  @override
+  String get signInUnavailable => 'Sign-in isn\'t set up in this build.';
+
+  @override
+  String get signInErrorCredentials =>
+      'That email and password don\'t match an account.';
+
+  @override
+  String get signInErrorEmailInUse =>
+      'An account with this email already exists. Sign in instead.';
+
+  @override
+  String get signInErrorWeakPassword =>
+      'Use a password of at least 6 characters.';
+
+  @override
+  String get signInErrorInvalidEmail =>
+      'That doesn\'t look like an email address.';
+
+  @override
+  String get signInErrorNetwork =>
+      'Can\'t reach the sign-in service. Check your connection.';
+
+  @override
+  String get signInErrorTooMany =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get profileSignedInTitle => 'Signed in';
+
+  @override
+  String get profileSignOut => 'Sign out';
+
+  @override
+  String get profileSignOutNote =>
+      'Signing out removes your questions, reading place and class choice from this device.';
+
+  @override
+  String get chooseTitle => 'Your class and subject';
+
+  @override
+  String get chooseBody =>
+      'Books are shown only for exactly this choice and edition. If a book isn\'t available, nothing else is put in its place.';
+
+  @override
+  String get chooseClass => 'Class';
+
+  @override
+  String chooseClassValue(String grade) {
+    return 'Class $grade';
+  }
+
+  @override
+  String get chooseMedium => 'Medium';
+
+  @override
+  String get mediumBangla => 'Bangla';
+
+  @override
+  String get mediumEnglish => 'English';
+
+  @override
+  String get chooseSubject => 'Subject';
+
+  @override
+  String get chooseNoSubjects =>
+      'No subjects are available for this class and medium in this edition.';
+
+  @override
+  String get chooseAction => 'Choose class and subject';
+
+  @override
+  String get chooseChange => 'Change class or subject';
+
+  @override
+  String get choosePromptTitle => 'Choose your class';
+
+  @override
+  String get choosePromptBody =>
+      'Pick your class, medium and subject to open its book.';
+
+  @override
+  String get bookUnavailableTitle => 'This book isn\'t available';
+
+  @override
+  String get bookUnavailableBody =>
+      'No book matches this class, medium, subject and edition. Nothing else has been put in its place.';
+
+  @override
+  String readerRevision(String edition, String revision) {
+    return 'Edition $edition, revision $revision';
+  }
+
+  @override
+  String get errorForbidden => 'You don\'t have access to this.';
+
+  @override
+  String get errorIntegrity =>
+      'The original file didn\'t match its published checksum, so it isn\'t shown.';
+
+  @override
+  String get teacherStop => 'Stop';
+
+  @override
+  String get teacherPartial => 'Draft answer, still being checked';
+
+  @override
+  String get teacherCancelledTitle => 'Stopped';
+
+  @override
+  String get teacherCancelledBody =>
+      'Your question is kept. If the server already received it, Try again loads that same answer instead of asking twice.';
+
+  @override
+  String get sourceGoneTitle => 'This source is no longer available';
+
+  @override
+  String get sourceGoneBody =>
+      'It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.';
 }

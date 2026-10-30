@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/auth.dart';
+
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
   static const unauthenticated = 'unauthenticated';
@@ -22,6 +24,15 @@ abstract final class ApiErrorCode {
   static const network = 'client_network';
   static const badResponse = 'client_bad_response';
   static const notConfigured = 'client_not_configured';
+
+  /// Downloaded bytes did not hash to the digest the server published for them.
+  static const integrity = 'client_integrity';
+
+  /// The learner stopped a running request. An accepted tutor turn still exists on the server.
+  static const cancelled = 'client_cancelled';
+
+  /// API mode with no class, medium and subject chosen yet.
+  static const noSelection = 'client_no_selection';
 }
 
 class ApiException implements Exception {
@@ -42,6 +53,7 @@ class ApiException implements Exception {
   /// Maps transport failures and v1 error envelopes to a typed exception.
   /// Server `message` text is deliberately not surfaced: the UI shows localized copy per code.
   factory ApiException.fromDio(DioException e) {
+    if (e.error case final ApiException inner) return inner;
     final response = e.response;
     final body = response?.data;
     if (body is Map && body['error'] is Map) {
@@ -67,10 +79,13 @@ class ApiException implements Exception {
         ApiErrorCode.network,
         retryable: true,
       ),
-      _ => ApiException(
-        ApiErrorCode.badResponse,
-        statusCode: response?.statusCode,
-      ),
+      // An HTTP error without a v1 envelope still keeps its meaning.
+      _ => ApiException(switch (response?.statusCode) {
+        401 => ApiErrorCode.unauthenticated,
+        403 => ApiErrorCode.forbidden,
+        404 => ApiErrorCode.notFound,
+        _ => ApiErrorCode.badResponse,
+      }, statusCode: response?.statusCode),
     };
   }
 
@@ -170,24 +185,49 @@ class ApiClient {
       );
       return Uint8List.fromList(response.data ?? const []);
     } on DioException catch (e) {
-      throw ApiException.fromDio(e);
+      throw await _decoded(e);
     }
+  }
+
+  /// Byte and stream requests receive error bodies undecoded; decode the v1 envelope so a
+  /// 401 on a PDF or event stream keeps its code instead of becoming a bad response.
+  static Future<ApiException> _decoded(DioException e) async {
+    final response = e.response;
+    final body = response?.data;
+    if (response != null && (body is ResponseBody || body is List<int>)) {
+      try {
+        final bytes = body is ResponseBody
+            ? await body.stream.fold<List<int>>([], (all, c) => all..addAll(c))
+            : body as List<int>;
+        response.data = jsonDecode(utf8.decode(bytes));
+      } on Object {
+        // Not JSON: fall through to the status-code mapping.
+      }
+    }
+    return ApiException.fromDio(e);
   }
 
   /// Server-sent events from [path]. Each yielded map is the contract event object; when the
   /// `data:` payload lacks an `event` field, the SSE `event:` line supplies it.
-  Stream<Map<String, Object?>> events(String path) async* {
+  /// [lastEventId] resumes after the last fully processed frame (`Last-Event-ID`).
+  Stream<Map<String, Object?>> events(
+    String path, {
+    int lastEventId = 0,
+  }) async* {
     final Response<ResponseBody> response;
     try {
       response = await _dio.get<ResponseBody>(
         path,
         options: Options(
           responseType: ResponseType.stream,
-          headers: {'Accept': 'text/event-stream'},
+          headers: {
+            'Accept': 'text/event-stream',
+            if (lastEventId > 0) 'Last-Event-ID': '$lastEventId',
+          },
         ),
       );
     } on DioException catch (e) {
-      throw ApiException.fromDio(e);
+      throw await _decoded(e);
     }
     String? name;
     final data = StringBuffer();
@@ -233,10 +273,74 @@ class ApiClient {
   }
 }
 
+/// Attaches the signed-in learner's ID token to requests for the API origin only (never to
+/// another host), and on a 401 refreshes it once and repeats the request once. Concurrent
+/// 401s share a single refresh. Tokens are never logged or put in errors.
+class AuthInterceptor extends Interceptor {
+  AuthInterceptor(this._dio, this._token);
+
+  final Dio _dio;
+  final Future<String> Function({bool forceRefresh}) _token;
+  Future<String>? _refreshing;
+  String? _fresh;
+  static const _retried = 'adhyay.auth_retried';
+
+  bool _ownOrigin(RequestOptions o) =>
+      o.uri.origin == Uri.parse(_dio.options.baseUrl).origin;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    // A repeat after refresh already carries the fresh token.
+    if (!_ownOrigin(options) || options.extra[_retried] == true) {
+      return handler.next(options);
+    }
+    try {
+      options.headers['Authorization'] = 'Bearer ${await _token()}';
+      handler.next(options);
+    } on ApiException catch (e) {
+      handler.reject(DioException(requestOptions: options, error: e));
+    }
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final o = err.requestOptions;
+    if (err.response?.statusCode != 401 ||
+        o.extra[_retried] == true ||
+        !_ownOrigin(o)) {
+      return handler.next(err);
+    }
+    try {
+      // A request sent before the latest refresh only needs that newer token.
+      final fresh = _fresh;
+      final token =
+          fresh != null && o.headers['Authorization'] != 'Bearer $fresh'
+          ? fresh
+          : await (_refreshing ??= _token(
+              forceRefresh: true,
+            ).then((t) => _fresh = t).whenComplete(() => _refreshing = null));
+      o.extra[_retried] = true;
+      o.headers['Authorization'] = 'Bearer $token';
+      handler.resolve(await _dio.fetch<Object?>(o));
+    } on DioException catch (e) {
+      handler.next(e);
+    } on ApiException {
+      handler.next(err);
+    }
+  }
+}
+
 const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
 
-/// API origin. Debug builds default to the local dev server (Android emulators reach the host
-/// at 10.0.2.2). Release builds require an explicit HTTPS origin and otherwise have none.
+/// API origin. Debug builds default to the local dev server on loopback; Android emulators
+/// reach it through `adb reverse tcp:8000 tcp:8000`, because the development backend only
+/// accepts loopback peers. Release builds require an explicit HTTPS origin.
 final apiBaseUrlProvider = Provider<String?>((ref) {
   if (_configuredBaseUrl.isNotEmpty) {
     return kReleaseMode && !_configuredBaseUrl.startsWith('https://')
@@ -244,24 +348,31 @@ final apiBaseUrlProvider = Provider<String?>((ref) {
         : _configuredBaseUrl;
   }
   if (kReleaseMode) return null;
-  return defaultTargetPlatform == TargetPlatform.android
-      ? 'http://10.0.2.2:8000'
-      : 'http://127.0.0.1:8000';
+  return 'http://127.0.0.1:8000';
 });
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   final baseUrl = ref.watch(apiBaseUrlProvider);
   if (baseUrl == null) throw const ApiException(ApiErrorCode.notConfigured);
-  return ApiClient(
-    Dio(
-      BaseOptions(
-        baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 15),
-        headers: {'Accept': 'application/json'},
-      ),
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 15),
+      headers: {'Accept': 'application/json'},
     ),
   );
+  final auth = ref.watch(authGatewayProvider);
+  // Without sign-in, authenticated requests fail as unauthenticated instead of going out bare.
+  dio.interceptors.add(
+    AuthInterceptor(
+      dio,
+      ({bool forceRefresh = false}) async => auth == null
+          ? throw const ApiException(ApiErrorCode.unauthenticated)
+          : auth.idToken(forceRefresh: forceRefresh),
+    ),
+  );
+  return ApiClient(dio);
 });
 
 final serviceHealthProvider = FutureProvider.autoDispose<ServiceHealth>(

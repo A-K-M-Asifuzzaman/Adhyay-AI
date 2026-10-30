@@ -67,12 +67,8 @@ class RewritingTutor implements TutorRepository {
   );
 
   @override
-  Stream<TutorEvent> ask({
-    required String question,
-    required TutorScope scope,
-    required String language,
-  }) => _demo
-      .ask(question: question, scope: scope, language: language)
+  Stream<TutorEvent> ask(TutorAttempt attempt) => _demo
+      .ask(attempt)
       .map(
         (e) => e is TutorCompleted
             ? TutorCompleted(rewrite(e.answer), isMock: true)
@@ -88,14 +84,17 @@ class FlakyTutor implements TutorRepository {
     step: Duration.zero,
   );
 
+  final attempts = <TutorAttempt>[];
+
   @override
-  Stream<TutorEvent> ask({
-    required String question,
-    required TutorScope scope,
-    required String language,
-  }) => online
-      ? _demo.ask(question: question, scope: scope, language: language)
-      : Stream.error(const ApiException(ApiErrorCode.network, retryable: true));
+  Stream<TutorEvent> ask(TutorAttempt attempt) {
+    attempts.add(attempt);
+    return online
+        ? _demo.ask(attempt)
+        : Stream.error(
+            const ApiException(ApiErrorCode.network, retryable: true),
+          );
+  }
 }
 
 void main() {
@@ -156,7 +155,7 @@ void main() {
     await pumpApp(
       tester,
       prefs: {
-        'reader.position':
+        'private.demo.reader':
             '{"chapter":"demo-ch-1","section":"demo-sec-1-3","offset":120}',
       },
     );
@@ -169,28 +168,43 @@ void main() {
     expect(tester.state<ScrollableState>(reader).position.pixels, 120);
   });
 
-  testWidgets('a typed question survives tab switches and a restart', (
-    tester,
-  ) async {
-    final store = await pumpApp(tester);
-    await tapNav(tester, 'AI Teacher');
-    await tester.enterText(find.byType(TextField), 'ক্লোরোফিল কোথায় থাকে?');
-    await tapNav(tester, 'Learn');
-    await tapNav(tester, 'Home');
-    await tapNav(tester, 'AI Teacher');
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'ক্লোরোফিল কোথায় থাকে?',
-    );
-    expect(store.getString('teacher.draft'), 'ক্লোরোফিল কোথায় থাকে?');
+  testWidgets(
+    'a typed question survives tab switches but is never written to disk',
+    (tester) async {
+      final store = await pumpApp(
+        tester,
+        prefs: {'teacher.draft': 'Phase 0C draft left on the device'},
+      );
+      expect(
+        store.getKeys(),
+        isNot(contains('teacher.draft')),
+        reason: 'the old device-wide draft is deleted at start-up',
+      );
+      await tapNav(tester, 'AI Teacher');
+      await tester.enterText(find.byType(TextField), 'ক্লোরোফিল কোথায় থাকে?');
+      await tapNav(tester, 'Learn');
+      await tapNav(tester, 'Home');
+      await tapNav(tester, 'AI Teacher');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'ক্লোরোফিল কোথায় থাকে?',
+      );
+      expect(
+        store.getKeys().where(
+          (k) => store.get(k).toString().contains('ক্লোরোফিল'),
+        ),
+        isEmpty,
+        reason: 'question text stays in memory only',
+      );
 
-    await pumpApp(tester, prefs: {'teacher.draft': 'ক্লোরোফিল কোথায় থাকে?'});
-    await tapNav(tester, 'AI Teacher');
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'ক্লোরোফিল কোথায় থাকে?',
-    );
-  });
+      await pumpApp(tester, prefs: {'teacher.draft': 'ক্লোরোফিল কোথায় থাকে?'});
+      await tapNav(tester, 'AI Teacher');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+    },
+  );
 
   testWidgets(
     'grounded answer lists claims, numbered sources and the pages they come from',

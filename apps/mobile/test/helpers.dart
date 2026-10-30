@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhyay/app/app.dart';
 import 'package:adhyay/core/api/api_client.dart';
+import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/content/models.dart';
 import 'package:adhyay/core/content/pdf_page_renderer.dart';
@@ -32,15 +34,17 @@ final onePixelPng = base64Decode(
 
 class FakePdfRenderer implements PdfPageRenderer {
   final requests = <int>[];
+  final digests = <String>[];
 
   @override
   Future<RenderedPdfPage> render({
-    required String documentKey,
+    required String sha256,
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
   }) async {
     requests.add(pageIndex);
+    digests.add(sha256);
     return RenderedPdfPage(
       png: onePixelPng,
       width: 148,
@@ -55,7 +59,7 @@ class FakePdfRenderer implements PdfPageRenderer {
 class PageImageRenderer extends FakePdfRenderer {
   @override
   Future<RenderedPdfPage> render({
-    required String documentKey,
+    required String sha256,
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
@@ -67,6 +71,54 @@ class PageImageRenderer extends FakePdfRenderer {
       height: 993,
       pageCount: 5,
     );
+  }
+}
+
+/// Firebase stand-in: any email signs in as `uid-<email>`; each forced refresh issues a new
+/// token and is counted.
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway({String? signedInAs}) {
+    if (signedInAs != null) {
+      current = AuthUser(uid: 'uid-$signedInAs', email: signedInAs);
+    }
+  }
+
+  final _changes = StreamController<AuthUser?>.broadcast();
+  AuthUser? current;
+  int refreshes = 0;
+
+  String get token => 'token-${current?.uid}-$refreshes';
+
+  @override
+  Stream<AuthUser?> userChanges() async* {
+    yield current;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<String> idToken({bool forceRefresh = false}) async {
+    if (current == null) throw const ApiException(ApiErrorCode.unauthenticated);
+    if (forceRefresh) refreshes++;
+    return token;
+  }
+
+  @override
+  Future<void> signIn(String email, String password) async {
+    if (password == 'wrong') {
+      throw const SignInException(SignInError.credentials);
+    }
+    current = AuthUser(uid: 'uid-$email', email: email);
+    _changes.add(current);
+  }
+
+  @override
+  Future<void> createAccount(String email, String password) =>
+      signIn(email, password);
+
+  @override
+  Future<void> signOut() async {
+    current = null;
+    _changes.add(null);
   }
 }
 
@@ -89,10 +141,12 @@ Future<SharedPreferences> pumpApp(
   DemoBundle? bundle,
   bool settle = true,
   double dpr = 3,
+  bool apiMode = false,
 }) async {
   setScreen(tester, size, dpr: dpr);
   SharedPreferences.setMockInitialValues(prefs);
   final store = await SharedPreferences.getInstance();
+  await forgetDeviceWideState(store);
   await tester.pumpWidget(
     ProviderScope(
       // A fresh key per call: each pumpApp is a cold start with new provider state,
@@ -110,10 +164,17 @@ Future<SharedPreferences> pumpApp(
         ),
         demoBundleProvider.overrideWith((ref) async => bundle ?? demoBundle),
         pdfPageRendererProvider.overrideWithValue(pdf ?? FakePdfRenderer()),
-        tutorRepositoryProvider.overrideWithValue(
-          tutor ??
-              DemoTutorRepository(() async => demoBundle, step: Duration.zero),
-        ),
+        // API mode keeps the real API tutor; callers supply the API client.
+        if (apiMode)
+          usesApiProvider.overrideWithValue(true)
+        else
+          tutorRepositoryProvider.overrideWithValue(
+            tutor ??
+                DemoTutorRepository(
+                  () async => demoBundle,
+                  step: Duration.zero,
+                ),
+          ),
         ...overrides,
       ],
       child: MediaQuery(

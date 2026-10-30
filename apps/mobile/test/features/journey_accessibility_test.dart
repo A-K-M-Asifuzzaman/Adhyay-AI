@@ -238,7 +238,7 @@ void main() {
           tester,
           prefs: {
             // A saved position puts the map's ripple in play.
-            'reader.position':
+            'private.demo.reader':
                 '{"chapter":"demo-ch-1","section":"demo-sec-1-2","offset":0}',
           },
         );
@@ -264,7 +264,7 @@ void main() {
           tester,
           settle: false,
           prefs: {
-            'reader.position':
+            'private.demo.reader':
                 '{"chapter":"demo-ch-1","section":"demo-sec-1-2","offset":0}',
           },
         );
@@ -317,7 +317,7 @@ void main() {
           tester,
           settle: false,
           prefs: {
-            'reader.position':
+            'private.demo.reader':
                 '{"chapter":"demo-ch-1","section":"demo-sec-1-2","offset":0}',
           },
         );

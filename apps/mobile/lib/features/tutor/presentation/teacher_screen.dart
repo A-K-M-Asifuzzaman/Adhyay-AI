@@ -14,6 +14,7 @@ import '../../../shared/widgets/adhyay_button.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
+import '../../curriculum/presentation/choose_book_screen.dart';
 import '../../reader/application/reader_position.dart';
 import '../application/teacher_controller.dart';
 import '../data/tutor_repository.dart';
@@ -28,17 +29,22 @@ class TeacherScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final state = ref.watch(teacherProvider);
-    final book = ref.watch(activeBookProvider).value;
-    final scope = state.scope ?? (book == null ? null : TutorScope(book: book));
+    final outline = ref.watch(bookOutlineProvider);
     final position = ref.watch(readerPositionProvider);
+    final scope = switch (outline) {
+      AsyncData(:final value) => _scopeIn(ref, value, state.scope, position),
+      _ => null,
+    };
     return TabPage(
       title: l10n.teacherTitle,
       bottom: _Composer(scope: scope),
       children: [
-        if (dataSource != 'api') ...[
+        if (!ref.watch(usesApiProvider)) ...[
           const SizedBox(height: Space.lg),
           DemoNotice(l10n.teacherDemoNotice),
         ],
+        if (outline case AsyncError(:final error))
+          ?catalogueProblem(context, error),
         if (scope != null) ...[
           const SizedBox(height: Space.md),
           Row(
@@ -70,10 +76,8 @@ class TeacherScreen extends ConsumerWidget {
         const SizedBox(height: Space.md),
         switch (state.turn) {
           TurnIdle() => const _Intro(),
-          TurnSending(:final question, :final stage) => _Sending(
-            question: question,
-            stage: stage,
-          ),
+          TurnSending(:final question, :final stage, :final partial) =>
+            _Sending(question: question, stage: stage, partial: partial),
           TurnAnswered(:final question, :final answer, :final isMock)
               when answer.hasClaims =>
             _Answer(question: question, answer: answer, isMock: isMock),
@@ -92,9 +96,30 @@ class TeacherScreen extends ConsumerWidget {
   }
 }
 
-String _scopeName(TutorScope scope) => scope.chapter == null
-    ? scope.book.title
-    : '${scope.book.title}, ${scope.chapter!.title}';
+/// The chosen scope while it still names this exact book revision; otherwise the chapter
+/// being read, or the book's first chapter. Never an empty chapter list.
+TutorScope? _scopeIn(
+  WidgetRef ref,
+  BookOutline outline,
+  TutorScope? chosen,
+  ReaderPosition? position,
+) {
+  final book = outline.book;
+  if (chosen != null &&
+      chosen.book.id == book.id &&
+      chosen.book.revisionId == book.revisionId) {
+    return chosen;
+  }
+  if (outline.chapters.isEmpty) return null;
+  final (chapter, _) = outline.chapters.firstWhere(
+    (c) => c.$1.id == position?.chapterId,
+    orElse: () => outline.chapters.first,
+  );
+  return scopeFor(ref, book, chapter);
+}
+
+String _scopeName(TutorScope scope) =>
+    '${scope.book.title}, ${scope.chapter.title}';
 
 class _QuestionHeading extends StatelessWidget {
   const _QuestionHeading(this.question);
@@ -179,14 +204,21 @@ class _Suggestions extends ConsumerWidget {
   }
 }
 
-class _Sending extends StatelessWidget {
-  const _Sending({required this.question, required this.stage});
+class _Sending extends ConsumerWidget {
+  const _Sending({
+    required this.question,
+    required this.stage,
+    required this.partial,
+  });
 
   final String question;
   final String? stage;
 
+  /// Streamed text before the answer completes: shown as an unchecked draft only.
+  final String? partial;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
@@ -242,6 +274,21 @@ class _Sending extends StatelessWidget {
                 ),
               ),
             ),
+          if (partial case final draft? when draft.isNotEmpty) ...[
+            Text(l10n.teacherPartial, style: text.labelMedium),
+            const SizedBox(height: Space.xs),
+            Text(
+              draft,
+              style: readingStyle(p).copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: Space.md),
+          ],
+          AdhyayButton(
+            label: l10n.teacherStop,
+            icon: Icons.stop_circle_outlined,
+            variant: AdhyayButtonVariant.secondary,
+            onPressed: () => ref.read(teacherProvider.notifier).cancel(),
+          ),
         ],
       ),
     );
@@ -411,7 +458,9 @@ class EvidencePlate extends ConsumerWidget {
                         style: text.titleSmall,
                       ),
                       Text(
-                        book != null && book.id == citation.bookId
+                        book != null &&
+                                book.id == citation.bookId &&
+                                book.revisionId == citation.revisionId
                             ? book.title
                             : citation.bookId,
                         style: text.bodySmall,
@@ -515,10 +564,9 @@ class _Failed extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final offline =
-        error is ApiException &&
-        (error as ApiException).code == ApiErrorCode.network;
-    final language = Localizations.localeOf(context).languageCode;
+    final code = error is ApiException ? (error as ApiException).code : null;
+    final offline = code == ApiErrorCode.network;
+    final cancelled = code == ApiErrorCode.cancelled;
     return Semantics(
       liveRegion: true,
       child: Column(
@@ -526,18 +574,32 @@ class _Failed extends ConsumerWidget {
         children: [
           _QuestionHeading(question),
           Icon(
-            offline ? Icons.wifi_off : Icons.error_outline,
+            cancelled
+                ? Icons.pause_circle_outline
+                : offline
+                ? Icons.wifi_off
+                : Icons.error_outline,
             size: 32,
-            color: context.palette.danger,
+            color: cancelled
+                ? context.palette.textPrimary
+                : context.palette.danger,
           ),
           const SizedBox(height: Space.sm),
           Text(
-            offline ? l10n.teacherOfflineTitle : l10n.teacherFailedTitle,
+            cancelled
+                ? l10n.teacherCancelledTitle
+                : offline
+                ? l10n.teacherOfflineTitle
+                : l10n.teacherFailedTitle,
             style: text.titleLarge,
           ),
           const SizedBox(height: Space.xs),
           Text(
-            offline ? l10n.teacherOfflineBody : describeError(l10n, error),
+            cancelled
+                ? l10n.teacherCancelledBody
+                : offline
+                ? l10n.teacherOfflineBody
+                : describeError(l10n, error),
             style: text.bodyMedium,
           ),
           const SizedBox(height: Space.lg),
@@ -548,9 +610,7 @@ class _Failed extends ConsumerWidget {
               AdhyayButton(
                 label: l10n.retry,
                 icon: Icons.refresh,
-                onPressed: () => ref
-                    .read(teacherProvider.notifier)
-                    .retry(language: language),
+                onPressed: () => ref.read(teacherProvider.notifier).retry(),
               ),
               AdhyayButton(
                 label: l10n.teacherEditQuestion,
@@ -593,11 +653,9 @@ class _ComposerState extends ConsumerState<_Composer> {
   }
 
   void _send() {
-    final controller = ref.read(teacherProvider.notifier);
-    if (ref.read(teacherProvider).scope == null && widget.scope != null) {
-      controller.setScope(widget.scope!);
+    if (widget.scope case final scope?) {
+      ref.read(teacherProvider.notifier).send(scope);
     }
-    controller.send(language: Localizations.localeOf(context).languageCode);
   }
 
   @override

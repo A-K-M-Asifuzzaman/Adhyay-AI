@@ -4,6 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Debug only: reach the local dev API over http://10.0.2.2. Release stays HTTPS-only. -->
+    <!-- Debug only: reach the local dev API and Auth Emulator over http://127.0.0.1 (adb reverse). Release stays HTTPS-only. -->
     <application android:usesCleartextTraffic="true" />
 </manifest>

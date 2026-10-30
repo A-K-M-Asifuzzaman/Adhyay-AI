@@ -128,7 +128,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         AsyncError(:final error) => _Padded(
           child: ErrorState(
             message: describeError(l10n, error),
-            onRetry: () => ref.invalidate(bookOutlineProvider),
+            onRetry: () => retryCatalogue(ref),
           ),
         ),
         _ => LoadingState(label: l10n.readerOpening),
@@ -157,7 +157,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     _save();
     ref
         .read(teacherProvider.notifier)
-        .setScope(TutorScope(book: found.book, chapter: found.chapter));
+        .setScope(scopeFor(ref, found.book, found.chapter));
     context.go(Routes.teacher);
   }
 }
@@ -224,6 +224,11 @@ class _SectionBody extends ConsumerWidget {
             '${found.book.title}, ${l10n.chapterLabel(localDigits(context, found.chapter.order + 1))}',
             style: text.labelMedium,
           ),
+          if (found.book.revisionId case final revision?)
+            Text(
+              l10n.readerRevision(found.book.editionId, revision),
+              style: text.bodySmall,
+            ),
         ],
       ),
       if (found.book.isDemonstration) ...[
@@ -256,7 +261,9 @@ class _SectionBody extends ConsumerWidget {
       for (final block in blocks) {
         if (block.sourcePageId != lastPage) {
           lastPage = block.sourcePageId;
-          children.add(_PageMarker(pageId: block.sourcePageId));
+          children.add(
+            _PageMarker(pageId: block.sourcePageId, book: found.book),
+          );
         }
         if (block.kind == ContentBlock.heading && block.text == section.title) {
           continue;
@@ -384,14 +391,17 @@ class GlossaryText extends StatelessWidget {
 
 /// Marks where a new original page begins and opens exactly that page.
 class _PageMarker extends ConsumerWidget {
-  const _PageMarker({required this.pageId});
+  const _PageMarker({required this.pageId, required this.book});
 
   final String pageId;
+  final Book book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final page = ref.watch(sourcePageProvider(pageId)).value;
+    final page = ref
+        .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
+        .value;
     final label = page?.printedPageLabel;
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -426,7 +436,9 @@ class _OriginalPageSlot extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
-    final page = ref.watch(sourcePageProvider(pageId)).value;
+    final page = ref
+        .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
+        .value;
     final index = page?.pdfPageIndex;
     final name = localDigits(
       context,
@@ -444,14 +456,9 @@ class _OriginalPageSlot extends ConsumerWidget {
         children: [
           Text(l10n.readerFallbackTitle, style: text.labelMedium),
           const SizedBox(height: Space.sm),
-          if (index != null)
+          if (page != null && index != null)
             Center(
-              child: PdfPageImage(
-                book: book,
-                pageIndex: index,
-                pageName: name,
-                maxWidth: 340,
-              ),
+              child: PdfPageImage(page: page, pageName: name, maxWidth: 340),
             ),
           if (caption != null) ...[
             const SizedBox(height: Space.md),

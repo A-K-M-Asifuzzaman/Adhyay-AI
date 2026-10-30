@@ -5,23 +5,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
+import '../../../core/api/api_client.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/pdf_page_renderer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/states.dart';
 
-/// One rendered page of the book's original PDF, rasterised at the width it is shown.
+/// One rendered page of the original PDF, rasterised at the width it is shown. The PDF is
+/// the one the source page itself names, checked against its published SHA-256.
 class PdfPageImage extends ConsumerWidget {
   const PdfPageImage({
     super.key,
-    required this.book,
-    required this.pageIndex,
+    required this.page,
     required this.pageName,
     this.maxWidth = double.infinity,
   });
 
-  final Book book;
-  final int pageIndex;
+  final SourcePage page;
 
   /// Localised page name for the image description ("page 2").
   final String pageName;
@@ -37,13 +37,13 @@ class PdfPageImage extends ConsumerWidget {
         final width = math.min(box.maxWidth, maxWidth);
         // Round to 100px buckets so small layout changes reuse the same render.
         final widthPx = ((width * dpr / 100).ceil() * 100).clamp(100, 2400);
-        final page = ref.watch(
-          renderedPdfPageProvider((
-            book: book,
-            pageIndex: pageIndex,
-            widthPx: widthPx,
-          )),
-        );
+        final request = pdfPageOf(page, widthPx);
+        final rendered = request == null
+            ? AsyncValue<RenderedPdfPage>.error(
+                const ApiException(ApiErrorCode.integrity),
+                StackTrace.empty,
+              )
+            : ref.watch(renderedPdfPageProvider(request));
         final frame = BoxDecoration(
           color: Colors.white,
           border: Border.all(color: p.border),
@@ -58,7 +58,7 @@ class PdfPageImage extends ConsumerWidget {
         );
         return SizedBox(
           width: width,
-          child: switch (page) {
+          child: switch (rendered) {
             AsyncData(:final value) => Container(
               decoration: frame,
               clipBehavior: Clip.antiAlias,

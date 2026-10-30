@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -11,6 +13,7 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../../reader/application/reader_position.dart';
+import 'choose_book_screen.dart';
 import 'section_tile.dart';
 
 /// The library: the active book, its identity and provenance, and every section as a stop.
@@ -28,11 +31,21 @@ class LearnScreen extends ConsumerWidget {
         const SizedBox(height: Space.lg),
         AsyncValueView(
           value: outline,
-          onRetry: () => ref.invalidate(bookOutlineProvider),
+          onRetry: () => retryCatalogue(ref),
+          error: catalogueProblem,
           data: (o) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BookIdentity(book: o.book),
+              if (ref.watch(usesApiProvider))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push(Routes.choose),
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(l10n.chooseChange),
+                  ),
+                ),
               for (final (chapter, sections) in o.chapters) ...[
                 const SizedBox(height: Space.xl),
                 Text(
@@ -95,6 +108,13 @@ class BookIdentity extends StatelessWidget {
             color: context.palette.textSecondary,
           ),
         ),
+        if (book.revisionId case final revision?)
+          Text(
+            l10n.readerRevision(book.editionId, revision),
+            style: text.bodySmall!.copyWith(
+              color: context.palette.textSecondary,
+            ),
+          ),
         if (book.isDemonstration) ...[
           const SizedBox(height: Space.md),
           DemoNotice(l10n.demoBookNotice),

@@ -805,6 +805,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to reading'**
   String get teacherBackToReading;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to open your class\'s book and ask the AI teacher about it.'**
+  String get signInBody;
+
+  /// No description provided for @signInEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signInEmail;
+
+  /// No description provided for @signInPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signInPassword;
+
+  /// No description provided for @signInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInAction;
+
+  /// No description provided for @signInCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signInCreate;
+
+  /// No description provided for @signInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and password.'**
+  String get signInRequired;
+
+  /// No description provided for @signInEmulatorNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Development sign-in through the local Firebase Auth Emulator. Accounts here are throwaway test accounts: do not use a real password or a student\'s details.'**
+  String get signInEmulatorNotice;
+
+  /// No description provided for @signInUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in isn\'t set up in this build.'**
+  String get signInUnavailable;
+
+  /// No description provided for @signInErrorCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don\'t match an account.'**
+  String get signInErrorCredentials;
+
+  /// No description provided for @signInErrorEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Sign in instead.'**
+  String get signInErrorEmailInUse;
+
+  /// No description provided for @signInErrorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a password of at least 6 characters.'**
+  String get signInErrorWeakPassword;
+
+  /// No description provided for @signInErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like an email address.'**
+  String get signInErrorInvalidEmail;
+
+  /// No description provided for @signInErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the sign-in service. Check your connection.'**
+  String get signInErrorNetwork;
+
+  /// No description provided for @signInErrorTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get signInErrorTooMany;
+
+  /// No description provided for @profileSignedInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get profileSignedInTitle;
+
+  /// No description provided for @profileSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get profileSignOut;
+
+  /// No description provided for @profileSignOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out removes your questions, reading place and class choice from this device.'**
+  String get profileSignOutNote;
+
+  /// No description provided for @chooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your class and subject'**
+  String get chooseTitle;
+
+  /// No description provided for @chooseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Books are shown only for exactly this choice and edition. If a book isn\'t available, nothing else is put in its place.'**
+  String get chooseBody;
+
+  /// No description provided for @chooseClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get chooseClass;
+
+  /// No description provided for @chooseClassValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {grade}'**
+  String chooseClassValue(String grade);
+
+  /// No description provided for @chooseMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get chooseMedium;
+
+  /// No description provided for @mediumBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get mediumBangla;
+
+  /// No description provided for @mediumEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get mediumEnglish;
+
+  /// No description provided for @chooseSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get chooseSubject;
+
+  /// No description provided for @chooseNoSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects are available for this class and medium in this edition.'**
+  String get chooseNoSubjects;
+
+  /// No description provided for @chooseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose class and subject'**
+  String get chooseAction;
+
+  /// No description provided for @chooseChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change class or subject'**
+  String get chooseChange;
+
+  /// No description provided for @choosePromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your class'**
+  String get choosePromptTitle;
+
+  /// No description provided for @choosePromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your class, medium and subject to open its book.'**
+  String get choosePromptBody;
+
+  /// No description provided for @bookUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This book isn\'t available'**
+  String get bookUnavailableTitle;
+
+  /// No description provided for @bookUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No book matches this class, medium, subject and edition. Nothing else has been put in its place.'**
+  String get bookUnavailableBody;
+
+  /// No description provided for @readerRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Edition {edition}, revision {revision}'**
+  String readerRevision(String edition, String revision);
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'The original file didn\'t match its published checksum, so it isn\'t shown.'**
+  String get errorIntegrity;
+
+  /// No description provided for @teacherStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get teacherStop;
+
+  /// No description provided for @teacherPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft answer, still being checked'**
+  String get teacherPartial;
+
+  /// No description provided for @teacherCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get teacherCancelledTitle;
+
+  /// No description provided for @teacherCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question is kept. If the server already received it, Try again loads that same answer instead of asking twice.'**
+  String get teacherCancelledBody;
+
+  /// No description provided for @sourceGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This source is no longer available'**
+  String get sourceGoneTitle;
+
+  /// No description provided for @sourceGoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.'**
+  String get sourceGoneBody;
 }
 
 class _AppLocalizationsDelegate

@@ -228,5 +228,64 @@
   "teacherOfflineTitle": "You seem to be offline",
   "teacherOfflineBody": "Reading still works. The teacher needs a connection, and your question is kept.",
   "teacherFailedTitle": "Couldn't get an answer",
-  "teacherBackToReading": "Back to reading"
+  "teacherBackToReading": "Back to reading",
+  "signInTitle": "Sign in",
+  "signInBody": "Sign in to open your class's book and ask the AI teacher about it.",
+  "signInEmail": "Email",
+  "signInPassword": "Password",
+  "signInAction": "Sign in",
+  "signInCreate": "Create account",
+  "signInRequired": "Enter your email and password.",
+  "signInEmulatorNotice": "Development sign-in through the local Firebase Auth Emulator. Accounts here are throwaway test accounts: do not use a real password or a student's details.",
+  "signInUnavailable": "Sign-in isn't set up in this build.",
+  "signInErrorCredentials": "That email and password don't match an account.",
+  "signInErrorEmailInUse": "An account with this email already exists. Sign in instead.",
+  "signInErrorWeakPassword": "Use a password of at least 6 characters.",
+  "signInErrorInvalidEmail": "That doesn't look like an email address.",
+  "signInErrorNetwork": "Can't reach the sign-in service. Check your connection.",
+  "signInErrorTooMany": "Too many attempts. Wait a moment and try again.",
+  "profileSignedInTitle": "Signed in",
+  "profileSignOut": "Sign out",
+  "profileSignOutNote": "Signing out removes your questions, reading place and class choice from this device.",
+  "chooseTitle": "Your class and subject",
+  "chooseBody": "Books are shown only for exactly this choice and edition. If a book isn't available, nothing else is put in its place.",
+  "chooseClass": "Class",
+  "chooseClassValue": "Class {grade}",
+  "@chooseClassValue": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseMedium": "Medium",
+  "mediumBangla": "Bangla",
+  "mediumEnglish": "English",
+  "chooseSubject": "Subject",
+  "chooseNoSubjects": "No subjects are available for this class and medium in this edition.",
+  "chooseAction": "Choose class and subject",
+  "chooseChange": "Change class or subject",
+  "choosePromptTitle": "Choose your class",
+  "choosePromptBody": "Pick your class, medium and subject to open its book.",
+  "bookUnavailableTitle": "This book isn't available",
+  "bookUnavailableBody": "No book matches this class, medium, subject and edition. Nothing else has been put in its place.",
+  "readerRevision": "Edition {edition}, revision {revision}",
+  "@readerRevision": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "errorForbidden": "You don't have access to this.",
+  "errorIntegrity": "The original file didn't match its published checksum, so it isn't shown.",
+  "teacherStop": "Stop",
+  "teacherPartial": "Draft answer, still being checked",
+  "teacherCancelledTitle": "Stopped",
+  "teacherCancelledBody": "Your question is kept. If the server already received it, Try again loads that same answer instead of asking twice.",
+  "sourceGoneTitle": "This source is no longer available",
+  "sourceGoneBody": "It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer."
 }
