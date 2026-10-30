@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
 
+/// Profile is reached from the profile button on every primary screen (four-tab shell).
 Future<void> openProfile(WidgetTester tester) async {
-  await tester.tap(find.text('Profile'));
+  await tester.tap(find.byTooltip('Profile and settings').first);
   await tester.pumpAndSettle();
 }
 

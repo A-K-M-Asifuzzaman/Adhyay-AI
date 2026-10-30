@@ -8,7 +8,6 @@
   "tabProfile": "Profile",
   "retry": "Try again",
   "loading": "Loading",
-
   "homeHeadline": "Learn from the page, not from guesses.",
   "homeSubtitle": "Adhyay teaches from your NCTB textbook and shows the exact page behind every answer.",
   "homeHowTitle": "How a lesson works",
@@ -22,21 +21,17 @@
   "homeStepPracticeBody": "Answer chapter questions and see progress built from your real answers.",
   "homeClassEmptyTitle": "No class chosen yet",
   "homeClassEmptyBody": "After you sign in, choose your class (6–10) and medium to see your books here.",
-
   "learnTitle": "Your library",
   "learnEmptyTitle": "No textbooks yet",
   "learnEmptyBody": "Books appear here once verified NCTB textbooks for your class are added. Adhyay never shows a book without a confirmed source.",
-
   "teacherTitle": "AI Teacher",
   "teacherEmptyTitle": "Ask about a page you are reading",
   "teacherEmptyBody": "Answers will cite the textbook page they come from. When the book does not cover a question, your teacher will say so.",
   "teacherComposerLabel": "Your question",
   "teacherComposerHelper": "Open a book chapter first to ask a question.",
-
   "practiceTitle": "Practice",
   "practiceEmptyTitle": "No practice sets yet",
   "practiceEmptyBody": "Chapter quizzes are checked on the server, so the score you see is the one that counts.",
-
   "profileTitle": "Profile",
   "profileSignedOutTitle": "Not signed in",
   "profileSignedOutBody": "Accounts arrive in the next update. The settings below are saved on this device.",
@@ -52,16 +47,193 @@
   "serviceTitle": "Adhyay service",
   "serviceChecking": "Checking connection…",
   "serviceOk": "Connected · API {version}",
-  "@serviceOk": {"placeholders": {"version": {"type": "String"}}},
+  "@serviceOk": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "licensesTitle": "Open-source licences",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
-
   "errorTitle": "Couldn’t load",
   "errorNetwork": "Can’t reach Adhyay. Check your internet connection.",
   "errorTimeout": "The server took too long to respond.",
   "errorUnavailable": "This service is temporarily unavailable.",
   "errorSignIn": "Please sign in to continue.",
   "errorNotConfigured": "This build has no server configured.",
-  "errorGeneric": "Something went wrong."
+  "errorGeneric": "Something went wrong.",
+  "profileOpen": "Profile and settings",
+  "demoBadge": "Demonstration",
+  "demoBookNotice": "Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.",
+  "bookMeta": "Class {grade}, {year} edition",
+  "@bookMeta": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLabel": "Page {page}",
+  "@pageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPageLabel": "PDF page {page}",
+  "@pdfPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterLabel": "Chapter {number}",
+  "@chapterLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMapLabel": "Map of this book's chapters. You are at {section}.",
+  "@homeMapLabel": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMapLabelStart": "Map of this book's chapters.",
+  "homeContinueTitle": "Continue reading",
+  "homeStartTitle": "Start reading",
+  "homeContinueAction": "Continue",
+  "homeStartAction": "Open chapter",
+  "homeAskAction": "Ask the teacher",
+  "homeChaptersTitle": "In this book",
+  "learnOpenPdf": "Original book (PDF)",
+  "learnPdfOnly": "Original page only",
+  "learnMoreBooks": "Other subjects appear here once their books are verified.",
+  "readerAsk": "Ask about this section",
+  "readerOriginalPage": "Original page {page}",
+  "@readerOriginalPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "readerOpenOriginal": "Open original page",
+  "readerNext": "Next section",
+  "readerGlossaryTitle": "Words in this section",
+  "readerFallbackTitle": "Shown on the original page",
+  "readerFallbackText": "Text version",
+  "readerPdfOnlyTitle": "Read this section on the original page",
+  "readerPdfOnlyBody": "It hasn't been converted to text yet.",
+  "readerMissingTitle": "This section isn't available",
+  "readerMissingBody": "It may have moved in a newer edition. Go back to the library to choose a section.",
+  "readerBackToLibrary": "Back to library",
+  "readerOpening": "Opening the section",
+  "sourceTitle": "Original page",
+  "sourceQuoteTitle": "Cited passage",
+  "sourcePageTextTitle": "Text on this page",
+  "sourceMatched": "The quote matches this page's text exactly.",
+  "sourceMatchedNote": "This checks the wording, not whether the answer is right.",
+  "sourceUnverified": "This quote has not been verified against the page.",
+  "sourceMismatch": "This quote does not match the page text, so nothing is highlighted.",
+  "sourceImageLabel": "Image of original page {page}. The page text is below.",
+  "@sourceImageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceRendering": "Preparing the original page",
+  "sourceImageFailed": "Couldn't show the page image. Its text is below.",
+  "sourceNoPdfPage": "This source has no original page to open.",
+  "teacherDemoNotice": "Demonstration mode: answers are prepared samples from the demonstration book, not live AI. Only a few questions have answers.",
+  "teacherScope": "Searching {scope}",
+  "@teacherScope": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherSuggestions": "Try asking",
+  "teacherComposerHint": "Ask about your book",
+  "teacherSend": "Send question",
+  "teacherStageStarting": "Sending your question",
+  "teacherStageRetrieving": "Searching the book",
+  "teacherStageVerifying": "Checking the quotes against the pages",
+  "teacherStageAnswering": "Writing the answer",
+  "teacherAnswerFrom": "From {count} pages of the book",
+  "@teacherAnswerFrom": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherAnswerFromOne": "From one page of the book",
+  "teacherDemoAnswer": "Prepared demonstration answer, not generated live",
+  "teacherSourcesTitle": "Sources",
+  "teacherSourceMark": "source {n}",
+  "@teacherSourceMark": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOpenPage": "Open page {page}",
+  "@teacherOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOpenPageSemantics": "Source {n}: open page {page} of the original book",
+  "@teacherOpenPageSemantics": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherEvidenceId": "Evidence ID {id}",
+  "@teacherEvidenceId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherStatusMatched": "Quote matches the page text",
+  "teacherStatusUnverified": "Not verified against the page",
+  "teacherAbstainTitle": "Your book doesn't answer this",
+  "teacherAbstainBody": "I searched {scope} and won't guess beyond the book.",
+  "@teacherAbstainBody": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherEditQuestion": "Edit question",
+  "teacherOfflineTitle": "You seem to be offline",
+  "teacherOfflineBody": "Reading still works. The teacher needs a connection, and your question is kept.",
+  "teacherFailedTitle": "Couldn't get an answer",
+  "teacherBackToReading": "Back to reading"
 }

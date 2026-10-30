@@ -191,4 +191,246 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong.';
+
+  @override
+  String get profileOpen => 'Profile and settings';
+
+  @override
+  String get demoBadge => 'Demonstration';
+
+  @override
+  String get demoBookNotice =>
+      'Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.';
+
+  @override
+  String bookMeta(String grade, String year) {
+    return 'Class $grade, $year edition';
+  }
+
+  @override
+  String pageLabel(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String pdfPageLabel(String page) {
+    return 'PDF page $page';
+  }
+
+  @override
+  String chapterLabel(String number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String homeMapLabel(String section) {
+    return 'Map of this book\'s chapters. You are at $section.';
+  }
+
+  @override
+  String get homeMapLabelStart => 'Map of this book\'s chapters.';
+
+  @override
+  String get homeContinueTitle => 'Continue reading';
+
+  @override
+  String get homeStartTitle => 'Start reading';
+
+  @override
+  String get homeContinueAction => 'Continue';
+
+  @override
+  String get homeStartAction => 'Open chapter';
+
+  @override
+  String get homeAskAction => 'Ask the teacher';
+
+  @override
+  String get homeChaptersTitle => 'In this book';
+
+  @override
+  String get learnOpenPdf => 'Original book (PDF)';
+
+  @override
+  String get learnPdfOnly => 'Original page only';
+
+  @override
+  String get learnMoreBooks =>
+      'Other subjects appear here once their books are verified.';
+
+  @override
+  String get readerAsk => 'Ask about this section';
+
+  @override
+  String readerOriginalPage(String page) {
+    return 'Original page $page';
+  }
+
+  @override
+  String get readerOpenOriginal => 'Open original page';
+
+  @override
+  String get readerNext => 'Next section';
+
+  @override
+  String get readerGlossaryTitle => 'Words in this section';
+
+  @override
+  String get readerFallbackTitle => 'Shown on the original page';
+
+  @override
+  String get readerFallbackText => 'Text version';
+
+  @override
+  String get readerPdfOnlyTitle => 'Read this section on the original page';
+
+  @override
+  String get readerPdfOnlyBody => 'It hasn\'t been converted to text yet.';
+
+  @override
+  String get readerMissingTitle => 'This section isn\'t available';
+
+  @override
+  String get readerMissingBody =>
+      'It may have moved in a newer edition. Go back to the library to choose a section.';
+
+  @override
+  String get readerBackToLibrary => 'Back to library';
+
+  @override
+  String get readerOpening => 'Opening the section';
+
+  @override
+  String get sourceTitle => 'Original page';
+
+  @override
+  String get sourceQuoteTitle => 'Cited passage';
+
+  @override
+  String get sourcePageTextTitle => 'Text on this page';
+
+  @override
+  String get sourceMatched => 'The quote matches this page\'s text exactly.';
+
+  @override
+  String get sourceMatchedNote =>
+      'This checks the wording, not whether the answer is right.';
+
+  @override
+  String get sourceUnverified =>
+      'This quote has not been verified against the page.';
+
+  @override
+  String get sourceMismatch =>
+      'This quote does not match the page text, so nothing is highlighted.';
+
+  @override
+  String sourceImageLabel(String page) {
+    return 'Image of original page $page. The page text is below.';
+  }
+
+  @override
+  String get sourceRendering => 'Preparing the original page';
+
+  @override
+  String get sourceImageFailed =>
+      'Couldn\'t show the page image. Its text is below.';
+
+  @override
+  String get sourceNoPdfPage => 'This source has no original page to open.';
+
+  @override
+  String get teacherDemoNotice =>
+      'Demonstration mode: answers are prepared samples from the demonstration book, not live AI. Only a few questions have answers.';
+
+  @override
+  String teacherScope(String scope) {
+    return 'Searching $scope';
+  }
+
+  @override
+  String get teacherSuggestions => 'Try asking';
+
+  @override
+  String get teacherComposerHint => 'Ask about your book';
+
+  @override
+  String get teacherSend => 'Send question';
+
+  @override
+  String get teacherStageStarting => 'Sending your question';
+
+  @override
+  String get teacherStageRetrieving => 'Searching the book';
+
+  @override
+  String get teacherStageVerifying => 'Checking the quotes against the pages';
+
+  @override
+  String get teacherStageAnswering => 'Writing the answer';
+
+  @override
+  String teacherAnswerFrom(String count) {
+    return 'From $count pages of the book';
+  }
+
+  @override
+  String get teacherAnswerFromOne => 'From one page of the book';
+
+  @override
+  String get teacherDemoAnswer =>
+      'Prepared demonstration answer, not generated live';
+
+  @override
+  String get teacherSourcesTitle => 'Sources';
+
+  @override
+  String teacherSourceMark(String n) {
+    return 'source $n';
+  }
+
+  @override
+  String teacherOpenPage(String page) {
+    return 'Open page $page';
+  }
+
+  @override
+  String teacherOpenPageSemantics(String n, String page) {
+    return 'Source $n: open page $page of the original book';
+  }
+
+  @override
+  String teacherEvidenceId(String id) {
+    return 'Evidence ID $id';
+  }
+
+  @override
+  String get teacherStatusMatched => 'Quote matches the page text';
+
+  @override
+  String get teacherStatusUnverified => 'Not verified against the page';
+
+  @override
+  String get teacherAbstainTitle => 'Your book doesn\'t answer this';
+
+  @override
+  String teacherAbstainBody(String scope) {
+    return 'I searched $scope and won\'t guess beyond the book.';
+  }
+
+  @override
+  String get teacherEditQuestion => 'Edit question';
+
+  @override
+  String get teacherOfflineTitle => 'You seem to be offline';
+
+  @override
+  String get teacherOfflineBody =>
+      'Reading still works. The teacher needs a connection, and your question is kept.';
+
+  @override
+  String get teacherFailedTitle => 'Couldn\'t get an answer';
+
+  @override
+  String get teacherBackToReading => 'Back to reading';
 }

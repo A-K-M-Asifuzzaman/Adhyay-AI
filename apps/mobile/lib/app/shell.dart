@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'theme/palette.dart';
 
-/// Five primary destinations: a bottom bar on phones, a side rail from 600dp (tablets,
-/// landscape phones) so content keeps a comfortable reading width.
+/// Four primary destinations: a bottom bar on phones, a side rail from 600dp (tablets,
+/// landscape phones) so content keeps a comfortable reading width. Profile is reached from
+/// the profile button on every primary screen.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
@@ -25,7 +26,6 @@ class AppShell extends StatelessWidget {
       (Icons.auto_stories_outlined, Icons.auto_stories, l10n.tabLearn),
       (Icons.forum_outlined, Icons.forum, l10n.tabTeacher),
       (Icons.quiz_outlined, Icons.quiz, l10n.tabPractice),
-      (Icons.person_outline, Icons.person, l10n.tabProfile),
     ];
     final wide = MediaQuery.sizeOf(context).width >= railBreakpoint;
 

@@ -1,6 +1,14 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:adhyay/app/app.dart';
 import 'package:adhyay/core/api/api_client.dart';
+import 'package:adhyay/core/content/content_repository.dart';
+import 'package:adhyay/core/content/models.dart';
+import 'package:adhyay/core/content/pdf_page_renderer.dart';
 import 'package:adhyay/core/settings/settings.dart';
+import 'package:adhyay/features/tutor/data/tutor_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,6 +18,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 const phone = Size(390, 844);
 const smallPhone = Size(320, 640);
 const tablet = Size(1024, 768);
+
+/// The real bundled demonstration book, read from disk once. Asset loading through
+/// rootBundle is real async I/O that never completes inside the fake test clock.
+final demoBundle = DemoBundle(
+  asJson(jsonDecode(File('assets/demo/demo_textbook.json').readAsStringSync())),
+);
+
+/// A 1×1 PNG: stands in for a rendered page and records which page was asked for.
+final onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
+
+class FakePdfRenderer implements PdfPageRenderer {
+  final requests = <int>[];
+
+  @override
+  Future<RenderedPdfPage> render({
+    required String documentKey,
+    required Future<Uint8List> Function() bytes,
+    required int pageIndex,
+    required int widthPx,
+  }) async {
+    requests.add(pageIndex);
+    return RenderedPdfPage(
+      png: onePixelPng,
+      width: 148,
+      height: 210,
+      pageCount: 5,
+    );
+  }
+}
 
 void setScreen(WidgetTester tester, Size size) {
   tester.view.physicalSize = size * 3;
@@ -25,6 +64,9 @@ Future<SharedPreferences> pumpApp(
   List<Override> overrides = const [],
   Future<ServiceHealth> Function()? health,
   double textScale = 1,
+  PdfPageRenderer? pdf,
+  TutorRepository? tutor,
+  bool settle = true,
 }) async {
   setScreen(tester, size);
   SharedPreferences.setMockInitialValues(prefs);
@@ -41,6 +83,12 @@ Future<SharedPreferences> pumpApp(
                 const ServiceHealth(ok: true, contractVersion: '1.0.0-draft.1'),
               ),
         ),
+        demoBundleProvider.overrideWith((ref) async => demoBundle),
+        pdfPageRendererProvider.overrideWithValue(pdf ?? FakePdfRenderer()),
+        tutorRepositoryProvider.overrideWithValue(
+          tutor ??
+              DemoTutorRepository(() async => demoBundle, step: Duration.zero),
+        ),
         ...overrides,
       ],
       child: MediaQuery(
@@ -51,6 +99,6 @@ Future<SharedPreferences> pumpApp(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
   return store;
 }

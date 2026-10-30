@@ -1,25 +1,103 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/palette.dart';
+import '../../../app/theme/theme.dart';
+import '../../../core/content/content_repository.dart';
+import '../../../core/content/models.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/format.dart';
+import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
+import '../../reader/application/reader_position.dart';
+import 'section_tile.dart';
 
-/// The library. Books are listed only from the verified catalogue (S3); until then it is
-/// honestly empty rather than filled with sample titles.
-class LearnScreen extends StatelessWidget {
+/// The library: the active book, its identity and provenance, and every section as a stop.
+class LearnScreen extends ConsumerWidget {
   const LearnScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final outline = ref.watch(bookOutlineProvider);
+    final position = ref.watch(readerPositionProvider);
+    return TabPage(
+      title: l10n.learnTitle,
+      children: [
+        const SizedBox(height: Space.lg),
+        AsyncValueView(
+          value: outline,
+          onRetry: () => ref.invalidate(bookOutlineProvider),
+          data: (o) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BookIdentity(book: o.book),
+              for (final (chapter, sections) in o.chapters) ...[
+                const SizedBox(height: Space.xl),
+                Text(
+                  l10n.chapterLabel(localDigits(context, chapter.order + 1)),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    chapter.title,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+                const SizedBox(height: Space.sm),
+                for (final s in sections)
+                  SectionTile(section: s, current: s.id == position?.sectionId),
+              ],
+              const SizedBox(height: Space.xl),
+              Text(
+                l10n.learnMoreBooks,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Book title, class and edition, and a visible demonstration label when it applies.
+class BookIdentity extends StatelessWidget {
+  const BookIdentity({super.key, required this.book});
+
+  final Book book;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TabPage(
-      title: l10n.learnTitle,
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EmptyState(
-          icon: Icons.auto_stories_outlined,
-          title: l10n.learnEmptyTitle,
-          body: l10n.learnEmptyBody,
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(book.title, style: text.titleLarge),
+            if (book.isDemonstration) const DemoBadge(),
+          ],
         ),
+        Text(
+          l10n.bookMeta(
+            localDigits(context, book.grades.join(', ')),
+            localDigits(context, book.editionYear),
+          ),
+          style: text.bodyMedium!.copyWith(
+            color: context.palette.textSecondary,
+          ),
+        ),
+        if (book.isDemonstration) ...[
+          const SizedBox(height: Space.md),
+          DemoNotice(l10n.demoBookNotice),
+        ],
       ],
     );
   }

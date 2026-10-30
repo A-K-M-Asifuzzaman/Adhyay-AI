@@ -45,13 +45,29 @@ TextStyle _style(double size, double height, FontWeight weight, Color color) =>
       letterSpacing: 0,
     );
 
+/// Editorial display face: Tiro Bangla ships one regular weight, so display styles stay at
+/// w400 rather than synthesising bold. Latin and numerals fall back to Inter.
+TextStyle _display(double size, double height, Color color) => TextStyle(
+  fontFamily: 'TiroBangla',
+  fontFamilyFallback: const ['Inter', 'NotoSansBengali'],
+  fontSize: size,
+  height: height,
+  fontWeight: FontWeight.w400,
+  color: color,
+  letterSpacing: 0,
+);
+
+/// Long-form textbook reading: Tiro Bangla at 19/1.75 keeps conjuncts and matras clear.
+/// It scales with the operating-system text size like every other style.
+TextStyle readingStyle(AdhyayPalette p) => _display(19, 1.75, p.textPrimary);
+
 TextTheme _textTheme(AdhyayPalette p) {
   final primary = p.textPrimary;
   final secondary = p.textSecondary;
   return TextTheme(
-    displaySmall: _style(32, 1.25, FontWeight.w700, primary),
-    headlineMedium: _style(28, 1.3, FontWeight.w700, primary),
-    headlineSmall: _style(24, 1.33, FontWeight.w600, primary),
+    displaySmall: _display(32, 1.3, primary),
+    headlineMedium: _display(30, 1.3, primary),
+    headlineSmall: _display(24, 1.35, primary),
     titleLarge: _style(20, 1.4, FontWeight.w600, primary),
     titleMedium: _style(16, 1.5, FontWeight.w600, primary),
     titleSmall: _style(14, 1.43, FontWeight.w600, primary),
@@ -139,7 +155,7 @@ ThemeData buildTheme(Brightness brightness) {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? p.action
+              ? p.actionInk
               : p.textSecondary,
           size: 24,
         ),
@@ -148,7 +164,7 @@ ThemeData buildTheme(Brightness brightness) {
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.surface,
       indicatorColor: p.actionSoft,
-      selectedIconTheme: IconThemeData(color: p.action),
+      selectedIconTheme: IconThemeData(color: p.actionInk),
       unselectedIconTheme: IconThemeData(color: p.textSecondary),
       selectedLabelTextStyle: text.labelMedium!.copyWith(
         color: p.textPrimary,
@@ -177,7 +193,7 @@ ThemeData buildTheme(Brightness brightness) {
         minimumSize: const Size(48, 48),
         shape: controlShape,
         textStyle: text.labelLarge,
-        foregroundColor: p.action,
+        foregroundColor: p.actionInk,
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(

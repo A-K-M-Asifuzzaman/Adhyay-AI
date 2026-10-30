@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
@@ -22,6 +25,12 @@ class ProfileScreen extends ConsumerWidget {
     final controller = ref.read(settingsProvider.notifier);
     return TabPage(
       title: l10n.profileTitle,
+      showProfile: false,
+      // Pushed over a tab; a direct deep link has nothing to pop to, so it goes Home.
+      leading: BackButton(
+        onPressed: () =>
+            context.canPop() ? context.pop() : context.go(Routes.home),
+      ),
       children: [
         const SizedBox(height: Space.lg),
         AdhyayCard(

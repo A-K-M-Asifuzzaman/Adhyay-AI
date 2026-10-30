@@ -439,6 +439,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong.'**
   String get errorGeneric;
+
+  /// No description provided for @profileOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and settings'**
+  String get profileOpen;
+
+  /// No description provided for @demoBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration'**
+  String get demoBadge;
+
+  /// No description provided for @demoBookNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.'**
+  String get demoBookNotice;
+
+  /// No description provided for @bookMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {grade}, {year} edition'**
+  String bookMeta(String grade, String year);
+
+  /// No description provided for @pageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String pageLabel(String page);
+
+  /// No description provided for @pdfPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF page {page}'**
+  String pdfPageLabel(String page);
+
+  /// No description provided for @chapterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String chapterLabel(String number);
+
+  /// No description provided for @homeMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of this book\'s chapters. You are at {section}.'**
+  String homeMapLabel(String section);
+
+  /// No description provided for @homeMapLabelStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of this book\'s chapters.'**
+  String get homeMapLabelStart;
+
+  /// No description provided for @homeContinueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get homeContinueTitle;
+
+  /// No description provided for @homeStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get homeStartTitle;
+
+  /// No description provided for @homeContinueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinueAction;
+
+  /// No description provided for @homeStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chapter'**
+  String get homeStartAction;
+
+  /// No description provided for @homeAskAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the teacher'**
+  String get homeAskAction;
+
+  /// No description provided for @homeChaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In this book'**
+  String get homeChaptersTitle;
+
+  /// No description provided for @learnOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Original book (PDF)'**
+  String get learnOpenPdf;
+
+  /// No description provided for @learnPdfOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Original page only'**
+  String get learnPdfOnly;
+
+  /// No description provided for @learnMoreBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Other subjects appear here once their books are verified.'**
+  String get learnMoreBooks;
+
+  /// No description provided for @readerAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this section'**
+  String get readerAsk;
+
+  /// No description provided for @readerOriginalPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Original page {page}'**
+  String readerOriginalPage(String page);
+
+  /// No description provided for @readerOpenOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open original page'**
+  String get readerOpenOriginal;
+
+  /// No description provided for @readerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next section'**
+  String get readerNext;
+
+  /// No description provided for @readerGlossaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in this section'**
+  String get readerGlossaryTitle;
+
+  /// No description provided for @readerFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the original page'**
+  String get readerFallbackTitle;
+
+  /// No description provided for @readerFallbackText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text version'**
+  String get readerFallbackText;
+
+  /// No description provided for @readerPdfOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this section on the original page'**
+  String get readerPdfOnlyTitle;
+
+  /// No description provided for @readerPdfOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It hasn\'t been converted to text yet.'**
+  String get readerPdfOnlyBody;
+
+  /// No description provided for @readerMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This section isn\'t available'**
+  String get readerMissingTitle;
+
+  /// No description provided for @readerMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have moved in a newer edition. Go back to the library to choose a section.'**
+  String get readerMissingBody;
+
+  /// No description provided for @readerBackToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to library'**
+  String get readerBackToLibrary;
+
+  /// No description provided for @readerOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the section'**
+  String get readerOpening;
+
+  /// No description provided for @sourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Original page'**
+  String get sourceTitle;
+
+  /// No description provided for @sourceQuoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cited passage'**
+  String get sourceQuoteTitle;
+
+  /// No description provided for @sourcePageTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text on this page'**
+  String get sourcePageTextTitle;
+
+  /// No description provided for @sourceMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'The quote matches this page\'s text exactly.'**
+  String get sourceMatched;
+
+  /// No description provided for @sourceMatchedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This checks the wording, not whether the answer is right.'**
+  String get sourceMatchedNote;
+
+  /// No description provided for @sourceUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote has not been verified against the page.'**
+  String get sourceUnverified;
+
+  /// No description provided for @sourceMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote does not match the page text, so nothing is highlighted.'**
+  String get sourceMismatch;
+
+  /// No description provided for @sourceImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image of original page {page}. The page text is below.'**
+  String sourceImageLabel(String page);
+
+  /// No description provided for @sourceRendering.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the original page'**
+  String get sourceRendering;
+
+  /// No description provided for @sourceImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t show the page image. Its text is below.'**
+  String get sourceImageFailed;
+
+  /// No description provided for @sourceNoPdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This source has no original page to open.'**
+  String get sourceNoPdfPage;
+
+  /// No description provided for @teacherDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration mode: answers are prepared samples from the demonstration book, not live AI. Only a few questions have answers.'**
+  String get teacherDemoNotice;
+
+  /// No description provided for @teacherScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching {scope}'**
+  String teacherScope(String scope);
+
+  /// No description provided for @teacherSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Try asking'**
+  String get teacherSuggestions;
+
+  /// No description provided for @teacherComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your book'**
+  String get teacherComposerHint;
+
+  /// No description provided for @teacherSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question'**
+  String get teacherSend;
+
+  /// No description provided for @teacherStageStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your question'**
+  String get teacherStageStarting;
+
+  /// No description provided for @teacherStageRetrieving.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the book'**
+  String get teacherStageRetrieving;
+
+  /// No description provided for @teacherStageVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the quotes against the pages'**
+  String get teacherStageVerifying;
+
+  /// No description provided for @teacherStageAnswering.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the answer'**
+  String get teacherStageAnswering;
+
+  /// No description provided for @teacherAnswerFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} pages of the book'**
+  String teacherAnswerFrom(String count);
+
+  /// No description provided for @teacherAnswerFromOne.
+  ///
+  /// In en, this message translates to:
+  /// **'From one page of the book'**
+  String get teacherAnswerFromOne;
+
+  /// No description provided for @teacherDemoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared demonstration answer, not generated live'**
+  String get teacherDemoAnswer;
+
+  /// No description provided for @teacherSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get teacherSourcesTitle;
+
+  /// No description provided for @teacherSourceMark.
+  ///
+  /// In en, this message translates to:
+  /// **'source {n}'**
+  String teacherSourceMark(String n);
+
+  /// No description provided for @teacherOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open page {page}'**
+  String teacherOpenPage(String page);
+
+  /// No description provided for @teacherOpenPageSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Source {n}: open page {page} of the original book'**
+  String teacherOpenPageSemantics(String n, String page);
+
+  /// No description provided for @teacherEvidenceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence ID {id}'**
+  String teacherEvidenceId(String id);
+
+  /// No description provided for @teacherStatusMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote matches the page text'**
+  String get teacherStatusMatched;
+
+  /// No description provided for @teacherStatusUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified against the page'**
+  String get teacherStatusUnverified;
+
+  /// No description provided for @teacherAbstainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book doesn\'t answer this'**
+  String get teacherAbstainTitle;
+
+  /// No description provided for @teacherAbstainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I searched {scope} and won\'t guess beyond the book.'**
+  String teacherAbstainBody(String scope);
+
+  /// No description provided for @teacherEditQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit question'**
+  String get teacherEditQuestion;
+
+  /// No description provided for @teacherOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You seem to be offline'**
+  String get teacherOfflineTitle;
+
+  /// No description provided for @teacherOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading still works. The teacher needs a connection, and your question is kept.'**
+  String get teacherOfflineBody;
+
+  /// No description provided for @teacherFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get an answer'**
+  String get teacherFailedTitle;
+
+  /// No description provided for @teacherBackToReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to reading'**
+  String get teacherBackToReading;
 }
 
 class _AppLocalizationsDelegate
