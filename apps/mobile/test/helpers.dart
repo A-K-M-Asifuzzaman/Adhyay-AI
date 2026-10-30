@@ -86,6 +86,7 @@ Future<SharedPreferences> pumpApp(
   double textScale = 1,
   PdfPageRenderer? pdf,
   TutorRepository? tutor,
+  DemoBundle? bundle,
   bool settle = true,
   double dpr = 3,
 }) async {
@@ -107,7 +108,7 @@ Future<SharedPreferences> pumpApp(
                 const ServiceHealth(ok: true, contractVersion: '1.0.0-draft.1'),
               ),
         ),
-        demoBundleProvider.overrideWith((ref) async => demoBundle),
+        demoBundleProvider.overrideWith((ref) async => bundle ?? demoBundle),
         pdfPageRendererProvider.overrideWithValue(pdf ?? FakePdfRenderer()),
         tutorRepositoryProvider.overrideWithValue(
           tutor ??

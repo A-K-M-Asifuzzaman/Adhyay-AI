@@ -1,6 +1,10 @@
 // Accessibility and layout acceptance for the reader → teacher → evidence journey.
 // Each case reproduces a Phase 0B finding against the integrated app.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:adhyay/app/app.dart';
+import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/app/router.dart';
 import 'package:adhyay/features/curriculum/presentation/learn_screen.dart';
 import 'package:adhyay/features/home/presentation/home_screen.dart';
@@ -186,6 +190,35 @@ void main() {
       });
     }
   });
+
+  testWidgets(
+    'long Bengali book, chapter and section titles reflow at 320dp 200%',
+    (tester) async {
+      const long =
+          'বাংলাদেশ ও বিশ্বপরিচয়: পরিবেশ, জলবায়ু পরিবর্তন ও টেকসই উন্নয়নের পরিচিতি';
+      final raw =
+          jsonDecode(File(DemoBundle.jsonAsset).readAsStringSync())
+              as Map<String, Object?>;
+      (raw['book']! as Map)['title'] = long;
+      for (final c in raw['chapters']! as List) {
+        (c as Map)['title'] = '$long (${c['order']})';
+      }
+      for (final sec in raw['sections']! as List) {
+        (sec as Map)['title'] = '${sec['title']}: $long';
+      }
+      for (final (where, open) in journey.take(3)) {
+        await pumpApp(
+          tester,
+          size: smallPhone,
+          textScale: 2,
+          bundle: DemoBundle(raw),
+        );
+        await open(tester);
+        await tester.pumpAndSettle();
+        await scrollThrough(tester, 'long titles on $where');
+      }
+    },
+  );
 
   group('F5: reduced motion, checked on separately mounted screens', () {
     for (final (where, open, screen) in [
