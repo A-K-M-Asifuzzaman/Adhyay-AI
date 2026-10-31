@@ -78,9 +78,19 @@ class TeacherScreen extends ConsumerWidget {
           TurnIdle() => const _Intro(),
           TurnSending(:final question, :final stage, :final partial) =>
             _Sending(question: question, stage: stage, partial: partial),
-          TurnAnswered(:final question, :final answer, :final isMock)
+          TurnAnswered(
+            :final question,
+            :final answer,
+            :final isMock,
+            :final book,
+          )
               when answer.hasClaims =>
-            _Answer(question: question, answer: answer, isMock: isMock),
+            _Answer(
+              question: question,
+              answer: answer,
+              isMock: isMock,
+              book: book,
+            ),
           TurnAnswered(:final question, :final answer) => _Abstained(
             question: question,
             answer: answer,
@@ -300,11 +310,15 @@ class _Answer extends ConsumerWidget {
     required this.question,
     required this.answer,
     required this.isMock,
+    required this.book,
   });
 
   final String question;
   final TutorAnswer answer;
   final bool isMock;
+
+  /// The book the answer is about, which may no longer be the selected one.
+  final Book? book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -377,7 +391,11 @@ class _Answer extends ConsumerWidget {
         for (var i = 0; i < order.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.md),
-            child: EvidencePlate(number: i + 1, citation: byId[order[i]]!),
+            child: EvidencePlate(
+              number: i + 1,
+              citation: byId[order[i]]!,
+              book: book,
+            ),
           ),
         TextButton.icon(
           onPressed: () =>
@@ -396,17 +414,21 @@ class EvidencePlate extends ConsumerWidget {
     super.key,
     required this.number,
     required this.citation,
+    this.book,
   });
 
   final int number;
   final Citation citation;
+
+  /// The answer's book; its title is shown only when the citation belongs to it.
+  final Book? book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
-    final book = ref.watch(activeBookProvider).value;
+    final book = this.book;
     final n = localDigits(context, number);
     final printed = citation.printedPageLabel;
     final index = citation.pdfPageIndex;

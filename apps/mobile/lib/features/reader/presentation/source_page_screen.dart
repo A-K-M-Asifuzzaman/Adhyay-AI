@@ -14,15 +14,23 @@ import '../../../shared/widgets/states.dart';
 import '../../tutor/application/teacher_controller.dart';
 import 'pdf_page_image.dart';
 
-/// What the answer showed for a citation, when it is the current answer.
-Citation? _citedInAnswer(Ref ref, String id) {
-  if (ref.read(teacherProvider).turn case TurnAnswered(:final answer)) {
+/// What the current answer showed for a citation, and the book it was asked about.
+({Citation cited, Book? book})? _citedInAnswer(Ref ref, String id) {
+  if (ref.read(teacherProvider).turn case TurnAnswered(
+    :final answer,
+    :final book,
+  )) {
     for (final c in answer.citations) {
-      if (c.id == id) return c;
+      if (c.id == id) return (cited: c, book: book);
     }
   }
   return null;
 }
+
+bool _holds(Book? book, SourcePage page) =>
+    book != null &&
+    book.id == page.bookId &&
+    book.revisionId == page.revisionId;
 
 typedef _Source = ({
   SourcePage page,
@@ -31,36 +39,51 @@ typedef _Source = ({
   Book? book,
 });
 
-/// Resolves what to show for (page id, citation id); exactly one of the two is set. A
-/// citation is resolved by its own book revision, never by whichever book is active, and
-/// its canonical record is fetched from the authenticated catalogue for comparison.
-final _sourceProvider = FutureProvider.autoDispose
-    .family<_Source, (String?, String?)>((ref, key) async {
-      final (pageId, citationId) = key;
-      final repository = ref.watch(contentRepositoryProvider);
-      final active = await ref.watch(activeBookProvider.future);
-      if (citationId == null) {
-        final page = await ref.watch(
-          sourcePageProvider((id: pageId!, revision: active.revisionId)).future,
-        );
-        return (page: page, cited: null, canonical: null, book: active);
-      }
-      final cited = _citedInAnswer(ref, citationId);
-      final revision = cited?.revisionId ?? active.revisionId;
-      final canonical = await repository.citation(citationId, revision);
-      final page = await repository.page(
-        (cited ?? canonical).sourcePageId,
-        revision,
-      );
-      final sameBook =
-          active.id == page.bookId && active.revisionId == page.revisionId;
-      return (
-        page: page,
-        cited: cited ?? canonical,
-        canonical: canonical,
-        book: sameBook ? active : null,
-      );
-    });
+/// Resolves what to show for (page id, citation id); exactly one of the two is set.
+///
+/// A citation is resolved from its own immutable identity: the revision the answer's copy
+/// names (or, for a deep link with no answer, none, which the contract resolves only when
+/// a single approved revision exists). It never waits for, or is reinterpreted through,
+/// whichever class or book is selected now. Its canonical record is fetched from the
+/// authenticated catalogue for comparison. The book is shown only when it is the book the
+/// answer was about (or the active one) and matches the page exactly.
+final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, String?)>((
+  ref,
+  key,
+) async {
+  final (pageId, citationId) = key;
+  final repository = ref.watch(contentRepositoryProvider);
+  if (citationId == null) {
+    // An original page opened from the reader, which only shows the active book.
+    final active = await ref.watch(activeBookProvider.future);
+    final page = await ref.watch(
+      sourcePageProvider((id: pageId!, revision: active.revisionId)).future,
+    );
+    return (page: page, cited: null, canonical: null, book: active);
+  }
+  final answered = _citedInAnswer(ref, citationId);
+  final canonical = await repository.citation(
+    citationId,
+    answered?.cited.revisionId,
+  );
+  final page = await repository.page(
+    (answered?.cited ?? canonical).sourcePageId,
+    (answered?.cited ?? canonical).revisionId,
+  );
+  // Only current data: in error, `.value` would still hold the previous class's book.
+  final active = switch (ref.read(activeBookProvider)) {
+    AsyncData(:final value) => value,
+    _ => null,
+  };
+  return (
+    page: page,
+    cited: answered?.cited ?? canonical,
+    canonical: canonical,
+    book: _holds(answered?.book, page)
+        ? answered!.book
+        : (_holds(active, page) ? active : null),
+  );
+});
 
 /// The original page: the rendered PDF page beside its text, with the cited span
 /// highlighted only when the quote really is that span of this page.

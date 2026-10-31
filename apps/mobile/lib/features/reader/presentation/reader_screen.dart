@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
+import '../../curriculum/presentation/choose_book_screen.dart';
 import '../../tutor/application/teacher_controller.dart';
 import '../../tutor/data/tutor_repository.dart';
 import '../application/reader_position.dart';
@@ -126,10 +127,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ),
         AsyncError(:final error) => _Padded(
-          child: ErrorState(
-            message: describeError(l10n, error),
-            onRetry: () => retryCatalogue(ref),
-          ),
+          child:
+              catalogueProblem(context, error) ??
+              ErrorState(
+                message: describeError(l10n, error),
+                onRetry: () => retryCatalogue(ref),
+              ),
         ),
         _ => LoadingState(label: l10n.readerOpening),
       },

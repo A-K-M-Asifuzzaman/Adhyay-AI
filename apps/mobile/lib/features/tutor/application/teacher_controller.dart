@@ -27,10 +27,19 @@ class TurnSending extends TurnState {
 }
 
 class TurnAnswered extends TurnState {
-  const TurnAnswered(this.question, this.answer, {required this.isMock});
+  const TurnAnswered(
+    this.question,
+    this.answer, {
+    required this.isMock,
+    this.book,
+  });
   final String question;
   final TutorAnswer answer;
   final bool isMock;
+
+  /// The book revision the answer was asked about. It stays the answer's context even if
+  /// the learner later chooses another class, so its citations are never reinterpreted.
+  final Book? book;
 }
 
 /// The attempt is kept so Retry repeats the same logical question (same key, same stream).
@@ -147,7 +156,12 @@ class TeacherController extends Notifier<TeacherState> {
                       partial: text,
                     ),
                     TutorCompleted(:final answer, :final isMock) =>
-                      TurnAnswered(attempt.question, answer, isMock: isMock),
+                      TurnAnswered(
+                        attempt.question,
+                        answer,
+                        isMock: isMock,
+                        book: attempt.scope.book,
+                      ),
                   },
                 ),
           onError: (Object error) => _late(attempt)
