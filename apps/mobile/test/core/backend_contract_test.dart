@@ -59,6 +59,18 @@ final unauthenticated = {
   'error': {'code': 'unauthenticated', 'message': 'x', 'retryable': false},
 };
 
+/// An interceptor for one account, `a`, whose token source is [token].
+AuthInterceptor authFor(
+  Dio d,
+  Future<String> Function({bool forceRefresh}) token,
+) => AuthInterceptor(
+  d,
+  owner: 'a',
+  currentOwner: () => 'a',
+  token: ({bool forceRefresh = false}) async =>
+      (uid: 'a', token: await token(forceRefresh: forceRefresh)),
+);
+
 Dio dio(Future<ResponseBody> Function(RequestOptions) handle) =>
     Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'))
       ..httpClientAdapter = FakeAdapter(handle);
@@ -118,7 +130,7 @@ void main() {
           return json(raw('books'));
         });
         d.interceptors.add(
-          AuthInterceptor(d, ({bool forceRefresh = false}) async => 'tok'),
+          authFor(d, ({bool forceRefresh = false}) async => 'tok'),
         );
         final api = ApiClient(d);
         await api.get('/v1/catalog/books', (x) => x);
@@ -135,7 +147,7 @@ void main() {
         return json(raw('books'));
       });
       d.interceptors.add(
-        AuthInterceptor(d, ({bool forceRefresh = false}) async => 'tok'),
+        authFor(d, ({bool forceRefresh = false}) async => 'tok'),
       );
       await ApiClient(d).get('https://elsewhere.example/x', (x) => x);
       expect(seen, [null]);
@@ -152,7 +164,9 @@ void main() {
         d.interceptors.add(
           AuthInterceptor(
             d,
-            ({bool forceRefresh = false}) async =>
+            owner: null,
+            currentOwner: () => null,
+            token: ({bool forceRefresh = false}) async =>
                 throw const ApiException(ApiErrorCode.unauthenticated),
           ),
         );
@@ -182,7 +196,7 @@ void main() {
               : json(unauthenticated, 401);
         });
         d.interceptors.add(
-          AuthInterceptor(d, ({bool forceRefresh = false}) async {
+          authFor(d, ({bool forceRefresh = false}) async {
             if (!forceRefresh) return 'stale';
             refreshes++;
             return 'fresh';
@@ -205,7 +219,7 @@ void main() {
         return json(unauthenticated, 401);
       });
       d.interceptors.add(
-        AuthInterceptor(d, ({bool forceRefresh = false}) async {
+        authFor(d, ({bool forceRefresh = false}) async {
           if (!forceRefresh) return 'stale';
           refreshes++;
           await gate.future;
@@ -227,7 +241,7 @@ void main() {
       () async {
         final d = dio((o) async => json(unauthenticated, 401));
         d.interceptors.add(
-          AuthInterceptor(d, ({bool forceRefresh = false}) async => 'tok'),
+          authFor(d, ({bool forceRefresh = false}) async => 'tok'),
         );
         await expectLater(
           ApiClient(d).get('/v1/catalog/books', (x) => x),

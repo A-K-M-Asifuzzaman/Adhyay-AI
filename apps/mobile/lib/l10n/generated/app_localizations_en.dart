@@ -555,4 +555,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourceGoneBody =>
       'It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.';
+
+  @override
+  String get teacherCancelledNotSent =>
+      'Stopped before your question was sent. Nothing was saved; Try again sends it.';
+
+  @override
+  String get teacherCancelledSaved =>
+      'Stopped showing the answer. The server had already saved it; Try again shows it without asking again.';
 }

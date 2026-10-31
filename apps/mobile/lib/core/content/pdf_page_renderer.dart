@@ -39,11 +39,104 @@ abstract interface class PdfPageRenderer {
 
 String _digest(List<int> bytes) => crypto.sha256.convert(bytes).toString();
 
-/// Uses the operating system's PDF engine (PDFKit on iOS, PdfRenderer on Android) through
-/// the `adhyay/pdf` channel registered in AppDelegate.swift and MainActivity.kt.
-class ChannelPdfPageRenderer implements PdfPageRenderer {
-  static const _channel = MethodChannel('adhyay/pdf');
+/// Local copies of original PDFs, named by their published SHA-256. Content addressing
+/// means a revision whose bytes differ has a different digest and can never reuse an old
+/// file. Only public textbook bytes are stored here, nothing learner-specific.
+///
+/// Concurrency: callers asking for the same digest share one in-flight population. Each
+/// download is checked, written to its own uniquely named temporary file and published by
+/// an atomic rename, so no reader sees a partial or unverified file and no caller deletes
+/// another's temporary file. Temporary files left by an interrupted run are removed once
+/// they are older than [staleAfter].
+class PdfCache {
+  PdfCache(this.directory, {this.staleAfter = const Duration(minutes: 10)});
+
+  /// The app's temporary directory.
+  static final shared = PdfCache(Directory.systemTemp);
+
+  final Directory directory;
+  final Duration staleAfter;
+  final _inFlight = <String, Future<File>>{};
   static final _sha256 = RegExp(r'^[a-f0-9]{64}$');
+  static var _counter = 0;
+
+  /// A verified local file for [sha256], calling [download] only when there is none.
+  Future<File> file(String sha256, Future<Uint8List> Function() download) {
+    // Validated so a server-supplied value can never shape a file path.
+    if (!_sha256.hasMatch(sha256)) {
+      return Future.error(const ApiException(ApiErrorCode.integrity));
+    }
+    // The callback must return nothing: whenComplete waits on a returned future, and
+    // remove() would return this very future.
+    return _inFlight[sha256] ??= _populate(sha256, download).whenComplete(() {
+      _inFlight.remove(sha256);
+    });
+  }
+
+  File target(String sha256) =>
+      File('${directory.path}/adhyay-pdf-$sha256.pdf');
+
+  Future<File> _populate(
+    String sha256,
+    Future<Uint8List> Function() download,
+  ) async {
+    final published = target(sha256);
+    // ponytail: hashes on the UI isolate (fine for these small PDFs); move to Isolate.run
+    // for full-size textbooks.
+    if (await published.exists()) {
+      if (_digest(await published.readAsBytes()) == sha256) return published;
+      await _delete(published); // Corrupt or truncated: fetch again.
+    }
+    final data = await download();
+    if (_digest(data) != sha256) {
+      throw const ApiException(ApiErrorCode.integrity);
+    }
+    final part = File(
+      '${published.path}.$pid-${_counter++}-${DateTime.now().microsecondsSinceEpoch}.part',
+    );
+    try {
+      await part.writeAsBytes(data, flush: true);
+      await part.rename(published.path);
+    } on Object {
+      await _delete(part);
+      rethrow;
+    }
+    await _sweep(sha256);
+    return published;
+  }
+
+  /// Removes temporary files for [sha256] that an interrupted run left behind.
+  Future<void> _sweep(String sha256) async {
+    final prefix = 'adhyay-pdf-$sha256.pdf.';
+    final cutoff = DateTime.now().subtract(staleAfter);
+    await for (final entity in directory.list()) {
+      final name = entity.uri.pathSegments.last;
+      if (entity is File &&
+          name.startsWith(prefix) &&
+          name.endsWith('.part') &&
+          (await entity.lastModified()).isBefore(cutoff)) {
+        await _delete(entity);
+      }
+    }
+  }
+
+  static Future<void> _delete(File file) async {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      // Already gone: another caller cleaned it up.
+    }
+  }
+}
+
+/// Uses the operating system's PDF engine (PDFKit on iOS, PdfRenderer on Android) through
+/// the `adhyay/pdf` channel registered in AppDelegate.swift and MainActivity.kt. The engine
+/// only ever receives a published, verified file from [PdfCache].
+class ChannelPdfPageRenderer implements PdfPageRenderer {
+  ChannelPdfPageRenderer({PdfCache? cache}) : _cache = cache ?? PdfCache.shared;
+
+  static const _channel = MethodChannel('adhyay/pdf');
+  final PdfCache _cache;
 
   @override
   Future<RenderedPdfPage> render({
@@ -52,25 +145,7 @@ class ChannelPdfPageRenderer implements PdfPageRenderer {
     required int pageIndex,
     required int widthPx,
   }) async {
-    // Validated so a server-supplied value can never shape a file path.
-    if (!_sha256.hasMatch(sha256)) {
-      throw const ApiException(ApiErrorCode.integrity);
-    }
-    final file = File('${Directory.systemTemp.path}/adhyay-pdf-$sha256.pdf');
-    // ponytail: hashes on the UI isolate (fine for these small PDFs); move to Isolate.run
-    // for full-size textbooks.
-    if (await file.exists() && _digest(await file.readAsBytes()) != sha256) {
-      await file.delete();
-    }
-    if (!await file.exists()) {
-      final data = await bytes();
-      if (_digest(data) != sha256) {
-        throw const ApiException(ApiErrorCode.integrity);
-      }
-      final tmp = File('${file.path}.part');
-      await tmp.writeAsBytes(data, flush: true);
-      await tmp.rename(file.path);
-    }
+    final file = await _cache.file(sha256, bytes);
     try {
       final result = await _channel.invokeMapMethod<String, Object?>(
         'renderPage',

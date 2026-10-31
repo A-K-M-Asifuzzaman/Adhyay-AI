@@ -87,7 +87,13 @@ class FakeAuthGateway implements AuthGateway {
   AuthUser? current;
   int refreshes = 0;
 
+  /// While set, token requests wait for it (a slow token service).
+  Completer<void>? tokenGate;
+
   String get token => 'token-${current?.uid}-$refreshes';
+
+  @override
+  String? get currentUid => current?.uid;
 
   @override
   Stream<AuthUser?> userChanges() async* {
@@ -96,10 +102,13 @@ class FakeAuthGateway implements AuthGateway {
   }
 
   @override
-  Future<String> idToken({bool forceRefresh = false}) async {
-    if (current == null) throw const ApiException(ApiErrorCode.unauthenticated);
+  Future<IdToken> idToken({bool forceRefresh = false}) async {
+    final user = current;
+    if (user == null) throw const ApiException(ApiErrorCode.unauthenticated);
     if (forceRefresh) refreshes++;
-    return token;
+    final issued = (uid: user.uid, token: 'token-${user.uid}-$refreshes');
+    await tokenGate?.future;
+    return issued;
   }
 
   @override

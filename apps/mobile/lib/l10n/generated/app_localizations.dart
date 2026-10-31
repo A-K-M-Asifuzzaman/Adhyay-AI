@@ -1057,6 +1057,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.'**
   String get sourceGoneBody;
+
+  /// No description provided for @teacherCancelledNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped before your question was sent. Nothing was saved; Try again sends it.'**
+  String get teacherCancelledNotSent;
+
+  /// No description provided for @teacherCancelledSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped showing the answer. The server had already saved it; Try again shows it without asking again.'**
+  String get teacherCancelledSaved;
 }
 
 class _AppLocalizationsDelegate

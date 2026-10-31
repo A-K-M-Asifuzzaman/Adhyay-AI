@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,6 +87,33 @@ class TutorAttempt {
 
   /// Sequence number of the last fully processed event (`Last-Event-ID`).
   int lastSequence = 0;
+
+  /// Set just before the turn POST is handed to the network. From then on the server may
+  /// have saved the question, even if no response arrives.
+  bool turnDispatched = false;
+
+  bool _stopped = false;
+  CancelToken? _cancel;
+
+  bool get stopped => _stopped;
+
+  /// Starts a run (the first send or a retry) and returns its cancellation token.
+  CancelToken begin() {
+    _stopped = false;
+    return _cancel = CancelToken();
+  }
+
+  /// The learner pressed Stop (or the account changed): aborts in-flight requests, and no
+  /// request of this run is dispatched afterwards. It does not cancel anything the server
+  /// already accepted; there is no cancel endpoint.
+  void stop() {
+    _stopped = true;
+    _cancel?.cancel('stopped');
+  }
+
+  void _throwIfStopped() {
+    if (_stopped) throw const ApiException(ApiErrorCode.cancelled);
+  }
 }
 
 /// Events a turn produces, mapped from the contract stream.
@@ -197,7 +226,7 @@ class ApiTutorRepository implements TutorRepository {
   /// Per scope: the session-create key (kept until it succeeds) and the session id.
   final _sessions = <TutorScope, ({String key, String? id})>{};
 
-  Future<String> _session(TutorScope scope) async {
+  Future<String> _session(TutorScope scope, CancelToken cancel) async {
     final known = _sessions[scope] ??= (
       key: newIdempotencyKey('session'),
       id: null,
@@ -208,13 +237,18 @@ class ApiTutorRepository implements TutorRepository {
       {'scope': scope.toJson(), 'mode': 'explain'},
       (data) => asJson(data)['id']! as String,
       headers: {'Idempotency-Key': known.key},
+      cancelToken: cancel,
     );
     _sessions[scope] = (key: known.key, id: created.data);
     return created.data;
   }
 
-  Future<void> _accept(TutorAttempt a) async {
-    a.sessionId ??= await _session(a.scope);
+  Future<void> _accept(TutorAttempt a, CancelToken cancel) async {
+    a._throwIfStopped();
+    a.sessionId ??= await _session(a.scope, cancel);
+    // Stopped while the session was being created: the question is never sent.
+    a._throwIfStopped();
+    a.turnDispatched = true;
     final ApiEnvelope<Map<String, Object?>> accepted;
     try {
       accepted = await _api.post(
@@ -226,6 +260,7 @@ class ApiTutorRepository implements TutorRepository {
         },
         (data) => asJson(data),
         headers: {'Idempotency-Key': a.turnKey},
+        cancelToken: cancel,
       );
     } on ApiException catch (e) {
       // The session is gone (for example a reset server): start a new one on retry.
@@ -249,14 +284,42 @@ class ApiTutorRepository implements TutorRepository {
       ..requestId = accepted.requestId;
   }
 
+  /// Each call is a new run of the same attempt, begun synchronously here so that a Stop
+  /// arriving any time after this call is never undone. Whoever stops listening stops the
+  /// attempt: an async* body cancelled while it awaits would otherwise run on to its next
+  /// yield, posting the question on the way.
   @override
-  Stream<TutorEvent> ask(TutorAttempt a) async* {
-    if (a.eventsPath == null) await _accept(a);
+  Stream<TutorEvent> ask(TutorAttempt a) {
+    final cancel = a.begin();
+    final out = StreamController<TutorEvent>();
+    StreamSubscription<TutorEvent>? inner;
+    out
+      ..onListen = () {
+        inner = _run(
+          a,
+          cancel,
+        ).listen(out.add, onError: out.addError, onDone: out.close);
+      }
+      // Synchronous on cancel, before the run can take another step. (addStream would
+      // call this only after the generator had finished, i.e. after the POST.)
+      ..onCancel = () {
+        a.stop();
+        // The aborted run's own error is the expected result of stopping.
+        return inner?.cancel().catchError((Object _) {});
+      };
+    return out.stream;
+  }
+
+  Stream<TutorEvent> _run(TutorAttempt a, CancelToken cancel) async* {
+    if (a.eventsPath == null) await _accept(a, cancel);
+    a._throwIfStopped();
     var partial = '';
     await for (final event in _api.events(
       a.eventsPath!,
       lastEventId: a.lastSequence,
+      cancelToken: cancel,
     )) {
+      a._throwIfStopped();
       final sequence = event['sequence'];
       if (sequence is! int) throw const ApiException(ApiErrorCode.badResponse);
       if (sequence <= a.lastSequence) continue; // A replayed duplicate.

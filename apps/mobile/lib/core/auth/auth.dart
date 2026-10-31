@@ -57,13 +57,20 @@ class SignInException implements Exception {
   final SignInError error;
 }
 
+/// An ID token together with the account it was issued for.
+typedef IdToken = ({String uid, String token});
+
 /// The signed-in learner and their ID tokens. Firebase is the only implementation; tests
 /// substitute a fake.
 abstract interface class AuthGateway {
   Stream<AuthUser?> userChanges();
 
-  /// A current ID token, refreshed by the SDK when it is about to expire.
-  Future<String> idToken({bool forceRefresh = false});
+  /// The account signed in right now (synchronous, so callers can re-check after awaits).
+  String? get currentUid;
+
+  /// A current ID token for the signed-in account, refreshed by the SDK when it is about
+  /// to expire. The UID says whose token it is.
+  Future<IdToken> idToken({bool forceRefresh = false});
 
   Future<void> signIn(String email, String password);
   Future<void> createAccount(String email, String password);
@@ -102,13 +109,17 @@ class FirebaseAuthGateway implements AuthGateway {
   );
 
   @override
-  Future<String> idToken({bool forceRefresh = false}) async {
+  String? get currentUid => _auth.currentUser?.uid;
+
+  @override
+  Future<IdToken> idToken({bool forceRefresh = false}) async {
     final user = _auth.currentUser;
     if (user == null) throw const ApiException(ApiErrorCode.unauthenticated);
     try {
+      // The token comes from this user object, so it belongs to this UID.
       final token = await user.getIdToken(forceRefresh);
       if (token == null) throw const ApiException(ApiErrorCode.unauthenticated);
-      return token;
+      return (uid: user.uid, token: token);
     } on FirebaseAuthException catch (e) {
       throw e.code == 'network-request-failed'
           ? const ApiException(ApiErrorCode.network, retryable: true)

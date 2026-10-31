@@ -165,12 +165,9 @@ Future<FakeAuthGateway> pumpBackend(
     overrides: [
       authGatewayProvider.overrideWithValue(auth),
       catalogueEditionProvider.overrideWithValue('demo-original-2026'),
-      apiClientProvider.overrideWith((ref) {
-        final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'))
-          ..httpClientAdapter = FakeAdapter(backend.handle);
-        dio.interceptors.add(AuthInterceptor(dio, auth.idToken));
-        return ApiClient(dio);
-      }),
+      // The real client provider (account binding, closing on account change) over an
+      // in-process transport.
+      httpAdapterProvider.overrideWithValue(FakeAdapter(backend.handle)),
     ],
   );
   return auth;

@@ -86,8 +86,8 @@ class TeacherScreen extends ConsumerWidget {
             answer: answer,
             scopeName: scope == null ? '' : _scopeName(scope),
           ),
-          TurnFailed(:final question, :final error) => _Failed(
-            question: question,
+          TurnFailed(:final attempt, :final error) => _Failed(
+            attempt: attempt,
             error: error,
           ),
         },
@@ -555,10 +555,12 @@ class _Abstained extends ConsumerWidget {
 }
 
 class _Failed extends ConsumerWidget {
-  const _Failed({required this.question, required this.error});
+  const _Failed({required this.attempt, required this.error});
 
-  final String question;
+  final TutorAttempt attempt;
   final Object error;
+
+  String get question => attempt.question;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -596,7 +598,12 @@ class _Failed extends ConsumerWidget {
           const SizedBox(height: Space.xs),
           Text(
             cancelled
-                ? l10n.teacherCancelledBody
+                // Say only what Stop actually did: there is no server-side cancel.
+                ? (attempt.eventsPath != null
+                      ? l10n.teacherCancelledSaved
+                      : attempt.turnDispatched
+                      ? l10n.teacherCancelledBody
+                      : l10n.teacherCancelledNotSent)
                 : offline
                 ? l10n.teacherOfflineBody
                 : describeError(l10n, error),

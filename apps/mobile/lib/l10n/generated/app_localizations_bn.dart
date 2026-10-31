@@ -549,4 +549,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get sourceGoneBody =>
       'এটি হয়তো বইয়ের পুরোনো পরিমার্জনের অংশ বা তুলে নেওয়া হয়েছে। এটি উত্তরটি নিশ্চিত করে না।';
+
+  @override
+  String get teacherCancelledNotSent =>
+      'প্রশ্নটা পাঠানোর আগেই থামানো হয়েছে। কিছুই সংরক্ষণ হয়নি; আবার চেষ্টা করলে এটি পাঠানো হবে।';
+
+  @override
+  String get teacherCancelledSaved =>
+      'উত্তর দেখানো থামানো হয়েছে। সার্ভার আগেই এটি সংরক্ষণ করেছিল; আবার চেষ্টা করলে দ্বিতীয়বার না জিজ্ঞেস করে সেটিই দেখাবে।';
 }

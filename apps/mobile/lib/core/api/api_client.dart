@@ -80,6 +80,7 @@ class ApiException implements Exception {
         ApiErrorCode.network,
         retryable: true,
       ),
+      DioExceptionType.cancel => const ApiException(ApiErrorCode.cancelled),
       // A connection dropped mid-request (a server going away, or `adb reverse` with
       // nothing listening behind it) is a network failure, not a malformed response.
       DioExceptionType.unknown
@@ -162,12 +163,14 @@ class ApiClient {
     Object body,
     T Function(Object? data) parseData, {
     Map<String, String> headers = const {},
+    CancelToken? cancelToken,
   }) async {
     try {
       final response = await _dio.post<Object?>(
         path,
         data: body,
         options: Options(headers: headers),
+        cancelToken: cancelToken,
       );
       return ApiEnvelope.parse(response.data, parseData);
     } on DioException catch (e) {
@@ -219,11 +222,13 @@ class ApiClient {
   Stream<Map<String, Object?>> events(
     String path, {
     int lastEventId = 0,
+    CancelToken? cancelToken,
   }) async* {
     final Response<ResponseBody> response;
     try {
       response = await _dio.get<ResponseBody>(
         path,
+        cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.stream,
           headers: {
@@ -279,36 +284,102 @@ class ApiClient {
   }
 }
 
-/// Attaches the signed-in learner's ID token to requests for the API origin only (never to
-/// another host), and on a 401 refreshes it once and repeats the request once. Concurrent
-/// 401s share a single refresh. Tokens are never logged or put in errors.
+/// Attaches the signed-in learner's ID token to versioned API requests (`/v1/…`) on the
+/// API origin only, and to nothing else.
+///
+/// One interceptor serves exactly one account, [owner]. Every token must have been issued
+/// for that UID, and the signed-in account is checked again after each token await, before
+/// a retry and when a response arrives, so an operation started for one learner can never
+/// be authorised or completed for another; it fails as unauthenticated instead. On a 401 it
+/// refreshes once and repeats the request once; concurrent 401s within the account share
+/// that refresh. Tokens are never logged or put in errors.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._dio, this._token);
+  AuthInterceptor(
+    this._dio, {
+    required this.owner,
+    required this._currentOwner,
+    required this._token,
+  });
 
   final Dio _dio;
-  final Future<String> Function({bool forceRefresh}) _token;
+
+  /// The account this client acts for; null when nobody is signed in.
+  final String? owner;
+  final String? Function() _currentOwner;
+  final Future<IdToken> Function({bool forceRefresh}) _token;
   Future<String>? _refreshing;
   String? _fresh;
   static const _retried = 'adhyay.auth_retried';
 
-  bool _ownOrigin(RequestOptions o) =>
-      o.uri.origin == Uri.parse(_dio.options.baseUrl).origin;
+  bool _authenticated(RequestOptions o) =>
+      o.uri.origin == Uri.parse(_dio.options.baseUrl).origin &&
+      o.uri.path.startsWith('/v1/');
+
+  bool get _stillOwner => owner != null && _currentOwner() == owner;
+
+  /// A token for [owner], or unauthenticated if the account is (or became) anyone else.
+  Future<String> _tokenFor({bool forceRefresh = false}) async {
+    if (!_stillOwner) throw const ApiException(ApiErrorCode.unauthenticated);
+    final issued = await _token(forceRefresh: forceRefresh);
+    if (issued.uid != owner || !_stillOwner) {
+      throw const ApiException(ApiErrorCode.unauthenticated);
+    }
+    return issued.token;
+  }
+
+  DioException _unauthenticated(RequestOptions o) => DioException(
+    requestOptions: o,
+    error: const ApiException(ApiErrorCode.unauthenticated),
+  );
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // A repeat after refresh already carries the fresh token.
-    if (!_ownOrigin(options) || options.extra[_retried] == true) {
+    if (!_authenticated(options)) {
+      options.headers.remove('Authorization');
       return handler.next(options);
     }
+    // A repeat after refresh already carries the fresh token for this account.
+    if (options.extra[_retried] == true) {
+      return _stillOwner
+          ? handler.next(options)
+          : handler.reject(_unauthenticated(options));
+    }
     try {
-      options.headers['Authorization'] = 'Bearer ${await _token()}';
+      final token = await _tokenFor();
+      // Stopped while the token was being fetched: never dispatch.
+      if (options.cancelToken?.isCancelled ?? false) {
+        return handler.reject(
+          DioException.requestCancelled(
+            requestOptions: options,
+            reason: options.cancelToken!.cancelError?.error,
+          ),
+        );
+      }
+      options.headers['Authorization'] = 'Bearer $token';
+      // A redirect would carry the bearer onward (Dart forwards it to the same host and its
+      // subdomains). Enforced here, with the token, whatever the Dio configuration.
+      options
+        ..followRedirects = false
+        ..maxRedirects = 0;
       handler.next(options);
     } on ApiException catch (e) {
       handler.reject(DioException(requestOptions: options, error: e));
     }
+  }
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    // A response for an account that is no longer signed in is dropped, never delivered.
+    if (_authenticated(response.requestOptions) && !_stillOwner) {
+      return handler.reject(_unauthenticated(response.requestOptions));
+    }
+    handler.next(response);
   }
 
   @override
@@ -319,18 +390,20 @@ class AuthInterceptor extends Interceptor {
     final o = err.requestOptions;
     if (err.response?.statusCode != 401 ||
         o.extra[_retried] == true ||
-        !_ownOrigin(o)) {
+        !_authenticated(o)) {
       return handler.next(err);
     }
     try {
-      // A request sent before the latest refresh only needs that newer token.
+      // A request sent before the latest refresh only needs that newer token (both belong
+      // to [owner]: this interceptor never holds another account's token).
       final fresh = _fresh;
       final token =
           fresh != null && o.headers['Authorization'] != 'Bearer $fresh'
           ? fresh
-          : await (_refreshing ??= _token(
+          : await (_refreshing ??= _tokenFor(
               forceRefresh: true,
             ).then((t) => _fresh = t).whenComplete(() => _refreshing = null));
+      if (!_stillOwner) return handler.next(_unauthenticated(o));
       o.extra[_retried] = true;
       o.headers['Authorization'] = 'Bearer $token';
       handler.resolve(await _dio.fetch<Object?>(o));
@@ -357,6 +430,11 @@ final apiBaseUrlProvider = Provider<String?>((ref) {
   return 'http://127.0.0.1:8000';
 });
 
+/// The HTTP transport; null uses Dio's platform adapter. Tests substitute an in-process one.
+final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);
+
+/// One client per signed-in account. When the account changes, the old client is closed,
+/// which aborts its in-flight requests, and a new one with no token state is built.
 final apiClientProvider = Provider<ApiClient>((ref) {
   final baseUrl = ref.watch(apiBaseUrlProvider);
   if (baseUrl == null) throw const ApiException(ApiErrorCode.notConfigured);
@@ -366,18 +444,28 @@ final apiClientProvider = Provider<ApiClient>((ref) {
       connectTimeout: const Duration(seconds: 8),
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Accept': 'application/json'},
+      // A redirect would carry the bearer wherever it points (Dart forwards it to the same
+      // host and subdomains). The API never redirects, so a 3xx is an error, not followed.
+      followRedirects: false,
+      maxRedirects: 0,
     ),
   );
+  if (ref.watch(httpAdapterProvider) case final adapter?) {
+    dio.httpClientAdapter = adapter;
+  }
   final auth = ref.watch(authGatewayProvider);
   // Without sign-in, authenticated requests fail as unauthenticated instead of going out bare.
   dio.interceptors.add(
     AuthInterceptor(
       dio,
-      ({bool forceRefresh = false}) async => auth == null
+      owner: ref.watch(authUserProvider).value?.uid,
+      currentOwner: () => auth?.currentUid,
+      token: ({bool forceRefresh = false}) async => auth == null
           ? throw const ApiException(ApiErrorCode.unauthenticated)
           : auth.idToken(forceRefresh: forceRefresh),
     ),
   );
+  ref.onDispose(() => dio.close(force: true));
   return ApiClient(dio);
 });
 

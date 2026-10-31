@@ -66,12 +66,19 @@ class TeacherState {
 /// Rebuilt from empty whenever the signed-in learner changes; the previous learner's
 /// stream is cancelled with it.
 class TeacherController extends Notifier<TeacherState> {
+  /// Cancelling an aborted run reports its abort error through the future cancel()
+  /// returns; that is expected, so those futures are ignored.
   StreamSubscription<TutorEvent>? _subscription;
+  TutorAttempt? _active;
 
   @override
   TeacherState build() {
     ref.watch(sessionOwnerProvider);
-    ref.onDispose(() => _subscription?.cancel());
+    // A new learner: stop the previous learner's question so none of it is sent or shown.
+    ref.onDispose(() {
+      _active?.stop();
+      _subscription?.cancel().ignore();
+    });
     return const TeacherState();
   }
 
@@ -95,10 +102,12 @@ class TeacherController extends Notifier<TeacherState> {
     if (state.turn case TurnFailed(:final attempt)) _run(attempt);
   }
 
-  /// Stops waiting. An accepted turn stays saved on the server; Retry loads it.
+  /// Stops the question. Before it was sent, it is never sent; after that the server may
+  /// already have saved it (there is no cancel endpoint), and Retry loads that same turn.
   void cancel() {
     if (state.turn case TurnSending(:final attempt)) {
-      _subscription?.cancel();
+      attempt.stop();
+      _subscription?.cancel().ignore();
       _subscription = null;
       state = state.copyWith(
         turn: TurnFailed(attempt, const ApiException(ApiErrorCode.cancelled)),
@@ -116,33 +125,34 @@ class TeacherController extends Notifier<TeacherState> {
   }
 
   void _run(TutorAttempt attempt) {
-    _subscription?.cancel();
+    _subscription?.cancel().ignore();
+    _active = attempt;
     state = state.copyWith(turn: TurnSending(attempt, null));
     _subscription = ref
         .read(tutorRepositoryProvider)
         .ask(attempt)
         .listen(
-          (event) => state = state.copyWith(
-            turn: switch (event) {
-              TutorStage(:final stage) => TurnSending(
-                attempt,
-                stage,
-                partial: _partial,
-              ),
-              TutorPartial(:final text) => TurnSending(
-                attempt,
-                _stage,
-                partial: text,
-              ),
-              TutorCompleted(:final answer, :final isMock) => TurnAnswered(
-                attempt.question,
-                answer,
-                isMock: isMock,
-              ),
-            },
-          ),
-          onError: (Object error) =>
-              state = state.copyWith(turn: TurnFailed(attempt, error)),
+          (event) => _late(attempt)
+              ? null
+              : state = state.copyWith(
+                  turn: switch (event) {
+                    TutorStage(:final stage) => TurnSending(
+                      attempt,
+                      stage,
+                      partial: _partial,
+                    ),
+                    TutorPartial(:final text) => TurnSending(
+                      attempt,
+                      _stage,
+                      partial: text,
+                    ),
+                    TutorCompleted(:final answer, :final isMock) =>
+                      TurnAnswered(attempt.question, answer, isMock: isMock),
+                  },
+                ),
+          onError: (Object error) => _late(attempt)
+              ? null
+              : state = state.copyWith(turn: TurnFailed(attempt, error)),
           onDone: () {
             // A stream that ends without an answer is a broken response, not success.
             if (state.turn is TurnSending) {
@@ -156,6 +166,10 @@ class TeacherController extends Notifier<TeacherState> {
           },
         );
   }
+
+  /// Anything still arriving for a stopped or replaced attempt is dropped.
+  bool _late(TutorAttempt attempt) =>
+      attempt.stopped || !identical(attempt, _active);
 
   String? get _stage => switch (state.turn) {
     TurnSending(:final stage) => stage,
