@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///                                    (graded by the server), see progress, photo screen
 ///   --dart-define=ADHYAY_B2_STEP=2   backend STOPPED before launch: a fresh process
 ///                                    reads the downloaded book and its original PDF page
-///   --dart-define=ADHYAY_B2_STEP=3   iOS only, after `xcrun simctl privacy <device> revoke
+///   --dart-define=ADHYAY_B2_STEP=3   iOS only, after `xcrun simctl privacy DEVICE revoke
 ///                                    camera bd.adhyay.adhyay`: the denied camera is explained
 ///
 /// Order: 1, (3), then stop the backend and run 2.
