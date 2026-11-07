@@ -563,4 +563,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teacherCancelledSaved =>
       'Stopped showing the answer. The server had already saved it; Try again shows it without asking again.';
+
+  @override
+  String get teacherDemoShort =>
+      'Demonstration: prepared answers, not live AI.';
+
+  @override
+  String get demoBookShort =>
+      'Self-authored demonstration book, not an NCTB textbook.';
+
+  @override
+  String get noticeShowDetails => 'Show details';
+
+  @override
+  String get noticeHideDetails => 'Hide details';
 }

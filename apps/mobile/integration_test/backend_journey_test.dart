@@ -166,6 +166,8 @@ void main() {
 
     await tapVisible(tester, find.text('Condensation').first);
     await waitFor(tester, renderedPage('D-8'));
+    await tester.tap(find.byTooltip('Show details'));
+    await settle(tester);
     expect(find.textContaining('revision demo-water-r1'), findsOneWidget);
     await shot('04-reader');
 

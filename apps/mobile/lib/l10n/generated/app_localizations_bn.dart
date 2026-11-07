@@ -557,4 +557,16 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get teacherCancelledSaved =>
       'উত্তর দেখানো থামানো হয়েছে। সার্ভার আগেই এটি সংরক্ষণ করেছিল; আবার চেষ্টা করলে দ্বিতীয়বার না জিজ্ঞেস করে সেটিই দেখাবে।';
+
+  @override
+  String get teacherDemoShort => 'প্রদর্শনী: আগে তৈরি উত্তর, লাইভ এআই নয়।';
+
+  @override
+  String get demoBookShort => 'নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
+
+  @override
+  String get noticeShowDetails => 'বিস্তারিত দেখাও';
+
+  @override
+  String get noticeHideDetails => 'বিস্তারিত লুকাও';
 }

@@ -227,16 +227,22 @@ class _SectionBody extends ConsumerWidget {
             '${found.book.title}, ${l10n.chapterLabel(localDigits(context, found.chapter.order + 1))}',
             style: text.labelMedium,
           ),
-          if (found.book.revisionId case final revision?)
-            Text(
-              l10n.readerRevision(found.book.editionId, revision),
-              style: text.bodySmall,
-            ),
+          // Raw edition/revision IDs sit behind the notice's details for a demonstration
+          // book, so they don't push the lesson below the first screen.
+          if (!found.book.isDemonstration)
+            if (found.book.revisionId case final revision?)
+              Text(
+                l10n.readerRevision(found.book.editionId, revision),
+                style: text.bodySmall,
+              ),
         ],
       ),
       if (found.book.isDemonstration) ...[
         const SizedBox(height: Space.md),
-        DemoNotice(l10n.demoBookNotice),
+        DemoNotice(
+          l10n.demoBookShort,
+          details: demoBookDetails(l10n, found.book),
+        ),
       ],
       const SizedBox(height: Space.lg),
       Semantics(

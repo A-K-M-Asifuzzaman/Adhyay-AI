@@ -289,5 +289,9 @@
   "sourceGoneTitle": "This source is no longer available",
   "sourceGoneBody": "It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.",
   "teacherCancelledNotSent": "Stopped before your question was sent. Nothing was saved; Try again sends it.",
-  "teacherCancelledSaved": "Stopped showing the answer. The server had already saved it; Try again shows it without asking again."
+  "teacherCancelledSaved": "Stopped showing the answer. The server had already saved it; Try again shows it without asking again.",
+  "teacherDemoShort": "Demonstration: prepared answers, not live AI.",
+  "demoBookShort": "Self-authored demonstration book, not an NCTB textbook.",
+  "noticeShowDetails": "Show details",
+  "noticeHideDetails": "Hide details"
 }

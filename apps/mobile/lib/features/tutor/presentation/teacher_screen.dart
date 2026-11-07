@@ -41,7 +41,7 @@ class TeacherScreen extends ConsumerWidget {
       children: [
         if (!ref.watch(usesApiProvider)) ...[
           const SizedBox(height: Space.lg),
-          DemoNotice(l10n.teacherDemoNotice),
+          DemoNotice(l10n.teacherDemoShort, details: l10n.teacherDemoNotice),
         ],
         if (outline case AsyncError(:final error))
           ?catalogueProblem(context, error),

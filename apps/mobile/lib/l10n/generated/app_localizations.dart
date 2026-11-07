@@ -1069,6 +1069,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopped showing the answer. The server had already saved it; Try again shows it without asking again.'**
   String get teacherCancelledSaved;
+
+  /// No description provided for @teacherDemoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration: prepared answers, not live AI.'**
+  String get teacherDemoShort;
+
+  /// No description provided for @demoBookShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-authored demonstration book, not an NCTB textbook.'**
+  String get demoBookShort;
+
+  /// No description provided for @noticeShowDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details'**
+  String get noticeShowDetails;
+
+  /// No description provided for @noticeHideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get noticeHideDetails;
 }
 
 class _AppLocalizationsDelegate

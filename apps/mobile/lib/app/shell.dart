@@ -14,6 +14,31 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
+  /// Tall enough for every label at the learner's text size. Bengali labels such as
+  /// "এআই শিক্ষক" wrap to two lines at large sizes; a fixed height clipped them. Labels are
+  /// never shrunk or capped: the bar grows instead (never below the theme's 72dp).
+  static double barHeight(BuildContext context, List<String> labels) {
+    final theme = Theme.of(context).navigationBarTheme;
+    final style = theme.labelTextStyle?.resolve({WidgetState.selected});
+    // Each destination gets an equal share of the width (measured: 80dp at 320dp).
+    final width = MediaQuery.sizeOf(context).width / labels.length;
+    var tallest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+      )..layout(maxWidth: width);
+      tallest = tallest < painter.height ? painter.height : tallest;
+      painter.dispose();
+    }
+    // Indicator (32) + gap (4) + label; the bar adds no padding of its own (measured: a
+    // one-line Bengali label is 36dp and fits the 72dp bar exactly).
+    final needed = 32 + 4 + tallest;
+    final base = theme.height ?? 72;
+    return needed > base ? needed : base;
+  }
+
   void _select(int index) =>
       // Re-tapping the current tab returns it to its root.
       shell.goBranch(index, initialLocation: index == shell.currentIndex);
@@ -63,6 +88,7 @@ class AppShell extends StatelessWidget {
           border: Border(top: BorderSide(color: context.palette.border)),
         ),
         child: NavigationBar(
+          height: barHeight(context, [for (final (_, _, l) in destinations) l]),
           selectedIndex: shell.currentIndex,
           onDestinationSelected: _select,
           destinations: [

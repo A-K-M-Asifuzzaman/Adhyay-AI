@@ -108,16 +108,17 @@ class BookIdentity extends StatelessWidget {
             color: context.palette.textSecondary,
           ),
         ),
-        if (book.revisionId case final revision?)
-          Text(
-            l10n.readerRevision(book.editionId, revision),
-            style: text.bodySmall!.copyWith(
-              color: context.palette.textSecondary,
+        if (!book.isDemonstration)
+          if (book.revisionId case final revision?)
+            Text(
+              l10n.readerRevision(book.editionId, revision),
+              style: text.bodySmall!.copyWith(
+                color: context.palette.textSecondary,
+              ),
             ),
-          ),
         if (book.isDemonstration) ...[
           const SizedBox(height: Space.md),
-          DemoNotice(l10n.demoBookNotice),
+          DemoNotice(l10n.demoBookShort, details: demoBookDetails(l10n, book)),
         ],
       ],
     );

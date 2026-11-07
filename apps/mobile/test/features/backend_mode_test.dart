@@ -247,6 +247,9 @@ void main() {
       await tapNav(tester, 'Learn');
       await tapVisible(tester, find.text('Condensation').first);
       expect(find.byType(ReaderScreen), findsOneWidget);
+      // Source details are one tap away, not in the way of the lesson.
+      expect(find.textContaining('revision demo-water-r1'), findsNothing);
+      await tapVisible(tester, find.byTooltip('Show details'));
       expect(find.textContaining('revision demo-water-r1'), findsOneWidget);
       await tapVisible(tester, find.byTooltip('Ask about this section'));
       expect(find.textContaining('Changes of state'), findsWidgets);
