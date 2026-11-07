@@ -34,6 +34,12 @@ abstract final class ApiErrorCode {
 
   /// API mode with no class, medium and subject chosen yet.
   static const noSelection = 'client_no_selection';
+
+  /// The book's rights do not allow keeping a copy on the device.
+  static const rightsRestricted = 'client_rights_restricted';
+
+  /// The device ran out of storage while saving.
+  static const noSpace = 'client_no_space';
 }
 
 class ApiException implements Exception {

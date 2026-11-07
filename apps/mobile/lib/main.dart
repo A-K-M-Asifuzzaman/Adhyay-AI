@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/auth/auth.dart';
 import 'core/content/content_repository.dart';
+import 'core/content/offline_library.dart';
 import 'core/settings/settings.dart';
 
 Future<void> main() async {
@@ -26,11 +28,16 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await forgetDeviceWideState(prefs);
   final auth = dataSource == 'api' ? await FirebaseAuthGateway.start() : null;
+  // Downloads live in application support storage, which the OS does not purge.
+  final storage = dataSource == 'api'
+      ? await getApplicationSupportDirectory()
+      : null;
   runApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authGatewayProvider.overrideWithValue(auth),
+        offlineStorageProvider.overrideWithValue(storage),
       ],
       child: const AdhyayApp(),
     ),

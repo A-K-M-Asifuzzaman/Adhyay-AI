@@ -627,4 +627,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetBack => 'Back to sign in';
+
+  @override
+  String get offlineTitle => 'Offline reading';
+
+  @override
+  String get offlineExplain =>
+      'Download this book to read it without a connection. The AI Teacher and Practice still need one.';
+
+  @override
+  String get offlineDownload => 'Download for offline reading';
+
+  @override
+  String get offlinePreparing => 'Preparing download…';
+
+  @override
+  String offlineDownloading(String done, String total) {
+    return 'Downloading… $done of $total';
+  }
+
+  @override
+  String offlineDownloaded(String date) {
+    return 'Downloaded on $date. You can read it without a connection.';
+  }
+
+  @override
+  String get offlineRemove => 'Remove download';
+
+  @override
+  String get offlineDamaged =>
+      'The downloaded copy failed its integrity check, so it isn\'t used. Download it again.';
+
+  @override
+  String get offlineDownloadAgain => 'Download again';
+
+  @override
+  String get offlineRightsRestricted =>
+      'This book\'s rights don\'t allow keeping a copy on your device. Read it online.';
+
+  @override
+  String get offlineUpdate =>
+      'A newer revision of this book is available. Your downloaded copy is the older revision.';
+
+  @override
+  String get offlineUpdateAction => 'Download update';
+
+  @override
+  String get offlineRemoveOld => 'Remove old copy';
+
+  @override
+  String offlineReading(String date) {
+    return 'You\'re offline. Showing the copy you downloaded on $date. The AI Teacher and Practice need a connection.';
+  }
+
+  @override
+  String get errorNoSpace =>
+      'There isn\'t enough storage on this device. Free up some space and try again.';
 }

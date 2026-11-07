@@ -36,6 +36,7 @@ class Book {
     this.track,
     this.sourceSha256,
     this.revisionId,
+    this.offlineSince,
   });
 
   factory Book.fromJson(Map<String, Object?> json) => Book(
@@ -69,6 +70,26 @@ class Book {
 
   /// Immutable content revision; pinned on every later catalogue request.
   final String? revisionId;
+
+  /// Set when this is a downloaded copy shown because the catalogue could not be reached:
+  /// when it was downloaded.
+  final DateTime? offlineSince;
+
+  Book asOfflineCopy(DateTime downloadedAt) => Book(
+    id: id,
+    title: title,
+    editionId: editionId,
+    editionYear: editionYear,
+    grades: grades,
+    provenanceStatus: provenanceStatus,
+    rightsStatus: rightsStatus,
+    subjectId: subjectId,
+    medium: medium,
+    track: track,
+    sourceSha256: sourceSha256,
+    revisionId: revisionId,
+    offlineSince: downloadedAt,
+  );
 
   /// Anything not verified as an official source is presented as demonstration content.
   bool get isDemonstration =>

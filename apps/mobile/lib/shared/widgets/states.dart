@@ -17,6 +17,8 @@ String describeError(AppLocalizations l10n, Object error) {
     ApiErrorCode.forbidden => l10n.errorForbidden,
     ApiErrorCode.integrity => l10n.errorIntegrity,
     ApiErrorCode.notConfigured => l10n.errorNotConfigured,
+    ApiErrorCode.noSpace => l10n.errorNoSpace,
+    ApiErrorCode.rightsRestricted => l10n.offlineRightsRestricted,
     ApiErrorCode.dependencyUnavailable ||
     ApiErrorCode.capabilityDisabled ||
     ApiErrorCode.quotaExceeded => l10n.errorUnavailable,

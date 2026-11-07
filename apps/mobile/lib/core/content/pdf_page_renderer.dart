@@ -52,13 +52,23 @@ String _digest(List<int> bytes) => crypto.sha256.convert(bytes).toString();
 /// another's temporary file. Temporary files left by an interrupted run are removed once
 /// they are older than [staleAfter].
 class PdfCache {
-  PdfCache(this.directory, {this.staleAfter = const Duration(minutes: 10)});
+  PdfCache(
+    this.directory, {
+    this.staleAfter = const Duration(minutes: 10),
+    Future<void> Function(File file, List<int> bytes)? write,
+  }) : _write = write ?? _writeFlushed;
 
-  /// The app's temporary directory.
+  /// The app's temporary directory: pages viewed while online. Downloaded books keep
+  /// their own instance in persistent storage (see `OfflineLibrary`).
   static final shared = PdfCache(Directory.systemTemp);
 
   final Directory directory;
   final Duration staleAfter;
+
+  /// How a temporary file is written; tests substitute a full disk.
+  final Future<void> Function(File file, List<int> bytes) _write;
+  static Future<void> _writeFlushed(File f, List<int> b) =>
+      f.writeAsBytes(b, flush: true);
   final _inFlight = <String, Future<File>>{};
   static final _sha256 = RegExp(r'^[a-f0-9]{64}$');
   static var _counter = 0;
@@ -98,7 +108,8 @@ class PdfCache {
       '${published.path}.$pid-${_counter++}-${DateTime.now().microsecondsSinceEpoch}.part',
     );
     try {
-      await part.writeAsBytes(data, flush: true);
+      await directory.create(recursive: true);
+      await _write(part, data);
       await part.rename(published.path);
     } on Object {
       await _delete(part);

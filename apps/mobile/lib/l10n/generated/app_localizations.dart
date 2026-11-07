@@ -1177,6 +1177,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to sign in'**
   String get resetBack;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline reading'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download this book to read it without a connection. The AI Teacher and Practice still need one.'**
+  String get offlineExplain;
+
+  /// No description provided for @offlineDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline reading'**
+  String get offlineDownload;
+
+  /// No description provided for @offlinePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing download…'**
+  String get offlinePreparing;
+
+  /// No description provided for @offlineDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {done} of {total}'**
+  String offlineDownloading(String done, String total);
+
+  /// No description provided for @offlineDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded on {date}. You can read it without a connection.'**
+  String offlineDownloaded(String date);
+
+  /// No description provided for @offlineRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get offlineRemove;
+
+  /// No description provided for @offlineDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded copy failed its integrity check, so it isn\'t used. Download it again.'**
+  String get offlineDamaged;
+
+  /// No description provided for @offlineDownloadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get offlineDownloadAgain;
+
+  /// No description provided for @offlineRightsRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'This book\'s rights don\'t allow keeping a copy on your device. Read it online.'**
+  String get offlineRightsRestricted;
+
+  /// No description provided for @offlineUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer revision of this book is available. Your downloaded copy is the older revision.'**
+  String get offlineUpdate;
+
+  /// No description provided for @offlineUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download update'**
+  String get offlineUpdateAction;
+
+  /// No description provided for @offlineRemoveOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove old copy'**
+  String get offlineRemoveOld;
+
+  /// No description provided for @offlineReading.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing the copy you downloaded on {date}. The AI Teacher and Practice need a connection.'**
+  String offlineReading(String date);
+
+  /// No description provided for @errorNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There isn\'t enough storage on this device. Free up some space and try again.'**
+  String get errorNoSpace;
 }
 
 class _AppLocalizationsDelegate

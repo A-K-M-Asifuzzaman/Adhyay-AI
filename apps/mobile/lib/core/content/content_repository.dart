@@ -8,6 +8,7 @@ import '../api/api_client.dart';
 import '../auth/auth.dart';
 import '../settings/settings.dart';
 import 'models.dart';
+import 'offline_library.dart';
 
 /// Where book content comes from. The demo adapter reads the bundled, self-authored
 /// demonstration textbook; the API adapter reads the backend catalogue over Dio. Every
@@ -341,6 +342,84 @@ class ApiContentRepository implements ContentRepository {
 
   @override
   Future<List<GlossaryEntry>> glossary() async => const [];
+
+  /// Every catalogue record needed to read [book] without a connection, exactly as the
+  /// server sent it: the book, its chapters, sections, pages and the citation behind every
+  /// block. [progress] counts requests done of those known so far.
+  // ponytail: one request per page and citation; a bulk export endpoint for full textbooks.
+  Future<Map<String, Object?>> offlineRecords(
+    Book book, {
+    void Function(int done, int total)? progress,
+  }) async {
+    final choice = selection;
+    final revision = book.revisionId;
+    if (choice == null || revision == null) {
+      throw const ApiException(ApiErrorCode.noSelection);
+    }
+    var done = 0, total = 2;
+    void step() => progress?.call(++done, total);
+    Map<String, Object?> same(Map<String, Object?> json) => json;
+    final books = await _all('/v1/catalog/books', {
+      'grade': choice.grade,
+      'medium': choice.medium,
+      'edition_id': editionId,
+    }, same);
+    final raw = books.where(
+      (b) => b['id'] == book.id && b['revision_id'] == revision,
+    );
+    if (raw.isEmpty) throw const ApiException(ApiErrorCode.notFound);
+    step();
+    final chapters = await _all(
+      '/v1/catalog/books/${Uri.encodeComponent(book.id)}/chapters',
+      {'revision_id': revision},
+      same,
+    );
+    step();
+    total += chapters.length;
+    final sections = <String, Object?>{};
+    for (final c in chapters) {
+      final id = c['id']! as String;
+      sections[id] = await _all(
+        '/v1/catalog/chapters/${Uri.encodeComponent(id)}/sections',
+        {'revision_id': revision},
+        same,
+      );
+      step();
+    }
+    final all = [for (final list in sections.values) ...list! as List];
+    final pageIds = {
+      for (final s in all)
+        ...(asJson(s)['source_page_ids']! as List).cast<String>(),
+    };
+    final citationIds = {
+      for (final s in all)
+        for (final b in (asJson(s)['blocks'] as List? ?? const []))
+          if (asJson(b)['citation_id'] case final String id) id,
+    };
+    total += pageIds.length + citationIds.length;
+    Future<Map<String, Object?>> one(String path) async {
+      final value = (await _api.get(
+        _q(path, {'revision_id': revision}),
+        asJson,
+      )).data;
+      step();
+      return value;
+    }
+
+    return {
+      'book': raw.first,
+      'chapters': chapters,
+      'sections': sections,
+      'pages': {
+        for (final id in pageIds)
+          id: await one('/v1/catalog/pages/${Uri.encodeComponent(id)}'),
+      },
+      'citations': {
+        for (final id in citationIds)
+          id: await one('/v1/catalog/citations/${Uri.encodeComponent(id)}'),
+      },
+    };
+  }
 }
 
 /// Rebuilt when the learner or their class choice changes, which drops every cached
@@ -348,10 +427,19 @@ class ApiContentRepository implements ContentRepository {
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   ref.watch(sessionOwnerProvider);
   if (ref.watch(usesApiProvider)) {
-    return ApiContentRepository(
+    final api = ApiContentRepository(
       ref.watch(apiClientProvider),
       selection: ref.watch(catalogueSelectionProvider),
       editionId: ref.watch(catalogueEditionProvider),
+    );
+    final library = ref.watch(offlineLibraryProvider);
+    if (library == null) return api;
+    // Watching the future (not its value) rebuilds only when a download or removal
+    // invalidates the entries, never merely because the read finished.
+    return OfflineAwareRepository(
+      api,
+      library,
+      ref.watch(offlineEntriesProvider.future),
     );
   }
   return DemoContentRepository(() => ref.read(demoBundleProvider.future));
@@ -360,6 +448,7 @@ final contentRepositoryProvider = Provider<ContentRepository>((ref) {
 ApiContentRepository? _apiRepository(Ref ref) =>
     switch (ref.watch(contentRepositoryProvider)) {
       final ApiContentRepository api => api,
+      final OfflineAwareRepository r => r.api,
       _ => null,
     };
 

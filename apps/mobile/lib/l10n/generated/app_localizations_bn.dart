@@ -619,4 +619,60 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resetBack => 'সাইন ইনে ফিরে যাও';
+
+  @override
+  String get offlineTitle => 'অফলাইনে পড়া';
+
+  @override
+  String get offlineExplain =>
+      'সংযোগ ছাড়া পড়তে বইটি ডাউনলোড করো। এআই শিক্ষক ও অনুশীলনের জন্য তবুও সংযোগ লাগবে।';
+
+  @override
+  String get offlineDownload => 'অফলাইনে পড়ার জন্য ডাউনলোড করো';
+
+  @override
+  String get offlinePreparing => 'ডাউনলোডের প্রস্তুতি চলছে…';
+
+  @override
+  String offlineDownloading(String done, String total) {
+    return 'ডাউনলোড হচ্ছে… $totalটির মধ্যে $doneটি';
+  }
+
+  @override
+  String offlineDownloaded(String date) {
+    return '$date তারিখে ডাউনলোড হয়েছে। সংযোগ ছাড়াই পড়া যাবে।';
+  }
+
+  @override
+  String get offlineRemove => 'ডাউনলোড মুছে ফেলো';
+
+  @override
+  String get offlineDamaged =>
+      'ডাউনলোড করা কপিটি যাচাইয়ে উত্তীর্ণ হয়নি, তাই ব্যবহার করা হচ্ছে না। আবার ডাউনলোড করো।';
+
+  @override
+  String get offlineDownloadAgain => 'আবার ডাউনলোড করো';
+
+  @override
+  String get offlineRightsRestricted =>
+      'এই বইয়ের অধিকার অনুযায়ী ডিভাইসে কপি রাখা যায় না। অনলাইনে পড়ো।';
+
+  @override
+  String get offlineUpdate =>
+      'এই বইয়ের নতুন সংশোধিত সংস্করণ এসেছে। তোমার ডাউনলোড করা কপিটি পুরোনো সংস্করণের।';
+
+  @override
+  String get offlineUpdateAction => 'হালনাগাদ ডাউনলোড করো';
+
+  @override
+  String get offlineRemoveOld => 'পুরোনো কপি মুছে ফেলো';
+
+  @override
+  String offlineReading(String date) {
+    return 'তুমি অফলাইনে আছ। $date তারিখে ডাউনলোড করা কপি দেখানো হচ্ছে। এআই শিক্ষক ও অনুশীলনের জন্য সংযোগ লাগবে।';
+  }
+
+  @override
+  String get errorNoSpace =>
+      'ডিভাইসে যথেষ্ট জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করো।';
 }

@@ -14,6 +14,7 @@ import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../../reader/application/reader_position.dart';
 import 'choose_book_screen.dart';
+import 'offline_card.dart';
 import 'section_tile.dart';
 
 /// The library: the active book, its identity and provenance, and every section as a stop.
@@ -37,6 +38,10 @@ class LearnScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BookIdentity(book: o.book),
+              if (ref.watch(usesApiProvider)) ...[
+                const SizedBox(height: Space.lg),
+                OfflineCard(book: o.book),
+              ],
               if (ref.watch(usesApiProvider))
                 Align(
                   alignment: AlignmentDirectional.centerStart,

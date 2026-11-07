@@ -328,5 +328,44 @@
     }
   },
   "resetEmulatorNote": "Development: the local Auth Emulator records the link instead of sending an email.",
-  "resetBack": "Back to sign in"
+  "resetBack": "Back to sign in",
+  "offlineTitle": "Offline reading",
+  "offlineExplain": "Download this book to read it without a connection. The AI Teacher and Practice still need one.",
+  "offlineDownload": "Download for offline reading",
+  "offlinePreparing": "Preparing download…",
+  "offlineDownloading": "Downloading… {done} of {total}",
+  "@offlineDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineDownloaded": "Downloaded on {date}. You can read it without a connection.",
+  "@offlineDownloaded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineRemove": "Remove download",
+  "offlineDamaged": "The downloaded copy failed its integrity check, so it isn't used. Download it again.",
+  "offlineDownloadAgain": "Download again",
+  "offlineRightsRestricted": "This book's rights don't allow keeping a copy on your device. Read it online.",
+  "offlineUpdate": "A newer revision of this book is available. Your downloaded copy is the older revision.",
+  "offlineUpdateAction": "Download update",
+  "offlineRemoveOld": "Remove old copy",
+  "offlineReading": "You're offline. Showing the copy you downloaded on {date}. The AI Teacher and Practice need a connection.",
+  "@offlineReading": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again."
 }

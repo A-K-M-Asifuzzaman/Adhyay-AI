@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../content/content_repository.dart';
+import '../content/offline_library.dart';
 import '../settings/settings.dart';
 
 /// `--dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099` signs in against the local Firebase
@@ -198,6 +199,7 @@ final sessionOwnerProvider = Provider<String?>((ref) {
 Future<void> signOutAndForget(WidgetRef ref) async {
   final uid = ref.read(authUserProvider).value?.uid;
   final prefs = ref.read(sharedPreferencesProvider);
+  await forgetDownloads(ref.read(offlineLibraryProvider));
   if (uid != null) {
     for (final key in prefs.getKeys().toList()) {
       if (key.startsWith('private.$uid.')) await prefs.remove(key);

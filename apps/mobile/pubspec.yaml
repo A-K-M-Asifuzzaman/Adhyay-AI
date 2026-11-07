@@ -19,6 +19,11 @@ dependencies:
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
   crypto: ^3.0.8
+  path_provider: ^2.1.6
+  # 2.5+ moved to objective_c native assets, which crash `flutter test` on Flutter 3.44.6
+  # (flutter_tools parseOtoolArchitectureSections). The Pigeon-based 2.4 line is the same API.
+  path_provider_foundation: '>=2.4.0 <2.5.0'
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
