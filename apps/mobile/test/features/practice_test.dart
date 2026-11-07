@@ -512,10 +512,10 @@ void main() {
     expect(events().single['revision_id'], 'demo-water-r1');
     await tapVisible(tester, find.text('Mark chapter as read'));
     expect(find.text('Chapter marked as read.'), findsOneWidget);
-    expect([for (final e in events()) e['kind']], [
-      'chapter_opened',
-      'chapter_completed',
-    ]);
+    expect(
+      [for (final e in events()) e['kind']],
+      ['chapter_opened', 'chapter_completed'],
+    );
     expect({for (final e in events()) e['id']}, hasLength(2));
   });
 

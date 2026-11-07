@@ -8,6 +8,7 @@ import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/photo/photo_questions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_button.dart';
@@ -737,6 +738,15 @@ class _ComposerState extends ConsumerState<_Composer> {
                 ),
               ),
             ),
+            if (ref.watch(photoStoreProvider) != null) ...[
+              const SizedBox(width: Space.xs),
+              IconButton(
+                tooltip: l10n.photoTitle,
+                onPressed: () => context.push(Routes.photo),
+                style: IconButton.styleFrom(minimumSize: const Size(48, 52)),
+                icon: const Icon(Icons.photo_camera_outlined),
+              ),
+            ],
             const SizedBox(width: Space.sm),
             IconButton.filled(
               tooltip: l10n.teacherSend,

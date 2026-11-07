@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Adhyay uses the camera to photograph a question. The photo stays on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Adhyay lets you choose a photo of a question. The photo stays on your device.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Adhyay</string>
 	<key>CFBundleExecutable</key>

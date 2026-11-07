@@ -9,6 +9,7 @@ import 'app/app.dart';
 import 'core/auth/auth.dart';
 import 'core/content/content_repository.dart';
 import 'core/content/offline_library.dart';
+import 'core/photo/photo_questions.dart';
 import 'core/settings/settings.dart';
 
 Future<void> main() async {
@@ -28,16 +29,18 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await forgetDeviceWideState(prefs);
   final auth = dataSource == 'api' ? await FirebaseAuthGateway.start() : null;
-  // Downloads live in application support storage, which the OS does not purge.
-  final storage = dataSource == 'api'
-      ? await getApplicationSupportDirectory()
-      : null;
+  // Downloads and photo questions live in application support storage, which the OS
+  // does not purge and other apps cannot read.
+  final storage = await getApplicationSupportDirectory();
   runApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authGatewayProvider.overrideWithValue(auth),
-        offlineStorageProvider.overrideWithValue(storage),
+        offlineStorageProvider.overrideWithValue(
+          dataSource == 'api' ? storage : null,
+        ),
+        photoStorageProvider.overrideWithValue(storage),
       ],
       child: const AdhyayApp(),
     ),

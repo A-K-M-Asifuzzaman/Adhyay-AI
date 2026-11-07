@@ -14,6 +14,7 @@ import '../features/practice/presentation/progress_screen.dart';
 import '../features/practice/presentation/result_screen.dart';
 import '../features/reader/presentation/reader_screen.dart';
 import '../features/reader/presentation/source_page_screen.dart';
+import '../features/tutor/presentation/photo_question_screen.dart';
 import '../features/tutor/presentation/teacher_screen.dart';
 import 'shell.dart';
 
@@ -46,6 +47,9 @@ abstract final class Routes {
       '$practice/set/${Uri.encodeComponent(assessmentId)}/result/${Uri.encodeComponent(attemptId)}';
 
   static const progress = '$practice/progress';
+
+  /// Photograph a question; kept on the device only.
+  static const photo = '$teacher/photo';
 
   /// The page a practice question's explanation cites.
   static String practiceSource(String citationId) =>
@@ -121,6 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, state) => SourcePageScreen.citation(
                       state.pathParameters['citationId']!,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'photo',
+                    builder: (_, _) => const PhotoQuestionScreen(),
                   ),
                 ],
               ),

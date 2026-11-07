@@ -855,4 +855,66 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get readerMarkedRead => 'অধ্যায়টি পড়া শেষ বলে চিহ্নিত হয়েছে।';
+
+  @override
+  String get photoTitle => 'ছবি দিয়ে প্রশ্ন';
+
+  @override
+  String get photoNotice =>
+      'অধ্যায় এখনো ছবি পড়তে পারে না। তোমার ছবি এই ডিভাইসেই থাকে, “এআই ছবি সহায়তার অপেক্ষায়” চিহ্নসহ। কিছুই আপলোড হয় না বা এআই শিক্ষকের কাছে পাঠানো হয় না।';
+
+  @override
+  String get photoTake => 'ছবি তোলো';
+
+  @override
+  String get photoChoose => 'গ্যালারি থেকে বেছে নাও';
+
+  @override
+  String get photoPreview => 'ছবির প্রিভিউ';
+
+  @override
+  String get photoRetake => 'আবার তোলো';
+
+  @override
+  String get photoRemove => 'সরিয়ে দাও';
+
+  @override
+  String get photoNote => 'একটি নোট যোগ করো (ঐচ্ছিক)';
+
+  @override
+  String get photoSave => 'ছবির প্রশ্নটি সংরক্ষণ করো';
+
+  @override
+  String get photoSaved => 'এই ডিভাইসে সংরক্ষিত হয়েছে।';
+
+  @override
+  String get photoSavedTitle => 'এই ডিভাইসে সংরক্ষিত';
+
+  @override
+  String get photoNoneSaved => 'কোনো সংরক্ষিত ছবির প্রশ্ন নেই।';
+
+  @override
+  String get photoNoNote => 'কোনো নোট নেই';
+
+  @override
+  String get photoAwaiting => 'এআই ছবি সহায়তার অপেক্ষায়';
+
+  @override
+  String get photoDelete => 'ছবি মুছে ফেলো';
+
+  @override
+  String get photoDenied =>
+      'অধ্যায়ের জন্য ক্যামেরা ব্যবহারের অনুমতি বন্ধ। ছবি তুলতে সেটিংস › অধ্যায় › ক্যামেরা থেকে অনুমতি দাও। চাইলে গ্যালারি থেকে ছবি বেছে নিতে পারো।';
+
+  @override
+  String get photoUnavailable =>
+      'এই মুহূর্তে ডিভাইসে কোনো ক্যামেরা পাওয়া যাচ্ছে না। বদলে গ্যালারি থেকে ছবি বেছে নিতে পারো।';
+
+  @override
+  String get photoTooLarge =>
+      'ছবিটি রাখার জন্য অনেক বড় (৮ MB-এর বেশি)। ছোট একটি চেষ্টা করো।';
+
+  @override
+  String get photoFailed =>
+      'ছবিটি পড়া বা সংরক্ষণ করা যায়নি। আবার চেষ্টা করো।';
 }

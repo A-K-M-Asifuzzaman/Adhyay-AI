@@ -865,4 +865,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerMarkedRead => 'Chapter marked as read.';
+
+  @override
+  String get photoTitle => 'Photo question';
+
+  @override
+  String get photoNotice =>
+      'Adhyay can\'t read photos yet. Your photos stay on this device, marked “Awaiting AI image support”. Nothing is uploaded or sent to the AI Teacher.';
+
+  @override
+  String get photoTake => 'Take photo';
+
+  @override
+  String get photoChoose => 'Choose from library';
+
+  @override
+  String get photoPreview => 'Photo preview';
+
+  @override
+  String get photoRetake => 'Retake';
+
+  @override
+  String get photoRemove => 'Remove';
+
+  @override
+  String get photoNote => 'Add a note (optional)';
+
+  @override
+  String get photoSave => 'Save photo question';
+
+  @override
+  String get photoSaved => 'Saved on this device.';
+
+  @override
+  String get photoSavedTitle => 'Saved on this device';
+
+  @override
+  String get photoNoneSaved => 'No saved photo questions.';
+
+  @override
+  String get photoNoNote => 'No note';
+
+  @override
+  String get photoAwaiting => 'Awaiting AI image support';
+
+  @override
+  String get photoDelete => 'Delete photo';
+
+  @override
+  String get photoDenied =>
+      'Camera access is off for Adhyay. To take a photo, allow it in Settings › Adhyay › Camera. You can still choose a photo from your library.';
+
+  @override
+  String get photoUnavailable =>
+      'No camera is available on this device right now. You can choose a photo from your library instead.';
+
+  @override
+  String get photoTooLarge =>
+      'That photo is too large to keep (over 8 MB). Try a smaller one.';
+
+  @override
+  String get photoFailed => 'The photo couldn\'t be read or saved. Try again.';
 }

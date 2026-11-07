@@ -1573,6 +1573,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chapter marked as read.'**
   String get readerMarkedRead;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo question'**
+  String get photoTitle;
+
+  /// No description provided for @photoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay can\'t read photos yet. Your photos stay on this device, marked “Awaiting AI image support”. Nothing is uploaded or sent to the AI Teacher.'**
+  String get photoNotice;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get photoChoose;
+
+  /// No description provided for @photoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo preview'**
+  String get photoPreview;
+
+  /// No description provided for @photoRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get photoRetake;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get photoRemove;
+
+  /// No description provided for @photoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get photoNote;
+
+  /// No description provided for @photoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save photo question'**
+  String get photoSave;
+
+  /// No description provided for @photoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device.'**
+  String get photoSaved;
+
+  /// No description provided for @photoSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get photoSavedTitle;
+
+  /// No description provided for @photoNoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved photo questions.'**
+  String get photoNoneSaved;
+
+  /// No description provided for @photoNoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No note'**
+  String get photoNoNote;
+
+  /// No description provided for @photoAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting AI image support'**
+  String get photoAwaiting;
+
+  /// No description provided for @photoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get photoDelete;
+
+  /// No description provided for @photoDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off for Adhyay. To take a photo, allow it in Settings › Adhyay › Camera. You can still choose a photo from your library.'**
+  String get photoDenied;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera is available on this device right now. You can choose a photo from your library instead.'**
+  String get photoUnavailable;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too large to keep (over 8 MB). Try a smaller one.'**
+  String get photoTooLarge;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be read or saved. Try again.'**
+  String get photoFailed;
 }
 
 class _AppLocalizationsDelegate
