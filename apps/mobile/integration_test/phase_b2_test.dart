@@ -16,6 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///                                    (graded by the server), see progress, photo screen
 ///   --dart-define=ADHYAY_B2_STEP=2   backend STOPPED before launch: a fresh process
 ///                                    reads the downloaded book and its original PDF page
+///   --dart-define=ADHYAY_B2_STEP=3   iOS only, after `xcrun simctl privacy <device> revoke
+///                                    camera bd.adhyay.adhyay`: the denied camera is explained
+///
+/// Order: 1, (3), then stop the backend and run 2.
 ///
 /// plus the ADHYAY_DATA_SOURCE / ADHYAY_AUTH_EMULATOR / ADHYAY_EDITION_ID defines.
 /// Prints ADHYAY_SHOT lines for tool/capture_screenshots.sh.
@@ -226,6 +230,7 @@ void main() {
             (w.semanticLabel?.contains('original page D-7') ?? false),
       ),
     );
+    await settle(tester, 1500); // paint the decoded page before the screenshot
     await shot('b2-13-offline-pdf');
     debugPrint('ADHYAY_B2:step2-done');
   }, skip: step != 2);

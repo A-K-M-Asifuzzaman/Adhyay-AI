@@ -190,7 +190,10 @@ void main() {
       await settleIO(tester);
       expect(find.text('Saved on this device.'), findsOneWidget);
       expect(find.text('Exercise 3, page 12'), findsOneWidget);
-      expect(find.textContaining('Awaiting AI image support ·'), findsOneWidget);
+      expect(
+        find.textContaining('Awaiting AI image support ·'),
+        findsOneWidget,
+      );
       expect(
         source.taken.last.existsSync(),
         isFalse,
