@@ -19,11 +19,15 @@ CSE 464 Mobile App Development project, East Delta University. Flutter app + Fas
 | Exact original PDF page, verified checksum, zoom with sharp native rendering | Working (PDFKit on iOS, PdfRenderer on Android) |
 | Learner isolation between accounts | Working; independently security-reviewed (Phase 0H) |
 | Bangla and English interface, light/dark, large text, tablet/landscape | Working; accessibility and layout tests |
-| Practice, progress, offline download, NCTB textbooks, real OpenAI RAG | **Not built yet** — see the progress ledger |
+| Offline reading | Download a rights-permitted book revision (verified records + PDF); read it with no connection; per-learner, removed at sign-out |
+| Practice Arena | Self-authored **demonstration** questions, graded on the server (no answer key on the device before submitting), explanations with source pages, history, retry |
+| Learning progress | Server-recorded reading and practice: continue reading, completed chapters, recent scores, sections to revise. Counts only, no mastery estimate |
+| Photo questions | Native camera or library; photos stay on the device, labelled **awaiting AI image support** — nothing is uploaded or analysed |
+| NCTB textbooks, real OpenAI RAG, AI image understanding, production deployment, signed release APK | **Not built** — see the progress ledger |
 
 All book content is **self-authored demonstration material, not NCTB textbooks**. No NCTB document is in this repository.
 
-API behaviour: [`contracts/INTEGRATION-CONTRACT.md`](contracts/INTEGRATION-CONTRACT.md); schema: [`contracts/openapi.yaml`](contracts/openapi.yaml).
+Course documents: [`docs/phase-b2/`](docs/phase-b2/) (architecture, ER diagram, state management, testing report, screen inventory, release build). API behaviour: [`contracts/INTEGRATION-CONTRACT.md`](contracts/INTEGRATION-CONTRACT.md); schema: [`contracts/openapi.yaml`](contracts/openapi.yaml).
 
 ## Tech stack
 
@@ -43,7 +47,7 @@ firebase emulators:start --only auth --project demo-adhyay-local --config fireba
 createdb adhyay_live
 ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live uv run python -m alembic upgrade head
 ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live \
-  uv run python -m services.api.seed_demo
+  uv run python -m services.api.seed_demo   # demo book + self-authored practice questions
 ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_AUTH_MODE=firebase_emulator \
   ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
   ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live \

@@ -1,0 +1,80 @@
+# Architecture
+
+Status as of Phase B2 (2026-11-07), branch `integration/unified`. **Implemented** means built, tested and run in this repository; **Future** means designed or required but not built. Nothing under Future exists yet.
+
+## System at a glance
+
+```mermaid
+flowchart LR
+  subgraph Device["Flutter app (iOS / Android)"]
+    UI["Screens<br/>(features/*/presentation)"] --> P["Riverpod providers"]
+    P --> Repo["Repositories<br/>Content · Tutor · Practice"]
+    Repo --> Api["ApiClient (Dio)<br/>AuthInterceptor"]
+    Repo --> Off["OfflineLibrary<br/>records + PdfCache"]
+    P --> Photo["PhotoStore<br/>(device only)"]
+    Off --> Native["Platform channel adhyay/pdf<br/>PDFKit / PdfRenderer"]
+  end
+  Api -- "HTTPS (release) / loopback (dev)<br/>Bearer Firebase ID token" --> API
+  subgraph Server["FastAPI service"]
+    API["/v1 routes"] --> Auth["Firebase Admin<br/>token verification"]
+    API --> PG[("PostgreSQL 16")]
+    API --> Tutor["Deterministic extractive tutor<br/>(no model call)"]
+  end
+  Device -- "email / password" --> FA["Firebase Auth<br/>(local Auth Emulator today)"]
+```
+
+## Implemented
+
+| Area | What exists | Where |
+|---|---|---|
+| Sign-in | Email/password sign up, sign in, sign out, password reset, persisted session; against the **local Firebase Auth Emulator** (`demo-adhyay-local`) | `lib/core/auth/auth.dart`, `services/api/firebase_identity.py` |
+| API client | One Dio client per signed-in UID; token only on `/v1/` of the exact API origin; redirects never followed; responses for a previous account dropped | `lib/core/api/api_client.dart` |
+| Catalogue and reader | Class/medium/subject choice; book, chapter, section reader pinned to an immutable revision; original PDF page with zoom and native rendering from a SHA-256-verified cache | `lib/core/content/`, `lib/features/reader/` |
+| AI Teacher | Sessions and turns with idempotency keys, SSE replay with `Last-Event-ID`, Stop/Retry, citations verified against the stored page; **deterministic extractive demo tutor, not a language model** | `services/api/tutor.py`, `grounding.py`, `lib/features/tutor/` |
+| **B2.1 Offline reading** | Download a rights-permitted revision: every catalogue record, checksummed, with each citation re-verified against its page text; the PDF through the same `PdfCache` (verified, atomic, coalesced). Pinned-revision reads are local-first; with no connection the downloaded copy is shown and labelled. Per-learner folder in application-support storage, deleted at sign-out | `lib/core/content/offline_library.dart`, `features/curriculum/presentation/offline_card.dart` |
+| **B2.2 Practice Arena** | Self-authored demonstration MCQ bank (6 questions about the demo book, each cited to one source block). Assessments carry no answer key; the server grades, stores answers once (idempotent submit, enforced states, per-owner lock) and returns explanations with verified citations; history and retry | `services/api/practice.py`, `lib/features/practice/` |
+| **B2.3 Learning progress** | Server-recorded `chapter_opened` (once per session) and `chapter_completed` (learner marks it) events, deduplicated by client event id; progress report: continue reading, completed chapters, recent scores, chapters whose latest practice was below 60 %, sections to re-read. Labelled as counts, not mastery | `practice.py` (`get_progress`), `progress_screen.dart` |
+| **B2.4 Photo questions** | Native camera or library via `image_picker` (downscaled, orientation applied), preview, retake, remove, note, save. **Kept on the device only, labelled "Awaiting AI image support"; never uploaded; no image understanding** | `lib/core/photo/photo_questions.dart`, `photo_question_screen.dart` |
+| Persistence | PostgreSQL 16 via SQLAlchemy 2 and Alembic (`0001`–`0003`); one transaction per request; statement and lock timeouts in demo mode | `services/api/db.py`, `migrations/` |
+| Contract | OpenAPI 3.1 generated from the Pydantic wire types; the committed file, the generator and the served `/openapi.json` are test-enforced equal | `contracts/` |
+
+### API added in Phase B2
+
+| Operation | Behaviour |
+|---|---|
+| `POST /v1/assessments` | `Idempotency-Key`; validates the scope against an approved revision; samples the learner's questions; response has prompts and options only |
+| `GET /v1/assessments/{id}` | Owner only (others: 404) |
+| `POST /v1/attempts`, `GET /v1/attempts/{id}` | Owner only; `in_progress` until submitted |
+| `POST /v1/attempts/{id}/submit` | Owner lock; answers must belong to the attempt (422 otherwise); same key and body replays the saved grading; another key after submission is 409 |
+| `GET /v1/attempts/{id}/result` | 409 until submitted |
+| `GET /v1/attempts` | The learner's attempts, newest first, paginated |
+| `POST /v1/learning/events` | Client event id deduplicates; same id with different content is 409; chapter must exist in the revision |
+| `GET /v1/learning/progress` | Bounded recent windows (200 events, 50 attempts) |
+| `GET /v1/learning/mastery`, `/study-plan` | **Still 503**: a mastery estimate from six demonstration questions would overclaim |
+
+Rate limits per learner per day: 50 assessments, 100 attempts, 500 events.
+
+### Where learner data lives
+
+| Data | Location | Removed when |
+|---|---|---|
+| Class/medium/subject choice | `shared_preferences` key `private.<uid>.catalogue` | Sign-out |
+| Downloaded books | `<application support>/offline/<sha256(uid)[:32]>/` | Sign-out, Remove download; another account's folder on next launch |
+| Photo questions | `<application support>/photos/<sha256(uid)[:32]>/` | Sign-out, Delete; another account's folder on next launch |
+| Practice answers before submit, teacher draft | Memory only | Account change |
+| Sessions, turns, attempts, answers, events | PostgreSQL, keyed by `owner_uid` | Not yet (see Future: account deletion) |
+| Pages viewed online | OS temporary directory (`PdfCache.shared`), content-addressed public PDFs | OS cleanup |
+
+## Future (not built)
+
+| Item | Blocker / note |
+|---|---|
+| Real NCTB textbooks | Rights and provenance check of the proposed source (eproshnobank.com secondary books) against nctb.gov.bd releases and the site's terms; then ingestion. Not started |
+| Language-model tutor (OpenAI RAG) | Needs a spending cap from the owner; key stays server-side |
+| AI image understanding | Needs a provider decision, consent design and the `/v1/uploads` flow (currently 503) |
+| Production Firebase project and HTTPS deployment | Owner decision; no deployment authorised |
+| Mastery estimate, study plan, spaced revision | Needs a real question bank and an evidence policy |
+| Offline event queue | Reading while offline is not recorded |
+| Account deletion / data export on the server | Not designed |
+| Bulk download endpoint | Offline download makes one request per page and citation; fine for the demo, not for 200-page books |
+| Signed release APK | Needs a signing key from the owner (see `RELEASE-BUILD.md`) |

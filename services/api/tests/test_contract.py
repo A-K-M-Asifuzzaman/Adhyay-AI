@@ -274,3 +274,10 @@ def test_contract_documents_cite_only_existing_artifacts():
         text = (ROOT / doc).read_text()
         for cited in re.findall(r"`(contracts/[\w./-]+)`", text):
             assert (ROOT / cited).exists(), f"{doc} cites missing {cited}"
+
+
+def test_er_diagram_document_matches_the_models():
+    from contracts.er_diagram import diagram
+
+    text = (ROOT / "docs/data-model.md").read_text()
+    assert "```mermaid\n" + diagram() + "\n```" in text

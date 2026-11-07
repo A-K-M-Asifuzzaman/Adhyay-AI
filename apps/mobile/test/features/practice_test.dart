@@ -312,6 +312,17 @@ void main() {
       isNull,
     );
     expect(server.posts('/v1/attempts'), hasLength(2));
+
+    // Back on the Practice tab, a chapter can be started again (not left spinning).
+    routerOf(tester).go(Routes.practice);
+    await tester.pumpAndSettle();
+    final startButton = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Start practice'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(startButton.onPressed, isNotNull);
   });
 
   testWidgets('history lists graded attempts with their server score', (

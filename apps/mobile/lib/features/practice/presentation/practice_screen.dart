@@ -211,7 +211,9 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
       final attempt = await repository.start(set.id, _attemptKey!);
       _setKey = _attemptKey = null;
       ref.invalidate(practiceHistoryProvider);
-      if (mounted) await context.push(Routes.attempt(set.id, attempt));
+      // Not awaited: the attempt route is later replaced by its result, so its future
+      // may never complete and the button would stay busy.
+      if (mounted) context.push(Routes.attempt(set.id, attempt)).ignore();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
