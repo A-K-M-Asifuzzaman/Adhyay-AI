@@ -1,75 +1,84 @@
 # Adhyay AI (অধ্যায় AI)
 
-Curriculum-grounded learning for NCTB Classes 6–10: read the textbook page, ask an AI teacher that cites that page, practise, and see progress built from real answers.
+Curriculum-grounded learning for NCTB Classes 6–10: read the textbook page, ask an AI teacher that cites that page, open the exact original page behind every answer.
+
+CSE 464 Mobile App Development project, East Delta University. Flutter app + FastAPI backend in one repository.
 
 | Daylight Scholar | Night Sky |
 |---|---|
-| <img src="docs/screenshots/s1/light-home.png" width="260" alt="Home screen, light theme"> | <img src="docs/screenshots/s1/dark-home.png" width="260" alt="Home screen, dark theme"> |
+| <img src="docs/screenshots/phase-0e/ios/05-answer.png" width="240" alt="AI teacher answer with cited sources, light theme"> | <img src="docs/screenshots/phase-0e/android/05-answer.png" width="240" alt="AI teacher answer with cited sources, dark theme"> |
 
-## Backend integration (Phase 0E)
-
-The backend now supports the self-authored demonstration reader/tutor with explicit Firebase
-Auth Emulator authentication, durable idempotent turns and canonical PDF/source verification.
-Start with [the canonical integration contract](contracts/INTEGRATION-CONTRACT.md) and
-[the measured backend handoff](docs/phase-0e/BACKEND-HANDOFF.md). No live OpenAI inference or
-Flutter-to-backend device integration is claimed. The S1 snapshot and commands below are historical;
-the Phase 0E handoff supersedes their identity/demo setup.
-
-## S1 foundation snapshot
+## What works today
 
 | Area | Status |
 |---|---|
-| Flutter app: app shell (four tabs since Phase 0C), light/dark design system, English/Bangla, typed API client | Working. Tests pass; checked on the iOS 26 simulator; Android debug APK builds |
-| Phase 0C reader-to-evidence journey (Living Atlas): chapter, reader, AI teacher, cited evidence, original PDF page | Working on a self-authored demonstration book and a deterministic demonstration tutor (no live AI). Tests pass; checked on the iOS 26.5 simulator and an Android 16 emulator |
-| FastAPI live service on PostgreSQL with Alembic migrations, health/readiness, error envelope | Working. Tests run against real PostgreSQL 16 |
-| `GET /v1/catalog/grades` (Classes 6–10) | Implemented. Requires identity verification, which arrives in S2 |
-| Firebase sign-in and token verification | Not started (S2). Authenticated routes fail closed |
-| Textbook catalogue, reader, cited tutor, quizzes, progress | Not started. The app shows explicit empty states |
-| Contract mock (`services/api/mock.py`) | Kept as the fixture server for the v1 contract |
+| Sign up, sign in, sign out, password reset (Firebase Auth) | Working against the **local Firebase Auth Emulator**. No production Firebase project is configured yet |
+| Session persistence | Verified across a real app restart on iOS and Android emulators |
+| Class, medium and subject choice; book, chapter and section reader | Working against the FastAPI catalogue (one self-authored demonstration book) |
+| AI Teacher with cited sources, honest abstention, Stop, retry, stream recovery | Working with a **deterministic extractive tutor**, clearly labelled. No OpenAI model is called yet |
+| Exact original PDF page, verified checksum, zoom with sharp native rendering | Working (PDFKit on iOS, PdfRenderer on Android) |
+| Learner isolation between accounts | Working; independently security-reviewed (Phase 0H) |
+| Bangla and English interface, light/dark, large text, tablet/landscape | Working; accessibility and layout tests |
+| Practice, progress, offline download, NCTB textbooks, real OpenAI RAG | **Not built yet** — see the progress ledger |
 
-There are no NCTB documents, pages or answer keys in this repository. Nothing in the app is sample curriculum content. The FastAPI + PostgreSQL backend stack still awaits instructor confirmation against the CSE 464 outline.
+All book content is **self-authored demonstration material, not NCTB textbooks**. No NCTB document is in this repository.
+
+API behaviour: [`contracts/INTEGRATION-CONTRACT.md`](contracts/INTEGRATION-CONTRACT.md); schema: [`contracts/openapi.yaml`](contracts/openapi.yaml).
+
+## Tech stack
+
+Flutter 3.44 / Dart 3.12 · Riverpod 3 · go_router 18 · Dio 5 · firebase_auth 7 · FastAPI · PostgreSQL 16 · SQLAlchemy 2 / Alembic · firebase-admin 7 · Python 3.12 (uv).
 
 ## Run locally
 
-Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), PostgreSQL 16, and Flutter 3.44 (with Xcode for iOS and the Android SDK for Android). Docker is not required.
+Prerequisites: Python 3.12 with [uv](https://docs.astral.sh/uv/), PostgreSQL 16, Firebase CLI (Auth Emulator), Flutter 3.44 (Xcode for iOS, Android SDK for Android).
 
 ```sh
-# Backend
-createdb adhyay_dev && createdb adhyay_test
-cp .env.example .env && set -a && . ./.env && set +a
 uv sync --locked
-make migrate && make api        # http://127.0.0.1:8000  (/health, /ready, /docs)
 
-# Mobile (second terminal)
-cd apps/mobile
-flutter pub get
-flutter run
+# 1. Auth Emulator (loopback only, demo project)
+firebase emulators:start --only auth --project demo-adhyay-local --config firebase.json
+
+# 2. Database (once) and API
+createdb adhyay_live
+ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live uv run python -m alembic upgrade head
+ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live \
+  uv run python -m services.api.seed_demo
+ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_AUTH_MODE=firebase_emulator \
+  ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
+  ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_live \
+  uv run uvicorn services.api.app:create_app --factory --host 127.0.0.1 --port 8000 --no-proxy-headers
+
+# 3. App (Android: adb reverse tcp:8000 tcp:8000 && adb reverse tcp:9099 tcp:9099)
+cd apps/mobile && flutter run \
+  --dart-define=ADHYAY_DATA_SOURCE=api \
+  --dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099 \
+  --dart-define=ADHYAY_EDITION_ID=demo-original-2026
 ```
+
+`flutter run` without defines opens the bundled offline demonstration book (no sign-in). The backend only accepts loopback callers with emulator tokens; never expose it on a network.
 
 ## Test
 
 ```sh
-make check && make test                 # ruff + 89 backend tests (contract + PostgreSQL)
-cd apps/mobile && flutter analyze && flutter test
-flutter test integration_test -d <device-id>   # on-device journey
+ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_test uv run python -m pytest -q   # backend (PostgreSQL)
+cd apps/mobile && flutter analyze && flutter test                                         # app: unit, widget, goldens, security
+flutter test test/live --dart-define=ADHYAY_LIVE=true                                     # against the running local stack
+tool/capture_screenshots.sh <device> out integration_test/backend_journey_test.dart \
+  --dart-define=ADHYAY_DATA_SOURCE=api --dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099 \
+  --dart-define=ADHYAY_EDITION_ID=demo-original-2026                                      # full device journey
 ```
-
-CI (`.github/workflows/ci.yml`) runs the same checks with a PostgreSQL 16 service.
 
 ## Layout
 
-- `apps/mobile/`: Flutter app. See `apps/mobile/README.md`.
-- `services/api/`: live FastAPI service (`app.py`), contract mock (`mock.py`), Pydantic wire types, Alembic migrations and tests. See `services/api/README.md`.
-- `services/ingestion/`: documented future ingestion boundary. No pipeline yet.
-- `contracts/`: OpenAPI v1 (`1.0.0-draft.1`, generated from the wire types), synthetic fixtures and wire rules.
-- `docs/adr/`: technical decisions. `docs/screenshots/`: real simulator captures.
-- `stackhawk.yml`: HawkScan DAST configuration for the live API.
+- `apps/mobile/` — Flutter app (feature folders under `lib/features`, shared core under `lib/core`).
+- `services/api/` — FastAPI service, Alembic migrations, tests; `services/api/fixtures/` holds the demonstration PDF.
+- `contracts/` — generated OpenAPI and examples. `docs/` — ADRs, phase handoffs, audits' evidence, screenshots.
 
-## Recovery and contributions
+## Contributions and AI assistance
 
-The backend contract foundation was recovered from a surviving file snapshot after its referenced Git metadata became unavailable. The local history records recovery work and does not recreate historical authorship. Team contributions, reviews and course deliverables are documented from actual evidence as work proceeds.
+Git history records what was actually done; team contributions and reviews required by the course are added by the team.
 
 ## Third-party notices
 
-- Inter, © The Inter Project Authors, and Noto Sans Bengali, © The Noto Project Authors. Both are licensed under the SIL Open Font License 1.1 and bundled in `apps/mobile/assets/fonts/` with their licence texts.
-- Package dependencies and versions are listed in `uv.lock` and `apps/mobile/pubspec.lock`.
+Inter, Noto Sans Bengali and Tiro Bangla are licensed under the SIL Open Font License 1.1 and bundled in `apps/mobile/assets/fonts/` with their licence texts. Dependencies are pinned in `uv.lock` and `apps/mobile/pubspec.lock`.

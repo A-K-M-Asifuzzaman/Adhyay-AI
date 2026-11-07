@@ -132,6 +132,17 @@ class FakeAuthGateway implements AuthGateway {
   Future<void> createAccount(String email, String password) =>
       signIn(email, password);
 
+  /// Emails a reset was requested for.
+  final resets = <String>[];
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    if (!email.contains('@')) {
+      throw const SignInException(SignInError.invalidEmail);
+    }
+    resets.add(email);
+  }
+
   @override
   Future<void> signOut() async {
     current = null;

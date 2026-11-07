@@ -74,6 +74,11 @@ abstract interface class AuthGateway {
 
   Future<void> signIn(String email, String password);
   Future<void> createAccount(String email, String password);
+
+  /// Sends a password-reset link. Completes normally whether or not the account exists,
+  /// so the screen never reveals which emails are registered.
+  Future<void> sendPasswordReset(String email);
+
   Future<void> signOut();
 }
 
@@ -156,6 +161,16 @@ class FirebaseAuthGateway implements AuthGateway {
     () =>
         _auth.createUserWithEmailAndPassword(email: email, password: password),
   );
+
+  @override
+  Future<void> sendPasswordReset(String email) => _guard(() async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      // Same outcome as success: never confirm whether an account exists.
+      if (e.code != 'user-not-found') rethrow;
+    }
+  });
 
   @override
   Future<void> signOut() => _auth.signOut();

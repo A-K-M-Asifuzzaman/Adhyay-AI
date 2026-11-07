@@ -602,4 +602,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zoomHint => 'Pinch to zoom, drag to move around the page.';
+
+  @override
+  String get signInForgot => 'Forgot password?';
+
+  @override
+  String get resetTitle => 'Reset your password';
+
+  @override
+  String get resetBody =>
+      'Enter your account\'s email. If an account exists, a link to choose a new password is sent to it.';
+
+  @override
+  String get resetSend => 'Send reset link';
+
+  @override
+  String resetSent(String email) {
+    return 'If an account exists for $email, a reset link is on its way. Open it, choose a new password, then sign in here.';
+  }
+
+  @override
+  String get resetEmulatorNote =>
+      'Development: the local Auth Emulator records the link instead of sending an email.';
+
+  @override
+  String get resetBack => 'Back to sign in';
 }

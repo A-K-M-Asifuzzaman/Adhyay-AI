@@ -1135,6 +1135,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pinch to zoom, drag to move around the page.'**
   String get zoomHint;
+
+  /// No description provided for @signInForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get signInForgot;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get resetTitle;
+
+  /// No description provided for @resetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email. If an account exists, a link to choose a new password is sent to it.'**
+  String get resetBody;
+
+  /// No description provided for @resetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get resetSend;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {email}, a reset link is on its way. Open it, choose a new password, then sign in here.'**
+  String resetSent(String email);
+
+  /// No description provided for @resetEmulatorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Development: the local Auth Emulator records the link instead of sending an email.'**
+  String get resetEmulatorNote;
+
+  /// No description provided for @resetBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get resetBack;
 }
 
 class _AppLocalizationsDelegate

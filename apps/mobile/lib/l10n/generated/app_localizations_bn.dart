@@ -594,4 +594,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get zoomHint => 'দুই আঙুলে বড়-ছোট করো, টেনে পৃষ্ঠার অন্য অংশে যাও।';
+
+  @override
+  String get signInForgot => 'পাসওয়ার্ড ভুলে গেছ?';
+
+  @override
+  String get resetTitle => 'পাসওয়ার্ড নতুন করো';
+
+  @override
+  String get resetBody =>
+      'অ্যাকাউন্টের ইমেইল লেখো। অ্যাকাউন্ট থাকলে নতুন পাসওয়ার্ড বেছে নেওয়ার লিংক সেখানে পাঠানো হবে।';
+
+  @override
+  String get resetSend => 'রিসেট লিংক পাঠাও';
+
+  @override
+  String resetSent(String email) {
+    return '$email-এর অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হচ্ছে। লিংক খুলে নতুন পাসওয়ার্ড বেছে নাও, তারপর এখানে সাইন ইন করো।';
+  }
+
+  @override
+  String get resetEmulatorNote =>
+      'ডেভেলপমেন্ট: স্থানীয় Auth Emulator ইমেইল না পাঠিয়ে লিংকটি নিজের কাছে রাখে।';
+
+  @override
+  String get resetBack => 'সাইন ইনে ফিরে যাও';
 }

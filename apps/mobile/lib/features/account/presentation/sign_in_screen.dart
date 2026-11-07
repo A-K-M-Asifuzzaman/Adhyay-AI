@@ -27,6 +27,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   SignInError? _error;
   bool _missing = false;
 
+  /// Showing the password-reset form instead of sign-in.
+  bool _resetting = false;
+
+  /// The email a reset link was last requested for.
+  String? _resetSentTo;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +72,37 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  Future<void> _sendReset() async {
+    final gateway = ref.read(authGatewayProvider);
+    final email = _email.text.trim();
+    if (gateway == null || _busy) return;
+    if (email.isEmpty) {
+      setState(() => _missing = true);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _missing = false;
+      _error = null;
+      _resetSentTo = null;
+    });
+    try {
+      await gateway.sendPasswordReset(email);
+      if (mounted) setState(() => _resetSentTo = email);
+    } on SignInException catch (e) {
+      if (mounted) setState(() => _error = e.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showReset(bool on) => setState(() {
+    _resetting = on;
+    _error = null;
+    _missing = false;
+    _resetSentTo = null;
+  });
+
   String _message(AppLocalizations l10n, SignInError error) => switch (error) {
     SignInError.credentials => l10n.signInErrorCredentials,
     SignInError.emailInUse => l10n.signInErrorEmailInUse,
@@ -82,15 +119,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final text = Theme.of(context).textTheme;
     final gateway = ref.watch(authGatewayProvider);
     final problem = _missing
-        ? l10n.signInRequired
+        ? (_resetting ? l10n.signInErrorInvalidEmail : l10n.signInRequired)
         : (_error == null ? null : _message(l10n, _error!));
+    final problemText = problem == null
+        ? null
+        : Semantics(
+            liveRegion: true,
+            child: Text(
+              problem,
+              style: text.bodyMedium!.copyWith(color: context.palette.danger),
+            ),
+          );
     return TabPage(
-      title: l10n.signInTitle,
+      title: _resetting ? l10n.resetTitle : l10n.signInTitle,
       showProfile: false,
       children: [
         const SizedBox(height: Space.md),
         Text(
-          l10n.signInBody,
+          _resetting ? l10n.resetBody : l10n.signInBody,
           style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),
         ),
         if (authEmulator != null) ...[
@@ -102,6 +148,48 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ErrorState(message: l10n.signInUnavailable)
         else if (ref.watch(authUserProvider).isLoading)
           const LoadingState()
+        else if (_resetting)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AdhyayTextField(
+                label: l10n.signInEmail,
+                controller: _email,
+                enabled: !_busy,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.email],
+                onSubmitted: (_) => _sendReset(),
+              ),
+              if (problemText != null) ...[
+                const SizedBox(height: Space.md),
+                problemText,
+              ],
+              if (_resetSentTo case final sentTo?) ...[
+                const SizedBox(height: Space.md),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(l10n.resetSent(sentTo), style: text.bodyMedium),
+                ),
+                if (authEmulator != null)
+                  Text(l10n.resetEmulatorNote, style: text.bodySmall),
+              ],
+              const SizedBox(height: Space.lg),
+              AdhyayButton(
+                label: l10n.resetSend,
+                loading: _busy,
+                expand: true,
+                onPressed: _sendReset,
+              ),
+              const SizedBox(height: Space.sm),
+              AdhyayButton(
+                label: l10n.resetBack,
+                variant: AdhyayButtonVariant.secondary,
+                expand: true,
+                onPressed: _busy ? null : () => _showReset(false),
+              ),
+            ],
+          )
         else
           AutofillGroup(
             child: Column(
@@ -125,17 +213,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   autofillHints: const [AutofillHints.password],
                   onSubmitted: (_) => _submit(create: false),
                 ),
-                if (problem != null) ...[
+                if (problemText != null) ...[
                   const SizedBox(height: Space.md),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      problem,
-                      style: text.bodyMedium!.copyWith(
-                        color: context.palette.danger,
-                      ),
-                    ),
-                  ),
+                  problemText,
                 ],
                 const SizedBox(height: Space.lg),
                 AdhyayButton(
@@ -150,6 +230,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   variant: AdhyayButtonVariant.secondary,
                   expand: true,
                   onPressed: _busy ? null : () => _submit(create: true),
+                ),
+                const SizedBox(height: Space.sm),
+                Center(
+                  child: TextButton(
+                    onPressed: _busy ? null : () => _showReset(true),
+                    child: Text(l10n.signInForgot),
+                  ),
                 ),
               ],
             ),

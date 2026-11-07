@@ -88,6 +88,8 @@ class EmulatorGateway implements AuthGateway {
   @override
   Future<void> createAccount(String email, String password) async {}
   @override
+  Future<void> sendPasswordReset(String email) async {}
+  @override
   Future<void> signOut() async {
     _current = null;
     _changes.add(null);

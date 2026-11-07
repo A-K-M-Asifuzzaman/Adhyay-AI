@@ -5,6 +5,7 @@ import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart'
 import 'package:adhyay/features/reader/presentation/source_page_screen.dart';
 import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
 import 'package:adhyay/main.dart' as app;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -80,12 +81,11 @@ void main() {
     await settle(tester);
   }
 
+  String email(String who) => 'learner-$who-$run@example.test';
+
   Future<void> createAccount(WidgetTester tester, String who) async {
     await waitFor(tester, find.byType(SignInScreen));
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'learner-$who-$run@example.test',
-    );
+    await tester.enterText(find.byType(TextFormField).at(0), email(who));
     await tester.enterText(find.byType(TextFormField).at(1), password());
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
@@ -233,6 +233,46 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('Profile and settings').first);
     await settle(tester);
+    await tapVisible(tester, find.text('Sign out'));
+    await waitFor(tester, find.byType(SignInScreen));
+
+    // Password reset (Journey A): requested in the app, completed with the link the Auth
+    // Emulator recorded, then A signs in with the new password.
+    await tapVisible(tester, find.text('Forgot password?'));
+    await tester.enterText(find.byType(TextFormField), email('a'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
+    await tester.tap(find.text('Send reset link'));
+    await waitFor(tester, find.textContaining('If an account exists'));
+    await shot('12-password-reset-sent');
+    final emulator = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:9099'));
+    final codes =
+        (await emulator.get<Map<String, dynamic>>(
+              '/emulator/v1/projects/demo-adhyay-local/oobCodes',
+            )).data!['oobCodes']
+            as List;
+    final code = codes.lastWhere(
+      (c) => c['email'] == email('a') && c['requestType'] == 'PASSWORD_RESET',
+    );
+    final newPassword = password();
+    await emulator.post<Object?>(
+      '/identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=emulator-only',
+      data: {'oobCode': code['oobCode'], 'newPassword': newPassword},
+    );
+    await tapVisible(tester, find.text('Back to sign in'));
+    await waitFor(tester, find.text('Forgot password?'));
+    await tester.enterText(find.byType(TextFormField).at(0), email('a'));
+    await tester.enterText(find.byType(TextFormField).at(1), newPassword);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
+    await tester.tap(find.text('Sign in').last);
+    await waitFor(tester, find.byType(NavigationBar));
+    await settle(tester);
+    // Sign-out removed A's saved class choice; the account itself is back.
+    await waitFor(tester, find.text('Choose your class'));
+    await tester.tap(find.byTooltip('Profile and settings').first);
+    await settle(tester);
+    expect(find.text(email('a')), findsOneWidget);
     await tapVisible(tester, find.text('Sign out'));
     await waitFor(tester, find.byType(SignInScreen));
 

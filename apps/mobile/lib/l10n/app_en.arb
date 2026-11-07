@@ -314,5 +314,19 @@
       }
     }
   },
-  "zoomHint": "Pinch to zoom, drag to move around the page."
+  "zoomHint": "Pinch to zoom, drag to move around the page.",
+  "signInForgot": "Forgot password?",
+  "resetTitle": "Reset your password",
+  "resetBody": "Enter your account's email. If an account exists, a link to choose a new password is sent to it.",
+  "resetSend": "Send reset link",
+  "resetSent": "If an account exists for {email}, a reset link is on its way. Open it, choose a new password, then sign in here.",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetEmulatorNote": "Development: the local Auth Emulator records the link instead of sending an email.",
+  "resetBack": "Back to sign in"
 }
