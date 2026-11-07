@@ -1,0 +1,14 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "id": "mock-event-0001",
+    "kind": "chapter_opened",
+    "book_id": "mock-book",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "chapter_title": "Synthetic chapter",
+    "recorded_at": "2026-01-01T00:00:00+00:00"
+  }
+}

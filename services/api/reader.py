@@ -335,7 +335,7 @@ def capabilities(request: Request, _: User):
         dict(
             catalog=True,
             tutor=True,
-            assessments=False,
+            assessments=True,
             analytics=False,
             image_upload=False,
             jev_mode="off",

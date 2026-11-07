@@ -20,7 +20,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog, reader, tutor
+from services.api import catalog, practice, reader, tutor
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -238,7 +238,7 @@ def create_app(
 
     for op in OPERATIONS:
         implemented = (
-            {**IMPLEMENTED, **reader.HANDLERS, **tutor.HANDLERS}
+            {**IMPLEMENTED, **reader.HANDLERS, **tutor.HANDLERS, **practice.HANDLERS}
             if settings.demo_enabled
             else IMPLEMENTED
         )

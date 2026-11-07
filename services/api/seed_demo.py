@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from services.api.catalog import GradeRow  # noqa: F401 (metadata)
 from services.api.db import make_sessions
+from services.api.practice import QuestionRow
 from services.api.settings import Settings
 from services.api.sources import (
     BlockRow,
@@ -29,7 +30,125 @@ QUOTES = [
 ]
 
 
+# Self-authored demonstration questions about the self-authored demonstration book above.
+# Not NCTB questions. Each cites the one block that supports its correct answer.
+QUESTIONS = [
+    (
+        "demo-q-evaporation-result",
+        "demo-r1-p1-evaporation",
+        "evaporation",
+        "In this demonstration, what does evaporation change liquid water into?",
+        [("ice", "Ice"), ("vapour", "Water vapour"), ("salt", "Salt"), ("steel", "Steel")],
+        "vapour",
+        "The page states that evaporation changes liquid water into water vapour.",
+    ),
+    (
+        "demo-q-condensation-result",
+        "demo-r1-p2-condensation",
+        "condensation",
+        "In this demonstration, what does condensation change water vapour into?",
+        [("liquid", "Liquid water"), ("air", "Dry air"), ("sand", "Sand"), ("light", "Light")],
+        "liquid",
+        "The page states that condensation changes water vapour into liquid water.",
+    ),
+    (
+        "demo-q-tray",
+        "demo-r1-p1-tray",
+        "evaporation",
+        "What holds the liquid water in this demonstration?",
+        [
+            ("bottle", "A sealed bottle"),
+            ("cloud", "A cloud"),
+            ("tray", "A shallow tray"),
+            ("pipe", "A pipe"),
+        ],
+        "tray",
+        "The page says a shallow tray holds liquid water.",
+    ),
+    (
+        "demo-q-surface",
+        "demo-r1-p1-surface",
+        "evaporation",
+        "From where can some of the water evaporate in this demonstration?",
+        [
+            ("bottom", "The bottom of the tray"),
+            ("label", "The tray's label"),
+            ("table", "The table"),
+            ("surface", "The exposed surface"),
+        ],
+        "surface",
+        "The page says some water can evaporate from the exposed surface.",
+    ),
+    (
+        "demo-q-name-evaporation",
+        "demo-r1-p1-evaporation",
+        "evaporation",
+        "Which process changes liquid water into water vapour?",
+        [
+            ("condensation", "Condensation"),
+            ("evaporation", "Evaporation"),
+            ("melting", "Melting"),
+            ("freezing", "Freezing"),
+        ],
+        "evaporation",
+        "Evaporation is the process the page names for liquid water becoming water vapour.",
+    ),
+    (
+        "demo-q-name-condensation",
+        "demo-r1-p2-condensation",
+        "condensation",
+        "Which process changes water vapour into liquid water?",
+        [
+            ("evaporation", "Evaporation"),
+            ("boiling", "Boiling"),
+            ("condensation", "Condensation"),
+            ("melting", "Melting"),
+        ],
+        "condensation",
+        "Condensation is the process the page names for water vapour becoming liquid water.",
+    ),
+]
+
+
 def seed(db: Session) -> None:
+    seed_revision(db)
+    seed_questions(db)
+
+
+def seed_questions(db: Session) -> None:
+    for qid, block_id, concept, prompt, options, correct, rationale in QUESTIONS:
+        block = db.get(BlockRow, block_id)
+        page = db.get(PageRow, block.page_id)
+        if page.revision_id != REVISION or page.chapter_id != CHAPTER:
+            raise ValueError("question cites a block outside its chapter")
+        if correct not in {o for o, _ in options} or len({o for o, _ in options}) != 4:
+            raise ValueError("question needs four distinct options including the answer")
+        row = QuestionRow(
+            id=qid,
+            version=1,
+            revision_id=REVISION,
+            chapter_id=CHAPTER,
+            block_id=block_id,
+            concept_id=f"demo-{concept}",
+            difficulty="easy",
+            prompt=prompt,
+            options=[{"id": o, "text": t} for o, t in options],
+            correct_option_id=correct,
+            rationale=rationale,
+            authorship="self_authored_demo",
+        )
+        existing = db.get(QuestionRow, qid)
+        if existing is None:
+            db.add(row)
+        elif any(
+            getattr(existing, k) != getattr(row, k)
+            for k in ("version", "block_id", "prompt", "options", "correct_option_id", "rationale")
+        ):
+            raise ValueError("immutable question conflict; add a new question id and version")
+    db.flush()
+
+
+def seed_revision(db: Session) -> None:
     data = PDF.read_bytes()
     existing = db.get(RevisionRow, REVISION)
     if existing:

@@ -179,6 +179,37 @@ DATA = {
         ],
         "policy_version": "formative-v1",
     },
+    "attempts": page(
+        {
+            "id": "mock-attempt",
+            "assessment_id": "mock-assessment",
+            "state": "submitted",
+            "scope": SCOPE,
+            "chapter_titles": ["Synthetic chapter"],
+            "correct_count": 1,
+            "total_count": 1,
+            "created_at": "2026-01-01T00:00:00+00:00",
+            "submitted_at": "2026-01-01T00:01:00+00:00",
+        }
+    ),
+    "learning-event": {
+        "id": "mock-event-0001",
+        "kind": "chapter_opened",
+        "book_id": "mock-book",
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+        "chapter_title": "Synthetic chapter",
+        "recorded_at": "2026-01-01T00:00:00+00:00",
+    },
+    "progress": {
+        "continue_reading": None,
+        "completed_chapters": [],
+        "recent_scores": [],
+        "weak_chapters": [],
+        "suggestions": [],
+        "history": [],
+        "policy_version": "latest-attempt-below-60pct-v1",
+    },
     "mastery": page(
         {
             "concept_id": "mock-concept",
@@ -211,6 +242,13 @@ REQUESTS = {
     "createAssessment": {"scope": SCOPE, "item_count": 1, "difficulty": "easy"},
     "createAttempt": {"assessment_id": "mock-assessment"},
     "submitAttempt": {"answers": [{"question_id": "mock-question", "option_id": "blue"}]},
+    "recordLearningEvent": {
+        "id": "mock-event-0001",
+        "kind": "chapter_opened",
+        "book_id": "mock-book",
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+    },
     "requestUpload": {
         "content_type": "image/png",
         "size_bytes": 100,

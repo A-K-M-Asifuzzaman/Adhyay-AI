@@ -2365,6 +2365,144 @@
             }
           }
         }
+      },
+      "get": {
+        "operationId": "listAttempts",
+        "summary": "listAttempts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Page_AttemptSummary__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/attempts/{attempt_id}": {
@@ -2675,6 +2813,254 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Envelope_Result_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/learning/events": {
+      "post": {
+        "operationId": "recordLearningEvent",
+        "summary": "recordLearningEvent",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_LearningEvent_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningEventCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/learning/progress": {
+      "get": {
+        "operationId": "getProgress",
+        "summary": "getProgress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Progress_"
                 }
               }
             }
@@ -3638,6 +4024,89 @@
         "title": "AttemptCreate",
         "type": "object"
       },
+      "AttemptSummary": {
+        "additionalProperties": false,
+        "description": "One row of a learner's own practice history. Scores exist only after server grading.",
+        "properties": {
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "assessment_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "in_progress",
+              "submitted"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "chapter_titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chapter Titles",
+            "type": "array"
+          },
+          "correct_count": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Count"
+          },
+          "total_count": {
+            "minimum": 1,
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "id",
+          "assessment_id",
+          "state",
+          "scope",
+          "chapter_titles",
+          "correct_count",
+          "total_count",
+          "created_at",
+          "submitted_at"
+        ],
+        "title": "AttemptSummary",
+        "type": "object"
+      },
       "Book": {
         "additionalProperties": false,
         "properties": {
@@ -3915,6 +4384,69 @@
           "mapping_status"
         ],
         "title": "Chapter",
+        "type": "object"
+      },
+      "ChapterScore": {
+        "additionalProperties": false,
+        "properties": {
+          "book_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "chapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "chapter_title": {
+            "title": "Chapter Title",
+            "type": "string"
+          },
+          "correct_count": {
+            "minimum": 0,
+            "title": "Correct Count",
+            "type": "integer"
+          },
+          "total_count": {
+            "minimum": 1,
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "attempt_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "submitted_at": {
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "book_id",
+          "revision_id",
+          "chapter_id",
+          "chapter_title",
+          "correct_count",
+          "total_count",
+          "attempt_id",
+          "submitted_at"
+        ],
+        "title": "ChapterScore",
         "type": "object"
       },
       "Citation": {
@@ -4537,6 +5069,74 @@
         "title": "Envelope[Feedback]",
         "type": "object"
       },
+      "Envelope_LearningEvent_": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LearningEvent"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[LearningEvent]",
+        "type": "object"
+      },
+      "Envelope_Page_AttemptSummary__": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Page_AttemptSummary_"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[Page[AttemptSummary]]",
+        "type": "object"
+      },
       "Envelope_Page_Book__": {
         "additionalProperties": false,
         "properties": {
@@ -4807,6 +5407,40 @@
           "data"
         ],
         "title": "Envelope[Profile]",
+        "type": "object"
+      },
+      "Envelope_Progress_": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[Progress]",
         "type": "object"
       },
       "Envelope_Result_": {
@@ -5205,11 +5839,18 @@
             "type": "string"
           },
           "selected_option_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Selected Option Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Id"
           },
           "correct_option_id": {
             "maxLength": 128,
@@ -5246,6 +5887,114 @@
           "citations"
         ],
         "title": "ItemResult",
+        "type": "object"
+      },
+      "LearningEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "chapter_opened",
+              "chapter_completed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "book_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "chapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "chapter_title": {
+            "title": "Chapter Title",
+            "type": "string"
+          },
+          "recorded_at": {
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "book_id",
+          "revision_id",
+          "chapter_id",
+          "chapter_title",
+          "recorded_at"
+        ],
+        "title": "LearningEvent",
+        "type": "object"
+      },
+      "LearningEventCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{8,128}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "chapter_opened",
+              "chapter_completed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "book_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "chapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "book_id",
+          "revision_id",
+          "chapter_id"
+        ],
+        "title": "LearningEventCreate",
         "type": "object"
       },
       "MasteryItem": {
@@ -5334,6 +6083,35 @@
           "text"
         ],
         "title": "Option",
+        "type": "object"
+      },
+      "Page_AttemptSummary_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[AttemptSummary]",
         "type": "object"
       },
       "Page_Book_": {
@@ -5670,6 +6448,73 @@
         "title": "ProfilePatch",
         "type": "object"
       },
+      "Progress": {
+        "additionalProperties": false,
+        "description": "Server-recorded reading events and graded practice. Counts, not a mastery estimate.",
+        "properties": {
+          "continue_reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_chapters": {
+            "items": {
+              "$ref": "#/components/schemas/LearningEvent"
+            },
+            "title": "Completed Chapters",
+            "type": "array"
+          },
+          "recent_scores": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptSummary"
+            },
+            "title": "Recent Scores",
+            "type": "array"
+          },
+          "weak_chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterScore"
+            },
+            "title": "Weak Chapters",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/LearningEvent"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "policy_version": {
+            "const": "latest-attempt-below-60pct-v1",
+            "title": "Policy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "continue_reading",
+          "completed_chapters",
+          "recent_scores",
+          "weak_chapters",
+          "suggestions",
+          "history",
+          "policy_version"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
       "Question": {
         "additionalProperties": false,
         "properties": {
@@ -5840,6 +6685,50 @@
           "policy_version"
         ],
         "title": "Result",
+        "type": "object"
+      },
+      "RevisionSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "section_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "section_title": {
+            "title": "Section Title",
+            "type": "string"
+          },
+          "missed_count": {
+            "minimum": 1,
+            "title": "Missed Count",
+            "type": "integer"
+          },
+          "evidence_attempt_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Evidence Attempt Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "section_id",
+          "section_title",
+          "missed_count",
+          "evidence_attempt_id"
+        ],
+        "title": "RevisionSuggestion",
         "type": "object"
       },
       "Scope": {
@@ -6577,7 +7466,6 @@
               "$ref": "#/components/schemas/Selection"
             },
             "maxItems": 20,
-            "minItems": 1,
             "title": "Answers",
             "type": "array"
           }

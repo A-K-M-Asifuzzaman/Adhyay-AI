@@ -93,6 +93,21 @@
       "status": "mock"
     },
     {
+      "fixture": "attempts.json",
+      "operation": "listAttempts",
+      "status": "mock"
+    },
+    {
+      "fixture": "learning-event.json",
+      "operation": "recordLearningEvent",
+      "status": "mock"
+    },
+    {
+      "fixture": "progress.json",
+      "operation": "getProgress",
+      "status": "mock"
+    },
+    {
       "fixture": "mastery.json",
       "operation": "getMastery",
       "status": "mock"

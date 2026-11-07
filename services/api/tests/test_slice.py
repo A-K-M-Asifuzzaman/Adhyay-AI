@@ -351,13 +351,13 @@ def test_capability_gates_and_broader_scope_stay_disabled(client):
     assert cap == dict(
         catalog=True,
         tutor=True,
-        assessments=False,
+        assessments=True,
         analytics=False,
         image_upload=False,
         jev_mode="off",
         curriculum_status="mock",
     )
-    for path in ("/v1/assessments", "/v1/uploads", "/v1/feedback"):
+    for path in ("/v1/uploads", "/v1/feedback"):
         assert (
             client.post(path, json={}, headers=headers()).json()["error"]["code"]
             == "capability_disabled"
@@ -667,7 +667,11 @@ def test_database_lock_timeout_is_bounded_and_retry_safe(client, engine):
 
 
 def test_seed_refuses_incomplete_approved_revision(connection):
+    from services.api.practice import QuestionRow
+
     with edit(connection) as db:
+        db.delete(db.get(QuestionRow, "demo-q-surface"))  # cited blocks are FK-protected
+        db.flush()
         db.delete(db.get(BlockRow, "demo-r1-p1-surface"))
     with pytest.raises(ValueError), edit(connection) as db:
         seed(db)

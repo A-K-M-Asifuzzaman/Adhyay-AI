@@ -1,0 +1,14 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "continue_reading": null,
+    "completed_chapters": [],
+    "recent_scores": [],
+    "weak_chapters": [],
+    "suggestions": [],
+    "history": [],
+    "policy_version": "latest-attempt-below-60pct-v1"
+  }
+}

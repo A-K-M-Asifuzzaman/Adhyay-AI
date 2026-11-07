@@ -400,7 +400,8 @@ class Selection(Wire):
 
 
 class Submission(Wire):
-    answers: Annotated[list[Selection], Field(min_length=1, max_length=20)]
+    # Empty is allowed: a learner may submit with every question unanswered (scored wrong).
+    answers: Annotated[list[Selection], Field(max_length=20)]
 
     @model_validator(mode="after")
     def unique_questions(self):
@@ -411,7 +412,7 @@ class Submission(Wire):
 
 class ItemResult(Wire):
     question_id: Id
-    selected_option_id: Id
+    selected_option_id: Id | None
     correct_option_id: Id
     correct: bool
     rationale: Text
@@ -432,6 +433,69 @@ class Result(Wire):
         ):
             raise ValueError("score must match item evidence")
         return self
+
+
+class AttemptSummary(Wire):
+    """One row of a learner's own practice history. Scores exist only after server grading."""
+
+    id: Id
+    assessment_id: Id
+    state: Literal["in_progress", "submitted"]
+    scope: Scope
+    chapter_titles: list[str]
+    correct_count: Annotated[int, Field(ge=0)] | None
+    total_count: Annotated[int, Field(ge=1)]
+    created_at: str
+    submitted_at: str | None
+
+
+class LearningEventCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    kind: Literal["chapter_opened", "chapter_completed"]
+    book_id: Id
+    revision_id: Id
+    chapter_id: Id
+
+
+class LearningEvent(Wire):
+    id: Id
+    kind: Literal["chapter_opened", "chapter_completed"]
+    book_id: Id
+    revision_id: Id
+    chapter_id: Id
+    chapter_title: str
+    recorded_at: str
+
+
+class ChapterScore(Wire):
+    book_id: Id
+    revision_id: Id
+    chapter_id: Id
+    chapter_title: str
+    correct_count: Annotated[int, Field(ge=0)]
+    total_count: Annotated[int, Field(ge=1)]
+    attempt_id: Id
+    submitted_at: str
+
+
+class RevisionSuggestion(Wire):
+    chapter_id: Id
+    section_id: Id
+    section_title: str
+    missed_count: Annotated[int, Field(ge=1)]
+    evidence_attempt_id: Id
+
+
+class Progress(Wire):
+    """Server-recorded reading events and graded practice. Counts, not a mastery estimate."""
+
+    continue_reading: LearningEvent | None
+    completed_chapters: list[LearningEvent]
+    recent_scores: list[AttemptSummary]
+    weak_chapters: list[ChapterScore]
+    suggestions: list[RevisionSuggestion]
+    history: list[LearningEvent]
+    policy_version: Literal["latest-attempt-below-60pct-v1"]
 
 
 class MasteryItem(Wire):
