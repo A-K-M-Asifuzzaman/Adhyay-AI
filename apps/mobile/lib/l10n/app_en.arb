@@ -293,5 +293,26 @@
   "teacherDemoShort": "Demonstration: prepared answers, not live AI.",
   "demoBookShort": "Self-authored demonstration book, not an NCTB textbook.",
   "noticeShowDetails": "Show details",
-  "noticeHideDetails": "Hide details"
+  "noticeHideDetails": "Hide details",
+  "zoomOpen": "Zoom page",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomReset": "Fit page",
+  "zoomLevel": "{percent}%",
+  "@zoomLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomLevelSemantics": "Zoom {percent} percent",
+  "@zoomLevelSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomHint": "Pinch to zoom, drag to move around the page."
 }

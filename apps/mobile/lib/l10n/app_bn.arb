@@ -165,5 +165,12 @@
   "teacherDemoShort": "প্রদর্শনী: আগে তৈরি উত্তর, লাইভ এআই নয়।",
   "demoBookShort": "নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।",
   "noticeShowDetails": "বিস্তারিত দেখাও",
-  "noticeHideDetails": "বিস্তারিত লুকাও"
+  "noticeHideDetails": "বিস্তারিত লুকাও",
+  "zoomOpen": "পৃষ্ঠা বড় করে দেখো",
+  "zoomIn": "বড় করো",
+  "zoomOut": "ছোট করো",
+  "zoomReset": "পুরো পৃষ্ঠা",
+  "zoomLevel": "{percent}%",
+  "zoomLevelSemantics": "{percent} শতাংশ বড়",
+  "zoomHint": "দুই আঙুলে বড়-ছোট করো, টেনে পৃষ্ঠার অন্য অংশে যাও।"
 }

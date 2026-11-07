@@ -13,6 +13,7 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../tutor/application/teacher_controller.dart';
 import 'pdf_page_image.dart';
+import 'pdf_zoom_viewer.dart';
 
 /// What the current answer showed for a citation, and the book it was asked about.
 ({Citation cited, Book? book})? _citedInAnswer(Ref ref, String id) {
@@ -166,7 +167,24 @@ class _SourceLayout extends StatelessWidget {
     ];
     final image = page.pdfPageIndex == null
         ? Text(l10n.sourceNoPdfPage)
-        : PdfPageImage(page: page, pageName: pageName);
+        : Column(
+            children: [
+              PdfPageImage(page: page, pageName: pageName),
+              const SizedBox(height: Space.sm),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute<void>(
+                        fullscreenDialog: true,
+                        builder: (_) =>
+                            PdfZoomViewer(page: page, pageName: pageName),
+                      ),
+                    ),
+                icon: const Icon(Icons.zoom_in),
+                label: Text(l10n.zoomOpen),
+              ),
+            ],
+          );
     final pageText = _PageText(page: page, highlight: highlight);
 
     return LayoutBuilder(

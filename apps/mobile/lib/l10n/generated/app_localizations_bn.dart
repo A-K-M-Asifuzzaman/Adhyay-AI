@@ -569,4 +569,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noticeHideDetails => 'বিস্তারিত লুকাও';
+
+  @override
+  String get zoomOpen => 'পৃষ্ঠা বড় করে দেখো';
+
+  @override
+  String get zoomIn => 'বড় করো';
+
+  @override
+  String get zoomOut => 'ছোট করো';
+
+  @override
+  String get zoomReset => 'পুরো পৃষ্ঠা';
+
+  @override
+  String zoomLevel(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String zoomLevelSemantics(String percent) {
+    return '$percent শতাংশ বড়';
+  }
+
+  @override
+  String get zoomHint => 'দুই আঙুলে বড়-ছোট করো, টেনে পৃষ্ঠার অন্য অংশে যাও।';
 }

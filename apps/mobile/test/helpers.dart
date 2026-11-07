@@ -36,15 +36,22 @@ class FakePdfRenderer implements PdfPageRenderer {
   final requests = <int>[];
   final digests = <String>[];
 
+  /// Region of each request (null for a whole page), in order.
+  final regions = <Rect?>[];
+  final widths = <int>[];
+
   @override
   Future<RenderedPdfPage> render({
     required String sha256,
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
+    Rect? region,
   }) async {
     requests.add(pageIndex);
     digests.add(sha256);
+    regions.add(region);
+    widths.add(widthPx);
     return RenderedPdfPage(
       png: onePixelPng,
       width: 148,
@@ -63,6 +70,7 @@ class PageImageRenderer extends FakePdfRenderer {
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
+    Rect? region,
   }) async {
     requests.add(pageIndex);
     return RenderedPdfPage(

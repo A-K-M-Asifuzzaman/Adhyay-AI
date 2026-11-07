@@ -1093,6 +1093,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide details'**
   String get noticeHideDetails;
+
+  /// No description provided for @zoomOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom page'**
+  String get zoomOpen;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @zoomReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get zoomReset;
+
+  /// No description provided for @zoomLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String zoomLevel(String percent);
+
+  /// No description provided for @zoomLevelSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom {percent} percent'**
+  String zoomLevelSemantics(String percent);
+
+  /// No description provided for @zoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, drag to move around the page.'**
+  String get zoomHint;
 }
 
 class _AppLocalizationsDelegate

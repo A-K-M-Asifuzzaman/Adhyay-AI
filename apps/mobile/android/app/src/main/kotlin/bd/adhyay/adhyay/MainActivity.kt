@@ -2,6 +2,7 @@ package bd.adhyay.adhyay
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.Handler
 import android.os.Looper
@@ -30,9 +31,17 @@ class MainActivity : FlutterActivity() {
                 if (path == null || index == null || width == null || width <= 0) {
                     return@setMethodCallHandler result.error("bad_arguments", null, null)
                 }
+                // Optional [left, top, right, bottom] fractions of the page: render only
+                // that part, `widthPx` wide (a sharp detail tile for a zoomed view).
+                val r = call.argument<List<Double>>("region") ?: listOf(0.0, 0.0, 1.0, 1.0)
+                if (r.size != 4 || r[0] < 0 || r[1] < 0 || r[2] > 1 || r[3] > 1 ||
+                    r[2] - r[0] < 0.01 || r[3] - r[1] < 0.01
+                ) {
+                    return@setMethodCallHandler result.error("bad_arguments", null, null)
+                }
                 pdfWorker.execute {
                     val reply = try {
-                        render(File(path), index, minOf(width, MAX_WIDTH_PX))
+                        render(File(path), index, minOf(width, MAX_WIDTH_PX), r)
                     } catch (e: Exception) {
                         null
                     }
@@ -47,21 +56,37 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    private fun render(file: File, index: Int, width: Int): Any {
+    private fun render(file: File, index: Int, width: Int, region: List<Double>): Any {
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { renderer ->
                 if (index < 0 || index >= renderer.pageCount) return "out_of_range"
                 renderer.openPage(index).use { page ->
-                    val height = Math.round(width.toFloat() * page.height / page.width)
-                    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    // The whole page at the scale that makes the region `width` px wide.
+                    val fullWidth = minOf(width / (region[2] - region[0]), MAX_VIRTUAL_WIDTH_PX)
+                    val fullHeight = fullWidth * page.height / page.width
+                    val tileWidth = Math.round(fullWidth * (region[2] - region[0])).toInt()
+                    val height = Math.round(fullHeight * (region[3] - region[1])).toInt()
+                    val bitmap = Bitmap.createBitmap(tileWidth, height, Bitmap.Config.ARGB_8888)
                     try {
                         bitmap.eraseColor(Color.WHITE)
-                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val transform = Matrix().apply {
+                            setScale(
+                                (fullWidth / page.width).toFloat(),
+                                (fullHeight / page.height).toFloat(),
+                            )
+                            postTranslate(
+                                (-region[0] * fullWidth).toFloat(),
+                                (-region[1] * fullHeight).toFloat(),
+                            )
+                        }
+                        page.render(
+                            bitmap, null, transform, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY,
+                        )
                         val png = ByteArrayOutputStream()
                         bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
                         return mapOf(
                             "png" to png.toByteArray(),
-                            "width" to width,
+                            "width" to tileWidth,
                             "height" to height,
                             "pageCount" to renderer.pageCount,
                         )
@@ -80,5 +105,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val MAX_WIDTH_PX = 2400
+        // The whole page a tile is cut from is never wider than this.
+        const val MAX_VIRTUAL_WIDTH_PX = 24000.0
     }
 }

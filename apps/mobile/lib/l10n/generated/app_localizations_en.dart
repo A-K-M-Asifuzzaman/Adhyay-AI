@@ -577,4 +577,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeHideDetails => 'Hide details';
+
+  @override
+  String get zoomOpen => 'Zoom page';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get zoomReset => 'Fit page';
+
+  @override
+  String zoomLevel(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String zoomLevelSemantics(String percent) {
+    return 'Zoom $percent percent';
+  }
+
+  @override
+  String get zoomHint => 'Pinch to zoom, drag to move around the page.';
 }

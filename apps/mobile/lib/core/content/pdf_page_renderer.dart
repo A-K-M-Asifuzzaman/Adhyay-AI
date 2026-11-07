@@ -28,12 +28,15 @@ class RenderedPdfPage {
 /// is displayed, so a whole book is never held in memory.
 abstract interface class PdfPageRenderer {
   /// [sha256] is the digest the server published for the PDF. Bytes that hash to anything
-  /// else, freshly downloaded or already cached, are refused.
+  /// else, freshly downloaded or already cached, are refused. With [region] (fractions of
+  /// the page, 0–1), only that part is rendered, [widthPx] wide: a sharp detail tile for a
+  /// zoomed view without rasterising the whole page at the zoomed size.
   Future<RenderedPdfPage> render({
     required String sha256,
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
+    Rect? region,
   });
 }
 
@@ -144,12 +147,19 @@ class ChannelPdfPageRenderer implements PdfPageRenderer {
     required Future<Uint8List> Function() bytes,
     required int pageIndex,
     required int widthPx,
+    Rect? region,
   }) async {
     final file = await _cache.file(sha256, bytes);
     try {
       final result = await _channel.invokeMapMethod<String, Object?>(
         'renderPage',
-        {'path': file.path, 'pageIndex': pageIndex, 'widthPx': widthPx},
+        {
+          'path': file.path,
+          'pageIndex': pageIndex,
+          'widthPx': widthPx,
+          if (region != null)
+            'region': [region.left, region.top, region.right, region.bottom],
+        },
       );
       if (result == null) throw const ApiException(ApiErrorCode.badResponse);
       return RenderedPdfPage(
@@ -174,10 +184,11 @@ typedef PdfPageRequest = ({
   String sha256,
   int pageIndex,
   int widthPx,
+  Rect? region,
 });
 
 /// The PDF behind a source page. Demo pages carry no asset path; any path works for them.
-PdfPageRequest? pdfPageOf(SourcePage page, int widthPx) {
+PdfPageRequest? pdfPageOf(SourcePage page, int widthPx, {Rect? region}) {
   final sha = page.sourceSha256;
   final index = page.pdfPageIndex;
   if (sha == null || index == null) return null;
@@ -188,6 +199,7 @@ PdfPageRequest? pdfPageOf(SourcePage page, int widthPx) {
     sha256: sha,
     pageIndex: index,
     widthPx: widthPx,
+    region: region,
   );
 }
 
@@ -201,5 +213,6 @@ final renderedPdfPageProvider = FutureProvider.autoDispose
             bytes: () => repository.sourcePdf(request.assetPath),
             pageIndex: request.pageIndex,
             widthPx: request.widthPx,
+            region: request.region,
           );
     });
