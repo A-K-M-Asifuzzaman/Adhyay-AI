@@ -1,0 +1,92 @@
+{
+  "status": "mock",
+  "request_id": "7a44d580-6383-4b9d-92f2-b285f772498e",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "revision_id": "demo-water-r1",
+        "blocks": [
+          {
+            "id": "demo-r1-p1-heading",
+            "order": 0,
+            "kind": "heading",
+            "text": "Evaporation",
+            "source_page_id": "demo-r1-page-0",
+            "span_start": 74,
+            "span_end": 85,
+            "citation_id": "demo-r1-cite-1-heading"
+          },
+          {
+            "id": "demo-r1-p1-evaporation",
+            "order": 1,
+            "kind": "paragraph",
+            "text": "Evaporation changes liquid water into water vapour.",
+            "source_page_id": "demo-r1-page-0",
+            "span_start": 86,
+            "span_end": 137,
+            "citation_id": "demo-r1-cite-1-evaporation"
+          },
+          {
+            "id": "demo-r1-p1-tray",
+            "order": 2,
+            "kind": "paragraph",
+            "text": "In this demonstration, a shallow tray holds liquid water.",
+            "source_page_id": "demo-r1-page-0",
+            "span_start": 138,
+            "span_end": 195,
+            "citation_id": "demo-r1-cite-1-tray"
+          },
+          {
+            "id": "demo-r1-p1-surface",
+            "order": 3,
+            "kind": "paragraph",
+            "text": "Some of the water can evaporate from the exposed surface.",
+            "source_page_id": "demo-r1-page-0",
+            "span_start": 196,
+            "span_end": 253,
+            "citation_id": "demo-r1-cite-1-surface"
+          }
+        ],
+        "id": "demo-r1-section-0",
+        "chapter_id": "demo-r1-changes",
+        "title": "Evaporation",
+        "source_page_ids": [
+          "demo-r1-page-0"
+        ]
+      },
+      {
+        "revision_id": "demo-water-r1",
+        "blocks": [
+          {
+            "id": "demo-r1-p2-heading",
+            "order": 0,
+            "kind": "heading",
+            "text": "Condensation",
+            "source_page_id": "demo-r1-page-1",
+            "span_start": 74,
+            "span_end": 86,
+            "citation_id": "demo-r1-cite-2-heading"
+          },
+          {
+            "id": "demo-r1-p2-condensation",
+            "order": 1,
+            "kind": "pdf_fallback",
+            "text": "Condensation changes water vapour into liquid water.",
+            "source_page_id": "demo-r1-page-1",
+            "span_start": 87,
+            "span_end": 139,
+            "citation_id": "demo-r1-cite-2-condensation"
+          }
+        ],
+        "id": "demo-r1-section-1",
+        "chapter_id": "demo-r1-changes",
+        "title": "Condensation",
+        "source_page_ids": [
+          "demo-r1-page-1"
+        ]
+      }
+    ],
+    "next_cursor": null
+  }
+}

@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 
 from fastapi import Request
-from sqlalchemy import MetaData, create_engine
+from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 # Stable constraint names keep Alembic migrations reviewable and reversible.
@@ -27,4 +27,7 @@ def make_sessions(url: str) -> sessionmaker[Session]:
 def get_db(request: Request) -> Iterator[Session]:
     """One transaction per request: commit on success, roll back on any exception."""
     with request.app.state.sessions() as db, db.begin():
+        if request.app.state.demo_enabled:
+            db.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+            db.execute(text("SET LOCAL lock_timeout = '500ms'"))
         yield db

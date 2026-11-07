@@ -24,3 +24,7 @@ The draft must be reconciled with the selected product scope and reviewed by the
 ## Mock-only controls
 
 See `services/api/README.md`. Mock bearer tokens and `X-Mock-Scenario` are development controls and are **not** part of production Firebase authentication. No real student data belongs in this server. `examples/upload.json` describes a future wire shape, not an available upload service.
+
+## Phase 0C extension
+
+The S1 fixtures above remain unchanged. The PostgreSQL-backed development demonstration uses different, revision-scoped original content and real PDF bytes. Its additive wire fields, one binary route, explicit activation requirements, captured examples and limitations are documented in `docs/phase-0c/HANDOFF.md`. The original in-memory contract mock is not the Phase 0C service. The shared contract remains provisional.

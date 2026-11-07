@@ -1,0 +1,14 @@
+{
+  "scope": {
+    "grade": 6,
+    "medium": "english",
+    "track": "general_secondary",
+    "edition_id": "demo-original-2026",
+    "book_id": "demo-water",
+    "revision_id": "demo-water-r1",
+    "chapter_ids": [
+      "demo-r1-changes"
+    ]
+  },
+  "mode": "explain"
+}

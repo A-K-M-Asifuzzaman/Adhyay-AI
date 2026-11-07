@@ -1,0 +1,29 @@
+{
+  "status": "mock",
+  "request_id": "650096b8-ff1b-4e36-aea4-52005f7357dc",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "revision_id": "demo-water-r1",
+        "id": "demo-water",
+        "subject_id": "demo-science",
+        "title": "DEMONSTRATION CONTENT - Water changes (not NCTB)",
+        "edition_id": "demo-original-2026",
+        "edition_year": 2026,
+        "grades": [
+          6
+        ],
+        "medium": "english",
+        "track": "general_secondary",
+        "origin_url": null,
+        "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+        "provenance_status": "mock",
+        "rights_status": "synthetic",
+        "ingestion_status": "mock",
+        "pdf_page_count": 2
+      }
+    ],
+    "next_cursor": null
+  }
+}

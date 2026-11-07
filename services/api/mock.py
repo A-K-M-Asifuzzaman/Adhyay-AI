@@ -171,7 +171,7 @@ def create_app():
                 if any(v != expected[k] for k, v in pp.items()):
                     raise MockError(404, "not_found", "Synthetic fixture not found.")
             elif name in {"createSession", "createAssessment"}:
-                if body["scope"] != SCOPE:
+                if {k: v for k, v in body["scope"].items() if v is not None} != SCOPE:
                     raise MockError(404, "not_found", "Only the documented synthetic scope exists.")
                 if name == "createAssessment" and body["item_count"] != 1:
                     raise MockError(

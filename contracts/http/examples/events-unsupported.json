@@ -1,0 +1,82 @@
+[
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 1,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "start",
+    "data": {
+      "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 2,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "status",
+    "data": {
+      "stage": "retrieving"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 3,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "status",
+    "data": {
+      "stage": "verifying"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 4,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "status",
+    "data": {
+      "stage": "answering"
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 5,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "delta",
+    "data": {
+      "text": "No supported answer in this demo scope."
+    }
+  },
+  {
+    "status": "mock",
+    "contract_version": "1.0.0-draft.1",
+    "request_id": "e40d602f-79b5-4055-b847-de4597d6dec5",
+    "sequence": 6,
+    "turn_id": "0c49e6ae-0cda-4341-9a81-f1b79ec55f8e",
+    "event": "complete",
+    "data": {
+      "usage": {
+        "provider": "deterministic_demo",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": "0",
+        "pricing_version": "demo-zero-v1"
+      },
+      "answer_status": "unsupported",
+      "text": "No supported answer in this demo scope.",
+      "claims": [],
+      "citations": [],
+      "limitations": [
+        "DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+        "Exact excerpts only; no generative reasoning or curriculum validation."
+      ]
+    }
+  }
+]

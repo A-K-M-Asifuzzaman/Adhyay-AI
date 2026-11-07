@@ -94,6 +94,7 @@ class Subject(Wire):
 
 
 class Book(Wire):
+    revision_id: Id | None = None
     id: Id
     subject_id: Id
     title: Text
@@ -111,6 +112,7 @@ class Book(Wire):
 
 
 class Chapter(Wire):
+    revision_id: Id | None = None
     id: Id
     book_id: Id
     title: Text
@@ -118,7 +120,20 @@ class Chapter(Wire):
     mapping_status: Literal["mock", "review_required", "verified"]
 
 
+class ContentBlock(Wire):
+    id: Id
+    order: Annotated[int, Field(ge=0)]
+    kind: Literal["heading", "paragraph", "pdf_fallback"]
+    text: Text
+    source_page_id: Id
+    span_start: Annotated[int, Field(ge=0)]
+    span_end: Annotated[int, Field(ge=1)]
+    citation_id: Id
+
+
 class Section(Wire):
+    revision_id: Id | None = None
+    blocks: list[ContentBlock] | None = None
     id: Id
     chapter_id: Id
     title: Text
@@ -126,6 +141,12 @@ class Section(Wire):
 
 
 class SourcePage(Wire):
+    revision_id: Id | None = None
+    extraction_method: str | None = None
+    extraction_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
+    representation: Literal["structured", "pdf_fallback"] | None = None
+    pdf_asset_path: str | None = None
+    offset_unit: Literal["unicode_code_points"] | None = None
     id: Id
     book_id: Id
     edition_id: Id
@@ -150,6 +171,10 @@ class SourcePage(Wire):
 
 
 class Citation(Wire):
+    revision_id: Id | None = None
+    pdf_asset_path: str | None = None
+    offset_unit: Literal["unicode_code_points"] | None = None
+    highlight_mode: Literal["text_span_beside_pdf"] | None = None
     id: Id
     source_chunk_id: Id
     source_page_id: Id
@@ -172,6 +197,7 @@ class Citation(Wire):
 
 
 class Scope(Wire):
+    revision_id: Id | None = None
     grade: Grade
     medium: Literal["bangla", "english"]
     track: Literal["general_secondary"]
@@ -218,7 +244,16 @@ class Claim(Wire):
     support_status: Literal["mock", "excerpt_only", "human_reviewed"]
 
 
+class Usage(Wire):
+    provider: Literal["deterministic_demo"]
+    input_tokens: Literal[0] = 0
+    output_tokens: Literal[0] = 0
+    cost_usd: Literal["0"] = "0"
+    pricing_version: Literal["demo-zero-v1"] = "demo-zero-v1"
+
+
 class Answer(Wire):
+    usage: Usage | None = None
     answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
     text: str
     claims: list[Claim]

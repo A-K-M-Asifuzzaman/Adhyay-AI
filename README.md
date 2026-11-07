@@ -6,7 +6,16 @@ Curriculum-grounded learning for NCTB Classes 6–10: read the textbook page, as
 |---|---|
 | <img src="docs/screenshots/s1/light-home.png" width="260" alt="Home screen, light theme"> | <img src="docs/screenshots/s1/dark-home.png" width="260" alt="Home screen, dark theme"> |
 
-## Current status (S1 foundation)
+## Backend integration (Phase 0E)
+
+The backend now supports the self-authored demonstration reader/tutor with explicit Firebase
+Auth Emulator authentication, durable idempotent turns and canonical PDF/source verification.
+Start with [the canonical integration contract](contracts/INTEGRATION-CONTRACT.md) and
+[the measured backend handoff](docs/phase-0e/BACKEND-HANDOFF.md). No live OpenAI inference or
+Flutter-to-backend device integration is claimed. The S1 snapshot and commands below are historical;
+the Phase 0E handoff supersedes their identity/demo setup.
+
+## S1 foundation snapshot
 
 | Area | Status |
 |---|---|

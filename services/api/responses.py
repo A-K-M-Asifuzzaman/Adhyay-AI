@@ -14,7 +14,7 @@ class ApiError(Exception):
 
 def envelope(request: Request, data) -> dict:
     return {
-        "status": "live",
+        "status": "mock" if request.app.state.demo_enabled else "live",
         "request_id": request.state.request_id,
         "contract_version": VERSION,
         "data": data,

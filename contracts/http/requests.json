@@ -1,0 +1,77 @@
+{
+  "authentication": "Runtime Bearer ID token on every /v1 request; never store it in this file",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/catalog/grades"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/subjects?grade=6&medium=english&edition_id=demo-original-2026"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/books?grade=6&medium=english&edition_id=demo-original-2026"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/books/demo-water/chapters?revision_id=demo-water-r1"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/chapters/demo-r1-changes/sections?revision_id=demo-water-r1"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/pages/demo-r1-page-0?revision_id=demo-water-r1"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/citations/demo-r1-cite-1-evaporation?revision_id=demo-water-r1"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tutor/sessions",
+      "headers": {
+        "Idempotency-Key": "session-action-0001"
+      },
+      "body": {
+        "scope": {
+          "grade": 6,
+          "medium": "english",
+          "track": "general_secondary",
+          "edition_id": "demo-original-2026",
+          "book_id": "demo-water",
+          "revision_id": "demo-water-r1",
+          "chapter_ids": [
+            "demo-r1-changes"
+          ]
+        },
+        "mode": "explain"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tutor/sessions/{returned_session_id}/turns",
+      "headers": {
+        "Idempotency-Key": "question-action-0001"
+      },
+      "body": {
+        "question": "Describe the two changes of state.",
+        "language": "en",
+        "allow_broader_scope": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "{returned_events_path}",
+      "headers": {
+        "Last-Event-ID": "0"
+      }
+    }
+  ]
+}

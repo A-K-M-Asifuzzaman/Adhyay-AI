@@ -1,0 +1,24 @@
+{
+  "status": "mock",
+  "request_id": "476c0221-055c-49c4-9fe8-a5dbbe6934d4",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "revision_id": "demo-water-r1",
+    "extraction_method": "pypdf-6.21.4-born-digital",
+    "extraction_confidence": null,
+    "representation": "pdf_fallback",
+    "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+    "offset_unit": "unicode_code_points",
+    "id": "demo-r1-page-1",
+    "book_id": "demo-water",
+    "edition_id": "demo-original-2026",
+    "source_kind": "synthetic_fixture",
+    "pdf_page_index": 1,
+    "printed_page_label": "D-8",
+    "original_text": "DEMONSTRATION CONTENT\nOriginal development fixture. Not an NCTB textbook.\nCondensation\nCondensation changes water vapour into liquid water.\nDrops can form when water vapour meets a cooler surface.\nThis page uses a PDF-first layout in the reader demonstration.\nPrinted label D-8 | Revision demo-water-r1\n",
+    "text_sha256": "fde157ce3a980bff070653285f46a6d8a457cf5999fba40d07e1f6faca380ac6",
+    "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+    "origin_url": null,
+    "provenance_status": "mock"
+  }
+}
