@@ -8,7 +8,10 @@ import '../features/account/presentation/sign_in_screen.dart';
 import '../features/curriculum/presentation/choose_book_screen.dart';
 import '../features/curriculum/presentation/learn_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/practice/presentation/attempt_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
+import '../features/practice/presentation/progress_screen.dart';
+import '../features/practice/presentation/result_screen.dart';
 import '../features/reader/presentation/reader_screen.dart';
 import '../features/reader/presentation/source_page_screen.dart';
 import '../features/tutor/presentation/teacher_screen.dart';
@@ -35,6 +38,18 @@ abstract final class Routes {
   /// The original page behind one citation, opened over the teacher's answer.
   static String citation(String citationId) =>
       '$teacher/source/${Uri.encodeComponent(citationId)}';
+
+  static String attempt(String assessmentId, String attemptId) =>
+      '$practice/set/${Uri.encodeComponent(assessmentId)}/attempt/${Uri.encodeComponent(attemptId)}';
+
+  static String practiceResult(String assessmentId, String attemptId) =>
+      '$practice/set/${Uri.encodeComponent(assessmentId)}/result/${Uri.encodeComponent(attemptId)}';
+
+  static const progress = '$practice/progress';
+
+  /// The page a practice question's explanation cites.
+  static String practiceSource(String citationId) =>
+      '$practice/source/${Uri.encodeComponent(citationId)}';
 }
 
 /// Four primary destinations keep their own stacks (indexed stack). The reader and source
@@ -116,6 +131,32 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.practice,
                 builder: (_, _) => const PracticeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'set/:assessmentId/attempt/:attemptId',
+                    builder: (_, state) => AttemptScreen(
+                      assessmentId: state.pathParameters['assessmentId']!,
+                      attemptId: state.pathParameters['attemptId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'set/:assessmentId/result/:attemptId',
+                    builder: (_, state) => ResultScreen(
+                      assessmentId: state.pathParameters['assessmentId']!,
+                      attemptId: state.pathParameters['attemptId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'progress',
+                    builder: (_, _) => const ProgressScreen(),
+                  ),
+                  GoRoute(
+                    path: 'source/:citationId',
+                    builder: (_, state) => SourcePageScreen.citation(
+                      state.pathParameters['citationId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

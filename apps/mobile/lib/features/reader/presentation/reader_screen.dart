@@ -17,6 +17,7 @@ import '../../../shared/widgets/states.dart';
 import '../../curriculum/presentation/choose_book_screen.dart';
 import '../../tutor/application/teacher_controller.dart';
 import '../../tutor/data/tutor_repository.dart';
+import '../../practice/data/practice_repository.dart';
 import '../application/reader_position.dart';
 import 'pdf_page_image.dart';
 
@@ -48,7 +49,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ? saved!.offset
           : 0,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _save());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _save();
+      if (mounted) _recordOpen(ref.read(bookOutlineProvider).value);
+    });
+  }
+
+  void _recordOpen(BookOutline? outline) {
+    if (outline != null) {
+      ref.read(readingRecorderProvider).opened(outline.book, widget.chapterId);
+    }
   }
 
   @override
@@ -74,6 +84,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final outline = ref.watch(bookOutlineProvider);
+    // Opening a chapter is recorded on the server (once per session) for progress.
+    ref.listen(bookOutlineProvider, (_, next) => _recordOpen(next.value));
     final found = switch (outline) {
       AsyncData(:final value) => _locate(value),
       _ => null,
@@ -350,7 +362,10 @@ class _SectionBody extends ConsumerWidget {
               onPressed: () =>
                   context.go(Routes.section(next.chapterId, next.id)),
               child: Text(l10n.readerNext),
-            ),
+            )
+          else if (ref.watch(practiceRepositoryProvider) != null &&
+              found.book.offlineSince == null)
+            _MarkRead(found: found),
         ],
       ),
       const SizedBox(height: Space.xxl),
@@ -360,6 +375,70 @@ class _SectionBody extends ConsumerWidget {
       controller: controller,
       padding: EdgeInsets.fromLTRB(side, Space.md, side, Space.lg),
       children: children,
+    );
+  }
+}
+
+/// At the end of a chapter's last section: records the chapter as read on the server.
+class _MarkRead extends ConsumerStatefulWidget {
+  const _MarkRead({required this.found});
+
+  final _Found found;
+
+  @override
+  ConsumerState<_MarkRead> createState() => _MarkReadState();
+}
+
+class _MarkReadState extends ConsumerState<_MarkRead> {
+  bool _busy = false, _done = false;
+  Object? _error;
+
+  Future<void> _mark() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(readingRecorderProvider)
+          .completed(widget.found.book, widget.found.chapter.id);
+      ref.invalidate(progressProvider);
+      if (mounted) setState(() => _done = true);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_done) {
+      return Semantics(
+        liveRegion: true,
+        child: Text(
+          l10n.readerMarkedRead,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _mark,
+          icon: const Icon(Icons.task_alt),
+          label: Text(l10n.readerMarkRead),
+        ),
+        if (_error case final error?)
+          Text(
+            describeError(l10n, error),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall!.copyWith(color: context.palette.danger),
+          ),
+      ],
     );
   }
 }

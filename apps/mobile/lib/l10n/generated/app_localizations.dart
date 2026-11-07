@@ -1267,6 +1267,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There isn\'t enough storage on this device. Free up some space and try again.'**
   String get errorNoSpace;
+
+  /// No description provided for @practiceDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions written for this app\'s demonstration book, not NCTB questions. Your answers are checked on the server.'**
+  String get practiceDemoNotice;
+
+  /// No description provided for @practiceChaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise a chapter'**
+  String get practiceChaptersTitle;
+
+  /// No description provided for @practiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start practice'**
+  String get practiceStart;
+
+  /// No description provided for @practiceNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice questions for this chapter yet.'**
+  String get practiceNoQuestions;
+
+  /// No description provided for @practiceHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your practice'**
+  String get practiceHistoryTitle;
+
+  /// No description provided for @practiceHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice you finish appears here with its score.'**
+  String get practiceHistoryEmpty;
+
+  /// No description provided for @practiceInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get practiceInProgress;
+
+  /// No description provided for @practiceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get practiceContinue;
+
+  /// No description provided for @practiceScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} correct'**
+  String practiceScore(String correct, String total);
+
+  /// No description provided for @practiceProgressLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get practiceProgressLink;
+
+  /// No description provided for @practiceProgressLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading and practice recorded for you.'**
+  String get practiceProgressLinkBody;
+
+  /// No description provided for @practiceQuestionCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number} of {total}'**
+  String practiceQuestionCounter(String number, String total);
+
+  /// No description provided for @practiceQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}'**
+  String practiceQuestionLabel(String number);
+
+  /// No description provided for @practicePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get practicePrevious;
+
+  /// No description provided for @practiceNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get practiceNext;
+
+  /// No description provided for @practiceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review answers'**
+  String get practiceReview;
+
+  /// No description provided for @practiceReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your answers'**
+  String get practiceReviewTitle;
+
+  /// No description provided for @practiceAnsweredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered {answered} of {total}'**
+  String practiceAnsweredCount(String answered, String total);
+
+  /// No description provided for @practiceAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get practiceAnswered;
+
+  /// No description provided for @practiceUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered'**
+  String get practiceUnanswered;
+
+  /// No description provided for @practiceBackToQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to questions'**
+  String get practiceBackToQuestions;
+
+  /// No description provided for @practiceSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get practiceSubmit;
+
+  /// No description provided for @practiceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your answers?'**
+  String get practiceConfirmTitle;
+
+  /// No description provided for @practiceConfirmUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve answered {answered} of {total}. Unanswered questions count as incorrect. You can\'t change answers after submitting.'**
+  String practiceConfirmUnanswered(String answered, String total);
+
+  /// No description provided for @practiceConfirmAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve answered all {total} questions. You can\'t change answers after submitting.'**
+  String practiceConfirmAll(String total);
+
+  /// No description provided for @practiceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep answering'**
+  String get practiceCancel;
+
+  /// No description provided for @practiceResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice result'**
+  String get practiceResultTitle;
+
+  /// No description provided for @practiceResultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on the server. This is practice, not an exam grade.'**
+  String get practiceResultNote;
+
+  /// No description provided for @practiceYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String practiceYourAnswer(String answer);
+
+  /// No description provided for @practiceNotAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You didn\'t answer this question.'**
+  String get practiceNotAnswered;
+
+  /// No description provided for @practiceCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer: {answer}'**
+  String practiceCorrectAnswer(String answer);
+
+  /// No description provided for @practiceCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get practiceCorrect;
+
+  /// No description provided for @practiceIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get practiceIncorrect;
+
+  /// No description provided for @practiceExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get practiceExplanation;
+
+  /// No description provided for @practiceSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: page {page}'**
+  String practiceSource(String page);
+
+  /// No description provided for @practiceAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get practiceAgain;
+
+  /// No description provided for @practiceBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to practice'**
+  String get practiceBack;
+
+  /// No description provided for @progressBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on the reading and practice recorded in this app. It isn\'t a measure of mastery.'**
+  String get progressBasis;
+
+  /// No description provided for @progressEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet'**
+  String get progressEmptyTitle;
+
+  /// No description provided for @progressEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a chapter or finish a practice set and it will appear here.'**
+  String get progressEmptyBody;
+
+  /// No description provided for @progressContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get progressContinue;
+
+  /// No description provided for @progressCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters you marked as read'**
+  String get progressCompleted;
+
+  /// No description provided for @progressRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent practice'**
+  String get progressRecent;
+
+  /// No description provided for @progressRevise.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth revising'**
+  String get progressRevise;
+
+  /// No description provided for @progressWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} correct in your latest practice of this chapter.'**
+  String progressWeak(String correct, String total);
+
+  /// No description provided for @progressSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-read “{section}” ({missed} missed)'**
+  String progressSuggestion(String section, String missed);
+
+  /// No description provided for @progressHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading history'**
+  String get progressHistory;
+
+  /// No description provided for @progressOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get progressOpened;
+
+  /// No description provided for @progressMarkedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as read'**
+  String get progressMarkedRead;
+
+  /// No description provided for @readerMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark chapter as read'**
+  String get readerMarkRead;
+
+  /// No description provided for @readerMarkedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter marked as read.'**
+  String get readerMarkedRead;
 }
 
 class _AppLocalizationsDelegate

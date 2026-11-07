@@ -675,4 +675,184 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get errorNoSpace =>
       'ডিভাইসে যথেষ্ট জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করো।';
+
+  @override
+  String get practiceDemoNotice =>
+      'এই অ্যাপের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন, NCTB-এর প্রশ্ন নয়। তোমার উত্তর সার্ভারে যাচাই হয়।';
+
+  @override
+  String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
+
+  @override
+  String get practiceStart => 'অনুশীলন শুরু করো';
+
+  @override
+  String get practiceNoQuestions =>
+      'এই অধ্যায়ের জন্য এখনো কোনো অনুশীলনী প্রশ্ন নেই।';
+
+  @override
+  String get practiceHistoryTitle => 'তোমার অনুশীলন';
+
+  @override
+  String get practiceHistoryEmpty => 'শেষ করা অনুশীলন নম্বরসহ এখানে দেখাবে।';
+
+  @override
+  String get practiceInProgress => 'চলছে';
+
+  @override
+  String get practiceContinue => 'চালিয়ে যাও';
+
+  @override
+  String practiceScore(String correct, String total) {
+    return '$totalটির মধ্যে $correctটি সঠিক';
+  }
+
+  @override
+  String get practiceProgressLink => 'তোমার অগ্রগতি';
+
+  @override
+  String get practiceProgressLinkBody => 'তোমার জন্য সংরক্ষিত পড়া ও অনুশীলন।';
+
+  @override
+  String practiceQuestionCounter(String number, String total) {
+    return 'প্রশ্ন $number, মোট $totalটি';
+  }
+
+  @override
+  String practiceQuestionLabel(String number) {
+    return 'প্রশ্ন $number';
+  }
+
+  @override
+  String get practicePrevious => 'আগেরটি';
+
+  @override
+  String get practiceNext => 'পরেরটি';
+
+  @override
+  String get practiceReview => 'উত্তরগুলো দেখে নাও';
+
+  @override
+  String get practiceReviewTitle => 'তোমার উত্তরগুলো দেখে নাও';
+
+  @override
+  String practiceAnsweredCount(String answered, String total) {
+    return '$totalটির মধ্যে $answeredটির উত্তর দেওয়া হয়েছে';
+  }
+
+  @override
+  String get practiceAnswered => 'উত্তর দেওয়া হয়েছে';
+
+  @override
+  String get practiceUnanswered => 'উত্তর দেওয়া হয়নি';
+
+  @override
+  String get practiceBackToQuestions => 'প্রশ্নে ফিরে যাও';
+
+  @override
+  String get practiceSubmit => 'উত্তর জমা দাও';
+
+  @override
+  String get practiceConfirmTitle => 'উত্তর জমা দেবে?';
+
+  @override
+  String practiceConfirmUnanswered(String answered, String total) {
+    return '$totalটির মধ্যে $answeredটির উত্তর দিয়েছ। উত্তর না দেওয়া প্রশ্ন ভুল ধরা হবে। জমা দেওয়ার পর উত্তর বদলানো যাবে না।';
+  }
+
+  @override
+  String practiceConfirmAll(String total) {
+    return '$totalটি প্রশ্নেরই উত্তর দিয়েছ। জমা দেওয়ার পর উত্তর বদলানো যাবে না।';
+  }
+
+  @override
+  String get practiceCancel => 'উত্তর দিতে থাকো';
+
+  @override
+  String get practiceResultTitle => 'অনুশীলনের ফল';
+
+  @override
+  String get practiceResultNote =>
+      'সার্ভারে যাচাই করা হয়েছে। এটি অনুশীলন, পরীক্ষার নম্বর নয়।';
+
+  @override
+  String practiceYourAnswer(String answer) {
+    return 'তোমার উত্তর: $answer';
+  }
+
+  @override
+  String get practiceNotAnswered => 'তুমি এই প্রশ্নের উত্তর দাওনি।';
+
+  @override
+  String practiceCorrectAnswer(String answer) {
+    return 'সঠিক উত্তর: $answer';
+  }
+
+  @override
+  String get practiceCorrect => 'সঠিক';
+
+  @override
+  String get practiceIncorrect => 'ভুল';
+
+  @override
+  String get practiceExplanation => 'ব্যাখ্যা';
+
+  @override
+  String practiceSource(String page) {
+    return 'সূত্র: পৃষ্ঠা $page';
+  }
+
+  @override
+  String get practiceAgain => 'আবার অনুশীলন করো';
+
+  @override
+  String get practiceBack => 'অনুশীলনে ফিরে যাও';
+
+  @override
+  String get progressBasis =>
+      'শুধু এই অ্যাপে সংরক্ষিত পড়া ও অনুশীলনের ভিত্তিতে। এটি দক্ষতার পরিমাপ নয়।';
+
+  @override
+  String get progressEmptyTitle => 'এখনো কিছু সংরক্ষিত হয়নি';
+
+  @override
+  String get progressEmptyBody =>
+      'কোনো অধ্যায় খুললে বা অনুশীলন শেষ করলে এখানে দেখাবে।';
+
+  @override
+  String get progressContinue => 'পড়া চালিয়ে যাও';
+
+  @override
+  String get progressCompleted => 'যে অধ্যায়গুলো পড়া শেষ বলে চিহ্নিত করেছ';
+
+  @override
+  String get progressRecent => 'সাম্প্রতিক অনুশীলন';
+
+  @override
+  String get progressRevise => 'আবার পড়া দরকার';
+
+  @override
+  String progressWeak(String correct, String total) {
+    return 'এই অধ্যায়ের সর্বশেষ অনুশীলনে $totalটির মধ্যে $correctটি সঠিক।';
+  }
+
+  @override
+  String progressSuggestion(String section, String missed) {
+    return '“$section” আবার পড়ো ($missedটি ভুল)';
+  }
+
+  @override
+  String get progressHistory => 'পড়ার ইতিহাস';
+
+  @override
+  String get progressOpened => 'খোলা হয়েছে';
+
+  @override
+  String get progressMarkedRead => 'পড়া শেষ চিহ্নিত';
+
+  @override
+  String get readerMarkRead => 'অধ্যায়টি পড়া শেষ চিহ্নিত করো';
+
+  @override
+  String get readerMarkedRead => 'অধ্যায়টি পড়া শেষ বলে চিহ্নিত হয়েছে।';
 }

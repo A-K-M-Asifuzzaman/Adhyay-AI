@@ -367,5 +367,151 @@
       }
     }
   },
-  "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again."
+  "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again.",
+  "practiceDemoNotice": "Questions written for this app's demonstration book, not NCTB questions. Your answers are checked on the server.",
+  "practiceChaptersTitle": "Practise a chapter",
+  "practiceStart": "Start practice",
+  "practiceNoQuestions": "No practice questions for this chapter yet.",
+  "practiceHistoryTitle": "Your practice",
+  "practiceHistoryEmpty": "Practice you finish appears here with its score.",
+  "practiceInProgress": "In progress",
+  "practiceContinue": "Continue",
+  "practiceScore": "{correct} of {total} correct",
+  "@practiceScore": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceProgressLink": "Your progress",
+  "practiceProgressLinkBody": "The reading and practice recorded for you.",
+  "practiceQuestionCounter": "Question {number} of {total}",
+  "@practiceQuestionCounter": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceQuestionLabel": "Question {number}",
+  "@practiceQuestionLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "practicePrevious": "Previous",
+  "practiceNext": "Next",
+  "practiceReview": "Review answers",
+  "practiceReviewTitle": "Review your answers",
+  "practiceAnsweredCount": "Answered {answered} of {total}",
+  "@practiceAnsweredCount": {
+    "placeholders": {
+      "answered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceAnswered": "Answered",
+  "practiceUnanswered": "Not answered",
+  "practiceBackToQuestions": "Back to questions",
+  "practiceSubmit": "Submit answers",
+  "practiceConfirmTitle": "Submit your answers?",
+  "practiceConfirmUnanswered": "You've answered {answered} of {total}. Unanswered questions count as incorrect. You can't change answers after submitting.",
+  "@practiceConfirmUnanswered": {
+    "placeholders": {
+      "answered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceConfirmAll": "You've answered all {total} questions. You can't change answers after submitting.",
+  "@practiceConfirmAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceCancel": "Keep answering",
+  "practiceResultTitle": "Practice result",
+  "practiceResultNote": "Checked on the server. This is practice, not an exam grade.",
+  "practiceYourAnswer": "Your answer: {answer}",
+  "@practiceYourAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceNotAnswered": "You didn't answer this question.",
+  "practiceCorrectAnswer": "Correct answer: {answer}",
+  "@practiceCorrectAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceCorrect": "Correct",
+  "practiceIncorrect": "Incorrect",
+  "practiceExplanation": "Explanation",
+  "practiceSource": "Source: page {page}",
+  "@practiceSource": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceAgain": "Practise again",
+  "practiceBack": "Back to practice",
+  "progressBasis": "Based only on the reading and practice recorded in this app. It isn't a measure of mastery.",
+  "progressEmptyTitle": "Nothing recorded yet",
+  "progressEmptyBody": "Open a chapter or finish a practice set and it will appear here.",
+  "progressContinue": "Continue reading",
+  "progressCompleted": "Chapters you marked as read",
+  "progressRecent": "Recent practice",
+  "progressRevise": "Worth revising",
+  "progressWeak": "{correct} of {total} correct in your latest practice of this chapter.",
+  "@progressWeak": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSuggestion": "Re-read “{section}” ({missed} missed)",
+  "@progressSuggestion": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      }
+    }
+  },
+  "progressHistory": "Reading history",
+  "progressOpened": "Opened",
+  "progressMarkedRead": "Marked as read",
+  "readerMarkRead": "Mark chapter as read",
+  "readerMarkedRead": "Chapter marked as read."
 }

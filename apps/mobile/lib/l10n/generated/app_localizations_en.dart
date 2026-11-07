@@ -683,4 +683,186 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNoSpace =>
       'There isn\'t enough storage on this device. Free up some space and try again.';
+
+  @override
+  String get practiceDemoNotice =>
+      'Questions written for this app\'s demonstration book, not NCTB questions. Your answers are checked on the server.';
+
+  @override
+  String get practiceChaptersTitle => 'Practise a chapter';
+
+  @override
+  String get practiceStart => 'Start practice';
+
+  @override
+  String get practiceNoQuestions =>
+      'No practice questions for this chapter yet.';
+
+  @override
+  String get practiceHistoryTitle => 'Your practice';
+
+  @override
+  String get practiceHistoryEmpty =>
+      'Practice you finish appears here with its score.';
+
+  @override
+  String get practiceInProgress => 'In progress';
+
+  @override
+  String get practiceContinue => 'Continue';
+
+  @override
+  String practiceScore(String correct, String total) {
+    return '$correct of $total correct';
+  }
+
+  @override
+  String get practiceProgressLink => 'Your progress';
+
+  @override
+  String get practiceProgressLinkBody =>
+      'The reading and practice recorded for you.';
+
+  @override
+  String practiceQuestionCounter(String number, String total) {
+    return 'Question $number of $total';
+  }
+
+  @override
+  String practiceQuestionLabel(String number) {
+    return 'Question $number';
+  }
+
+  @override
+  String get practicePrevious => 'Previous';
+
+  @override
+  String get practiceNext => 'Next';
+
+  @override
+  String get practiceReview => 'Review answers';
+
+  @override
+  String get practiceReviewTitle => 'Review your answers';
+
+  @override
+  String practiceAnsweredCount(String answered, String total) {
+    return 'Answered $answered of $total';
+  }
+
+  @override
+  String get practiceAnswered => 'Answered';
+
+  @override
+  String get practiceUnanswered => 'Not answered';
+
+  @override
+  String get practiceBackToQuestions => 'Back to questions';
+
+  @override
+  String get practiceSubmit => 'Submit answers';
+
+  @override
+  String get practiceConfirmTitle => 'Submit your answers?';
+
+  @override
+  String practiceConfirmUnanswered(String answered, String total) {
+    return 'You\'ve answered $answered of $total. Unanswered questions count as incorrect. You can\'t change answers after submitting.';
+  }
+
+  @override
+  String practiceConfirmAll(String total) {
+    return 'You\'ve answered all $total questions. You can\'t change answers after submitting.';
+  }
+
+  @override
+  String get practiceCancel => 'Keep answering';
+
+  @override
+  String get practiceResultTitle => 'Practice result';
+
+  @override
+  String get practiceResultNote =>
+      'Checked on the server. This is practice, not an exam grade.';
+
+  @override
+  String practiceYourAnswer(String answer) {
+    return 'Your answer: $answer';
+  }
+
+  @override
+  String get practiceNotAnswered => 'You didn\'t answer this question.';
+
+  @override
+  String practiceCorrectAnswer(String answer) {
+    return 'Correct answer: $answer';
+  }
+
+  @override
+  String get practiceCorrect => 'Correct';
+
+  @override
+  String get practiceIncorrect => 'Incorrect';
+
+  @override
+  String get practiceExplanation => 'Explanation';
+
+  @override
+  String practiceSource(String page) {
+    return 'Source: page $page';
+  }
+
+  @override
+  String get practiceAgain => 'Practise again';
+
+  @override
+  String get practiceBack => 'Back to practice';
+
+  @override
+  String get progressBasis =>
+      'Based only on the reading and practice recorded in this app. It isn\'t a measure of mastery.';
+
+  @override
+  String get progressEmptyTitle => 'Nothing recorded yet';
+
+  @override
+  String get progressEmptyBody =>
+      'Open a chapter or finish a practice set and it will appear here.';
+
+  @override
+  String get progressContinue => 'Continue reading';
+
+  @override
+  String get progressCompleted => 'Chapters you marked as read';
+
+  @override
+  String get progressRecent => 'Recent practice';
+
+  @override
+  String get progressRevise => 'Worth revising';
+
+  @override
+  String progressWeak(String correct, String total) {
+    return '$correct of $total correct in your latest practice of this chapter.';
+  }
+
+  @override
+  String progressSuggestion(String section, String missed) {
+    return 'Re-read “$section” ($missed missed)';
+  }
+
+  @override
+  String get progressHistory => 'Reading history';
+
+  @override
+  String get progressOpened => 'Opened';
+
+  @override
+  String get progressMarkedRead => 'Marked as read';
+
+  @override
+  String get readerMarkRead => 'Mark chapter as read';
+
+  @override
+  String get readerMarkedRead => 'Chapter marked as read.';
 }
