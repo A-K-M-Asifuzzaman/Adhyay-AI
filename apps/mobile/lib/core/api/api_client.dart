@@ -445,7 +445,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Accept': 'application/json'},
       // A redirect would carry the bearer wherever it points (Dart forwards it to the same
-      // host and subdomains). The API never redirects, so a 3xx is an error, not followed.
+      // host and subdomains). Canonical API paths never redirect; anything else (e.g.
+      // FastAPI's 307 for a trailing slash) is an error here, never followed.
       followRedirects: false,
       maxRedirects: 0,
     ),

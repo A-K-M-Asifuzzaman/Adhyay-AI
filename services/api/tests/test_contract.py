@@ -264,3 +264,13 @@ def test_semantic_schema_guards():
 def test_unknown_scope_does_not_produce_fake_curriculum(client):
     body = {**REQUESTS["createSession"], "scope": {**SCOPE, "book_id": "invented-nctb-book"}}
     assert client.post("/v1/tutor/sessions", json=body, headers=headers()).status_code == 404
+
+
+def test_contract_documents_cite_only_existing_artifacts():
+    """F08: the integration contract once cited a nonexistent contracts/openapi.json."""
+    import re
+
+    for doc in ("contracts/INTEGRATION-CONTRACT.md", "contracts/README.md"):
+        text = (ROOT / doc).read_text()
+        for cited in re.findall(r"`(contracts/[\w./-]+)`", text):
+            assert (ROOT / cited).exists(), f"{doc} cites missing {cited}"
