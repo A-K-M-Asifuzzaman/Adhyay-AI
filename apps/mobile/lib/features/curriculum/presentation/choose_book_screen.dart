@@ -71,6 +71,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                 for (final g in grades)
                   ChoiceChip(
                     label: Text(l10n.chooseClassValue(localDigits(context, g))),
+                    labelStyle: chipLabel(context, g == grade),
                     selected: g == grade,
                     onSelected: (_) => setState(() => _grade = g),
                   ),
@@ -88,6 +89,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
               ])
                 ChoiceChip(
                   label: Text(label),
+                  labelStyle: chipLabel(context, value == medium),
                   selected: value == medium,
                   onSelected: (_) => setState(() => _medium = value),
                 ),

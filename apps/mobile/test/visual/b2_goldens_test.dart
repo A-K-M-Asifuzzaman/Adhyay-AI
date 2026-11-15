@@ -89,13 +89,21 @@ final screens = <String, Future<void> Function(WidgetTester, PracticeServer)>{
     await tapNav(t, 'Practice');
     await start(t);
     await pick(t, 'Water vapour');
-    await tapVisible(t, find.text('Review answers').first);
+    // Wide layouts show the review beside the question: no separate step.
+    if (find.text('Review answers').evaluate().isNotEmpty) {
+      await tapVisible(t, find.text('Review answers').first);
+    }
     await tapVisible(t, find.text('Submit answers'));
     await confirm(t);
   },
   'progress': (t, s) async {
     s.progress = progressReport();
     routerOf(t).go(Routes.progress);
+  },
+  'sign-in': (t, s) async {},
+  'choose': (t, s) async => routerOf(t).go(Routes.choose),
+  'profile': (t, s) async {
+    routerOf(t).push(Routes.profile);
   },
   // Not awaited: a pushed route's future completes only when it is popped.
   'photo': (t, s) async {
@@ -126,7 +134,9 @@ void main() {
           },
           overrides: [
             authGatewayProvider.overrideWithValue(
-              FakeAuthGateway(signedInAs: 'a@example.test'),
+              FakeAuthGateway(
+                signedInAs: name == 'sign-in' ? null : 'a@example.test',
+              ),
             ),
             catalogueEditionProvider.overrideWithValue('demo-original-2026'),
             httpAdapterProvider.overrideWithValue(FakeAdapter(server.handle)),

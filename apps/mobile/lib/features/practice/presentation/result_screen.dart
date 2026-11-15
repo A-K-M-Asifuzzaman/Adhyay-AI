@@ -116,12 +116,25 @@ class _Result extends StatelessWidget {
         const SizedBox(height: Space.md),
         DemoNotice(l10n.practiceDemoNotice),
         const SizedBox(height: Space.lg),
-        for (final (i, item) in result.items.indexed)
-          if (questions[item.questionId] case final q?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.md),
-              child: _Item(number: i + 1, item: item, question: q),
-            ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= Breakpoints.wide ? 2 : 1;
+            final width =
+                (constraints.maxWidth - Space.md * (columns - 1)) / columns;
+            return Wrap(
+              spacing: Space.md,
+              runSpacing: Space.md,
+              children: [
+                for (final (i, item) in result.items.indexed)
+                  if (questions[item.questionId] case final q?)
+                    SizedBox(
+                      width: width,
+                      child: _Item(number: i + 1, item: item, question: q),
+                    ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: Space.md),
         _Again(assessmentId: assessmentId),
         const SizedBox(height: Space.sm),

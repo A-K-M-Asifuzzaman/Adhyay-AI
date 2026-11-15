@@ -287,13 +287,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
-  /// **'Daylight'**
+  /// **'Light'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
-  /// **'Night Sky'**
+  /// **'Dark'**
   String get themeDark;
 
   /// No description provided for @languageTitle.

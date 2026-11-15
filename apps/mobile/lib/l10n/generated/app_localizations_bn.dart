@@ -110,10 +110,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themeSystem => 'সিস্টেম';
 
   @override
-  String get themeLight => 'দিনের আলো';
+  String get themeLight => 'আলো';
 
   @override
-  String get themeDark => 'রাতের আকাশ';
+  String get themeDark => 'অন্ধকার';
 
   @override
   String get languageTitle => 'ভাষা';

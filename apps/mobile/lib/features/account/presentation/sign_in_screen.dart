@@ -7,6 +7,7 @@ import '../../../core/auth/auth.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/adhyay_button.dart';
 import '../../../shared/widgets/adhyay_text_field.dart';
+import '../../../shared/widgets/jamdani.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
@@ -134,7 +135,40 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       title: _resetting ? l10n.resetTitle : l10n.signInTitle,
       showProfile: false,
       children: [
-        const SizedBox(height: Space.md),
+        const SizedBox(height: Space.lg),
+        if (!_resetting) ...[
+          HeroPanel(
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'অধ্যায়',
+                    style: text.displaySmall!.copyWith(
+                      color: context.palette.onHero,
+                    ),
+                    textScaler: headingScaler(context),
+                  ),
+                  Text(
+                    'Adhyay',
+                    style: text.labelLarge!.copyWith(
+                      color: context.palette.accent,
+                    ),
+                  ),
+                  const SizedBox(height: Space.md),
+                  Text(
+                    l10n.homeHeadline,
+                    style: text.titleLarge!.copyWith(
+                      color: context.palette.onHero,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.lg),
+        ],
         Text(
           _resetting ? l10n.resetBody : l10n.signInBody,
           style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),

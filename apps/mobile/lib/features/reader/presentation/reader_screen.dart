@@ -212,15 +212,22 @@ class _SectionBody extends ConsumerWidget {
   final VoidCallback onAsk;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _layout(context, ref, constraints.maxWidth),
+  );
+
+  Widget _layout(BuildContext context, WidgetRef ref, double available) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final p = context.palette;
     final glossary = ref.watch(glossaryProvider).value ?? const [];
     final section = found.section;
     final blocks = section.blocks;
-    final width = MediaQuery.sizeOf(context).width;
-    final side = math.max(Space.gutter, (width - 680) / 2);
+    // Wide: the original pages move into a pinned panel beside the text.
+    final wide = available >= Breakpoints.wide;
+    final textWidth = wide ? available - _panelWidth : available;
+    final side = math.max(Space.gutter, (textWidth - 680) / 2);
     final terms = <GlossaryEntry>{
       for (final b in blocks ?? const <ContentBlock>[])
         if (b.kind == ContentBlock.paragraph)
@@ -271,10 +278,11 @@ class _SectionBody extends ConsumerWidget {
       children.addAll([
         Text(l10n.readerPdfOnlyTitle, style: text.titleMedium),
         Text(l10n.readerPdfOnlyBody, style: text.bodyMedium),
-        for (final pageId in section.sourcePageIds) ...[
-          const SizedBox(height: Space.lg),
-          _OriginalPageSlot(book: found.book, pageId: pageId, caption: null),
-        ],
+        if (!wide)
+          for (final pageId in section.sourcePageIds) ...[
+            const SizedBox(height: Space.lg),
+            _OriginalPageSlot(book: found.book, pageId: pageId, caption: null),
+          ],
       ]);
     } else {
       String? lastPage;
@@ -304,7 +312,12 @@ class _SectionBody extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: Space.lg),
             child: GlossaryText(block.text, glossary: glossary),
           ),
-          // pdf_fallback and any kind this client does not know: show the original page.
+          // pdf_fallback and any kind this client does not know: show the original page
+          // (wide: it is in the panel already, so only its text is repeated here).
+          _ when wide => Padding(
+            padding: const EdgeInsets.only(bottom: Space.lg),
+            child: Text(block.text, style: readingStyle(p)),
+          ),
           _ => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
             child: _OriginalPageSlot(
@@ -369,13 +382,43 @@ class _SectionBody extends ConsumerWidget {
       const SizedBox(height: Space.xxl),
     ]);
 
-    return ListView(
+    final reading = ListView(
       controller: controller,
       padding: EdgeInsets.fromLTRB(side, Space.md, side, Space.lg),
       children: children,
     );
+    if (!wide || section.sourcePageIds.isEmpty) return reading;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: reading),
+        Container(
+          width: _panelWidth,
+          decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            border: Border(left: BorderSide(color: p.border)),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.all(Space.lg),
+            children: [
+              for (final pageId in section.sourcePageIds) ...[
+                _OriginalPageSlot(
+                  book: found.book,
+                  pageId: pageId,
+                  caption: null,
+                ),
+                const SizedBox(height: Space.lg),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
+
+/// The original pages beside the text in a wide layout.
+const _panelWidth = 400.0;
 
 /// At the end of a chapter's last section: records the chapter as read on the server.
 class _MarkRead extends ConsumerStatefulWidget {

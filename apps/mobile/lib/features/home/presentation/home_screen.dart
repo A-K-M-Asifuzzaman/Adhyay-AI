@@ -33,19 +33,8 @@ class HomeScreen extends ConsumerWidget {
     return TabPage(
       eyebrow: const _Wordmark(),
       title: l10n.homeHeadline,
-      children: [
-        const SizedBox(height: Space.md),
-        Text(
-          l10n.homeSubtitle,
-          style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),
-        ),
-        const SizedBox(height: Space.xl),
-        AsyncValueView(
-          value: ref.watch(bookOutlineProvider),
-          onRetry: () => retryCatalogue(ref),
-          error: catalogueProblem,
-          data: (outline) => _BookJourney(outline: outline),
-        ),
+      aside: [
+        const _BookChapters(),
         SectionHeader(l10n.homeHowTitle),
         AdhyayCard(
           child: _EvidenceTrail(
@@ -72,6 +61,20 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ],
+      children: [
+        const SizedBox(height: Space.md),
+        Text(
+          l10n.homeSubtitle,
+          style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),
+        ),
+        const SizedBox(height: Space.xl),
+        AsyncValueView(
+          value: ref.watch(bookOutlineProvider),
+          onRetry: () => retryCatalogue(ref),
+          error: catalogueProblem,
+          data: (outline) => _BookJourney(outline: outline),
         ),
       ],
     );
@@ -130,10 +133,30 @@ class _BookJourney extends ConsumerWidget {
             // The panel overlaps the map's lower edge so the map reads as ground.
             Padding(
               padding: EdgeInsets.only(top: mapHeight - 36),
-              child: panel,
+              child: SizedBox(width: double.infinity, child: panel),
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// The book's sections as a list: the accessible equivalent of the map.
+class _BookChapters extends ConsumerWidget {
+  const _BookChapters();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final position = ref.watch(readerPositionProvider);
+    final outline = ref.watch(bookOutlineProvider).value;
+    if (outline == null) return const SizedBox.shrink();
+    final stops = [for (final (_, sections) in outline.chapters) ...sections];
+    if (stops.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         SectionHeader(l10n.homeChaptersTitle),
         Wrap(
           spacing: Space.sm,
@@ -146,7 +169,7 @@ class _BookJourney extends ConsumerWidget {
             if (outline.book.isDemonstration) const DemoBadge(),
           ],
         ),
-        for (final (_, s) in stops)
+        for (final s in stops)
           SectionTile(section: s, current: s.id == position?.sectionId),
       ],
     );

@@ -19,6 +19,16 @@ abstract final class Space {
   static const maxContentWidth = 720.0;
 }
 
+/// Layout breakpoints, measured on the width a screen actually has (after the nav rail).
+abstract final class Breakpoints {
+  /// Two columns: a main column and an aside, or reading beside the original page.
+  static const wide = 840.0;
+
+  /// Main and aside column widths in a wide layout.
+  static const mainColumn = 640.0;
+  static const asideColumn = 360.0;
+}
+
 abstract final class Radii {
   static const card = 22.0;
   static const control = 16.0;
@@ -80,6 +90,14 @@ TextStyle _book(double size, double height, Color color) => TextStyle(
   letterSpacing: 0,
 );
 
+/// A choice chip's label: on-action text when it is the selected (filled) chip.
+TextStyle chipLabel(BuildContext context, bool selected) {
+  final p = Theme.of(context).extension<AdhyayPalette>()!;
+  return Theme.of(context).textTheme.labelLarge!.copyWith(
+    color: selected ? p.onAction : p.textPrimary,
+  );
+}
+
 /// Display and headline text keep the operating system's scaler (and its curve) up to 1.5×;
 /// beyond that they stop growing so a 30px heading does not fill a phone at 200%.
 /// Body, reading text, labels and controls always take the full system factor.
@@ -121,8 +139,8 @@ ThemeData buildTheme(Brightness brightness) {
     onPrimary: p.onAction,
     primaryContainer: p.actionSoft,
     onPrimaryContainer: p.textPrimary,
-    secondary: p.science,
-    onSecondary: p.canvas,
+    secondary: p.accent,
+    onSecondary: p.onAccent,
     error: p.danger,
     onError: p.surface,
     surface: p.surface,
@@ -263,6 +281,20 @@ ThemeData buildTheme(Brightness brightness) {
       circularTrackColor: p.surfaceMuted,
       linearMinHeight: 8,
       borderRadius: BorderRadius.circular(8),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: p.surface,
+      selectedColor: p.action,
+      checkmarkColor: p.onAction,
+      side: BorderSide(color: p.outlineStrong, width: 1.5),
+      shape: const StadiumBorder(),
+      labelStyle: text.labelLarge,
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+      // Label colour follows selection: on-action text on the filled chip.
+      color: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? p.action : p.surface,
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: p.surface,

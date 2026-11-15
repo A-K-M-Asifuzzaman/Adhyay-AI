@@ -109,10 +109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
-  String get themeLight => 'Daylight';
+  String get themeLight => 'Light';
 
   @override
-  String get themeDark => 'Night Sky';
+  String get themeDark => 'Dark';
 
   @override
   String get languageTitle => 'Language';
