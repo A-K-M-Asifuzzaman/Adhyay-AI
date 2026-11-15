@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -11,6 +10,7 @@ import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/navigation/routes.dart';
 
 /// Answering one attempt: one question at a time, a review of what is unanswered, and a
 /// confirmed submission. Nothing here decides a score; the server grades the submission.

@@ -1687,6 +1687,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo couldn\'t be read or saved. Try again.'**
   String get photoFailed;
+
+  /// No description provided for @readerMarkedReadQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as read on this device. It will be saved to your progress when you\'re online.'**
+  String get readerMarkedReadQueued;
 }
 
 class _AppLocalizationsDelegate

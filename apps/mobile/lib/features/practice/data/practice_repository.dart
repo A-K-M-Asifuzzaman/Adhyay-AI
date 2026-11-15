@@ -5,7 +5,9 @@ import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
-import '../../tutor/data/tutor_repository.dart';
+import '../../../core/progress/reading_recorder.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/api/idempotency.dart';
 
 /// A practice question as the server sends it before grading: no answer key.
 @immutable
@@ -287,15 +289,6 @@ class PracticeRepository {
     '/v1/learning/progress',
     (d) => ProgressReport.fromJson(asJson(d)),
   )).data;
-
-  Future<void> record(String kind, Book book, String chapterId) =>
-      _api.post('/v1/learning/events', {
-        'id': newIdempotencyKey('event'),
-        'kind': kind,
-        'book_id': book.id,
-        'revision_id': book.revisionId,
-        'chapter_id': chapterId,
-      }, (d) => d);
 }
 
 /// Null without the backend: practice is graded on the server or not at all.
@@ -311,9 +304,14 @@ final practiceHistoryProvider =
           await ref.watch(practiceRepositoryProvider)?.history() ?? [],
     );
 
-final progressProvider = FutureProvider.autoDispose<ProgressReport?>(
-  (ref) async => ref.watch(practiceRepositoryProvider)?.progress(),
-);
+final progressProvider = FutureProvider.autoDispose<ProgressReport?>((
+  ref,
+) async {
+  ref.watch(
+    readingSyncProvider,
+  ); // refresh after queued reading reaches the server
+  return ref.watch(practiceRepositoryProvider)?.progress();
+});
 
 final practiceSetProvider = FutureProvider.autoDispose
     .family<PracticeSet, String>(
@@ -324,30 +322,6 @@ final practiceResultProvider = FutureProvider.autoDispose
     .family<PracticeResult, String>(
       (ref, id) => ref.watch(practiceRepositoryProvider)!.result(id),
     );
-
-/// Records reading on the server: each chapter's opening once per session, completion
-/// when the learner marks it. Best effort: a failed write is not retried.
-// ponytail: no offline queue; events while offline are not recorded.
-class ReadingRecorder {
-  ReadingRecorder(this._repository);
-
-  final PracticeRepository? _repository;
-  final _opened = <String>{};
-
-  void opened(Book book, String chapterId) {
-    final repository = _repository;
-    if (repository == null || book.offlineSince != null) return;
-    if (!_opened.add('${book.revisionId}/$chapterId')) return;
-    repository.record(ReadingEvent.opened, book, chapterId).ignore();
-  }
-
-  Future<void> completed(Book book, String chapterId) async =>
-      _repository?.record(ReadingEvent.completed, book, chapterId);
-}
-
-final readingRecorderProvider = Provider<ReadingRecorder>(
-  (ref) => ReadingRecorder(ref.watch(practiceRepositoryProvider)),
-);
 
 /// One attempt in progress: the learner's selections (in memory only, discarded when the
 /// account changes), and its submission. The submit key is fixed for the attempt, so

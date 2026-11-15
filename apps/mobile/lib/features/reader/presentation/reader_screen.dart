@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -14,12 +13,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../tutor/application/teacher_controller.dart';
-import '../../tutor/data/tutor_repository.dart';
-import '../../practice/data/practice_repository.dart';
-import '../application/reader_position.dart';
 import 'pdf_page_image.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/progress/reading_recorder.dart';
+import '../../../core/navigation/routes.dart';
 
 /// A section of the book as an editorial page: provenance first, then the structured
 /// blocks with links to each original page, then the way to ask about it.
@@ -171,8 +170,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   void _ask(_Found found) {
     _save();
     ref
-        .read(teacherProvider.notifier)
-        .setScope(scopeFor(ref, found.book, found.chapter));
+        .read(askAboutProvider.notifier)
+        .ask(scopeFor(ref, found.book, found.chapter));
     context.go(Routes.teacher);
   }
 }
@@ -363,8 +362,7 @@ class _SectionBody extends ConsumerWidget {
                   context.go(Routes.section(next.chapterId, next.id)),
               child: Text(l10n.readerNext),
             )
-          else if (ref.watch(practiceRepositoryProvider) != null &&
-              found.book.offlineSince == null)
+          else if (ref.watch(usesApiProvider))
             _MarkRead(found: found),
         ],
       ),
@@ -390,7 +388,10 @@ class _MarkRead extends ConsumerStatefulWidget {
 }
 
 class _MarkReadState extends ConsumerState<_MarkRead> {
-  bool _busy = false, _done = false;
+  bool _busy = false;
+
+  /// Null until marked; then whether it reached the server (false: queued on device).
+  bool? _synced;
   Object? _error;
 
   Future<void> _mark() async {
@@ -399,11 +400,10 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
       _error = null;
     });
     try {
-      await ref
+      final synced = await ref
           .read(readingRecorderProvider)
           .completed(widget.found.book, widget.found.chapter.id);
-      ref.invalidate(progressProvider);
-      if (mounted) setState(() => _done = true);
+      if (mounted) setState(() => _synced = synced);
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -414,11 +414,11 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (_done) {
+    if (_synced case final synced?) {
       return Semantics(
         liveRegion: true,
         child: Text(
-          l10n.readerMarkedRead,
+          synced ? l10n.readerMarkedRead : l10n.readerMarkedReadQueued,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       );

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth.dart';
+import '../../../core/content/cited_sources.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/scope.dart';
 import '../data/tutor_repository.dart';
 
 sealed class TurnState {
@@ -88,7 +90,23 @@ class TeacherController extends Notifier<TeacherState> {
       _active?.stop();
       _subscription?.cancel().ignore();
     });
-    return const TeacherState();
+    // Asked about from Home or the reader: that chapter becomes the scope.
+    ref.listen(askAboutProvider, (_, scope) {
+      if (scope != null) setScope(scope);
+    });
+    // The current answer's citations, for the source page. Only real turn changes (from
+    // streams and taps, never during a build); a new controller starts with none.
+    listenSelf((previous, next) {
+      if (previous == null || identical(previous.turn, next.turn)) return;
+      final citedSources = ref.read(citedSourcesProvider.notifier);
+      switch (next.turn) {
+        case TurnAnswered(:final answer, :final book):
+          citedSources.show(answer, book);
+        default:
+          citedSources.show(null, null);
+      }
+    });
+    return TeacherState(scope: ref.read(askAboutProvider));
   }
 
   void setDraft(String text) {

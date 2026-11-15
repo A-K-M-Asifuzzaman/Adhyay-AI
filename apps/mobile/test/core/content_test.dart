@@ -8,6 +8,7 @@ import 'package:adhyay/features/tutor/data/tutor_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import 'package:adhyay/core/content/scope.dart';
 
 const sample = 'প্রথম বাক্য। দ্বিতীয় বাক্য।';
 final pdfDigest = 'f' * 64;

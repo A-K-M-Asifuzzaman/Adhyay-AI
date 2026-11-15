@@ -926,4 +926,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoFailed => 'The photo couldn\'t be read or saved. Try again.';
+
+  @override
+  String get readerMarkedReadQueued =>
+      'Marked as read on this device. It will be saved to your progress when you\'re online.';
 }

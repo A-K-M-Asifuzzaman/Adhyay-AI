@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/content/cited_sources.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/text_spans.dart';
@@ -11,22 +12,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
-import '../../tutor/application/teacher_controller.dart';
 import 'pdf_page_image.dart';
 import 'pdf_zoom_viewer.dart';
 
 /// What the current answer showed for a citation, and the book it was asked about.
-({Citation cited, Book? book})? _citedInAnswer(Ref ref, String id) {
-  if (ref.read(teacherProvider).turn case TurnAnswered(
-    :final answer,
-    :final book,
-  )) {
-    for (final c in answer.citations) {
-      if (c.id == id) return (cited: c, book: book);
-    }
-  }
-  return null;
-}
+CitedSource? _citedInAnswer(Ref ref, String id) =>
+    ref.read(citedSourcesProvider)[id];
 
 bool _holds(Book? book, SourcePage page) =>
     book != null &&

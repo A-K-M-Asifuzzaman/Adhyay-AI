@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -12,10 +11,11 @@ import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../reader/application/reader_position.dart';
-import 'choose_book_screen.dart';
 import 'offline_card.dart';
-import 'section_tile.dart';
+import '../../../shared/widgets/section_tile.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/navigation/routes.dart';
 
 /// The library: the active book, its identity and provenance, and every section as a stop.
 class LearnScreen extends ConsumerWidget {

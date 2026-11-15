@@ -19,6 +19,7 @@ import '../core/backend_contract_test.dart' show data, json, raw;
 import '../helpers.dart';
 import 'backend_mode_test.dart' show WidgetBackend, routerOf, selection;
 import 'reader_journey_test.dart' show tapVisible;
+import 'package:adhyay/core/navigation/routes.dart';
 
 const bank = {
   'q-1': ('What does evaporation change liquid water into?', 'vapour'),

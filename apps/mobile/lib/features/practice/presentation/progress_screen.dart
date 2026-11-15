@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -12,6 +11,7 @@ import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/navigation/routes.dart';
 
 /// What the server recorded for this learner: reading, practice scores and the chapters
 /// their latest practice suggests revising. Evidence counts only, never a mastery claim.

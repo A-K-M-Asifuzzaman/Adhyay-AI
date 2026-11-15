@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
-import '../../../app/theme/palette.dart';
-import '../../../core/content/models.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../app/theme/palette.dart';
+import '../../core/content/models.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../core/navigation/routes.dart';
 
 /// One section as a stop on the chapter's river. A Material ListTile, so the whole row is
 /// the 48dp+ target and its tap action reaches screen readers unchanged.

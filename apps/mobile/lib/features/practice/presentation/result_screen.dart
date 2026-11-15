@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
@@ -11,9 +10,10 @@ import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
-import '../../tutor/data/tutor_repository.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/api/idempotency.dart';
+import '../../../core/navigation/routes.dart';
 
 /// The server's grading of one attempt, with each answer's explanation and source page.
 class ResultScreen extends ConsumerWidget {

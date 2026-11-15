@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'api_client_test.dart' show FakeAdapter;
+import 'package:adhyay/core/content/scope.dart';
 
 Map<String, Object?> raw(String name) =>
     jsonDecode(File('test/fixtures/phase0e/$name.json').readAsStringSync())

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -16,12 +15,12 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../curriculum/presentation/section_tile.dart';
-import '../../reader/application/reader_position.dart';
-import '../../tutor/application/teacher_controller.dart';
-import '../../tutor/data/tutor_repository.dart';
+import '../../../shared/widgets/section_tile.dart';
 import 'atlas_map.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/navigation/routes.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -220,8 +219,8 @@ class _ContinuePanel extends ConsumerWidget {
               OutlinedButton(
                 onPressed: () {
                   ref
-                      .read(teacherProvider.notifier)
-                      .setScope(scopeFor(ref, book, chapter));
+                      .read(askAboutProvider.notifier)
+                      .ask(scopeFor(ref, book, chapter));
                   context.go(Routes.teacher);
                 },
                 child: Text(l10n.homeAskAction),
