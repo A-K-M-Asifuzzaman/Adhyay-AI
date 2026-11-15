@@ -71,6 +71,13 @@ OPERATIONS = [
     ),
     Operation(
         "get",
+        "/v1/catalog/books/{book_id}/offline",
+        "getOfflinePack",
+        s.Envelope[s.OfflinePack],
+        "offline-pack",
+    ),
+    Operation(
+        "get",
         "/v1/catalog/citations/{citation_id}",
         "getCitation",
         s.Envelope[s.Citation],
@@ -267,6 +274,21 @@ def document():
                         "schema": {"type": "string", "minLength": 1, "maxLength": 128},
                     },
                 ]
+            )
+        if op.name == "getOfflinePack":
+            parameters.append(
+                {
+                    "name": "revision_id",
+                    "in": "query",
+                    "required": True,
+                    "description": "The exact revision to pack; any other returns 404.",
+                    "schema": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9_.:-]+$",
+                    },
+                }
             )
         if op.name in {"listChapters", "listSections", "getSourcePage", "getCitation"}:
             parameters.append(

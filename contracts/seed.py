@@ -179,6 +179,7 @@ DATA = {
         ],
         "policy_version": "formative-v1",
     },
+    "offline-pack": "DERIVED",
     "attempts": page(
         {
             "id": "mock-attempt",
@@ -230,6 +231,14 @@ DATA = {
         "max_size_bytes": 5242880,
     },
     "feedback": {"id": "mock-feedback", "accepted": True},
+}
+# One complete synthetic revision, assembled from the single-record examples above.
+DATA["offline-pack"] = {
+    "book": DATA["books"]["items"][0],
+    "chapters": DATA["chapters"]["items"],
+    "sections": {DATA["chapters"]["items"][0]["id"]: DATA["sections"]["items"]},
+    "pages": {DATA["page"]["id"]: DATA["page"]},
+    "citations": {CITATION["id"]: CITATION},
 }
 REQUESTS = {
     "updateProfile": {"language": "bn", "grade": 6},

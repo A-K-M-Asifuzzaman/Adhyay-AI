@@ -21,9 +21,9 @@ from services.api.practice import (
     AnswerRow,
     AssessmentRow,
     AttemptRow,
-    LearningEventRow,
     QuestionRow,
 )
+from services.api.progress import LearningEventRow
 from services.api.seed_demo import BOOK, CHAPTER, QUESTIONS, REVISION
 from services.api.settings import Settings
 from services.api.tests.test_slice import (  # noqa: F401
