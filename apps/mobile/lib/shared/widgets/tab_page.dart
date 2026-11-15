@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/theme.dart';
+import 'jamdani.dart';
 import 'notices.dart';
 
 /// Scrollable page body for a primary tab: large title, safe areas, and a centred
@@ -86,10 +87,12 @@ class TabPage extends StatelessWidget {
                                     title,
                                     style: Theme.of(
                                       context,
-                                    ).textTheme.headlineMedium,
+                                    ).textTheme.displaySmall,
                                     textScaler: headingScaler(context),
                                   ),
                                 ),
+                                const SizedBox(height: Space.sm),
+                                const JamdaniBand(),
                               ],
                             ),
                           ),

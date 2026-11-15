@@ -16,6 +16,7 @@ import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../../../shared/widgets/section_tile.dart';
+import '../../../shared/widgets/jamdani.dart';
 import 'atlas_map.dart';
 import '../../../core/progress/reader_position.dart';
 import '../../../shared/widgets/catalogue_problem.dart';
@@ -170,39 +171,28 @@ class _ContinuePanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        Space.lg,
-        Space.lg,
-        Space.lg,
-        Space.lg,
-      ),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.border),
-        boxShadow: [
-          BoxShadow(
-            color: p.textPrimary.withValues(alpha: 0.08),
-            offset: const Offset(0, 10),
-            blurRadius: 28,
-          ),
-        ],
-      ),
+    return HeroPanel(
+      padding: const EdgeInsets.all(Space.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             resuming ? l10n.homeContinueTitle : l10n.homeStartTitle,
-            style: text.labelMedium,
+            style: text.labelLarge!.copyWith(color: p.accent),
           ),
           const SizedBox(height: Space.xs),
           Text(
             section.title,
-            style: text.headlineSmall,
+            style: text.headlineMedium!.copyWith(color: p.onHero),
             textScaler: headingScaler(context),
           ),
-          Text('${book.title}, ${chapter.title}', style: text.bodyMedium),
+          const SizedBox(height: Space.xs),
+          Text(
+            '${book.title}, ${chapter.title}',
+            style: text.bodyMedium!.copyWith(
+              color: p.onHero.withValues(alpha: 0.86),
+            ),
+          ),
           const SizedBox(height: Space.lg),
           Wrap(
             spacing: Space.sm,
@@ -290,16 +280,14 @@ class _EvidenceTrail extends StatelessWidget {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(
-                          color: p.actionSoft,
-                          borderRadius: BorderRadius.circular(Radii.control),
+                        decoration: ShapeDecoration(
+                          color: p.accent,
+                          shape: CircleBorder(
+                            side: BorderSide(color: p.ink, width: 1.5),
+                          ),
                         ),
                         child: ExcludeSemantics(
-                          child: Icon(
-                            steps[i].$1,
-                            size: 20,
-                            color: p.actionInk,
-                          ),
+                          child: Icon(steps[i].$1, size: 20, color: p.onAccent),
                         ),
                       ),
                       if (i < steps.length - 1)
@@ -309,7 +297,7 @@ class _EvidenceTrail extends StatelessWidget {
                             margin: const EdgeInsets.symmetric(
                               vertical: Space.xs,
                             ),
-                            color: p.science.withValues(alpha: 0.55),
+                            color: p.ink.withValues(alpha: 0.35),
                           ),
                         ),
                     ],

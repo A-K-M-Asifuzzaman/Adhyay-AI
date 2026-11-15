@@ -228,6 +228,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
     final text = Theme.of(context).textTheme;
     final error = _error;
     return AdhyayCard(
+      emphasis: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

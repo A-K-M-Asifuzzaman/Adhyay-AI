@@ -12,8 +12,8 @@ double contrast(Color a, Color b) {
 
 void main() {
   for (final (name, p) in [
-    ('Daylight Scholar', AdhyayPalette.light),
-    ('Night Sky', AdhyayPalette.dark),
+    ('Jamdani Day', AdhyayPalette.light),
+    ('Jamdani Night', AdhyayPalette.dark),
   ]) {
     group(name, () {
       test('text reaches 4.5:1 on every surface it is placed on', () {
@@ -61,6 +61,21 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: 'selected',
         );
+        expect(
+          contrast(p.onHero, p.hero),
+          greaterThanOrEqualTo(4.5),
+          reason: 'text on a hero panel',
+        );
+        expect(
+          contrast(p.accent, p.hero),
+          greaterThanOrEqualTo(4.5),
+          reason: 'marigold labels on a hero panel',
+        );
+        expect(
+          contrast(p.onAccent, p.accent),
+          greaterThanOrEqualTo(4.5),
+          reason: 'demo badge and marigold buttons',
+        );
       });
 
       test('component boundaries and icons reach 3:1', () {
@@ -76,8 +91,8 @@ void main() {
     });
   }
 
-  test('science teal is too light for body text on Daylight surfaces', () {
-    // Documents the design rule: teal is for charts and illustrations only.
+  test('marigold is too light for body text on Jamdani Day surfaces', () {
+    // Documents the design rule: marigold is for illustration and fills only.
     expect(
       contrast(AdhyayPalette.light.science, AdhyayPalette.light.surface),
       lessThan(4.5),

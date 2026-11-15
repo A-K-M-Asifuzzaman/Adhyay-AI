@@ -122,6 +122,11 @@ class _Question extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Space.sm),
                   child: AdhyayCard(
                     padding: EdgeInsets.zero,
+                    // The chosen option is the one outlined and tinted, not only its dot.
+                    emphasis: state.answers[q.id] == o.id,
+                    color: state.answers[q.id] == o.id
+                        ? context.palette.actionSoft
+                        : null,
                     child: RadioListTile<String>(
                       value: o.id,
                       title: Text(o.text, style: text.bodyLarge),

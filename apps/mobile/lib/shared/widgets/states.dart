@@ -41,10 +41,12 @@ class _StateIcon extends StatelessWidget {
         width: 64,
         height: 64,
         decoration: BoxDecoration(
-          color: background ?? p.actionSoft,
+          color: background ?? p.hero,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: p.ink, width: 1.5),
+          boxShadow: inkShadow(p, depth: 3),
         ),
-        child: Icon(icon, size: 30, color: color ?? p.action),
+        child: Icon(icon, size: 30, color: color ?? p.accent),
       ),
     );
   }

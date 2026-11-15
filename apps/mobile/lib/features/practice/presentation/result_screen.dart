@@ -8,6 +8,7 @@ import '../../../core/api/api_client.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/jamdani.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
@@ -79,24 +80,39 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
     final questions = {for (final q in set.questions) q.id: q};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            l10n.practiceScore(
-              localDigits(context, result.correct),
-              localDigits(context, result.total),
-            ),
-            style: text.headlineSmall,
-            textScaler: headingScaler(context),
+        HeroPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  l10n.practiceScore(
+                    localDigits(context, result.correct),
+                    localDigits(context, result.total),
+                  ),
+                  style: text.displaySmall!.copyWith(color: p.onHero),
+                  textScaler: headingScaler(context),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              DiamondTally(total: result.total, filled: result.correct),
+              const SizedBox(height: Space.md),
+              Text(
+                l10n.practiceResultNote,
+                style: text.bodyMedium!.copyWith(
+                  color: p.onHero.withValues(alpha: 0.86),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: Space.xs),
-        Text(l10n.practiceResultNote, style: text.bodyMedium),
         const SizedBox(height: Space.md),
         DemoNotice(l10n.practiceDemoNotice),
         const SizedBox(height: Space.lg),

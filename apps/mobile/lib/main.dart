@@ -16,6 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Bundled fonts are OFL-licensed; list them on the in-app licences page.
   for (final (family, file) in [
+    ('Anek Bangla', 'AnekBangla'),
     ('Inter', 'Inter'),
     ('Noto Sans Bengali', 'NotoSansBengali'),
     ('Tiro Bangla', 'TiroBangla'),
