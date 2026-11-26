@@ -23,7 +23,7 @@ uv run python -m services.ingestion.evaluate      --data "$D"   # retrieval + an
 | `grade`, `title`, `serial` | As printed on the official page |
 | `versions` | `bangla`, `english` or both, when one file serves both versions |
 | `sha256`, `bytes`, `page_count`, `retrieved_at` | Measured from the downloaded file |
-| `ocr` | Engine version, languages, dpi, mean word confidence, empty pages, `state: unreviewed_ocr` |
+| `ocr/<token>.meta.json` (sidecar) | Engine version, languages, dpi, page count, mean word confidence, empty pages, `state: unreviewed_ocr` |
 
 Chunks keep the file token, the 0-based PDF page index, a code-point span into that page's OCR text, and the **printed** page number students cite (`printed_page`, with `printed_page_status` `read` or `inferred`; see ADR 0004 §1a).
 
