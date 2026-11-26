@@ -5,21 +5,159 @@
    "token": "ojRXlXHmXP5JifY",
    "language": "en",
    "questions": [
-    {"q": "What is the function of root hair?", "pages": [37, 38, 39], "terms": ["root hair"]},
-    {"q": "How do plants make their food?", "pages": [47, 48, 49], "terms": ["food"]},
-    {"q": "What is the difference between distance and displacement?", "pages": [106, 107], "terms": ["displacement"]},
-    {"q": "What is a lever?", "pages": [115, 116, 117], "terms": ["lever"]},
-    {"q": "What are the different types of cells?", "pages": [29, 30], "terms": ["cell"]},
-    {"q": "What is the law of reflection of light?", "pages": [92, 93], "terms": ["reflection"]},
-    {"q": "What is a saturated solution?", "pages": [78, 79], "terms": ["saturated"]},
-    {"q": "What is a balanced diet?", "pages": [143, 144], "terms": ["balanced"]},
-    {"q": "Why do we need vitamins?", "pages": [139, 140], "terms": ["vitamin"]},
-    {"q": "What causes an earthquake?", "pages": [129, 130], "terms": ["earth"]},
-    {"q": "What are the properties of metals?", "pages": [65, 66], "terms": ["metal"]},
-    {"q": "What is periodic motion?", "pages": [105, 106], "terms": ["periodic"]},
-    {"q": "What is the unit of mass?", "pages": [11, 12], "terms": ["mass"]},
-    {"q": "What are the main characteristics of living beings?", "pages": [18, 19], "terms": ["living"]},
-    {"q": "What is melting point?", "pages": [68, 69], "terms": ["melting"]}
+    {
+     "q": "What is the function of root hair?",
+     "pages": [
+      37,
+      38,
+      39
+     ],
+     "terms": [
+      "root hair"
+     ]
+    },
+    {
+     "q": "How do plants make their food?",
+     "pages": [
+      47,
+      48,
+      49
+     ],
+     "terms": [
+      "food"
+     ]
+    },
+    {
+     "q": "What is the difference between distance and displacement?",
+     "pages": [
+      106,
+      107
+     ],
+     "terms": [
+      "displacement"
+     ]
+    },
+    {
+     "q": "What is a lever?",
+     "pages": [
+      115,
+      116,
+      117
+     ],
+     "terms": [
+      "lever"
+     ]
+    },
+    {
+     "q": "What are the different types of cells?",
+     "pages": [
+      29,
+      30
+     ],
+     "terms": [
+      "cell"
+     ]
+    },
+    {
+     "q": "What is the law of reflection of light?",
+     "pages": [
+      92,
+      93
+     ],
+     "terms": [
+      "reflection"
+     ]
+    },
+    {
+     "q": "What is a saturated solution?",
+     "pages": [
+      78,
+      79
+     ],
+     "terms": [
+      "saturated"
+     ]
+    },
+    {
+     "q": "What is a balanced diet?",
+     "pages": [
+      143,
+      144
+     ],
+     "terms": [
+      "balanced"
+     ]
+    },
+    {
+     "q": "Why do we need vitamins?",
+     "pages": [
+      139,
+      140
+     ],
+     "terms": [
+      "vitamin"
+     ]
+    },
+    {
+     "q": "What causes an earthquake?",
+     "pages": [
+      129,
+      130
+     ],
+     "terms": [
+      "earth"
+     ]
+    },
+    {
+     "q": "What are the properties of metals?",
+     "pages": [
+      65,
+      66
+     ],
+     "terms": [
+      "metal"
+     ]
+    },
+    {
+     "q": "What is periodic motion?",
+     "pages": [
+      105,
+      106
+     ],
+     "terms": [
+      "periodic"
+     ]
+    },
+    {
+     "q": "What is the unit of mass?",
+     "pages": [
+      11,
+      12
+     ],
+     "terms": [
+      "mass"
+     ]
+    },
+    {
+     "q": "What are the main characteristics of living beings?",
+     "pages": [
+      18,
+      19
+     ],
+     "terms": [
+      "living"
+     ]
+    },
+    {
+     "q": "What is melting point?",
+     "pages": [
+      68,
+      69
+     ],
+     "terms": [
+      "melting"
+     ]
+    }
    ],
    "negatives": [
     "Who won the football world cup in 2022?",
@@ -33,21 +171,158 @@
    "token": "5JjvBBFtHh0inIe",
    "language": "bn",
    "questions": [
-    {"q": "মূলরোম কী কাজ করে?", "pages": [33, 34, 35], "terms": ["মূল"]},
-    {"q": "উদ্ভিদ কীভাবে খাদ্য প্রস্তুত করে?", "pages": [41, 42, 43], "terms": ["খাদ্য"]},
-    {"q": "দূরত্ব ও সরণের পার্থক্য কী?", "pages": [91, 92], "terms": ["সরণ"]},
-    {"q": "লিভার কী?", "pages": [99, 100], "terms": ["লিভার"]},
-    {"q": "জীবকোষ কত প্রকার?", "pages": [27, 28], "terms": ["কোষ"]},
-    {"q": "দর্পণে আলোর প্রতিফলনের নিয়ম কী?", "pages": [80, 81], "terms": ["প্রতিফলন"]},
-    {"q": "সম্পৃক্ত দ্রবণ কাকে বলে?", "pages": [67, 68], "terms": ["সম্পৃক্ত"]},
-    {"q": "সুষম খাদ্য কী?", "pages": [124, 125], "terms": ["সুষম"]},
-    {"q": "ভিটামিন কেন প্রয়োজন?", "pages": [121, 122], "terms": ["ভিটামিন"]},
-    {"q": "ভূমিকম্প কেন হয়?", "pages": [112, 113], "terms": ["ভূমিকম্প"]},
-    {"q": "ধাতুর বৈশিষ্ট্য কী?", "pages": [57, 58], "terms": ["ধাতু"]},
-    {"q": "পর্যাবৃত্ত গতি কাকে বলে?", "pages": [90, 91], "terms": ["পর্যাবৃত্ত"]},
-    {"q": "ভরের একক কী?", "pages": [10, 11], "terms": ["ভর"]},
-    {"q": "জীবের প্রধান বৈশিষ্ট্য কী কী?", "pages": [16, 17], "terms": ["বৈশিষ্ট্য"]},
-    {"q": "গলনাঙ্ক কাকে বলে?", "pages": [59, 60], "terms": ["গলনাঙ্ক"]}
+    {
+     "q": "মূলরোম কী কাজ করে?",
+     "pages": [
+      33,
+      34,
+      35
+     ],
+     "terms": [
+      "মূল"
+     ]
+    },
+    {
+     "q": "উদ্ভিদ কীভাবে খাদ্য প্রস্তুত করে?",
+     "pages": [
+      41,
+      42,
+      43
+     ],
+     "terms": [
+      "খাদ্য"
+     ]
+    },
+    {
+     "q": "দূরত্ব ও সরণের পার্থক্য কী?",
+     "pages": [
+      91,
+      92
+     ],
+     "terms": [
+      "সরণ"
+     ]
+    },
+    {
+     "q": "লিভার কী?",
+     "pages": [
+      99,
+      100
+     ],
+     "terms": [
+      "লিভার"
+     ]
+    },
+    {
+     "q": "জীবকোষ কত প্রকার?",
+     "pages": [
+      27,
+      28
+     ],
+     "terms": [
+      "কোষ"
+     ]
+    },
+    {
+     "q": "দর্পণে আলোর প্রতিফলনের নিয়ম কী?",
+     "pages": [
+      80,
+      81
+     ],
+     "terms": [
+      "প্রতিফলন"
+     ]
+    },
+    {
+     "q": "সম্পৃক্ত দ্রবণ কাকে বলে?",
+     "pages": [
+      67,
+      68
+     ],
+     "terms": [
+      "সম্পৃক্ত"
+     ]
+    },
+    {
+     "q": "সুষম খাদ্য কী?",
+     "pages": [
+      124,
+      125
+     ],
+     "terms": [
+      "সুষম"
+     ]
+    },
+    {
+     "q": "ভিটামিন কেন প্রয়োজন?",
+     "pages": [
+      121,
+      122
+     ],
+     "terms": [
+      "ভিটামিন"
+     ]
+    },
+    {
+     "q": "ভূমিকম্প কেন হয়?",
+     "pages": [
+      112,
+      113
+     ],
+     "terms": [
+      "ভূমিকম্প"
+     ]
+    },
+    {
+     "q": "ধাতুর বৈশিষ্ট্য কী?",
+     "pages": [
+      57,
+      58
+     ],
+     "terms": [
+      "ধাতু"
+     ]
+    },
+    {
+     "q": "পর্যাবৃত্ত গতি কাকে বলে?",
+     "pages": [
+      90,
+      91
+     ],
+     "terms": [
+      "পর্যাবৃত্ত"
+     ]
+    },
+    {
+     "q": "ভরের একক কী?",
+     "pages": [
+      10,
+      11
+     ],
+     "terms": [
+      "ভর"
+     ]
+    },
+    {
+     "q": "জীবের প্রধান বৈশিষ্ট্য কী কী?",
+     "pages": [
+      16,
+      17
+     ],
+     "terms": [
+      "বৈশিষ্ট্য"
+     ]
+    },
+    {
+     "q": "গলনাঙ্ক কাকে বলে?",
+     "pages": [
+      59,
+      60
+     ],
+     "terms": [
+      "গলনাঙ্ক"
+     ]
+    }
    ],
    "negatives": [
     "২০২২ সালের ফুটবল বিশ্বকাপ কে জিতেছে?",
@@ -56,6 +331,39 @@
     "ক্রিকেট খেলার নিয়ম কী?",
     "শেয়ার বাজার কীভাবে কাজ করে?"
    ]
+  }
+ ],
+ "page_questions_about": "Students cite the PRINTED page number (running header or foot), not the PDF index. Each case: the first chunk routed must be on pdf_page (0-based) and contain the given text. Checked against the OCR.",
+ "page_questions": [
+  {
+   "token": "cki7TWa2jYikkJq",
+   "q": "page 20 problem 7",
+   "pdf_page": 24,
+   "contains": "7. Which smallest"
+  },
+  {
+   "token": "cki7TWa2jYikkJq",
+   "q": "Solve question 12 on page 20",
+   "pdf_page": 24,
+   "contains": "12. Four buses"
+  },
+  {
+   "token": "8DLCm943XS8vu3L",
+   "q": "২০ নং পৃষ্ঠার উদাহরণ ৩",
+   "pdf_page": 24,
+   "contains": "উদাহরণ ৩"
+  },
+  {
+   "token": "ojRXlXHmXP5JifY",
+   "q": "What is on page 36?",
+   "pdf_page": 40,
+   "contains": "The root helps to absorb"
+  },
+  {
+   "token": "5JjvBBFtHh0inIe",
+   "q": "৩৬ নং পৃষ্ঠা",
+   "pdf_page": 40,
+   "contains": "প্রাণীর প্রতি আচরণ"
   }
  ]
 }

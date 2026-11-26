@@ -180,5 +180,36 @@
    }
   }
  ],
+ "page_questions": {
+  "cases": 5,
+  "first_chunk_correct": 1.0,
+  "details": [
+   {
+    "q": "page 20 problem 7",
+    "ok": true,
+    "pdf_page": 24
+   },
+   {
+    "q": "Solve question 12 on page 20",
+    "ok": true,
+    "pdf_page": 24
+   },
+   {
+    "q": "২০ নং পৃষ্ঠার উদাহরণ ৩",
+    "ok": true,
+    "pdf_page": 24
+   },
+   {
+    "q": "What is on page 36?",
+    "ok": true,
+    "pdf_page": 40
+   },
+   {
+    "q": "৩৬ নং পৃষ্ঠা",
+    "ok": true,
+    "pdf_page": 40
+   }
+  ]
+ },
  "spent_usd": "0"
 }

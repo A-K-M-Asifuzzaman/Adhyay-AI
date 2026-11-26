@@ -25,7 +25,7 @@ uv run python -m services.ingestion.evaluate      --data "$D"   # retrieval + an
 | `sha256`, `bytes`, `page_count`, `retrieved_at` | Measured from the downloaded file |
 | `ocr` | Engine version, languages, dpi, mean word confidence, empty pages, `state: unreviewed_ocr` |
 
-Chunks keep the file token, the 0-based PDF page index, and a code-point span into that page's OCR text. Printed page labels are not inferred yet.
+Chunks keep the file token, the 0-based PDF page index, a code-point span into that page's OCR text, and the **printed** page number students cite (`printed_page`, with `printed_page_status` `read` or `inferred`; see ADR 0004 §1a).
 
 ## Not done
 

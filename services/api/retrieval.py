@@ -40,6 +40,65 @@ def content_words(text: str) -> set[str]:
     return {t for t in tokens(text) if len(t) >= 3 and t not in STOP}
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+_NO = r"(?:no\.?|number|num|#|নং|নম্বর|নাম্বার)?"
+_PAGE = r"(?:page|pg|p\.|পৃষ্ঠা(?:র|য়)?|পেজ(?:ের|এর)?)"
+_ITEM = (
+    r"(?:math|maths|problem|question|exercise|sum|example|q\.?|অংক|অঙ্ক|প্রশ্ন|সমস্যা|উদাহরণ|"
+    r"ম্যাথ|কাজ)"
+)
+# "10 no page" binds first: in "10 no page 2 no math" the 2 belongs to the math problem.
+PAGE_REFS = [
+    re.compile(rf"\b(\d{{1,3}})\s*{_NO}\s*{_PAGE}", re.I),  # 10 no page, ১০ নং পৃষ্ঠা
+    re.compile(rf"{_PAGE}\s*{_NO}\s*(\d{{1,3}})\b", re.I),  # page 10, পৃষ্ঠা ১০
+]
+ITEM_REFS = [
+    re.compile(rf"{_ITEM}\s*{_NO}\s*(\d{{1,3}})\b", re.I),  # problem 2, উদাহরণ ২
+    re.compile(rf"\b(\d{{1,3}})\s*{_NO}\s*{_ITEM}", re.I),  # 2 no math, ২ নং অংক
+]
+
+
+def page_reference(question: str) -> tuple[int | None, int | None]:
+    """The printed page (and problem number) a student cites, e.g. "10 no page 2 no math"."""
+    q = question.translate(BN_DIGITS)
+    page, rest = None, q
+    for r in PAGE_REFS:
+        if m := r.search(q):
+            page, rest = int(m.group(1)), q[: m.start()] + " " + q[m.end() :]
+            break
+    item = next((int(m.group(1)) for r in ITEM_REFS if (m := r.search(rest))), None)
+    return page, item
+
+
+def item_marker(n: int) -> re.Pattern:
+    """Where problem n starts: "7.", "৭।", "(7)", "Example 7", "উদাহরণ ৭"."""
+    digits = rf"(?:{n}|{str(n).translate(str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯'))})"
+    return re.compile(
+        rf"(?:^|\n)\s*\(?{digits}\s*[.)।:]|(?:example|উদাহরণ|problem|প্রশ্ন)\s*{digits}\b",
+        re.I,
+    )
+
+
+def label_number(label: str | None) -> int | None:
+    digits = re.sub(r"\D", "", (label or "").translate(BN_DIGITS))
+    return int(digits) if digits and digits == (label or "").translate(BN_DIGITS).strip() else None
+
+
+def route_to_page(question: str, items: Sequence[tuple[str, int | None, str]]) -> list[str] | None:
+    """For "page 10, problem 2": the IDs on printed page 10 in reading order, the block where
+    problem 2 starts first. [] when that page is not in scope (abstain, never guess); None when
+    the question cites no page. Students cite the printed number, never the PDF index.
+    """
+    page, item = page_reference(question)
+    if page is None:
+        return None
+    on_page = [(i, text) for i, printed, text in items if printed == page]
+    if item is not None:
+        marker = item_marker(item)
+        on_page.sort(key=lambda it: not marker.search(it[1]))  # stable: reading order kept
+    return [i for i, _ in on_page]
+
+
 class BM25:
     def __init__(self, docs: Sequence[Sequence[str]], k1: float = 1.5, b: float = 0.75):
         self.k1, self.b = k1, b
@@ -249,6 +308,19 @@ class HybridRetriever:
 
     async def retrieve(self, question: str, evidence: Sequence[Evidence]) -> list[Evidence]:
         by_id = {e.block.id: e for e in evidence}
+        routed = route_to_page(
+            question,
+            [
+                (
+                    e.block.id,
+                    label_number(e.page.printed_page_label),
+                    e.page.original_text[e.block.span_start : e.block.span_end],
+                )
+                for e in evidence
+            ],
+        )
+        if routed is not None:
+            return [by_id[i] for i in routed[: self.k]]
         docs = [
             Doc(e.block.id, e.page.original_text[e.block.span_start : e.block.span_end])
             for e in evidence

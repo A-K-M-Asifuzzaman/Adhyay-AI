@@ -39,6 +39,27 @@ All steps are local and free. Data lives outside the repository, in a directory 
    - Each chunk keeps its code-point span on its page.
    - Count tokens exactly with `cl100k_base`, the tokenizer of `text-embedding-3-*`.
 
+### 1a. Printed page numbers
+
+Students cite the page number printed on the page, as in "10 no page 2 no math" or "১০ নং পৃষ্ঠার ২ নং অংক". They never cite the PDF index. The two differ: in the 2026 Class 6 books checked so far, printed page = PDF index − 4. Numbers may also be misread or missing.
+
+- **Where the number is:** checked on rendered pages from Science, Mathematics, English For Today, Charupath and others.
+  - The number is in the running header: top right on odd pages, top left on even pages, next to the subject.
+  - Chapter openers print none.
+  - The margin carries a rotated year ("2026"/"২০২৬") and print-form footers ("Science - Class-6, Forma-4"). Neither is a page number.
+- **How it is read** (`printed_pages`):
+  - Candidates are standalone 1–3 digit numbers, in Bangla or Latin digits, in each page's first and last three OCR lines.
+  - Each page takes the PDF-to-printed offset that pages within ±8 agree on (at least 3 votes), falling back to the book's main offset.
+  - Every chunk records `printed_page` and `printed_page_status`: `read` when the page's own OCR shows the number, `inferred` when only its neighbours do.
+  - Covers and back pages outside the numbered run get none.
+- **Routing** (`route_to_page`):
+  - A question that cites a page is answered from that printed page only.
+  - The block where the cited problem starts comes first. Recognised starts: "7.", "৭।", "(7)", "Example 7", "উদাহরণ ৭".
+  - If the page is not in the learner's scope, the tutor abstains instead of guessing.
+  - The demo book's printed labels are "D-7" and "D-8", so "page 1" never resolves to PDF page 1.
+- **Measured:** the gold set's 5 page-reference cases all route correctly.
+- **Limit:** Bangla mathematics OCR scrambles stacked fractions and equations; mean confidence on the Class 6 গণিত page checked was 75.7. Finding the right problem works; *solving* it reliably needs the page image sent to a vision-capable model. That is a paid call, and is costed separately.
+
 ### 2. Retrieval (`services/api/retrieval.py`)
 
 - **Ranking:** BM25 plus dense vectors in Qdrant, fused with reciprocal rank fusion (k = 60).

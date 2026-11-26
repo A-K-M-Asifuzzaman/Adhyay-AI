@@ -34,3 +34,36 @@ def test_chunks_are_exact_page_spans_under_the_token_limit():
     assert all(page[s:e] == page[s:e].strip() for s, e in spans)
     joined = " ".join(page[s:e] for s, e in spans).split()
     assert joined == page.split()  # nothing dropped or duplicated
+
+
+def test_printed_page_numbers_come_from_headers_and_footers_not_the_pdf_index():
+    from services.ingestion.nctb import printed_pages
+
+    texts = ["Cover", "Front matter", "Preface", "Contents"]  # PDF 0-3: no printed numbers
+    for n in range(1, 21):  # PDF 4.. carry printed 1..20
+        header = {1: "Chapter One", 7: "Lesson 3"}.get(n)  # openers print no number
+        if header is None:
+            header = f"{n} Science" if n % 2 == 0 else f"Science {n}"
+        if n == 12:
+            header = "Science 1Z"  # OCR misread
+        if n == 15:
+            header = "Science"
+            footer = "২০২৬"  # year in the margin is not a page number
+        else:
+            footer = "Science - Class-6, Forma-4" if n == 9 else ""
+        if n == 18:
+            header, footer = "Mathematics", "১৮"  # Bangla digits at the foot
+        texts.append(f"{header}\n\nBody text with 3 states and 45 marks.\n\n{footer}")
+    texts.append("Back cover")
+    labels = printed_pages(texts)
+    assert labels[:4] == [(None, None)] * 4 and labels[-1] == (None, None)
+    assert [n for n, _ in labels[4:-1]] == list(range(1, 21))
+    assert labels[4 + 12 - 1] == (12, "inferred") and labels[4 + 15 - 1] == (15, "inferred")
+    assert labels[4 + 7 - 1] == (7, "inferred") and labels[4 + 18 - 1] == (18, "read")
+    assert labels[4 + 10 - 1] == (10, "read")
+
+
+def test_a_book_without_readable_numbers_gets_no_labels():
+    from services.ingestion.nctb import printed_pages
+
+    assert printed_pages(["No numbers here", "Nor here", "Plain text"]) == [(None, None)] * 3

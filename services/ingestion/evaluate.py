@@ -23,6 +23,7 @@ from pathlib import Path
 
 from services.api.grounding import supported_by
 from services.api.retrieval import (
+    route_to_page,
     BM25,
     Doc,
     HashEmbedder,
@@ -190,7 +191,31 @@ async def evaluate(data: Path, gold_path: Path, tutor, embedder, k: int) -> dict
                 },
             }
         )
+    report["page_questions"] = page_questions(gold.get("page_questions", []), all_chunks)
     return report
+
+
+def page_questions(cases: list[dict], all_chunks: list[dict]) -> dict:
+    """Printed-page references ("page 20 problem 7") must route to the right page and problem."""
+    details = []
+    for case in cases:
+        mine = [c for c in all_chunks if c["token"] == case["token"]]
+        ids = route_to_page(case["q"], [(c["id"], c["printed_page"], c["text"]) for c in mine])
+        first = next((c for c in mine if ids and c["id"] == ids[0]), None)
+        ok = (
+            bool(first)
+            and first["pdf_page_index"] == case["pdf_page"]
+            and case["contains"] in first["text"]
+        )
+        details.append(
+            {"q": case["q"], "ok": ok, "pdf_page": first["pdf_page_index"] if first else None}
+        )
+    n = len(details)
+    return {
+        "cases": n,
+        "first_chunk_correct": round(sum(d["ok"] for d in details) / n, 3) if n else None,
+        "details": details,
+    }
 
 
 def main(argv=None) -> None:

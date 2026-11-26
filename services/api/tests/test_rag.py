@@ -368,3 +368,52 @@ def test_exhausted_budget_is_a_retryable_quota_error(slice_client, budget):  # n
         headers=headers("a", "turn-cap-0001"),
     )
     assert r.status_code == 429 and r.json()["error"]["code"] == "quota_exceeded"
+
+
+# --- printed page references --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        ("10 no page 2 no math", (10, 2)),
+        ("10 no page er 2 no math solve koro", (10, 2)),
+        ("১০ নং পৃষ্ঠার ২ নং অংক", (10, 2)),
+        ("২০ পৃষ্ঠার ৫ নং প্রশ্ন", (20, 5)),
+        ("পৃষ্ঠা ২০ এর উদাহরণ ৩", (20, 3)),
+        ("page 20 problem 7", (20, 7)),
+        ("Solve question 3 on page 45", (45, 3)),
+        ("pg 12 q 4", (12, 4)),
+        ("page 12", (12, None)),
+        ("What does evaporation do?", (None, None)),
+        ("Explain the 3 states of matter", (None, None)),
+    ],
+)
+def test_students_page_and_problem_references_are_parsed(question, expected):
+    from services.api.retrieval import page_reference
+
+    assert page_reference(question) == expected
+
+
+def test_page_reference_routes_to_the_printed_page_and_problem():
+    from services.api.retrieval import route_to_page
+
+    items = [
+        ("p9", 9, "9 Mathematics\n1. Add 2 and 3."),
+        ("p10a", 10, "10 Mathematics\n1. Find the H.C.F. of 12 and 18."),
+        ("p10b", 10, "২। ১২ ও ১৮ এর ল.সা.গু. নির্ণয় কর।"),
+        ("p10c", 10, "3. Divide 45 by 5."),
+        ("p11", 11, "Mathematics 11\n2. Not this one."),
+    ]
+    assert route_to_page("১০ নং পৃষ্ঠার ২ নং অংক", items) == ["p10b", "p10a", "p10c"]
+    assert route_to_page("page 10 problem 3", items)[0] == "p10c"
+    assert route_to_page("page 10", items) == ["p10a", "p10b", "p10c"]
+    assert route_to_page("page 99 problem 1", items) == []  # not in scope: abstain
+    assert route_to_page("What is H.C.F.?", items) is None
+
+
+def test_retriever_never_maps_a_page_reference_to_the_pdf_index(records):  # noqa: F811
+    # Demo pages are PDF pages 0 and 1, printed "D-7" and "D-8": "page 1" must not match.
+    retriever = HybridRetriever(VectorIndex(HashEmbedder()))
+    assert run(retriever.retrieve("page 1", records)) == []
+    assert run(retriever.retrieve("page 7 question 1", records)) == []

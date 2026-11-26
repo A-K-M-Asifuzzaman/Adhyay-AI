@@ -19,6 +19,7 @@ import json
 import re
 import subprocess
 import tempfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -233,6 +234,56 @@ def ocr(data: Path, only: list[str] | None, jobs: int) -> None:
         )
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+PAGE_NUMBER = re.compile(r"^[0-9০-৯]{1,3}$")
+LABEL_WINDOW = 8
+
+
+def number_candidates(text: str) -> set[int]:
+    """Standalone 1-3 digit numbers in a page's first and last three lines (header or footer).
+
+    Years printed in the margin (2025, ২০২৬) have four digits and never qualify.
+    """
+    lines = [line for line in text.splitlines() if line.strip()]
+    found = set()
+    for line in lines[:3] + lines[-3:]:
+        for word in line.split():
+            word = word.strip(".,:;|-–—()[]'\"`’")
+            if PAGE_NUMBER.match(word) and 1 <= (n := int(word.translate(BN_DIGITS))) <= 999:
+                found.add(n)
+    return found
+
+
+def printed_pages(texts: list[str]) -> list[tuple[int | None, str | None]]:
+    """The number printed on each PDF page, as students cite it: (number, "read" | "inferred").
+
+    NCTB books print it in the running header (top right/left) or at the foot. OCR misses or
+    misreads some, and chapter openers carry none, so each page takes the PDF-index offset most
+    pages around it agree on. "read" means the page's own OCR shows that number. Covers, front
+    matter and back pages outside the numbered run get (None, None).
+    """
+    cands = [number_candidates(t) for t in texts]
+    votes = Counter(i - c for i, cs in enumerate(cands) for c in cs)
+    if not votes or votes.most_common(1)[0][1] < 3:
+        return [(None, None)] * len(texts)
+    main = votes.most_common(1)[0][0]
+    last = max(i for i, cs in enumerate(cands) if i - main in cs)
+    out: list[tuple[int | None, str | None]] = []
+    for i, cs in enumerate(cands):
+        near = Counter(
+            j - c
+            for j in range(max(0, i - LABEL_WINDOW), min(len(cands), i + LABEL_WINDOW + 1))
+            for c in cands[j]
+        ).most_common(1)
+        offset = near[0][0] if near and near[0][1] >= 3 else main
+        n = i - offset
+        if n < 1 or i > last:
+            out.append((None, None))
+        else:
+            out.append((n, "read" if n in cs else "inferred"))
+    return out
+
+
 PARAGRAPH = re.compile(r"\S(?:.*?\S)?(?=\s*\n\s*\n|\s*\Z)", re.S)
 WORDS = re.compile(r"\S+")
 
@@ -277,8 +328,9 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
         path = data / "ocr" / f"{f['token']}.jsonl"
         if not path.exists():
             continue
-        for line in path.read_text().splitlines():
-            page = json.loads(line)
+        pages = [json.loads(line) for line in path.read_text().splitlines()]
+        labels = printed_pages([p["text"] for p in pages])
+        for page, (printed, status) in zip(pages, labels):
             for i, (s, e) in enumerate(chunk_page(page["text"], max_tokens, enc)):
                 yield {
                     "id": f"{f['token']}-p{page['pdf_page_index']}-c{i}",
@@ -287,6 +339,8 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
                     "title": f["title"],
                     "versions": f["versions"],
                     "pdf_page_index": page["pdf_page_index"],
+                    "printed_page": printed,
+                    "printed_page_status": status,
                     "span_start": s,
                     "span_end": e,
                     "text": page["text"][s:e],
@@ -299,7 +353,9 @@ def count(data: Path) -> dict:
     files = [f for f in load(data)["files"] if (data / "ocr" / f"{f['token']}.jsonl").exists()]
     n = tokens = 0
     per: dict[str, int] = {}
+    status: Counter = Counter()
     for c in chunks(data):
+        status[c["printed_page_status"]] += 1
         n += 1
         tokens += c["tokens"]
         per[c["token"]] = per.get(c["token"], 0) + c["tokens"]
@@ -310,6 +366,7 @@ def count(data: Path) -> dict:
         "pages": sum(m["pages"] for m in metas),
         "chunks": n,
         "tokens": tokens,
+        "chunks_by_printed_page_status": {str(k): v for k, v in status.items()},
         "per_file": per,
     }
     print(json.dumps(result, ensure_ascii=False, indent=1))
