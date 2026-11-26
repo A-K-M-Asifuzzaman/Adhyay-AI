@@ -417,3 +417,67 @@ def test_retriever_never_maps_a_page_reference_to_the_pdf_index(records):  # noq
     retriever = HybridRetriever(VectorIndex(HashEmbedder()))
     assert run(retriever.retrieve("page 1", records)) == []
     assert run(retriever.retrieve("page 7 question 1", records)) == []
+
+
+# --- Phase A safety: cache and recorder --------------------------------------------------------
+
+
+def test_cached_embedder_never_pays_twice(tmp_path):
+    from services.ingestion.phase_a import CachedEmbedder
+
+    seen = []
+
+    def reply(body):
+        return {
+            "data": [{"index": i, "embedding": [1.0, 0.0]} for i in range(len(body["input"]))],
+            "usage": {"prompt_tokens": 3},
+        }
+
+    inner = OpenAIEmbedder(
+        "sk-test", "text-embedding-3-small", FakeBudget(), mock_openai(reply, seen)
+    )
+    cached = CachedEmbedder(inner, tmp_path / "c.json")
+    run(cached.embed(["a", "b", "a"]))
+    run(CachedEmbedder(inner, tmp_path / "c.json").embed(["b", "a"]))  # fresh process, same cache
+    assert len(seen) == 1 and json.loads(seen[0].content)["input"] == ["a", "b"]
+
+
+def test_recorder_logs_actual_cost_and_refuses_past_the_cap_before_sending(budget, tmp_path):
+    from services.ingestion.phase_a import Recorder
+
+    budget.cap = Decimal("0.0001")
+    rec = Recorder(budget, tmp_path / "calls.jsonl")
+    seen = []
+
+    def reply(body):
+        return {"data": [{"index": 0, "embedding": [1.0]}], "usage": {"prompt_tokens": 1000}}
+
+    e = OpenAIEmbedder("sk-test", "text-embedding-3-small", rec, mock_openai(reply, seen))
+    run(e.embed(["first"]))
+    assert rec.calls[-1]["status"] == "ok" and rec.calls[-1]["cost_usd"] == str(
+        cost("text-embedding-3-small", 1000, 0)
+    )
+    big = OpenAIEmbedder("sk-test", "text-embedding-3-large", rec, mock_openai(reply, seen))
+    with pytest.raises(BudgetExceeded):
+        run(big.embed(["x " * 5000]))
+    assert rec.calls[-1]["status"] == "refused_by_cap" and len(seen) == 1
+    assert budget.spent() <= Decimal("0.0001")
+    assert [
+        json.loads(line)["status"] for line in (tmp_path / "calls.jsonl").read_text().splitlines()
+    ] == [
+        "ok",
+        "refused_by_cap",
+    ]
+
+
+def test_numbers_in_claims_must_come_from_the_excerpts():
+    en = ["Add the numerators and keep the denominator: 1/5 + 2/5 = 3/5."]
+    bn = ["হর ভিন্ন হলে সাধারণ হরে প্রকাশ করতে হয়, যেমন ১/২ + ১/৪ = ২/৪ + ১/৪ = ৩/৪।"]
+    assert supported_by("So, 1/5 + 2/5 = 3/5.", en)  # numbers only (Phase A false rejection)
+    assert supported_by("উদাহরণ: ১/২ + ১/৪ = ২/৪ + ১/৪ = ৩/৪।", bn)
+    assert supported_by("So 1/5 + 2/5 = 3/5.", ["১/৫ + ২/৫ = ৩/৫"])  # Bangla and Latin digits agree
+    assert not supported_by("So, 1/5 + 2/5 = 4/5.", en)  # a miscomputed value
+    assert not supported_by(
+        "The Earth takes 400 days to orbit the Sun.",
+        ["The Earth takes about 365 days to go once around the Sun."],
+    )

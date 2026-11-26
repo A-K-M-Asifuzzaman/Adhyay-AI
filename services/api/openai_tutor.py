@@ -177,11 +177,15 @@ class OpenAITutor:
         client: httpx.AsyncClient | None = None,
         max_output_tokens: int = 800,
         source_note: str | None = None,
+        reasoning_effort: str | None = "low",
     ):
         self.key, self.model, self.budget = api_key, model, budget
         self.client = client or httpx.AsyncClient(timeout=self.timeout_seconds)
         self.max_output_tokens = max_output_tokens
         self.source_note = source_note
+        # GPT-5 models bill reasoning as output, inside max_output_tokens; keep it short.
+        self.reasoning_effort = reasoning_effort
+        self.last_usage: dict | None = None
 
     def limitations(self) -> list[str]:
         note = [self.source_note] if self.source_note else []
@@ -210,6 +214,7 @@ class OpenAITutor:
             "input": [{"role": "user", "content": content}],
             "max_output_tokens": self.max_output_tokens,
             "store": False,
+            **({"reasoning": {"effort": self.reasoning_effort}} if self.reasoning_effort else {}),
             "text": {
                 "format": {
                     "type": "json_schema",
@@ -227,6 +232,7 @@ class OpenAITutor:
             r.raise_for_status()
             body = r.json()
             used = body["usage"]
+            self.last_usage = used
             settle(used["input_tokens"], used["output_tokens"])
         usage = Usage(
             provider="openai",

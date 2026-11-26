@@ -96,16 +96,35 @@ MIN_SUPPORT = 0.5
 
 
 def supported_by(claim: str, quotes: Sequence[str]) -> bool:
-    """At least half of the claim's content words (3+ letters) appear in its cited excerpts.
+    """Every number in the claim appears in its cited excerpts, and at least half of its
+    content words (3+ letters, numbers excluded) do too. Bangla and Latin digits compare equal.
 
-    ponytail: lexical proxy for entailment. It rejects invented terms and unrelated claims, not
-    subtle misreadings; an NLI or model-judge check plus teacher review is the upgrade path.
+    A claim made only of numbers ("1/5 + 2/5 = 3/5") is judged by its numbers alone. A claim
+    that introduces a number its excerpts lack is rejected: a miscomputed or invented value.
+
+    ponytail: lexical proxy for entailment. It rejects invented terms, numbers and unrelated
+    claims, not subtle misreadings; an NLI or model-judge check plus teacher review is the
+    upgrade path.
     """
-    from services.api.retrieval import tokens
+    from services.api.retrieval import BN_DIGITS, tokens
 
-    words = {t for t in tokens(claim) if len(t) >= 3}
-    source = {t for q in quotes for t in tokens(q)}
-    return bool(words) and len(words & source) / len(words) >= MIN_SUPPORT
+    def split(text: str) -> tuple[set[str], set[str]]:
+        found = [t.translate(BN_DIGITS) for t in tokens(text)]
+        return {t for t in found if t.isdigit()}, {
+            t for t in found if len(t) >= 3 and not t.isdigit()
+        }
+
+    numbers, words = split(claim)
+    source_numbers, source_words = set(), set()
+    for q in quotes:
+        n, w = split(q)
+        source_numbers |= n
+        source_words |= {t.translate(BN_DIGITS) for t in tokens(q)}
+    if not numbers <= source_numbers or not (numbers or words):
+        return False
+    if numbers and len(words) <= 1:
+        return True  # a worked example: "1/5 + 2/5 = 3/5", "উদাহরণ: ১/২ + ১/৪ = ৩/৪"
+    return len(words & source_words) / len(words) >= MIN_SUPPORT
 
 
 def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
