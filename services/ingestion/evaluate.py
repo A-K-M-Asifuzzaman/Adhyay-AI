@@ -67,6 +67,14 @@ class Extractive:
         return {"status": "grounded", "claims": [{"text": first, "evidence": [label]}]}, None
 
 
+def prompt_size(question: str, language: str, quotes: dict[str, str]) -> int:
+    from services.api.openai_tutor import INSTRUCTIONS, LANGUAGES, count_tokens, render
+
+    return count_tokens(
+        render(INSTRUCTIONS.format(language=LANGUAGES[language]), question, quotes), "gpt-5.4-mini"
+    )
+
+
 def check_gold(book: dict, pages: dict[int, str]) -> None:
     for item in book["questions"]:
         text = " ".join(pages.get(p, "") for p in item["pages"]).casefold()
@@ -127,9 +135,11 @@ async def evaluate(data: Path, gold_path: Path, tutor, embedder, k: int) -> dict
         # Answer quality over the hybrid top-k.
         text_of = {d.id: d.text for d in docs}
         answered = supported = relevant_citations = citations = abstained_neg = 0
+        prompt_tokens = []
         for item, hybrid in positives:
             ids = hybrid.ids[:k] if gate.supported(hybrid) else []
             quotes = {f"E{i + 1}": text_of[d] for i, d in enumerate(ids)}
+            prompt_tokens.append(prompt_size(item["q"], book["language"], quotes))
             reply, _ = await tutor.ask(item["q"], book["language"], quotes)
             if reply["status"] != "grounded" or not reply["claims"]:
                 continue
@@ -174,6 +184,9 @@ async def evaluate(data: Path, gold_path: Path, tutor, embedder, k: int) -> dict
                     if citations
                     else None,
                     "abstained_negative": round(abstained_neg / m, 3),
+                    # Exact o200k_base size of the prompt a GPT-5 model would receive.
+                    "prompt_tokens_mean": round(sum(prompt_tokens) / n),
+                    "prompt_tokens_max": max(prompt_tokens),
                 },
             }
         )

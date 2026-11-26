@@ -86,7 +86,9 @@
     "answered": 1.0,
     "verifier_pass": 1.0,
     "citations_on_gold_pages": 0.733,
-    "abstained_negative": 1.0
+    "abstained_negative": 1.0,
+    "prompt_tokens_mean": 1237,
+    "prompt_tokens_max": 1373
    }
   },
   {
@@ -172,7 +174,9 @@
     "answered": 1.0,
     "verifier_pass": 1.0,
     "citations_on_gold_pages": 0.733,
-    "abstained_negative": 0.8
+    "abstained_negative": 0.8,
+    "prompt_tokens_mean": 474,
+    "prompt_tokens_max": 600
    }
   }
  ],

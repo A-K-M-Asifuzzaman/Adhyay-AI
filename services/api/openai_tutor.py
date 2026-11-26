@@ -144,6 +144,12 @@ SCHEMA = {
 }
 
 
+def render(instructions: str, question: str, quotes: dict[str, str]) -> str:
+    """The user message (prefixed with the instructions when sizing a whole prompt)."""
+    excerpts = "\n\n".join(f"[{k}] {q}" for k, q in quotes.items())
+    return instructions + f"Textbook excerpts:\n{excerpts}\n\nStudent question: {question}"
+
+
 def output_text(body: dict) -> str:
     if body.get("status") != "completed":
         raise ValueError(f"response {body.get('status')}")
@@ -196,9 +202,8 @@ class OpenAITutor:
 
     async def ask(self, question: str, language: str, quotes: dict[str, str]) -> tuple[dict, Usage]:
         """One structured call over labelled excerpts. Returns the parsed reply and its usage."""
-        excerpts = "\n\n".join(f"[{k}] {q}" for k, q in quotes.items())
         instructions = INSTRUCTIONS.format(language=LANGUAGES[language])
-        content = f"Textbook excerpts:\n{excerpts}\n\nStudent question: {question}"
+        content = render("", question, quotes)
         request = {
             "model": self.model,
             "instructions": instructions,
