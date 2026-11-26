@@ -196,6 +196,10 @@ def ocr_page(pdf: Path, index: int, lang: str) -> dict:
 
 
 def ocr(data: Path, only: list[str] | None, jobs: int) -> None:
+    """OCR metadata goes to a sidecar (ocr/<token>.meta.json), never the manifest, so this can
+    run while `fetch` is still writing manifest.json."""
+    from pypdf import PdfReader
+
     doc = load(data)
     version = subprocess.run(["tesseract", "--version"], capture_output=True, text=True)
     engine = version.stdout.splitlines()[0]
@@ -205,43 +209,63 @@ def ocr(data: Path, only: list[str] | None, jobs: int) -> None:
         pdf, target = data / "pdf" / f"{f['token']}.pdf", out / f"{f['token']}.jsonl"
         if not pdf.exists() or target.exists():
             continue
+        count = len(PdfReader(pdf).pages)
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-            pages = list(
-                pool.map(lambda i: ocr_page(pdf, i, f["ocr_lang"]), range(f["page_count"]))
-            )
+            pages = list(pool.map(lambda i: ocr_page(pdf, i, f["ocr_lang"]), range(count)))
         tmp = target.with_suffix(".part")
         tmp.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pages))
         tmp.rename(target)
         confs = [p["mean_confidence"] for p in pages if p["mean_confidence"] is not None]
-        f["ocr"] = {
+        meta = {
             "engine": engine,
             "lang": f["ocr_lang"],
             "dpi": OCR_DPI,
             "at": now(),
+            "pages": count,
             "mean_confidence": round(sum(confs) / len(confs), 1) if confs else None,
             "empty_pages": sum(1 for p in pages if not p["text"].strip()),
             "state": "unreviewed_ocr",
         }
+        (out / f"{f['token']}.meta.json").write_text(json.dumps(meta, indent=1))
         print(
-            f"ocr {f['token']} {f['title']}: {len(pages)} pages, conf {f['ocr']['mean_confidence']}",
+            f"ocr {f['token']} {f['title']}: {count} pages, conf {meta['mean_confidence']}",
             flush=True,
         )
-        (data / "manifest.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1))
+
+
+PARAGRAPH = re.compile(r"\S(?:.*?\S)?(?=\s*\n\s*\n|\s*\Z)", re.S)
+WORDS = re.compile(r"\S+")
 
 
 def chunk_page(text: str, max_tokens: int, enc) -> list[tuple[int, int]]:
-    """Paragraph-packed spans (code-point offsets into the page text), each <= max_tokens."""
-    spans, start, end = [], None, None
-    for m in re.finditer(r"\S(?:.*?\S)?(?=\n\s*\n|\s*\Z)", text, re.S):
-        if start is not None and len(enc.encode(text[start : m.end()])) > max_tokens:
-            spans.append((start, end))
-            start = None
-        if start is None:
-            start = m.start()
-        end = m.end()
-    if start is not None:
-        spans.append((start, end))
-    return spans
+    """Paragraph-packed spans (code-point offsets into the page text), each <= max_tokens.
+
+    A paragraph longer than the limit is packed word by word instead.
+    """
+
+    def fits(start: int, end: int) -> bool:
+        return len(enc.encode(text[start:end])) <= max_tokens
+
+    def pack(spans) -> list[tuple[int, int]]:
+        out, start, end = [], None, None
+        for s, e in spans:
+            if start is not None and not fits(start, e):
+                out.append((start, end))
+                start = None
+            if start is None:
+                start = s
+            end = e
+        if start is not None:
+            out.append((start, end))
+        return out
+
+    units = []
+    for p in PARAGRAPH.finditer(text):
+        if fits(*p.span()):
+            units.append(p.span())
+        else:
+            units += pack(w.span() for w in WORDS.finditer(text, p.start(), p.end()))
+    return pack(units)
 
 
 def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
@@ -271,6 +295,7 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
 
 
 def count(data: Path) -> dict:
+    metas = [json.loads(p.read_text()) for p in sorted((data / "ocr").glob("*.meta.json"))]
     files = [f for f in load(data)["files"] if (data / "ocr" / f"{f['token']}.jsonl").exists()]
     n = tokens = 0
     per: dict[str, int] = {}
@@ -282,7 +307,7 @@ def count(data: Path) -> dict:
         "encoding": ENCODING,
         "chunk_tokens": CHUNK_TOKENS,
         "files": len(files),
-        "pages": sum(f["page_count"] for f in files),
+        "pages": sum(m["pages"] for m in metas),
         "chunks": n,
         "tokens": tokens,
         "per_file": per,
