@@ -110,10 +110,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themeSystem => 'সিস্টেম';
 
   @override
-  String get themeLight => 'দিনের আলো';
+  String get themeLight => 'আলো';
 
   @override
-  String get themeDark => 'রাতের আকাশ';
+  String get themeDark => 'অন্ধকার';
 
   @override
   String get languageTitle => 'ভাষা';
@@ -917,4 +917,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get photoFailed =>
       'ছবিটি পড়া বা সংরক্ষণ করা যায়নি। আবার চেষ্টা করো।';
+
+  @override
+  String get readerMarkedReadQueued =>
+      'এই ডিভাইসে পড়া শেষ চিহ্নিত হয়েছে। অনলাইনে এলে তোমার অগ্রগতিতে যোগ হবে।';
 }

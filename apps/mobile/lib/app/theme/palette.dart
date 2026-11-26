@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 /// Adhyay colour tokens. Widgets read these through `context.palette`, never raw hex.
 ///
-/// Values follow the Living Atlas direction selected in Phase 0B (monsoon paper and river
-/// teal by day, night atlas by dark). Contrast of every text and boundary pair is enforced
-/// by `test/theme/contrast_test.dart`.
+/// Identity: **Jamdani**, after Bangladesh's hand-woven muslin: indigo grounds woven with
+/// marigold and terracotta thread. Jamdani Day is cotton paper and indigo ink; Jamdani
+/// Night is an indigo dark where marigold carries the action. Contrast of every text and
+/// boundary pair is enforced by `test/theme/contrast_test.dart`.
 @immutable
 class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   const AdhyayPalette({
@@ -25,6 +26,11 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
     required this.highlight,
     required this.danger,
     required this.success,
+    required this.ink,
+    required this.accent,
+    required this.onAccent,
+    required this.hero,
+    required this.onHero,
     required this.regions,
   });
 
@@ -34,7 +40,7 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   /// Quiet fill for grouped rows and inactive chips.
   final Color surfaceMuted;
 
-  /// Decorative dividers, card edges and map contours (not relied on to convey state).
+  /// Decorative dividers and quiet card edges (not relied on to convey state).
   final Color border;
 
   /// Input outlines and other component boundaries that must reach 3:1.
@@ -42,7 +48,7 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   final Color textPrimary;
   final Color textSecondary;
 
-  /// Primary action fill (the river).
+  /// Primary action fill.
   final Color action;
   final Color onAction;
 
@@ -55,73 +61,94 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   /// Charts and illustrations only. Never body text on light surfaces.
   final Color science;
 
-  /// Source reference marks (shapla pink). Text on it uses [onSignal].
+  /// Source reference marks (terracotta). Text on it uses [onSignal].
   final Color signal;
   final Color onSignal;
 
-  /// Background behind a cited passage; body text stays [textPrimary] on it.
+  /// Background behind a cited passage (marigold wash); body text stays [textPrimary].
   final Color highlight;
   final Color danger;
   final Color success;
 
-  /// Subject region hues for map illustration, in catalogue order. Fills only.
+  /// The woven outline and hard shadow of signature surfaces.
+  final Color ink;
+
+  /// Marigold thread: badges, progress marks and motif accents. Text on it: [onAccent].
+  final Color accent;
+  final Color onAccent;
+
+  /// Deep indigo ground of hero panels in both themes, with its text colour.
+  final Color hero;
+  final Color onHero;
+
+  /// Subject region hues for illustration, in catalogue order. Fills only.
   final List<Color> regions;
 
-  /// Daylight: monsoon paper.
+  /// Jamdani Day: cotton paper, indigo ink.
   static const light = AdhyayPalette(
-    canvas: Color(0xFFEDF1EA),
-    surface: Color(0xFFFAFBF7),
-    surfaceMuted: Color(0xFFE4EBE3),
-    border: Color(0xFFC9D4CB),
-    outlineStrong: Color(0xFF6E837E),
-    textPrimary: Color(0xFF14272A),
-    textSecondary: Color(0xFF4A5D5F),
-    action: Color(0xFF0C6B73),
+    canvas: Color(0xFFF6F1E6),
+    surface: Color(0xFFFFFCF5),
+    surfaceMuted: Color(0xFFEDE5D3),
+    border: Color(0xFFD9CDB6),
+    outlineStrong: Color(0xFF7A6C55),
+    textPrimary: Color(0xFF16113A),
+    textSecondary: Color(0xFF4A4364),
+    action: Color(0xFF3522C7),
     onAction: Color(0xFFFFFFFF),
-    actionSoft: Color(0xFFD3E6E1),
-    actionInk: Color(0xFF0A5D64),
-    science: Color(0xFF2C8C93),
-    signal: Color(0xFFAD2F68),
+    actionSoft: Color(0xFFE3DEFF),
+    actionInk: Color(0xFF2E1CB0),
+    science: Color(0xFFE59A00),
+    signal: Color(0xFFB23A0E),
     onSignal: Color(0xFFFFFFFF),
-    highlight: Color(0xFFF6DDE8),
-    danger: Color(0xFFA12E29),
-    success: Color(0xFF2A6F3E),
+    highlight: Color(0xFFFFE4AE),
+    danger: Color(0xFFB3261E),
+    success: Color(0xFF1C6E46),
+    ink: Color(0xFF16113A),
+    accent: Color(0xFFFFB81C),
+    onAccent: Color(0xFF16113A),
+    hero: Color(0xFF1E1758),
+    onHero: Color(0xFFFFFCF5),
     regions: [
-      Color(0xFFAD2F68),
-      Color(0xFF3A57A0),
-      Color(0xFF94650F),
-      Color(0xFF0C6B73),
-      Color(0xFF9A4F2C),
-      Color(0xFF5A5F9C),
+      Color(0xFF3522C7),
+      Color(0xFFB23A0E),
+      Color(0xFFE59A00),
+      Color(0xFF0E7C78),
+      Color(0xFF8E2E8C),
+      Color(0xFF2F6FDB),
     ],
   );
 
-  /// Night Sky: night atlas.
+  /// Jamdani Night: indigo dark, marigold action.
   static const dark = AdhyayPalette(
-    canvas: Color(0xFF0D191A),
-    surface: Color(0xFF162829),
-    surfaceMuted: Color(0xFF1F3537),
-    border: Color(0xFF2C4443),
-    outlineStrong: Color(0xFF6A817E),
-    textPrimary: Color(0xFFE5EDE8),
-    textSecondary: Color(0xFFA2B4B0),
-    action: Color(0xFF5CC6BF),
-    onAction: Color(0xFF062022),
-    actionSoft: Color(0xFF173A3B),
-    actionInk: Color(0xFF7FD6CF),
-    science: Color(0xFF4FB3AD),
-    signal: Color(0xFFF08DB5),
-    onSignal: Color(0xFF2A0716),
-    highlight: Color(0xFF4A2537),
-    danger: Color(0xFFFF9A8F),
-    success: Color(0xFF7FD39A),
+    canvas: Color(0xFF0E0B22),
+    surface: Color(0xFF18143A),
+    surfaceMuted: Color(0xFF221D4B),
+    border: Color(0xFF352E66),
+    outlineStrong: Color(0xFF8C84C4),
+    textPrimary: Color(0xFFF5F2FF),
+    textSecondary: Color(0xFFBDB6DE),
+    action: Color(0xFFFFC23A),
+    onAction: Color(0xFF1A1200),
+    actionSoft: Color(0xFF3A3165),
+    actionInk: Color(0xFFFFD271),
+    science: Color(0xFF8C7BFF),
+    signal: Color(0xFFFF8F63),
+    onSignal: Color(0xFF2A0A00),
+    highlight: Color(0xFF4D3A12),
+    danger: Color(0xFFFF8E85),
+    success: Color(0xFF6EDB9E),
+    ink: Color(0xFF000000),
+    accent: Color(0xFFFFC23A),
+    onAccent: Color(0xFF1A1200),
+    hero: Color(0xFF2A2170),
+    onHero: Color(0xFFF5F2FF),
     regions: [
-      Color(0xFFF08DB5),
-      Color(0xFF92A9F0),
-      Color(0xFFE2B45A),
-      Color(0xFF5CC6BF),
-      Color(0xFFE39A72),
-      Color(0xFFA7ACE8),
+      Color(0xFF9C8CFF),
+      Color(0xFFFF8F63),
+      Color(0xFFFFC23A),
+      Color(0xFF4FD1C5),
+      Color(0xFFE48AE2),
+      Color(0xFF7FB2FF),
     ],
   );
 
@@ -150,6 +177,11 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
       highlight: mix(highlight, other.highlight),
       danger: mix(danger, other.danger),
       success: mix(success, other.success),
+      ink: mix(ink, other.ink),
+      accent: mix(accent, other.accent),
+      onAccent: mix(onAccent, other.onAccent),
+      hero: mix(hero, other.hero),
+      onHero: mix(onHero, other.onHero),
       regions: [
         for (var i = 0; i < regions.length; i++)
           mix(regions[i], other.regions[i]),

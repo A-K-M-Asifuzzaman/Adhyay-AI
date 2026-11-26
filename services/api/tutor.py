@@ -1,48 +1,28 @@
 """Durable demo turns, exact verification, bounded provider calls and side-effect-free SSE replay."""
 
 import asyncio
-import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Header, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 
 from services.api.grounding import verify_answer
-from services.api.reader import DB, User, evidence, missing, validate_scope
+from services.api.reader import evidence, validate_scope
+from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
 from services.api.sources import TutorSessionRow, TutorTurnRow, checked_pdf
 from pydantic import TypeAdapter
 
-Key = Annotated[
-    str,
-    Header(alias="Idempotency-Key", min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$"),
-]
 MAX_TURNS_PER_MINUTE = 30
 MAX_SESSIONS_PER_DAY = 100
 PROVIDER_TIMEOUT_SECONDS = 2.0
 EVENT = TypeAdapter(StreamEvent)
-
-
-def fingerprint(body) -> str:
-    return hashlib.sha256(body.model_dump_json().encode()).hexdigest()
-
-
-def owner_lock(db, uid):
-    # One bounded lock per owner serializes quota checks and idempotency across workers.
-    lock = int.from_bytes(hashlib.sha256(uid.encode()).digest()[:8], "big", signed=True)
-    db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock})
-
-
-def replay(row, fp, code):
-    if row.fingerprint != fp:
-        raise ApiError(409, ErrorCode.conflict, "Idempotency key reused with different input.")
-    return JSONResponse(row.response, code, headers={"X-Request-ID": row.response["request_id"]})
 
 
 def event_data(answer, turn_id):

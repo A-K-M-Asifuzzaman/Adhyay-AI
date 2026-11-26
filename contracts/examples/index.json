@@ -48,6 +48,11 @@
       "status": "mock"
     },
     {
+      "fixture": "offline-pack.json",
+      "operation": "getOfflinePack",
+      "status": "mock"
+    },
+    {
       "fixture": "citation.json",
       "operation": "getCitation",
       "status": "mock"

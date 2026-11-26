@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
-import '../../../app/theme/palette.dart';
-import '../../../core/content/models.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../app/theme/palette.dart';
+import '../../core/content/models.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../core/navigation/routes.dart';
 
 /// One section as a stop on the chapter's river. A Material ListTile, so the whole row is
 /// the 48dp+ target and its tap action reaches screen readers unchanged.
@@ -22,16 +22,22 @@ class SectionTile extends StatelessWidget {
       minTileHeight: 56,
       selected: current,
       selectedColor: p.textPrimary,
+      // A diamond knot, as on the Home map; the section being read is marigold.
       leading: ExcludeSemantics(
-        child: Container(
-          width: 20,
-          height: 20,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: current ? p.action : p.surface,
-            border: Border.all(
-              color: current ? p.action : p.outlineStrong,
-              width: 1.5,
+        child: SizedBox.square(
+          dimension: 24,
+          child: Center(
+            child: Transform.rotate(
+              angle: 0.785398,
+              child: Container(
+                width: 15,
+                height: 15,
+                decoration: BoxDecoration(
+                  color: current ? p.accent : p.surface,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: p.textPrimary, width: 1.6),
+                ),
+              ),
             ),
           ),
         ),

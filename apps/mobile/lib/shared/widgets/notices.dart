@@ -53,18 +53,14 @@ class _DemoNoticeState extends State<DemoNotice> {
     final text = Theme.of(context).textTheme;
     final style = text.bodyMedium!.copyWith(color: p.textPrimary);
     final details = widget.details;
-    return Container(
+    final radius = BorderRadius.circular(Radii.control);
+    final panel = Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
-        Space.md,
+        Space.md + 6,
         Space.md,
         details == null ? Space.md : Space.xs,
         Space.md,
-      ),
-      decoration: BoxDecoration(
-        color: p.surfaceMuted,
-        borderRadius: BorderRadius.circular(Radii.control),
-        border: Border.all(color: p.outlineStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,6 +105,29 @@ class _DemoNoticeState extends State<DemoNotice> {
         ],
       ),
     );
+    // A marigold thread down the leading edge, inside a uniformly bordered panel.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surfaceMuted,
+        borderRadius: radius,
+        border: Border.all(color: p.outlineStrong),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            panel,
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              child: ColoredBox(color: p.accent),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -127,16 +146,17 @@ class DemoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.control),
-        border: Border.all(color: p.outlineStrong),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
+      decoration: ShapeDecoration(
+        color: p.accent,
+        shape: StadiumBorder(side: BorderSide(color: p.ink, width: 1.2)),
       ),
       child: Text(
         AppLocalizations.of(context).demoBadge,
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium!.copyWith(color: p.textPrimary),
+        style: Theme.of(context).textTheme.labelMedium!.copyWith(
+          color: p.onAccent,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

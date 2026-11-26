@@ -1335,6 +1335,149 @@
         }
       }
     },
+    "/v1/catalog/books/{book_id}/offline": {
+      "get": {
+        "operationId": "getOfflinePack",
+        "summary": "getOfflinePack",
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "required": true,
+            "description": "The exact revision to pack; any other returns 404.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_OfflinePack_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/catalog/citations/{citation_id}": {
       "get": {
         "operationId": "getCitation",
@@ -5103,6 +5246,40 @@
         "title": "Envelope[LearningEvent]",
         "type": "object"
       },
+      "Envelope_OfflinePack_": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OfflinePack"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[OfflinePack]",
+        "type": "object"
+      },
       "Envelope_Page_AttemptSummary__": {
         "additionalProperties": false,
         "properties": {
@@ -6059,6 +6236,55 @@
           "policy_version"
         ],
         "title": "MasteryItem",
+        "type": "object"
+      },
+      "OfflinePack": {
+        "additionalProperties": false,
+        "description": "One exact revision, complete, for reading without a connection.",
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/Book"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/Chapter"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Section"
+              },
+              "type": "array"
+            },
+            "title": "Sections",
+            "type": "object"
+          },
+          "pages": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SourcePage"
+            },
+            "title": "Pages",
+            "type": "object"
+          },
+          "citations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "object"
+          }
+        },
+        "required": [
+          "book",
+          "chapters",
+          "sections",
+          "pages",
+          "citations"
+        ],
+        "title": "OfflinePack",
         "type": "object"
       },
       "Option": {

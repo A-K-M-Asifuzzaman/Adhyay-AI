@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -14,12 +13,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../tutor/application/teacher_controller.dart';
-import '../../tutor/data/tutor_repository.dart';
-import '../../practice/data/practice_repository.dart';
-import '../application/reader_position.dart';
 import 'pdf_page_image.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/progress/reading_recorder.dart';
+import '../../../core/navigation/routes.dart';
 
 /// A section of the book as an editorial page: provenance first, then the structured
 /// blocks with links to each original page, then the way to ask about it.
@@ -171,8 +170,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   void _ask(_Found found) {
     _save();
     ref
-        .read(teacherProvider.notifier)
-        .setScope(scopeFor(ref, found.book, found.chapter));
+        .read(askAboutProvider.notifier)
+        .ask(scopeFor(ref, found.book, found.chapter));
     context.go(Routes.teacher);
   }
 }
@@ -213,15 +212,22 @@ class _SectionBody extends ConsumerWidget {
   final VoidCallback onAsk;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _layout(context, ref, constraints.maxWidth),
+  );
+
+  Widget _layout(BuildContext context, WidgetRef ref, double available) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final p = context.palette;
     final glossary = ref.watch(glossaryProvider).value ?? const [];
     final section = found.section;
     final blocks = section.blocks;
-    final width = MediaQuery.sizeOf(context).width;
-    final side = math.max(Space.gutter, (width - 680) / 2);
+    // Wide: the original pages move into a pinned panel beside the text.
+    final wide = available >= Breakpoints.wide;
+    final textWidth = wide ? available - _panelWidth : available;
+    final side = math.max(Space.gutter, (textWidth - 680) / 2);
     final terms = <GlossaryEntry>{
       for (final b in blocks ?? const <ContentBlock>[])
         if (b.kind == ContentBlock.paragraph)
@@ -272,10 +278,11 @@ class _SectionBody extends ConsumerWidget {
       children.addAll([
         Text(l10n.readerPdfOnlyTitle, style: text.titleMedium),
         Text(l10n.readerPdfOnlyBody, style: text.bodyMedium),
-        for (final pageId in section.sourcePageIds) ...[
-          const SizedBox(height: Space.lg),
-          _OriginalPageSlot(book: found.book, pageId: pageId, caption: null),
-        ],
+        if (!wide)
+          for (final pageId in section.sourcePageIds) ...[
+            const SizedBox(height: Space.lg),
+            _OriginalPageSlot(book: found.book, pageId: pageId, caption: null),
+          ],
       ]);
     } else {
       String? lastPage;
@@ -305,7 +312,12 @@ class _SectionBody extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: Space.lg),
             child: GlossaryText(block.text, glossary: glossary),
           ),
-          // pdf_fallback and any kind this client does not know: show the original page.
+          // pdf_fallback and any kind this client does not know: show the original page
+          // (wide: it is in the panel already, so only its text is repeated here).
+          _ when wide => Padding(
+            padding: const EdgeInsets.only(bottom: Space.lg),
+            child: Text(block.text, style: readingStyle(p)),
+          ),
           _ => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
             child: _OriginalPageSlot(
@@ -363,21 +375,50 @@ class _SectionBody extends ConsumerWidget {
                   context.go(Routes.section(next.chapterId, next.id)),
               child: Text(l10n.readerNext),
             )
-          else if (ref.watch(practiceRepositoryProvider) != null &&
-              found.book.offlineSince == null)
+          else if (ref.watch(usesApiProvider))
             _MarkRead(found: found),
         ],
       ),
       const SizedBox(height: Space.xxl),
     ]);
 
-    return ListView(
+    final reading = ListView(
       controller: controller,
       padding: EdgeInsets.fromLTRB(side, Space.md, side, Space.lg),
       children: children,
     );
+    if (!wide || section.sourcePageIds.isEmpty) return reading;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: reading),
+        Container(
+          width: _panelWidth,
+          decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            border: Border(left: BorderSide(color: p.border)),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.all(Space.lg),
+            children: [
+              for (final pageId in section.sourcePageIds) ...[
+                _OriginalPageSlot(
+                  book: found.book,
+                  pageId: pageId,
+                  caption: null,
+                ),
+                const SizedBox(height: Space.lg),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
+
+/// The original pages beside the text in a wide layout.
+const _panelWidth = 400.0;
 
 /// At the end of a chapter's last section: records the chapter as read on the server.
 class _MarkRead extends ConsumerStatefulWidget {
@@ -390,7 +431,10 @@ class _MarkRead extends ConsumerStatefulWidget {
 }
 
 class _MarkReadState extends ConsumerState<_MarkRead> {
-  bool _busy = false, _done = false;
+  bool _busy = false;
+
+  /// Null until marked; then whether it reached the server (false: queued on device).
+  bool? _synced;
   Object? _error;
 
   Future<void> _mark() async {
@@ -399,11 +443,10 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
       _error = null;
     });
     try {
-      await ref
+      final synced = await ref
           .read(readingRecorderProvider)
           .completed(widget.found.book, widget.found.chapter.id);
-      ref.invalidate(progressProvider);
-      if (mounted) setState(() => _done = true);
+      if (mounted) setState(() => _synced = synced);
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -414,11 +457,11 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (_done) {
+    if (_synced case final synced?) {
       return Semantics(
         liveRegion: true,
         child: Text(
-          l10n.readerMarkedRead,
+          synced ? l10n.readerMarkedRead : l10n.readerMarkedReadQueued,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       );

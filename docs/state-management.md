@@ -16,6 +16,8 @@ Repositories (Provider)            contentRepository, tutorRepository, practiceR
   │                                offlineLibrary, photoStore
 Infrastructure (Provider)          apiClient (Dio + AuthInterceptor), authGateway,
                                    sharedPreferences, pdfPageRenderer, offline/photo storage
+Cross-feature state (core)         askAboutProvider, citedSourcesProvider, readerPositionProvider,
+                                   readingRecorderProvider (+ readingSyncProvider)
 ```
 
 ## Ownership: the rule that prevents leaks between learners
@@ -41,12 +43,20 @@ Infrastructure (Provider)          apiClient (Dio + AuthInterceptor), authGatewa
 | Device capability present or not | Provider overridden in `main`, null in tests and builds without it | `offlineStorageProvider`, `photoStorageProvider` |
 | Test seams | `overrideWithValue` / `overrideWith` | HTTP adapter, auth gateway, PDF renderer, photo source |
 
+## Talking across features without importing them
+
+Features never import each other (`test/architecture/layering_test.dart`). When one feature needs to tell another something, it goes through a `core` provider:
+
+- Home and the reader set `askAboutProvider` when the learner taps "ask"; the teacher starts from it and follows changes.
+- The teacher publishes its current answer's citations to `citedSourcesProvider`; the source page reads them. It publishes only on real turn changes, never during a build.
+- The reader records reading through `readingRecorderProvider` (an offline-safe queue). Each delivery bumps `readingSyncProvider`, which the progress screen watches.
+
 ## What is persisted where
 
 | State | Persistence |
 |---|---|
 | Theme, language | `shared_preferences` (device-wide, not learner data) |
-| Class choice, reading position | `shared_preferences` under `private.<uid>.` |
+| Class choice, reading position, undelivered reading events | `shared_preferences` under `private.<uid>.` |
 | Downloads, photos | Files in application-support storage, per learner |
 | Everything else | Memory, or the server |
 

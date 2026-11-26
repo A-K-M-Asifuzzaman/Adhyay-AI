@@ -19,7 +19,7 @@ void main() {
     await openProfile(tester);
     expect(themeMode(tester), ThemeMode.system);
 
-    await tester.tap(find.text('Night Sky'));
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(themeMode(tester), ThemeMode.dark);
     expect(prefs.getString('settings.theme_mode'), 'dark');

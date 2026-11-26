@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -16,12 +15,13 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../curriculum/presentation/section_tile.dart';
-import '../../reader/application/reader_position.dart';
-import '../../tutor/application/teacher_controller.dart';
-import '../../tutor/data/tutor_repository.dart';
+import '../../../shared/widgets/section_tile.dart';
+import '../../../shared/widgets/jamdani.dart';
 import 'atlas_map.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/navigation/routes.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -33,19 +33,8 @@ class HomeScreen extends ConsumerWidget {
     return TabPage(
       eyebrow: const _Wordmark(),
       title: l10n.homeHeadline,
-      children: [
-        const SizedBox(height: Space.md),
-        Text(
-          l10n.homeSubtitle,
-          style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),
-        ),
-        const SizedBox(height: Space.xl),
-        AsyncValueView(
-          value: ref.watch(bookOutlineProvider),
-          onRetry: () => retryCatalogue(ref),
-          error: catalogueProblem,
-          data: (outline) => _BookJourney(outline: outline),
-        ),
+      aside: [
+        const _BookChapters(),
         SectionHeader(l10n.homeHowTitle),
         AdhyayCard(
           child: _EvidenceTrail(
@@ -72,6 +61,20 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ],
+      children: [
+        const SizedBox(height: Space.md),
+        Text(
+          l10n.homeSubtitle,
+          style: text.bodyLarge!.copyWith(color: context.palette.textSecondary),
+        ),
+        const SizedBox(height: Space.xl),
+        AsyncValueView(
+          value: ref.watch(bookOutlineProvider),
+          onRetry: () => retryCatalogue(ref),
+          error: catalogueProblem,
+          data: (outline) => _BookJourney(outline: outline),
         ),
       ],
     );
@@ -130,10 +133,30 @@ class _BookJourney extends ConsumerWidget {
             // The panel overlaps the map's lower edge so the map reads as ground.
             Padding(
               padding: EdgeInsets.only(top: mapHeight - 36),
-              child: panel,
+              child: SizedBox(width: double.infinity, child: panel),
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// The book's sections as a list: the accessible equivalent of the map.
+class _BookChapters extends ConsumerWidget {
+  const _BookChapters();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final position = ref.watch(readerPositionProvider);
+    final outline = ref.watch(bookOutlineProvider).value;
+    if (outline == null) return const SizedBox.shrink();
+    final stops = [for (final (_, sections) in outline.chapters) ...sections];
+    if (stops.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         SectionHeader(l10n.homeChaptersTitle),
         Wrap(
           spacing: Space.sm,
@@ -146,7 +169,7 @@ class _BookJourney extends ConsumerWidget {
             if (outline.book.isDemonstration) const DemoBadge(),
           ],
         ),
-        for (final (_, s) in stops)
+        for (final s in stops)
           SectionTile(section: s, current: s.id == position?.sectionId),
       ],
     );
@@ -171,39 +194,28 @@ class _ContinuePanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        Space.lg,
-        Space.lg,
-        Space.lg,
-        Space.lg,
-      ),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.border),
-        boxShadow: [
-          BoxShadow(
-            color: p.textPrimary.withValues(alpha: 0.08),
-            offset: const Offset(0, 10),
-            blurRadius: 28,
-          ),
-        ],
-      ),
+    return HeroPanel(
+      padding: const EdgeInsets.all(Space.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             resuming ? l10n.homeContinueTitle : l10n.homeStartTitle,
-            style: text.labelMedium,
+            style: text.labelLarge!.copyWith(color: p.accent),
           ),
           const SizedBox(height: Space.xs),
           Text(
             section.title,
-            style: text.headlineSmall,
+            style: text.headlineMedium!.copyWith(color: p.onHero),
             textScaler: headingScaler(context),
           ),
-          Text('${book.title}, ${chapter.title}', style: text.bodyMedium),
+          const SizedBox(height: Space.xs),
+          Text(
+            '${book.title}, ${chapter.title}',
+            style: text.bodyMedium!.copyWith(
+              color: p.onHero.withValues(alpha: 0.86),
+            ),
+          ),
           const SizedBox(height: Space.lg),
           Wrap(
             spacing: Space.sm,
@@ -220,8 +232,8 @@ class _ContinuePanel extends ConsumerWidget {
               OutlinedButton(
                 onPressed: () {
                   ref
-                      .read(teacherProvider.notifier)
-                      .setScope(scopeFor(ref, book, chapter));
+                      .read(askAboutProvider.notifier)
+                      .ask(scopeFor(ref, book, chapter));
                   context.go(Routes.teacher);
                 },
                 child: Text(l10n.homeAskAction),
@@ -291,16 +303,14 @@ class _EvidenceTrail extends StatelessWidget {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(
-                          color: p.actionSoft,
-                          borderRadius: BorderRadius.circular(Radii.control),
+                        decoration: ShapeDecoration(
+                          color: p.accent,
+                          shape: CircleBorder(
+                            side: BorderSide(color: p.ink, width: 1.5),
+                          ),
                         ),
                         child: ExcludeSemantics(
-                          child: Icon(
-                            steps[i].$1,
-                            size: 20,
-                            color: p.actionInk,
-                          ),
+                          child: Icon(steps[i].$1, size: 20, color: p.onAccent),
                         ),
                       ),
                       if (i < steps.length - 1)
@@ -310,7 +320,7 @@ class _EvidenceTrail extends StatelessWidget {
                             margin: const EdgeInsets.symmetric(
                               vertical: Space.xs,
                             ),
-                            color: p.science.withValues(alpha: 0.55),
+                            color: p.ink.withValues(alpha: 0.35),
                           ),
                         ),
                     ],

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers.dart';
 import 'backend_mode_test.dart' show routerOf;
 import 'reader_journey_test.dart' show tapVisible;
+import 'package:adhyay/core/navigation/routes.dart';
 
 late Directory tmp;
 

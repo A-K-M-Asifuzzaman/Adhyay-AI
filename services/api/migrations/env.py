@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine
 
-from services.api import catalog, practice, sources  # noqa: F401  (registers tables on Base.metadata)
+from services.api import catalog, practice, progress, sources  # noqa: F401  (registers tables on Base.metadata)
 from services.api.db import Base
 from services.api.settings import Settings
 

@@ -1,0 +1,92 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "book": {
+      "revision_id": null,
+      "id": "mock-book",
+      "subject_id": "mock-subject",
+      "title": "Synthetic contract fixture — not NCTB",
+      "edition_id": "mock-edition-2026",
+      "edition_year": 2026,
+      "grades": [
+        6
+      ],
+      "medium": "bangla",
+      "track": "general_secondary",
+      "origin_url": null,
+      "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+      "provenance_status": "mock",
+      "rights_status": "synthetic",
+      "ingestion_status": "mock",
+      "pdf_page_count": null
+    },
+    "chapters": [
+      {
+        "revision_id": null,
+        "id": "mock-chapter",
+        "book_id": "mock-book",
+        "title": "Synthetic chapter",
+        "order": 0,
+        "mapping_status": "mock"
+      }
+    ],
+    "sections": {
+      "mock-chapter": [
+        {
+          "revision_id": null,
+          "blocks": null,
+          "id": "mock-section",
+          "chapter_id": "mock-chapter",
+          "title": "Fixture evidence",
+          "source_page_ids": [
+            "mock-page"
+          ]
+        }
+      ]
+    },
+    "pages": {
+      "mock-page": {
+        "revision_id": null,
+        "extraction_method": null,
+        "extraction_confidence": null,
+        "representation": null,
+        "pdf_asset_path": null,
+        "offset_unit": null,
+        "id": "mock-page",
+        "book_id": "mock-book",
+        "edition_id": "mock-edition-2026",
+        "source_kind": "synthetic_fixture",
+        "pdf_page_index": null,
+        "printed_page_label": null,
+        "original_text": "Synthetic evidence for API tests only. The fixture marker is BLUE. This is not an NCTB passage.",
+        "text_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "origin_url": null,
+        "provenance_status": "mock"
+      }
+    },
+    "citations": {
+      "mock-citation": {
+        "revision_id": null,
+        "pdf_asset_path": null,
+        "offset_unit": null,
+        "highlight_mode": null,
+        "id": "mock-citation",
+        "source_chunk_id": "mock-chunk",
+        "source_page_id": "mock-page",
+        "book_id": "mock-book",
+        "edition_id": "mock-edition-2026",
+        "source_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "page_text_sha256": "c2a578f00223609fe670a60039fd9dbe5d2c7d89bc01a78356564ee05718fa5e",
+        "pdf_page_index": null,
+        "printed_page_label": null,
+        "span_start": 39,
+        "span_end": 66,
+        "quote": "The fixture marker is BLUE.",
+        "verification_status": "mock"
+      }
+    }
+  }
+}

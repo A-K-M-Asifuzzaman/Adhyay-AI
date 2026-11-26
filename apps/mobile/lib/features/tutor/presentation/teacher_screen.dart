@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
@@ -15,10 +14,12 @@ import '../../../shared/widgets/adhyay_button.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../reader/application/reader_position.dart';
 import '../application/teacher_controller.dart';
 import '../data/tutor_repository.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/navigation/routes.dart';
 
 /// The AI teacher: a scoped question, staged progress, and an answer whose every claim
 /// points at a source plate that opens the exact original page.

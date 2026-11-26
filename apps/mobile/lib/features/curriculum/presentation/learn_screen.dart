@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
@@ -12,10 +11,12 @@ import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../reader/application/reader_position.dart';
-import 'choose_book_screen.dart';
+import '../../../shared/widgets/jamdani.dart';
 import 'offline_card.dart';
-import 'section_tile.dart';
+import '../../../shared/widgets/section_tile.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/navigation/routes.dart';
 
 /// The library: the active book, its identity and provenance, and every section as a stop.
 class LearnScreen extends ConsumerWidget {
@@ -92,37 +93,54 @@ class BookIdentity extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
+    final wide = MediaQuery.sizeOf(context).width >= 380;
+    final cover = HeroPanel(
+      padding: EdgeInsets.all(wide ? Space.xl : Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                book.title,
+                style: text.headlineSmall!.copyWith(color: p.onHero),
+                textScaler: headingScaler(context),
+              ),
+              if (book.isDemonstration) const DemoBadge(),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
+          Text(
+            l10n.bookMeta(
+              localDigits(context, book.grades.join(', ')),
+              localDigits(context, book.editionYear),
+            ),
+            style: text.bodyMedium!.copyWith(
+              color: p.onHero.withValues(alpha: 0.86),
+            ),
+          ),
+          if (!book.isDemonstration)
+            if (book.revisionId case final revision?)
+              Text(
+                l10n.readerRevision(book.editionId, revision),
+                style: text.bodySmall!.copyWith(
+                  color: p.onHero.withValues(alpha: 0.86),
+                ),
+              ),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(book.title, style: text.titleLarge),
-            if (book.isDemonstration) const DemoBadge(),
-          ],
-        ),
-        Text(
-          l10n.bookMeta(
-            localDigits(context, book.grades.join(', ')),
-            localDigits(context, book.editionYear),
-          ),
-          style: text.bodyMedium!.copyWith(
-            color: context.palette.textSecondary,
-          ),
-        ),
-        if (!book.isDemonstration)
-          if (book.revisionId case final revision?)
-            Text(
-              l10n.readerRevision(book.editionId, revision),
-              style: text.bodySmall!.copyWith(
-                color: context.palette.textSecondary,
-              ),
-            ),
+        const SizedBox(height: Space.sm),
+        SizedBox(width: double.infinity, child: cover),
         if (book.isDemonstration) ...[
-          const SizedBox(height: Space.md),
+          const SizedBox(height: Space.lg),
           DemoNotice(l10n.demoBookShort, details: demoBookDetails(l10n, book)),
         ],
       ],

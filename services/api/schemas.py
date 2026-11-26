@@ -435,6 +435,16 @@ class Result(Wire):
         return self
 
 
+class OfflinePack(Wire):
+    """One exact revision, complete, for reading without a connection."""
+
+    book: Book
+    chapters: list[Chapter]
+    sections: dict[str, list[Section]]
+    pages: dict[str, SourcePage]
+    citations: dict[str, Citation]
+
+
 class AttemptSummary(Wire):
     """One row of a learner's own practice history. Scores exist only after server grading."""
 

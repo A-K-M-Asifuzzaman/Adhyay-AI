@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -11,6 +10,7 @@ import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/navigation/routes.dart';
 
 /// Answering one attempt: one question at a time, a review of what is unanswered, and a
 /// confirmed submission. Nothing here decides a score; the server grades the submission.
@@ -61,9 +61,42 @@ class _Attempt extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(attemptProvider(attemptId));
     final controller = ref.read(attemptProvider(attemptId).notifier);
-    return state.reviewing
-        ? _Review(set: set, state: state, controller: controller)
-        : _Question(set: set, state: state, controller: controller);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Wide: the review is a live navigator beside the question, always visible.
+        if (constraints.maxWidth >= Breakpoints.wide) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _Question(
+                  set: set,
+                  state: state,
+                  controller: controller,
+                  navigatorBeside: true,
+                ),
+              ),
+              const SizedBox(width: Space.xxl),
+              SizedBox(
+                width: Breakpoints.asideColumn,
+                child: AdhyayCard(
+                  emphasis: true,
+                  child: _Review(
+                    set: set,
+                    state: state,
+                    controller: controller,
+                    beside: true,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        return state.reviewing
+            ? _Review(set: set, state: state, controller: controller)
+            : _Question(set: set, state: state, controller: controller);
+      },
+    );
   }
 }
 
@@ -72,7 +105,11 @@ class _Question extends StatelessWidget {
     required this.set,
     required this.state,
     required this.controller,
+    this.navigatorBeside = false,
   });
+
+  /// The review is already on screen beside the question: no "Review answers" step.
+  final bool navigatorBeside;
 
   final PracticeSet set;
   final AttemptState state;
@@ -122,6 +159,11 @@ class _Question extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Space.sm),
                   child: AdhyayCard(
                     padding: EdgeInsets.zero,
+                    // The chosen option is the one outlined and tinted, not only its dot.
+                    emphasis: state.answers[q.id] == o.id,
+                    color: state.answers[q.id] == o.id
+                        ? context.palette.actionSoft
+                        : null,
                     child: RadioListTile<String>(
                       value: o.id,
                       title: Text(o.text, style: text.bodyLarge),
@@ -142,13 +184,13 @@ class _Question extends StatelessWidget {
               icon: const Icon(Icons.chevron_left),
               label: Text(l10n.practicePrevious),
             ),
-            if (last)
+            if (last && !navigatorBeside)
               FilledButton.icon(
                 onPressed: controller.review,
                 icon: const Icon(Icons.fact_check_outlined),
                 label: Text(l10n.practiceReview),
               )
-            else
+            else if (!last)
               FilledButton.icon(
                 onPressed: () => controller.goTo(index + 1),
                 icon: const Icon(Icons.chevron_right),
@@ -156,7 +198,7 @@ class _Question extends StatelessWidget {
               ),
           ],
         ),
-        if (!last) ...[
+        if (!last && !navigatorBeside) ...[
           const SizedBox(height: Space.sm),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -176,7 +218,11 @@ class _Review extends StatelessWidget {
     required this.set,
     required this.state,
     required this.controller,
+    this.beside = false,
   });
+
+  /// Shown beside the question (wide layout): no way "back", it never left.
+  final bool beside;
 
   final PracticeSet set;
   final AttemptState state;
@@ -243,7 +289,14 @@ class _Review extends StatelessWidget {
         const SizedBox(height: Space.md),
         for (final (i, q) in set.questions.indexed)
           ListTile(
-            contentPadding: EdgeInsets.zero,
+            contentPadding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            // Beside the question, the one on screen is marked.
+            selected: beside && i == state.index,
+            selectedTileColor: p.actionSoft,
+            selectedColor: p.textPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.control),
+            ),
             leading: Icon(
               state.answers.containsKey(q.id)
                   ? Icons.check_circle_outline
@@ -281,13 +334,15 @@ class _Review extends StatelessWidget {
               : const Icon(Icons.send),
           label: Text(state.error == null ? l10n.practiceSubmit : l10n.retry),
         ),
-        const SizedBox(height: Space.sm),
-        OutlinedButton(
-          onPressed: state.submitting
-              ? null
-              : () => controller.goTo(state.index),
-          child: Text(l10n.practiceBackToQuestions),
-        ),
+        if (!beside) ...[
+          const SizedBox(height: Space.sm),
+          OutlinedButton(
+            onPressed: state.submitting
+                ? null
+                : () => controller.goTo(state.index),
+            child: Text(l10n.practiceBackToQuestions),
+          ),
+        ],
       ],
     );
   }

@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/jamdani.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/navigation/routes.dart';
 
 /// What the server recorded for this learner: reading, practice scores and the chapters
 /// their latest practice suggests revising. Evidence counts only, never a mastery claim.
@@ -78,32 +79,33 @@ class _Report extends ConsumerWidget {
         ),
         if (continueReading != null) ...[
           heading(l10n.progressContinue),
-          AdhyayCard(
-            onTap: switch (firstSection(continueReading.chapterId)) {
-              final section? => () => context.go(
-                Routes.section(continueReading.chapterId, section),
-              ),
-              _ => null,
-            },
-            child: Row(
+          HeroPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.menu_book_outlined),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        continueReading.chapterTitle,
-                        style: text.titleMedium,
-                      ),
-                      Text(
-                        practiceDate(context, continueReading.at),
-                        style: text.bodySmall,
-                      ),
-                    ],
+                Text(
+                  continueReading.chapterTitle,
+                  style: text.headlineSmall!.copyWith(color: p.onHero),
+                  textScaler: headingScaler(context),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(
+                  practiceDate(context, continueReading.at),
+                  style: text.bodyMedium!.copyWith(
+                    color: p.onHero.withValues(alpha: 0.86),
                   ),
                 ),
+                if (firstSection(continueReading.chapterId)
+                    case final section?) ...[
+                  const SizedBox(height: Space.lg),
+                  FilledButton.icon(
+                    onPressed: () => context.go(
+                      Routes.section(continueReading.chapterId, section),
+                    ),
+                    icon: const Icon(Icons.menu_book),
+                    label: Text(l10n.homeContinueAction),
+                  ),
+                ],
               ],
             ),
           ),
@@ -112,10 +114,14 @@ class _Report extends ConsumerWidget {
           heading(l10n.progressRevise),
           for (final w in report.weak)
             AdhyayCard(
+              emphasis: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(w.title, style: text.titleMedium),
+                  const SizedBox(height: Space.sm),
+                  DiamondTally(total: w.total, filled: w.correct, size: 16),
+                  const SizedBox(height: Space.sm),
                   Text(
                     l10n.progressWeak(
                       localDigits(context, w.correct),

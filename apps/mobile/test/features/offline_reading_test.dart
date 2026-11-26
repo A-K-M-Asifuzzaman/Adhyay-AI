@@ -95,6 +95,30 @@ class Catalogue {
       );
     }
     final path = o.uri.path;
+    if (path.endsWith('/offline')) {
+      final books = data('books');
+      final sections = data('sections');
+      final blocks = [
+        for (final x in sections['items']! as List)
+          for (final b in (x as Map)['blocks'] as List)
+            (b as Map)['citation_id'],
+      ];
+      return json(
+        _envelope({
+          'book': {
+            ...((books['items']! as List).first as Map).cast<String, Object?>(),
+            'rights_status': rights,
+          },
+          'chapters': data('chapters')['items'],
+          'sections': {'demo-r1-changes': sections['items']},
+          'pages': {
+            'demo-r1-page-0': data('page-0'),
+            'demo-r1-page-1': data('page-1'),
+          },
+          'citations': {for (final id in blocks) id: citation(id as String)},
+        }),
+      );
+    }
     if (path.endsWith('/source.pdf')) {
       return ResponseBody.fromBytes(pdf, 200);
     }
@@ -185,11 +209,9 @@ void main() {
       sha(File('${tmp.path}/pdf/adhyay-pdf-$pdfSha.pdf').readAsBytesSync()),
       pdfSha,
     );
-    // 2 + 1 chapter + 2 pages + 6 citations + the PDF.
-    expect(steps.last, (12, 12));
-    expect([
-      for (final s in steps) s.$1,
-    ], orderedEquals([for (var i = 1; i <= 12; i++) i]));
+    // The pack, then the PDF.
+    expect(steps.last, (2, 2));
+    expect([for (final s in steps) s.$1], orderedEquals([0, 1, 2]));
     expect(offline.citations, hasLength(6));
     expect(offline.sections['demo-r1-changes'], hasLength(2));
     final entry = (await library.entries()).single;
@@ -243,7 +265,7 @@ void main() {
 
   test('an interrupted download leaves nothing that looks complete', () async {
     final library = OfflineLibrary(tmp);
-    final server = Catalogue()..dropAt = 5;
+    final server = Catalogue()..dropAt = 2; // the pack request
     await expectLater(
       download(library, server),
       throwsA(
@@ -414,7 +436,7 @@ void main() {
       final results = await Future.wait([go(), go(), go()]);
       expect(results.toSet(), hasLength(1));
       expect(server.count('source.pdf'), 1);
-      expect(server.count('/chapters'), 1);
+      expect(server.count('/offline'), 1);
       expect(files(tmp).where((f) => f.endsWith('.part')), isEmpty);
     },
   );

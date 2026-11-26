@@ -8,7 +8,7 @@ What does exist, and must not be presented as a Figma deliverable:
 - **Golden images:** rendered by the test suite from the real widgets (`apps/mobile/test/visual/goldens/`).
 - **Device screenshots:** captured by integration tests on simulators and emulators (`docs/screenshots/`, `docs/phase-b2/evidence/`).
 
-A team member can build the Figma file from these screenshots. The tokens are in `lib/app/theme/` (`palette.dart`, `theme.dart`).
+A team member can build the Figma file from these screenshots. The identity (**Jamdani**: tokens, type, components, layout) is documented in `docs/design/JAMDANI.md`, with the code in `lib/app/theme/` and `lib/shared/widgets/jamdani.dart`.
 
 ## Screens
 
@@ -35,10 +35,10 @@ A team member can build the Figma file from these screenshots. The tokens are in
 
 | Condition | How it is checked |
 |---|---|
-| Phone 390×844, small phone 320×640, tablet 1024×768, landscape 700×450 | Goldens for the core screens; Practice and photo widget tests at 320dp and tablet |
+| Phone 390×844, small phone 320×640, tablet 1024×1366, landscape 700×450 | Goldens for every screen family. Wide layouts (≥ 840 dp available) are two-pane: Home, Practice, reader beside original page, attempt beside navigator, result in two columns |
 | 200 % text | Goldens at `320-200pct` and `700x450-200pct`; Practice (question, review, confirm dialog, result) and photo screen at 200 %. Any overflow fails the test. The practice confirmation dialog overflowed at 320dp/200 % and was fixed |
 | Light and dark | Goldens `*_390-light` / `*_390-dark` |
 | Tap targets and labels | `androidTapTargetGuideline`, `labeledTapTargetGuideline` on the reset, practice and photo screens |
 | Bangla interface | Every string is in `app_bn.arb`; layout tests load the real Bengali fonts |
 
-New B2 screens have no goldens yet. They are covered by layout tests and device screenshots instead. Adding goldens for them is a reviewable follow-up, not a blind regeneration of the existing 30.
+B2 screens have their own goldens: `test/visual/b2_goldens_test.dart` covers Practice, question, result, progress, photo, sign-in, chooser and profile, in light, dark, 320dp at 200% and tablet (32 images). Both golden sets were redrawn for the Jamdani identity and reviewed screen by screen.

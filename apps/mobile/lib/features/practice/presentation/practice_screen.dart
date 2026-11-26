@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
@@ -16,9 +15,11 @@ import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../curriculum/presentation/choose_book_screen.dart';
-import '../../tutor/data/tutor_repository.dart';
 import '../data/practice_repository.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/api/idempotency.dart';
+import '../../../core/navigation/routes.dart';
 
 /// A pushed practice page: scrolling, at reading width on tablets.
 class PracticePage extends StatelessWidget {
@@ -29,15 +30,23 @@ class PracticePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final side = math.max(
-      Space.gutter,
-      (MediaQuery.sizeOf(context).width - Space.maxContentWidth) / 2,
-    );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
-        children: children,
+      // Wide windows get a two-column measure; phones keep the reading width.
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final measure = constraints.maxWidth >= Breakpoints.wide
+              ? Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn
+              : Space.maxContentWidth;
+          final side = math.max(
+            Space.gutter,
+            (constraints.maxWidth - measure) / 2,
+          );
+          return ListView(
+            padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
+            children: children,
+          );
+        },
       ),
     );
   }
@@ -69,9 +78,7 @@ class PracticeScreen extends ConsumerWidget {
     }
     return TabPage(
       title: l10n.practiceTitle,
-      children: [
-        const SizedBox(height: Space.md),
-        DemoNotice(l10n.practiceDemoNotice),
+      aside: [
         const SizedBox(height: Space.lg),
         AdhyayCard(
           onTap: () => context.push(Routes.progress),
@@ -98,6 +105,28 @@ class PracticeScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: Space.lg),
+        Semantics(
+          header: true,
+          child: Text(l10n.practiceHistoryTitle, style: text.titleLarge),
+        ),
+        const SizedBox(height: Space.sm),
+        AsyncValueView(
+          value: ref.watch(practiceHistoryProvider),
+          compact: true,
+          onRetry: () => ref.invalidate(practiceHistoryProvider),
+          data: (items) => items.isEmpty
+              ? Text(l10n.practiceHistoryEmpty, style: text.bodyMedium)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final a in items) AttemptTile(attempt: a)],
+                ),
+        ),
+        const SizedBox(height: Space.xxl),
+      ],
+      children: [
+        const SizedBox(height: Space.md),
+        DemoNotice(l10n.practiceDemoNotice),
         const SizedBox(height: Space.xl),
         Semantics(
           header: true,
@@ -119,24 +148,6 @@ class PracticeScreen extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: Space.lg),
-        Semantics(
-          header: true,
-          child: Text(l10n.practiceHistoryTitle, style: text.titleLarge),
-        ),
-        const SizedBox(height: Space.sm),
-        AsyncValueView(
-          value: ref.watch(practiceHistoryProvider),
-          compact: true,
-          onRetry: () => ref.invalidate(practiceHistoryProvider),
-          data: (items) => items.isEmpty
-              ? Text(l10n.practiceHistoryEmpty, style: text.bodyMedium)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final a in items) AttemptTile(attempt: a)],
-                ),
-        ),
-        const SizedBox(height: Space.xxl),
       ],
     );
   }
@@ -227,6 +238,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
     final text = Theme.of(context).textTheme;
     final error = _error;
     return AdhyayCard(
+      emphasis: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

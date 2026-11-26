@@ -35,6 +35,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/fonts/AnekBangla-OFL.txt
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/NotoSansBengali-OFL.txt
     - assets/fonts/TiroBangla-OFL.txt
@@ -43,6 +44,9 @@ flutter:
     - assets/demo/demo_textbook.pdf
   # Variable fonts (SIL OFL 1.1). Weights are applied through the `wght` axis in app/theme.
   fonts:
+    - family: AnekBangla
+      fonts:
+        - asset: assets/fonts/AnekBangla.ttf
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf

@@ -237,52 +237,61 @@ class _TerrainPainter extends CustomPainter {
       if (i == regionIndex) {
         canvas.drawPath(
           _contour(c, r * short, i * 7 + 3),
-          Paint()..color = p.regions[i].withValues(alpha: 0.16),
+          Paint()..color = p.regions[i].withValues(alpha: 0.12),
         );
       }
       for (var k = 1; k <= 3; k++) {
         canvas.drawPath(_contour(c, r * short * k / 3.4, i * 7 + 3 + k), line);
       }
     }
+    // The river is a woven thread: a marigold band stitched through with ink.
     canvas.drawPath(
       geometry.river,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 16
+        ..strokeWidth = 14
         ..strokeCap = StrokeCap.round
-        ..color = p.actionSoft,
+        ..color = p.accent.withValues(alpha: 0.38),
     );
-    canvas.drawPath(
-      geometry.river,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = p.action.withValues(alpha: 0.75),
-    );
+    final stitch = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..color = p.textPrimary.withValues(alpha: 0.8);
+    for (final metric in geometry.river.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 14) {
+        canvas.drawPath(
+          metric.extractPath(d, math.min(d + 8, metric.length)),
+          stitch,
+        );
+      }
+    }
     for (var i = 0; i < stops.length; i++) {
       final isCurrent = i == current;
       final r = nodeRadius(scaler, numberStyle, current: isCurrent);
       final c = geometry.stops[i];
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()..color = isCurrent ? p.action : p.surface,
+      // Each stop is a woven diamond knot; the current one is marigold.
+      final k = r * 1.32;
+      final knot = Path()
+        ..moveTo(c.dx, c.dy - k)
+        ..lineTo(c.dx + k, c.dy)
+        ..lineTo(c.dx, c.dy + k)
+        ..lineTo(c.dx - k, c.dy)
+        ..close();
+      canvas.drawPath(knot, Paint()..color = isCurrent ? p.accent : p.surface);
+      canvas.drawPath(
+        knot,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..strokeJoin = StrokeJoin.round
+          ..color = p.textPrimary,
       );
-      if (!isCurrent) {
-        canvas.drawCircle(
-          c,
-          r,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = p.outlineStrong,
-        );
-      }
       final tp = TextPainter(
         text: TextSpan(
           text: stops[i],
           style: numberStyle.copyWith(
-            color: isCurrent ? p.onAction : p.textPrimary,
+            color: isCurrent ? p.onAccent : p.textPrimary,
           ),
         ),
         textScaler: scaler,

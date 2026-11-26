@@ -109,10 +109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
-  String get themeLight => 'Daylight';
+  String get themeLight => 'Light';
 
   @override
-  String get themeDark => 'Night Sky';
+  String get themeDark => 'Dark';
 
   @override
   String get languageTitle => 'Language';
@@ -926,4 +926,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoFailed => 'The photo couldn\'t be read or saved. Try again.';
+
+  @override
+  String get readerMarkedReadQueued =>
+      'Marked as read on this device. It will be saved to your progress when you\'re online.';
 }

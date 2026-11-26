@@ -2,14 +2,13 @@
 
 from typing import Annotated, Literal
 
-from fastapi import Depends, Query, Request, Response
+from fastapi import Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 
 from services.api.catalog import Cursor, Limit
-from services.api.db import get_db
+from services.api.requests import DB, User, missing
 from services.api.grounding import Evidence, asset_path, make_citation, verify_citation
-from services.api.identity import Principal, current_principal
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Grade, Id, Scope
 from services.api.sources import (
@@ -20,13 +19,6 @@ from services.api.sources import (
     checked_page,
     checked_pdf,
 )
-
-DB = Annotated[Session, Depends(get_db, scope="function")]
-User = Annotated[Principal, Depends(current_principal)]
-
-
-def missing():
-    raise ApiError(404, ErrorCode.not_found, "Source not found in this scope.")
 
 
 def revision(db: Session, book_id: str, revision_id: str | None) -> RevisionRow:
@@ -123,6 +115,71 @@ def page_payload(r: RevisionRow, p: PageRow) -> dict:
     )
 
 
+def book_payload(r: RevisionRow) -> dict:
+    return dict(
+        id=r.book_id,
+        subject_id=r.subject_id,
+        title=r.title,
+        edition_id=r.edition_id,
+        edition_year=2026,
+        grades=[int(r.grade_id.removeprefix("grade-"))],
+        medium=r.medium,
+        track="general_secondary",
+        origin_url=None,
+        source_sha256=r.source_sha256,
+        provenance_status="mock",
+        rights_status="synthetic",
+        ingestion_status="mock",
+        pdf_page_count=r.pdf_page_count,
+        revision_id=r.id,
+    )
+
+
+def chapter_payload(r: RevisionRow, c: ChapterRow) -> dict:
+    return dict(
+        id=c.id,
+        book_id=r.book_id,
+        title=c.title,
+        order=c.ordinal,
+        mapping_status="mock",
+        revision_id=r.id,
+    )
+
+
+def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
+    """A chapter's sections with their blocks; each block's text is its verified quote."""
+    records = evidence(db, r, [c.id])
+    pages = {}
+    values = []
+    for e in records:
+        citation = verify_citation(make_citation(e), records, scope_for(r, [c.id]))
+        p, b = e.page, e.block
+        if p.id not in pages:
+            item = dict(
+                id=p.section_id,
+                chapter_id=c.id,
+                title=p.section_title,
+                source_page_ids=[p.id],
+                revision_id=r.id,
+                blocks=[],
+            )
+            pages[p.id] = item
+            values.append(item)
+        pages[p.id]["blocks"].append(
+            dict(
+                id=b.id,
+                order=b.ordinal,
+                kind=b.kind,
+                text=citation.quote,
+                source_page_id=p.id,
+                span_start=b.span_start,
+                span_end=b.span_end,
+                citation_id=b.citation_id,
+            )
+        )
+    return values
+
+
 def page_result(request, values, cursor, limit):
     offset = int(cursor)
     return envelope(
@@ -192,26 +249,7 @@ def list_books(
     return envelope(
         request,
         {
-            "items": [
-                dict(
-                    id=r.book_id,
-                    subject_id=r.subject_id,
-                    title=r.title,
-                    edition_id=r.edition_id,
-                    edition_year=2026,
-                    grades=[grade],
-                    medium=r.medium,
-                    track="general_secondary",
-                    origin_url=None,
-                    source_sha256=r.source_sha256,
-                    provenance_status="mock",
-                    rights_status="synthetic",
-                    ingestion_status="mock",
-                    pdf_page_count=r.pdf_page_count,
-                    revision_id=r.id,
-                )
-                for r in rows[:limit]
-            ],
+            "items": [book_payload(r) for r in rows[:limit]],
             "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
         },
     )
@@ -237,17 +275,7 @@ def list_chapters(
     return envelope(
         request,
         {
-            "items": [
-                dict(
-                    id=c.id,
-                    book_id=r.book_id,
-                    title=c.title,
-                    order=c.ordinal,
-                    mapping_status="mock",
-                    revision_id=r.id,
-                )
-                for c in rows[:limit]
-            ],
+            "items": [chapter_payload(r, c) for c in rows[:limit]],
             "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
         },
     )
@@ -263,35 +291,7 @@ def list_sections(
     limit: Limit = 20,
 ):
     c, r = chapter(db, chapter_id, revision_id)
-    records = evidence(db, r, [c.id])
-    pages = {}
-    values = []
-    for e in records:
-        citation = verify_citation(make_citation(e), records, scope_for(r, [c.id]))
-        p, b = e.page, e.block
-        if p.id not in pages:
-            item = dict(
-                id=p.section_id,
-                chapter_id=c.id,
-                title=p.section_title,
-                source_page_ids=[p.id],
-                revision_id=r.id,
-                blocks=[],
-            )
-            pages[p.id] = item
-            values.append(item)
-        pages[p.id]["blocks"].append(
-            dict(
-                id=b.id,
-                order=b.ordinal,
-                kind=b.kind,
-                text=citation.quote,
-                source_page_id=p.id,
-                span_start=b.span_start,
-                span_end=b.span_end,
-                citation_id=b.citation_id,
-            )
-        )
+    values = sections_of(db, r, c)
     return page_result(request, values, cursor, limit)
 
 
@@ -329,6 +329,42 @@ def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Anno
     )
 
 
+MAX_PACK_PAGES = 400  # ponytail: one response per revision; stream or page it for larger books
+
+
+def offline_pack(
+    request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]
+):
+    """Every record needed to read one exact revision without a connection, in one
+    response, shaped as the app stores it. Each citation is verified like getCitation."""
+    r = revision(db, book_id, revision_id)
+    checked_pdf(r)
+    chapters = db.scalars(
+        select(ChapterRow).where(ChapterRow.revision_id == r.id).order_by(ChapterRow.ordinal)
+    ).all()
+    pages = db.scalars(
+        select(PageRow).where(PageRow.revision_id == r.id).limit(MAX_PACK_PAGES + 1)
+    ).all()
+    if len(pages) > MAX_PACK_PAGES:
+        raise ApiError(503, ErrorCode.dependency_unavailable, "Book too large for one pack.")
+    sections, citations = {}, {}
+    for c in chapters:
+        sections[c.id] = sections_of(db, r, c)
+        for e in evidence(db, r, [c.id]):
+            citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
+            citations[citation.id] = citation.model_dump(mode="json")
+    return envelope(
+        request,
+        dict(
+            book=book_payload(r),
+            chapters=[chapter_payload(r, c) for c in chapters],
+            sections=sections,
+            pages={p.id: page_payload(r, p) for p in pages},
+            citations=citations,
+        ),
+    )
+
+
 def capabilities(request: Request, _: User):
     return envelope(
         request,
@@ -352,4 +388,5 @@ HANDLERS = dict(
     getSourcePage=get_page,
     getCitation=get_citation,
     getCapabilities=capabilities,
+    getOfflinePack=offline_pack,
 )

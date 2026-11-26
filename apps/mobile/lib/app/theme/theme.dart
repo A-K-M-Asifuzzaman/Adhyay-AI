@@ -19,10 +19,26 @@ abstract final class Space {
   static const maxContentWidth = 720.0;
 }
 
-abstract final class Radii {
-  static const card = 16.0;
-  static const control = 12.0;
+/// Layout breakpoints, measured on the width a screen actually has (after the nav rail).
+abstract final class Breakpoints {
+  /// Two columns: a main column and an aside, or reading beside the original page.
+  static const wide = 840.0;
+
+  /// Main and aside column widths in a wide layout.
+  static const mainColumn = 640.0;
+  static const asideColumn = 360.0;
 }
+
+abstract final class Radii {
+  static const card = 22.0;
+  static const control = 16.0;
+}
+
+/// Jamdani's signature: an ink outline and a hard, unblurred shadow, as if the surface
+/// were cut paper laid on the page. Used for primary surfaces, never for every row.
+List<BoxShadow> inkShadow(AdhyayPalette p, {double depth = 4}) => [
+  BoxShadow(color: p.ink, offset: Offset(0, depth)),
+];
 
 /// Gentle motion that collapses to zero when the OS asks for reduced motion.
 Duration motion(
@@ -45,9 +61,26 @@ TextStyle _style(double size, double height, FontWeight weight, Color color) =>
       letterSpacing: 0,
     );
 
-/// Editorial display face: Tiro Bangla ships one regular weight, so display styles stay at
-/// w400 rather than synthesising bold. Latin and numerals fall back to Inter.
-TextStyle _display(double size, double height, Color color) => TextStyle(
+/// Display face: Anek Bangla, a variable Bangla + Latin family (weight and width axes),
+/// set heavy for Jamdani headings. Weight is applied on the `wght` axis explicitly.
+TextStyle _display(
+  double size,
+  double height,
+  Color color, {
+  FontWeight weight = FontWeight.w800,
+}) => TextStyle(
+  fontFamily: 'AnekBangla',
+  fontFamilyFallback: const ['Inter', 'NotoSansBengali'],
+  fontSize: size,
+  height: height,
+  fontWeight: weight,
+  fontVariations: [FontVariation.weight(weight.value.toDouble())],
+  color: color,
+  letterSpacing: 0,
+);
+
+/// Textbook passages keep a book face: Tiro Bangla ships one regular weight.
+TextStyle _book(double size, double height, Color color) => TextStyle(
   fontFamily: 'TiroBangla',
   fontFamilyFallback: const ['Inter', 'NotoSansBengali'],
   fontSize: size,
@@ -57,6 +90,14 @@ TextStyle _display(double size, double height, Color color) => TextStyle(
   letterSpacing: 0,
 );
 
+/// A choice chip's label: on-action text when it is the selected (filled) chip.
+TextStyle chipLabel(BuildContext context, bool selected) {
+  final p = Theme.of(context).extension<AdhyayPalette>()!;
+  return Theme.of(context).textTheme.labelLarge!.copyWith(
+    color: selected ? p.onAction : p.textPrimary,
+  );
+}
+
 /// Display and headline text keep the operating system's scaler (and its curve) up to 1.5×;
 /// beyond that they stop growing so a 30px heading does not fill a phone at 200%.
 /// Body, reading text, labels and controls always take the full system factor.
@@ -65,23 +106,23 @@ TextScaler headingScaler(BuildContext context) =>
 
 /// Long-form textbook reading: Tiro Bangla at 19/1.75 keeps conjuncts and matras clear.
 /// It scales with the operating-system text size like every other style.
-TextStyle readingStyle(AdhyayPalette p) => _display(19, 1.75, p.textPrimary);
+TextStyle readingStyle(AdhyayPalette p) => _book(19, 1.75, p.textPrimary);
 
 TextTheme _textTheme(AdhyayPalette p) {
   final primary = p.textPrimary;
   final secondary = p.textSecondary;
   return TextTheme(
-    displaySmall: _display(32, 1.3, primary),
-    headlineMedium: _display(30, 1.3, primary),
-    headlineSmall: _display(24, 1.35, primary),
-    titleLarge: _style(20, 1.4, FontWeight.w600, primary),
+    displaySmall: _display(34, 1.15, primary),
+    headlineMedium: _display(30, 1.2, primary),
+    headlineSmall: _display(24, 1.25, primary),
+    titleLarge: _display(21, 1.3, primary, weight: FontWeight.w700),
     titleMedium: _style(16, 1.5, FontWeight.w600, primary),
     titleSmall: _style(14, 1.43, FontWeight.w600, primary),
     // Reading text: 17px at 1.6 line-height suits Bangla conjuncts and long passages.
     bodyLarge: _style(17, 1.6, FontWeight.w400, primary),
     bodyMedium: _style(15, 1.55, FontWeight.w400, secondary),
     bodySmall: _style(13, 1.5, FontWeight.w400, secondary),
-    labelLarge: _style(15, 1.33, FontWeight.w600, primary),
+    labelLarge: _style(15, 1.33, FontWeight.w700, primary),
     labelMedium: _style(13, 1.38, FontWeight.w500, secondary),
     labelSmall: _style(12, 1.33, FontWeight.w500, secondary),
   );
@@ -98,8 +139,8 @@ ThemeData buildTheme(Brightness brightness) {
     onPrimary: p.onAction,
     primaryContainer: p.actionSoft,
     onPrimaryContainer: p.textPrimary,
-    secondary: p.science,
-    onSecondary: p.canvas,
+    secondary: p.accent,
+    onSecondary: p.onAccent,
     error: p.danger,
     onError: p.surface,
     surface: p.surface,
@@ -113,9 +154,7 @@ ThemeData buildTheme(Brightness brightness) {
     outline: p.outlineStrong,
     outlineVariant: p.border,
   );
-  final controlShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(Radii.control),
-  );
+  const pill = StadiumBorder();
   OutlineInputBorder outline(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.control),
@@ -146,7 +185,8 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: p.actionSoft,
+      indicatorColor: p.action,
+      indicatorShape: const StadiumBorder(),
       height: 72,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => text.labelMedium!.copyWith(
@@ -161,7 +201,7 @@ ThemeData buildTheme(Brightness brightness) {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? p.actionInk
+              ? p.onAction
               : p.textSecondary,
           size: 24,
         ),
@@ -169,8 +209,9 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.surface,
-      indicatorColor: p.actionSoft,
-      selectedIconTheme: IconThemeData(color: p.actionInk),
+      indicatorColor: p.action,
+      indicatorShape: const StadiumBorder(),
+      selectedIconTheme: IconThemeData(color: p.onAction),
       unselectedIconTheme: IconThemeData(color: p.textSecondary),
       selectedLabelTextStyle: text.labelMedium!.copyWith(
         color: p.textPrimary,
@@ -181,23 +222,27 @@ ThemeData buildTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 52),
-        shape: controlShape,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        shape: pill,
         textStyle: text.labelLarge,
+        side: BorderSide(color: p.ink, width: 1.5),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 52),
-        shape: controlShape,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        shape: pill,
         textStyle: text.labelLarge,
         foregroundColor: p.textPrimary,
-        side: BorderSide(color: p.outlineStrong),
+        backgroundColor: p.surface,
+        side: BorderSide(color: p.outlineStrong, width: 1.5),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        shape: controlShape,
+        shape: pill,
         textStyle: text.labelLarge,
         foregroundColor: p.actionInk,
       ),
@@ -205,10 +250,10 @@ ThemeData buildTheme(Brightness brightness) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         minimumSize: const Size(48, 48),
-        selectedBackgroundColor: p.actionSoft,
-        selectedForegroundColor: p.textPrimary,
+        selectedBackgroundColor: p.action,
+        selectedForegroundColor: p.onAction,
         foregroundColor: p.textSecondary,
-        side: BorderSide(color: p.outlineStrong),
+        side: BorderSide(color: p.outlineStrong, width: 1.5),
         textStyle: text.labelLarge,
       ),
     ),
@@ -223,9 +268,9 @@ ThemeData buildTheme(Brightness brightness) {
       hintStyle: text.bodyMedium,
       helperStyle: text.bodySmall,
       errorStyle: text.bodySmall!.copyWith(color: p.danger),
-      border: outline(p.outlineStrong),
-      enabledBorder: outline(p.outlineStrong),
-      focusedBorder: outline(p.action, 2),
+      border: outline(p.outlineStrong, 1.5),
+      enabledBorder: outline(p.outlineStrong, 1.5),
+      focusedBorder: outline(p.action, 2.5),
       errorBorder: outline(p.danger),
       focusedErrorBorder: outline(p.danger, 2),
       disabledBorder: outline(p.border),
@@ -234,6 +279,38 @@ ThemeData buildTheme(Brightness brightness) {
       color: p.action,
       linearTrackColor: p.surfaceMuted,
       circularTrackColor: p.surfaceMuted,
+      linearMinHeight: 8,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: p.surface,
+      selectedColor: p.action,
+      checkmarkColor: p.onAction,
+      side: BorderSide(color: p.outlineStrong, width: 1.5),
+      shape: const StadiumBorder(),
+      labelStyle: text.labelLarge,
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+      // Label colour follows selection: on-action text on the filled chip.
+      color: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? p.action : p.surface,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: BorderSide(color: p.ink, width: 1.5),
+      ),
+      titleTextStyle: text.titleLarge,
+      contentTextStyle: text.bodyLarge,
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? p.action : p.outlineStrong,
+      ),
     ),
     listTileTheme: ListTileThemeData(
       iconColor: p.textSecondary,

@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/jamdani.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
-import '../../tutor/data/tutor_repository.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
+import '../../../core/api/idempotency.dart';
+import '../../../core/navigation/routes.dart';
 
 /// The server's grading of one attempt, with each answer's explanation and source page.
 class ResultScreen extends ConsumerWidget {
@@ -79,33 +80,61 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
     final questions = {for (final q in set.questions) q.id: q};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            l10n.practiceScore(
-              localDigits(context, result.correct),
-              localDigits(context, result.total),
-            ),
-            style: text.headlineSmall,
-            textScaler: headingScaler(context),
+        HeroPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  l10n.practiceScore(
+                    localDigits(context, result.correct),
+                    localDigits(context, result.total),
+                  ),
+                  style: text.displaySmall!.copyWith(color: p.onHero),
+                  textScaler: headingScaler(context),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              DiamondTally(total: result.total, filled: result.correct),
+              const SizedBox(height: Space.md),
+              Text(
+                l10n.practiceResultNote,
+                style: text.bodyMedium!.copyWith(
+                  color: p.onHero.withValues(alpha: 0.86),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: Space.xs),
-        Text(l10n.practiceResultNote, style: text.bodyMedium),
         const SizedBox(height: Space.md),
         DemoNotice(l10n.practiceDemoNotice),
         const SizedBox(height: Space.lg),
-        for (final (i, item) in result.items.indexed)
-          if (questions[item.questionId] case final q?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.md),
-              child: _Item(number: i + 1, item: item, question: q),
-            ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= Breakpoints.wide ? 2 : 1;
+            final width =
+                (constraints.maxWidth - Space.md * (columns - 1)) / columns;
+            return Wrap(
+              spacing: Space.md,
+              runSpacing: Space.md,
+              children: [
+                for (final (i, item) in result.items.indexed)
+                  if (questions[item.questionId] case final q?)
+                    SizedBox(
+                      width: width,
+                      child: _Item(number: i + 1, item: item, question: q),
+                    ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: Space.md),
         _Again(assessmentId: assessmentId),
         const SizedBox(height: Space.sm),
