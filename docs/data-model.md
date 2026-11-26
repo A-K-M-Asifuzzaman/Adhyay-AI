@@ -66,6 +66,10 @@ erDiagram
         text rationale
         string authorship
     }
+    provider_spend {
+        date month PK
+        numeric usd
+    }
     source_blocks {
         string id PK
         string page_id FK

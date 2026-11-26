@@ -241,15 +241,29 @@ class TurnAccepted(Wire):
 class Claim(Wire):
     text: Text
     citation_ids: Annotated[list[Id], Field(min_length=1)]
-    support_status: Literal["mock", "excerpt_only", "human_reviewed"]
+    # model_cited: generated wording citing verified excerpts (checked for overlap, not reviewed).
+    support_status: Literal["mock", "excerpt_only", "human_reviewed", "model_cited"]
 
 
 class Usage(Wire):
-    provider: Literal["deterministic_demo"]
-    input_tokens: Literal[0] = 0
-    output_tokens: Literal[0] = 0
-    cost_usd: Literal["0"] = "0"
-    pricing_version: Literal["demo-zero-v1"] = "demo-zero-v1"
+    provider: Literal["deterministic_demo", "openai"]
+    model: str | None = None
+    input_tokens: Annotated[int, Field(ge=0)] = 0
+    output_tokens: Annotated[int, Field(ge=0)] = 0
+    cost_usd: Annotated[str, Field(pattern=r"^[0-9]+(\.[0-9]+)?$")] = "0"
+    pricing_version: str = "demo-zero-v1"
+
+    @model_validator(mode="after")
+    def demo_is_free(self):
+        if self.provider == "deterministic_demo" and (
+            self.model is not None
+            or self.input_tokens
+            or self.output_tokens
+            or self.cost_usd != "0"
+            or self.pricing_version != "demo-zero-v1"
+        ):
+            raise ValueError("demo usage is always zero")
+        return self
 
 
 class Answer(Wire):

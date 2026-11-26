@@ -1,0 +1,259 @@
+"""Hybrid retrieval: BM25 + dense vectors in Qdrant, fused with reciprocal rank fusion (RRF).
+
+Candidates are only ever the PostgreSQL in-scope records the caller passes in: the vector
+search is filtered to their block IDs, and every hit is mapped back to a record by block ID and
+text hash. Anything else the index returns is dropped (revalidation by construction).
+"""
+
+import hashlib
+import math
+import re
+import uuid
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol
+
+import httpx
+
+from services.api.grounding import Evidence
+
+# Bangla vowel signs and virama are combining marks, not \w: keep the whole Bengali block.
+WORD = re.compile(r"[\wঀ-৿]+")
+
+
+def tokens(text: str) -> list[str]:
+    return [t.casefold() for t in WORD.findall(text)]
+
+
+# Question words carry no topic; coverage is measured on the rest.
+STOP = set(
+    "what which who whom whose when where why how does did do is are was were the and for with "
+    "from that this these those into about can could would should will shall have has had its "
+    "their there them they you your our not but any all some one two explain describe tell give "
+    "কী কি কেন কোথায় কখন কীভাবে কিভাবে কোন কোনো কারা কাকে কার এবং বা ও যে যা এই সেই হয় হলো হল "
+    "করে করা করো কর দাও লেখ লিখ বলো বলে ব্যাখ্যা বর্ণনা কর".split()
+)
+
+
+def content_words(text: str) -> set[str]:
+    return {t for t in tokens(text) if len(t) >= 3 and t not in STOP}
+
+
+class BM25:
+    def __init__(self, docs: Sequence[Sequence[str]], k1: float = 1.5, b: float = 0.75):
+        self.k1, self.b = k1, b
+        self.tf = [Counter(d) for d in docs]
+        self.len = [len(d) for d in docs]
+        self.avg = sum(self.len) / max(len(docs), 1) or 1.0
+        df = Counter(t for d in docs for t in set(d))
+        n = len(docs)
+        self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+
+    def scores(self, query: Sequence[str]) -> list[float]:
+        q = set(query)
+        k1, b = self.k1, self.b
+        return [
+            sum(
+                self.idf[t] * tf[t] * (k1 + 1) / (tf[t] + k1 * (1 - b + b * n / self.avg))
+                for t in q
+                if t in tf
+            )
+            for tf, n in zip(self.tf, self.len)
+        ]
+
+
+class Embedder(Protocol):
+    model: str
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+
+class HashEmbedder:
+    """Deterministic, offline stand-in for an embedding model (tests and free evaluation).
+
+    Signed feature hashing of words and character trigrams. It captures spelling overlap, not
+    meaning, so its scores are a floor for what a real embedding model should beat.
+    """
+
+    model = "hash-v1"
+
+    def __init__(self, dim: int = 512):
+        self.dim = dim
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self.one(t) for t in texts]
+
+    def one(self, text: str) -> list[float]:
+        v = [0.0] * self.dim
+        for word in tokens(text):
+            for f in [word] + [word[i : i + 3] for i in range(max(len(word) - 2, 1))]:
+                h = int.from_bytes(hashlib.blake2b(f.encode(), digest_size=8).digest(), "big")
+                v[h % self.dim] += 1.0 if h >> 63 else -1.0
+        norm = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norm for x in v]
+
+
+class OpenAIEmbedder:
+    """OpenAI embeddings over plain HTTPS. The key never leaves the backend.
+
+    Every request is charged against the spend budget before it is sent.
+    """
+
+    URL = "https://api.openai.com/v1/embeddings"
+    BATCH = 256
+
+    def __init__(self, api_key: str, model: str, budget, client: httpx.AsyncClient | None = None):
+        self.model, self.budget = model, budget
+        self.key = api_key
+        self.client = client or httpx.AsyncClient(timeout=30)
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        from services.api.openai_tutor import count_tokens
+
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self.BATCH):
+            batch = list(texts[i : i + self.BATCH])
+            estimate = sum(count_tokens(t, self.model) for t in batch)
+            with self.budget.charge(self.model, estimate, 0) as settle:
+                r = await self.client.post(
+                    self.URL,
+                    headers={"Authorization": f"Bearer {self.key}"},
+                    json={"model": self.model, "input": batch, "encoding_format": "float"},
+                )
+                r.raise_for_status()
+                body = r.json()
+                settle(body["usage"]["prompt_tokens"], 0)
+            data = sorted(body["data"], key=lambda d: d["index"])
+            if len(data) != len(batch):
+                raise ValueError("embedding count mismatch")
+            out += [d["embedding"] for d in data]
+        return out
+
+
+@dataclass(frozen=True)
+class Doc:
+    id: str
+    text: str
+
+
+def point_id(doc: Doc) -> str:
+    """Changing a block's text changes its point, so a stale vector can never match."""
+    return str(
+        uuid.uuid5(uuid.NAMESPACE_URL, f"{doc.id}#{hashlib.sha256(doc.text.encode()).hexdigest()}")
+    )
+
+
+class VectorIndex:
+    """One Qdrant collection per embedding model. Local (in-memory or on-disk) or a server URL."""
+
+    def __init__(self, embedder: Embedder, client=None):
+        from qdrant_client import QdrantClient
+
+        self.embedder = embedder
+        self.client = client or QdrantClient(location=":memory:")
+        self.collection = "blocks-" + re.sub(r"[^a-z0-9-]", "-", embedder.model.lower())
+
+    async def ensure(self, docs: Sequence[Doc]) -> None:
+        from qdrant_client import models
+
+        ids = [point_id(d) for d in docs]
+        if self.client.collection_exists(self.collection):
+            have = {
+                str(p.id) for p in self.client.retrieve(self.collection, ids, with_payload=False)
+            }
+        else:
+            have = set()
+        todo = [(i, d) for i, d in zip(ids, docs) if i not in have]
+        if not todo:
+            return
+        vectors = await self.embedder.embed([d.text for _, d in todo])
+        if not self.client.collection_exists(self.collection):
+            self.client.create_collection(
+                self.collection,
+                vectors_config=models.VectorParams(
+                    size=len(vectors[0]), distance=models.Distance.COSINE
+                ),
+            )
+        self.client.upsert(
+            self.collection,
+            [
+                models.PointStruct(id=i, vector=v, payload={"doc_id": d.id})
+                for (i, d), v in zip(todo, vectors)
+            ],
+        )
+
+    async def search(self, query: str, docs: Sequence[Doc], limit: int) -> list[tuple[str, float]]:
+        from qdrant_client import models
+
+        [vector] = await self.embedder.embed([query])
+        allowed = [point_id(d) for d in docs]
+        hits = self.client.query_points(
+            self.collection,
+            query=vector,
+            query_filter=models.Filter(must=[models.HasIdCondition(has_id=allowed)]),
+            limit=limit,
+            with_payload=True,
+        ).points
+        return [(h.payload["doc_id"], h.score) for h in hits]
+
+
+def rrf(rankings: Sequence[Sequence[str]], k: int = 60) -> list[str]:
+    score: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, doc_id in enumerate(ranking):
+            score[doc_id] = score.get(doc_id, 0.0) + 1.0 / (k + rank + 1)
+    return sorted(score, key=lambda d: (-score[d], d))
+
+
+@dataclass(frozen=True)
+class Ranked:
+    ids: list[str]
+    coverage: float  # share of the question's content words found in the top passages
+    best_dense: float
+
+
+async def hybrid_rank(
+    question: str, docs: Sequence[Doc], index: VectorIndex, depth: int = 20, k: int = 4
+) -> Ranked:
+    if not docs:
+        return Ranked([], 0.0, 0.0)
+    await index.ensure(docs)
+    lexical = BM25([tokens(d.text) for d in docs]).scores(tokens(question))
+    by_lex = sorted((i for i, s in enumerate(lexical) if s > 0), key=lambda i: -lexical[i])[:depth]
+    dense = await index.search(question, docs, depth)
+    ids = rrf([[docs[i].id for i in by_lex], [d for d, _ in dense]])
+    asked = content_words(question)
+    text = {d.id: d.text for d in docs}
+    found = set().union(*(tokens(text[i]) for i in ids[:k])) if ids else set()
+    coverage = len(asked & found) / len(asked) if asked else 0.0
+    return Ranked(ids, coverage, dense[0][1] if dense else 0.0)
+
+
+class HybridRetriever:
+    """Scoped hybrid retrieval with honest abstention.
+
+    Returns no evidence (so the tutor abstains) unless the top passages contain enough of the
+    question's content words, or the best passage clears a dense-similarity floor. The floors
+    come from `services/ingestion/evaluate.py` runs; recalibrate `min_dense` per embedding model.
+    """
+
+    def __init__(
+        self, index: VectorIndex, k: int = 4, min_coverage: float = 0.5, min_dense: float = 0.75
+    ):
+        self.index, self.k = index, k
+        self.min_coverage, self.min_dense = min_coverage, min_dense
+
+    def supported(self, r: Ranked) -> bool:
+        return r.coverage >= self.min_coverage or r.best_dense >= self.min_dense
+
+    async def retrieve(self, question: str, evidence: Sequence[Evidence]) -> list[Evidence]:
+        by_id = {e.block.id: e for e in evidence}
+        docs = [
+            Doc(e.block.id, e.page.original_text[e.block.span_start : e.block.span_end])
+            for e in evidence
+        ]
+        ranked = await hybrid_rank(question, docs, self.index, k=self.k)
+        if not self.supported(ranked):
+            return []
+        return [by_id[i] for i in ranked.ids[: self.k] if i in by_id]

@@ -1,6 +1,7 @@
 """Typed runtime settings read from ADHYAY_* environment variables."""
 
 import os
+from decimal import Decimal
 from collections.abc import Mapping
 from typing import Literal
 
@@ -19,6 +20,35 @@ class Settings(BaseModel):
     auth_mode: Literal["disabled", "firebase", "firebase_emulator"] = "disabled"
     firebase_project_id: str | None = None
     auth_emulator_host: str | None = None
+
+    # AI Teacher. Defaults are free and offline; OpenAI needs a key AND a monthly cap.
+    tutor: Literal["demo", "openai"] = "demo"
+    retrieval: Literal["demo", "hybrid"] = "demo"
+    embedder: Literal["hash", "openai"] = "hash"
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-5.4-mini"
+    openai_embedding_model: str = "text-embedding-3-small"
+    openai_monthly_cap_usd: Decimal | None = None
+    qdrant_path: str | None = None
+
+    @model_validator(mode="after")
+    def paid_calls_are_capped(self):
+        from services.api.openai_tutor import PRICING
+
+        paid = self.tutor == "openai" or self.embedder == "openai"
+        if paid:
+            if self.openai_api_key is None or not self.openai_api_key.get_secret_value():
+                raise ValueError("OpenAI requires ADHYAY_OPENAI_API_KEY")
+            if self.openai_monthly_cap_usd is None or self.openai_monthly_cap_usd <= 0:
+                raise ValueError("OpenAI requires a positive ADHYAY_OPENAI_MONTHLY_CAP_USD")
+            for model in (self.openai_model, self.openai_embedding_model):
+                if model not in PRICING:
+                    raise ValueError(f"No verified price for {model}")
+        elif self.openai_api_key is not None:
+            raise ValueError("OpenAI key set but no OpenAI feature enabled")
+        if self.tutor == "openai" and self.retrieval != "hybrid":
+            raise ValueError("The OpenAI tutor needs hybrid retrieval")
+        return self
 
     @model_validator(mode="after")
     def identity_environment(self):

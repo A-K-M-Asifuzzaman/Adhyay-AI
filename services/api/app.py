@@ -79,6 +79,39 @@ async def lifespan(app: FastAPI):
         app.state.firebase_verifier.close()
 
 
+def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
+    """Swap in hybrid retrieval and/or OpenAI generation when configured (off by default)."""
+    if settings.retrieval == "demo":
+        return
+    from decimal import Decimal
+
+    from services.api.openai_tutor import Budget, OpenAITutor
+    from services.api.retrieval import HashEmbedder, HybridRetriever, OpenAIEmbedder, VectorIndex
+
+    budget = Budget(app.state.sessions, settings.openai_monthly_cap_usd or Decimal(0))
+    key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else ""
+    embedder = (
+        OpenAIEmbedder(key, settings.openai_embedding_model, budget)
+        if settings.embedder == "openai"
+        else HashEmbedder()
+    )
+    client = None
+    if settings.qdrant_path:
+        from qdrant_client import QdrantClient
+
+        client = QdrantClient(path=settings.qdrant_path)
+    app.state.retriever = HybridRetriever(VectorIndex(embedder, client))
+    app.state.budget = budget
+    if settings.tutor == "openai" and provider is None:
+        # The only content served today is the synthetic demo book.
+        app.state.tutor_provider = OpenAITutor(
+            key,
+            settings.openai_model,
+            budget,
+            source_note="DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+        )
+
+
 def create_app(
     settings: Settings | None = None,
     verifier: TokenVerifier | None = None,
@@ -118,6 +151,7 @@ def create_app(
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
         app.state.retriever = DemoRetriever()
+        configure_ai(app, settings, provider)
     app.state.migration_head = migration_head()
 
     @app.middleware("http")

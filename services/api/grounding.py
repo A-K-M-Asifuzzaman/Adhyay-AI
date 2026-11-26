@@ -92,6 +92,22 @@ def verify_citation(candidate: Citation, records: Sequence[Evidence], scope: Sco
     return expected.model_copy(update={"verification_status": "verified_excerpt"})
 
 
+MIN_SUPPORT = 0.5
+
+
+def supported_by(claim: str, quotes: Sequence[str]) -> bool:
+    """At least half of the claim's content words (3+ letters) appear in its cited excerpts.
+
+    ponytail: lexical proxy for entailment. It rejects invented terms and unrelated claims, not
+    subtle misreadings; an NLI or model-judge check plus teacher review is the upgrade path.
+    """
+    from services.api.retrieval import tokens
+
+    words = {t for t in tokens(claim) if len(t) >= 3}
+    source = {t for q in quotes for t in tokens(q)}
+    return bool(words) and len(words & source) / len(words) >= MIN_SUPPORT
+
+
 def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
     answer = Answer.model_validate(answer.model_dump())
     if answer.answer_status in {"not_found", "unsupported"}:
@@ -104,7 +120,10 @@ def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> 
     by_id = {c.id: c for c in citations}
     used = []
     for claim in answer.claims:
-        if (
+        if claim.support_status == "model_cited":
+            if not supported_by(claim.text, [by_id[i].quote for i in claim.citation_ids]):
+                raise ValueError("generated claim not supported by its excerpts")
+        elif (
             len(claim.citation_ids) != 1
             or claim.text != by_id[claim.citation_ids[0]].quote
             or claim.support_status != "excerpt_only"

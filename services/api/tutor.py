@@ -1,6 +1,7 @@
 """Durable demo turns, exact verification, bounded provider calls and side-effect-free SSE replay."""
 
 import asyncio
+import inspect
 import json
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -12,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
 from services.api.grounding import verify_answer
+from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
@@ -23,6 +25,13 @@ MAX_TURNS_PER_MINUTE = 30
 MAX_SESSIONS_PER_DAY = 100
 PROVIDER_TIMEOUT_SECONDS = 2.0
 EVENT = TypeAdapter(StreamEvent)
+
+
+def live_status(answer) -> str:
+    """Only a real provider call is `live`; everything else stays labelled `mock`."""
+    usage = answer.usage if hasattr(answer, "usage") else (answer or {}).get("usage")
+    provider = usage.provider if hasattr(usage, "provider") else (usage or {}).get("provider")
+    return "live" if provider == "openai" else "mock"
 
 
 def event_data(answer, turn_id):
@@ -114,18 +123,21 @@ async def create_turn(
 
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
-    retrieved = request.app.state.retriever.retrieve(body.question, records)
+    provider = request.app.state.tutor_provider
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     try:
-        async with asyncio.timeout(PROVIDER_TIMEOUT_SECONDS):
-            candidate = await request.app.state.tutor_provider.generate(
-                body.question, body.language, retrieved
-            )
+        async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
+            retrieved = request.app.state.retriever.retrieve(body.question, records)
+            if inspect.isawaitable(retrieved):
+                retrieved = await retrieved
+            candidate = await provider.generate(body.question, body.language, retrieved)
         answer = verify_answer(candidate, retrieved, scope)
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "Tutor timed out; retry safely.") from None
     except ApiError:
         raise
+    except BudgetExceeded:
+        raise ApiError(429, ErrorCode.quota_exceeded, "AI Teacher budget reached.") from None
     except Exception:
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Tutor evidence could not be verified."
@@ -134,7 +146,7 @@ async def create_turn(
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Request disconnected before completion."
         )
-    usage = Usage(provider="deterministic_demo")
+    usage = answer.usage or Usage(provider="deterministic_demo")
     answer = answer.model_copy(update={"usage": usage})
     tid = str(uuid4())
     result = envelope(
@@ -150,7 +162,7 @@ async def create_turn(
 
     def event(name, data):
         payload = dict(
-            status="mock",
+            status=live_status(answer),
             contract_version=result["contract_version"],
             request_id=request.state.request_id,
             sequence=len(events) + 1,
@@ -207,7 +219,7 @@ def read_events(
             or values[-1]["event"] != "complete"
             or any(
                 e["sequence"] != i + 1
-                or e["status"] != "mock"
+                or e["status"] != live_status(values[-1]["data"])
                 or e["turn_id"] != turn_id
                 or e["request_id"] != row.response["request_id"]
                 for i, e in enumerate(values)

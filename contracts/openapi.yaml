@@ -4838,7 +4838,8 @@
             "enum": [
               "mock",
               "excerpt_only",
-              "human_reviewed"
+              "human_reviewed",
+              "model_cited"
             ],
             "title": "Support Status",
             "type": "string"
@@ -7866,30 +7867,44 @@
         "additionalProperties": false,
         "properties": {
           "provider": {
-            "const": "deterministic_demo",
+            "enum": [
+              "deterministic_demo",
+              "openai"
+            ],
             "title": "Provider",
             "type": "string"
           },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Model"
+          },
           "input_tokens": {
-            "const": 0,
             "default": 0,
+            "minimum": 0,
             "title": "Input Tokens",
             "type": "integer"
           },
           "output_tokens": {
-            "const": 0,
             "default": 0,
+            "minimum": 0,
             "title": "Output Tokens",
             "type": "integer"
           },
           "cost_usd": {
-            "const": "0",
             "default": "0",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$",
             "title": "Cost Usd",
             "type": "string"
           },
           "pricing_version": {
-            "const": "demo-zero-v1",
             "default": "demo-zero-v1",
             "title": "Pricing Version",
             "type": "string"
