@@ -1,0 +1,4569 @@
+{
+ "edition": "2026",
+ "manifest_retrieved_at": "2026-11-26T17:00:26+00:00",
+ "official_rows": 198,
+ "files": 162,
+ "status": {
+  "ok": 162
+ },
+ "sha_mismatch": [],
+ "bad_pdf_structure": [],
+ "identical_files_under_different_links": [],
+ "files_serving_both_versions": 36,
+ "same_title_same_class_more_than_once": [],
+ "files_with_text_layer": [
+  "IFbKj1wuaOQgoSP"
+ ],
+ "pages": 24629,
+ "ocr_pages": 24629,
+ "pages_below_60_confidence": 614,
+ "no_text_pages_blank": 10,
+ "no_text_pages_with_content": [
+  [
+   "WZ2FQlnIXv7NfZW",
+   0,
+   0.7408
+  ],
+  [
+   "TaxrDKRaoajaBt2",
+   64,
+   0.1525
+  ],
+  [
+   "TaxrDKRaoajaBt2",
+   65,
+   0.2863
+  ],
+  [
+   "TaxrDKRaoajaBt2",
+   66,
+   0.2997
+  ],
+  [
+   "O7yKFhapgVf80C2",
+   0,
+   0.3952
+  ],
+  [
+   "3cnILGxDh25rewK",
+   9,
+   0.062
+  ],
+  [
+   "VivwIJDEF5Ya80t",
+   0,
+   0.4124
+  ],
+  [
+   "zP5FdWFMzzgLb7A",
+   0,
+   0.3907
+  ],
+  [
+   "zP5FdWFMzzgLb7A",
+   133,
+   0.0536
+  ],
+  [
+   "1d7G3kmriLA53JV",
+   0,
+   0.4921
+  ],
+  [
+   "Vf6TexpjPZFm3PQ",
+   77,
+   0.104
+  ],
+  [
+   "wwDdbxHoVkBRpPA",
+   0,
+   0.6361
+  ],
+  [
+   "wwDdbxHoVkBRpPA",
+   165,
+   0.0693
+  ],
+  [
+   "pU1i5pWcuC3Vig9",
+   180,
+   0.0628
+  ],
+  [
+   "KLIeTTnH8IgxoBT",
+   69,
+   0.151
+  ],
+  [
+   "g6yDII9IsdEMS1U",
+   37,
+   0.0703
+  ],
+  [
+   "eVZ684ZmyNBGcaQ",
+   0,
+   0.486
+  ],
+  [
+   "eVZ684ZmyNBGcaQ",
+   85,
+   0.0623
+  ],
+  [
+   "8RDuN3B6rfgUZ4s",
+   95,
+   0.0616
+  ],
+  [
+   "tWxn0zZXtdc9vDc",
+   0,
+   0.7323
+  ],
+  [
+   "xRgmGxWxI2VLw2F",
+   0,
+   0.7797
+  ],
+  [
+   "HjIjv0lM02ZfHv7",
+   0,
+   0.4328
+  ],
+  [
+   "lsz7WPFLAZv7gmo",
+   0,
+   0.5145
+  ],
+  [
+   "c0BButuHGZRxugA",
+   0,
+   0.844
+  ],
+  [
+   "ipadnjIh0hQ7xMR",
+   0,
+   0.7789
+  ],
+  [
+   "0bOss47EGDKxsPp",
+   0,
+   0.5199
+  ],
+  [
+   "1yqIKwAbGVaUBMj",
+   0,
+   0.0625
+  ],
+  [
+   "1yqIKwAbGVaUBMj",
+   21,
+   0.0111
+  ],
+  [
+   "yjtAJUCwTtrcfNb",
+   0,
+   0.0665
+  ],
+  [
+   "G8XM3DjCVIrktFz",
+   0,
+   0.1055
+  ],
+  [
+   "76rDU0nVtLuMIBv",
+   54,
+   0.0449
+  ],
+  [
+   "AVA2KOxQhhuspiR",
+   0,
+   0.6919
+  ],
+  [
+   "9aijQTcvhjXEjFr",
+   0,
+   0.1207
+  ],
+  [
+   "1SSLyfkUK63ieDC",
+   0,
+   0.1042
+  ],
+  [
+   "70Dyt02BVIJVVh7",
+   0,
+   0.0162
+  ],
+  [
+   "bspYlB4Rwd4VFUM",
+   0,
+   0.4134
+  ],
+  [
+   "HwrCrAtDhb9K484",
+   0,
+   0.0624
+  ],
+  [
+   "xRY6S1rHN20EoMR",
+   0,
+   0.0594
+  ],
+  [
+   "PjriLZ5LTTdrkDc",
+   0,
+   0.712
+  ],
+  [
+   "sDHVsdQgt7dVQzO",
+   0,
+   0.0706
+  ],
+  [
+   "NKhK1DeslyIovOV",
+   0,
+   0.0599
+  ],
+  [
+   "MCyVlYL9pnrc5gy",
+   0,
+   0.0726
+  ],
+  [
+   "iSz6xhjfGbQnu4G",
+   0,
+   0.0286
+  ],
+  [
+   "OlfWblTouy8ntja",
+   0,
+   0.0284
+  ],
+  [
+   "4KF6LH72lUYwYBB",
+   0,
+   0.2527
+  ],
+  [
+   "WlPU0WZt9GuN5mR",
+   0,
+   0.1128
+  ],
+  [
+   "aEU87jLhPFgokSM",
+   0,
+   0.4947
+  ],
+  [
+   "SqDKm7Un96QkeFB",
+   0,
+   0.1765
+  ],
+  [
+   "hMQenv7qpYI7A9k",
+   0,
+   0.1196
+  ],
+  [
+   "ZSSo3l4WrIIuMZW",
+   0,
+   0.0952
+  ],
+  [
+   "P4DQEn2UadaVBjS",
+   112,
+   0.0495
+  ],
+  [
+   "GegidKtMYGxrD08",
+   0,
+   0.7413
+  ],
+  [
+   "Fl8XtU8s05CV4Xp",
+   0,
+   0.1034
+  ],
+  [
+   "kfTOv4FVmvrUlLC",
+   0,
+   0.6337
+  ],
+  [
+   "kfTOv4FVmvrUlLC",
+   119,
+   0.1362
+  ],
+  [
+   "VHN7XYl6J4N6fUy",
+   0,
+   0.758
+  ],
+  [
+   "0v8bCt3jzChsHjp",
+   229,
+   0.0056
+  ],
+  [
+   "CU1Qb8KtLq2B2nd",
+   0,
+   0.1947
+  ]
+ ],
+ "rows": [
+  {
+   "token": "WZ2FQlnIXv7NfZW",
+   "grade": "6",
+   "title": "চারুপাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/WZ2FQlnIXv7NfZW",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 27113928,
+   "sha256": "cdf52c99d2a21f2372e5d227aed3e8a73f2705807442b6bfbf5533dbfe9fb229",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 110,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 110,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.1,
+   "pages_below_60": 3,
+   "no_text_pages": [
+    [
+     0,
+     0.7408
+    ]
+   ]
+  },
+  {
+   "token": "Jm5nOcbFhMspLrB",
+   "grade": "6",
+   "title": "আনন্দপাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/Jm5nOcbFhMspLrB",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 33489898,
+   "sha256": "eb40da5852ce893171f28c25279024355807f45320da50c9b4988150c50b1133",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 66,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 47,
+   "status": "ok",
+   "ocr_pages": 66,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.8,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "72udd7yiI8ZE32J",
+   "grade": "6",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/72udd7yiI8ZE32J",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 27619845,
+   "sha256": "59a7498fa13cf323478383169b044f8ca9f6ab2742b5b097a2a7ee18005413eb",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 110,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 13,
+   "status": "ok",
+   "ocr_pages": 110,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "00PDZJDuOCv9ttL",
+   "grade": "6",
+   "title": "English For Today",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/00PDZJDuOCv9ttL",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 20602886,
+   "sha256": "bc5a1b181b3f60fe35594a061c875d9e5d3d3f42df16296b33b738bdb30c6e3d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 115,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 8,
+   "status": "ok",
+   "ocr_pages": 115,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 93.6,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     113,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "oqujd6cAV44N5xM",
+   "grade": "6",
+   "title": "English Grammar and Composition",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/oqujd6cAV44N5xM",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 29750273,
+   "sha256": "d194d81a2563ed48f4ab0e32a4008aae9402abf9d96eac820341d64838272852",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 122,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 1,
+   "status": "ok",
+   "ocr_pages": 122,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 94.2,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "8DLCm943XS8vu3L",
+   "grade": "6",
+   "title": "গণিত",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/8DLCm943XS8vu3L",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 36081937,
+   "sha256": "ffa30c8b815f49f3326b70ae58c5e17f11c4d8bd6d854eb84153fab8d593f23f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 161,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 161,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 83.5,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "cki7TWa2jYikkJq",
+   "grade": "6",
+   "title": "Mathematics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/cki7TWa2jYikkJq",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 30843584,
+   "sha256": "ac63b86b82b0a7e4ee66a7217b45cd608ce50477fb633eb9c7809f20c07467df",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 182,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 182,
+   "ocr_lang": "eng",
+   "mean_confidence": 89.2,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "u4g6PEmgrVjWqys",
+   "grade": "6",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/u4g6PEmgrVjWqys",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 21360840,
+   "sha256": "6d679bb2c45dc373ac42250a3b108f42ac9f9df4bfcfe2834a6a0afa746fd2a9",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.1,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "PeCF1b57dEbg7E4",
+   "grade": "6",
+   "title": "Information And Communication Technology",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/PeCF1b57dEbg7E4",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 15418767,
+   "sha256": "272f848fb349d56e1a5974fe3e2829ddeb99326451a32c3605ca6ae1f4e5d574",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 82,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 82,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.3,
+   "pages_below_60": 3,
+   "no_text_pages": []
+  },
+  {
+   "token": "lCmgQketjBzgGWD",
+   "grade": "6",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/lCmgQketjBzgGWD",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 28184538,
+   "sha256": "b47549bcb826db11d34176f7d47c8c6c881ef61731103648db2cf0e3b0c550a9",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 70,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 70,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.1,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "ezzWktuokjxTEeO",
+   "grade": "6",
+   "title": "Bangladesh And Global Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ezzWktuokjxTEeO",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 31286352,
+   "sha256": "089e1bca34e1b8ffee0d2b03990dabca384779468d3a1418beb8d8b229200293",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 70,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 70,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.1,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     68,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "5JjvBBFtHh0inIe",
+   "grade": "6",
+   "title": "বিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/5JjvBBFtHh0inIe",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 38153086,
+   "sha256": "988424884a8724833a73309cb1af1767cd335711077c3724bfb72c2c9d906971",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 139,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 139,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     137,
+     0.0001
+    ]
+   ]
+  },
+  {
+   "token": "ojRXlXHmXP5JifY",
+   "grade": "6",
+   "title": "Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ojRXlXHmXP5JifY",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 36564027,
+   "sha256": "bf7f671ea8b2468da05aef062b831126b47397140c3a2d4322a1a1026f7c441a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 158,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 158,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "23sSWMnOKJFgbn1",
+   "grade": "6",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/23sSWMnOKJFgbn1",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 15963027,
+   "sha256": "916c25ff22cec2c56c70ac75ea5f3c48bdbcca04926c3487be8e54a526877f52",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 45,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.9,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "atmEdAMYmjg7Qum",
+   "grade": "6",
+   "title": "Physical Education and Health",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/atmEdAMYmjg7Qum",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 16557285,
+   "sha256": "0a44e211546f0b2535eceec214da85c230dc37ec38fab7ad3b2c09baeb999a9e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 77,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 77,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "jAIC3mgk2JrzDn1",
+   "grade": "6",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/jAIC3mgk2JrzDn1",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 12833381,
+   "sha256": "ae3002058bff1fdf619fdefee8a48ab4b1806ab848788696df90602a63666519",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 66,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 41,
+   "status": "ok",
+   "ocr_pages": 66,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.2,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "FcUr2ntqyo3Qne2",
+   "grade": "6",
+   "title": "Work and Life Oriented Education",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/FcUr2ntqyo3Qne2",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 14287992,
+   "sha256": "ff4dd697d6b4c6e59ce9ee8bc4b88ce46b4fdb5209d0805d6b87d9f8f6bef107",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 70,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 70,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.3,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "J8CA97UXlVzuHtj",
+   "grade": "6",
+   "title": "কৃষিশিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/J8CA97UXlVzuHtj",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 22120935,
+   "sha256": "b6b37501cbf42d427a11fb8b6a00ed1a9229faf548817f1ed92b4a14c4091c5f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 113,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 113,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "VYK8bBM8qLQkk52",
+   "grade": "6",
+   "title": "Agriculture Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/VYK8bBM8qLQkk52",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 32662564,
+   "sha256": "27812e135eabd868292a96ae3ae08610399a3c87cb06ac0aaed70366bd8bb1f5",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     116,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "THoU8CHhhNUz7Jr",
+   "grade": "6",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/THoU8CHhhNUz7Jr",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 26925366,
+   "sha256": "0da8067c0c512cac687b2f2deb2026a6287f6cdd8952eec2cd75277ebc38c087",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 138,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 138,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.7,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "D7kSGIbZ1QE5JC2",
+   "grade": "6",
+   "title": "Home Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/D7kSGIbZ1QE5JC2",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 45904622,
+   "sha256": "a523b797127ab29982d52110ddd480df99e74520bb0c9cedad8669bfbfbc6c95",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 142,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 142,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "TaxrDKRaoajaBt2",
+   "grade": "6",
+   "title": "চারু ও কারুকলা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/TaxrDKRaoajaBt2",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 14340344,
+   "sha256": "356e1b5dd4f78be3d46f8f86445e5300f3d14fae29ccf6d3b2704295f3fde577",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 69,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 69,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.1,
+   "pages_below_60": 2,
+   "no_text_pages": [
+    [
+     64,
+     0.1525
+    ],
+    [
+     65,
+     0.2863
+    ],
+    [
+     66,
+     0.2997
+    ]
+   ]
+  },
+  {
+   "token": "KMFmJPOevUOvPFz",
+   "grade": "6",
+   "title": "Arts and Crafts",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/KMFmJPOevUOvPFz",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 11806372,
+   "sha256": "fdbafadb82913f65550fa78676d76c38beefb37079fd80669512dac70c6577e3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 72,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 72,
+   "ocr_lang": "eng",
+   "mean_confidence": 91.2,
+   "pages_below_60": 5,
+   "no_text_pages": []
+  },
+  {
+   "token": "NOp6JPqoDa0OJss",
+   "grade": "6",
+   "title": "ইসলাম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/NOp6JPqoDa0OJss",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 30854270,
+   "sha256": "553bab8023472c682ad657499023f8cede9ff23ff4361dc692f51faa72d3e57b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 12,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.5,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "b2wtiEC3VFT5NJp",
+   "grade": "6",
+   "title": "Islamic Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/b2wtiEC3VFT5NJp",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 27325498,
+   "sha256": "f7286dc1fae644613d946b9e30400a0542f03d3697b470f634774cfbd01e1f41",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 126,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 126,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "O7yKFhapgVf80C2",
+   "grade": "6",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/O7yKFhapgVf80C2",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 30111578,
+   "sha256": "89bc159df433f77605241a864b579dc1c8f65224d28060378490d532ba801b8f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 90,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 90,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.6,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.3952
+    ]
+   ]
+  },
+  {
+   "token": "V9eeVTUtw2uRFKq",
+   "grade": "6",
+   "title": "Hindu Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/V9eeVTUtw2uRFKq",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 21928958,
+   "sha256": "3469ca847012ea11a42b75b5bb80bf55d05dc3ad605109d8cc67d19fce6da7ab",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 98,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 98,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.3,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "XUn6vo03Kf4n2hR",
+   "grade": "6",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/XUn6vo03Kf4n2hR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 34738092,
+   "sha256": "b2c37648a9341f6637b06769d10bc8f6574790de645d00b3448e3e560b300879",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "qpkeRKH4Mw8Muz0",
+   "grade": "6",
+   "title": "Christian Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/qpkeRKH4Mw8Muz0",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 24948623,
+   "sha256": "85ca13e61e1fd9b3fddf9adee7ae094e21edb56462e7d844612efec2a5ed79b7",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 113,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 113,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.9,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "QPPSUTBkTNZbRkU",
+   "grade": "6",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/QPPSUTBkTNZbRkU",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 27450007,
+   "sha256": "e72ee9d1767f4035b918049397373588748b61f2d2452181db46e6d4dbd3955d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 110,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 110,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "gWYNRcWAIFWvBx1",
+   "grade": "6",
+   "title": "Buddhist Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/gWYNRcWAIFWvBx1",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 21756316,
+   "sha256": "85b739369cd9978aa74bba272d2df7dbdbaa5b4bc22c9ad2c26437d8ef6b5be3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "RpYB68BI9Vz8D24",
+   "grade": "6",
+   "title": "সচিত্র আরবি পাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/RpYB68BI9Vz8D24",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 13915413,
+   "sha256": "e0ae35ade9f2fd0b706f03abbe978fa00a2730fc378347a00c1e1811bafd6fcf",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 45,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 77.0,
+   "pages_below_60": 16,
+   "no_text_pages": []
+  },
+  {
+   "token": "3cnILGxDh25rewK",
+   "grade": "6",
+   "title": "সংস্কৃত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/3cnILGxDh25rewK",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 43314004,
+   "sha256": "8d355553777709160ab0507ad486ee8ed1103417ebdc26018726bd821c11a123",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 58,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 47,
+   "status": "ok",
+   "ocr_pages": 58,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 75.0,
+   "pages_below_60": 6,
+   "no_text_pages": [
+    [
+     9,
+     0.062
+    ]
+   ]
+  },
+  {
+   "token": "UuTGj68tQ3XULvD",
+   "grade": "6",
+   "title": "পালি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/UuTGj68tQ3XULvD",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 18926787,
+   "sha256": "ad4b1f5eaa6ef3161a4b14d2ba6df9f1b9da49ab1b15251a0c6fc4e4901e71f8",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 62,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 45,
+   "status": "ok",
+   "ocr_pages": 62,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 81.2,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "xmfxFlpYISgdzXC",
+   "grade": "6",
+   "title": "সংগীত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/xmfxFlpYISgdzXC",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+   "bytes": 16451688,
+   "sha256": "4d98ce327d85064556d9b804ddca0f71684b52efe3d0fdaed051443493b01129",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 45,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 78.2,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "6OfwhgP4Vhr6sox",
+   "grade": "7",
+   "title": "সপ্তবর্ণা",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/6OfwhgP4Vhr6sox",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 29308682,
+   "sha256": "af6529d750f6d1009f210a89fcd1b8e55a7d02d7476387b9203ea920c83b76a7",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.3,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "VivwIJDEF5Ya80t",
+   "grade": "7",
+   "title": "আনন্দপাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/VivwIJDEF5Ya80t",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 37979666,
+   "sha256": "865c7a1560c18395c6292fcbfaf03cd0c9b9f763809a317fc45f73880ac5089b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 70,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 70,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.7,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.4124
+    ]
+   ]
+  },
+  {
+   "token": "zP5FdWFMzzgLb7A",
+   "grade": "7",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/zP5FdWFMzzgLb7A",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 49436776,
+   "sha256": "2334869a1ba980835ba495f15b40b2bd2c63eaaaefe6ac3a820f3a55cbd09e23",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 134,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 134,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.6,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.3907
+    ],
+    [
+     133,
+     0.0536
+    ]
+   ]
+  },
+  {
+   "token": "gL2i3wNhvieyZbQ",
+   "grade": "7",
+   "title": "English For Today",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/gL2i3wNhvieyZbQ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 32687361,
+   "sha256": "86d513e1065879022e35b7a8f180b5f6c22005791d4d04927ae7067011f4a6fe",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 122,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 75,
+   "status": "ok",
+   "ocr_pages": 122,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 93.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "li2wmtWuUyc0qRP",
+   "grade": "7",
+   "title": "English Grammar and Composition",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/li2wmtWuUyc0qRP",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 46283581,
+   "sha256": "2fd049bf63918aeddc7247ac382d126080efd984099ff1123b094f5a067e0f83",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 210,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 210,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     168,
+     0.0
+    ],
+    [
+     208,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "oMoHb1etKy5MuwX",
+   "grade": "7",
+   "title": "গণিত",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/oMoHb1etKy5MuwX",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 46002728,
+   "sha256": "8a4de8c4fdfb0c94008f8046fa2f4b17b424330f6d6830d6dffe19498e2933a3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 181,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 181,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.4,
+   "pages_below_60": 4,
+   "no_text_pages": []
+  },
+  {
+   "token": "uO0Rvg3Aa6sHPRh",
+   "grade": "7",
+   "title": "Mathematics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/uO0Rvg3Aa6sHPRh",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 54815025,
+   "sha256": "3e4a9bbe3a9261b130f6d0647c32816ac43309b9508a2d790ef8b9d44b357229",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 198,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 23,
+   "status": "ok",
+   "ocr_pages": 198,
+   "ocr_lang": "eng",
+   "mean_confidence": 85.9,
+   "pages_below_60": 5,
+   "no_text_pages": []
+  },
+  {
+   "token": "1d7G3kmriLA53JV",
+   "grade": "7",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/1d7G3kmriLA53JV",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 19887976,
+   "sha256": "0cd757f121cae65e34267c0bb477856685f96f27558bdf12ee49c01c5aac6f7f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 127,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.1,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.4921
+    ]
+   ]
+  },
+  {
+   "token": "Vf6TexpjPZFm3PQ",
+   "grade": "7",
+   "title": "Information And Communication Technology",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/Vf6TexpjPZFm3PQ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 28420228,
+   "sha256": "fe62957166b8b96719b828230c11e549b35a288cfd8f245379dbf0510620a885",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 52,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.2,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     77,
+     0.104
+    ]
+   ]
+  },
+  {
+   "token": "AsEhiVkv4WoDdZO",
+   "grade": "7",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/AsEhiVkv4WoDdZO",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 42210829,
+   "sha256": "53dcbd89b0b9125e2291b8c66374d4fd8c22383d04909700896b01fd7a0ef03e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.8,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "WrsrSQ5PaeAE1v4",
+   "grade": "7",
+   "title": "Bangladesh And Global Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/WrsrSQ5PaeAE1v4",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 28235232,
+   "sha256": "c593b77592cdc7f944a84af9d3062e964b6ce4f00802b6313c852ed5a2162bc3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 42,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "wwDdbxHoVkBRpPA",
+   "grade": "7",
+   "title": "বিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/wwDdbxHoVkBRpPA",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 62552809,
+   "sha256": "ba8e1f9ff4366914fe1c57d057730c04aa24b6b52cc539419958b5ba1b2b5767",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 166,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 44,
+   "status": "ok",
+   "ocr_pages": 166,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.6361
+    ],
+    [
+     165,
+     0.0693
+    ]
+   ]
+  },
+  {
+   "token": "pU1i5pWcuC3Vig9",
+   "grade": "7",
+   "title": "Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/pU1i5pWcuC3Vig9",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 66804116,
+   "sha256": "98a19652ab9bdce65234c8fc870b28f5e6462c54cd6a074e884a2fc390533022",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 181,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 19,
+   "status": "ok",
+   "ocr_pages": 181,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     180,
+     0.0628
+    ]
+   ]
+  },
+  {
+   "token": "MO4fQogVipZulcH",
+   "grade": "7",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/MO4fQogVipZulcH",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 16691165,
+   "sha256": "7fad32dc236bf303530a2377e6a65e09a77e386e36a4fbaae01e2edae043bad7",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 62,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 88,
+   "status": "ok",
+   "ocr_pages": 62,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.2,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "eDPAn8PWQHwzbKa",
+   "grade": "7",
+   "title": "Physical Education and Health",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/eDPAn8PWQHwzbKa",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 20392620,
+   "sha256": "5bf313d0b00728a5ae537677d353e303ffc43e33a4f623ef39772ea36912f802",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 42,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "FHPs9uqDhcvbh9I",
+   "grade": "7",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/FHPs9uqDhcvbh9I",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 14723624,
+   "sha256": "0d3117b33642d53f086656bdfd7ac0257f11342ec9e4022f5a5a3dae2c443a35",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 58,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 127,
+   "status": "ok",
+   "ocr_pages": 58,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "KLIeTTnH8IgxoBT",
+   "grade": "7",
+   "title": "Work and Life Oriented Education",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/KLIeTTnH8IgxoBT",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 28369109,
+   "sha256": "88129a6c29967621a9a777fadede31eb42a3e2591c969bde9bef5ca1942e7e81",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 70,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 44,
+   "status": "ok",
+   "ocr_pages": 70,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     69,
+     0.151
+    ]
+   ]
+  },
+  {
+   "token": "qPNzZeHVVv5eYIE",
+   "grade": "7",
+   "title": "কৃষিশিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/qPNzZeHVVv5eYIE",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 43379146,
+   "sha256": "d57de928b0d0e2d1a98d5d42a024b51dcc81f511d4e4fb0b6947946b2b5746e0",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 130,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 130,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.9,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "lE6UwoDIUQ5tx5f",
+   "grade": "7",
+   "title": "Agriculture Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/lE6UwoDIUQ5tx5f",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 60644409,
+   "sha256": "72f75f04ec059776279cc4794491db8f7d648f2ee8f7e5d824f4f14334391516",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 138,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 31,
+   "status": "ok",
+   "ocr_pages": 138,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "rCEaBHcm7mx2gUA",
+   "grade": "7",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/rCEaBHcm7mx2gUA",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 70188555,
+   "sha256": "ab342961671b4fd84e656f7e77dd1a93a2e416b868ff8da8ad8d5f7d9672f0f1",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 150,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 127,
+   "status": "ok",
+   "ocr_pages": 150,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "W3zKviVPjAlqMVk",
+   "grade": "7",
+   "title": "Home Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/W3zKviVPjAlqMVk",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 92450657,
+   "sha256": "3a47de66b548ac877ca3289058c2afb7f36bfbd6a72417dcfae69c13eea13f05",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 178,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 24,
+   "status": "ok",
+   "ocr_pages": 178,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "g6yDII9IsdEMS1U",
+   "grade": "7",
+   "title": "চারু ও কারুকলা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/g6yDII9IsdEMS1U",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 15456556,
+   "sha256": "6aed8695fe0d3d620ab59dd26b2d8d79783e704e4749f89e383bb734e28466b4",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.0,
+   "pages_below_60": 2,
+   "no_text_pages": [
+    [
+     37,
+     0.0703
+    ]
+   ]
+  },
+  {
+   "token": "NjieQpP9Sxw473P",
+   "grade": "7",
+   "title": "Arts and Crafts",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/NjieQpP9Sxw473P",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 13210698,
+   "sha256": "2ac7a7136da1bca3a90d616307e8c9f1102e8a8e282157a6905e94867bd5a3de",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 27,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "eng",
+   "mean_confidence": 91.6,
+   "pages_below_60": 3,
+   "no_text_pages": []
+  },
+  {
+   "token": "5u3mqVAhhFSF9JC",
+   "grade": "7",
+   "title": "ইসলাম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/5u3mqVAhhFSF9JC",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 70790922,
+   "sha256": "85b7584a6d3d28153fc820d1c4bb7a70e995ee70a38979fd898671025f2a325c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 126,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 126,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "bJ58VCoPuHIc1Rs",
+   "grade": "7",
+   "title": "Islamic Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/bJ58VCoPuHIc1Rs",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 35284858,
+   "sha256": "858d96457a93047b9c1043c6df63937f6680870e8c5acdfd698bb0f6ab5f09ec",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 126,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 27,
+   "status": "ok",
+   "ocr_pages": 126,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "eVZ684ZmyNBGcaQ",
+   "grade": "7",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/eVZ684ZmyNBGcaQ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 30251913,
+   "sha256": "ce3e1eaa70134fd7a4f31d35011091d09195adc15b0215ddf5c7e207566dffff",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 86,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 68,
+   "status": "ok",
+   "ocr_pages": 86,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.7,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.486
+    ],
+    [
+     85,
+     0.0623
+    ]
+   ]
+  },
+  {
+   "token": "8RDuN3B6rfgUZ4s",
+   "grade": "7",
+   "title": "Hindu Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/8RDuN3B6rfgUZ4s",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 31754140,
+   "sha256": "3d84a35919aa76303a43c6e181b034f70ccdf80d57beb9fa59732576b86f129d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 96,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 34,
+   "status": "ok",
+   "ocr_pages": 96,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.4,
+   "pages_below_60": 2,
+   "no_text_pages": [
+    [
+     95,
+     0.0616
+    ]
+   ]
+  },
+  {
+   "token": "gzLkPFL6OiqlIsl",
+   "grade": "7",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/gzLkPFL6OiqlIsl",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 40635049,
+   "sha256": "1556249f09fb388eae7340a0abddf4a1e044c3304d1bceb833ac4369b2b31181",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 94,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 94,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "w8xyH2e2jE0Mbgv",
+   "grade": "7",
+   "title": "Christian Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/w8xyH2e2jE0Mbgv",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 24632737,
+   "sha256": "3518fd4d488744f0bb3bb9213cdd22fd00a1acbfdbf021e59c2685ef1e669c1f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "tWxn0zZXtdc9vDc",
+   "grade": "7",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/tWxn0zZXtdc9vDc",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 45543674,
+   "sha256": "ad611d30a5b76e8be388ff6a47a8262e843809aeb84b6277ad3b32d866f0905f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 114,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 114,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.7323
+    ]
+   ]
+  },
+  {
+   "token": "tyTdD2sCyel5RZ4",
+   "grade": "7",
+   "title": "Buddhist Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/tyTdD2sCyel5RZ4",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 28854195,
+   "sha256": "0b3822a656d2b2ca03b4ba74d0b0a2a5c58c638fc0a6567ee2f6234c087ad633",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 142,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 38,
+   "status": "ok",
+   "ocr_pages": 142,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "4FMDRZQyGEPcpI7",
+   "grade": "7",
+   "title": "সহজ আরবি পাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/4FMDRZQyGEPcpI7",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 12311439,
+   "sha256": "72bb153ccd84715d357c5c1076c0a3a7d30dfb54f5eb07674a8fe4fed9758417",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 66.9,
+   "pages_below_60": 31,
+   "no_text_pages": []
+  },
+  {
+   "token": "xRgmGxWxI2VLw2F",
+   "grade": "7",
+   "title": "সংস্কৃত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/xRgmGxWxI2VLw2F",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 13546717,
+   "sha256": "db4cb96d1272dedc9d34f04cdb14e9b3e6b292f516856785041298be8c700063",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 69,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 69,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.7797
+    ]
+   ]
+  },
+  {
+   "token": "HjIjv0lM02ZfHv7",
+   "grade": "7",
+   "title": "পালি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/HjIjv0lM02ZfHv7",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 9329829,
+   "sha256": "3ce601277f4ebc6e058adcfff6602a5c0b178b8521196d2b29587989e4494c28",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 114,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 114,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 51.6,
+   "pages_below_60": 109,
+   "no_text_pages": [
+    [
+     0,
+     0.4328
+    ]
+   ]
+  },
+  {
+   "token": "W2EBd373JnnaWur",
+   "grade": "7",
+   "title": "সংগীত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/W2EBd373JnnaWur",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+   "bytes": 16597029,
+   "sha256": "927571cb16706c7569d50ef15b103ae417673f086355d74e8b4eab8c6a7288fb",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 94,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 39,
+   "status": "ok",
+   "ocr_pages": 94,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.2,
+   "pages_below_60": 4,
+   "no_text_pages": []
+  },
+  {
+   "token": "YBnK8nxVuF8YHaD",
+   "grade": "8",
+   "title": "সাহিত্য-কণিকা",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/YBnK8nxVuF8YHaD",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 41893064,
+   "sha256": "b6f28fa31174aebca0ad450b269e390517c24e1ffaf1975ee2b61ce1a1fa7ddd",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 138,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 138,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.5,
+   "pages_below_60": 2,
+   "no_text_pages": [
+    [
+     136,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "lsz7WPFLAZv7gmo",
+   "grade": "8",
+   "title": "আনন্দপাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/lsz7WPFLAZv7gmo",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 36932735,
+   "sha256": "8b9adb02f10018e7850bbff2a379f7dbd4c046116f3db47a7849f447ebf0e39c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 66,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 66,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.5,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.5145
+    ]
+   ]
+  },
+  {
+   "token": "c0BButuHGZRxugA",
+   "grade": "8",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/c0BButuHGZRxugA",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 25965108,
+   "sha256": "2ffc40e5fecd5c7da2b013138e47ded1bf67a0af94dd1adceecee6f07a1f2b45",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 142,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 142,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.5,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.844
+    ]
+   ]
+  },
+  {
+   "token": "gnSVZ8LoHftPSdo",
+   "grade": "8",
+   "title": "English For Today",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/gnSVZ8LoHftPSdo",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 44210158,
+   "sha256": "369bcdf888f7bff77a6c11db208fbb5f313f7fb9bc07e1b224b351cc55ef2869",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 162,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 162,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 93.9,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "D8FEJJlaJYtzSr8",
+   "grade": "8",
+   "title": "English Grammar and Composition",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/D8FEJJlaJYtzSr8",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 62861282,
+   "sha256": "74dab4ea61a9fbc3ca23bf4eac68b9ba59ae0c224f86965020d6402344db4098",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 250,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 250,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 94.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "h4caIbfzbyxWmNc",
+   "grade": "8",
+   "title": "গণিত",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/h4caIbfzbyxWmNc",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 29586296,
+   "sha256": "8e299d4afe4dd57fa7dca297bac1e36579eb9e28491ed5d02af72e8f5a3b9249",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 190,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 190,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 79.0,
+   "pages_below_60": 12,
+   "no_text_pages": []
+  },
+  {
+   "token": "ZfnMbBttCHDze03",
+   "grade": "8",
+   "title": "Mathematics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ZfnMbBttCHDze03",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 23157519,
+   "sha256": "9b2b5f495d7f32f4187ef539ec56ebb48b74d17311149f400c1585391af2f69b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 202,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 202,
+   "ocr_lang": "eng",
+   "mean_confidence": 83.9,
+   "pages_below_60": 15,
+   "no_text_pages": []
+  },
+  {
+   "token": "ipadnjIh0hQ7xMR",
+   "grade": "8",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ipadnjIh0hQ7xMR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 29291125,
+   "sha256": "7daf526965cd774cd80fbc1f3c9947f8e4e6141285545266c7f75297e44b6716",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 85,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 85,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.7,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.7789
+    ]
+   ]
+  },
+  {
+   "token": "vCt3YubmtL750t7",
+   "grade": "8",
+   "title": "Information And Communication Technology",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/vCt3YubmtL750t7",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 17059770,
+   "sha256": "45066ca57999ed3fefbf97b53aef22db420b286884ee49f898ac7f75c6de15e3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 80,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 5,
+   "status": "ok",
+   "ocr_pages": 80,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "yc5DKo4i94aicwV",
+   "grade": "8",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/yc5DKo4i94aicwV",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 57852798,
+   "sha256": "23cbbce6831061254b563af83f55dd4032ea428b380f3d5e9e858306d4d34089",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 149,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 149,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "s2AOEhjrezxgELb",
+   "grade": "8",
+   "title": "Bangladesh And Global Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/s2AOEhjrezxgELb",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 38232680,
+   "sha256": "fa81e571da3ecc2f4efb36caa55a0bc7579588b38e16c5483f1b8b345d61ad8f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 162,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 162,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "0bOss47EGDKxsPp",
+   "grade": "8",
+   "title": "বিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/0bOss47EGDKxsPp",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 43242770,
+   "sha256": "4f44e4aeafa7f00f82091644aa0d986abfd6aea9e40f46c31ff8ba29df1a67e2",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 162,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 162,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.5199
+    ]
+   ]
+  },
+  {
+   "token": "hWgUmIiezU5p96k",
+   "grade": "8",
+   "title": "Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/hWgUmIiezU5p96k",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 30391168,
+   "sha256": "b8b4511b3ab2a0518ab7a206390622e52fe13ab6bb5a958160546dd6f96109e1",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 166,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 166,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "SeHGIgAF9wJylfZ",
+   "grade": "8",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/SeHGIgAF9wJylfZ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 22610634,
+   "sha256": "9c9bfd5e5dd9e3f5d9523e43446fc94a36716d8dd9155a51d16379cefde4841f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.2,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "fnhJCoaOlEaFGIp",
+   "grade": "8",
+   "title": "Physical Education and Health",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/fnhJCoaOlEaFGIp",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 32257339,
+   "sha256": "3cbb705dcbafb9ea04582a2962b58848f9126f1c369bcbcd77c4f69aa3309d10",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "1yqIKwAbGVaUBMj",
+   "grade": "8",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/1yqIKwAbGVaUBMj",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 16109190,
+   "sha256": "c75c1c692a6f33642708564d65b9ea80a2070fe63ce7ebeaf6de27ea17d82341",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 86,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 86,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 90.1,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0625
+    ],
+    [
+     21,
+     0.0111
+    ]
+   ]
+  },
+  {
+   "token": "yjtAJUCwTtrcfNb",
+   "grade": "8",
+   "title": "Work and Life Oriented Education",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/yjtAJUCwTtrcfNb",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 36130657,
+   "sha256": "ac3c16e129f8aa6a82d3a0cf58d1527cfefcb892fc9f5da013e056067617216e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 90,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 90,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.1,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.0665
+    ]
+   ]
+  },
+  {
+   "token": "G8XM3DjCVIrktFz",
+   "grade": "8",
+   "title": "কৃষিশিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/G8XM3DjCVIrktFz",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 44533761,
+   "sha256": "3abac2a8cb315ee464f8d5aed1562a3f5dee7dde6212c4895e4ab58b8581aa3a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 137,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 137,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.6,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1055
+    ]
+   ]
+  },
+  {
+   "token": "8srhc7Yuy5SqegX",
+   "grade": "8",
+   "title": "Agriculture Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/8srhc7Yuy5SqegX",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 77607424,
+   "sha256": "9c92461842ecd2c8c948c31f06619ceb3a1d6f5621bd08ca1069dcb29f7192d0",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 153,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 153,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "hDyguWiCdqUZhXc",
+   "grade": "8",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/hDyguWiCdqUZhXc",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 44495985,
+   "sha256": "fc593d8624482e06d6f3f549043c9dde21c8675047d6eab8220e77584181ec0e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 138,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 3,
+   "status": "ok",
+   "ocr_pages": 138,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.0,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "VHzczue4xjbS7ky",
+   "grade": "8",
+   "title": "Home Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/VHzczue4xjbS7ky",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 29566265,
+   "sha256": "3abf0bca01fb238d636974d9c920e3d938e57f20f51f0d0c5c047408465906f1",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 131,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 131,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "76rDU0nVtLuMIBv",
+   "grade": "8",
+   "title": "চারু ও কারুকলা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/76rDU0nVtLuMIBv",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 23549834,
+   "sha256": "68c330e1d187d95dc2568415dbfad8f29afe017d5dc2d7bb4cf3652744e6bf2a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 74,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 74,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.1,
+   "pages_below_60": 3,
+   "no_text_pages": [
+    [
+     54,
+     0.0449
+    ]
+   ]
+  },
+  {
+   "token": "ATvxa8xBFFVask7",
+   "grade": "8",
+   "title": "Arts and Crafts",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ATvxa8xBFFVask7",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 12297382,
+   "sha256": "1848a540b4bfa0b76c8d686f6f44e951dac8575f1ebdb972aa8ff6952f212369",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 78,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 78,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.8,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "TbhAtkiy9TtrVTb",
+   "grade": "8",
+   "title": "ইসলাম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/TbhAtkiy9TtrVTb",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 33843270,
+   "sha256": "9b6c914b6ac0647708e4032da048edfe3b6944944bb3053339a04e649d41c0ed",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 142,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 142,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "W4AszKQcbIhra2U",
+   "grade": "8",
+   "title": "Islamic Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/W4AszKQcbIhra2U",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 28147900,
+   "sha256": "417edc53ddd759ee0eaefd9815c1846b11518ce29f23719888915f5d040ed04b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 150,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 150,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.1,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "AVA2KOxQhhuspiR",
+   "grade": "8",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/AVA2KOxQhhuspiR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 27710277,
+   "sha256": "1a0c97c5dc09ca86d8774aeb99b6763bbed695bd15858039c7dbe45cb9966307",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 118,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 118,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.6919
+    ]
+   ]
+  },
+  {
+   "token": "4GBuY6sL8VhfagY",
+   "grade": "8",
+   "title": "Hindu Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/4GBuY6sL8VhfagY",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 26131454,
+   "sha256": "45e458f42dbc0112842da21f6a2e8b8025420efdb76e1fbaf7e6a8522265fb54",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 130,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 130,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.6,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "9aijQTcvhjXEjFr",
+   "grade": "8",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/9aijQTcvhjXEjFr",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 29470068,
+   "sha256": "7ffe3a3840f8310f3486b0883630e6f0406ec936e65bf8d9a780b292de393874",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 114,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 114,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.5,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1207
+    ]
+   ]
+  },
+  {
+   "token": "ZU00ITnYMUBVn16",
+   "grade": "8",
+   "title": "Christian Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ZU00ITnYMUBVn16",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 18210980,
+   "sha256": "ecaaa2d71425a8394ad72c69114e351088ee59e436dde47f809853b626eb9fff",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 108,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 108,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "1SSLyfkUK63ieDC",
+   "grade": "8",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/1SSLyfkUK63ieDC",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 25576102,
+   "sha256": "8015488051b6e912a6167a183eb3afef697b38ee5e8e5adff42752eea8a458f2",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 137,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 137,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.8,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.1042
+    ]
+   ]
+  },
+  {
+   "token": "MMeNZQhtouBqTEV",
+   "grade": "8",
+   "title": "Buddhist Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/MMeNZQhtouBqTEV",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 24871714,
+   "sha256": "ca6b2602386b6f8e5c231ab72fbccd1dfd6eb50030000b5fce07aeedf45cb10c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 134,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 134,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     132,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "laWSuTFzbLZnTEy",
+   "grade": "8",
+   "title": "সহজ আরবি পাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/laWSuTFzbLZnTEy",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 23366185,
+   "sha256": "ccc599eb848a776045af25fd554e2968a4d20dd6730838f26c8a5117ddfc2106",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 149,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 149,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 65.6,
+   "pages_below_60": 61,
+   "no_text_pages": []
+  },
+  {
+   "token": "70Dyt02BVIJVVh7",
+   "grade": "8",
+   "title": "সংস্কৃত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/70Dyt02BVIJVVh7",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 22488102,
+   "sha256": "18d65aa3020a1732acf41c4a228d85a68c75861b8c96f73a25623d77b56486ad",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 121,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 121,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 78.5,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0162
+    ]
+   ]
+  },
+  {
+   "token": "tVQFsoeuE22iciA",
+   "grade": "8",
+   "title": "পালি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/tVQFsoeuE22iciA",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 44854939,
+   "sha256": "79fd3d4602069e365ec5e392899a3e2893d68ae62720d61e178343f113ef4969",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 157,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 157,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.2,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "UUMT4sbS1Wzjovk",
+   "grade": "8",
+   "title": "সংগীত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/UUMT4sbS1Wzjovk",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+   "bytes": 21755640,
+   "sha256": "1211aafd31f5e206147a081c699b3b915bf34986b21af98dffc5bdf1b6719dc5",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 78.1,
+   "pages_below_60": 4,
+   "no_text_pages": []
+  },
+  {
+   "token": "bspYlB4Rwd4VFUM",
+   "grade": "9-10",
+   "title": "বাংলা সাহিত্য",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/bspYlB4Rwd4VFUM",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 94525837,
+   "sha256": "504c8185b2743036cd3fb16c8e41fc03ed6eb268aa8c9d8b50dc9fb12fe93c6b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 262,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 262,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.9,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.4134
+    ],
+    [
+     260,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "DJ6TEuMohVdTuht",
+   "grade": "9-10",
+   "title": "বাংলা সহপাঠ",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/DJ6TEuMohVdTuht",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 46814556,
+   "sha256": "2a6faef5d6bd51f96c45fcdb574668481d5cc080f1ccd8252ea8cb66fe2cbad6",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 102,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 102,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.7,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "z7CNJUJAw9UuPv5",
+   "grade": "9-10",
+   "title": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/z7CNJUJAw9UuPv5",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 143145319,
+   "sha256": "3cb900fb1ce51bb91e13e41d43c51d98260a29ffffbed5632b0adee130640086",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 218,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 152,
+   "status": "ok",
+   "ocr_pages": 218,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.2,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "CobRtJNoc1ISrGv",
+   "grade": "9-10",
+   "title": "English For Today",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/CobRtJNoc1ISrGv",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 39473358,
+   "sha256": "a5628de6a7b1a2afd1caf0adfb0d49603dc0c5a8b51f031d2b8c168ed5fd78f6",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 214,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 1,
+   "status": "ok",
+   "ocr_pages": 214,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 94.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "6cNd5kYL7lbK62r",
+   "grade": "9-10",
+   "title": "English Grammar and Composition",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/6cNd5kYL7lbK62r",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 87540645,
+   "sha256": "ec88d921e9632063810cd54f8c014248cd298bed12d36e6509450f1ac7b58508",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 338,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 338,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 94.2,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "HwrCrAtDhb9K484",
+   "grade": "9-10",
+   "title": "গণিত",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/HwrCrAtDhb9K484",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 106241164,
+   "sha256": "6131d29fe293e9ad88d6a78812b24bed2a457efead895aa0e3ba2885cb0595cb",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 362,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 362,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 82.1,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.0624
+    ]
+   ]
+  },
+  {
+   "token": "xRY6S1rHN20EoMR",
+   "grade": "9-10",
+   "title": "Mathematics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/xRY6S1rHN20EoMR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 75544812,
+   "sha256": "d0b7aebc13ae7ee4e593be58deae9dea1171478623f08059a4a29cf6b523bd6a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 390,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 390,
+   "ocr_lang": "eng",
+   "mean_confidence": 86.6,
+   "pages_below_60": 2,
+   "no_text_pages": [
+    [
+     0,
+     0.0594
+    ]
+   ]
+  },
+  {
+   "token": "PjriLZ5LTTdrkDc",
+   "grade": "9-10",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/PjriLZ5LTTdrkDc",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 59713413,
+   "sha256": "965e132aa7c97653b34ac87a6518e22e6fcba323fff8aaa872edde759c33a999",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 140,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 140,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 86.4,
+   "pages_below_60": 4,
+   "no_text_pages": [
+    [
+     0,
+     0.712
+    ]
+   ]
+  },
+  {
+   "token": "UF5VFOfPGxsIYFg",
+   "grade": "9-10",
+   "title": "Information And Communication Technology",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/UF5VFOfPGxsIYFg",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 30763753,
+   "sha256": "2e9c94ae316d558de75683695f0827fb879010d5571905d25057657f1d6993bf",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 148,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 148,
+   "ocr_lang": "eng",
+   "mean_confidence": 91.8,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "NupFtnqI21e6svU",
+   "grade": "9-10",
+   "title": "বিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/NupFtnqI21e6svU",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 91936929,
+   "sha256": "c5426a583e1d7a71f875b41ce92a5f61c206bd7e9476835bb3b9dc0d3fedfcae",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 254,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 254,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.4,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "N3ZlCv0rSQ0LqmF",
+   "grade": "9-10",
+   "title": "Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/N3ZlCv0rSQ0LqmF",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 50373853,
+   "sha256": "ce09f5819d57af42c1e57c6647700b0494599a2422be95c1e4edec56c412226c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 262,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 262,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "KOdI1T0gyhPiFRz",
+   "grade": "9-10",
+   "title": "পদার্থবিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/KOdI1T0gyhPiFRz",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 106445726,
+   "sha256": "a07b3b39443031be268dce826592b69fbea61adffc52cf6d5bea800abcdd004d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 366,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 366,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.0,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "IFbKj1wuaOQgoSP",
+   "grade": "9-10",
+   "title": "Physics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/IFbKj1wuaOQgoSP",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 52876931,
+   "sha256": "914ad6f4c87d8f136ce172b2e410e754b9faf7e2e8c15043254917b3b1b1dedb",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 366,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 1128,
+   "status": "ok",
+   "ocr_pages": 366,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.1,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "sDHVsdQgt7dVQzO",
+   "grade": "9-10",
+   "title": "রসায়ন",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/sDHVsdQgt7dVQzO",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 102920216,
+   "sha256": "77a46c425639912215a7f1ef987e1e75e6b94d8618110557df18af6721d67082",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 310,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 310,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.2,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0706
+    ]
+   ]
+  },
+  {
+   "token": "NKhK1DeslyIovOV",
+   "grade": "9-10",
+   "title": "Chemistry",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/NKhK1DeslyIovOV",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 53324522,
+   "sha256": "6c6a668ce213492bc28c2ab896dbd42a77e4ce40265ee978b698e05c8b15506c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 310,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 310,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0599
+    ]
+   ]
+  },
+  {
+   "token": "MCyVlYL9pnrc5gy",
+   "grade": "9-10",
+   "title": "জীববিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/MCyVlYL9pnrc5gy",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 107753405,
+   "sha256": "9ea759f168995b61c16d605a093a2399436b7c1b9f3ec5166dc9992600d3f514",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 326,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 326,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.4,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0726
+    ]
+   ]
+  },
+  {
+   "token": "o5DpxuZF9Pt1qjU",
+   "grade": "9-10",
+   "title": "Biology",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/o5DpxuZF9Pt1qjU",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 72455895,
+   "sha256": "004d6fa0c0f36a43d991cf6314228cc607f2c16348ea00c5457a5e2ee7a104c1",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 318,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 318,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.4,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "iSz6xhjfGbQnu4G",
+   "grade": "9-10",
+   "title": "উচ্চতর গণিত",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/iSz6xhjfGbQnu4G",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 100670727,
+   "sha256": "3eeadc996dbd9e7c6641f80935f3af6a351acc01bf6329329726c17497eabe4e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 342,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 62,
+   "status": "ok",
+   "ocr_pages": 342,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 79.4,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.0286
+    ]
+   ]
+  },
+  {
+   "token": "OlfWblTouy8ntja",
+   "grade": "9-10",
+   "title": "Higher Mathematics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/OlfWblTouy8ntja",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 66188246,
+   "sha256": "c60df22d87fd9c44282d112341c925f03383697b705d71b7033de797e46d094e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 354,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 354,
+   "ocr_lang": "eng",
+   "mean_confidence": 83.8,
+   "pages_below_60": 4,
+   "no_text_pages": [
+    [
+     0,
+     0.0284
+    ]
+   ]
+  },
+  {
+   "token": "4KF6LH72lUYwYBB",
+   "grade": "9-10",
+   "title": "ভূগোল ও পরিবেশ",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/4KF6LH72lUYwYBB",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 68511711,
+   "sha256": "54143857fe880659c23f35469eb512d410ff8b8ee5fe75c4700cb28b33c8f79a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 238,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 238,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.0,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.2527
+    ]
+   ]
+  },
+  {
+   "token": "QXXoymQmD6JAeTg",
+   "grade": "9-10",
+   "title": "Geography and Environment",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/QXXoymQmD6JAeTg",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 64840236,
+   "sha256": "0f2cf02b74c4d69430fc90d974426c7e17d4a55b6f532f025ee1beeba4584590",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 248,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 248,
+   "ocr_lang": "eng",
+   "mean_confidence": 91.9,
+   "pages_below_60": 8,
+   "no_text_pages": []
+  },
+  {
+   "token": "1IRiTMSIe5NfWHt",
+   "grade": "9-10",
+   "title": "অর্থনীতি",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/1IRiTMSIe5NfWHt",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 50827693,
+   "sha256": "bd916b31c7e514555f2c031407fd90c30875ffb7cb20fa3deb1464c629598eef",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 158,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 158,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.3,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "OH8lYfwTxtL6HUN",
+   "grade": "9-10",
+   "title": "Economics",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/OH8lYfwTxtL6HUN",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 31069884,
+   "sha256": "72f89b3f24d9a636c8fec718ced6f3fb487d0ae380a344ecd1ae51afe16c145b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 178,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 178,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.7,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "WlPU0WZt9GuN5mR",
+   "grade": "9-10",
+   "title": "কৃষিশিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/WlPU0WZt9GuN5mR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 56112473,
+   "sha256": "584526f43a5a64318049c63ba30eb84344e91e55cb32230e95621c65b381c09d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 234,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 234,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.9,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1128
+    ]
+   ]
+  },
+  {
+   "token": "TAPpHdby4IcF8f6",
+   "grade": "9-10",
+   "title": "Agriculture Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/TAPpHdby4IcF8f6",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 79747844,
+   "sha256": "d297c4bf2e62bf69f54b43bd3014e9e5a7d01dcf13bb028e9e7ae7653394c56b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 262,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 262,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "aEU87jLhPFgokSM",
+   "grade": "9-10",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/aEU87jLhPFgokSM",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 50515124,
+   "sha256": "b6477a13a8f466fab6aa30ce9264e8faf92b474f24c1ca9bb5e52e70e8514a1e",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 190,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 56,
+   "status": "ok",
+   "ocr_pages": 190,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.1,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.4947
+    ]
+   ]
+  },
+  {
+   "token": "TO8hmdbFamQk8rJ",
+   "grade": "9-10",
+   "title": "Home Science",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/TO8hmdbFamQk8rJ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 48239710,
+   "sha256": "745a4f8adf7748d8bd2944a69b38610b7cb53d954ab8690b58c8e7190ba2228d",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 222,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 222,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "SqDKm7Un96QkeFB",
+   "grade": "9-10",
+   "title": "পৌরনীতি ও নাগরিকতা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/SqDKm7Un96QkeFB",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 37620023,
+   "sha256": "013a52e56c9234deab91fcb9b9f6fdac2c74033fbe4a817c5ec985b9dfd40160",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 134,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 134,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.7,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1765
+    ],
+    [
+     132,
+     0.0
+    ]
+   ]
+  },
+  {
+   "token": "NX4KpPJ2SbVt4Sk",
+   "grade": "9-10",
+   "title": "Civics and Citizenship",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/NX4KpPJ2SbVt4Sk",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 64409694,
+   "sha256": "08125d648c56cbe0a64dfd98a44e01beb15ab40f84744a88b5a3c559384b01fe",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 140,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 140,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.2,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "IxTLwFRfjGP6AO4",
+   "grade": "9-10",
+   "title": "হিসাববিজ্ঞান",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/IxTLwFRfjGP6AO4",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 75193350,
+   "sha256": "08ba5a6b41f01f7f362cbdefbc1a90343f4335b03432b0085ac95b903c46bcec",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 222,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 222,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.1,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "QC62y2VoHFWojGF",
+   "grade": "9-10",
+   "title": "Accounting",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/QC62y2VoHFWojGF",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 66053254,
+   "sha256": "f765bc114cdb202f818ce3774195e3169785d32be12577cff2bbd8e3c9886346",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 238,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 238,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.6,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "hMQenv7qpYI7A9k",
+   "grade": "9-10",
+   "title": "ফিন্যান্স ও ব্যাংকিং",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/hMQenv7qpYI7A9k",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 71535507,
+   "sha256": "f77f03faca3d180b38b599759a5bf4ea4b6d5be51a32c82b11eec580bf89dd17",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 140,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 140,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.7,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     0,
+     0.1196
+    ]
+   ]
+  },
+  {
+   "token": "f8CmqYoBCAHhm74",
+   "grade": "9-10",
+   "title": "Finance and Banking",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/f8CmqYoBCAHhm74",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 44742757,
+   "sha256": "6a7518aab129c3f2e6059728ced09970bd84ecdb338d991c6e71fe3ba1a37282",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 154,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 154,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.6,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "ZSSo3l4WrIIuMZW",
+   "grade": "9-10",
+   "title": "ব্যবসায় উদ্যোগ",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ZSSo3l4WrIIuMZW",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 70620176,
+   "sha256": "5bee1d9d415061c28edc43ce889aee39a7b7dcabc02eead04d5d8e7d76597408",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 154,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 154,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.3,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.0952
+    ]
+   ]
+  },
+  {
+   "token": "Izu5Ew0RPaCSQ9M",
+   "grade": "9-10",
+   "title": "Business Entrepreneurship",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/Izu5Ew0RPaCSQ9M",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 49204847,
+   "sha256": "a98668513d8c452135289da499e37e606f6a949049e0bf3a0d4aef9ccc367c0a",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 169,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 169,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "P4DQEn2UadaVBjS",
+   "grade": "9-10",
+   "title": "ইসলাম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/P4DQEn2UadaVBjS",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 57204693,
+   "sha256": "1e2e3488b80f6f8197730ed478e95ace4137526a5f9472802704845ce03c67c5",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 206,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 206,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.6,
+   "pages_below_60": 1,
+   "no_text_pages": [
+    [
+     112,
+     0.0495
+    ]
+   ]
+  },
+  {
+   "token": "75QERgTC2GAu4Gl",
+   "grade": "9-10",
+   "title": "Islamic Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/75QERgTC2GAu4Gl",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 56260552,
+   "sha256": "d2353dec68a9e8bc9b45bb0dfc3440e347f95563b76156341980b5cc34145c27",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 229,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 229,
+   "ocr_lang": "eng",
+   "mean_confidence": 92.4,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "GegidKtMYGxrD08",
+   "grade": "9-10",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/GegidKtMYGxrD08",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 37662926,
+   "sha256": "59db705afa13ce61a1b2a158dda65f499645e1c5616b27c09abb18d12408ac83",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 158,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 158,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.7413
+    ]
+   ]
+  },
+  {
+   "token": "3TGn89AHrS9y8xT",
+   "grade": "9-10",
+   "title": "Hindu Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/3TGn89AHrS9y8xT",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 38000855,
+   "sha256": "d8d3d51068d47d7cb6db16652b0f7a317d5c1081e8c4738ca8a1a7ddf46b6dd3",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 150,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 150,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.4,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "Fl8XtU8s05CV4Xp",
+   "grade": "9-10",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/Fl8XtU8s05CV4Xp",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 54050649,
+   "sha256": "3abfc2235227fade04c69f331abba4c8d1a212baa6d51650ae42fd456c847562",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 156,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 156,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 87.5,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1034
+    ]
+   ]
+  },
+  {
+   "token": "eKjaLxyQjAIH7Oo",
+   "grade": "9-10",
+   "title": "Buddhist Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/eKjaLxyQjAIH7Oo",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 38127468,
+   "sha256": "3cbb1e51389dae978d21aef5c592d7130c46d3f03f1f98cb860396b1451aefc7",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 188,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 188,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "U23mxNCkIksJgdh",
+   "grade": "9-10",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/U23mxNCkIksJgdh",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 38963618,
+   "sha256": "770ae62f6601d9960ec017fe546b7f169fc64311149d917007bde4dbe8745a6c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 149,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 149,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 90.0,
+   "pages_below_60": 1,
+   "no_text_pages": []
+  },
+  {
+   "token": "nbmH1AFmBBux7Wg",
+   "grade": "9-10",
+   "title": "Christian Religion Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/nbmH1AFmBBux7Wg",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 31345679,
+   "sha256": "a4c8437121df4a2c0562070f3d39254b0ed661435111a40ad2b220fb7e924477",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 164,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 164,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "BbG1MTVu3u4ZHa8",
+   "grade": "9-10",
+   "title": "ক্যারিয়ার শিক্ষা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/BbG1MTVu3u4ZHa8",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 23786634,
+   "sha256": "6fe47cf2eb2ec4c7b0322a78a6aea938680c3666075b81fa6428a11328e8944c",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 90,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 90,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 90.5,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "AECEYMJzojt5BQd",
+   "grade": "9-10",
+   "title": "Career Education",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/AECEYMJzojt5BQd",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 26127281,
+   "sha256": "f9d417f915e653a03198805c0bbea50a02892b4057fb3bfcbc5c0a3726667946",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 106,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 106,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "beRqNxgYNDPUhUL",
+   "grade": "9-10",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/beRqNxgYNDPUhUL",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 88549739,
+   "sha256": "b0ce05b9d5a21b669366f028001b355d04971d7a5c294176030b866e83022f85",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 206,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 206,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.6,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "HDqdndokBTWP0IJ",
+   "grade": "9-10",
+   "title": "Bangladesh And Global Studies",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/HDqdndokBTWP0IJ",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 73751053,
+   "sha256": "5bc6617da1435a6bd2a413881bf62cc08815be467c23f3b9d7819d81cf1b5299",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 261,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 261,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "kfTOv4FVmvrUlLC",
+   "grade": "9-10",
+   "title": "চারু ও কারুকলা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/kfTOv4FVmvrUlLC",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 33331645,
+   "sha256": "db57b4c9c447169629b2c173bea4ca064f13e5fd06d1f52cc8023ceaaa4a2b92",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 126,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 126,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 88.9,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.6337
+    ],
+    [
+     119,
+     0.1362
+    ]
+   ]
+  },
+  {
+   "token": "ksKueOpbywI60sR",
+   "grade": "9-10",
+   "title": "Arts and Crafts",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ksKueOpbywI60sR",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 37832421,
+   "sha256": "c0c66ad69461fa9d501af7a02197443c0538c664176de748fc4540e9e77978c2",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 130,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 130,
+   "ocr_lang": "eng",
+   "mean_confidence": 93.1,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "VHN7XYl6J4N6fUy",
+   "grade": "9-10",
+   "title": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/VHN7XYl6J4N6fUy",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 81823447,
+   "sha256": "0e0521c3ddcdd61e1414e0aec431570a80f661d7f31d4bae0260e20ea4583e5b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 194,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 194,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.0,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.758
+    ]
+   ]
+  },
+  {
+   "token": "SGAdFc4XqQodUUY",
+   "grade": "9-10",
+   "title": "History of Bangladesh and World Civilization",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/SGAdFc4XqQodUUY",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 61023963,
+   "sha256": "8ea648cbcce40944fc72b485bc742a0cdc71ec3bb754a4001d3f76da8a5bbb78",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 233,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 233,
+   "ocr_lang": "eng",
+   "mean_confidence": 95.0,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "jTHGfZtNd1cMYng",
+   "grade": "9-10",
+   "title": "শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা",
+   "versions": [
+    "bangla"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/jTHGfZtNd1cMYng",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 39816004,
+   "sha256": "7759f21cc24dff218df26a6c9bc8b2d12edbcd2b52faa43f209414f967479c51",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 156,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 156,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 89.3,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "6KuNXvTwWcb1GNe",
+   "grade": "9-10",
+   "title": "Physical Education, Health Science and Sports",
+   "versions": [
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/6KuNXvTwWcb1GNe",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 42933850,
+   "sha256": "dedac3c7dfb4eccc85801c55777ecbf133b5633cb43adb38713235d1b9442d7f",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 186,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 186,
+   "ocr_lang": "eng",
+   "mean_confidence": 94.8,
+   "pages_below_60": 0,
+   "no_text_pages": []
+  },
+  {
+   "token": "0v8bCt3jzChsHjp",
+   "grade": "9-10",
+   "title": "আরবি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/0v8bCt3jzChsHjp",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 76222247,
+   "sha256": "92f15f7de98cca26b51ced238602b0d5cb2463818548da38d7fa64d311864efc",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 346,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 346,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 53.0,
+   "pages_below_60": 244,
+   "no_text_pages": [
+    [
+     229,
+     0.0056
+    ]
+   ]
+  },
+  {
+   "token": "ZxVzQJFjzUrdID6",
+   "grade": "9-10",
+   "title": "সংস্কৃত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/ZxVzQJFjzUrdID6",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 28065256,
+   "sha256": "15350fed62431c005261472974d15f8de01a4167a8da26abd23186c18bf145f8",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 174,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 174,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.0,
+   "pages_below_60": 2,
+   "no_text_pages": []
+  },
+  {
+   "token": "CU1Qb8KtLq2B2nd",
+   "grade": "9-10",
+   "title": "পালি",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/CU1Qb8KtLq2B2nd",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 50484559,
+   "sha256": "141a386cd13b131aa0f69f3c709374d6fb7cbcf6a8caac934abf1945e069095b",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 183,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 183,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 81.8,
+   "pages_below_60": 0,
+   "no_text_pages": [
+    [
+     0,
+     0.1947
+    ]
+   ]
+  },
+  {
+   "token": "J59kxcDvR2Op2yH",
+   "grade": "9-10",
+   "title": "সংগীত",
+   "versions": [
+    "bangla",
+    "english"
+   ],
+   "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/J59kxcDvR2Op2yH",
+   "source_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612",
+   "bytes": 36362529,
+   "sha256": "10160487b008c5be029eac594d4091fb2b47525a1f13acc40563b4e330055a09",
+   "sha_matches_manifest": true,
+   "pdf_header": true,
+   "pdf_eof": true,
+   "pages": 198,
+   "pages_match_manifest": true,
+   "text_layer_chars_first_12_pages": 0,
+   "status": "ok",
+   "ocr_pages": 198,
+   "ocr_lang": "ben+eng",
+   "mean_confidence": 80.1,
+   "pages_below_60": 4,
+   "no_text_pages": []
+  }
+ ]
+}

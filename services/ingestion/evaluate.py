@@ -101,10 +101,16 @@ def summary(ranks: list[int | None]) -> dict:
     }
 
 
-async def evaluate(data: Path, gold_path: Path, tutor, embedder, k: int) -> dict:
+async def evaluate(data: Path, gold_path: Path, tutor, embedder, k: int, overlap: int = 0) -> dict:
     gold = json.loads(gold_path.read_text())
-    all_chunks = list(chunks(data))
-    report = {"gold": str(gold_path.name), "embedder": embedder.model, "k": k, "books": []}
+    all_chunks = list(chunks(data, overlap=overlap))
+    report = {
+        "gold": str(gold_path.name),
+        "embedder": embedder.model,
+        "k": k,
+        "overlap": overlap,
+        "books": [],
+    }
     for book in gold["books"]:
         mine = [c for c in all_chunks if c["token"] == book["token"]]
         if not mine:
@@ -229,6 +235,7 @@ def main(argv=None) -> None:
     p.add_argument("--embedding-model", default="text-embedding-3-small")
     p.add_argument("--cap-usd", type=Decimal)
     p.add_argument("--out", type=Path)
+    p.add_argument("--overlap", type=int, default=0)
     a = p.parse_args(argv)
     paid = a.tutor == "openai" or a.embedder == "openai"
     if paid and (
@@ -249,7 +256,7 @@ def main(argv=None) -> None:
         tutor = OpenAITutor(key, a.model, budget)
     else:
         tutor = Extractive()
-    report = asyncio.run(evaluate(a.data, a.gold, tutor, embedder, a.k))
+    report = asyncio.run(evaluate(a.data, a.gold, tutor, embedder, a.k, a.overlap))
     report["spent_usd"] = str(budget.spent)
     text = json.dumps(report, ensure_ascii=False, indent=1)
     if a.out:

@@ -67,3 +67,15 @@ def test_a_book_without_readable_numbers_gets_no_labels():
     from services.ingestion.nctb import printed_pages
 
     assert printed_pages(["No numbers here", "Nor here", "Plain text"]) == [(None, None)] * 3
+
+
+def test_overlap_repeats_at_most_n_tokens_on_word_boundaries_within_the_page():
+    enc = tiktoken.get_encoding("cl100k_base")
+    page = "\n\n".join(f"Paragraph {i}: " + "evaporation of water " * 20 for i in range(6))
+    plain = chunk_page(page, 120, enc)
+    over = chunk_page(page, 120, enc, overlap=24)
+    assert len(over) == len(plain) and over[0] == plain[0]
+    for (s, e), (ps, pe), (os_, oe) in zip(plain[1:], plain, over[1:]):
+        assert oe == e and ps <= os_ <= s  # starts inside the previous chunk, ends the same
+        assert 0 < len(enc.encode(page[os_:pe])) <= 24  # repeated part
+        assert os_ == 0 or page[os_ - 1].isspace()  # whole words only

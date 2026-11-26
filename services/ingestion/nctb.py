@@ -38,6 +38,9 @@ LANGS = {"bangla": "ben+eng", "english": "eng"}
 # text-embedding-3-small/large tokenise with cl100k_base.
 ENCODING = "cl100k_base"
 CHUNK_TOKENS = 400
+CHUNK_OVERLAP = 64
+# The class pages read are the 2026 textbook pages (linked from the NCTB "2026" textbook page).
+EDITION = "2026"
 UA = {"User-Agent": "adhyay-ingestion/0.1"}
 
 
@@ -288,10 +291,12 @@ PARAGRAPH = re.compile(r"\S(?:.*?\S)?(?=\s*\n\s*\n|\s*\Z)", re.S)
 WORDS = re.compile(r"\S+")
 
 
-def chunk_page(text: str, max_tokens: int, enc) -> list[tuple[int, int]]:
+def chunk_page(text: str, max_tokens: int, enc, overlap: int = 0) -> list[tuple[int, int]]:
     """Paragraph-packed spans (code-point offsets into the page text), each <= max_tokens.
 
-    A paragraph longer than the limit is packed word by word instead.
+    A paragraph longer than the limit is packed word by word instead. With `overlap`, each
+    chunk after the first also repeats up to that many tokens (whole words) from the end of
+    the previous one. Overlap never crosses a page, so every chunk cites exactly one page.
     """
 
     def fits(start: int, end: int) -> bool:
@@ -316,11 +321,22 @@ def chunk_page(text: str, max_tokens: int, enc) -> list[tuple[int, int]]:
             units.append(p.span())
         else:
             units += pack(w.span() for w in WORDS.finditer(text, p.start(), p.end()))
-    return pack(units)
+    spans = pack(units)
+    if not overlap:
+        return spans
+    out = spans[:1]
+    for (ps, pe), (s, e) in zip(spans, spans[1:]):
+        start = s
+        for w in reversed(list(WORDS.finditer(text, ps, pe))):
+            if len(enc.encode(text[w.start() : pe])) > overlap:
+                break
+            start = w.start()
+        out.append((start, e))
+    return out
 
 
-def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
-    """Every chunk of every OCR'd file, with its provenance."""
+def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
+    """Every chunk of every OCR'd file, with its source identity and page-accurate citation."""
     import tiktoken
 
     enc = tiktoken.get_encoding(ENCODING)
@@ -331,13 +347,20 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
         pages = [json.loads(line) for line in path.read_text().splitlines()]
         labels = printed_pages([p["text"] for p in pages])
         for page, (printed, status) in zip(pages, labels):
-            for i, (s, e) in enumerate(chunk_page(page["text"], max_tokens, enc)):
+            for i, (s, e) in enumerate(chunk_page(page["text"], max_tokens, enc, overlap)):
                 yield {
                     "id": f"{f['token']}-p{page['pdf_page_index']}-c{i}",
+                    "edition": EDITION,
                     "token": f["token"],
+                    "source_sha256": f.get("sha256"),
+                    "egov_url": f["egov_url"],
+                    "source_page": f["source_page"],
                     "grade": f["grade"],
                     "title": f["title"],
                     "versions": f["versions"],
+                    "page_text_sha256": hashlib.sha256(page["text"].encode()).hexdigest(),
+                    "ocr_confidence": page["mean_confidence"],
+                    "review_state": "unreviewed_ocr",
                     "pdf_page_index": page["pdf_page_index"],
                     "printed_page": printed,
                     "printed_page_status": status,
@@ -348,20 +371,27 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS):
                 }
 
 
-def count(data: Path) -> dict:
+def count(data: Path, overlap: int = 0, write: bool = False) -> dict:
+    """Chunks and exact cl100k_base tokens (what an embedding call bills), optionally saved."""
     metas = [json.loads(p.read_text()) for p in sorted((data / "ocr").glob("*.meta.json"))]
     files = [f for f in load(data)["files"] if (data / "ocr" / f"{f['token']}.jsonl").exists()]
     n = tokens = 0
     per: dict[str, int] = {}
     status: Counter = Counter()
-    for c in chunks(data):
+    out = (data / f"chunks-o{overlap}.jsonl").open("w") if write else None
+    for c in chunks(data, overlap=overlap):
         status[c["printed_page_status"]] += 1
         n += 1
         tokens += c["tokens"]
         per[c["token"]] = per.get(c["token"], 0) + c["tokens"]
+        if out:
+            out.write(json.dumps(c, ensure_ascii=False) + "\n")
+    if out:
+        out.close()
     result = {
         "encoding": ENCODING,
         "chunk_tokens": CHUNK_TOKENS,
+        "overlap_tokens": overlap,
         "files": len(files),
         "pages": sum(m["pages"] for m in metas),
         "chunks": n,
@@ -369,13 +399,125 @@ def count(data: Path) -> dict:
         "chunks_by_printed_page_status": {str(k): v for k, v in status.items()},
         "per_file": per,
     }
-    print(json.dumps(result, ensure_ascii=False, indent=1))
+    print(
+        json.dumps(
+            {k: v for k, v in result.items() if k != "per_file"}, ensure_ascii=False, indent=1
+        )
+    )
+    return result
+
+
+def ink(pdf: Path, index: int) -> float:
+    """Share of dark pixels on a page rendered at 20 dpi: ~0 for a blank page."""
+    raw = subprocess.run(
+        [
+            "pdftoppm",
+            "-r",
+            "20",
+            "-gray",
+            "-singlefile",
+            "-f",
+            str(index + 1),
+            "-l",
+            str(index + 1),
+            str(pdf),
+        ],
+        check=True,
+        capture_output=True,
+    ).stdout
+    # P5 header: magic, width, height, maxval, then one byte per pixel.
+    parts = raw.split(maxsplit=4)
+    pixels = parts[4]
+    return round(sum(1 for b in pixels if b < 128) / max(len(pixels), 1), 4)
+
+
+def audit(data: Path) -> dict:
+    """Re-verify every PDF and OCR result; never downloads or re-OCRs anything."""
+    from pypdf import PdfReader
+
+    doc = load(data)
+    rows, by_sha = [], {}
+    for f in doc["files"]:
+        pdf = data / "pdf" / f"{f['token']}.pdf"
+        row = {k: f[k] for k in ("token", "grade", "title", "versions", "egov_url", "source_page")}
+        if not pdf.exists():
+            rows.append({**row, "status": "missing_pdf"})
+            continue
+        body = pdf.read_bytes()
+        sha = hashlib.sha256(body).hexdigest()
+        by_sha.setdefault(sha, []).append(f["token"])
+        try:
+            reader = PdfReader(pdf)
+            pages = len(reader.pages)
+            text_layer = sum(
+                len(reader.pages[i].extract_text() or "") for i in range(min(pages, 12))
+            )
+        except Exception as e:  # noqa: BLE001  (an unreadable PDF is a finding, not a crash)
+            rows.append({**row, "status": f"unreadable_pdf: {type(e).__name__}"})
+            continue
+        row.update(
+            bytes=len(body),
+            sha256=sha,
+            sha_matches_manifest=sha == f.get("sha256"),
+            pdf_header=body.startswith(b"%PDF"),
+            pdf_eof=b"%%EOF" in body[-4096:],
+            pages=pages,
+            pages_match_manifest=pages == f.get("page_count"),
+            text_layer_chars_first_12_pages=text_layer,
+        )
+        ocr_path = data / "ocr" / f"{f['token']}.jsonl"
+        if not ocr_path.exists():
+            rows.append({**row, "status": "not_ocred"})
+            continue
+        ocr_pages = [json.loads(line) for line in ocr_path.read_text().splitlines()]
+        no_text = [p["pdf_page_index"] for p in ocr_pages if not p["words"]]
+        confs = [p["mean_confidence"] for p in ocr_pages if p["mean_confidence"] is not None]
+        row.update(
+            status="ok" if len(ocr_pages) == pages else "ocr_page_count_mismatch",
+            ocr_pages=len(ocr_pages),
+            ocr_lang=f["ocr_lang"],
+            mean_confidence=round(sum(confs) / len(confs), 1) if confs else None,
+            pages_below_60=sum(1 for c in confs if c < 60),
+            no_text_pages=[(i, ink(pdf, i)) for i in no_text],
+        )
+        rows.append(row)
+    ok = [r for r in rows if r.get("status") == "ok"]
+    no_text = [(r["token"], i, k) for r in ok for i, k in r["no_text_pages"]]
+    titles = Counter((r["grade"], r["title"]) for r in rows)
+    result = {
+        "edition": EDITION,
+        "manifest_retrieved_at": doc["retrieved_at"],
+        "official_rows": doc["rows"],
+        "files": len(rows),
+        "status": dict(Counter(r.get("status") for r in rows)),
+        "sha_mismatch": [r["token"] for r in rows if r.get("sha_matches_manifest") is False],
+        "bad_pdf_structure": [
+            r["token"] for r in rows if r.get("pdf_header") is False or r.get("pdf_eof") is False
+        ],
+        "identical_files_under_different_links": [v for v in by_sha.values() if len(v) > 1],
+        "files_serving_both_versions": sum(1 for r in rows if len(r["versions"]) == 2),
+        "same_title_same_class_more_than_once": [list(k) for k, v in titles.items() if v > 1],
+        "files_with_text_layer": [
+            r["token"] for r in rows if r.get("text_layer_chars_first_12_pages", 0) > 500
+        ],
+        "pages": sum(r.get("pages", 0) for r in rows),
+        "ocr_pages": sum(r.get("ocr_pages", 0) for r in ok),
+        "pages_below_60_confidence": sum(r["pages_below_60"] for r in ok),
+        "no_text_pages_blank": sum(1 for _, _, k in no_text if k < 0.005),
+        "no_text_pages_with_content": [(t, i, k) for t, i, k in no_text if k >= 0.005],
+        "rows": rows,
+    }
+    (data / "audit.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
+    print(
+        json.dumps({k: v for k, v in result.items() if k != "rows"}, ensure_ascii=False, indent=1)
+    )
     return result
 
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="services.ingestion.nctb")
-    p.add_argument("command", choices=["manifest", "fetch", "ocr", "count"])
+    p.add_argument("command", choices=["manifest", "fetch", "ocr", "count", "chunk", "audit"])
+    p.add_argument("--overlap", type=int, default=CHUNK_OVERLAP)
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--only", nargs="*")
     p.add_argument("--jobs", type=int, default=8)
@@ -386,8 +528,10 @@ def main(argv=None) -> None:
         fetch(a.data, a.only)
     elif a.command == "ocr":
         ocr(a.data, a.only, a.jobs)
+    elif a.command == "audit":
+        audit(a.data)
     else:
-        count(a.data)
+        count(a.data, overlap=a.overlap, write=a.command == "chunk")
 
 
 if __name__ == "__main__":
