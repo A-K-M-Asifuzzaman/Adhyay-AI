@@ -182,7 +182,9 @@ class _SourceLayout extends StatelessWidget {
       builder: (context, box) {
         // Side by side when there is width to spare (tablets, landscape phones); each pane
         // scrolls on its own so neither can push the other off screen.
-        final twoPane = box.maxWidth >= 640 && box.maxWidth > box.maxHeight;
+        final twoPane =
+            box.maxWidth >= Breakpoints.wide ||
+            (box.maxWidth >= 640 && box.maxWidth > box.maxHeight);
         if (twoPane) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -37,9 +37,17 @@ class TeacherScreen extends ConsumerWidget {
       AsyncData(:final value) => _scopeIn(ref, value, state.scope, position),
       _ => null,
     };
+    // Wide: the sources of an answer sit beside it; phones keep them below.
+    final sources = switch (state.turn) {
+      TurnAnswered(:final answer, :final book) when answer.hasClaims => [
+        _AnswerSources(answer: answer, book: book),
+      ],
+      _ => const <Widget>[],
+    };
     return TabPage(
       title: l10n.teacherTitle,
       bottom: _Composer(scope: scope),
+      aside: sources,
       children: [
         if (!ref.watch(usesApiProvider)) ...[
           const SizedBox(height: Space.lg),
@@ -327,14 +335,7 @@ class _Answer extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final text = Theme.of(context).textTheme;
-    // Number sources in order of first use.
-    final byId = {for (final c in answer.citations) c.id: c};
-    final order = <String>[];
-    for (final claim in answer.claims) {
-      for (final id in claim.citationIds) {
-        if (byId.containsKey(id) && !order.contains(id)) order.add(id);
-      }
-    }
+    final (:byId, :order) = _sourceOrder(answer);
     final pages = {for (final id in order) byId[id]!.sourcePageId}.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,6 +385,48 @@ class _Answer extends ConsumerWidget {
           ),
         for (final limitation in answer.limitations)
           Text(limitation, style: text.bodyMedium),
+        TextButton.icon(
+          onPressed: () =>
+              ref.read(teacherProvider.notifier).editLastQuestion(),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.teacherEditQuestion),
+        ),
+        const SizedBox(height: Space.md),
+      ],
+    );
+  }
+}
+
+/// Sources numbered in order of first use in the answer's claims.
+({Map<String, Citation> byId, List<String> order}) _sourceOrder(
+  TutorAnswer answer,
+) {
+  final byId = {for (final c in answer.citations) c.id: c};
+  final order = <String>[];
+  for (final claim in answer.claims) {
+    for (final id in claim.citationIds) {
+      if (byId.containsKey(id) && !order.contains(id)) order.add(id);
+    }
+  }
+  return (byId: byId, order: order);
+}
+
+/// The answer's sources, each a plate that opens its original page. Below the answer on
+/// phones; beside it on wide screens.
+class _AnswerSources extends StatelessWidget {
+  const _AnswerSources({required this.answer, required this.book});
+
+  final TutorAnswer answer;
+  final Book? book;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final (:byId, :order) = _sourceOrder(answer);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         const SizedBox(height: Space.md),
         Semantics(
           header: true,
@@ -399,12 +442,6 @@ class _Answer extends ConsumerWidget {
               book: book,
             ),
           ),
-        TextButton.icon(
-          onPressed: () =>
-              ref.read(teacherProvider.notifier).editLastQuestion(),
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(l10n.teacherEditQuestion),
-        ),
       ],
     );
   }
@@ -722,40 +759,51 @@ class _ComposerState extends ConsumerState<_Composer> {
           Space.md,
           Space.sm,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _text,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.newline,
-                onChanged: ref.read(teacherProvider.notifier).setDraft,
-                decoration: InputDecoration(
-                  labelText: l10n.teacherComposerLabel,
-                  hintText: l10n.teacherComposerHint,
-                  hintMaxLines: 1,
+        // On wide screens the composer keeps the page's measure, under the conversation.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth:
+                  Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _text,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.newline,
+                    onChanged: ref.read(teacherProvider.notifier).setDraft,
+                    decoration: InputDecoration(
+                      labelText: l10n.teacherComposerLabel,
+                      hintText: l10n.teacherComposerHint,
+                      hintMaxLines: 1,
+                    ),
+                  ),
                 ),
-              ),
+                if (ref.watch(photoStoreProvider) != null) ...[
+                  const SizedBox(width: Space.xs),
+                  IconButton(
+                    tooltip: l10n.photoTitle,
+                    onPressed: () => context.push(Routes.photo),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 52),
+                    ),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                  ),
+                ],
+                const SizedBox(width: Space.sm),
+                IconButton.filled(
+                  tooltip: l10n.teacherSend,
+                  onPressed: canSend ? _send : null,
+                  style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+              ],
             ),
-            if (ref.watch(photoStoreProvider) != null) ...[
-              const SizedBox(width: Space.xs),
-              IconButton(
-                tooltip: l10n.photoTitle,
-                onPressed: () => context.push(Routes.photo),
-                style: IconButton.styleFrom(minimumSize: const Size(48, 52)),
-                icon: const Icon(Icons.photo_camera_outlined),
-              ),
-            ],
-            const SizedBox(width: Space.sm),
-            IconButton.filled(
-              tooltip: l10n.teacherSend,
-              onPressed: canSend ? _send : null,
-              style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
-              icon: const Icon(Icons.arrow_upward),
-            ),
-          ],
+          ),
         ),
       ),
     );
