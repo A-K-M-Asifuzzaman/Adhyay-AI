@@ -1,0 +1,269 @@
+"""Banglish (Bangla written in Latin letters) -> Bangla words of the learner's own book.
+
+Students type "salokshongshleshon kivabe hoy?" for "সালোকসংশ্লেষণ কীভাবে হয়?". Spellings vary
+(sh/s/ষ, bh/v, ph/f, o/a, doubled letters), so words are compared by their consonant skeleton:
+each Bangla word in scope is romanized deterministically, both sides are reduced to
+consonants, and a Latin query word is expanded with the in-scope Bangla words that share its
+skeleton. Free and local: no model, no network.
+
+Safeguards: only Latin words of Banglish questions are expanded; question words ("ki",
+"keno", "kivabe") never are; at most MAX_EXPANSIONS per word, exact skeletons first; the
+original query is always kept; expansions come only from the scope's own vocabulary.
+"""
+
+import re
+import unicodedata
+from collections import Counter
+
+# Bangla letters -> Latin. Inherent vowel "o" is added after a consonant unless a vowel sign,
+# a virama (্) or the end of the word follows.
+CONSONANTS = {
+    "ক": "k",
+    "খ": "kh",
+    "গ": "g",
+    "ঘ": "gh",
+    "ঙ": "ng",
+    "চ": "ch",
+    "ছ": "chh",
+    "জ": "j",
+    "ঝ": "jh",
+    "ঞ": "n",
+    "ট": "t",
+    "ঠ": "th",
+    "ড": "d",
+    "ঢ": "dh",
+    "ণ": "n",
+    "ত": "t",
+    "থ": "th",
+    "দ": "d",
+    "ধ": "dh",
+    "ন": "n",
+    "প": "p",
+    "ফ": "ph",
+    "ব": "b",
+    "ভ": "bh",
+    "ম": "m",
+    "য": "j",
+    "র": "r",
+    "ল": "l",
+    "শ": "sh",
+    "ষ": "sh",
+    "স": "s",
+    "হ": "h",
+    "ড়": "r",
+    "ঢ়": "rh",
+    "য়": "y",
+    "ৎ": "t",
+}
+VOWELS = {
+    "অ": "o",
+    "আ": "a",
+    "ই": "i",
+    "ঈ": "i",
+    "উ": "u",
+    "ঊ": "u",
+    "ঋ": "ri",
+    "এ": "e",
+    "ঐ": "oi",
+    "ও": "o",
+    "ঔ": "ou",
+}
+SIGNS = {
+    "া": "a",
+    "ি": "i",
+    "ী": "i",
+    "ু": "u",
+    "ূ": "u",
+    "ৃ": "ri",
+    "ে": "e",
+    "ৈ": "oi",
+    "ো": "o",
+    "ৌ": "ou",
+}
+VIRAMA, ANUSVARA, VISARGA, CHANDRABINDU = "্", "ং", "ঃ", "ঁ"
+# ড় ঢ় য় may be stored precomposed or as base + nukta; fold both to one private letter each.
+NUKTA = {
+    "\u09dc": "\ue001",
+    "\u09dd": "\ue002",
+    "\u09df": "\ue003",
+    "\u09a1\u09bc": "\ue001",
+    "\u09a2\u09bc": "\ue002",
+    "\u09af\u09bc": "\ue003",
+}
+CONSONANTS.update({"\ue001": "r", "\ue002": "rh", "\ue003": "y"})
+
+MAX_EXPANSIONS = 3
+QUESTION_WORDS = set(
+    "ki kii kee keno kno kivabe kibhabe kibabe kemon kemne kothay kotha kobe kon kon kara ke "
+    "kake kar koto koyta koita ache achhe hoy hoi hoye kore kora kori korte korbo jay jai dey "
+    "dei bolo bolen bol er ar o e te theke diye niye ba na ta ti gula gulo shob sob dorkar "
+    "lage lagbe pare jodi tahole "
+    # pronouns, time and filler words: structure, not topic
+    "ami amar amake amra amader amio tumi tomar tomake tomra apni apnar apnader se tar take "
+    "tara tader eta eti ota oita ei oi ekhon ekhane aj ajke ajker kal kalke porshu ekta ekti "
+    "kichu kichhu".split()
+)
+
+
+def romanize(word: str) -> str:
+    """Deterministic Latin spelling of a Bangla word (for matching, not for display)."""
+    word = unicodedata.normalize("NFC", word)
+    for a, b in NUKTA.items():
+        word = word.replace(a, b)
+    out, i = [], 0
+    while i < len(word):
+        ch = word[i]
+        nxt = word[i + 1] if i + 1 < len(word) else ""
+        if ch == "ক" and word[i + 1 : i + 3] == VIRAMA + "ষ":  # ক্ষ is read "kh"
+            out.append("kh")
+            i += 3
+            if i < len(word) and word[i] in SIGNS:
+                out.append(SIGNS[word[i]])
+                i += 1
+            continue
+        if ch in CONSONANTS:
+            prev_virama = i > 0 and word[i - 1] == VIRAMA
+            # ব-ফলা and য-ফলা only double the consonant before them (জ্বলে, ম্যাগমা),
+            # except ম্ব, where ব is spoken (আলম্ব). Their vowel sign still counts.
+            if prev_virama and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম")):
+                i += 1
+                if i < len(word) and word[i] in SIGNS:
+                    out.append(SIGNS[word[i]])
+                    i += 1
+                continue
+            out.append(CONSONANTS[ch])
+            if nxt in SIGNS:
+                out.append(SIGNS[nxt])
+                i += 2
+                continue
+            if nxt != VIRAMA and i + 1 < len(word) and nxt not in (ANUSVARA, VISARGA, CHANDRABINDU):
+                out.append("o")
+            i += 1
+            continue
+        if ch in VOWELS:
+            out.append(VOWELS[ch])
+        elif ch == ANUSVARA:
+            out.append("ng")
+        elif ch == VISARGA:
+            out.append("h")
+        i += 1  # virama, chandrabindu and anything else add nothing
+    return "".join(out)
+
+
+def skeleton(latin: str) -> str:
+    """Consonant skeleton of a Latin spelling, folding common Banglish spelling variants."""
+    s = latin.lower()
+    s = s.replace("chh", "C").replace("ch", "C")
+    s = re.sub(r"c(?=[iey])", "s", s)  # "acid" -> "asid"
+    s = s.replace("c", "k").replace("C", "c")
+    for a, b in (
+        ("kh", "k"),
+        ("gh", "g"),
+        ("jh", "j"),
+        ("th", "t"),
+        ("dh", "d"),
+        ("ph", "p"),
+        ("bh", "b"),
+        ("sh", "s"),
+        ("rh", "r"),
+        ("ng", "n"),
+        ("f", "p"),
+        ("v", "b"),
+        ("z", "j"),
+        ("q", "k"),
+        ("x", "ks"),
+    ):
+        s = s.replace(a, b)
+    s = re.sub(r"[^a-z]", "", s)
+    s = re.sub(r"[aeiouyw]", "", s)  # vowels and glides carry little across spellings
+    return re.sub(r"(.)\1+", r"\1", s)  # doubled letters
+
+
+LATIN_WORD = re.compile(r"[A-Za-z]+")
+BANGLA_WORD = re.compile(r"[ঀ-৿]+")
+
+
+ENGLISH_WORDS = set(
+    "the a an is are was were be been what why how which who whom whose when where does do did "
+    "of to in on for with from by at as and or not this that these those it its can could should "
+    "would will shall may might must has have had there their they them you your we our".split()
+)
+
+
+def is_banglish(question: str) -> bool:
+    """Latin script only, and reads as Bangla: a Banglish particle ("ki", "keno", "er"), or no
+    English function words. "What does water do?" stays English and is never expanded."""
+    if BANGLA_WORD.search(question):
+        return False
+    words = [w.lower() for w in LATIN_WORD.findall(question)]
+    if not words:
+        return False
+    return any(w in QUESTION_WORDS for w in words) or not any(w in ENGLISH_WORDS for w in words)
+
+
+class Vocabulary:
+    """Skeleton index of the Bangla words in one scope."""
+
+    def __init__(self, texts: list[str]):
+        counts = Counter(w for t in texts for w in BANGLA_WORD.findall(t))
+        self.by_skeleton: dict[str, list[tuple[int, str]]] = {}
+        for word, n in counts.items():
+            key = skeleton(romanize(word))
+            if len(key) >= 2:
+                self.by_skeleton.setdefault(key, []).append((n, word))
+
+    def strong(self, latin_word: str) -> list[str]:
+        """In-scope Bangla words that spell this word exactly (3+ consonants): strong enough to
+        count as evidence that the question is about this scope."""
+        key = skeleton(latin_word)
+        if latin_word.lower() in QUESTION_WORDS or len(key) < 3:
+            return []
+        return [w for _, w in self.by_skeleton.get(key, [])]
+
+    def expand(self, latin_word: str) -> list[str]:
+        if latin_word.lower() in QUESTION_WORDS:
+            return []
+        key = skeleton(latin_word)
+        if len(key) < 2:
+            return []
+        exact = sorted(self.by_skeleton.get(key, []), reverse=True)
+        found = [w for _, w in exact]
+        if len(found) < MAX_EXPANSIONS and len(key) >= 4:
+            # Inflected forms: হৃৎপিণ্ডে vs "hritpinde"; one extra or missing final consonant.
+            near = sorted(
+                (n, w)
+                for k, words in self.by_skeleton.items()
+                if k != key
+                and (k.startswith(key) or key.startswith(k))
+                and abs(len(k) - len(key)) <= 1
+                for n, w in words
+            )
+            found += [w for _, w in reversed(near) if w not in found]
+        return found[:MAX_EXPANSIONS]
+
+
+def expansions(question: str, vocabulary: Vocabulary) -> dict[str, list[str]]:
+    """{latin word: [in-scope Bangla words]} for a Banglish question, else {}."""
+    if not is_banglish(question):
+        return {}
+    out = {}
+    for word in LATIN_WORD.findall(question):
+        found = vocabulary.expand(word)
+        if found:
+            out[word.lower()] = found
+    return out
+
+
+def skeleton_tokens(text: str) -> list[str]:
+    """Every Bangla or Latin word of a text as its consonant skeleton (for skeleton BM25)."""
+    out = []
+    for word in re.findall(r"[\w\u0980-\u09FF]+", text.casefold()):
+        if BANGLA_WORD.fullmatch(word):
+            key = skeleton(romanize(word))
+        elif LATIN_WORD.fullmatch(word):
+            key = "" if word in QUESTION_WORDS else skeleton(word)
+        else:
+            key = word
+        if len(key) >= 2:
+            out.append(key)
+    return out

@@ -272,20 +272,75 @@ class Ranked:
     best_dense: float
 
 
+_VOCABULARIES: dict[tuple, object] = {}
+
+
+def vocabulary(docs: Sequence[Doc]):
+    """Banglish vocabulary of a scope, cached per exact set of documents."""
+    from services.api.banglish import Vocabulary
+
+    key = tuple((d.id, hashlib.sha256(d.text.encode()).hexdigest()) for d in docs)
+    if key not in _VOCABULARIES:
+        if len(_VOCABULARIES) > 32:  # ponytail: tiny FIFO-ish cache; scopes are few per process
+            _VOCABULARIES.clear()
+        _VOCABULARIES[key] = Vocabulary([d.text for d in docs])
+    return _VOCABULARIES[key]
+
+
 async def hybrid_rank(
-    question: str, docs: Sequence[Doc], index: VectorIndex, depth: int = 20, k: int = 4
+    question: str,
+    docs: Sequence[Doc],
+    index: VectorIndex,
+    depth: int = 20,
+    k: int = 4,
+    banglish: bool = True,
 ) -> Ranked:
     if not docs:
         return Ranked([], 0.0, 0.0)
+    from services.api.banglish import expansions
+
     await index.ensure(docs)
-    lexical = BM25([tokens(d.text) for d in docs]).scores(tokens(question))
-    by_lex = sorted((i for i, s in enumerate(lexical) if s > 0), key=lambda i: -lexical[i])[:depth]
+    # Banglish words also search as the in-scope Bangla words they spell; the original words
+    # are kept, and the dense side always embeds the question exactly as asked.
+    extra = expansions(question, vocabulary(docs)) if banglish else {}
+    query = tokens(question) + [t for words in extra.values() for w in words for t in tokens(w)]
+
+    def ranked(scores: list[float]) -> list[str]:
+        order = sorted((i for i, s in enumerate(scores) if s > 0), key=lambda i: -scores[i])
+        return [docs[i].id for i in order[:depth]]
+
+    rankings = [ranked(BM25([tokens(d.text) for d in docs]).scores(query))]
     dense = await index.search(question, docs, depth)
-    ids = rrf([[docs[i].id for i in by_lex], [d for d, _ in dense]])
-    asked = content_words(question)
+    if extra:
+        # A Banglish question is ranked by two lexical views: its words expanded to the scope's
+        # Bangla words, and consonant skeletons. Dense embeddings of Latin-script Banglish
+        # ranked poorly (Phase A: text-embedding-3-small MRR 0.305; dev set: hash 0.22) and only
+        # add noise to fusion, so they inform the abstention gate, not the order.
+        from services.api.banglish import skeleton_tokens
+
+        rankings.append(
+            ranked(BM25([skeleton_tokens(d.text) for d in docs]).scores(skeleton_tokens(question)))
+        )
+    else:
+        rankings.append([d for d, _ in dense])
+    ids = rrf(rankings)
+    from services.api.banglish import QUESTION_WORDS
+
+    asked = content_words(question) - QUESTION_WORDS
     text = {d.id: d.text for d in docs}
     found = set().union(*(tokens(text[i]) for i in ids[:k])) if ids else set()
-    coverage = len(asked & found) / len(asked) if asked else 0.0
+    if extra:
+        # Banglish: a loose spelling match is common ("nam" ~ নামে, "bon" ~ এবং), so on topic
+        # means one strong match (exact spelling, 3+ consonants) or two words matched at all.
+        # Chosen on the development set: 18/20 questions kept, 5/8 off-topic refused; the
+        # model is the second line of refusal.
+        vocab = vocabulary(docs)
+        loose = {w for w in asked if any(t in found for x in extra.get(w, []) for t in tokens(x))}
+        strong = {w for w in loose if any(t in found for x in vocab.strong(w) for t in tokens(x))}
+        coverage = 1.0 if strong or len(loose) >= 2 else 0.0
+    else:
+        covered = {w for w in asked if w in found}
+        coverage = len(covered) / len(asked) if asked else 0.0
     return Ranked(ids, coverage, dense[0][1] if dense else 0.0)
 
 
