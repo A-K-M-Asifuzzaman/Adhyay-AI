@@ -279,3 +279,45 @@ def test_nctb_chapter_headings_in_words_and_bangla_ordinals():
         (5, "ব্রয়োদশ"),
         (6, "অধ্যায়"),
     ]
+
+
+def test_a_page_with_unreadable_maths_is_not_answered_from_ocr(connection, blob_dir):  # noqa: F811
+    pages = ocr_pages()
+    # Printed page 4 (PDF index 5): exponents the scan lost, as Tesseract really outputs them.
+    pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n\n\n3) (m+n)® - (m-n)®"
+    with session(connection) as db, db.begin():
+        result = import_book(db, meta=META, pdf=scanned_pdf(), pages=pages, ocr=OCR, approved=True)
+
+    class Spy:
+        calls = 0
+
+        async def generate(self, *args):
+            Spy.calls += 1
+            raise AssertionError("the model must not be asked about unreadable text")
+
+    scope = dict(
+        grade=6,
+        medium="english",
+        track="general_secondary",
+        edition_id="nctb-2026",
+        book_id=result["book_id"],
+        revision_id=result["revision_id"],
+        chapter_ids=[f"{result['revision_id']}-ch1"],
+    )
+    with client_for(connection, blob_dir) as c:
+        c.app.state.tutor_provider = Spy()
+        sid = c.post(
+            "/v1/tutor/sessions",
+            json={"scope": scope, "mode": "explain"},
+            headers=headers("a", "rb-s-0002"),
+        ).json()["data"]["id"]
+        turn = c.post(
+            f"/v1/tutor/sessions/{sid}/turns",
+            json={"question": "page 4 problem 1", "language": "en"},
+            headers=headers("a", "rb-t-0002"),
+        )
+        assert turn.status_code == 202, turn.text
+        answer = events(c, turn.json()["data"]["events_path"])[-1]["data"]
+    assert Spy.calls == 0
+    assert answer["answer_status"] == "unsupported" and not answer["citations"]
+    assert "page 4" in answer["text"] and "original page" in answer["text"]

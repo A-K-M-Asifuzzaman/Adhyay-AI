@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
-from services.api.grounding import verify_answer
+from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
@@ -130,8 +130,17 @@ async def create_turn(
             retrieved = request.app.state.retriever.retrieve(body.question, records)
             if inspect.isawaitable(retrieved):
                 retrieved = await retrieved
-            candidate = await provider.generate(body.question, body.language, retrieved)
-        answer = verify_answer(candidate, retrieved, scope)
+            # Generate only from evidence the OCR quality gate trusts; if nothing trusted
+            # matched, say the page could not be read instead of answering from it.
+            trusted = [e for e in retrieved if not uncertain(e)]
+            if retrieved and not trusted:
+                candidate = uncertain_answer(retrieved, body.language)
+            else:
+                candidate = await provider.generate(body.question, body.language, trusted)
+        try:
+            answer = verify_answer(candidate, retrieved, scope)
+        except UncertainEvidence:
+            answer = verify_answer(uncertain_answer(retrieved, body.language), retrieved, scope)
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "Tutor timed out; retry safely.") from None
     except ApiError:

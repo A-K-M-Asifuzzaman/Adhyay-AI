@@ -96,35 +96,65 @@ MIN_SUPPORT = 0.5
 
 
 def supported_by(claim: str, quotes: Sequence[str]) -> bool:
-    """Every number in the claim appears in its cited excerpts, and at least half of its
-    content words (3+ letters, numbers excluded) do too. Bangla and Latin digits compare equal.
+    """A generated claim is backed by its cited excerpts.
 
-    A claim made only of numbers ("1/5 + 2/5 = 3/5") is judged by its numbers alone. A claim
-    that introduces a number its excerpts lack is rejected: a miscomputed or invented value.
+    Numbers and formulas go through `numeric.check`: arithmetic written in the claim must hold
+    exactly and take its inputs from the excerpts (the result need not be printed there); any
+    other number must appear, with the same unit, in a cited sentence on the same topic.
+    Words: at least half of the claim's content words (3+ letters) appear in the excerpts. A
+    worked example with at most one word ("উদাহরণ: ১/২ + ১/৪ = ৩/৪") is judged by its numbers.
 
     ponytail: lexical proxy for entailment. It rejects invented terms, numbers and unrelated
     claims, not subtle misreadings; an NLI or model-judge check plus teacher review is the
     upgrade path.
     """
-    from services.api.retrieval import BN_DIGITS, tokens
+    from services.api.numeric import check, numbers, normalize
+    from services.api.retrieval import tokens
 
-    def split(text: str) -> tuple[set[str], set[str]]:
-        found = [t.translate(BN_DIGITS) for t in tokens(text)]
-        return {t for t in found if t.isdigit()}, {
-            t for t in found if len(t) >= 3 and not t.isdigit()
-        }
-
-    numbers, words = split(claim)
-    source_numbers, source_words = set(), set()
-    for q in quotes:
-        n, w = split(q)
-        source_numbers |= n
-        source_words |= {t.translate(BN_DIGITS) for t in tokens(q)}
-    if not numbers <= source_numbers or not (numbers or words):
+    result = check(claim, list(quotes))
+    if not result.ok:
         return False
-    if numbers and len(words) <= 1:
-        return True  # a worked example: "1/5 + 2/5 = 3/5", "উদাহরণ: ১/২ + ১/৪ = ৩/৪"
+    has_numbers = bool(numbers(normalize(claim)))
+    words = {t for t in tokens(normalize(claim)) if len(t) >= 3 and not t.isdigit()}
+    if not (has_numbers or words):
+        return False
+    if has_numbers and len(words) <= 1:
+        return True
+    source_words = {t for q in quotes for t in tokens(normalize(q))}
     return len(words & source_words) / len(words) >= MIN_SUPPORT
+
+
+class UncertainEvidence(ValueError):
+    """The answer would rest on OCR text the quality gate could not trust."""
+
+    def __init__(self, labels: Sequence[str]):
+        super().__init__("uncertain OCR evidence")
+        self.labels = list(labels)
+
+
+def uncertain(e: Evidence) -> bool:
+    """OCR text the quality gate stored as pdf_fallback (garbled numbers, formulas, diagram
+    labels). Born-digital text is exact even in a pdf_fallback block."""
+    return getattr(e.revision, "text_source", None) == "ocr" and e.block.kind == "pdf_fallback"
+
+
+def uncertain_answer(evidence: Sequence[Evidence], language: str) -> Answer:
+    """Say so, and point to the original page, instead of answering from unreadable text."""
+    labels = sorted(
+        {e.page.printed_page_label or f"PDF {e.page.pdf_page_index + 1}" for e in evidence}
+    )
+    pages = ", ".join(labels)
+    if language == "bn":
+        text = f"পৃষ্ঠা {pages}-এর লেখা (সংখ্যা, সূত্র বা চিত্র) স্ক্যান থেকে নির্ভরযোগ্যভাবে পড়া যায়নি। মূল পৃষ্ঠাটি দেখে নাও।"
+    else:
+        text = f"The text on page {pages} (numbers, formulas or diagrams) could not be read reliably from the scan. Please check the original page."
+    return Answer(
+        answer_status="unsupported",
+        text=text,
+        claims=[],
+        citations=[],
+        limitations=["Not answered: the only matching text came from unreliable OCR."],
+    )
 
 
 def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
@@ -138,6 +168,9 @@ def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> 
     citations = [verify_citation(c, records, scope) for c in answer.citations]
     by_id = {c.id: c for c in citations}
     used = []
+    unsure = [e for e in records if uncertain(e) and e.block.citation_id in by_id]
+    if unsure:
+        raise UncertainEvidence([e.page.printed_page_label for e in unsure])
     for claim in answer.claims:
         if claim.support_status == "model_cited":
             if not supported_by(claim.text, [by_id[i].quote for i in claim.citation_ids]):
