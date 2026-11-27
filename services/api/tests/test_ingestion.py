@@ -88,3 +88,44 @@ def test_post_ocr_restores_the_bangla_full_stop_only_after_bangla_text():
     assert post_ocr("থাকে|") == "থাকে।"
     assert post_ocr("Page 3 | Science") == "Page 3 | Science"
     assert len(post_ocr("ক | খ | C | D")) == len("ক | খ | C | D")  # spans stay valid
+
+
+def test_pages_under_review_are_never_verified_whatever_later_ocr_scores(tmp_path):
+    import json
+
+    from services.ingestion.nctb import chunks
+
+    (tmp_path / "ocr").mkdir()
+    (tmp_path / "review").mkdir()
+    (tmp_path / "manifest.json").write_text(
+        json.dumps(
+            {
+                "files": [
+                    {
+                        "token": "tok",
+                        "grade": "6",
+                        "title": "T",
+                        "versions": ["english"],
+                        "sha256": "x",
+                        "egov_url": "https://e",
+                        "source_page": "https://p",
+                        "ocr_lang": "eng",
+                    }
+                ]
+            }
+        )
+    )
+    page = "Evaporation changes liquid water into water vapour."
+    (tmp_path / "ocr" / "tok.jsonl").write_text(
+        "".join(
+            json.dumps({"pdf_page_index": i, "text": page, "mean_confidence": 95.0, "words": 7})
+            + "\n"
+            for i in range(2)
+        )
+    )
+    (tmp_path / "ocr" / "tok.meta.json").write_text(json.dumps({"lang": "eng", "pages": 2}))
+    (tmp_path / "review" / "excluded-pages.json").write_text(json.dumps({"pages": [["tok", 1]]}))
+    got = {
+        c["pdf_page_index"]: (c["verified_eligible"], c["quality_flags"]) for c in chunks(tmp_path)
+    }
+    assert got == {0: (True, []), 1: (False, ["pending_review"])}

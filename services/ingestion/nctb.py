@@ -355,11 +355,30 @@ def chunk_page(text: str, max_tokens: int, enc, overlap: int = 0) -> list[tuple[
     return out
 
 
+def review_pending(data: Path) -> set[tuple[str, int]]:
+    """Pages excluded from verified evidence until a person reviews them (review/excluded-pages.json:
+    the pages below 60 confidence in the original OCR). Later OCR never re-admits them."""
+    path = data / "review" / "excluded-pages.json"
+    if not path.exists():
+        return set()
+    return {(t, i) for t, i in json.loads(path.read_text())["pages"]}
+
+
+def pending(quality: dict, under_review: bool) -> dict:
+    if not under_review:
+        return quality
+    return {
+        "quality_flags": quality["quality_flags"] + ["pending_review"],
+        "verified_eligible": False,
+    }
+
+
 def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
     """Every chunk of every OCR'd file, with its source identity and page-accurate citation."""
     import tiktoken
 
     enc = tiktoken.get_encoding(ENCODING)
+    review = review_pending(data)
     for f in load(data)["files"]:
         path = data / "ocr" / f"{f['token']}.jsonl"
         if not path.exists():
@@ -394,7 +413,10 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
                     "text": page["text"][s:e],
                     "ocr_lang": lang,
                     "ocr_post": OCR_POST,
-                    **gate(f["token"], page["mean_confidence"], lang, page["text"][s:e]),
+                    **pending(
+                        gate(f["token"], page["mean_confidence"], lang, page["text"][s:e]),
+                        (f["token"], page["pdf_page_index"]) in review,
+                    ),
                     "tokens": len(enc.encode(page["text"][s:e])),
                 }
 
