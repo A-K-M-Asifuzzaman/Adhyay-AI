@@ -163,3 +163,37 @@ def test_scientific_numbers_are_not_removed_with_the_navigation_prefix():
     content = claim_content("Page 9 says the Earth takes 400 days to orbit the Sun.", ["9"])
     assert "400" in content
     assert not supported_by(content, ["The Earth takes 365 days to orbit the Sun."])
+
+
+def test_live_transport_halts_on_unknown_usage_and_redacts_error_keys(tmp_path):
+    from types import SimpleNamespace
+    import httpx
+    from services.api.openai_tutor import OpenAITutor
+    from services.ingestion.phase_b2 import RecordedClient
+
+    secret = "synthetic-credential-must-not-be-written"
+    transport = RecordedClient(tmp_path, SimpleNamespace(question_id="mock-only"))
+    seen = []
+
+    def reject(request):
+        seen.append(request)
+        return httpx.Response(401, json={"error": {"code": "invalid_api_key", "message": secret}})
+
+    transport.client = httpx.AsyncClient(transport=httpx.MockTransport(reject))
+
+    async def probe():
+        request = {
+            "model": "gpt-5.4-mini",
+            "store": False,
+            "service_tier": "default",
+            "max_output_tokens": 100,
+        }
+        await transport.post(OpenAITutor.URL, headers={"Authorization": secret}, json=request)
+        assert transport.halt
+        with pytest.raises(ValueError):
+            await transport.post(OpenAITutor.URL, headers={"Authorization": secret}, json=request)
+        await transport.client.aclose()
+
+    asyncio.run(probe())
+    assert len(seen) == 1
+    assert all(secret not in p.read_text() for p in tmp_path.iterdir())
