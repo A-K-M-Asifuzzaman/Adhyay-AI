@@ -137,3 +137,29 @@ def test_printed_page_metadata_is_separate_from_the_quoted_source_text():
         "", "What is on this page?", {"E1": "Stars produce light."}, {"E1": "printed page 9"}
     )
     assert "[E1] Stars produce light.\nVerified source locator: printed page 9" in prompt
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Page 9 explains that stars produce light.",
+        "On printed page 9, stars produce light.",
+        "৯ নম্বর পাতায় তারা সম্পর্কে লেখা আছে।",
+    ],
+)
+def test_navigation_numbers_are_attested_only_by_the_actual_cited_printed_page(text):
+    from services.api.grounding import claim_content
+
+    assert "9" not in claim_content(text, ["9"])
+    with pytest.raises(ValueError, match="printed pages"):
+        claim_content(text, ["8"])
+    with pytest.raises(ValueError):
+        claim_content(text, ["9", "8"])
+
+
+def test_scientific_numbers_are_not_removed_with_the_navigation_prefix():
+    from services.api.grounding import claim_content, supported_by
+
+    content = claim_content("Page 9 says the Earth takes 400 days to orbit the Sun.", ["9"])
+    assert "400" in content
+    assert not supported_by(content, ["The Earth takes 365 days to orbit the Sun."])

@@ -1,5 +1,6 @@
 """Independent, exact-extractive verification. No model ID or generated assertion is proof."""
 
+import re
 from dataclasses import dataclass
 from typing import Protocol, Sequence
 
@@ -124,6 +125,28 @@ def supported_by(claim: str, quotes: Sequence[str]) -> bool:
     return len(words & source_words) / len(words) >= MIN_SUPPORT
 
 
+def claim_content(text: str, printed_labels: Sequence[str | None]) -> str:
+    """A leading page locator is attested by citation metadata, not a scientific number.
+    Every cited page must agree; all quantities in the remaining claim are checked normally.
+    """
+    from services.api.numeric import BN_DIGITS
+
+    patterns = (
+        r"^(?:on\s+)?(?:printed\s+)?page\s+([A-Za-z]*-?\d+)\b\s*[:,]?\s*",
+        r"^(?:পৃষ্ঠা|পাতা)\s*(\d+)\s*[:,]?\s*",
+        r"^(\d+)\s*(?:নম্বর|নং)?\s*(?:পাতা[য়য়ায়েয়]*|পৃষ্ঠা[রয়য়েয়]*)\s*[:,]?\s*",
+    )
+    normalized = text.translate(BN_DIGITS)
+    for pattern in patterns:
+        match = re.match(pattern, normalized, flags=re.IGNORECASE)
+        if match:
+            labels = {str(label).translate(BN_DIGITS).casefold() for label in printed_labels}
+            if labels != {match.group(1).casefold()}:
+                raise ValueError("Claim page locator differs from cited printed pages")
+            return normalized[match.end() :]
+    return text
+
+
 class UncertainEvidence(ValueError):
     """The answer would rest on OCR text the quality gate could not trust."""
 
@@ -173,7 +196,10 @@ def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> 
         raise UncertainEvidence([e.page.printed_page_label for e in unsure])
     for claim in answer.claims:
         if claim.support_status == "model_cited":
-            if not supported_by(claim.text, [by_id[i].quote for i in claim.citation_ids]):
+            content = claim_content(
+                claim.text, [by_id[i].printed_page_label for i in claim.citation_ids]
+            )
+            if not supported_by(content, [by_id[i].quote for i in claim.citation_ids]):
                 raise ValueError("generated claim not supported by its excerpts")
         elif (
             len(claim.citation_ids) != 1

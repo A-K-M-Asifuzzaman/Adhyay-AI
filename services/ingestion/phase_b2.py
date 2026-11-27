@@ -22,7 +22,7 @@ from sqlalchemy import select
 from services.api import sources
 from services.api.app import create_app
 from services.api.db import make_sessions
-from services.api.grounding import DeterministicTutor
+from services.api.grounding import DeterministicTutor, claim_content
 from services.api.numeric import check
 from services.api.openai_tutor import Budget, OpenAITutor
 from services.api.reader import scope_for
@@ -221,7 +221,19 @@ def citations_valid(client, headers, answer) -> bool:
         ):
             return False
     by_id = {c["id"]: c["quote"] for c in answer["citations"]}
-    return all(check(c["text"], [by_id[k] for k in c["citation_ids"]]).ok for c in answer["claims"])
+    return all(
+        check(
+            claim_content(
+                c["text"],
+                [
+                    next(x["printed_page_label"] for x in answer["citations"] if x["id"] == k)
+                    for k in c["citation_ids"]
+                ],
+            ),
+            [by_id[k] for k in c["citation_ids"]],
+        ).ok
+        for c in answer["claims"]
+    )
 
 
 def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict:
