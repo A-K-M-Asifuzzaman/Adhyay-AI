@@ -58,3 +58,19 @@ def test_conflicting_quantities_are_refused_without_conflating_units_or_context(
     assert not conflicting_quantities(["দৈর্ঘ্য ১২ মিটার।", "দৈর্ঘ্য 12 মিটার।"])
     assert not conflicting_quantities(["দৈর্ঘ্য ১২ মিটার।", "প্রস্থ ১৮ মিটার।"])
     assert not conflicting_quantities(["দৈর্ঘ্য ১২ মিটার।", "দৈর্ঘ্য ১২ ফুট।"])
+
+
+def test_bangla_instrument_question_cannot_join_unrelated_passages():
+    async def run():
+        index = VectorIndex(HashEmbedder())
+        disconnected = [
+            Doc("instrument", "কাঁচি দিয়ে কাগজ কাটা যায়।"),
+            Doc("outcome", "দূরবীক্ষণ যন্ত্রে নক্ষত্র দেখা যায়।"),
+        ]
+        question = "কাঁচি দিয়ে নক্ষত্র দেখা যায় কি"
+        ranked = await hybrid_rank(question, disconnected, index)
+        assert not HybridRetriever(index).supported(ranked)
+        supported = await hybrid_rank("কাঁচি দিয়ে কাগজ কাটা যায় কি", disconnected, index)
+        assert HybridRetriever(index).supported(supported) and supported.admitted == ("instrument",)
+
+    asyncio.run(run())

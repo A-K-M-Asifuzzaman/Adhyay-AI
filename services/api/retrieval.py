@@ -402,6 +402,16 @@ async def hybrid_rank(
             if supported:
                 return Ranked(supported, 1.0, dense[0][1] if dense else 0.0, True, True)
         return Ranked(ids, 0.0, dense[0][1] if dense else 0.0, True)
+    if banglish and re.search(r"(?<!\S)দিয়ে(?!\S)", question) and not LATIN_WORD.search(question):
+        # Pooling matches across passages can join a named instrument to an unrelated effect.
+        # Require the terms together before allowing an explicit "using X" question through.
+        terms = {stem(w) for w in asked - {"দিয়ে"}}
+        admitted = tuple(
+            i for i in ids[:k] if terms and terms <= {stem(w) for w in tokens(text[i])}
+        )
+        return Ranked(
+            ids, float(bool(admitted)), dense[0][1] if dense else 0.0, True, admitted=admitted
+        )
     covered = {w for w in asked if w in found}
     coverage = len(covered) / len(asked) if asked else 0.0
     return Ranked(ids, coverage, dense[0][1] if dense else 0.0)
