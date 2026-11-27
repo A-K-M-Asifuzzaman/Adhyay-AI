@@ -1,9 +1,14 @@
-"""Revision-scoped source records. PostgreSQL owns bytes, text and lineage; no file paths."""
+"""Revision-scoped source records. PostgreSQL owns text and lineage. A small fixture keeps its
+PDF bytes inline; a real book's PDF lives in a content-addressed file store (BLOB_DIR), named
+by its SHA-256 and re-verified against it before anything is served."""
 
 import hashlib
+import os
+import re
 from datetime import datetime
 from functools import lru_cache
 from io import BytesIO
+from pathlib import Path
 
 from pypdf import PdfReader
 from sqlalchemy import (
@@ -27,6 +32,9 @@ from services.api.responses import ApiError
 from services.api.schemas import ErrorCode
 
 MAX_PDF_BYTES = 262144
+MAX_BOOK_PAGES = 2000
+# Set from settings by create_app; None means no blob-stored book can be served.
+BLOB_DIR: Path | None = None
 
 
 def digest(value: str | bytes) -> str:
@@ -37,9 +45,21 @@ class RevisionRow(Base):
     __tablename__ = "source_revisions"
     __table_args__ = (
         UniqueConstraint("book_id", "edition_id", "id"),
-        CheckConstraint("pdf_page_count BETWEEN 1 AND 10", name="page_count"),
-        CheckConstraint("octet_length(pdf_bytes) <= 262144", name="pdf_size"),
+        CheckConstraint("pdf_page_count BETWEEN 1 AND 2000", name="page_count"),
+        # Small fixtures keep their PDF inline; real books live in the content-addressed store.
+        CheckConstraint(
+            "(pdf_store = 'inline' AND pdf_bytes IS NOT NULL AND octet_length(pdf_bytes) <= 262144)"
+            " OR (pdf_store = 'blob' AND pdf_bytes IS NULL)",
+            name="pdf_storage",
+        ),
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
+        CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
+        # pdf_text: page text equals the PDF's own text layer. ocr: text came from OCR of scans.
+        CheckConstraint("text_source IN ('pdf_text', 'ocr')", name="text_source"),
+        CheckConstraint("text_source = 'ocr' OR pdf_store = 'inline'", name="text_layer_inline"),
+        CheckConstraint(
+            "source_kind = 'synthetic_fixture' OR origin_url IS NOT NULL", name="origin"
+        ),
     )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     book_id: Mapped[str] = mapped_column(String(128), index=True)
@@ -51,7 +71,15 @@ class RevisionRow(Base):
     medium: Mapped[str] = mapped_column(String(16))
     source_sha256: Mapped[str] = mapped_column(String(64))
     pdf_page_count: Mapped[int] = mapped_column(Integer)
-    pdf_bytes: Mapped[bytes] = mapped_column(LargeBinary)
+    pdf_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    pdf_store: Mapped[str] = mapped_column(String(16), default="inline", server_default="inline")
+    source_kind: Mapped[str] = mapped_column(
+        String(32), default="synthetic_fixture", server_default="synthetic_fixture"
+    )
+    text_source: Mapped[str] = mapped_column(
+        String(16), default="pdf_text", server_default="pdf_text"
+    )
+    origin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
@@ -156,24 +184,100 @@ def pdf_texts(data: bytes) -> tuple[str, ...]:
     return tuple(p.extract_text() for p in reader.pages)
 
 
-def checked_pdf(revision: RevisionRow) -> tuple[str, ...]:
+def blob_path(sha256: str) -> Path:
+    if BLOB_DIR is None or not re.fullmatch(r"[0-9a-f]{64}", sha256):
+        raise ValueError("no blob store")
+    return BLOB_DIR / sha256[:2] / f"{sha256}.pdf"
+
+
+def store_blob(data: bytes) -> str:
+    """Write a checked book PDF under its SHA-256 (atomic; idempotent). Returns the hash."""
+    check_book_pdf(data)
+    sha = digest(data)
+    path = blob_path(sha)
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.part")
+        tmp.write_bytes(data)
+        tmp.replace(path)
+    return sha
+
+
+def check_book_pdf(data: bytes) -> int:
+    """A real book PDF: not encrypted, no scripts, launches, forms or embedded files. Page links
+    and view settings are allowed. Returns the page count."""
+    if not data.startswith(b"%PDF-"):
+        raise ValueError("invalid PDF")
+    reader = PdfReader(BytesIO(data))
+    if reader.is_encrypted:
+        raise ValueError("encrypted PDF")
+    root = reader.trailer["/Root"]
+    names = root.get("/Names")
+    if (
+        "/AA" in root
+        or "/AcroForm" in root
+        or (names and any(k in names.get_object() for k in ("/JavaScript", "/EmbeddedFiles")))
+    ):
+        raise ValueError("active PDF content")
+    action = root.get("/OpenAction")
+    if action is not None and hasattr(action.get_object(), "get") and action.get_object().get("/S"):
+        raise ValueError("active PDF content")  # a view destination is fine; an action is not
+    for page in reader.pages:
+        if "/AA" in page:
+            raise ValueError("active PDF content")
+        for annot in page.get("/Annots") or []:
+            act = annot.get_object().get("/A")
+            if act is not None and act.get_object().get("/S") not in (None, "/URI", "/GoTo"):
+                raise ValueError("active PDF content")
+    if not 1 <= len(reader.pages) <= MAX_BOOK_PAGES:
+        raise ValueError("unsupported page count")
+    return len(reader.pages)
+
+
+@lru_cache(maxsize=64)
+def _verified_blob(path: str, size: int, mtime_ns: int, sha256: str) -> int:
+    """Hash and check each stored file once per version (path, size, mtime)."""
+    data = Path(path).read_bytes()
+    if digest(data) != sha256:
+        raise ValueError("stored PDF does not match its hash")
+    return check_book_pdf(data)
+
+
+def verified_blob(sha256: str) -> int:
+    path = blob_path(sha256)
+    stat = path.stat()
+    return _verified_blob(str(path), stat.st_size, stat.st_mtime_ns, sha256)
+
+
+def checked_pdf(revision: RevisionRow) -> int:
+    """The revision's PDF is approved, matches its SHA-256 and has the recorded page count."""
     try:
-        if not revision.approved or digest(revision.pdf_bytes) != revision.source_sha256:
-            raise ValueError("source mismatch")
-        texts = pdf_texts(revision.pdf_bytes)
-        if len(texts) != revision.pdf_page_count:
+        if not revision.approved:
+            raise ValueError("not approved")
+        # Anything not explicitly blob-stored gets the strict inline checks.
+        if revision.pdf_store != "blob":
+            if digest(revision.pdf_bytes) != revision.source_sha256:
+                raise ValueError("source mismatch")
+            pages = len(pdf_texts(revision.pdf_bytes))
+        else:
+            pages = verified_blob(revision.source_sha256)
+        if pages != revision.pdf_page_count:
             raise ValueError("page count mismatch")
-        return texts
+        return pages
     except Exception:
         raise ApiError(503, ErrorCode.dependency_unavailable, "Source asset unavailable.") from None
 
 
 def checked_page(revision: RevisionRow, page: PageRow) -> None:
-    texts = checked_pdf(revision)
-    if (
-        page.revision_id != revision.id
-        or not 0 <= page.pdf_page_index < len(texts)
-        or texts[page.pdf_page_index] != page.original_text
-        or digest(page.original_text) != page.text_sha256
-    ):
+    """The page belongs to this verified revision and its text is unchanged. Text taken from the
+    PDF's text layer must still equal it; OCR text is held to its recorded hash."""
+    checked_pdf(revision)
+    ok = (
+        page.revision_id == revision.id
+        and 0 <= page.pdf_page_index < revision.pdf_page_count
+        and digest(page.original_text) == page.text_sha256
+    )
+    if ok and revision.text_source != "ocr":  # unknown -> the stricter text-layer check
+        ok = pdf_texts(revision.pdf_bytes)[page.pdf_page_index] == page.original_text
+    if not ok:
         raise ApiError(503, ErrorCode.dependency_unavailable, "Source page unavailable.")

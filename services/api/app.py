@@ -145,6 +145,12 @@ def create_app(
     )
     app.openapi = document
     app.state.sessions = make_sessions(settings.database_url.get_secret_value())
+    if settings.blob_dir:
+        from pathlib import Path
+
+        from services.api import sources
+
+        sources.BLOB_DIR = Path(settings.blob_dir)
     app.state.verifier = verifier
     app.state.firebase_verifier = firebase_verifier
     app.state.demo_enabled = settings.demo_enabled

@@ -111,6 +111,10 @@ erDiagram
         string source_sha256
         integer pdf_page_count
         largebinary pdf_bytes
+        string pdf_store
+        string source_kind
+        string text_source
+        string origin_url
         boolean approved
     }
     tutor_sessions {

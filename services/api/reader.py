@@ -3,6 +3,7 @@
 from typing import Annotated, Literal
 
 from fastapi import Query, Request, Response
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 
@@ -16,6 +17,7 @@ from services.api.sources import (
     ChapterRow,
     PageRow,
     RevisionRow,
+    blob_path,
     checked_page,
     checked_pdf,
 )
@@ -78,6 +80,11 @@ def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
     return r, scope.model_copy(update={"revision_id": r.id})
 
 
+# ponytail: the selected chapters' blocks are loaded per question; a chapter of a real book is
+# a few hundred blocks. Scope retrieval to the vector index first if scopes grow past this.
+MAX_SCOPE_BLOCKS = 2000
+
+
 def evidence(db: Session, r: RevisionRow, chapter_ids: list[str]) -> list[Evidence]:
     rows = db.execute(
         select(ChapterRow, PageRow, BlockRow)
@@ -85,11 +92,22 @@ def evidence(db: Session, r: RevisionRow, chapter_ids: list[str]) -> list[Eviden
         .join(BlockRow, BlockRow.page_id == PageRow.id)
         .where(ChapterRow.revision_id == r.id, ChapterRow.id.in_(chapter_ids))
         .order_by(PageRow.pdf_page_index, BlockRow.ordinal)
-        .limit(101)
+        .limit(MAX_SCOPE_BLOCKS + 1)
     ).all()
-    if len(rows) > 100:
-        raise ApiError(503, ErrorCode.dependency_unavailable, "Source exceeds demo limits.")
+    if len(rows) > MAX_SCOPE_BLOCKS:
+        raise ApiError(503, ErrorCode.dependency_unavailable, "Source exceeds scope limits.")
     return [Evidence(r, c, p, b) for c, p, b in rows]
+
+
+def official(r: RevisionRow) -> bool:
+    return r.source_kind == "official_pdf"
+
+
+def status(r: RevisionRow) -> dict:
+    """Honest labels: a real book is unverified OCR awaiting review, never 'mock'."""
+    if official(r):
+        return dict(origin_url=r.origin_url, provenance_status="unverified")
+    return dict(origin_url=None, provenance_status="mock")
 
 
 def page_payload(r: RevisionRow, p: PageRow) -> dict:
@@ -99,14 +117,13 @@ def page_payload(r: RevisionRow, p: PageRow) -> dict:
         book_id=r.book_id,
         edition_id=r.edition_id,
         revision_id=r.id,
-        source_kind="synthetic_fixture",
+        source_kind=r.source_kind,
         pdf_page_index=p.pdf_page_index,
         printed_page_label=p.printed_page_label,
         original_text=p.original_text,
         text_sha256=p.text_sha256,
         source_sha256=r.source_sha256,
-        origin_url=None,
-        provenance_status="mock",
+        **status(r),
         extraction_method=p.extraction_method,
         extraction_confidence=p.confidence,
         representation=p.representation,
@@ -125,11 +142,10 @@ def book_payload(r: RevisionRow) -> dict:
         grades=[int(r.grade_id.removeprefix("grade-"))],
         medium=r.medium,
         track="general_secondary",
-        origin_url=None,
         source_sha256=r.source_sha256,
-        provenance_status="mock",
-        rights_status="synthetic",
-        ingestion_status="mock",
+        **status(r),
+        rights_status="unknown" if official(r) else "synthetic",
+        ingestion_status="review_required" if official(r) else "mock",
         pdf_page_count=r.pdf_page_count,
         revision_id=r.id,
     )
@@ -141,7 +157,7 @@ def chapter_payload(r: RevisionRow, c: ChapterRow) -> dict:
         book_id=r.book_id,
         title=c.title,
         order=c.ordinal,
-        mapping_status="mock",
+        mapping_status="review_required" if official(r) else "mock",
         revision_id=r.id,
     )
 
@@ -317,16 +333,20 @@ def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id
 def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
     r = revision(db, book_id, revision_id)
     checked_pdf(r)
-    return Response(
-        r.pdf_bytes,
-        media_type="application/pdf",
-        headers={
-            "Content-Disposition": 'inline; filename="demonstration-content.pdf"',
-            "X-Source-SHA256": r.source_sha256,
-            "X-Data-Status": "mock",
-            "Content-Security-Policy": "sandbox; default-src 'none'",
-        },
-    )
+    headers = {
+        "Content-Disposition": 'inline; filename="'
+        + ("book.pdf" if official(r) else "demonstration-content.pdf")
+        + '"',
+        "X-Source-SHA256": r.source_sha256,
+        "X-Data-Status": "unverified" if official(r) else "mock",
+        "Content-Security-Policy": "sandbox; default-src 'none'",
+    }
+    if r.pdf_store == "blob":
+        # Verified against its hash by checked_pdf; streamed rather than held in memory.
+        return FileResponse(
+            blob_path(r.source_sha256), media_type="application/pdf", headers=headers
+        )
+    return Response(r.pdf_bytes, media_type="application/pdf", headers=headers)
 
 
 MAX_PACK_PAGES = 400  # ponytail: one response per revision; stream or page it for larger books

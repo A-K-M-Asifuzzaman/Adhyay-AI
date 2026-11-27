@@ -30,6 +30,8 @@ class Settings(BaseModel):
     openai_embedding_model: str = "text-embedding-3-small"
     openai_monthly_cap_usd: Decimal | None = None
     qdrant_path: str | None = None
+    # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
+    blob_dir: str | None = None
 
     @model_validator(mode="after")
     def paid_calls_are_capped(self):

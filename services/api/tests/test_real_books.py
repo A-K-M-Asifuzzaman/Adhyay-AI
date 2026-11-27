@@ -1,0 +1,262 @@
+"""Real books: a scanned PDF larger than the old 10-page / 256 KB limits, stored by hash, with
+OCR text provenance. Uses a self-made image-only PDF shaped like an NCTB scan (no NCTB text)."""
+
+import functools
+import io
+import json
+import random
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select, text, update
+from sqlalchemy.orm import Session
+
+from services.api import sources
+from services.api.app import create_app
+from services.api.db import get_db
+from services.api.grounding import DeterministicTutor
+from services.api.retrieval import HashEmbedder, HybridRetriever, VectorIndex
+from services.api.settings import Settings
+from services.api.sources import PageRow, RevisionRow, check_book_pdf
+from services.ingestion.importer import detect_chapters, import_book
+
+from test_slice import URL, connection, engine, events, headers, verifier  # noqa: F401
+
+PAGES = 30
+OCR = {"engine": "tesseract 5.5.4", "lang": "eng", "dpi": 300}
+
+
+@functools.lru_cache(maxsize=2)
+def scanned_pdf(pages: int = PAGES) -> bytes:
+    """Image-only pages with noise, like a scan: no text layer, well over 256 KB. Built once
+    (Pillow stamps the creation time, so every build differs)."""
+    from PIL import Image
+
+    rng = random.Random(7)
+    images = [Image.frombytes("L", (420, 560), rng.randbytes(420 * 560)) for _ in range(pages)]
+    out = io.BytesIO()
+    images[0].save(out, "PDF", save_all=True, append_images=images[1:])
+    return out.getvalue()
+
+
+def ocr_pages() -> list[dict]:
+    """Front matter, a contents page, then printed pages 1..28 (printed = PDF index - 1)."""
+    out = [{"pdf_page_index": 0, "text": "Science\n\nClass Six", "mean_confidence": 91.0}]
+    out.append(
+        {
+            "pdf_page_index": 1,
+            "text": "Contents\n\nChapter 1 Matter 1\nChapter 2 Energy 21",
+            "mean_confidence": 90.0,
+        }
+    )
+    for i in range(2, PAGES):
+        n = i - 1
+        header = f"{n} Science" if n % 2 == 0 else f"Science {n}"
+        title = {2: "Chapter 1 Matter", 22: "Chapter 2 Energy"}.get(i, "")
+        body = "\n\n".join(
+            f"Paragraph {k} of page {n}. "
+            + "Water changes state when it is heated or cooled. " * 40
+            for k in range(6)
+        )
+        out.append(
+            {"pdf_page_index": i, "text": f"{header}\n\n{title}\n\n{body}", "mean_confidence": 92.0}
+        )
+    return out
+
+
+META = {
+    "token": "testbook0000001",
+    "grade": "6",
+    "title": "Science (test scan)",
+    "versions": ["english"],
+    "egov_url": "https://drive.egovcloud.gov.bd/index.php/s/testbook0000001",
+}
+
+
+@pytest.fixture
+def blob_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "BLOB_DIR", tmp_path / "blobs")
+    return tmp_path / "blobs"
+
+
+def session(connection):  # noqa: F811
+    return Session(connection, join_transaction_mode="create_savepoint")
+
+
+def client_for(connection, blob_dir):  # noqa: F811
+    app = create_app(
+        Settings(env="test", database_url=URL, demo_enabled=True, blob_dir=str(blob_dir)), verifier
+    )
+
+    def db():
+        with session(connection) as s, s.begin():
+            yield s
+
+    app.dependency_overrides[get_db] = db
+    app.state.retriever = HybridRetriever(VectorIndex(HashEmbedder()))
+    app.state.tutor_provider = DeterministicTutor()
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def imported(connection, blob_dir, approved=True):  # noqa: F811
+    with session(connection) as db, db.begin():
+        return import_book(
+            db, meta=META, pdf=scanned_pdf(), pages=ocr_pages(), ocr=OCR, approved=approved
+        )
+
+
+def test_chapters_skip_the_contents_page():
+    starts = detect_chapters([p["text"] for p in ocr_pages()])
+    assert [i for i, _ in starts] == [0, 2, 22]
+    assert starts[1][1] == "Chapter 1 Matter" and starts[0][1] == "Front matter"
+
+
+def test_a_scanned_book_beyond_the_old_limits_is_stored_by_hash(connection, blob_dir):  # noqa: F811
+    pdf = scanned_pdf()
+    assert len(pdf) > sources.MAX_PDF_BYTES and PAGES > 10
+    result = imported(connection, blob_dir, approved=False)
+    assert result["pages"] == PAGES and result["chapters"] == 3 and result["blocks"] > 120
+    path = sources.blob_path(result["source_sha256"])
+    assert path.read_bytes() == pdf
+    with session(connection) as db:
+        r = db.get(RevisionRow, result["revision_id"])
+        assert (r.pdf_store, r.pdf_bytes, r.source_kind, r.text_source) == (
+            "blob",
+            None,
+            "official_pdf",
+            "ocr",
+        )
+        labels = {
+            p.pdf_page_index: p.printed_page_label
+            for p in db.scalars(select(PageRow).where(PageRow.revision_id == r.id))
+        }
+    assert labels[13] == "12" and labels[0] == ""
+
+
+def test_an_unapproved_book_is_invisible(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir, approved=False)
+    with client_for(connection, blob_dir) as c:
+        books = c.get(
+            "/v1/catalog/books?grade=6&medium=english&edition_id=nctb-2026", headers=headers()
+        )
+        assert books.status_code == 200 and books.json()["data"]["items"] == []
+        pdf = c.get(
+            f"/v1/catalog/books/{result['book_id']}/source.pdf?revision_id={result['revision_id']}",
+            headers=headers(),
+        )
+        assert pdf.status_code == 404
+
+
+def test_an_approved_real_book_is_served_honestly(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir)
+    book, rev = result["book_id"], result["revision_id"]
+    with client_for(connection, blob_dir) as c:
+        [item] = c.get(
+            "/v1/catalog/books?grade=6&medium=english&edition_id=nctb-2026", headers=headers()
+        ).json()["data"]["items"]
+        assert item["origin_url"] == META["egov_url"] and item["provenance_status"] == "unverified"
+        assert item["rights_status"] == "unknown" and item["ingestion_status"] == "review_required"
+        pdf = c.get(f"/v1/catalog/books/{book}/source.pdf?revision_id={rev}", headers=headers())
+        assert pdf.status_code == 200 and pdf.content == scanned_pdf()
+        assert pdf.headers["x-source-sha256"] == result["source_sha256"]
+        # The demo server stamps every response "mock" (server-wide); the payloads above and
+        # below carry the book's own status.
+        assert pdf.headers["x-data-status"] == "mock"
+        pack = c.get(f"/v1/catalog/books/{book}/offline?revision_id={rev}", headers=headers())
+        assert pack.status_code == 200, pack.text
+        pages = pack.json()["data"]["pages"]
+        page = pages[f"{rev}-p13"]
+        assert page["source_kind"] == "official_pdf" and page["printed_page_label"] == "12"
+        assert page["provenance_status"] == "unverified" and page["extraction_method"].startswith(
+            "tesseract"
+        )
+
+
+def test_a_question_citing_a_printed_page_is_answered_from_it(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir)
+    scope = dict(
+        grade=6,
+        medium="english",
+        track="general_secondary",
+        edition_id="nctb-2026",
+        book_id=result["book_id"],
+        revision_id=result["revision_id"],
+        chapter_ids=[f"{result['revision_id']}-ch1"],  # 20 pages, 120 blocks: past the old 100
+    )
+    with client_for(connection, blob_dir) as c:
+        sid = c.post(
+            "/v1/tutor/sessions",
+            json={"scope": scope, "mode": "explain"},
+            headers=headers("a", "rb-s-0001"),
+        )
+        assert sid.status_code == 201, sid.text
+        turn = c.post(
+            f"/v1/tutor/sessions/{sid.json()['data']['id']}/turns",
+            json={"question": "page 12", "language": "en"},
+            headers=headers("a", "rb-t-0001"),
+        )
+        assert turn.status_code == 202, turn.text
+        answer = events(c, turn.json()["data"]["events_path"])[-1]["data"]
+    assert answer["answer_status"] == "grounded"
+    assert {x["printed_page_label"] for x in answer["citations"]} == {"12"}
+    assert all(x["verification_status"] == "verified_excerpt" for x in answer["citations"])
+
+
+def test_tampered_files_and_text_fail_closed(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir)
+    book, rev = result["book_id"], result["revision_id"]
+    with client_for(connection, blob_dir) as c:
+        page_url = f"/v1/catalog/pages/{rev}-p13?revision_id={rev}"
+        ok = c.get(page_url, headers=headers())
+        assert ok.status_code == 200 and ok.json()["data"]["printed_page_label"] == "12", ok.text
+        with session(connection) as db, db.begin():
+            db.execute(
+                update(PageRow).where(PageRow.id == f"{rev}-p13").values(original_text="altered")
+            )
+        assert c.get(page_url, headers=headers()).status_code == 503
+        path = sources.blob_path(result["source_sha256"])
+        path.write_bytes(path.read_bytes()[:-10] + b"tampered!!")
+        pdf = c.get(f"/v1/catalog/books/{book}/source.pdf?revision_id={rev}", headers=headers())
+        assert pdf.status_code == 503
+
+
+def test_book_pdfs_with_scripts_are_rejected(blob_dir):
+    from pypdf import PdfReader, PdfWriter
+
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(scanned_pdf(2))))
+    writer.add_js("app.alert('x');")
+    out = io.BytesIO()
+    writer.write(out)
+    with pytest.raises(ValueError, match="active"):
+        check_book_pdf(out.getvalue())
+    assert check_book_pdf(scanned_pdf(2)) == 2
+
+
+def test_storage_constraints_hold_in_postgres(connection):  # noqa: F811
+    bad = [
+        # blob-stored but bytes inline
+        "INSERT INTO source_revisions (id, book_id, edition_id, grade_id, subject_id, subject_title,"
+        " title, medium, source_sha256, pdf_page_count, pdf_bytes, approved, pdf_store, source_kind,"
+        " text_source, origin_url) VALUES ('x','b','e','grade-6','s','t','t','english',"
+        "repeat('a',64), 30, '\\x00', false, 'blob', 'official_pdf', 'ocr', 'https://x')",
+        # an official book without its origin
+        "INSERT INTO source_revisions (id, book_id, edition_id, grade_id, subject_id, subject_title,"
+        " title, medium, source_sha256, pdf_page_count, approved, pdf_store, source_kind,"
+        " text_source) VALUES ('y','b','e','grade-6','s','t','t','english', repeat('a',64), 30,"
+        " false, 'blob', 'official_pdf', 'ocr')",
+        # a text-layer book outside the inline store
+        "INSERT INTO source_revisions (id, book_id, edition_id, grade_id, subject_id, subject_title,"
+        " title, medium, source_sha256, pdf_page_count, approved, pdf_store, source_kind,"
+        " text_source, origin_url) VALUES ('z','b','e','grade-6','s','t','t','english',"
+        " repeat('a',64), 30, false, 'blob', 'official_pdf', 'pdf_text', 'https://x')",
+    ]
+    for sql in bad:
+        with pytest.raises(Exception), connection.begin_nested():
+            connection.execute(text(sql))
+
+
+def test_revision_is_never_replaced_silently(connection, blob_dir):  # noqa: F811
+    imported(connection, blob_dir, approved=False)
+    with pytest.raises(ValueError, match="never replaced"):
+        imported(connection, blob_dir, approved=False)
+    json.dumps(META)  # metadata stays plain JSON for the CLI
