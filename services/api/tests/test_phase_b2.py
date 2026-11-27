@@ -110,3 +110,30 @@ def test_live_evaluation_rejects_other_sources_before_transport(records):  # noq
     provider = AuthoredTutor("synthetic", "gpt-5.4-mini", None)
     with pytest.raises(ValueError, match="self-authored"):
         asyncio.run(provider.generate("What does evaporation do?", "en", records))
+
+
+def test_headings_contribute_search_terms_without_displacing_body_evidence():
+    from types import SimpleNamespace as NS
+    from services.api.retrieval import retrieval_documents
+
+    text = "Stars\nThe Sun is a star that produces light."
+    page = NS(id="page-a", original_text=text, printed_page_label="9")
+    heading = NS(page=page, block=NS(id="heading", kind="heading", span_start=0, span_end=5))
+    body = NS(page=page, block=NS(id="body", kind="paragraph", span_start=6, span_end=len(text)))
+    docs = retrieval_documents([heading, body])
+    assert [d.id for d in docs] == ["body"] and docs[0].text == text
+    selected = asyncio.run(
+        HybridRetriever(VectorIndex(HashEmbedder()), k=1).retrieve(
+            "What are stars?", [heading, body]
+        )
+    )
+    assert selected == [body]
+
+
+def test_printed_page_metadata_is_separate_from_the_quoted_source_text():
+    from services.api.openai_tutor import render
+
+    prompt = render(
+        "", "What is on this page?", {"E1": "Stars produce light."}, {"E1": "printed page 9"}
+    )
+    assert "[E1] Stars produce light.\nVerified source locator: printed page 9" in prompt

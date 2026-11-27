@@ -374,6 +374,31 @@ async def hybrid_rank(
     return Ranked(ids, coverage, dense[0][1] if dense else 0.0, requires_lexical)
 
 
+def retrieval_documents(evidence: Sequence[Evidence]) -> list[Doc]:
+    """Headings route to their page's substantive evidence; they cannot consume the context
+    budget while displacing the paragraph that actually answers the question. Heading text is
+    search metadata only: returned citations still point to the original body spans.
+    """
+    body_pages = {e.page.id for e in evidence if e.block.kind != "heading"}
+    titles: dict[str, list[str]] = {}
+    for e in evidence:
+        if e.block.kind == "heading":
+            titles.setdefault(e.page.id, []).append(
+                e.page.original_text[e.block.span_start : e.block.span_end]
+            )
+    return [
+        Doc(
+            e.block.id,
+            "\n".join(
+                titles.get(e.page.id, [])
+                + [e.page.original_text[e.block.span_start : e.block.span_end]]
+            ),
+        )
+        for e in evidence
+        if e.block.kind != "heading" or e.page.id not in body_pages
+    ]
+
+
 class HybridRetriever:
     """Scoped hybrid retrieval with honest abstention.
 
@@ -394,7 +419,9 @@ class HybridRetriever:
         )
 
     async def retrieve(self, question: str, evidence: Sequence[Evidence]) -> list[Evidence]:
-        by_id = {e.block.id: e for e in evidence}
+        docs = retrieval_documents(evidence)
+        eligible = {d.id for d in docs}
+        by_id = {e.block.id: e for e in evidence if e.block.id in eligible}
         routed = route_to_page(
             question,
             [
@@ -403,15 +430,11 @@ class HybridRetriever:
                     label_number(e.page.printed_page_label),
                     e.page.original_text[e.block.span_start : e.block.span_end],
                 )
-                for e in evidence
+                for e in by_id.values()
             ],
         )
         if routed is not None:
             return [by_id[i] for i in routed[: self.k]]
-        docs = [
-            Doc(e.block.id, e.page.original_text[e.block.span_start : e.block.span_end])
-            for e in evidence
-        ]
         ranked = await hybrid_rank(question, docs, self.index, k=self.k)
         if not self.supported(ranked):
             return []

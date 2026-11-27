@@ -22,11 +22,11 @@ from sqlalchemy import select
 from services.api import sources
 from services.api.app import create_app
 from services.api.db import make_sessions
-from services.api.grounding import DeterministicTutor, make_citation
+from services.api.grounding import DeterministicTutor
 from services.api.numeric import check
 from services.api.openai_tutor import Budget, OpenAITutor
 from services.api.reader import scope_for
-from services.api.retrieval import Doc, hybrid_rank, page_reference
+from services.api.retrieval import hybrid_rank, page_reference, retrieval_documents
 from services.api.settings import Settings
 from services.api.sources import ChapterRow, PageRow, RevisionRow
 from services.ingestion.demo_books import BOOK, pages_for
@@ -128,7 +128,7 @@ class TraceRetrieval:
     async def retrieve(self, question, records):
         ranked = await hybrid_rank(
             question,
-            [Doc(e.block.id, make_citation(e).quote) for e in records],
+            retrieval_documents(records),
             self.inner.index,
             k=self.inner.k,
         )
@@ -224,7 +224,7 @@ def citations_valid(client, headers, answer) -> bool:
     return all(check(c["text"], [by_id[k] for k in c["citation_ids"]]).ok for c in answer["claims"])
 
 
-def run(out: Path, paid: bool = False) -> dict:
+def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict:
     manifest = frozen_manifest()
     out.mkdir(parents=True, exist_ok=True)
     if (out / "results.json").exists():
@@ -308,6 +308,10 @@ def run(out: Path, paid: bool = False) -> dict:
         {**q, "lang": "bn", "expect": "refuse", "suite": "off_topic"}
         for q in manifest["off_topic_banglish"]
     ]
+    if selected:
+        if selected - {q["id"] for q in cases}:
+            raise ValueError("Unknown frozen question IDs")
+        cases = [q for q in cases if q["id"] in selected]
     page_of = {lang: {p["topic"]: str(p["index"] + 1) for p in pages_for(lang)} for lang in BOOK}
     try:
         with httpx.Client(base_url="http://127.0.0.1:18228", timeout=45, trust_env=False) as client:
@@ -449,8 +453,11 @@ def main():
         "--run", action="store_true", help="Use the authorized $0.10 live budget (otherwise free)"
     )
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--ids", help="Only these comma-separated frozen IDs; same cumulative ledger"
+    )
     args = parser.parse_args()
-    report = run(args.out, args.run)
+    report = run(args.out, args.run, set(args.ids.split(",")) if args.ids else None)
     print(
         f"Expected behavior: {sum(r['expected_behavior'] for r in report['rows'])}/{len(report['rows'])}"
     )

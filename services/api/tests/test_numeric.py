@@ -94,3 +94,16 @@ def test_claims_use_the_number_checker():
 def test_percentage_points_are_a_label_only_after_explicit_ratio_conversion(claim, expected):
     quotes = ["Percentage means per 100. 3 of 12 learners are absent. 20% of 150 is 30."]
     assert check(claim, quotes).ok is expected
+
+
+@pytest.mark.parametrize(
+    "claim,expected",
+    [
+        ("10% of 320 is 32.", True),
+        ("৩২০ এর ১০% = ৩২০ × ১০ ÷ ১০০ = ৩২।", True),
+        ("10% of 320 is 33.", False),
+        ("৩২০ এর ১০% = ৩৩।", False),
+    ],
+)
+def test_prose_percentage_equations_keep_the_quantity_and_reject_wrong_results(claim, expected):
+    assert check(claim, ["Percent means per 100; 10% of 320 is 32."]).ok is expected

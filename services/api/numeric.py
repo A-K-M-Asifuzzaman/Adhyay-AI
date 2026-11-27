@@ -46,6 +46,9 @@ def normalize(text: str) -> str:
     text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)  # 1,000 -> 1000
     text = re.sub(r"(\d)\s*x\s*(?=\d)", r"\1*", text)  # "8 x 5" written with a letter x
     text = re.sub(r"%\s*of\s*", "%*", text)  # "20% of 150"
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*এর\s*(\d+(?:\.\d+)?)\s*%", r"\2%*\1", text)
+    # A numerical equality may be written as prose instead of '=' in either language.
+    text = re.sub(r"(?<=[\d%)])\s+(?:is|equals|হলো|হয়|সমান)\s+(?=[\d(])", " = ", text)
     return text
 
 
