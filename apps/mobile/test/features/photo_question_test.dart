@@ -41,13 +41,16 @@ class FakeSource implements PhotoSource {
 }
 
 /// Lets real file operations finish inside a widget test.
-Future<void> settleIO(WidgetTester tester) async {
+Future<void> settleIO(WidgetTester tester, {Finder? until}) async {
   // Each sequential file operation needs real time, then a pump for its continuation.
-  for (var i = 0; i < 30; i++) {
+  // With [until], keep going (up to ~3 s) until that result is on screen: real file IO
+  // is slower when the whole suite runs in parallel, and a fixed budget made this flaky.
+  for (var i = 0; i < (until == null ? 30 : 300); i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 5)),
     );
     await tester.pump();
+    if (until != null && i >= 30 && until.evaluate().isNotEmpty) break;
   }
   await tester.pumpAndSettle();
 }
@@ -188,7 +191,7 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField), 'Exercise 3, page 12');
       await tapText(tester, 'Save photo question');
-      await settleIO(tester);
+      await settleIO(tester, until: find.text('Saved on this device.'));
       expect(find.text('Saved on this device.'), findsOneWidget);
       expect(find.text('Exercise 3, page 12'), findsOneWidget);
       expect(
