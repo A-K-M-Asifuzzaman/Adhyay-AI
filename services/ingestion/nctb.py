@@ -199,7 +199,7 @@ def ocr_page(pdf: Path, index: int, lang: str) -> dict:
     }
 
 
-def ocr(data: Path, only: list[str] | None, jobs: int) -> None:
+def ocr(data: Path, only: list[str] | None, jobs: int, lang: str | None = None) -> None:
     """OCR metadata goes to a sidecar (ocr/<token>.meta.json), never the manifest, so this can
     run while `fetch` is still writing manifest.json."""
     from pypdf import PdfReader
@@ -211,18 +211,28 @@ def ocr(data: Path, only: list[str] | None, jobs: int) -> None:
     out.mkdir(exist_ok=True)
     for f in selected(doc, only):
         pdf, target = data / "pdf" / f"{f['token']}.pdf", out / f"{f['token']}.jsonl"
-        if not pdf.exists() or target.exists():
+        if not pdf.exists():
             continue
+        if target.exists():
+            if not lang:
+                continue
+            # Re-OCR with another language model: keep the previous result, never overwrite it.
+            old = json.loads((out / f"{f['token']}.meta.json").read_text())
+            keep = out / "superseded"
+            keep.mkdir(exist_ok=True)
+            for suffix in (".jsonl", ".meta.json"):
+                (out / f"{f['token']}{suffix}").rename(keep / f"{f['token']}.{old['lang']}{suffix}")
+        use = lang or f["ocr_lang"]
         count = len(PdfReader(pdf).pages)
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-            pages = list(pool.map(lambda i: ocr_page(pdf, i, f["ocr_lang"]), range(count)))
+            pages = list(pool.map(lambda i: ocr_page(pdf, i, use), range(count)))
         tmp = target.with_suffix(".part")
         tmp.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pages))
         tmp.rename(target)
         confs = [p["mean_confidence"] for p in pages if p["mean_confidence"] is not None]
         meta = {
             "engine": engine,
-            "lang": f["ocr_lang"],
+            "lang": use,
             "dpi": OCR_DPI,
             "at": now(),
             "pages": count,
@@ -344,8 +354,11 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
         path = data / "ocr" / f"{f['token']}.jsonl"
         if not path.exists():
             continue
+        from services.ingestion.quality import gate
+
         pages = [json.loads(line) for line in path.read_text().splitlines()]
         labels = printed_pages([p["text"] for p in pages])
+        lang = json.loads((data / "ocr" / f"{f['token']}.meta.json").read_text())["lang"]
         for page, (printed, status) in zip(pages, labels):
             for i, (s, e) in enumerate(chunk_page(page["text"], max_tokens, enc, overlap)):
                 yield {
@@ -367,6 +380,8 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
                     "span_start": s,
                     "span_end": e,
                     "text": page["text"][s:e],
+                    "ocr_lang": lang,
+                    **gate(f["token"], page["mean_confidence"], lang, page["text"][s:e]),
                     "tokens": len(enc.encode(page["text"][s:e])),
                 }
 
@@ -475,7 +490,7 @@ def audit(data: Path) -> dict:
         row.update(
             status="ok" if len(ocr_pages) == pages else "ocr_page_count_mismatch",
             ocr_pages=len(ocr_pages),
-            ocr_lang=f["ocr_lang"],
+            ocr_lang=json.loads((data / "ocr" / f"{f['token']}.meta.json").read_text())["lang"],
             mean_confidence=round(sum(confs) / len(confs), 1) if confs else None,
             pages_below_60=sum(1 for c in confs if c < 60),
             no_text_pages=[(i, ink(pdf, i)) for i in no_text],
@@ -521,13 +536,18 @@ def main(argv=None) -> None:
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--only", nargs="*")
     p.add_argument("--jobs", type=int, default=8)
+    p.add_argument(
+        "--lang", help="re-OCR --only files with this Tesseract language (keeps the old result)"
+    )
     a = p.parse_args(argv)
     if a.command == "manifest":
         manifest(a.data)
     elif a.command == "fetch":
         fetch(a.data, a.only)
     elif a.command == "ocr":
-        ocr(a.data, a.only, a.jobs)
+        if a.lang and not a.only:
+            raise SystemExit("--lang re-OCRs specific files: pass --only TOKEN ...")
+        ocr(a.data, a.only, a.jobs, a.lang)
     elif a.command == "audit":
         audit(a.data)
     else:
