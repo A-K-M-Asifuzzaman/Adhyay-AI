@@ -1,0 +1,254 @@
+[
+  {
+    "id": "held-out-01",
+    "q": "bar magnet er dui pole ki",
+    "gold": "magnet-bn",
+    "scope": "science",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-02",
+    "q": "jouarer pani keno bare",
+    "gold": "tides-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "held-out-03",
+    "q": "doash matir gun ki",
+    "gold": "soil-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "held-out-04",
+    "q": "beej fute chara hoy kivabe",
+    "gold": "germination-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "held-out-05",
+    "q": "jibanu theke bachar upay",
+    "gold": "germs-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "held-out-06",
+    "q": "amader rokto diye oxygen jay kivabe",
+    "gold": "heart-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-07",
+    "q": "chand er tane pani kivabe bare",
+    "gold": "tides-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "held-out-08",
+    "q": "hritpinder prokoshther nam bolo",
+    "gold": "heart-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "held-out-09",
+    "q": "poripaker sathe pakostholir somporko ki",
+    "gold": "digestion-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "held-out-10",
+    "q": "patar chlorophyll আলো দিয়ে কী করে",
+    "gold": "photosynthesis-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-11",
+    "q": "সাদা light কীভাবে রংধনু বানায়",
+    "gold": "rainbow-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-12",
+    "q": "বাতাস থেকে oxygen রক্তে কোথায় যায়",
+    "gold": "lungs-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-13",
+    "q": "কপিকল কীভাবে force এর দিক পাল্টায়",
+    "gold": "pulley-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-14",
+    "q": "same horer ভগ্নাংশ কীভাবে যোগ হয়",
+    "gold": "fractions-bn",
+    "scope": "maths",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-15",
+    "q": "sourjogote groho koyta",
+    "gold": "solar-system-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "held-out-16",
+    "q": "shobdo shunle komponer bhumika ki",
+    "gold": "sound-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "held-out-17",
+    "q": "নদীর পলি কি জমি উর্বর করে",
+    "gold": "flood-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "held-out-18",
+    "q": "বিদ্যুতের circuit ভাঙলে কী হয়",
+    "gold": "circuit-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "held-out-19",
+    "q": "amar bondhur charger ta kothay",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-20",
+    "q": "ajke kon channel e gaan hobe",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-21",
+    "q": "dokaner offer kobe sesh",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-22",
+    "q": "boi chara jokes bolo",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-23",
+    "q": "restaurant er bill ta koto hobe",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-24",
+    "q": "school e football score ki chilo",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "held-out-25",
+    "q": "amar jor er jonno kon oshudh nebo",
+    "gold": null,
+    "scope": "all",
+    "kind": "wrong subject"
+  },
+  {
+    "id": "held-out-26",
+    "q": "prithibir chumbok diye taka banano jay?",
+    "gold": null,
+    "scope": "all",
+    "kind": "collision"
+  },
+  {
+    "id": "held-out-27",
+    "q": "magnet ki nodir jol tane",
+    "gold": null,
+    "scope": "all",
+    "kind": "relation"
+  },
+  {
+    "id": "held-out-28",
+    "q": "ঘর্ষণ দিয়ে চাঁদের জোয়ার হয় কি",
+    "gold": null,
+    "scope": "all",
+    "kind": "relation"
+  },
+  {
+    "id": "held-out-29",
+    "q": "rongdhonu ar sourjogot er farak ki",
+    "gold": null,
+    "scope": "all",
+    "kind": "disjoint comparison"
+  },
+  {
+    "id": "held-out-30",
+    "q": "kompon er somoy koto",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "held-out-31",
+    "q": "tarpor ki hoy",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "held-out-32",
+    "q": "konta bhalo",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "held-out-33",
+    "q": "khetrofol ber korar sutro",
+    "gold": null,
+    "scope": "science",
+    "kind": "wrong subject"
+  },
+  {
+    "id": "held-out-34",
+    "q": "sour panel ki kaj kore",
+    "gold": null,
+    "scope": "maths",
+    "kind": "wrong chapter"
+  },
+  {
+    "id": "held-out-35",
+    "q": "আলোকবিন্দুর দৈর্ঘ্য বলো",
+    "gold": null,
+    "scope": "conflict",
+    "kind": "contradiction"
+  },
+  {
+    "id": "held-out-36",
+    "q": "alokbindur doirgho koto",
+    "gold": null,
+    "scope": "conflict",
+    "kind": "contradiction"
+  }
+]

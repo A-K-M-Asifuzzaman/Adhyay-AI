@@ -1,0 +1,11 @@
+{
+  "protocol": "Self-authored sources only. Calibrate on development only. Evaluate held-out once after freezing implementation. Prior B2 cases are diagnostic regressions, never scored as fresh held-out. No paid clients. Gold IDs require substantively supporting text; null means abstain. Wrong-scope cases exclude the legitimate source.",
+  "sha256": {
+    "services/ingestion/eval/phase-b3/conflict.json": "e427c92d026f0667b4b56814be4408b14e6ce1ba32fb1d598e1679cda4508356",
+    "services/ingestion/eval/phase-b3/development.json": "f3ab6bde3c343c9d9e641bc9c1114e9d01f43b582454d7c53fa38790546c8ee2",
+    "services/ingestion/eval/phase-b3/held-out.json": "b8815e5f9fab58ed07529011db3eb380246dc257e5a7e4610af48d25ec5ad321",
+    "services/ingestion/eval/phase-a/corpus.json": "b058d548a677485edcd40d79e28953fa801bb86e0635e055a2c6a2bf01414aa9",
+    "services/ingestion/eval/phase-b1/corpus.json": "119b10b2d43ac539d1520e9de079e3e5061bf2542d1e78b957db78b3260b7ad7",
+    "docs/rag/phase-b2/evaluation-manifest.json": "403092a66d7e1cce044228880f657c71004c8d549d097c18fde70e1a9a20290c"
+  }
+}
