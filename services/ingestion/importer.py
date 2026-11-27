@@ -20,7 +20,15 @@ from sqlalchemy.orm import Session
 
 from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
 from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
-from services.ingestion.nctb import CHUNK_TOKENS, ENCODING, EDITION, chunk_page, printed_pages
+from services.ingestion.nctb import (
+    CHUNK_TOKENS,
+    EDITION,
+    ENCODING,
+    OCR_POST,
+    chunk_page,
+    post_ocr,
+    printed_pages,
+)
 from services.ingestion.quality import gate
 
 BN = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -118,6 +126,7 @@ def import_book(
     )
     db.add(revision)
     db.flush()
+    pages = [{**p, "text": post_ocr(p["text"])} for p in pages]
     texts = [p["text"] for p in pages]
     starts = detect_chapters(texts)
     chapter_of = {}
@@ -149,7 +158,9 @@ def import_book(
                 printed_page_label=str(printed) if printed else "",
                 original_text=text,
                 text_sha256=digest(text),
-                extraction_method=f"{ocr['engine']} {ocr['lang']} {ocr['dpi']}dpi"[:100],
+                extraction_method=f"{ocr['engine']} {ocr['lang']} {ocr['dpi']}dpi +{OCR_POST}"[
+                    :100
+                ],
                 confidence=None
                 if page["mean_confidence"] is None
                 else page["mean_confidence"] / 100,

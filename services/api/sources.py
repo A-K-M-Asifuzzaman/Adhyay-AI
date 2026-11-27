@@ -55,8 +55,11 @@ class RevisionRow(Base):
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
         CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
         # pdf_text: page text equals the PDF's own text layer. ocr: text came from OCR of scans.
-        CheckConstraint("text_source IN ('pdf_text', 'ocr')", name="text_source"),
-        CheckConstraint("text_source = 'ocr' OR pdf_store = 'inline'", name="text_layer_inline"),
+        # authored: the exact source text of a self-authored book (its PDF is a rendering of it).
+        CheckConstraint("text_source IN ('pdf_text', 'ocr', 'authored')", name="text_source"),
+        CheckConstraint(
+            "text_source IN ('ocr', 'authored') OR pdf_store = 'inline'", name="text_layer_inline"
+        ),
         CheckConstraint(
             "source_kind = 'synthetic_fixture' OR origin_url IS NOT NULL", name="origin"
         ),
@@ -277,7 +280,9 @@ def checked_page(revision: RevisionRow, page: PageRow) -> None:
         and 0 <= page.pdf_page_index < revision.pdf_page_count
         and digest(page.original_text) == page.text_sha256
     )
-    if ok and revision.text_source != "ocr":  # unknown -> the stricter text-layer check
+    # OCR and authored text are held to their recorded hash; anything else (pdf_text or an
+    # unknown value) must still equal the PDF's own text layer.
+    if ok and revision.text_source not in ("ocr", "authored"):
         ok = pdf_texts(revision.pdf_bytes)[page.pdf_page_index] == page.original_text
     if not ok:
         raise ApiError(503, ErrorCode.dependency_unavailable, "Source page unavailable.")

@@ -247,6 +247,16 @@ def ocr(data: Path, only: list[str] | None, jobs: int, lang: str | None = None) 
         )
 
 
+OCR_POST = "danda"  # recorded with every chunk and imported page
+
+
+def post_ocr(text: str) -> str:
+    """Deterministic clean-up applied whenever OCR text is read (raw OCR files stay as they are):
+    Tesseract reads the Bangla full stop "।" as "|". Same length, so spans are unchanged.
+    Measured on the reference sample: CER 6.41% -> 5.63% with Bangla+English OCR."""
+    return re.sub(r"([\u0980-\u09FF])([ \t]*)\|", r"\1\2।", text)
+
+
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 PAGE_NUMBER = re.compile(r"^[0-9০-৯]{1,3}$")
 LABEL_WINDOW = 8
@@ -357,6 +367,8 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
         from services.ingestion.quality import gate
 
         pages = [json.loads(line) for line in path.read_text().splitlines()]
+        for p in pages:
+            p["text"] = post_ocr(p["text"])
         labels = printed_pages([p["text"] for p in pages])
         lang = json.loads((data / "ocr" / f"{f['token']}.meta.json").read_text())["lang"]
         for page, (printed, status) in zip(pages, labels):
@@ -381,6 +393,7 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
                     "span_end": e,
                     "text": page["text"][s:e],
                     "ocr_lang": lang,
+                    "ocr_post": OCR_POST,
                     **gate(f["token"], page["mean_confidence"], lang, page["text"][s:e]),
                     "tokens": len(enc.encode(page["text"][s:e])),
                 }

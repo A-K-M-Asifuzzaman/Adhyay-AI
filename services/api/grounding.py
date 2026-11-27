@@ -220,11 +220,16 @@ class DemoRetriever:
 
 class DeterministicTutor:
     async def generate(self, question: str, language: str, evidence: Sequence[Evidence]) -> Answer:
+        medium = {"en": "english", "bn": "bangla"}.get(language)
+        bangla = bool(evidence) and evidence[0].revision.medium == "bangla"
         limitations = [
-            "DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+            "DEMONSTRATION CONTENT - self-authored Bangla text, not NCTB."
+            if bangla
+            else "DEMONSTRATION CONTENT - original English fixture, not NCTB.",
             "Exact excerpts only; no generative reasoning or curriculum validation.",
         ]
-        if not evidence or language != "en":
+        # Excerpts are quoted as printed, so the question's language must be the book's.
+        if not evidence or any(e.revision.medium != medium for e in evidence):
             return Answer(
                 answer_status="unsupported",
                 text="No supported answer in this demo scope.",

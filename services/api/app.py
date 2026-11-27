@@ -100,15 +100,16 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from qdrant_client import QdrantClient
 
         client = QdrantClient(path=settings.qdrant_path)
-    app.state.retriever = HybridRetriever(VectorIndex(embedder, client))
+    app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
     if settings.tutor == "openai" and provider is None:
-        # The only content served today is the synthetic demo book.
+        # Only demonstration content is approved today (the water fixture and the
+        # self-authored demo books); NCTB books stay unapproved.
         app.state.tutor_provider = OpenAITutor(
             key,
             settings.openai_model,
             budget,
-            source_note="DEMONSTRATION CONTENT - original English fixture, not NCTB.",
+            source_note="DEMONSTRATION CONTENT - self-authored for Adhyay, not NCTB.",
         )
 
 

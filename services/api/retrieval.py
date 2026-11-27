@@ -99,8 +99,41 @@ def route_to_page(question: str, items: Sequence[tuple[str, int | None, str]]) -
     return [i for i, _ in on_page]
 
 
+# Bangla case and plural endings, longest first. "সালোকসংশ্লেষণে" and "সালোকসংশ্লেষণ" must
+# match; a stem keeps at least 3 code points so short words are left alone.
+BN_SUFFIXES = sorted(
+    "গুলোর গুলোকে গুলো গুলি দেরকে দের কে তে টির টিকে টি টার টা য়ের য়ে য় ের র ে".split(),
+    key=len,
+    reverse=True,
+)
+
+
+def stem(token: str) -> str:
+    """Light, deterministic Bangla suffix stripping for lexical search (other scripts untouched)."""
+    if not re.search(r"[\u0980-\u09FF]", token):
+        return token
+    for suffix in BN_SUFFIXES:
+        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
+            return token[: -len(suffix)]
+    return token
+
+
+def with_stems(words: Sequence[str]) -> list[str]:
+    """Each word, plus a stem token for every Bangla word: an exact form matches twice and stays
+    ahead of an inflection, while "সালোকসংশ্লেষণে" still finds "সালোকসংশ্লেষণ"."""
+    out = []
+    for w in words:
+        out.append(w)
+        if re.search(r"[\u0980-\u09FF]", w):
+            out.append("~" + stem(w))
+    return out
+
+
 class BM25:
+    """BM25 over words and their Bangla stems."""
+
     def __init__(self, docs: Sequence[Sequence[str]], k1: float = 1.5, b: float = 0.75):
+        docs = [with_stems(d) for d in docs]
         self.k1, self.b = k1, b
         self.tf = [Counter(d) for d in docs]
         self.len = [len(d) for d in docs]
@@ -110,7 +143,7 @@ class BM25:
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
 
     def scores(self, query: Sequence[str]) -> list[float]:
-        q = set(query)
+        q = set(with_stems(query))
         k1, b = self.k1, self.b
         return [
             sum(

@@ -5,7 +5,7 @@ from decimal import Decimal
 from collections.abc import Mapping
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, SecretStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 
 class Settings(BaseModel):
@@ -30,6 +30,8 @@ class Settings(BaseModel):
     openai_embedding_model: str = "text-embedding-3-small"
     openai_monthly_cap_usd: Decimal | None = None
     qdrant_path: str | None = None
+    # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
+    retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
     blob_dir: str | None = None
 

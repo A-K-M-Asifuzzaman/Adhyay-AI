@@ -79,3 +79,12 @@ def test_overlap_repeats_at_most_n_tokens_on_word_boundaries_within_the_page():
         assert oe == e and ps <= os_ <= s  # starts inside the previous chunk, ends the same
         assert 0 < len(enc.encode(page[os_:pe])) <= 24  # repeated part
         assert os_ == 0 or page[os_ - 1].isspace()  # whole words only
+
+
+def test_post_ocr_restores_the_bangla_full_stop_only_after_bangla_text():
+    from services.ingestion.nctb import post_ocr
+
+    assert post_ocr("করে থাকে | যেমন") == "করে থাকে । যেমন"
+    assert post_ocr("থাকে|") == "থাকে।"
+    assert post_ocr("Page 3 | Science") == "Page 3 | Science"
+    assert len(post_ocr("ক | খ | C | D")) == len("ক | খ | C | D")  # spans stay valid
