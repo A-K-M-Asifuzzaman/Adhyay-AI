@@ -10,7 +10,7 @@ import json
 from collections.abc import Sequence
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_CEILING
 from functools import lru_cache
 
 import httpx
@@ -68,11 +68,13 @@ class BudgetExceeded(Exception):
 class Budget:
     """Monthly cap shared by every worker through one PostgreSQL row per month."""
 
-    def __init__(self, sessions, cap_usd: Decimal):
+    def __init__(self, sessions, cap_usd: Decimal, *, period: date | None = None):
         self.sessions, self.cap = sessions, cap_usd
+        # A dedicated experiment ledger pins its period so month rollover cannot reset its cap.
+        self.period = period
 
     def _month(self) -> date:
-        return datetime.now(timezone.utc).date().replace(day=1)
+        return self.period or datetime.now(timezone.utc).date().replace(day=1)
 
     def _reserve(self, usd: Decimal) -> bool:
         month = self._month()
@@ -102,12 +104,28 @@ class Budget:
 
     @contextmanager
     def charge(self, model: str, input_tokens: int, max_output_tokens: int):
-        reserved = cost(model, input_tokens, max_output_tokens)
+        if any(type(n) is not int or n < 0 for n in (input_tokens, max_output_tokens)):
+            raise ValueError("Invalid token reservation")
+        # The SQL column stores six decimal places: always round up, never under-reserve.
+        reserved = cost(model, input_tokens, max_output_tokens).quantize(
+            Decimal("0.000001"), rounding=ROUND_CEILING
+        )
         if not self._reserve(reserved):
             raise BudgetExceeded(model)
         actual: list[Decimal] = []
-        yield lambda i, o: actual.append(cost(model, i, o))
-        # Reached only on success; on error the reservation stands.
+
+        def settle(i: int, o: int) -> None:
+            if (
+                actual
+                or any(type(n) is not int or n < 0 for n in (i, o))
+                or i > input_tokens
+                or o > max_output_tokens
+            ):
+                raise ValueError("Provider usage exceeds reservation or is invalid")
+            actual.append(cost(model, i, o).quantize(Decimal("0.000001"), rounding=ROUND_CEILING))
+
+        yield settle
+        # Reached only on measured success. Errors/unmeasured work retain the full reservation.
         if actual:
             self._adjust(actual[-1] - reserved)
 
@@ -214,6 +232,7 @@ class OpenAITutor:
             "input": [{"role": "user", "content": content}],
             "max_output_tokens": self.max_output_tokens,
             "store": False,
+            "service_tier": "default",
             **({"reasoning": {"effort": self.reasoning_effort}} if self.reasoning_effort else {}),
             "text": {
                 "format": {
@@ -224,7 +243,9 @@ class OpenAITutor:
                 }
             },
         }
-        estimate = count_tokens(instructions + content, self.model) + 64
+        # Byte-level tokens cannot exceed source bytes. Include the schema/roles and a
+        # conservative framing margin rather than pretending +64 covers hidden overhead.
+        estimate = len(json.dumps(request, ensure_ascii=False).encode("utf-8")) + 4096
         with self.budget.charge(self.model, estimate, self.max_output_tokens) as settle:
             r = await self.client.post(
                 self.URL, headers={"Authorization": f"Bearer {self.key}"}, json=request

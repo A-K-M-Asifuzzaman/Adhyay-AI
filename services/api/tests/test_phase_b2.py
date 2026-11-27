@@ -1,0 +1,87 @@
+"""Phase B2 confidence gates and spend reservations. All provider clients are mocked."""
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import delete
+
+from services.api.banglish import Vocabulary, evidence_coverage, expansions
+from services.api.openai_tutor import Budget, BudgetExceeded, SpendRow
+from services.api.retrieval import HashEmbedder, HybridRetriever, Ranked, VectorIndex
+from services.api.tests.test_slice import engine  # noqa: F401
+
+
+def test_spelling_retains_vowels_and_does_not_promote_incidental_skeletons():
+    vocab = Vocabulary(["পানি পান করে। তামা তারে ব্যবহৃত হয়। বীজ থেকে গাছ হয়।"])
+    assert expansions("amar phone er charger kothay", vocab) == {}
+    assert expansions("amader team ki jitbe", vocab) == {}
+    assert expansions("ekhon koyta baje", vocab) == {}
+
+
+def test_full_query_coverage_is_within_one_passage_and_keeps_unknown_topics():
+    assert evidence_coverage("bangladesh er rajdhani kothay", ["বাংলাদেশে বন্যা হয়।"]) == 0
+    assert evidence_coverage("chumbok er meru koyta", ["চুম্বক লোহা টানে।", "পৃথিবীর মেরু।"]) == 0
+    assert evidence_coverage("chumbok er meru koyta", ["চুম্বকের দুটি মেরু আছে।"]) == 1
+    assert evidence_coverage("bon amader ki dey", ["বন প্রাণীদের আশ্রয় দেয়।"]) == 1
+    assert evidence_coverage("tomar nam ki", ["এই প্রক্রিয়া পানিচক্র নামে পরিচিত।"]) == 0
+
+
+def test_untrusted_expansion_cannot_bypass_gate_with_high_dense_score():
+    retriever = HybridRetriever(VectorIndex(HashEmbedder()))
+    assert not retriever.supported(Ranked(["irrelevant"], 0, 0.99, requires_lexical=True))
+    assert retriever.supported(Ranked(["relevant"], 0, 0.99))
+
+
+@pytest.fixture
+def experiment_budget(engine):  # noqa: F811
+    from sqlalchemy.orm import sessionmaker
+
+    sessions = sessionmaker(engine, expire_on_commit=False)
+    with sessions() as db, db.begin():
+        db.execute(delete(SpendRow))
+    yield Budget(sessions, Decimal("0.01"), period=date(2026, 11, 1))
+    with sessions() as db, db.begin():
+        db.execute(delete(SpendRow))
+
+
+def test_reservations_round_up_and_failed_or_unmeasured_work_remains_charged(experiment_budget):
+    budget = experiment_budget
+    with budget.charge("text-embedding-3-small", 1, 0) as settle:
+        assert budget.spent() == Decimal("0.000001")
+        settle(1, 0)
+    assert budget.spent() == Decimal("0.000001")
+    before = budget.spent()
+    with pytest.raises(RuntimeError), budget.charge("gpt-5.4-mini", 100, 100):
+        raise RuntimeError("transport lost; provider may have billed")
+    assert budget.spent() == before + Decimal("0.000525")
+    with budget.charge("gpt-5.4-mini", 100, 100):
+        pass  # unknown usage also retains the whole reservation
+    assert budget.spent() == before + Decimal("0.001050")
+
+
+@pytest.mark.parametrize("counts", [(-1, 0), (1, 101), (101, 1), (True, 1)])
+def test_invalid_or_over_bound_usage_never_releases_a_reservation(experiment_budget, counts):
+    with pytest.raises(ValueError), experiment_budget.charge("gpt-5.4-mini", 100, 100) as settle:
+        settle(*counts)
+    assert experiment_budget.spent() == Decimal("0.000525")
+
+
+def test_dedicated_experiment_period_is_stable(experiment_budget):
+    assert experiment_budget._month() == date(2026, 11, 1)
+
+
+def test_concurrent_workers_cannot_reserve_more_than_total_cap(experiment_budget):
+    def attempt(_):
+        try:
+            with experiment_budget.charge("gpt-5.4-mini", 1000, 800):
+                pass  # reservation held, not returned while concurrent workers run
+            return True
+        except BudgetExceeded:
+            return False
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        accepted = list(pool.map(attempt, range(20)))
+    assert sum(accepted) == 2
+    assert experiment_budget.spent() == Decimal("0.008700") <= experiment_budget.cap

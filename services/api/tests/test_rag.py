@@ -453,7 +453,7 @@ def test_recorder_logs_actual_cost_and_refuses_past_the_cap_before_sending(budge
         return {"data": [{"index": 0, "embedding": [1.0]}], "usage": {"prompt_tokens": 1000}}
 
     e = OpenAIEmbedder("sk-test", "text-embedding-3-small", rec, mock_openai(reply, seen))
-    run(e.embed(["first"]))
+    run(e.embed(["first " * 1000]))
     assert rec.calls[-1]["status"] == "ok" and rec.calls[-1]["cost_usd"] == str(
         cost("text-embedding-3-small", 1000, 0)
     )

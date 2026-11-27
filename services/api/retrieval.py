@@ -303,6 +303,7 @@ class Ranked:
     ids: list[str]
     coverage: float  # share of the question's content words found in the top passages
     best_dense: float
+    requires_lexical: bool = False  # spelling-derived candidates need original-query support
 
 
 _VOCABULARIES: dict[tuple, object] = {}
@@ -362,19 +363,15 @@ async def hybrid_rank(
     asked = content_words(question) - QUESTION_WORDS
     text = {d.id: d.text for d in docs}
     found = set().union(*(tokens(text[i]) for i in ids[:k])) if ids else set()
-    if extra:
-        # Banglish: a loose spelling match is common ("nam" ~ নামে, "bon" ~ এবং), so on topic
-        # means one strong match (exact spelling, 3+ consonants) or two words matched at all.
-        # Chosen on the development set: 18/20 questions kept, 5/8 off-topic refused; the
-        # model is the second line of refusal.
-        vocab = vocabulary(docs)
-        loose = {w for w in asked if any(t in found for x in extra.get(w, []) for t in tokens(x))}
-        strong = {w for w in loose if any(t in found for x in vocab.strong(w) for t in tokens(x))}
-        coverage = 1.0 if strong or len(loose) >= 2 else 0.0
+    from services.api.banglish import evidence_coverage, is_banglish
+
+    requires_lexical = bool(banglish and is_banglish(question) and vocabulary(docs).by_skeleton)
+    if requires_lexical:
+        coverage = evidence_coverage(question, [text[i] for i in ids[:k]])
     else:
         covered = {w for w in asked if w in found}
         coverage = len(covered) / len(asked) if asked else 0.0
-    return Ranked(ids, coverage, dense[0][1] if dense else 0.0)
+    return Ranked(ids, coverage, dense[0][1] if dense else 0.0, requires_lexical)
 
 
 class HybridRetriever:
@@ -392,7 +389,9 @@ class HybridRetriever:
         self.min_coverage, self.min_dense = min_coverage, min_dense
 
     def supported(self, r: Ranked) -> bool:
-        return r.coverage >= self.min_coverage or r.best_dense >= self.min_dense
+        return r.coverage >= self.min_coverage or (
+            not r.requires_lexical and r.best_dense >= self.min_dense
+        )
 
     async def retrieve(self, question: str, evidence: Sequence[Evidence]) -> list[Evidence]:
         by_id = {e.block.id: e for e in evidence}

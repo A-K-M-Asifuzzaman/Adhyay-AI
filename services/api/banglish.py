@@ -14,6 +14,7 @@ original query is always kept; expansions come only from the scope's own vocabul
 import re
 import unicodedata
 from collections import Counter
+from difflib import SequenceMatcher
 
 # Bangla letters -> Latin. Inherent vowel "o" is added after a consonant unless a vowel sign,
 # a virama (্) or the end of the word follows.
@@ -150,8 +151,8 @@ def romanize(word: str) -> str:
     return "".join(out)
 
 
-def skeleton(latin: str) -> str:
-    """Consonant skeleton of a Latin spelling, folding common Banglish spelling variants."""
+def phonetic(latin: str) -> str:
+    """Fold common consonant spellings without discarding vowel evidence."""
     s = latin.lower()
     s = s.replace("chh", "C").replace("ch", "C")
     s = re.sub(r"c(?=[iey])", "s", s)  # "acid" -> "asid"
@@ -175,8 +176,16 @@ def skeleton(latin: str) -> str:
     ):
         s = s.replace(a, b)
     s = re.sub(r"[^a-z]", "", s)
-    s = re.sub(r"[aeiouyw]", "", s)  # vowels and glides carry little across spellings
-    return re.sub(r"(.)\1+", r"\1", s)  # doubled letters
+    return re.sub(r"(.)\1+", r"\1", s.replace("w", "y"))
+
+
+def skeleton(latin: str) -> str:
+    """Consonant skeleton for candidate discovery, never sufficient relevance by itself."""
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouy]", "", phonetic(latin)))
+
+
+def spelling_score(latin: str, bangla: str) -> float:
+    return SequenceMatcher(None, phonetic(latin), phonetic(romanize(bangla))).ratio()
 
 
 LATIN_WORD = re.compile(r"[A-Za-z]+")
@@ -239,7 +248,10 @@ class Vocabulary:
                 for n, w in words
             )
             found += [w for _, w in reversed(near) if w not in found]
-        return found[:MAX_EXPANSIONS]
+        # Skeletons collide (phone/pani, team/tama). Rank full spellings before the cap,
+        # otherwise frequent incidental words can hide the actual topic word.
+        found = sorted(set(found), key=lambda w: (-spelling_score(latin_word, w), w))
+        return [w for w in found if spelling_score(latin_word, w) >= 0.8][:MAX_EXPANSIONS]
 
 
 def expansions(question: str, vocabulary: Vocabulary) -> dict[str, list[str]]:
@@ -267,3 +279,33 @@ def skeleton_tokens(text: str) -> list[str]:
         if len(key) >= 2:
             out.append(key)
     return out
+
+
+# Generic request predicates, selected on the pre-existing development set. Unknown topic
+# words stay in the denominator: a familiar country plus an unsupported relation must fail.
+REQUEST_WORDS = set(
+    "jinish niyom ber korar kaj gurutto purno valo upokari pawa toiri shuru chorai".split()
+)
+
+
+def evidence_coverage(question: str, passages: list[str]) -> float:
+    """Require the original query's topics to agree within one passage. Never fuse weak
+    spelling matches from unrelated passages into a confident evidence decision.
+    Thresholds: full spelling >= .8; >= .75 topic coverage and a specific anchor.
+    Tuned only on phase-b1/dev-questions.json and dev-negatives.json.
+    """
+    asked = {w.lower() for w in LATIN_WORD.findall(question) if len(w) >= 3}
+    asked -= QUESTION_WORDS | REQUEST_WORDS
+    if not asked:
+        return 0.0
+    best = 0.0
+    for text in passages:
+        matches = expansions(question, Vocabulary([text]))
+        covered = asked & matches.keys()
+        anchor = any(
+            len(skeleton(w)) >= 3 or any(phonetic(w) == phonetic(romanize(b)) for b in matches[w])
+            for w in covered
+        )
+        if anchor:
+            best = max(best, len(covered) / len(asked))
+    return best if best >= 0.75 else 0.0
