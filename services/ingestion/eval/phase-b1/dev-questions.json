@@ -1,0 +1,25 @@
+{
+ "about": "DEVELOPMENT set: the only questions used to build and tune Banglish handling. Never used to report final results. Scope bn = Bangla passages of phase-a + phase-b1 corpora.",
+ "questions": [
+  {"id": "dev-01", "kind": "banglish", "scope": "bn", "q": "bon amader ki ki dey?", "gold": "forest-bn"},
+  {"id": "dev-02", "kind": "banglish", "scope": "bn", "q": "sundorbon keno gurutto purno?", "gold": "forest-bn"},
+  {"id": "dev-03", "kind": "banglish", "scope": "bn", "q": "magma ki jinish?", "gold": "volcano-bn"},
+  {"id": "dev-04", "kind": "banglish", "scope": "bn", "q": "jowar vata kibhabe hoy", "gold": "tides-bn"},
+  {"id": "dev-05", "kind": "banglish", "scope": "bn", "q": "fusfus er kaj ki", "gold": "lungs-bn"},
+  {"id": "dev-06", "kind": "banglish", "scope": "bn", "q": "ayotokkhetrer khetrofol ber korar niyom", "gold": "area-bn"},
+  {"id": "dev-07", "kind": "banglish", "scope": "bn", "q": "shotokora kivabe ber kori", "gold": "percent-bn"},
+  {"id": "dev-08", "kind": "banglish", "scope": "bn", "q": "bonna keno hoy bangladeshe", "gold": "flood-bn"},
+  {"id": "dev-09", "kind": "banglish", "scope": "bn", "q": "jibanu kivabe chorai", "gold": "germs-bn"},
+  {"id": "dev-10", "kind": "banglish", "scope": "bn", "q": "kopikol diye ki kora jay", "gold": "pulley-bn"},
+  {"id": "dev-11", "kind": "banglish", "scope": "bn", "q": "biddut shashroy kivabe korbo", "gold": "electricity-saving-bn"},
+  {"id": "dev-12", "kind": "banglish", "scope": "bn", "q": "chumbok er meru koyta", "gold": "magnet-bn"},
+  {"id": "dev-13", "kind": "banglish", "scope": "bn", "q": "khaddo shrinkhol ki", "gold": "food-chain-bn"},
+  {"id": "dev-14", "kind": "banglish", "scope": "bn", "q": "poripak kothay shuru hoy", "gold": "digestion-bn"},
+  {"id": "dev-15", "kind": "banglish", "scope": "bn", "q": "sourojogot e koyta groho", "gold": "solar-system-bn"},
+  {"id": "dev-16", "kind": "banglish", "scope": "bn", "q": "vognangsho jog korar niyom", "gold": "fractions-bn"},
+  {"id": "dev-17", "kind": "banglish", "scope": "bn", "q": "ghorshon ki upokari", "gold": "friction-bn"},
+  {"id": "dev-18", "kind": "banglish", "scope": "bn", "q": "doash mati keno valo", "gold": "soil-bn"},
+  {"id": "dev-19", "kind": "banglish", "scope": "bn", "q": "shobdo kivabe toiri hoy", "gold": "sound-bn"},
+  {"id": "dev-20", "kind": "banglish", "scope": "bn", "q": "vitamin c kon kon fole pawa jay", "gold": "vitamin-c-bn"}
+ ]
+}
