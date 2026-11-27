@@ -18,13 +18,40 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from services.api import sources
+from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
 from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
 from services.ingestion.nctb import CHUNK_TOKENS, ENCODING, EDITION, chunk_page, printed_pages
 from services.ingestion.quality import gate
 
-HEADING = re.compile(r"^\s*(?:অধ্যায়|Chapter|CHAPTER)\s*[-–:]?\s*([০-৯0-9]+)\b")
 BN = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+EN_WORDS = (
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty".split()
+)
+BN_ORDINALS = (
+    "প্রথম দ্বিতীয় তৃতীয় চতুর্থ পঞ্চম ষষ্ঠ সপ্তম অষ্টম নবম দশম একাদশ দ্বাদশ ত্রয়োদশ চতুর্দশ পঞ্চদশ "
+    "ষোড়শ সপ্তদশ অষ্টাদশ ঊনবিংশ বিংশ".split()
+)
+# "CHAPTER ONE", "Chapter 3 Matter", "অধ্যায় ৩", "প্রথম অধ্যায়" — a short heading line.
+EN_HEADING = re.compile(r"^chapter\s*[-–:]?\s*(\d+|[a-z]+)\b(.{0,60})$", re.I)
+BN_NUMBERED = re.compile(r"^অধ্যায়\s*[-–:]?\s*([০-৯0-9]+)\b(.{0,60})$")
+BN_ORDINAL = re.compile(r"^(\S+)\s+অধ্যায়\s*[:।|-]?\s*$")
+
+
+def chapter_number(line: str, last: int) -> int | None:
+    """The chapter number a heading line announces, or None if it is not a heading."""
+    if m := EN_HEADING.match(line):
+        word = m.group(1).lower()
+        if word.isdigit():
+            return int(word)
+        return EN_WORDS.index(word) + 1 if word in EN_WORDS else None
+    if m := BN_NUMBERED.match(line):
+        return int(m.group(1).translate(BN))
+    if m := BN_ORDINAL.match(line):
+        word = m.group(1)
+        # An ordinal OCR damaged ("ব্রয়োদশ" for ত্রয়োদশ) still marks the next chapter.
+        return BN_ORDINALS.index(word) + 1 if word in BN_ORDINALS else last + 1
+    return None
 
 
 def detect_chapters(texts: list[str]) -> list[tuple[int, str]]:
@@ -36,12 +63,16 @@ def detect_chapters(texts: list[str]) -> list[tuple[int, str]]:
     starts, last = [], 0
     for i, text in enumerate(texts):
         lines = [line.strip() for line in text.splitlines() if line.strip()]
-        hits = [(line, m) for line in lines if (m := HEADING.match(line))]
+        hits = [(line, n) for line in lines if (n := chapter_number(line, last)) is not None]
         if len(hits) != 1 or hits[0][0] not in lines[:6]:
             continue
-        number = int(hits[0][1].group(1).translate(BN))
+        line, number = hits[0]
         if number > last:
-            starts.append((i, hits[0][0][:200]))
+            m = EN_HEADING.match(line) or BN_NUMBERED.match(line)
+            bare = not (m and m.group(2).strip())  # "CHAPTER ONE": its title is the next line
+            after = lines[lines.index(line) + 1 : lines.index(line) + 2]
+            title = after[0] if bare and after and len(after[0]) <= 60 else ""
+            starts.append((i, f"{line} {title}".strip()[:200]))
             last = number
     if not starts:
         return [(0, "Whole book")]

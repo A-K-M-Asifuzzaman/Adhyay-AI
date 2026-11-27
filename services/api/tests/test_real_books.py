@@ -260,3 +260,22 @@ def test_revision_is_never_replaced_silently(connection, blob_dir):  # noqa: F81
     with pytest.raises(ValueError, match="never replaced"):
         imported(connection, blob_dir, approved=False)
     json.dumps(META)  # metadata stays plain JSON for the CLI
+
+
+def test_nctb_chapter_headings_in_words_and_bangla_ordinals():
+    pages = [
+        "Contents\nChapter Title Page\nCHAPTER ONE Science 1\nCHAPTER TWO Living 13",
+        "CHAPTER ONE\nScientific Process\n\nBody text.",
+        "Body text.",
+        "Chapter two\nLiving World\n\nBody.",
+        "প্রথম অধ্যায়\nবৈজ্ঞানিক প্রক্রিয়া",  # a lower number than before: ignored
+        "ব্রয়োদশ অধ্যায়\nশক্তি",  # an OCR-damaged ordinal still opens the next chapter
+        "অধ্যায় ৫\nপদার্থ",
+    ]
+    assert [(i, t.split()[0]) for i, t in detect_chapters(pages)] == [
+        (0, "Front"),
+        (1, "CHAPTER"),
+        (3, "Chapter"),
+        (5, "ব্রয়োদশ"),
+        (6, "অধ্যায়"),
+    ]
