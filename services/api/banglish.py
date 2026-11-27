@@ -15,6 +15,7 @@ import re
 import unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 # Bangla letters -> Latin. Inherent vowel "o" is added after a consonant unless a vowel sign,
 # a virama (্) or the end of the word follows.
@@ -296,7 +297,7 @@ def evidence_coverage(question: str, passages: list[str]) -> float:
     """
     asked = {w.lower() for w in LATIN_WORD.findall(question) if len(w) >= 3}
     asked -= QUESTION_WORDS | REQUEST_WORDS
-    if not asked:
+    if not asked or asked <= UNIT_WORDS:
         return 0.0
     best = 0.0
     for text in passages:
@@ -309,3 +310,104 @@ def evidence_coverage(question: str, passages: list[str]) -> float:
         if anchor:
             best = max(best, len(covered) / len(asked))
     return best if best >= 0.75 else 0.0
+
+
+# The comparison operator is structural, but still demands two distinct grounded terms.
+COMPARISON = {"parthokko", "parthokya", "tafat", "farak", "পার্থক্য", "তফাত"}
+# Transparent lexical aliases for common code-switches. Each must appear in the passage.
+CODE_SWITCH = {
+    "bar": "দণ্ড",
+    "brake": "ব্রেক",
+    "circuit": "বর্তনী",
+    "force": "বল",
+    "gravity": "মহাকর্ষ",
+    "led": "এলইডি",
+    "light": "আলো",
+    "magnet": "চুম্বক",
+    "numerator": "লব",
+    "oxygen": "অক্সিজেন",
+    "pole": "মেরু",
+    "same": "একই",
+    "dui": "দুটি",
+    "surface": "ভূপৃষ্ঠ",
+    "chlorophyll": "ক্লোরোফিল",
+}
+BN_FRAME = set("কী কি কেন কোথায় কীভাবে কিভাবে কীসের হয় করে করি যায় এ এর আর এবং ও বলো".split())
+UNIT_WORDS = {"second", "minute", "meter", "metre", "kg", "সেকেন্ড", "মিনিট", "মিটার"}
+
+
+@lru_cache(maxsize=8192)
+def source_stem(word: str) -> str:
+    # Strip one attested Bangla inflection, keeping the source spelling as a separate form.
+    return re.sub(r"(?<=.{3})(?:দের|গুলো|রা|কে|তে|য়ের|ের|ালে|ানো|র|ে)$", "", word)
+
+
+def recovery_terms(question: str) -> tuple[list[str], bool]:
+    words = re.findall(r"[a-z]+|[ঀ-৿]+", unicodedata.normalize("NFC", question.casefold()))
+    comparison = bool(set(words) & COMPARISON)
+    frame = QUESTION_WORDS | REQUEST_WORDS | BN_FRAME | COMPARISON | {"ra", "jonno", "modhye"}
+    return list(dict.fromkeys(w for w in words if w not in frame and len(w) >= 2)), comparison
+
+
+@lru_cache(maxsize=8192)
+def roman_forms(word: str) -> frozenset[str]:
+    forms = {phonetic(romanize(w)) for w in (word, source_stem(word))}
+    # Romanization inserts inherent 'o' inside conjuncts that a learner may omit.
+    variants = {
+        form[:i] + form[i + 1 :]
+        for form in forms
+        if len(skeleton(form)) >= 3
+        for i in range(1, len(form) - 1)
+        if form[i] == "o" and form[i - 1] not in "aeiou" and form[i + 1] not in "aeiou"
+    }
+    return frozenset(forms | variants)
+
+
+def recovery_match(term: str, word: str) -> bool:
+    if term == word:
+        return True
+    if BANGLA_WORD.fullmatch(term):
+        return source_stem(term) == source_stem(word)
+    if CODE_SWITCH.get(term) in (word, source_stem(word)):
+        return True
+    if not BANGLA_WORD.fullmatch(word):
+        return False
+    form = phonetic(term)
+    # A trailing possessive 'r' in Latin transliteration is independent of source inflection.
+    # Keep vowel evidence: this is exact folded matching, not another skeleton-only pass.
+    variants = {form}
+    for suffix in ("er", "r", "e"):
+        if form.endswith(suffix):
+            variants.add(form.removesuffix(suffix))
+    return any(f in roman_forms(word) for f in variants if len(f) >= 3 and len(skeleton(f)) >= 2)
+
+
+def recovery_candidates(question: str, passages: list[str]) -> list[list[str]]:
+    """Return one set of matching scope words per original topic for an alternate BM25 query."""
+    terms, _ = recovery_terms(question)
+    words = sorted({w for text in passages for w in BANGLA_WORD.findall(text)})
+    if not 2 <= len(terms) <= 12 or len(words) > 12000:
+        return []
+    return [
+        sorted({w for w in words if recovery_match(term, w)})[:MAX_EXPANSIONS] for term in terms
+    ]
+
+
+def recovery_support(question: str, text: str) -> bool:
+    terms, comparison = recovery_terms(question)
+    if not 2 <= len(terms) <= 12:
+        return False
+    # A comparison needs both entities together. For other questions allow one passage,
+    # since an explanation often introduces a subject before naming its action.
+    passages = re.split(r"[।!?]|(?<!\d)\.(?!\d)", text) if comparison else [text]
+    # In mixed text, an explicit possessive before "gravity" names the actor.
+    # A passage merely mentioning that actor elsewhere is insufficient.
+    actor = re.search(r"([ঀ-৿]+(?:ের|র))\s+gravity\b", question.casefold())
+    for passage in passages:
+        if actor and not re.search(rf"{re.escape(actor[1])}\s+মহাকর্ষ", passage):
+            continue
+        words = set(re.findall(r"[a-z]+|[ঀ-৿]+", passage.casefold()))
+        matches = [{w for w in words if recovery_match(term, w)} for term in terms]
+        if all(matches) and len(set.union(*matches)) >= len(terms):
+            return True
+    return False

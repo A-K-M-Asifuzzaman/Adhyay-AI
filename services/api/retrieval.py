@@ -304,6 +304,8 @@ class Ranked:
     coverage: float  # share of the question's content words found in the top passages
     best_dense: float
     requires_lexical: bool = False  # spelling-derived candidates need original-query support
+    recovered: bool = False
+    admitted: tuple[str, ...] | None = None
 
 
 _VOCABULARIES: dict[tuple, object] = {}
@@ -331,7 +333,16 @@ async def hybrid_rank(
 ) -> Ranked:
     if not docs:
         return Ranked([], 0.0, 0.0)
-    from services.api.banglish import expansions
+    from services.api.banglish import (
+        BANGLA_WORD,
+        LATIN_WORD,
+        evidence_coverage,
+        expansions,
+        is_banglish,
+        recovery_candidates,
+        recovery_support,
+        recovery_terms,
+    )
 
     await index.ensure(docs)
     # Banglish words also search as the in-scope Bangla words they spell; the original words
@@ -343,7 +354,8 @@ async def hybrid_rank(
         order = sorted((i for i, s in enumerate(scores) if s > 0), key=lambda i: -scores[i])
         return [docs[i].id for i in order[:depth]]
 
-    rankings = [ranked(BM25([tokens(d.text) for d in docs]).scores(query))]
+    lexical = BM25([tokens(d.text) for d in docs])
+    rankings = [ranked(lexical.scores(query))]
     dense = await index.search(question, docs, depth)
     if extra:
         # A Banglish question is ranked by two lexical views: its words expanded to the scope's
@@ -363,15 +375,36 @@ async def hybrid_rank(
     asked = content_words(question) - QUESTION_WORDS
     text = {d.id: d.text for d in docs}
     found = set().union(*(tokens(text[i]) for i in ids[:k])) if ids else set()
-    from services.api.banglish import evidence_coverage, is_banglish
-
-    requires_lexical = bool(banglish and is_banglish(question) and vocabulary(docs).by_skeleton)
+    mixed = bool(BANGLA_WORD.search(question) and LATIN_WORD.search(question))
+    _, comparison = recovery_terms(question)
+    requires_lexical = bool(
+        banglish and vocabulary(docs).by_skeleton and (is_banglish(question) or mixed)
+    )
     if requires_lexical:
-        coverage = evidence_coverage(question, [text[i] for i in ids[:k]])
-    else:
-        covered = {w for w in asked if w in found}
-        coverage = len(covered) / len(asked) if asked else 0.0
-    return Ranked(ids, coverage, dense[0][1] if dense else 0.0, requires_lexical)
+        if not mixed and not comparison:
+            coverage = evidence_coverage(question, [text[i] for i in ids[:k]])
+            if coverage:
+                grounded = [i for i in ids[:k] if evidence_coverage(question, [text[i]])]
+                return Ranked(
+                    grounded + [i for i in ids if i not in grounded],
+                    coverage,
+                    dense[0][1] if dense else 0.0,
+                    True,
+                    admitted=tuple(grounded),
+                )
+        # Reuse the existing lexical index. No second embedding request. The alternate
+        # ranking can propose evidence but only the original question can admit it.
+        alternate = recovery_candidates(question, list(text.values()))
+        if alternate and all(alternate):
+            reranked = ranked(lexical.scores([w for matches in alternate for w in matches]))
+            candidates = list(dict.fromkeys(reranked[:12] + ids[:12]))
+            supported = [i for i in candidates if recovery_support(question, text[i])]
+            if supported:
+                return Ranked(supported, 1.0, dense[0][1] if dense else 0.0, True, True)
+        return Ranked(ids, 0.0, dense[0][1] if dense else 0.0, True)
+    covered = {w for w in asked if w in found}
+    coverage = len(covered) / len(asked) if asked else 0.0
+    return Ranked(ids, coverage, dense[0][1] if dense else 0.0)
 
 
 def retrieval_documents(evidence: Sequence[Evidence]) -> list[Doc]:
@@ -397,6 +430,21 @@ def retrieval_documents(evidence: Sequence[Evidence]) -> list[Doc]:
         for e in evidence
         if e.block.kind != "heading" or e.page.id not in body_pages
     ]
+
+
+def conflicting_quantities(passages: Sequence[str]) -> bool:
+    """Refuse direct conflicts in the same written assertion with different values."""
+    assertions: dict[str, str] = {}
+    for passage in passages:
+        for sentence in re.split(r"[।!?]|(?<!\d)\.(?!\d)", passage.translate(BN_DIGITS)):
+            if len(numbers := re.findall(r"\d+(?:\.\d+)?", sentence)) != 1:
+                continue
+            key = re.sub(r"\d+(?:\.\d+)?", "#", sentence.casefold())
+            key = " ".join(key.split())
+            if key in assertions and float(assertions[key]) != float(numbers[0]):
+                return True
+            assertions[key] = numbers[0]
+    return False
 
 
 class HybridRetriever:
@@ -438,4 +486,10 @@ class HybridRetriever:
         ranked = await hybrid_rank(question, docs, self.index, k=self.k)
         if not self.supported(ranked):
             return []
-        return [by_id[i] for i in ranked.ids[: self.k] if i in by_id]
+        usable = ranked.ids if ranked.admitted is None else ranked.admitted
+        selected = [by_id[i] for i in usable[: self.k] if i in by_id]
+        if conflicting_quantities(
+            [e.page.original_text[e.block.span_start : e.block.span_end] for e in selected]
+        ):
+            return []
+        return selected
