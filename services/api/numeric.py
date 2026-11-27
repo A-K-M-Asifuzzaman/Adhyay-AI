@@ -147,7 +147,16 @@ def check(claim: str, quotes: list[str]) -> NumberCheck:
         values = [evaluate(p) for p in parts]
         if any(v is None for v in values):
             continue
-        for left, right, written in zip(values, values[1:], parts[1:]):
+        for index, (left, right, written) in enumerate(zip(values, values[1:], parts[1:])):
+            # A worked percentage formula writes its converted number with a % label:
+            # "3/12 * 100 = 25%". Only the explicit ratio-to-percent conversion gets this
+            # convention; "20% of 150 = 30%" must still fail.
+            if (
+                re.fullmatch(r"\d+(?:\.\d+)?%", written)
+                and "/" in parts[index]
+                and re.search(r"\*\s*100\b", parts[index])
+            ):
+                right = evaluate(written[:-1])
             if not close(left, right, written.strip()):
                 return NumberCheck(False, f"arithmetic does not hold: {chain.group().strip()}")
         inputs = numbers(re.sub(r"\^\s*\d+", "", parts[0]))  # an exponent is the operation

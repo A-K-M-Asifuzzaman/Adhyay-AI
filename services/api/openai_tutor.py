@@ -212,14 +212,27 @@ class OpenAITutor:
             "Each sentence was checked for word overlap with its excerpts, not reviewed by a teacher."
         ]
 
-    def abstain(self, usage: Usage | None = None) -> Answer:
+    def abstain(self, usage: Usage | None = None, *, language: str = "en") -> Answer:
         return Answer(
             usage=usage,
             answer_status="not_found",
-            text="The selected chapters do not answer this question.",
+            text=(
+                "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।"
+                if language == "bn"
+                else "The selected chapters do not answer this question."
+            ),
             claims=[],
             citations=[],
-            limitations=self.limitations(),
+            limitations=(
+                self.limitations()
+                if usage is not None
+                else ([self.source_note] if self.source_note else [])
+                + [
+                    "প্রাসঙ্গিক উৎস পাওয়া যায়নি; কোনো এআই মডেলকে প্রশ্নটি পাঠানো হয়নি।"
+                    if language == "bn"
+                    else "No matching evidence; no AI model request was made."
+                ]
+            ),
         )
 
     async def ask(self, question: str, language: str, quotes: dict[str, str]) -> tuple[dict, Usage]:
@@ -267,13 +280,13 @@ class OpenAITutor:
 
     async def generate(self, question: str, language: str, evidence: Sequence[Evidence]) -> Answer:
         if not evidence or language not in LANGUAGES:
-            return self.abstain()
+            return self.abstain(language=language)
         labelled = {f"E{i + 1}": e for i, e in enumerate(evidence)}
         parsed, usage = await self.ask(
             question, language, {k: make_citation(e).quote for k, e in labelled.items()}
         )
         if parsed["status"] != "grounded" or not parsed["claims"]:
-            return self.abstain(usage)
+            return self.abstain(usage, language=language)
         order: list[str] = []
         claims = []
         for claim in parsed["claims"]:

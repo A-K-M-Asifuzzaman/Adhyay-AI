@@ -4,13 +4,16 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 
+import asyncio
+
 import pytest
 from sqlalchemy import delete
 
 from services.api.banglish import Vocabulary, evidence_coverage, expansions
 from services.api.openai_tutor import Budget, BudgetExceeded, SpendRow
 from services.api.retrieval import HashEmbedder, HybridRetriever, Ranked, VectorIndex
-from services.api.tests.test_slice import engine  # noqa: F401
+from test_slice import engine  # noqa: F401
+from test_grounding import records  # noqa: F401
 
 
 def test_spelling_retains_vowels_and_does_not_promote_incidental_skeletons():
@@ -85,3 +88,25 @@ def test_concurrent_workers_cannot_reserve_more_than_total_cap(experiment_budget
         accepted = list(pool.map(attempt, range(20)))
     assert sum(accepted) == 2
     assert experiment_budget.spent() == Decimal("0.008700") <= experiment_budget.cap
+
+
+def test_free_abstention_is_localized_and_never_claims_live_generation():
+    from services.api.openai_tutor import OpenAITutor
+
+    class NeverCall:
+        async def post(self, *args, **kwargs):
+            pytest.fail("unsupported question reached paid transport")
+
+    provider = OpenAITutor("synthetic", "gpt-5.4-mini", None, client=NeverCall())
+    answer = asyncio.run(provider.generate("off-topic", "bn", []))
+    assert answer.usage is None and not answer.citations
+    assert "পাওয়া যায়নি" in answer.text
+    assert "AI-generated" not in " ".join(answer.limitations)
+
+
+def test_live_evaluation_rejects_other_sources_before_transport(records):  # noqa: F811
+    from services.ingestion.phase_b2 import AuthoredTutor
+
+    provider = AuthoredTutor("synthetic", "gpt-5.4-mini", None)
+    with pytest.raises(ValueError, match="self-authored"):
+        asyncio.run(provider.generate("What does evaporation do?", "en", records))

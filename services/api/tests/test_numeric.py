@@ -78,3 +78,19 @@ def test_claims_use_the_number_checker():
     assert supported_by(
         "উদাহরণ: ১/২ + ১/৪ = ২/৪ + ১/৪ = ৩/৪।", [FRACTIONS[0].replace("For example ", "")]
     )
+
+
+@pytest.mark.parametrize(
+    "claim,expected",
+    [
+        ("3 / 12 * 100 = 25%", True),
+        ("৩ ÷ ১২ × ১০০ = ২৫%", True),
+        ("3 / 12 = 25%", True),
+        ("3 / 12 * 100 = 26%", False),
+        ("3 / 12 = 25", False),
+        ("20% of 150 = 30%", False),
+    ],
+)
+def test_percentage_points_are_a_label_only_after_explicit_ratio_conversion(claim, expected):
+    quotes = ["Percentage means per 100. 3 of 12 learners are absent. 20% of 150 is 30."]
+    assert check(claim, quotes).ok is expected
