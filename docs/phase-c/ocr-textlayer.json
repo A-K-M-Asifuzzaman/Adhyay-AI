@@ -1,0 +1,18 @@
+{
+ "book": "IFbKj1wuaOQgoSP",
+ "pages": 366,
+ "pages_with_text_layer": 15,
+ "pages_scored": 15,
+ "word_recall": 0.9968,
+ "number_recall": 0.9688,
+ "unit_recall": 1.0,
+ "counts": {
+  "words": 2476,
+  "words_found": 2468,
+  "numbers": 32,
+  "numbers_found": 31,
+  "units": 14,
+  "units_found": 14
+ },
+ "conclusion": "not a usable accuracy reference: the text layer covers too few pages"
+}
