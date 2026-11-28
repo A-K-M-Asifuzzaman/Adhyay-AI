@@ -193,6 +193,7 @@ class OpenAIEmbedder:
     """
 
     URL = "https://api.openai.com/v1/embeddings"
+    external = True  # sends text to a third party: needs that right for every book
     BATCH = 256
 
     def __init__(self, api_key: str, model: str, budget, client: httpx.AsyncClient | None = None):
