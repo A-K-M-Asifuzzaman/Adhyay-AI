@@ -573,7 +573,7 @@ def purge(db: Session, revision_id: str, reviewer: str, evidence: str, qdrant=No
 
     from services.api.practice import AnswerRow, AssessmentRow, AttemptRow, QuestionRow
     from services.api.progress import LearningEventRow
-    from services.api.sources import TutorSessionRow, TutorTurnRow
+    from services.api.sources import IssuedCitationRow, TutorSessionRow, TutorTurnRow
 
     r = _revision(db, revision_id)
     if not reviewer.strip() or not evidence.strip():
@@ -599,6 +599,9 @@ def purge(db: Session, revision_id: str, reviewer: str, evidence: str, qdrant=No
         ("practice_assessments", delete(AssessmentRow).where(AssessmentRow.revision_id == r.id)),
         ("practice_questions", delete(QuestionRow).where(QuestionRow.revision_id == r.id)),
         ("learning_events", delete(LearningEventRow).where(LearningEventRow.revision_id == r.id)),
+        ("issued_citations", delete(IssuedCitationRow).where(
+            IssuedCitationRow.turn_id.in_(
+                select(TutorTurnRow.id).where(TutorTurnRow.session_id.in_(sessions))))),
         ("tutor_turns", delete(TutorTurnRow).where(TutorTurnRow.session_id.in_(sessions))),
         ("tutor_sessions", delete(TutorSessionRow).where(TutorSessionRow.revision_id == r.id)),
         ("source_blocks", delete(BlockRow).where(BlockRow.page_id.in_(pages))),

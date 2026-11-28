@@ -46,6 +46,9 @@ class GrantRow(Base):
         CheckConstraint(f"audience IN {AUDIENCES}", name="audience"),
         CheckConstraint("expires_at IS NULL OR expires_at > effective_from", name="window"),
         CheckConstraint("max_excerpt_chars IS NULL OR max_excerpt_chars > 0", name="excerpt"),
+        CheckConstraint(
+            "max_total_excerpt_chars IS NULL OR max_total_excerpt_chars > 0", name="excerpt_total"
+        ),
         CheckConstraint("use <> 'third_party_ai' OR processors IS NOT NULL", name="processors"),
         CheckConstraint(
             "(revoked_at IS NULL) = (revoked_by IS NULL AND revocation_reason IS NULL)",
@@ -62,6 +65,9 @@ class GrantRow(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     audience: Mapped[str] = mapped_column(String(32))
     max_excerpt_chars: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Quoted characters one learner may receive from this file per 24 hours when whole pages
+    # are not permitted (None: not stated by the holder; see daily_allowance).
+    max_total_excerpt_chars: Mapped[int | None] = mapped_column(Integer, nullable=True)
     full_page_display: Mapped[bool] = mapped_column(Boolean, default=False)
     attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
     processors: Mapped[list | None] = mapped_column(JSON, nullable=True)
@@ -178,15 +184,19 @@ def grant_of(r, use: str, **kw) -> GrantRow | None:
 
 
 MAX_ATTRIBUTION = 500
+# Bidirectional embedding, override and isolate controls: they reorder how text is drawn,
+# so wording containing them could display differently from what was recorded.
+BIDI_CONTROLS = {*range(0x202A, 0x202F), *range(0x2066, 0x206A)}
 
 
 def valid_attribution(text: str | None) -> bool:
-    """Wording that can be shown as given: not blank, bounded, no control characters."""
+    """Wording that can be shown as given: not blank, bounded, no control characters and no
+    bidirectional controls. Bangla, English and other ordinary text is unaffected."""
     return (
         isinstance(text, str)
         and bool(text.strip())
         and len(text) <= MAX_ATTRIBUTION
-        and not any(ord(ch) < 32 or 127 <= ord(ch) < 160 for ch in text)
+        and not any(ord(ch) < 32 or 127 <= ord(ch) < 160 or ord(ch) in BIDI_CONTROLS for ch in text)
     )
 
 
@@ -246,13 +256,35 @@ def full_pages(r, **kw) -> bool:
 class DisplayTerms:
     max_excerpt_chars: int | None
     attribution: str | None
+    full_pages: bool = False
+    max_total_excerpt_chars: int | None = None
 
 
 def display_terms(r, **kw) -> DisplayTerms | None:
     d = grant_of(r, "student_display", **kw)
     if d is None:
         return None
-    return DisplayTerms(d.max_excerpt_chars, d.attribution)
+    return DisplayTerms(
+        d.max_excerpt_chars, d.attribution, d.full_page_display, d.max_total_excerpt_chars
+    )
+
+
+# Excerpts-only permission names a per-excerpt limit, not how much one learner may gather
+# over many answers. Until the holder states that, a conservative engineering default
+# applies: ten answers' worth of quotation per learner per file per 24 hours.
+DEFAULT_ALLOWANCE_ANSWERS = 10
+DEFAULT_EXCERPT_CHARS = 2000
+ALLOWANCE_WINDOW_HOURS = 24
+
+
+def daily_allowance(terms: DisplayTerms) -> int | None:
+    """Quoted characters one learner may receive per window; None when whole pages are
+    permitted (the whole text is then the learner's to read)."""
+    if terms.full_pages:
+        return None
+    if terms.max_total_excerpt_chars is not None:
+        return terms.max_total_excerpt_chars
+    return DEFAULT_ALLOWANCE_ANSWERS * (terms.max_excerpt_chars or DEFAULT_EXCERPT_CHARS)
 
 
 def lifecycle(r) -> str:
@@ -279,6 +311,7 @@ def record(
     audience: str = "project_team",
     expires_at: datetime | None = None,
     max_excerpt_chars: int | None = None,
+    max_total_excerpt_chars: int | None = None,
     full_page_display: bool = False,
     attribution: str | None = None,
     processors: list[str] | None = None,
@@ -310,7 +343,9 @@ def record(
         raise RightsError("a third-party AI grant names its processors")
     if use != "third_party_ai" and processors:
         raise RightsError("only a third-party AI grant names processors")
-    if use != "student_display" and (max_excerpt_chars or full_page_display or attribution):
+    if use != "student_display" and (
+        max_excerpt_chars or max_total_excerpt_chars or full_page_display or attribution
+    ):
         raise RightsError("excerpt, page and attribution terms belong to a display grant")
     if use != "redistribution" and (pdf_download or offline_packs):
         raise RightsError("PDF download and offline packs belong to a redistribution grant")
@@ -337,6 +372,7 @@ def record(
         expires_at=expires_at,
         audience=audience,
         max_excerpt_chars=max_excerpt_chars,
+        max_total_excerpt_chars=max_total_excerpt_chars,
         full_page_display=full_page_display,
         attribution=attribution,
         processors=processors,
@@ -421,49 +457,81 @@ def presented(citation, r):
     )
 
 
+def _pages(answer) -> str:
+    return ", ".join(
+        sorted({c.printed_page_label or f"PDF {c.pdf_page_index + 1}" for c in answer.citations})
+    )
+
+
+def keep_within(answer, limit, language, note, *, free=frozenset(), only=None):
+    """Whole claims, in order, while the quotes they add fit: a claim's cost is the length
+    of its citations not already used in this answer and not in `free` (excerpts the learner
+    already holds). With `only`, a claim citing anything outside it is dropped. A quote is
+    never cut, which would no longer match its page. Unchanged if everything fits."""
+    by_id = {c.id: c for c in answer.citations}
+    kept, used, total = [], set(), 0
+    for claim in answer.claims:
+        if only is not None and not set(claim.citation_ids) <= only:
+            continue
+        new = [i for i in claim.citation_ids if i not in used]
+        size = sum(len(by_id[i].quote) for i in new if i not in free)
+        if limit is not None and total + size > limit:
+            break
+        kept.append(claim)
+        used.update(new)
+        total += size
+    if len(kept) == len(answer.claims):
+        return answer
+    pages = _pages(answer)
+    text = "\n\n".join(c.text for c in kept) or (
+        f"পৃষ্ঠা {pages} দেখো।" if language == "bn" else f"See page {pages} of the textbook."
+    )
+    return answer.model_copy(
+        update={
+            "answer_status": "partial",
+            "claims": kept,
+            "citations": [c for c in answer.citations if c.id in used],
+            "text": text,
+            "limitations": [*answer.limitations, note(pages)],
+        }
+    )
+
+
+def limit_note(limit: int, language: str):
+    if language == "bn":
+        return lambda pages: (
+            f"এই বইয়ের অনুমতি অনুযায়ী উদ্ধৃতি সর্বোচ্চ {limit} অক্ষর; বাকিটা বইয়ের পৃষ্ঠা {pages}-এ পড়ো।"
+        )
+    return lambda pages: (
+        f"Textbook quotations are limited to {limit} characters for this book; "
+        f"read the rest on page {pages}."
+    )
+
+
+def allowance_note(language: str):
+    if language == "bn":
+        return lambda pages: (f"এই বই থেকে আজকের উদ্ধৃতির সীমা পূর্ণ হয়েছে; বইয়ের পৃষ্ঠা {pages}-এ পড়ো।")
+    return lambda pages: (
+        f"Today's quotation allowance for this book has been reached; read page {pages}."
+    )
+
+
+def issued_note(language: str):
+    if language == "bn":
+        return lambda pages: f"এই উত্তরের সঙ্গে দেওয়া উদ্ধৃতিগুলোই দেখানো হলো; পৃষ্ঠা {pages} দেখো।"
+    return lambda pages: (
+        f"Only the quotations issued with this answer are shown; see page {pages}."
+    )
+
+
 def apply_display_terms(answer, terms: DisplayTerms, language: str = "en", pdf: bool = True):
     """The answer as this grant lets it be shown: whole claims (with their citations) in order
-    while the total excerpt length fits, and the required attribution. Never cuts a quote,
-    which would no longer match its page."""
+    while the total excerpt length fits, and the required attribution."""
+    if terms.max_excerpt_chars is not None:
+        answer = keep_within(
+            answer, terms.max_excerpt_chars, language, limit_note(terms.max_excerpt_chars, language)
+        )
     notes = list(answer.limitations)
-    limit = terms.max_excerpt_chars
-    if limit is not None and visible_excerpt_chars(answer) > limit:
-        by_id = {c.id: c for c in answer.citations}
-        kept, used, total = [], set(), 0
-        for claim in answer.claims:
-            new = [i for i in claim.citation_ids if i not in used]
-            size = sum(len(by_id[i].quote) for i in new)
-            if total + size > limit:
-                break
-            kept.append(claim)
-            used.update(new)
-            total += size
-        citations = [c for c in answer.citations if c.id in used]
-        pages = ", ".join(
-            sorted(
-                {c.printed_page_label or f"PDF {c.pdf_page_index + 1}" for c in answer.citations}
-            )
-        )
-        if language == "bn":
-            notes.append(
-                f"এই বইয়ের অনুমতি অনুযায়ী উদ্ধৃতি সর্বোচ্চ {limit} অক্ষর; বাকিটা বইয়ের পৃষ্ঠা {pages}-এ পড়ো।"
-            )
-        else:
-            notes.append(
-                f"Textbook quotations are limited to {limit} characters for this book; "
-                f"read the rest on page {pages}."
-            )
-        text = "\n\n".join(c.text for c in kept) or (
-            f"পৃষ্ঠা {pages} দেখো।" if language == "bn" else f"See page {pages} of the textbook."
-        )
-        answer = answer.model_copy(
-            update={
-                "answer_status": "partial",
-                "claims": kept,
-                "citations": citations,
-                "text": text,
-            }
-        )
     if terms.attribution or not pdf:
         answer = answer.model_copy(
             update={

@@ -238,7 +238,9 @@ def test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers(connect
         assert all(x["attribution"] for x in shown["citations"])
         # A new answer is limited too, and pages, sections and the pack are not shown.
         status, path2 = ask(c, result, "2")
-        assert sum(len(x["quote"]) for x in answer_of(c, path2)[1]["citations"]) <= limit
+        second = answer_of(c, path2)[1]
+        assert sum(len(x["quote"]) for x in second["citations"]) <= limit
+        issued = {x["id"] for x in shown["citations"] + second["citations"]}
         urls = {
             "page": f"/v1/catalog/pages/{rev}-p13?revision_id={rev}",
             "sections": f"/v1/catalog/chapters/{rev}-ch1/sections?revision_id={rev}",
@@ -247,7 +249,8 @@ def test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers(connect
         assert {k: c.get(u, headers=headers()).status_code for k, u in urls.items()} == {
             k: 404 for k in urls
         }
-        # A single citation is served only when it fits.
+        # Only excerpts are permitted: a citation is served only if it was issued to this
+        # learner and fits; any other block's citation is refused, however short.
         with session(connection) as db:
             blocks = db.scalars(
                 select(BlockRow).join(PageRow).where(PageRow.revision_id == rev).limit(8)
@@ -255,7 +258,7 @@ def test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers(connect
             spans = [(b.citation_id, b.span_end - b.span_start) for b in blocks]
         for cid, size in spans:
             got = c.get(f"/v1/catalog/citations/{cid}?revision_id={rev}", headers=headers())
-            assert got.status_code == (200 if size <= limit else 404)
+            assert got.status_code == (200 if size <= limit and cid in issued else 404)
             if got.status_code == 200:
                 assert got.json()["data"]["attribution"].startswith("Excerpt courtesy")
 

@@ -84,6 +84,13 @@ OPERATIONS = [
         "citation",
     ),
     Operation(
+        "get",
+        "/v1/catalog/revisions/{revision_id}/availability",
+        "getRevisionAvailability",
+        s.Envelope[s.RevisionAvailability],
+        "availability",
+    ),
+    Operation(
         "post",
         "/v1/tutor/sessions",
         "createSession",

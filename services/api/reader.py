@@ -23,8 +23,11 @@ from services.api.rights import (
 from services.api.sources import (
     BlockRow,
     ChapterRow,
+    IssuedCitationRow,
     PageRow,
     RevisionRow,
+    TutorSessionRow,
+    TutorTurnRow,
     blob_path,
     checked_page,
     checked_pdf,
@@ -42,7 +45,8 @@ def revision(db: Session, book_id: str, revision_id: str | None) -> RevisionRow:
     query = candidates().where(RevisionRow.book_id == book_id)
     if revision_id is not None:
         query = query.where(RevisionRow.id == revision_id)
-    rows = [r for r in db.scalars(query.limit(3)) if student_visible(r)][:2]
+    # Every candidate is checked (a book has a handful of revisions), in a fixed order.
+    rows = [r for r in db.scalars(query.order_by(RevisionRow.id)) if student_visible(r)]
     if not rows:
         missing()
     if len(rows) != 1:
@@ -353,18 +357,57 @@ def get_page(request: Request, _: User, db: DB, page_id: Id, revision_id: Id | N
     return envelope(request, page_payload(r, p))
 
 
-def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id: Id | None = None):
+def get_citation(
+    request: Request, user: User, db: DB, citation_id: Id, revision_id: Id | None = None
+):
     b = db.scalar(select(BlockRow).where(BlockRow.citation_id == citation_id))
     if b is None:
         missing()
     p = db.get(PageRow, b.page_id)
     c, r = chapter(db, p.chapter_id, revision_id)
+    if not full_pages(r) and not issued_to(db, user.uid, r.id, citation_id):
+        # Only excerpts are permitted: a learner opens the citations they were given, so
+        # predictable IDs cannot be walked to read the book piece by piece.
+        missing()
     e = Evidence(r, c, p, b)
     citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
     terms = display_terms(r)
     if terms.max_excerpt_chars is not None and len(citation.quote) > terms.max_excerpt_chars:
         missing()  # longer than the permitted excerpt: the learner reads the page instead
     return envelope(request, presented(citation, r).model_dump(mode="json"))
+
+
+def issued_to(db: Session, uid: str, revision_id: str, citation_id: str) -> bool:
+    return (
+        db.scalar(
+            select(IssuedCitationRow.turn_id)
+            .join(TutorTurnRow, TutorTurnRow.id == IssuedCitationRow.turn_id)
+            .join(TutorSessionRow, TutorSessionRow.id == TutorTurnRow.session_id)
+            .where(
+                IssuedCitationRow.owner_uid == uid,
+                IssuedCitationRow.citation_id == citation_id,
+                IssuedCitationRow.revision_id == revision_id,
+                TutorSessionRow.owner_uid == uid,
+            )
+            .limit(1)
+        )
+        is not None
+    )
+
+
+def revision_availability(request: Request, _: User, db: DB, revision_id: Id):
+    """Is this exact revision still available to this learner, and may a copy of it stay
+    on their device? Answered for any ID alike: an unknown revision reads as unavailable."""
+    r = db.get(RevisionRow, revision_id)
+    available = r is not None and student_visible(r)
+    return envelope(
+        request,
+        dict(
+            revision_id=revision_id,
+            available=available,
+            offline_copy=available and may_offline(r) and may_download_pdf(r),
+        ),
+    )
 
 
 def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
@@ -448,6 +491,7 @@ HANDLERS = dict(
     listSections=list_sections,
     getSourcePage=get_page,
     getCitation=get_citation,
+    getRevisionAvailability=revision_availability,
     getCapabilities=capabilities,
     getOfflinePack=offline_pack,
 )

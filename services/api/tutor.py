@@ -16,8 +16,13 @@ from services.api.grounding import UncertainEvidence, uncertain, uncertain_answe
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.rights import (
+    ALLOWANCE_WINDOW_HOURS,
+    allowance_note,
     apply_display_terms,
+    daily_allowance,
     display_terms,
+    issued_note,
+    keep_within,
     may_download_pdf,
     may_retrieve,
     may_send_to_ai,
@@ -25,7 +30,7 @@ from services.api.rights import (
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
-from services.api.sources import TutorSessionRow, TutorTurnRow, checked_pdf
+from services.api.sources import IssuedCitationRow, TutorSessionRow, TutorTurnRow, checked_pdf
 from pydantic import TypeAdapter
 
 MAX_TURNS_PER_MINUTE = 30
@@ -187,6 +192,7 @@ async def create_turn(
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     usage = answer.usage or Usage(provider="deterministic_demo")
     answer = answer.model_copy(update={"usage": usage})
+    shown = issuable(db, user.uid, r, answer)
     tid = str(uuid4())
     result = envelope(
         request,
@@ -225,7 +231,50 @@ async def create_turn(
         )
     )
     db.flush()
+    # What this learner was given: the only citations they may open where just excerpts are
+    # permitted, and the meter for their allowance.
+    db.add_all(
+        IssuedCitationRow(
+            turn_id=tid,
+            citation_id=c.id,
+            owner_uid=user.uid,
+            revision_id=r.id,
+            quote_chars=len(c.quote),
+        )
+        for c in shown.citations
+    )
+    db.flush()
     return result
+
+
+def language_of(r) -> str:
+    return "bn" if r.medium == "bangla" else "en"
+
+
+def issuable(db, uid: str, r, answer):
+    """The answer as it may be shown to this learner now: the grant's per-answer limit, then,
+    where only excerpts are permitted, what is left of their allowance for this file (quotes
+    they already hold cost nothing)."""
+    terms = display_terms(r)
+    language = language_of(r)
+    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    allowance = daily_allowance(terms)
+    if allowance is None:
+        return shown
+    since = datetime.now(timezone.utc) - timedelta(hours=ALLOWANCE_WINDOW_HOURS)
+    held = dict(
+        db.execute(
+            select(IssuedCitationRow.citation_id, func.max(IssuedCitationRow.quote_chars))
+            .where(
+                IssuedCitationRow.owner_uid == uid,
+                IssuedCitationRow.revision_id == r.id,
+                IssuedCitationRow.issued_at >= since,
+            )
+            .group_by(IssuedCitationRow.citation_id)
+        ).all()
+    )
+    remaining = max(0, allowance - sum(held.values()))
+    return keep_within(shown, remaining, language, allowance_note(language), free=set(held))
 
 
 def read_events(
@@ -275,8 +324,17 @@ def read_events(
         ) from None
     # The stored answer is the full verified one; what is shown follows the display grant in
     # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
-    language = "bn" if r.medium == "bangla" else "en"
-    shown = apply_display_terms(answer, display_terms(r), language, pdf=may_download_pdf(r))
+    language = language_of(r)
+    terms = display_terms(r)
+    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    if not terms.full_pages:
+        # Only excerpts are permitted: a replay shows no more than was issued with the turn.
+        issued = set(
+            db.scalars(
+                select(IssuedCitationRow.citation_id).where(IssuedCitationRow.turn_id == turn_id)
+            )
+        )
+        shown = keep_within(shown, None, language, issued_note(language), only=issued)
     if shown != answer:
         head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
         values = [

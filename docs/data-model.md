@@ -10,6 +10,14 @@ erDiagram
         string id PK
         smallinteger numeric_grade
     }
+    issued_citations {
+        string turn_id PK,FK
+        string citation_id PK
+        string owner_uid
+        string revision_id
+        integer quote_chars
+        datetime issued_at
+    }
     learning_events {
         string owner_uid PK
         string event_id PK
@@ -106,6 +114,7 @@ erDiagram
         datetime expires_at
         string audience
         integer max_excerpt_chars
+        integer max_total_excerpt_chars
         boolean full_page_display
         text attribution
         json processors
@@ -185,6 +194,7 @@ erDiagram
         json usage
         datetime created_at
     }
+    tutor_turns ||--o{ issued_citations : "turn_id"
     source_chapters ||--o{ learning_events : "chapter_id, revision_id"
     practice_attempts ||--o{ practice_answers : "attempt_id"
     practice_questions ||--o{ practice_answers : "question_id"

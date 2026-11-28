@@ -18,6 +18,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     LargeBinary,
     String,
@@ -183,6 +184,27 @@ class TutorTurnRow(Base):
     events: Mapped[list] = mapped_column(JSON)
     usage: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IssuedCitationRow(Base):
+    """A citation shown to one learner in one tutor turn. Where only excerpts are permitted,
+    a learner can open a citation only if it was issued to them, so citation IDs cannot be
+    enumerated to read a book piece by piece; the rows also meter the daily allowance."""
+
+    __tablename__ = "issued_citations"
+    __table_args__ = (
+        Index("ix_issued_citations_owner_citation", "owner_uid", "citation_id"),
+        Index("ix_issued_citations_owner_revision", "owner_uid", "revision_id", "issued_at"),
+    )
+    # Issuance belongs to its turn: deleting the turn deletes it.
+    turn_id: Mapped[str] = mapped_column(
+        ForeignKey("tutor_turns.id", ondelete="CASCADE"), primary_key=True
+    )
+    citation_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    owner_uid: Mapped[str] = mapped_column(String(128))
+    revision_id: Mapped[str] = mapped_column(String(128))
+    quote_chars: Mapped[int] = mapped_column(Integer)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class ReviewRow(Base):

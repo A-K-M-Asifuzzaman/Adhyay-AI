@@ -23,7 +23,8 @@ from services.api.reader import chapter
 from services.api.requests import DB, User, missing, owner_lock
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, LearningEventCreate
-from services.api.sources import BlockRow, ChapterRow, PageRow
+from services.api.rights import student_visible
+from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow
 
 MAX_EVENTS_PER_DAY = 500
 WEAK_BELOW = 0.6
@@ -92,6 +93,15 @@ def record_event(request: Request, user: User, db: DB, body: LearningEventCreate
 def progress_report(db, uid: str) -> dict:
     """The learner's recorded reading and graded practice. Counts only, no estimate."""
     # ponytail: bounded recent windows (200 events, 50 attempts); paginate if history matters.
+    # Chapter and section titles are textbook text: only from books the learner may see now.
+    visible: dict[str, bool] = {}
+
+    def shown(revision_id: str) -> bool:
+        if revision_id not in visible:
+            r = db.get(RevisionRow, revision_id)
+            visible[revision_id] = r is not None and student_visible(r)
+        return visible[revision_id]
+
     events = db.execute(
         select(LearningEventRow, ChapterRow.title)
         .join(ChapterRow, ChapterRow.id == LearningEventRow.chapter_id)
@@ -99,7 +109,7 @@ def progress_report(db, uid: str) -> dict:
         .order_by(LearningEventRow.created_at.desc(), LearningEventRow.event_id)
         .limit(200)
     ).all()
-    history = [event_payload(e, t) for e, t in events]
+    history = [event_payload(e, t) for e, t in events if shown(e.revision_id)]
     opened = [h for h in history if h["kind"] == "chapter_opened"]
     completed, seen = [], set()
     for h in history:
@@ -132,7 +142,7 @@ def progress_report(db, uid: str) -> dict:
         for row in by_attempt.get(a.id, []):
             chapters.setdefault(row[1].chapter_id, []).append(row)
         for cid, rows in chapters.items():
-            if cid in judged:
+            if cid in judged or not shown(s.revision_id):
                 continue
             judged.add(cid)
             correct = sum(answer.correct for answer, *_ in rows)

@@ -72,6 +72,15 @@ class Profile(Wire):
     role: Literal["student", "teacher", "admin"]
 
 
+class RevisionAvailability(Wire):
+    """Whether an exact revision is still available to the learner, and whether a copy of it
+    may stay on their device. The same answer for an unknown revision as for a hidden one."""
+
+    revision_id: Id
+    available: bool
+    offline_copy: bool
+
+
 class Capabilities(Wire):
     catalog: bool
     tutor: bool
