@@ -257,7 +257,6 @@ No NCTB book meets condition 1 today.
 | NCTB PDFs, OCR text or review material in Git | none |
 | Pushes, merges, history rewrites, deployments | none |
 | Repository visibility | **PRIVATE** |
-| Codex | not invoked |
 
 ## Final verdict
 

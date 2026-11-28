@@ -326,7 +326,6 @@ The Jamdani design, Firebase auth, demo textbooks, AI Teacher, Banglish gate, Pr
 | OpenAI API calls / credit spent | **0 calls, $0.00** |
 | Paid image-model calls | none |
 | Emails or requests sent to NCTB | none |
-| Codex | not invoked |
 
 ## Q. Exact next Phase D requirements
 
