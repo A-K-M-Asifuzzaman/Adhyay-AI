@@ -106,13 +106,20 @@ async def evaluate(cases, data, sessions):
     from services.api.retrieval import retrieval_documents
 
     books = {}
-    conflicts = []
-    for n, item in enumerate(json.loads((data / "conflict.json").read_text()), 1):
+    # Synthetic scopes: conflict.json, plus an optional held-out-only passages.json whose
+    # items join scope "fresh" and their own group. Citation checks need a book revision.
+    extra: dict[str, list] = {}
+    items = [{**i, "group": "conflict"} for i in json.loads((data / "conflict.json").read_text())]
+    if (data / "passages.json").exists():
+        items += json.loads((data / "passages.json").read_text())
+    for n, item in enumerate(items, 1):
         page = SimpleNamespace(id=item["id"], printed_page_label=str(n), original_text=item["text"])
         block = SimpleNamespace(
             id=item["id"], kind="paragraph", span_start=0, span_end=len(item["text"])
         )
-        conflicts.append(Evidence(None, None, page, block))
+        record = Evidence(None, None, page, block)
+        for name in {item["group"], "fresh" if item["group"] != "conflict" else "conflict"}:
+            extra.setdefault(name, []).append(record)
     tutor = DeterministicTutor()
     cached = json.loads((ROOT / "docs/rag/phase-b2/live-results.json").read_text())
     cached = {r["id"]: r["answer"] for r in cached["rows"] if r.get("answer")}
@@ -128,13 +135,14 @@ async def evaluate(cases, data, sessions):
             ).all()
             books[lang] = revision, chapters, evidence(db, revision, chapters)
             await retriever.index.ensure(retrieval_documents(books[lang][2]))
-        await retriever.index.ensure(retrieval_documents(conflicts))
+        for records in extra.values():
+            await retriever.index.ensure(retrieval_documents(records))
         for case in cases:
             lang = case.get("lang", "bn")
             revision, chapters, records = books[lang]
             scope_name = case["scope"]
-            if scope_name == "conflict":
-                eligible = conflicts
+            if scope_name in extra:
+                eligible = extra[scope_name]
             else:
                 if scope_name != "all":
                     chapters = [c for c in chapters if c.endswith("-" + scope_name)]
@@ -143,7 +151,7 @@ async def evaluate(cases, data, sessions):
             gold = case["gold"]
 
             def topic(record):
-                if scope_name == "conflict":
+                if scope_name in extra:
                     return record.page.id
                 if gold and gold.startswith("page "):
                     return f"page {record.page.printed_page_label}"
@@ -154,7 +162,7 @@ async def evaluate(cases, data, sessions):
             ranked_topics = list(dict.fromkeys(topic(keys[i]) for i in ranked if i in keys))
             correct = gold in selected_topics if gold else not selected
             count, valid = 0, 0
-            if selected and scope_name != "conflict":
+            if selected and scope_name not in extra:
                 candidate = await tutor.generate(case["q"], lang, selected)
                 count = len(candidate.citations)
                 valid = len(

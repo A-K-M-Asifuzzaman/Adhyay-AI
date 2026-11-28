@@ -1,0 +1,19 @@
+{
+  "protocol": "B3 remediation. Self-authored sources only. development.json is for calibration. held-out.json and passages.json were frozen at this commit, before any remediation code change, and are scored once afterwards. passages.json is a held-out-only source pack that no implementation step reads. The B2 and initial B3 sets are previously observed regressions, not fresh evidence. Gold IDs require substantively supporting text; null means abstain. Same author wrote questions and code: independent teacher review still required.",
+  "sha256": {
+    "services/ingestion/eval/phase-b3c/development.json": "d0b3ae328572def6161f405a92226b170adf5f00914cc588de6efa47a85b0de2",
+    "services/ingestion/eval/phase-b3c/held-out.json": "c35f728e22eaeca193b8d130efe88c90ed2fc7f2a889218e2dc4442dec53ab1e",
+    "services/ingestion/eval/phase-b3c/passages.json": "9501abeac5a609640cb0f217709e4d8b887e49f8e86ff0bdde11af1198c1ce8a",
+    "services/ingestion/eval/phase-b3c/conflict.json": "e427c92d026f0667b4b56814be4408b14e6ce1ba32fb1d598e1679cda4508356"
+  },
+  "counts": {
+    "development.json": {
+      "supported": 14,
+      "unsupported": 14
+    },
+    "held-out.json": {
+      "supported": 23,
+      "unsupported": 22
+    }
+  }
+}
