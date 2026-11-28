@@ -10,7 +10,7 @@ Prepared 2026-11-27 for the owner's spending decision.
 
 Reported OpenAI balance: **$4.81**. This report assumes it has not changed.
 
-Data directory, outside the repository: `/Volumes/ssd(mac)2/Adhyay-Workspace/nctb-data`. It holds the PDFs, OCR output and chunk files. The text-free summaries committed here are `corpus-audit.json`, `corpus-count-o0.json` and `corpus-count-o64.json`.
+Data directory, outside the repository: `nctb-data/`. It holds the PDFs, OCR output and chunk files. The text-free summaries committed here are `corpus-audit.json`, `corpus-count-o0.json` and `corpus-count-o64.json`.
 
 ## 1. Integrity of the 162 PDFs
 

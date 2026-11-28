@@ -27,4 +27,4 @@ See `services/api/README.md`. Mock bearer tokens and `X-Mock-Scenario` are devel
 
 ## Phase 0C extension
 
-The S1 fixtures above remain unchanged. The PostgreSQL-backed development demonstration uses different, revision-scoped original content and real PDF bytes. Its additive wire fields, one binary route, explicit activation requirements, captured examples and limitations are documented in `docs/phase-0c/HANDOFF.md`. The original in-memory contract mock is not the Phase 0C service. The shared contract remains provisional.
+The S1 fixtures above remain unchanged. The PostgreSQL-backed development demonstration uses different, revision-scoped original content and real PDF bytes. Its additive wire fields, one binary route, explicit activation requirements, captured examples and limitations are documented in `contracts/INTEGRATION-CONTRACT.md`. The original in-memory contract mock is not the Phase 0C service. The shared contract remains provisional.

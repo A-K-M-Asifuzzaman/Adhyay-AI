@@ -2,7 +2,7 @@
 
 This directory holds two apps that share one contract (`contracts/openapi.yaml`, `1.0.0-draft.1`):
 
-- **`app.py` — live service (S1 foundation).** It runs on PostgreSQL with Alembic migrations, typed settings, the JSON error envelope and allowlisted JSON logs. By default only `GET /v1/catalog/grades` is enabled. Phase 0C adds an explicitly enabled local demonstration reader/tutor slice; see `docs/phase-0e/BACKEND-HANDOFF.md`. Other operations answer `503 capability_disabled`. Phase 0E wires the official Firebase Admin verifier and a restricted, real local Auth Emulator path. Unconfigured identity remains fail-closed; public synthetic bearers are not accepted by the live service. See `docs/adr/0002-live-api-foundation.md`.
+- **`app.py` — live service (S1 foundation).** It runs on PostgreSQL with Alembic migrations, typed settings, the JSON error envelope and allowlisted JSON logs. By default only `GET /v1/catalog/grades` is enabled. Phase 0C adds an explicitly enabled local demonstration reader/tutor slice; see the root `README.md` (Getting started). Other operations answer `503 capability_disabled`. Phase 0E wires the official Firebase Admin verifier and a restricted, real local Auth Emulator path. Unconfigured identity remains fail-closed; public synthetic bearers are not accepted by the live service. See `docs/adr/0002-live-api-foundation.md`.
 - **`mock.py` — contract fixture server.** It is described below. All of its data is synthetic and every response is marked `mock`.
 
 ## Live service

@@ -30,17 +30,17 @@ firebase emulators:start --only auth --project demo-adhyay-local --config fireba
 # Terminal 2: API, fallback mode (no OpenAI). Use port 8000; 8001 if 8000 is busy
 ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_AUTH_MODE=firebase_emulator \
 ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
-ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_demo ADHYAY_BLOB_DIR="/Volumes/ssd(mac)2/Adhyay-Workspace/demo-blobs" \
+ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_demo ADHYAY_BLOB_DIR="$ADHYAY_DEMO_BLOBS" \
 ADHYAY_RETRIEVAL=hybrid ADHYAY_EMBEDDER=hash ADHYAY_TUTOR=demo ADHYAY_RETRIEVAL_K=2 \
 uv run uvicorn services.api.app:create_app --factory --host 127.0.0.1 --port 8000
 
 # Terminal 3: Android emulator plus the labelled demo APK
-adb install -r /Volumes/ssd\(mac\)2/Adhyay-Workspace/apk-artifacts/adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk
+adb install -r adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk
 adb reverse tcp:8000 tcp:8000 && adb reverse tcp:9099 tcp:9099
 
 # Free API rehearsal (expect 25/25 as expected)
 uv run python -m services.ingestion.demo_rehearsal --database-url postgresql+psycopg:///adhyay_demo \
-  --blob-dir "/Volumes/ssd(mac)2/Adhyay-Workspace/demo-blobs" --k 2
+  --blob-dir "$ADHYAY_DEMO_BLOBS" --k 2
 ```
 
 ## Script (each step was verified on the Android emulator and the iPhone simulator; evidence in `docs/screenshots/`)

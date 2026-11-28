@@ -26,10 +26,10 @@ scripts/demo/start-demo.sh     # creates/migrates/seeds adhyay_demo, starts the 
 scripts/demo/stop-demo.sh      # stops only what start-demo.sh started
 ```
 
-**On the owner's Mac**, `adhyay_demo` was seeded earlier with its PDFs in the workspace folder, so run:
+If the demo database was seeded earlier with its PDFs in another folder, point the script at that folder:
 
 ```sh
-ADHYAY_DEMO_BLOBS="/Volumes/ssd(mac)2/Adhyay-Workspace/demo-blobs" scripts/demo/start-demo.sh
+ADHYAY_DEMO_BLOBS="/path/to/demo-blobs" scripts/demo/start-demo.sh
 ```
 
 The script stops with a clear message if the PDF folder does not match the seeded database.

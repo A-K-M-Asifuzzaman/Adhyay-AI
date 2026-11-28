@@ -40,7 +40,7 @@ CAP = Decimal("0.10")
 MODEL = "gpt-5.4-mini"
 PERIOD = date(2026, 11, 1)  # Authorization's fixed experiment period, not a new monthly allowance.
 AUTH = "127.0.0.1:19299"
-BLOBS = Path("/Volumes/ssd(mac)2/Adhyay-Workspace/demo-blobs")
+BLOBS = Path(os.environ.get("ADHYAY_DEMO_BLOBS", ".demo-run/blobs"))
 
 
 def frozen_manifest() -> dict:

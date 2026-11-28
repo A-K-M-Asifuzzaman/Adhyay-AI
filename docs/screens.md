@@ -16,13 +16,13 @@ A team member can build the Figma file from these screenshots. The identity (**J
 
 | # | Screen | Route | States | Evidence |
 |---|---|---|---|---|
-| 1 | Sign in / create account / reset password | `/sign-in` | L, E (localised auth errors), reset-sent confirmation | Device journeys (`docs/development/evidence/`) |
+| 1 | Sign in / create account / reset password | `/sign-in` | L, E (localised auth errors), reset-sent confirmation | Device journeys (`docs/screenshots/`) |
 | 2 | Home | `/home` | L, E, ∅ (no class chosen) | Goldens `home_*` |
 | 3 | Learn: library, book identity, offline card | `/learn` | L, E, ∅; offline: not downloaded, downloading with progress, downloaded, damaged, rights-restricted, update available, offline copy in use | Goldens `learn_*`; `b2-01`, `b2-02`, `b2-11` |
 | 4 | Choose class, medium and subject | `/learn/choose` | L, E, ∅ (no book for that choice) | Device journeys |
 | 5 | Reader (section) | `/learn/chapter/:c/section/:s` | L, E, missing section, PDF-only section; "Mark chapter as read" at a chapter's end | Goldens `reader_*`, `reader-pdf-only_*`; `b2-12` |
 | 6 | Original source page | `/learn/page/:p`, `/teacher/source/:id`, `/practice/source/:id` | L, E, source removed, quote mismatch shown as unverified | Goldens `source-citation_*`; `b2-13` |
-| 7 | PDF zoom viewer | full-screen dialog | L, E (text fallback) | `docs/phase-0i/evidence/zoom/` |
+| 7 | PDF zoom viewer | full-screen dialog | L, E (text fallback) | `integration_test/pdf_zoom_test.dart` |
 | 8 | AI Teacher | `/teacher` | ∅, sending, streaming draft, answered with sources, abstained, failed with Retry/Edit, stopped | Goldens `teacher-answer_*` |
 | 9 | Photo question | `/teacher/photo` | ∅ saved list; preview; denied; no camera; too large; failed; saved | `b2-09`, `b2-10` |
 | 10 | Practice | `/practice` | Demo build: explains that practice needs the server; L, E, ∅ history, no questions for a chapter | `b2-03` |
