@@ -18,15 +18,16 @@ from services.api.sources import (
     PageRow,
     RevisionRow,
     blob_path,
+    may_redistribute,
+    student_visible,
+    student_visible_clause,
     checked_page,
     checked_pdf,
 )
 
 
 def revision(db: Session, book_id: str, revision_id: str | None) -> RevisionRow:
-    query = select(RevisionRow).where(
-        RevisionRow.book_id == book_id, RevisionRow.approved.is_(True)
-    )
+    query = select(RevisionRow).where(RevisionRow.book_id == book_id, student_visible_clause())
     if revision_id is not None:
         query = query.where(RevisionRow.id == revision_id)
     rows = db.scalars(query.limit(2)).all()
@@ -44,7 +45,7 @@ def chapter(
     if row is None:
         missing()
     r = db.get(RevisionRow, row.revision_id)
-    if r is None or not r.approved or (revision_id is not None and revision_id != r.id):
+    if r is None or not student_visible(r) or (revision_id is not None and revision_id != r.id):
         missing()
     return row, r
 
@@ -144,7 +145,13 @@ def book_payload(r: RevisionRow) -> dict:
         track="general_secondary",
         source_sha256=r.source_sha256,
         **status(r),
-        rights_status="unknown" if official(r) else "synthetic",
+        rights_status=(
+            "synthetic"
+            if not official(r)
+            else "rehosting_authorized"
+            if may_redistribute(r)
+            else "unknown"
+        ),
         ingestion_status="review_required" if official(r) else "mock",
         pdf_page_count=r.pdf_page_count,
         revision_id=r.id,
@@ -220,7 +227,7 @@ def list_subjects(
     rows = db.execute(
         select(RevisionRow.subject_id, RevisionRow.subject_title)
         .where(
-            RevisionRow.approved.is_(True),
+            student_visible_clause(),
             RevisionRow.grade_id == f"grade-{grade}",
             RevisionRow.medium == medium,
             RevisionRow.edition_id == edition_id,
@@ -253,7 +260,7 @@ def list_books(
         select(RevisionRow)
         .options(defer(RevisionRow.pdf_bytes))
         .where(
-            RevisionRow.approved.is_(True),
+            student_visible_clause(),
             RevisionRow.grade_id == f"grade-{grade}",
             RevisionRow.medium == medium,
             RevisionRow.edition_id == edition_id,
@@ -332,6 +339,8 @@ def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id
 
 def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
     r = revision(db, book_id, revision_id)
+    if not may_redistribute(r):
+        missing()  # the whole file may not leave the server; pages stay readable as text
     checked_pdf(r)
     headers = {
         "Content-Disposition": 'inline; filename="'
@@ -358,6 +367,8 @@ def offline_pack(
     """Every record needed to read one exact revision without a connection, in one
     response, shaped as the app stores it. Each citation is verified like getCitation."""
     r = revision(db, book_id, revision_id)
+    if not may_redistribute(r):
+        missing()
     checked_pdf(r)
     chapters = db.scalars(
         select(ChapterRow).where(ChapterRow.revision_id == r.id).order_by(ChapterRow.ordinal)

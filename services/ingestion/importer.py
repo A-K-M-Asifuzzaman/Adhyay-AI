@@ -123,6 +123,12 @@ def import_book(
         text_source="ocr",
         origin_url=meta["egov_url"],
         approved=approved,
+        # Unreviewed OCR and unlicensed use: invisible to learners whatever `approved` says.
+        technical_status="needs_review",
+        rights_local_processing="pending",
+        rights_third_party_ai="pending",
+        rights_student_display="pending",
+        rights_redistribution="pending",
     )
     db.add(revision)
     db.flush()

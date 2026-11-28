@@ -99,6 +99,18 @@ erDiagram
         float confidence
         string representation
     }
+    source_reviews {
+        integer id PK
+        string revision_id FK
+        integer pdf_page_index
+        string page_text_sha256
+        string reviewer
+        string action
+        text correction
+        json changes
+        text note
+        datetime created_at
+    }
     source_revisions {
         string id PK
         string book_id
@@ -116,6 +128,12 @@ erDiagram
         string text_source
         string origin_url
         boolean approved
+        string technical_status
+        string rights_local_processing
+        string rights_third_party_ai
+        string rights_student_display
+        string rights_redistribution
+        text rights_evidence
     }
     tutor_sessions {
         string id PK
@@ -150,6 +168,7 @@ erDiagram
     source_revisions ||--o{ source_chapters : "revision_id"
     source_chapters ||--o{ source_pages : "chapter_id, revision_id"
     source_revisions ||--o{ source_pages : "revision_id"
+    source_revisions ||--o{ source_reviews : "revision_id"
     grades ||--o{ source_revisions : "grade_id"
     source_revisions ||--o{ tutor_sessions : "revision_id"
     tutor_sessions ||--o{ tutor_turns : "session_id"
@@ -171,3 +190,5 @@ erDiagram
 - `practice_answers` primary key `(attempt_id, question_id)`: one saved answer per question per attempt.
 - `learning_events` primary key `(owner_uid, event_id)`: a retried event is stored once. Its chapter must exist in its revision (composite foreign key).
 - Source blocks cited by a practice question cannot be deleted (foreign key).
+- `source_revisions`: technical quality and legal rights are separate columns. `technical_status IN ('discovered','downloaded','extracted','needs_review','technically_validated')`; each of `rights_local_processing`, `rights_third_party_ai`, `rights_student_display`, `rights_redistribution` is `pending`, `granted` or `denied` (official books start `needs_review` with every right `pending`). Learners see a revision only when it is `approved`, `technically_validated` and display is granted; the PDF and offline pack also need redistribution; an external AI provider needs the third-party AI right.
+- `source_reviews` is append-only: a page decision (`page_accept`, `page_correct` with its correction, `page_exclude`) names its page and the hash of the text the reviewer saw; an `authorize` row records each status or rights change with its evidence and names no page.

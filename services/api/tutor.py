@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
+from services.api.sources import may_send_to_ai
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
@@ -124,6 +125,9 @@ async def create_turn(
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
     provider = request.app.state.tutor_provider
+    if getattr(provider, "external", False) and not may_send_to_ai(r):
+        # Fail closed before any text leaves the server: this source is not licensed for it.
+        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for AI processing.")
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     try:
         async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):

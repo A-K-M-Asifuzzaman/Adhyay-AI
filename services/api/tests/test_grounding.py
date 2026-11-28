@@ -21,6 +21,7 @@ from services.api.responses import ApiError
 from services.api.schemas import Answer, Citation
 from services.api.seed_demo import BOOK, CHAPTER, EDITION, PDF, REVISION
 from services.api.sources import (
+    SELF_AUTHORED,
     BlockRow,
     ChapterRow,
     PageRow,
@@ -44,6 +45,7 @@ def records():
         pdf_page_count=2,
         pdf_bytes=data,
         approved=True,
+        **SELF_AUTHORED,
     )
     c = ChapterRow(id=CHAPTER, revision_id=REVISION, title="Demo", ordinal=0)
     result = []

@@ -18,6 +18,7 @@ from services.api.grounding import DeterministicTutor
 from services.api.retrieval import HashEmbedder, HybridRetriever, VectorIndex
 from services.api.settings import Settings
 from services.api.sources import PageRow, RevisionRow, check_book_pdf
+from services.ingestion import review
 from services.ingestion.importer import detect_chapters, import_book
 
 from test_slice import URL, connection, engine, events, headers, verifier  # noqa: F401
@@ -98,11 +99,29 @@ def client_for(connection, blob_dir):  # noqa: F811
     return TestClient(app, raise_server_exceptions=False)
 
 
-def imported(connection, blob_dir, approved=True):  # noqa: F811
+PUBLISHED = dict(student_display="granted", redistribution="granted")
+
+
+def accept_every_page(db, revision_id):
+    for p in db.scalars(select(PageRow).where(PageRow.revision_id == revision_id)):
+        review.record_page(
+            db, revision_id, p.pdf_page_index, p.text_sha256, "test reviewer", "accept"
+        )
+
+
+def imported(connection, blob_dir, approved=True, rights=PUBLISHED):  # noqa: F811
+    """approved=True also stands for a completed review and the given rights (test only)."""
     with session(connection) as db, db.begin():
-        return import_book(
+        result = import_book(
             db, meta=META, pdf=scanned_pdf(), pages=ocr_pages(), ocr=OCR, approved=approved
         )
+        if approved:
+            accept_every_page(db, result["revision_id"])
+            review.authorize(
+                db, result["revision_id"], "test reviewer", "test fixture",
+                technical_status="technically_validated", **rights,
+            )  # fmt: skip
+        return result
 
 
 def test_chapters_skip_the_contents_page():
@@ -155,7 +174,8 @@ def test_an_approved_real_book_is_served_honestly(connection, blob_dir):  # noqa
             "/v1/catalog/books?grade=6&medium=english&edition_id=nctb-2026", headers=headers()
         ).json()["data"]["items"]
         assert item["origin_url"] == META["egov_url"] and item["provenance_status"] == "unverified"
-        assert item["rights_status"] == "unknown" and item["ingestion_status"] == "review_required"
+        assert item["rights_status"] == "rehosting_authorized"
+        assert item["ingestion_status"] == "review_required"
         pdf = c.get(f"/v1/catalog/books/{book}/source.pdf?revision_id={rev}", headers=headers())
         assert pdf.status_code == 200 and pdf.content == scanned_pdf()
         assert pdf.headers["x-source-sha256"] == result["source_sha256"]
@@ -287,6 +307,11 @@ def test_a_page_with_unreadable_maths_is_not_answered_from_ocr(connection, blob_
     pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n\n\n3) (m+n)® - (m-n)®"
     with session(connection) as db, db.begin():
         result = import_book(db, meta=META, pdf=scanned_pdf(), pages=pages, ocr=OCR, approved=True)
+        accept_every_page(db, result["revision_id"])
+        review.authorize(
+            db, result["revision_id"], "test reviewer", "test fixture",
+            technical_status="technically_validated", **PUBLISHED,
+        )  # fmt: skip
 
     class Spy:
         calls = 0

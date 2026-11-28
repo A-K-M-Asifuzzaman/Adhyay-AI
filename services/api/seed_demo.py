@@ -10,6 +10,7 @@ from services.api.db import make_sessions
 from services.api.practice import QuestionRow
 from services.api.settings import Settings
 from services.api.sources import (
+    SELF_AUTHORED,
     BlockRow,
     ChapterRow,
     PageRow,
@@ -183,6 +184,7 @@ def seed_revision(db: Session) -> None:
         pdf_page_count=2,
         pdf_bytes=data,
         approved=True,
+        **SELF_AUTHORED,
     )
     db.add(revision)
     db.flush()

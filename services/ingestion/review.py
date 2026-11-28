@@ -1,0 +1,311 @@
+"""Human review of an imported revision: review packages, page decisions and authorisation.
+
+    python -m services.ingestion.review package   --database-url URL --blob-dir DIR \
+        --revision ID --out DIR [--pages 0,5,9] [--no-images]
+    python -m services.ingestion.review import    --database-url URL --package DIR --reviewer NAME
+    python -m services.ingestion.review authorize --database-url URL --revision ID \
+        --reviewer NAME --evidence TEXT [--technical-status S] [--student-display granted] ...
+    python -m services.ingestion.review status    --database-url URL --revision ID
+
+A package holds, per page, the page image, its OCR text, quality flags, formula-like lines,
+book identity, chapter and printed page, and blank `decision` / `correction` fields for a
+person to fill in. Packages hold textbook content, so they are written outside the repository
+(for NCTB books, under nctb-data/review/packages/).
+
+Every decision and every authorisation change is appended to `source_reviews`; nothing edits
+the PDF or the stored OCR text. A decision is applied only to the exact page text the reviewer
+saw. Nothing is approved automatically: an OCR confidence score never stands in for a person.
+A corrected or excluded page keeps its revision out of `technically_validated`; the correction
+is applied by importing a new revision.
+"""
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
+from services.api.sources import (
+    RIGHTS_COLUMNS,
+    BlockRow,
+    ChapterRow,
+    PageRow,
+    ReviewRow,
+    RevisionRow,
+    lifecycle,
+)
+from services.ingestion.quality import MATH_OPERATOR, risks
+
+DECISIONS = {"accept": "page_accept", "correct": "page_correct", "exclude": "page_exclude"}
+RIGHTS = {c.removeprefix("rights_"): c for c in RIGHTS_COLUMNS}
+STATUSES = ("discovered", "downloaded", "extracted", "needs_review", "technically_validated")
+
+
+class ReviewError(ValueError):
+    pass
+
+
+def _revision(db: Session, revision_id: str) -> RevisionRow:
+    r = db.get(RevisionRow, revision_id)
+    if r is None:
+        raise ReviewError(f"no revision {revision_id}")
+    return r
+
+
+def record_page(
+    db: Session,
+    revision_id: str,
+    pdf_page_index: int,
+    page_text_sha256: str,
+    reviewer: str,
+    decision: str,
+    correction: str | None = None,
+    note: str | None = None,
+) -> ReviewRow:
+    if not reviewer.strip():
+        raise ReviewError("a review needs a named reviewer")
+    if decision not in DECISIONS:
+        raise ReviewError(f"decision must be one of {sorted(DECISIONS)}")
+    if (decision == "correct") != bool(correction and correction.strip()):
+        raise ReviewError("a correction is required for 'correct' and only for it")
+    page = db.scalar(
+        select(PageRow).where(
+            PageRow.revision_id == revision_id, PageRow.pdf_page_index == pdf_page_index
+        )
+    )
+    if page is None:
+        raise ReviewError(f"no page {pdf_page_index} in {revision_id}")
+    if page.text_sha256 != page_text_sha256:
+        raise ReviewError(f"page {pdf_page_index} text changed since the package was made")
+    row = ReviewRow(
+        revision_id=revision_id,
+        pdf_page_index=pdf_page_index,
+        page_text_sha256=page_text_sha256,
+        reviewer=reviewer,
+        action=DECISIONS[decision],
+        correction=correction if decision == "correct" else None,
+        note=note,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def page_decisions(db: Session, revision_id: str) -> dict[int, str]:
+    """Latest decision per page (later reviews supersede earlier ones; none are deleted)."""
+    rows = db.scalars(
+        select(ReviewRow)
+        .where(ReviewRow.revision_id == revision_id, ReviewRow.action != "authorize")
+        .order_by(ReviewRow.id)
+    )
+    return {r.pdf_page_index: r.action for r in rows}
+
+
+def status(db: Session, revision_id: str) -> dict:
+    r = _revision(db, revision_id)
+    decisions = page_decisions(db, revision_id)
+    return {
+        "revision_id": r.id,
+        "source_kind": r.source_kind,
+        "approved": r.approved,
+        "technical_status": r.technical_status,
+        "rights": {k: getattr(r, c) for k, c in RIGHTS.items()},
+        "rights_evidence": r.rights_evidence,
+        "lifecycle": lifecycle(r),
+        "pages": r.pdf_page_count,
+        "pages_reviewed": len(decisions),
+        "decisions": {a: list(decisions.values()).count(a) for a in DECISIONS.values()},
+    }
+
+
+def authorize(
+    db: Session,
+    revision_id: str,
+    reviewer: str,
+    evidence: str,
+    technical_status: str | None = None,
+    approved: bool | None = None,
+    **rights: str,
+) -> ReviewRow:
+    """Change technical status, rights or the publication switch, with a named reviewer and
+    written evidence, and append the change to the audit trail."""
+    r = _revision(db, revision_id)
+    if not reviewer.strip() or not evidence.strip():
+        raise ReviewError("an authorisation change needs a named reviewer and written evidence")
+    unknown = set(rights) - set(RIGHTS)
+    if unknown:
+        raise ReviewError(f"unknown rights {sorted(unknown)}; known: {sorted(RIGHTS)}")
+    if any(v not in ("pending", "granted", "denied") for v in rights.values()):
+        raise ReviewError("a right is pending, granted or denied")
+    if technical_status is not None and technical_status not in STATUSES:
+        raise ReviewError(f"technical status must be one of {STATUSES}")
+    if technical_status == "technically_validated" and r.source_kind == "official_pdf":
+        decisions = page_decisions(db, revision_id)
+        unreviewed = r.pdf_page_count - len(decisions)
+        other = sum(1 for a in decisions.values() if a != "page_accept")
+        if unreviewed or other:
+            raise ReviewError(
+                f"{unreviewed} pages unreviewed and {other} corrected or excluded: "
+                "every page must be accepted by a person (import corrections as a new revision)"
+            )
+    changes = {}
+    for key, value in [("technical_status", technical_status), ("approved", approved)] + [
+        (RIGHTS[k], v) for k, v in rights.items()
+    ]:
+        if value is not None and getattr(r, key) != value:
+            changes[key] = [getattr(r, key), value]
+            setattr(r, key, value)
+    if not changes:
+        raise ReviewError("nothing changes")
+    r.rights_evidence = evidence
+    row = ReviewRow(
+        revision_id=revision_id,
+        reviewer=reviewer,
+        action="authorize",
+        changes=changes,
+        note=evidence,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def formula_lines(text: str) -> list[str]:
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip() and (MATH_OPERATOR.search(line) or risks(line))
+    ]
+
+
+def source_pdf(r: RevisionRow) -> bytes:
+    """The revision's PDF, read for review only and held to its SHA-256 (unapproved books are
+    reviewed before they can be served, so the serving check does not apply)."""
+    data = r.pdf_bytes if r.pdf_store != "blob" else sources.blob_path(r.source_sha256).read_bytes()
+    if sources.digest(data) != r.source_sha256:
+        raise ReviewError("the PDF does not match its recorded SHA-256")
+    return data
+
+
+def package(
+    db: Session, revision_id: str, out: Path, pages: list[int] | None = None, images: bool = True
+) -> int:
+    """Write one JSON (and PNG) per page for a reviewer. Returns the number of pages written."""
+    r = _revision(db, revision_id)
+    query = select(PageRow).where(PageRow.revision_id == revision_id)
+    if pages is not None:
+        query = query.where(PageRow.pdf_page_index.in_(pages))
+    chapters = {
+        c.id: c.title for c in db.scalars(select(ChapterRow).where(ChapterRow.revision_id == r.id))
+    }
+    pdf = source_pdf(r) if images else None
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for page in db.scalars(query.order_by(PageRow.pdf_page_index)):
+        kinds = {b.kind for b in db.scalars(select(BlockRow).where(BlockRow.page_id == page.id))}
+        name = f"page-{page.pdf_page_index:04d}"
+        if pdf is not None:
+            subprocess.run(
+                ["pdftoppm", "-r", "150", "-png", "-singlefile", "-f", str(page.pdf_page_index + 1),
+                 "-l", str(page.pdf_page_index + 1), "-", str(out / name)],
+                input=pdf, check=True, capture_output=True, timeout=120,
+            )  # fmt: skip
+        item = {
+            "revision_id": r.id,
+            "book_id": r.book_id,
+            "title": r.title,
+            "medium": r.medium,
+            "source_sha256": r.source_sha256,
+            "pdf_page_index": page.pdf_page_index,
+            "printed_page_label": page.printed_page_label,
+            "chapter": chapters.get(page.chapter_id),
+            "extraction_method": page.extraction_method,
+            "page_text_sha256": page.text_sha256,
+            "image": f"{name}.png" if pdf is not None else None,
+            "quality_flags": risks(page.original_text),
+            "has_unverified_blocks": "pdf_fallback" in kinds,
+            "formula_lines": formula_lines(page.original_text),
+            "ocr_text": page.original_text,
+            "decision": "",  # accept | correct | exclude
+            "correction": "",  # the full corrected page text, for 'correct'
+            "note": "",
+        }
+        (out / f"{name}.json").write_text(json.dumps(item, ensure_ascii=False, indent=1) + "\n")
+        n += 1
+    return n
+
+
+def import_package(db: Session, path: Path, reviewer: str) -> dict:
+    """Record every filled-in decision in a package; blank ones are left unreviewed."""
+    done = skipped = 0
+    for f in sorted(path.glob("page-*.json")):
+        item = json.loads(f.read_text())
+        if not item.get("decision"):
+            skipped += 1
+            continue
+        record_page(
+            db,
+            item["revision_id"],
+            item["pdf_page_index"],
+            item["page_text_sha256"],
+            reviewer,
+            item["decision"],
+            item.get("correction") or None,
+            item.get("note") or None,
+        )
+        done += 1
+    return {"recorded": done, "left_unreviewed": skipped}
+
+
+def main(argv=None) -> None:
+    from services.api.db import make_sessions
+
+    p = argparse.ArgumentParser(prog="services.ingestion.review")
+    sub = p.add_subparsers(dest="command", required=True)
+    for name in ("package", "import", "authorize", "status"):
+        s = sub.add_parser(name)
+        s.add_argument("--database-url", required=True)
+        if name != "import":
+            s.add_argument("--revision", required=True)
+    pk = sub.choices["package"]
+    pk.add_argument("--blob-dir", type=Path, required=True)
+    pk.add_argument("--out", type=Path, required=True)
+    pk.add_argument("--pages", help="comma-separated PDF page indexes (default: all)")
+    pk.add_argument("--no-images", action="store_true")
+    im = sub.choices["import"]
+    im.add_argument("--package", type=Path, required=True)
+    im.add_argument("--reviewer", required=True)
+    au = sub.choices["authorize"]
+    au.add_argument("--reviewer", required=True)
+    au.add_argument(
+        "--evidence", required=True, help="who granted what, when, and where it is kept"
+    )
+    au.add_argument("--technical-status", choices=STATUSES)
+    au.add_argument("--approved", choices=("true", "false"))
+    for k in RIGHTS:
+        au.add_argument(f"--{k.replace('_', '-')}", choices=("pending", "granted", "denied"))
+    a = p.parse_args(argv)
+    with make_sessions(a.database_url)() as db, db.begin():
+        if a.command == "package":
+            sources.BLOB_DIR = a.blob_dir
+            pages = [int(x) for x in a.pages.split(",")] if a.pages else None
+            result = {"pages": package(db, a.revision, a.out, pages, not a.no_images)}
+        elif a.command == "import":
+            result = import_package(db, a.package, a.reviewer)
+        elif a.command == "authorize":
+            rights = {k: getattr(a, k) for k in RIGHTS if getattr(a, k)}
+            approved = None if a.approved is None else a.approved == "true"
+            authorize(
+                db, a.revision, a.reviewer, a.evidence, a.technical_status, approved, **rights
+            )
+            result = status(db, a.revision)
+        else:
+            result = status(db, a.revision)
+    print(json.dumps(result, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,229 @@
+"""Technical validation and per-use rights are separate, and no route serves around them.
+
+Uses the self-made scanned book from test_real_books (no NCTB text)."""
+
+import pytest
+from sqlalchemy import func, select
+
+from services.api import sources
+from services.api.sources import BlockRow, PageRow, ReviewRow, RevisionRow, lifecycle
+from services.ingestion import review
+from services.ingestion.review import ReviewError
+
+from test_real_books import (  # noqa: F401
+    PUBLISHED,
+    accept_every_page,
+    blob_dir,
+    client_for,
+    imported,
+    scanned_pdf,
+    session,
+)
+from test_slice import connection, engine, events, headers  # noqa: F401
+
+
+def urls(result: dict, citation: str) -> dict[str, str]:
+    book, rev = result["book_id"], result["revision_id"]
+    q = f"revision_id={rev}"
+    return {
+        "books": "/v1/catalog/books?grade=6&medium=english&edition_id=nctb-2026",
+        "chapters": f"/v1/catalog/books/{book}/chapters?{q}",
+        "sections": f"/v1/catalog/chapters/{rev}-ch1/sections?{q}",
+        "page": f"/v1/catalog/pages/{rev}-p13?{q}",
+        "citation": f"/v1/catalog/citations/{citation}?{q}",
+        "pdf": f"/v1/catalog/books/{book}/source.pdf?{q}",
+        "offline": f"/v1/catalog/books/{book}/offline?{q}",
+    }
+
+
+def scope(result: dict) -> dict:
+    return dict(
+        grade=6,
+        medium="english",
+        track="general_secondary",
+        edition_id="nctb-2026",
+        book_id=result["book_id"],
+        revision_id=result["revision_id"],
+        chapter_ids=[f"{result['revision_id']}-ch1"],
+    )
+
+
+def citation_of(connection, result) -> str:  # noqa: F811
+    with session(connection) as db:
+        return db.scalar(
+            select(BlockRow.citation_id)
+            .join(PageRow, PageRow.id == BlockRow.page_id)
+            .where(PageRow.revision_id == result["revision_id"], BlockRow.kind != "pdf_fallback")
+            .limit(1)
+        )
+
+
+def reachable(c, result: dict, citation: str) -> dict[str, bool]:
+    """Which routes serve this book's content to a learner."""
+    out = {}
+    for name, url in urls(result, citation).items():
+        r = c.get(url, headers=headers())
+        out[name] = r.status_code == 200 and (name != "books" or bool(r.json()["data"]["items"]))
+    s = c.post(
+        "/v1/tutor/sessions",
+        json={"scope": scope(result), "mode": "explain"},
+        headers=headers("a", f"az-s-{len(out)}-{result['revision_id'][-6:]}"),
+    )
+    out["tutor"] = s.status_code == 201
+    a = c.post(
+        "/v1/assessments",
+        json={"scope": scope(result), "item_count": 1},
+        headers=headers("a", f"az-a-{result['revision_id'][-6:]}"),
+    )
+    # The test book has no question bank: past the scope check, practice says so.
+    out["practice"] = a.status_code == 201 or "No practice questions" in a.text
+    e = c.post(
+        "/v1/learning/events",
+        json={
+            "id": f"az-event-{result['revision_id'][-6:]}",
+            "kind": "chapter_opened",
+            "book_id": result["book_id"],
+            "revision_id": result["revision_id"],
+            "chapter_id": f"{result['revision_id']}-ch1",
+        },
+        headers=headers("a"),
+    )
+    out["progress"] = e.status_code in (200, 201)
+    return out
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        dict(approved=False),  # imported, nothing reviewed
+        dict(technical_status=None, rights=PUBLISHED),  # rights granted, not validated
+        dict(technical_status="technically_validated", rights={}),  # validated, rights pending
+        dict(technical_status="technically_validated", rights=dict(student_display="denied")),
+    ],
+)
+def test_a_book_without_every_clearance_is_unreachable_everywhere(connection, blob_dir, case):  # noqa: F811
+    result = imported(connection, blob_dir, approved=False)
+    rev = result["revision_id"]
+    if case.get("approved") is not False:
+        with session(connection) as db, db.begin():
+            accept_every_page(db, rev)
+            review.authorize(
+                db, rev, "test reviewer", "test", approved=True,
+                technical_status=case["technical_status"], **case["rights"],
+            )  # fmt: skip
+    citation = citation_of(connection, result)
+    with client_for(connection, blob_dir) as c:
+        assert not any(reachable(c, result, citation).values())
+
+
+def test_a_published_book_is_reachable_everywhere(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir)
+    with client_for(connection, blob_dir) as c:
+        got = reachable(c, result, citation_of(connection, result))
+    assert all(got.values()), got
+
+
+def test_display_without_redistribution_keeps_the_pdf_and_offline_pack_on_the_server(
+    connection,  # noqa: F811
+    blob_dir,  # noqa: F811
+):
+    result = imported(connection, blob_dir, rights=dict(student_display="granted"))
+    with client_for(connection, blob_dir) as c:
+        got = reachable(c, result, citation_of(connection, result))
+    assert {k for k, v in got.items() if not v} == {"pdf", "offline"}, got
+
+
+class ExternalSpy:
+    external = True
+    calls = 0
+
+    async def generate(self, *args):
+        ExternalSpy.calls += 1
+        raise AssertionError("no third-party AI call without a third-party AI grant")
+
+
+def test_an_external_ai_provider_is_refused_without_a_third_party_ai_grant(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir)  # published for display, AI processing pending
+    ExternalSpy.calls = 0
+    with client_for(connection, blob_dir) as c:
+        c.app.state.tutor_provider = ExternalSpy()
+        sid = c.post(
+            "/v1/tutor/sessions",
+            json={"scope": scope(result), "mode": "explain"},
+            headers=headers("a", "az-ext-s-01"),
+        )
+        assert sid.status_code == 201, sid.text
+        turn = c.post(
+            f"/v1/tutor/sessions/{sid.json()['data']['id']}/turns",
+            json={"question": "page 12", "language": "en"},
+            headers=headers("a", "az-ext-t-01"),
+        )
+    assert turn.status_code == 403 and ExternalSpy.calls == 0
+
+
+def test_lifecycle_labels_follow_both_dimensions():
+    r = RevisionRow(approved=False, technical_status="needs_review", **{
+        c: "pending" for c in sources.RIGHTS_COLUMNS
+    })  # fmt: skip
+    assert lifecycle(r) == "needs_review"
+    r.technical_status = "technically_validated"
+    assert lifecycle(r) == "rights_pending"
+    r.rights_third_party_ai = "granted"
+    assert lifecycle(r) == "approved_for_specific_use"
+    r.rights_student_display = "granted"
+    assert lifecycle(r) == "approved_for_specific_use"  # publication switch still off
+    r.approved = True
+    assert lifecycle(r) == "published"
+    assert not sources.may_redistribute(r) and sources.may_send_to_ai(r)
+
+
+def test_validation_needs_a_person_to_accept_every_page(connection, blob_dir):  # noqa: F811
+    result = imported(connection, blob_dir, approved=False)
+    rev = result["revision_id"]
+    with session(connection) as db, db.begin():
+        with pytest.raises(ReviewError, match="30 pages unreviewed"):
+            review.authorize(db, rev, "r", "e", technical_status="technically_validated")
+        pages = list(db.scalars(select(PageRow).where(PageRow.revision_id == rev)))
+        with pytest.raises(ReviewError, match="changed since"):
+            review.record_page(db, rev, 3, "0" * 64, "r", "accept")
+        with pytest.raises(ReviewError, match="correction is required"):
+            review.record_page(db, rev, 3, pages[3].text_sha256, "r", "correct")
+        with pytest.raises(ReviewError, match="named reviewer"):
+            review.record_page(db, rev, 3, pages[3].text_sha256, " ", "accept")
+        accept_every_page(db, rev)
+        review.record_page(db, rev, 3, pages[3].text_sha256, "r2", "correct", "fixed text")
+        with pytest.raises(ReviewError, match="1 corrected or excluded"):
+            review.authorize(db, rev, "r", "e", technical_status="technically_validated")
+        review.record_page(db, rev, 3, pages[3].text_sha256, "r3", "accept", note="re-checked")
+        with pytest.raises(ReviewError, match="written evidence"):
+            review.authorize(db, rev, "r", "", technical_status="technically_validated")
+        review.authorize(db, rev, "r", "e", technical_status="technically_validated")
+        trail = db.scalar(
+            select(func.count()).select_from(ReviewRow).where(ReviewRow.revision_id == rev)
+        )
+        assert trail == 30 + 2 + 1  # every decision kept, superseded ones included
+        assert review.status(db, rev)["lifecycle"] == "rights_pending"
+        assert pages[3].original_text != "fixed text"  # a review never edits stored text
+    assert sources.blob_path(result["source_sha256"]).read_bytes() == scanned_pdf()
+
+
+def test_a_review_package_round_trips_without_touching_the_source(connection, blob_dir, tmp_path):  # noqa: F811
+    result = imported(connection, blob_dir, approved=False)
+    rev = result["revision_id"]
+    out = tmp_path / "package"
+    with session(connection) as db, db.begin():
+        assert review.package(db, rev, out, pages=[0, 5, 13], images=False) == 3
+    import json
+
+    items = {p.name: json.loads(p.read_text()) for p in sorted(out.glob("page-*.json"))}
+    item = items["page-0013.json"]
+    assert item["printed_page_label"] == "12" and item["decision"] == ""
+    assert (
+        item["chapter"] == "Chapter 1 Matter" and item["source_sha256"] == result["source_sha256"]
+    )
+    item["decision"] = "accept"
+    (out / "page-0013.json").write_text(json.dumps(item))
+    with session(connection) as db, db.begin():
+        assert review.import_package(db, out, "teacher") == {"recorded": 1, "left_unreviewed": 2}
+        assert review.status(db, rev)["pages_reviewed"] == 1
+    assert sources.blob_path(result["source_sha256"]).read_bytes() == scanned_pdf()

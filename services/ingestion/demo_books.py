@@ -17,7 +17,15 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
-from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
+from services.api.sources import (
+    SELF_AUTHORED,
+    BlockRow,
+    ChapterRow,
+    PageRow,
+    RevisionRow,
+    digest,
+    store_blob,
+)
 
 EVAL = Path(__file__).parent / "eval"
 FONTS = Path(__file__).parents[2] / "apps/mobile/assets/fonts"
@@ -188,6 +196,7 @@ def build(db: Session, lang: str) -> dict:
             text_source="authored",
             origin_url=None,
             approved=True,
+            **SELF_AUTHORED,
         )
     )
     db.flush()

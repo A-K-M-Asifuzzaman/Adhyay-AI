@@ -199,6 +199,8 @@ def output_text(body: dict) -> str:
 class OpenAITutor:
     URL = "https://api.openai.com/v1/responses"
     timeout_seconds = 30.0
+    # Sends source text to a third party: only for revisions licensed for that use.
+    external = True
 
     def __init__(
         self,

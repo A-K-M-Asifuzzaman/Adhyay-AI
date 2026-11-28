@@ -5,7 +5,15 @@ from dataclasses import dataclass
 from typing import Protocol, Sequence
 
 from services.api.schemas import Answer, Citation, Scope
-from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, checked_page, digest
+from services.api.sources import (
+    BlockRow,
+    ChapterRow,
+    PageRow,
+    RevisionRow,
+    checked_page,
+    digest,
+    student_visible,
+)
 
 
 @dataclass(frozen=True)
@@ -19,7 +27,7 @@ class Evidence:
 def in_scope(e: Evidence, scope: Scope) -> bool:
     r, c, p, b = e.revision, e.chapter, e.page, e.block
     return (
-        r.approved
+        student_visible(r)
         and r.book_id == scope.book_id
         and r.edition_id == scope.edition_id
         and r.id == scope.revision_id
