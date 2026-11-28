@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/content/cited_sources.dart';
+import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/scope.dart';
 import '../data/tutor_repository.dart';
@@ -89,6 +90,18 @@ class TeacherController extends Notifier<TeacherState> {
     ref.onDispose(() {
       _active?.stop();
       _subscription?.cancel().ignore();
+    });
+    // The server refused the answer's book: its text and quotes come off the screen.
+    ref.listen(refusedRevisionsProvider, (_, refused) {
+      if (state.turn case TurnAnswered(:final answer, :final book)) {
+        final revisions = {
+          book?.revisionId,
+          for (final c in answer.citations) c.revisionId,
+        };
+        if (revisions.any(refused.contains)) {
+          state = state.copyWith(turn: const TurnIdle());
+        }
+      }
     });
     // Asked about from Home or the reader: that chapter becomes the scope.
     ref.listen(askAboutProvider, (_, scope) {

@@ -47,12 +47,12 @@ final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, Str
 ) async {
   final (pageId, citationId) = key;
   final repository = ref.watch(contentRepositoryProvider);
+  // Fetched from the catalogue on every open and refresh: never a cached page.
+  ref.watch(catalogueEpochProvider);
   if (citationId == null) {
     // An original page opened from the reader, which only shows the active book.
     final active = await ref.watch(activeBookProvider.future);
-    final page = await ref.watch(
-      sourcePageProvider((id: pageId!, revision: active.revisionId)).future,
-    );
+    final page = await repository.page(pageId!, active.revisionId);
     return (page: page, cited: null, canonical: null, book: active);
   }
   final answered = _citedInAnswer(ref, citationId);

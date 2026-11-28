@@ -1,0 +1,184 @@
+// Open-session revocation: content already on screen is checked with the server again on
+// navigation, on resume and at least every `accessFreshness`, and comes off the screen
+// once access has ended. Self-authored demonstration book; "revoked" is the server
+// refusing it, exactly as it answers for a revoked, expired or narrowed permission.
+import 'dart:convert';
+
+import 'package:adhyay/core/content/access_refresh.dart';
+import 'package:adhyay/features/reader/presentation/reader_screen.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'backend_mode_test.dart' show WidgetBackend, ask, pumpBackend, question;
+import 'reader_journey_test.dart' show tapNav, tapVisible;
+
+const evaporation = 'Evaporation changes liquid water into water vapour.';
+const condensation = 'Condensation changes water vapour into liquid water.';
+
+class RevocableBackend extends WidgetBackend {
+  /// The server refuses the book: not listed, and every record of it 404.
+  bool revoked = false;
+
+  /// No response at all (no connection).
+  bool down = false;
+
+  @override
+  Future<ResponseBody> handle(RequestOptions o) async {
+    final path = o.uri.path;
+    final catalogue = path.startsWith('/v1/catalog/');
+    if (down && catalogue) {
+      requests.add(o);
+      throw DioException(
+        requestOptions: o,
+        type: DioExceptionType.connectionError,
+      );
+    }
+    if (revoked &&
+        catalogue &&
+        !path.endsWith('/grades') &&
+        !path.endsWith('/subjects')) {
+      requests.add(o);
+      return ResponseBody.fromString(
+        jsonEncode({
+          'status': 'error',
+          'request_id': 'r',
+          'error': {'code': 'not_found', 'retryable': false},
+        }),
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
+    return super.handle(o);
+  }
+}
+
+Finder text(String t) => find.textContaining(t, findRichText: true);
+
+Future<void> openSection(WidgetTester tester, String title) async {
+  await tapNav(tester, 'Learn');
+  await tapVisible(tester, find.text(title).first);
+}
+
+void main() {
+  testWidgets(
+    'navigating to another section after revocation shows nothing of it',
+    (tester) async {
+      final backend = RevocableBackend();
+      await pumpBackend(tester, backend);
+      await openSection(tester, 'Evaporation');
+      expect(text(evaporation), findsWidgets);
+      backend.revoked = true;
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Condensation').first);
+      expect(text(condensation), findsNothing);
+      expect(find.byType(ReaderScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets('a stale provider cannot bring the text back after a refusal', (
+    tester,
+  ) async {
+    final backend = RevocableBackend();
+    await pumpBackend(tester, backend);
+    await openSection(tester, 'Evaporation');
+    backend.revoked = true;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Condensation').first);
+    // Back to the section that was readable before: still refused, not served from cache.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    if (find.text('Evaporation').evaluate().isNotEmpty) {
+      await tapVisible(tester, find.text('Evaporation').first);
+    }
+    expect(text(evaporation), findsNothing);
+  });
+
+  testWidgets('the original page opened after revocation is refused', (
+    tester,
+  ) async {
+    final backend = RevocableBackend();
+    await pumpBackend(tester, backend);
+    await openSection(tester, 'Evaporation');
+    backend.revoked = true;
+    await tapVisible(tester, find.byTooltip('Open original page'));
+    expect(
+      find.text("The quote matches this page's text exactly."),
+      findsNothing,
+    );
+    expect(text(evaporation), findsNothing);
+  });
+
+  testWidgets('resuming the app after revocation takes the open section away', (
+    tester,
+  ) async {
+    final backend = RevocableBackend();
+    await pumpBackend(tester, backend);
+    await openSection(tester, 'Evaporation');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    backend.revoked = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(text(evaporation), findsNothing);
+  });
+
+  for (final reason in ['expires', 'is narrowed to another audience']) {
+    testWidgets(
+      'a permission that $reason while the reader stays open is enforced '
+      'within the freshness interval',
+      (tester) async {
+        final backend = RevocableBackend();
+        await pumpBackend(tester, backend);
+        await openSection(tester, 'Evaporation');
+        backend.revoked = true; // the server's answer for either change
+        expect(
+          text(evaporation),
+          findsWidgets,
+        ); // still on screen, nothing re-checked yet
+        await tester.pump(accessFreshness + const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(text(evaporation), findsNothing);
+      },
+    );
+  }
+
+  testWidgets(
+    'an answer on screen is taken down once a refresh confirms access ended',
+    (tester) async {
+      final backend = RevocableBackend();
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+      backend.revoked = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('From 2 pages of the book'), findsNothing);
+      expect(text(evaporation), findsNothing);
+      expect(find.textContaining('Open page'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'with no connection and no download, open content is not kept on trust',
+    (tester) async {
+      final backend = RevocableBackend();
+      await pumpBackend(tester, backend);
+      await openSection(tester, 'Evaporation');
+      backend.down = true;
+      await tester.pump(accessFreshness + const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(text(evaporation), findsNothing);
+    },
+  );
+}

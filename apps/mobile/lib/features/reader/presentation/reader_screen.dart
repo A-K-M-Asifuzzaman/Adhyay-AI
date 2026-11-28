@@ -128,17 +128,37 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
           ),
         ),
-        AsyncData() => NotificationListener<ScrollEndNotification>(
-          onNotification: (_) {
-            _save();
-            return false;
-          },
-          child: _SectionBody(
-            found: found!,
-            controller: _scroll,
-            onAsk: () => _ask(found),
+        // The text shown is the section as the catalogue serves it now, never the cached
+        // outline's copy: opening a section (and every refresh) asks the server again.
+        AsyncData() => switch (ref.watch(
+          freshSectionProvider((
+            chapter: widget.chapterId,
+            section: widget.sectionId,
+            revision: found!.book.revisionId,
+          )),
+        )) {
+          AsyncData(:final value) =>
+            NotificationListener<ScrollEndNotification>(
+              onNotification: (_) {
+                _save();
+                return false;
+              },
+              child: _SectionBody(
+                found: found.withSection(value),
+                controller: _scroll,
+                onAsk: () => _ask(found),
+              ),
+            ),
+          AsyncError(:final error) => _Padded(
+            child:
+                catalogueProblem(context, error) ??
+                ErrorState(
+                  message: describeError(l10n, error),
+                  onRetry: () => retryCatalogue(ref),
+                ),
           ),
-        ),
+          _ => LoadingState(label: l10n.readerOpening),
+        },
         AsyncError(:final error) => _Padded(
           child:
               catalogueProblem(context, error) ??
@@ -189,6 +209,9 @@ class _Found {
   final Chapter chapter;
   final Section section;
   final Section? next;
+
+  _Found withSection(Section fresh) =>
+      _Found(book: book, chapter: chapter, section: fresh, next: next);
 }
 
 class _Padded extends StatelessWidget {

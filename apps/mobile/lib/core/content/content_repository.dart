@@ -495,18 +495,60 @@ class ApiContentRepository implements ContentRepository {
   }
 }
 
+/// Bumped whenever access must be checked again: the app resumed, the freshness interval
+/// passed, or the server refused a revision. Every catalogue provider watches it, so the
+/// whole chain (book, chapters, sections, pages) is fetched again together.
+class CatalogueEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final catalogueEpochProvider = NotifierProvider<CatalogueEpoch, int>(
+  CatalogueEpoch.new,
+);
+
+/// Revisions the server refused in this session. Answers and citations from them are taken
+/// off the screen. Emptied with the learner.
+class RefusedRevisions extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.watch(sessionOwnerProvider);
+    return const {};
+  }
+
+  /// True when [revisionId] was not already refused.
+  bool add(String revisionId) {
+    if (state.contains(revisionId)) return false;
+    state = {...state, revisionId};
+    return true;
+  }
+}
+
+final refusedRevisionsProvider =
+    NotifierProvider<RefusedRevisions, Set<String>>(RefusedRevisions.new);
+
 /// Rebuilt when the learner or their class choice changes, which drops every cached
 /// catalogue response with it.
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   ref.watch(sessionOwnerProvider);
   if (ref.watch(usesApiProvider)) {
     final library = ref.watch(offlineLibraryProvider);
+    void refused(String revisionId) => Future.microtask(() {
+      // Only a newly refused revision refreshes the catalogue, so a refusal that repeats
+      // on the refetch cannot loop.
+      if (ref.read(refusedRevisionsProvider.notifier).add(revisionId)) {
+        ref.read(catalogueEpochProvider.notifier).bump();
+      }
+    });
     final api = ApiContentRepository(
       ref.watch(apiClientProvider),
       selection: ref.watch(catalogueSelectionProvider),
       editionId: ref.watch(catalogueEditionProvider),
       pdfCache: library?.render,
       ledger: library?.ledger,
+      onRefused: refused,
     );
     if (library == null) return api;
     // Watching the future (not its value) rebuilds only when a download or removal
@@ -543,26 +585,54 @@ final subjectsProvider =
           const [],
     );
 
-final activeBookProvider = FutureProvider<Book>(
-  (ref) => ref.watch(contentRepositoryProvider).activeBook(),
-);
+final activeBookProvider = FutureProvider<Book>((ref) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).activeBook();
+});
 
 /// A record id pinned to the revision it was read from.
 typedef Pinned = ({String id, String? revision});
 
-final chaptersProvider = FutureProvider.family<List<Chapter>, Pinned>(
-  (ref, key) =>
-      ref.watch(contentRepositoryProvider).chapters(key.id, key.revision),
-);
+final chaptersProvider = FutureProvider.family<List<Chapter>, Pinned>((
+  ref,
+  key,
+) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).chapters(key.id, key.revision);
+});
 
-final sectionsProvider = FutureProvider.family<List<Section>, Pinned>(
-  (ref, key) =>
-      ref.watch(contentRepositoryProvider).sections(key.id, key.revision),
-);
+final sectionsProvider = FutureProvider.family<List<Section>, Pinned>((
+  ref,
+  key,
+) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).sections(key.id, key.revision);
+});
 
-final sourcePageProvider = FutureProvider.family<SourcePage, Pinned>(
-  (ref, key) => ref.watch(contentRepositoryProvider).page(key.id, key.revision),
-);
+/// A page, fetched again whenever it is opened anew (nothing listens once it is closed).
+final sourcePageProvider = FutureProvider.autoDispose
+    .family<SourcePage, Pinned>((ref, key) {
+      ref.watch(catalogueEpochProvider);
+      return ref.watch(contentRepositoryProvider).page(key.id, key.revision);
+    });
+
+/// The section the reader shows, fetched from the catalogue each time the reader opens it
+/// (and again on every refresh), so cached text is never revealed without the server
+/// confirming access. The book outline is used only to navigate.
+final freshSectionProvider = FutureProvider.autoDispose
+    .family<Section, ({String chapter, String section, String? revision})>((
+      ref,
+      key,
+    ) async {
+      ref.watch(catalogueEpochProvider);
+      final sections = await ref
+          .watch(contentRepositoryProvider)
+          .sections(key.chapter, key.revision);
+      for (final s in sections) {
+        if (s.id == key.section) return s;
+      }
+      throw const ApiException(ApiErrorCode.notFound);
+    });
 
 final glossaryProvider = FutureProvider<List<GlossaryEntry>>(
   (ref) => ref.watch(contentRepositoryProvider).glossary(),
