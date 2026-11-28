@@ -1,0 +1,306 @@
+{
+  "$description": "Jamdani Day — generated from apps/mobile/lib/app/theme",
+  "color": {
+    "canvas": {
+      "$type": "color",
+      "$value": "#F6F1E6"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#FFFCF5"
+    },
+    "surfaceMuted": {
+      "$type": "color",
+      "$value": "#EDE5D3"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#D9CDB6"
+    },
+    "outlineStrong": {
+      "$type": "color",
+      "$value": "#7A6C55"
+    },
+    "textPrimary": {
+      "$type": "color",
+      "$value": "#16113A"
+    },
+    "textSecondary": {
+      "$type": "color",
+      "$value": "#4A4364"
+    },
+    "action": {
+      "$type": "color",
+      "$value": "#3522C7"
+    },
+    "onAction": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "actionSoft": {
+      "$type": "color",
+      "$value": "#E3DEFF"
+    },
+    "actionInk": {
+      "$type": "color",
+      "$value": "#2E1CB0"
+    },
+    "science": {
+      "$type": "color",
+      "$value": "#E59A00"
+    },
+    "signal": {
+      "$type": "color",
+      "$value": "#B23A0E"
+    },
+    "onSignal": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "highlight": {
+      "$type": "color",
+      "$value": "#FFE4AE"
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#B3261E"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#1C6E46"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#16113A"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#FFB81C"
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "#16113A"
+    },
+    "hero": {
+      "$type": "color",
+      "$value": "#1E1758"
+    },
+    "onHero": {
+      "$type": "color",
+      "$value": "#FFFCF5"
+    },
+    "region1": {
+      "$type": "color",
+      "$value": "#3522C7"
+    },
+    "region2": {
+      "$type": "color",
+      "$value": "#B23A0E"
+    },
+    "region3": {
+      "$type": "color",
+      "$value": "#E59A00"
+    },
+    "region4": {
+      "$type": "color",
+      "$value": "#0E7C78"
+    },
+    "region5": {
+      "$type": "color",
+      "$value": "#8E2E8C"
+    },
+    "region6": {
+      "$type": "color",
+      "$value": "#2F6FDB"
+    }
+  },
+  "space": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "maxContentWidth": {
+      "$type": "dimension",
+      "$value": "720px"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "22px"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "16px"
+    }
+  },
+  "border": {
+    "signature": {
+      "$type": "dimension",
+      "$value": "1.5px",
+      "$description": "ink outline"
+    },
+    "inkShadowDepth": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "hard, unblurred shadow in color.ink, y offset only"
+    }
+  },
+  "control": {
+    "buttonMinHeight": {
+      "$type": "dimension",
+      "$value": "52px"
+    },
+    "tapTargetMin": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "navigationBarHeight": {
+      "$type": "dimension",
+      "$value": "72px"
+    }
+  },
+  "typography": {
+    "displaySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Anek Bangla",
+        "fontSize": "34px",
+        "lineHeight": 1.15,
+        "fontWeight": 800
+      }
+    },
+    "headlineMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Anek Bangla",
+        "fontSize": "30px",
+        "lineHeight": 1.2,
+        "fontWeight": 800
+      }
+    },
+    "headlineSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Anek Bangla",
+        "fontSize": "24px",
+        "lineHeight": 1.25,
+        "fontWeight": 800
+      }
+    },
+    "titleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Anek Bangla",
+        "fontSize": "21px",
+        "lineHeight": 1.3,
+        "fontWeight": 700
+      }
+    },
+    "titleMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "16px",
+        "lineHeight": 1.5,
+        "fontWeight": 600
+      }
+    },
+    "titleSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "14px",
+        "lineHeight": 1.43,
+        "fontWeight": 600
+      }
+    },
+    "bodyLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "17px",
+        "lineHeight": 1.6,
+        "fontWeight": 400
+      }
+    },
+    "bodyMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "15px",
+        "lineHeight": 1.55,
+        "fontWeight": 400
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "13px",
+        "lineHeight": 1.5,
+        "fontWeight": 400
+      }
+    },
+    "labelLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "15px",
+        "lineHeight": 1.33,
+        "fontWeight": 700
+      }
+    },
+    "labelMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "13px",
+        "lineHeight": 1.38,
+        "fontWeight": 500
+      }
+    },
+    "labelSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter (Noto Sans Bengali for Bangla)",
+        "fontSize": "12px",
+        "lineHeight": 1.33,
+        "fontWeight": 500
+      }
+    },
+    "reading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Tiro Bangla",
+        "fontSize": "19px",
+        "lineHeight": 1.75,
+        "fontWeight": 400
+      }
+    }
+  }
+}
