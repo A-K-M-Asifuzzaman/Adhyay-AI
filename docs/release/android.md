@@ -2,20 +2,20 @@
 
 This supersedes the Android part of [`docs/phase-b2/RELEASE-BUILD.md`](../phase-b2/RELEASE-BUILD.md).
 
-## What exists now (built 2026-11-28, verified on the Android 16 emulator)
+## What exists now (rebuilt 2026-11-28 in B4-R1 with the corrected Home wording, verified on the Android 16 emulator)
 
 | Artifact | Mode | Signed by | Talks to | Verified |
 |---|---|---|---|---|
 | `adhyay-1.0.0+2-release-TEST-debug-signed.apk` (60.4 MB) | **release** (AOT, R8, tree-shaken) | **Android Debug key**, so it is a TEST build | Nothing: uses the bundled self-authored demo book (default `ADHYAY_DATA_SOURCE=demo`); no sign-in | Installs and launches; Home, Learn and the demo teacher render; no crash in logcat |
-| `adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk` (84.6 MB) | **profile** (AOT; release-like performance; plain HTTP allowed) | **Android Debug key**, so it is a DEMO build | Local FastAPI at `127.0.0.1:8000` and the Auth Emulator at `:9099`, through `adb reverse` | Installs, launches, shows the development sign-in notice; the full journeys pass on the same configuration (see the completion report) |
+| `adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk` (107.1 MB) | **profile** (AOT; release-like performance; plain HTTP allowed) | **Android Debug key**, so it is a DEMO build | Local FastAPI at `127.0.0.1:8000` and the Auth Emulator at `:9099`, through `adb reverse` | Installs, launches, shows the development sign-in notice; the full journeys pass on the same configuration (see the completion report) |
 
-**Location:** `/Volumes/ssd(mac)2/Adhyay-Workspace/apk-artifacts/`, outside the repository. APKs are not committed.
+**Location:** `/Volumes/ssd(mac)2/Adhyay-Workspace/apk-artifacts/`, outside the repository, with `SHA256SUMS.txt`. The B4 builds with the old Home wording are kept in `superseded-22fdf2e/`. APKs are not committed. Owner signing procedure: [`APK-SIGNING.md`](APK-SIGNING.md).
 
 **SHA-256:**
 
 ```
-a51bab7dcfa97c5431bd34a8ad76004d1d037c12f0b0c668ee77b1d61f42dd33  adhyay-1.0.0+2-release-TEST-debug-signed.apk
-05a268de92cd32876f4e8349eafa27086e4152d576e4a284cecc6150b1bac72b  adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk
+fe3230683db1a741ff0a8bb301fcf81ead08438225c3c724fbf365b38918becd  adhyay-1.0.0+2-release-TEST-debug-signed.apk
+2394d0b9de2bd6cb33b43af7824ec68ac1024087fd30016f9285237e36378d75  adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk
 ```
 
 **`apksigner verify --print-certs` reports for both:** `CN=Android Debug, O=Android, C=US`.
