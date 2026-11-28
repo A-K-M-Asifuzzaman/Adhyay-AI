@@ -228,6 +228,7 @@ class OpenAIEmbedder:
 class Doc:
     id: str
     text: str
+    revision_id: str = ""  # stored with the vector, so a source's vectors can be removed
 
 
 def point_id(doc: Doc) -> str:
@@ -271,10 +272,24 @@ class VectorIndex:
         self.client.upsert(
             self.collection,
             [
-                models.PointStruct(id=i, vector=v, payload={"doc_id": d.id})
+                models.PointStruct(
+                    id=i, vector=v, payload={"doc_id": d.id, "revision_id": d.revision_id}
+                )
                 for (i, d), v in zip(todo, vectors)
             ],
         )
+
+    def count(self, revision_id: str) -> int:
+        from qdrant_client import models
+
+        if not self.client.collection_exists(self.collection):
+            return 0
+        flt = models.Filter(
+            must=[
+                models.FieldCondition(key="revision_id", match=models.MatchValue(value=revision_id))
+            ]
+        )
+        return self.client.count(self.collection, count_filter=flt, exact=True).count
 
     async def search(self, query: str, docs: Sequence[Doc], limit: int) -> list[tuple[str, float]]:
         from qdrant_client import models
@@ -438,6 +453,7 @@ def retrieval_documents(evidence: Sequence[Evidence]) -> list[Doc]:
                 titles.get(e.page.id, [])
                 + [e.page.original_text[e.block.span_start : e.block.span_end]]
             ),
+            getattr(getattr(e, "revision", None), "id", ""),
         )
         for e in evidence
         if e.block.kind != "heading" or e.page.id not in body_pages

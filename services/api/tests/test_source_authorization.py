@@ -212,6 +212,9 @@ def test_a_review_package_round_trips_without_touching_the_source(connection, bl
     rev = result["revision_id"]
     out = tmp_path / "package"
     with session(connection) as db, db.begin():
+        with pytest.raises(ReviewError, match="local processing"):
+            review.package(db, rev, out, images=False)  # the right is pending
+        review.authorize(db, rev, "test reviewer", "test fixture", local_processing="granted")
         assert review.package(db, rev, out, pages=[0, 5, 13], images=False) == 3
     import json
 
@@ -227,3 +230,67 @@ def test_a_review_package_round_trips_without_touching_the_source(connection, bl
         assert review.import_package(db, out, "teacher") == {"recorded": 1, "left_unreviewed": 2}
         assert review.status(db, rev)["pages_reviewed"] == 1
     assert sources.blob_path(result["source_sha256"]).read_bytes() == scanned_pdf()
+
+
+def test_an_external_embedder_counts_as_sending_text_to_a_third_party(connection, blob_dir):  # noqa: F811
+    from services.api.retrieval import HybridRetriever, VectorIndex
+
+    class ExternalEmbedder:
+        external, model, calls = True, "external-embedder", 0
+
+        async def embed(self, texts):
+            ExternalEmbedder.calls += 1
+            raise AssertionError("no text may be embedded by a third party without the right")
+
+    result = imported(connection, blob_dir)  # displayed; third-party AI processing pending
+    with client_for(connection, blob_dir) as c:
+        c.app.state.retriever = HybridRetriever(VectorIndex(ExternalEmbedder()))
+        sid = c.post(
+            "/v1/tutor/sessions",
+            json={"scope": scope(result), "mode": "explain"},
+            headers=headers("a", "az-emb-s-01"),
+        ).json()["data"]["id"]
+        turn = c.post(
+            f"/v1/tutor/sessions/{sid}/turns",
+            json={"question": "What changes when water is heated?", "language": "en"},
+            headers=headers("a", "az-emb-t-01"),
+        )
+    assert turn.status_code == 403 and ExternalEmbedder.calls == 0
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["services.ingestion.nctb", "ocr", "--data", "x"],
+        ["services.ingestion.nctb", "chunk", "--data", "x"],
+        ["services.ingestion.importer", "--data", "x", "--token", "t", "--database-url", "u",
+         "--blob-dir", "b"],
+    ],
+)  # fmt: skip
+def test_nctb_tools_refuse_new_processing_without_written_permission(argv):
+    import importlib
+
+    module = importlib.import_module(argv[0])
+    with pytest.raises(SystemExit, match="evidence"):
+        module.main(argv[1:])
+
+
+def test_nctb_chunks_are_never_indexed_without_the_rights_database(tmp_path):
+    import asyncio
+    import json
+    from argparse import Namespace
+
+    from services.api.retrieval import HashEmbedder
+    from services.ingestion.index import index
+
+    chunks = tmp_path / "chunks.jsonl"
+    row = {
+        "id": "t-p0-c0",
+        "text": "x",
+        "token": "t",
+        "egov_url": "https://drive.egovcloud.gov.bd/x",
+    }
+    chunks.write_text(json.dumps(row) + "\n")
+    a = Namespace(chunks=chunks, qdrant_path=tmp_path / "q", qdrant_url=None, limit=None)
+    with pytest.raises(SystemExit, match="local-processing right"):
+        asyncio.run(index(a, HashEmbedder()))

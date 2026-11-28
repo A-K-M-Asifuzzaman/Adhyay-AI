@@ -6,6 +6,8 @@
     python -m services.ingestion.review authorize --database-url URL --revision ID \
         --reviewer NAME --evidence TEXT [--technical-status S] [--student-display granted] ...
     python -m services.ingestion.review status    --database-url URL --revision ID
+    python -m services.ingestion.review purge     --database-url URL --blob-dir DIR \
+        --revision ID --reviewer NAME --evidence TEXT [--qdrant-path DIR] [--receipt FILE]
 
 A package holds, per page, the page image, its OCR text, quality flags, formula-like lines,
 book identity, chapter and printed page, and blank `decision` / `correction` fields for a
@@ -17,6 +19,11 @@ the PDF or the stored OCR text. A decision is applied only to the exact page tex
 saw. Nothing is approved automatically: an OCR confidence score never stands in for a person.
 A corrected or excluded page keeps its revision out of `technically_validated`; the correction
 is applied by importing a new revision.
+
+Making a review package processes the book's content, so for an official book it needs the
+local-processing right. `purge` carries out a deletion request: it removes the revision, its
+pages, blocks, review trail, tutor and practice records that quote it, its vectors and (if no
+other revision uses it) its PDF, and writes a receipt, since the audit rows go with it.
 """
 
 import argparse
@@ -195,6 +202,8 @@ def package(
 ) -> int:
     """Write one JSON (and PNG) per page for a reviewer. Returns the number of pages written."""
     r = _revision(db, revision_id)
+    if r.source_kind == "official_pdf" and r.rights_local_processing != "granted":
+        raise ReviewError("local processing of this book is not authorised; record the right first")
     query = select(PageRow).where(PageRow.revision_id == revision_id)
     if pages is not None:
         query = query.where(PageRow.pdf_page_index.in_(pages))
@@ -260,12 +269,86 @@ def import_package(db: Session, path: Path, reviewer: str) -> dict:
     return {"recorded": done, "left_unreviewed": skipped}
 
 
+def forget_vectors(client, revision_id: str, token: str | None) -> int:
+    """Delete the revision's vectors from every collection (app collections store the revision,
+    ingestion collections the book's token). Returns how many remain (0 when done)."""
+    from qdrant_client import models
+
+    keys = [("revision_id", revision_id)] + ([("token", token)] if token else [])
+    flt = models.Filter(
+        should=[models.FieldCondition(key=k, match=models.MatchValue(value=v)) for k, v in keys]
+    )
+    remaining = 0
+    for c in client.get_collections().collections:
+        client.delete(c.name, points_selector=flt)
+        remaining += client.count(c.name, count_filter=flt, exact=True).count
+    return remaining
+
+
+def purge(db: Session, revision_id: str, reviewer: str, evidence: str, qdrant=None) -> dict:
+    """Delete a revision and everything derived from it. Returns a receipt to keep."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import delete
+
+    from services.api.practice import AnswerRow, AssessmentRow, AttemptRow, QuestionRow
+    from services.api.progress import LearningEventRow
+    from services.api.sources import TutorSessionRow, TutorTurnRow
+
+    r = _revision(db, revision_id)
+    if not reviewer.strip() or not evidence.strip():
+        raise ReviewError("a deletion needs a named reviewer and written evidence")
+    assessments = select(AssessmentRow.id).where(AssessmentRow.revision_id == r.id)
+    attempts = select(AttemptRow.id).where(AttemptRow.assessment_id.in_(assessments))
+    questions = select(QuestionRow.id).where(QuestionRow.revision_id == r.id)
+    sessions = select(TutorSessionRow.id).where(TutorSessionRow.revision_id == r.id)
+    pages = select(PageRow.id).where(PageRow.revision_id == r.id)
+    counts = {}
+    for name, stmt in [
+        ("practice_answers", delete(AnswerRow).where(
+            AnswerRow.attempt_id.in_(attempts) | AnswerRow.question_id.in_(questions))),
+        ("practice_attempts", delete(AttemptRow).where(AttemptRow.id.in_(attempts))),
+        ("practice_assessments", delete(AssessmentRow).where(AssessmentRow.revision_id == r.id)),
+        ("practice_questions", delete(QuestionRow).where(QuestionRow.revision_id == r.id)),
+        ("learning_events", delete(LearningEventRow).where(LearningEventRow.revision_id == r.id)),
+        ("tutor_turns", delete(TutorTurnRow).where(TutorTurnRow.session_id.in_(sessions))),
+        ("tutor_sessions", delete(TutorSessionRow).where(TutorSessionRow.revision_id == r.id)),
+        ("source_blocks", delete(BlockRow).where(BlockRow.page_id.in_(pages))),
+        ("source_pages", delete(PageRow).where(PageRow.revision_id == r.id)),
+        ("source_chapters", delete(ChapterRow).where(ChapterRow.revision_id == r.id)),
+        ("source_reviews", delete(ReviewRow).where(ReviewRow.revision_id == r.id)),
+    ]:  # fmt: skip
+        counts[name] = db.execute(stmt.execution_options(synchronize_session=False)).rowcount
+    sha, store = r.source_sha256, r.pdf_store
+    token = r.book_id.rsplit("-", 1)[-1] if r.source_kind == "official_pdf" else None
+    db.delete(r)
+    db.flush()
+    shared = db.scalar(select(RevisionRow.id).where(RevisionRow.source_sha256 == sha).limit(1))
+    pdf_deleted = False
+    if store == "blob" and shared is None:
+        path = sources.blob_path(sha)
+        if path.exists():
+            path.unlink()
+            pdf_deleted = True
+    remaining = forget_vectors(qdrant, revision_id, token) if qdrant is not None else None
+    return {
+        "revision_id": revision_id,
+        "source_sha256": sha,
+        "deleted_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "reviewer": reviewer,
+        "evidence": evidence,
+        "rows_deleted": counts,
+        "pdf_deleted": pdf_deleted,
+        "vectors_remaining": remaining,
+    }
+
+
 def main(argv=None) -> None:
     from services.api.db import make_sessions
 
     p = argparse.ArgumentParser(prog="services.ingestion.review")
     sub = p.add_subparsers(dest="command", required=True)
-    for name in ("package", "import", "authorize", "status"):
+    for name in ("package", "import", "authorize", "status", "purge"):
         s = sub.add_parser(name)
         s.add_argument("--database-url", required=True)
         if name != "import":
@@ -287,6 +370,12 @@ def main(argv=None) -> None:
     au.add_argument("--approved", choices=("true", "false"))
     for k in RIGHTS:
         au.add_argument(f"--{k.replace('_', '-')}", choices=("pending", "granted", "denied"))
+    pu = sub.choices["purge"]
+    pu.add_argument("--blob-dir", type=Path, required=True)
+    pu.add_argument("--reviewer", required=True)
+    pu.add_argument("--evidence", required=True, help="the deletion request and who made it")
+    pu.add_argument("--qdrant-path", type=Path, help="local Qdrant whose vectors to remove")
+    pu.add_argument("--receipt", type=Path, help="write the receipt here as well")
     a = p.parse_args(argv)
     with make_sessions(a.database_url)() as db, db.begin():
         if a.command == "package":
@@ -302,6 +391,16 @@ def main(argv=None) -> None:
                 db, a.revision, a.reviewer, a.evidence, a.technical_status, approved, **rights
             )
             result = status(db, a.revision)
+        elif a.command == "purge":
+            sources.BLOB_DIR = a.blob_dir
+            qdrant = None
+            if a.qdrant_path:
+                from qdrant_client import QdrantClient
+
+                qdrant = QdrantClient(path=str(a.qdrant_path))
+            result = purge(db, a.revision, a.reviewer, a.evidence, qdrant)
+            if a.receipt:
+                a.receipt.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
         else:
             result = status(db, a.revision)
     print(json.dumps(result, ensure_ascii=False, indent=1))

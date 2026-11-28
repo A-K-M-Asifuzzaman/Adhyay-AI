@@ -217,7 +217,13 @@ def main(argv=None) -> None:
         action="store_true",
         help="mark it approved so a local app can show it; NOT clearance to publish",
     )
+    p.add_argument("--reviewer", help="who records the local-processing permission")
+    p.add_argument(
+        "--local-processing-evidence", help="NCTB's written permission for local processing"
+    )
     a = p.parse_args(argv)
+    if not (a.local_processing_evidence or "").strip() or not (a.reviewer or "").strip():
+        raise SystemExit("importing an NCTB book needs --reviewer and --local-processing-evidence")
     sources.BLOB_DIR = a.blob_dir
     manifest = json.loads((a.data / "manifest.json").read_text())
     meta = next(f for f in manifest["files"] if f["token"] == a.token)
@@ -234,6 +240,12 @@ def main(argv=None) -> None:
             ocr=ocr,
             approved=a.approve_for_local_review,
         )
+        from services.ingestion.review import authorize
+
+        authorize(
+            db, result["revision_id"], a.reviewer, a.local_processing_evidence,
+            local_processing="granted",
+        )  # fmt: skip
     print(json.dumps(result, indent=1))
 
 

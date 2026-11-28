@@ -125,13 +125,17 @@ async def create_turn(
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
     provider = request.app.state.tutor_provider
-    if getattr(provider, "external", False) and not may_send_to_ai(r):
+    retriever = request.app.state.retriever
+    embedder = getattr(getattr(retriever, "index", None), "embedder", None)
+    # Both the answering model and the embedder may send the book's text to a third party.
+    external = any(getattr(x, "external", False) for x in (provider, embedder))
+    if external and not may_send_to_ai(r):
         # Fail closed before any text leaves the server: this source is not licensed for it.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for AI processing.")
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     try:
         async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
-            retrieved = request.app.state.retriever.retrieve(body.question, records)
+            retrieved = retriever.retrieve(body.question, records)
             if inspect.isawaitable(retrieved):
                 retrieved = await retrieved
             # Generate only from evidence the OCR quality gate trusts; if nothing trusted

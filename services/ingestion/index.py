@@ -14,7 +14,8 @@ chunk is present exactly once with its current text hash, payload and vector siz
 orphan points remain. Duplicate chunk IDs stop the run.
 
 `--database-url` limits indexing to books whose revision allows the use: local processing for
-the local hash embedder, third-party AI processing for OpenAI. Paid embedding (--embedder
+the local hash embedder, third-party AI processing for OpenAI. NCTB chunks (they carry their
+official link) are never indexed without it. Paid embedding (--embedder
 openai) always needs it, plus --ledger-url and --cap-usd, and goes through the same
 fail-closed spend ledger as the app. Full-corpus paid indexing is not approved.
 """
@@ -60,7 +61,7 @@ def authorized_tokens(database_url: str, use: str) -> set[str]:
         ok = (
             may_send_to_ai
             if use == "third_party_ai"
-            else lambda r: r.rights_local_processing != "denied"
+            else lambda r: r.rights_local_processing == "granted"
         )
         return {r.book_id.rsplit("-", 1)[-1] for r in rows if ok(r)}
 
@@ -72,6 +73,8 @@ def select_chunks(a, use: str) -> tuple[list[dict], int]:
     if url is None:
         if use == "third_party_ai":
             raise SystemExit("sending text to an external embedder needs --database-url")
+        if any("egov_url" in c for c in chunks):  # official NCTB chunks
+            raise SystemExit("indexing NCTB chunks needs --database-url (local-processing right)")
         return chunks, 0
     allowed = authorized_tokens(url, use)
     kept = [c for c in chunks if c["token"] in allowed]

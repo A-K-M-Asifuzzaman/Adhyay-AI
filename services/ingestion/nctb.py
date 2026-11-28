@@ -576,7 +576,17 @@ def main(argv=None) -> None:
     p.add_argument(
         "--lang", help="re-OCR --only files with this Tesseract language (keeps the old result)"
     )
+    p.add_argument(
+        "--local-processing-evidence",
+        help="NCTB's written permission for local processing (required by ocr and chunk)",
+    )
     a = p.parse_args(argv)
+    if a.command in ("ocr", "chunk") and not (a.local_processing_evidence or "").strip():
+        # Local processing (use A) is pending for every NCTB book: making new OCR text or chunks
+        # needs the written permission, recorded here and in each imported revision's rights.
+        raise SystemExit(
+            f"{a.command} creates new derived NCTB text: pass --local-processing-evidence"
+        )
     if a.command == "manifest":
         manifest(a.data)
     elif a.command == "fetch":
