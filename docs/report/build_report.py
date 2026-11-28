@@ -181,9 +181,9 @@ def main():
     architecture()
     screenshots_strip(["android/journey/05-answer.png", "android/journey/06-verified-source-pdf.png",
                        "android/journey/08-unsupported.png"], "teacher-android.png")
-    screenshots_strip(["ios/b2/b2-07-result.png", "ios/b2/b2-08-progress.png",
-                       "ios/b2/b2-12-offline-reader.png", "ios/b2/b2-09-photo.png"], "features-ios.png")
-    screenshots_strip(["ios/ipad/tablet-02-answer-beside-sources.png"], "ipad.png", 900)
+    screenshots_strip(["ios/features/07-result.png", "ios/features/08-progress.png",
+                       "ios/features/12-offline-reader.png", "ios/features/09-photo.png"], "features-ios.png")
+    screenshots_strip(["ipad/tablet-02-answer-beside-sources.png"], "ipad.png", 900)
     md = HERE / "REPORT.md"
     out = HERE / "Adhyay-CSE464-Final-Report"
     subprocess.run(["pandoc", str(md), "-o", f"{out}.docx", "--resource-path", str(HERE),

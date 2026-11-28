@@ -52,20 +52,20 @@ uv run python -m services.ingestion.demo_rehearsal --database-url postgresql+psy
 | 1 | Startup and login | Launch, point out the development sign-in notice, then create an account. Show the error for a wrong password | `android/journey/01-sign-in.png` |
 | 2 | Select a class | Class 6 → English (or Bangla) → subject | `02-choose-class.png` |
 | 3 | Find a book | Library shows the book labelled **Demonstration (not NCTB)** | `03-catalogue.png` |
-| 4 | Open a chapter | Chapter list with the woven progress knots | `b2/b2-01-learn-download.png` |
+| 4 | Open a chapter | Chapter list with the woven progress knots | `features/01-learn-download.png` |
 | 5 | Read the original PDF | Section text beside the original page; pinch to zoom | `04-reader.png` |
 | 6 | Ask the AI Teacher | Ask "Describe the two changes of state." (Bangla book: questions 10–14 in `docs/demo/demo-questions.json`) | `05-answer.png` |
 | 7 | Grounded answer | Show the [n] marks, "From N pages of the book", and the **Demonstration** label | `05-answer.png` |
 | 8 | Open the cited page | Tap a source to see the **printed page label** (D-8 = PDF page 2), "quote matches this page exactly", and the highlighted span | `06-verified-source-pdf.png` |
 | 9 | Unsupported question | Ask "Why is the sky blue?" | `08-unsupported.png` |
 | 10 | Honest abstention | "Your book doesn't answer this": no sources, no guess | `08-unsupported.png` |
-| 11 | Practice set | Practice → start set → answer the questions → submit | `b2/b2-03…06` |
-| 12 | Server-graded results | Score as text and diamond tally, explanations with source pages. The answer key is never on the device | `b2/b2-07-result.png` |
-| 13 | Progress | Continue reading, completed chapters, recent scores (counts, not mastery) | `b2/b2-08-progress.png` |
-| 14 | Download a book | Learn → "Download for offline reading" | `b2/b2-02-downloaded.png` |
-| 15 | Offline reading | **Stop the API (Ctrl-C in terminal 2)**, reopen the book and its original page | `b2/b2-11…13-offline-*.png` |
-| 16 | Photo question | AI Teacher → camera icon → take or choose a photo. It is saved **on the device only**, labelled "awaiting AI image support"; **no AI reads photos yet** | `b2/b2-09-photo.png` |
-| + | Tablet | iPad: the answer beside its sources | `ios/ipad/` |
+| 11 | Practice set | Practice → start set → answer the questions → submit | `features/03…06` |
+| 12 | Server-graded results | Score as text and diamond tally, explanations with source pages. The answer key is never on the device | `features/07-result.png` |
+| 13 | Progress | Continue reading, completed chapters, recent scores (counts, not mastery) | `features/08-progress.png` |
+| 14 | Download a book | Learn → "Download for offline reading" | `features/02-downloaded.png` |
+| 15 | Offline reading | **Stop the API (Ctrl-C in terminal 2)**, reopen the book and its original page | `features/11…13-offline-*.png` |
+| 16 | Photo question | AI Teacher → camera icon → take or choose a photo. It is saved **on the device only**, labelled "awaiting AI image support"; **no AI reads photos yet** | `features/09-photo.png` |
+| + | Tablet | iPad: the answer beside its sources | `ipad/` |
 | + | Banglish | Bangla book, ask `rongdhonu kivabe toiri hoy?`. Then say the limitation: about half or more of valid Banglish questions are still refused | `docs/rag/PHASE-B3-R2-FINAL-REPORT.md` |
 
 ## If something fails
