@@ -116,19 +116,29 @@ Date: ______________
 
 **Adhyay project: NCTB 2026 secondary textbooks**
 
-| Use | Permitted | Not permitted | Conditions |
-|---|---|---|---|
-| A. Local processing | ☐ | ☐ | |
-| B. Processing by OpenAI's API | ☐ | ☐ | |
-| C. Display of excerpts and page images to students | ☐ | ☐ | |
-| D. PDF download and offline copies on students' phones | ☐ | ☐ | |
-| Pilot only (three books, at most 20 test users, this term) | ☐ | ☐ | |
+Please mark each use separately. A use left blank will be treated as not permitted.
 
-Books covered: ☐ all 162 files   ☐ only the pilot books   ☐ other: ______________
+| Use | Permitted | Not permitted | From (date) | Until (date) |
+|---|---|---|---|---|
+| A. Local processing on the project computer | ☐ | ☐ | | |
+| B. Processing by OpenAI's API (text only) | ☐ | ☐ | | |
+| C. Showing excerpts to students in the app | ☐ | ☐ | | |
+| D. PDF download or offline copies on students' phones | ☐ | ☐ | | |
 
-Valid until: ______________
+**Books covered:** ☐ all 162 files  ☐ only the three pilot books  ☐ these books: ______________
 
-Attribution wording required: ______________________________
+**Who may use the app with this material (for C and D):** ☐ the project team only  ☐ the team and at most 20 test users  ☐ any student
+
+**Conditions for C (excerpts):**
+- Longest excerpt shown at a time, in characters or words (blank = no limit): ________
+- May whole pages (text and page image) be shown? ☐ yes  ☐ no, excerpts only
+- Attribution wording to show with every excerpt: ______________________________
+
+**Conditions for B (AI processing):** services permitted: ☐ OpenAI only  ☐ other: ______________
+
+**Conditions for D (redistribution):** ☐ offline reading inside the app only  ☐ full PDF download also permitted
+
+**Other conditions or restrictions:** ______________________________
 
 Name, post and signature: ______________________________   Date: ____________
 

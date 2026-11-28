@@ -5,7 +5,7 @@ This guide is for the people who check textbook pages before the app may use the
 1. **Page review.** Decide, page by page, whether the text the app stored from a scan is correct.
 2. **Reference transcription.** Type out 100 sample pages exactly, so the project can measure how accurate its text recognition really is.
 
-Work on NCTB books starts only after NCTB has given written permission for local processing and the project owner has recorded it. Until then, you practise on the self-authored rehearsal books. The tools refuse NCTB books that lack the permission.
+Work on NCTB books starts only after NCTB has given written permission for local processing and the project owner has recorded it as a grant for that exact book file. Until then, you practise on the self-authored rehearsal books. The tools refuse any book without a current grant.
 
 Review material contains textbook text. Keep it on the project computer. Do not upload it, email it, paste it into chat or AI tools, or put it in Git.
 
@@ -57,11 +57,38 @@ Most recognition errors that change meaning are in numbers and formulas. On ever
 - **Diagrams.** Labels are read, but not what they point to. If the page's meaning depends on the diagram, choose `exclude`.
 - **Chemistry.** Check element symbols, charges and arrows (→, ⇌) character by character.
 
-### The two-person rule
+### Assignments, the two-person rule and adjudication
 
-A page marked `needs_second_reviewer` has text the quality gate did not trust: numbers, formulas, tables or labels. It needs `accept` decisions from **two different people**, made independently. If anyone records `correct` or `exclude` on it, the check starts over.
+The coordinator assigns pages before review, by stage (usually one chapter at a time):
 
-A book can become technically validated only when every page is accepted, and every flagged page by two people. Corrected or excluded pages are applied by importing a new revision of the book, which is then reviewed again where it changed.
+```
+python -m services.ingestion.review assign --database-url URL --revision REVISION \
+    --stage "science8-stage3" --assigned-by "Coordinator's full name" \
+    --first "Reviewer A,Reviewer B" --second "Reviewer C" --chapter CHAPTER_ID
+```
+
+Every page gets a **first** reviewer. Every page marked `needs_second_reviewer` (numbers, formulas, tables or labels the quality gate did not trust) also gets a **second** reviewer, always a different person. Once a page is assigned, only its assigned people can record decisions on it, in their role.
+
+Your latest decision on a page is your vote. You can change it by recording a new decision; the earlier one stays in the record.
+
+| Votes on the page | State |
+|---|---|
+| none | unreviewed |
+| first reviewer accepted a flagged page, no second vote yet | waiting for the second check |
+| all accept (two people for a flagged page) | **accepted** |
+| one accepts and another corrects or excludes | **disputed** |
+| all correct or exclude | corrected or excluded: needs a new revision |
+
+A disputed page goes to an **adjudicator**: a third person who has not voted on that page and is not assigned to it.
+
+```
+python -m services.ingestion.review adjudicator --database-url URL --revision REVISION \
+    --page N --reviewer "Adjudicator's full name" --assigned-by "Coordinator's full name"
+```
+
+The adjudicator checks the image and decides. Their decision settles the dispute. An adjudicator cannot be assigned to a page that is not disputed, so the role can never stand in for the second reviewer.
+
+A book can become technically validated only when **every** page is accepted. Progress is shown per chapter (`review progress`) for planning, but a chapter is never approved on its own. Corrected or excluded pages are applied by importing a new revision of the book, which is then reviewed again where it changed.
 
 ### Chapter and page numbers
 

@@ -1,5 +1,7 @@
 # RAG pilot activation readiness
 
+> Rights are now recorded as conditional grants, and the rights commands in this report's checklist have changed. Use `PHASE-D-R1-RIGHTS-CONDITIONS-REPORT.md` and `PERMISSION-RESPONSE-GUIDE.md` for the current ones.
+
 Date: 2026-11-28. This report covers what must be true before the AI Teacher can use NCTB textbooks: the three-book pilot, the human review operations, the full RAG pipeline (rehearsed end to end on self-authored books), rights enforcement, costs, and the exact activation steps.
 
 No NCTB text, OCR output or page image was sent anywhere, no NCTB content was processed further, and no OpenAI call was made. Network reads were limited to public pages: OpenAI's pricing page and NCTB's officers directory. Every pipeline check used self-authored books and mocked OpenAI endpoints.
