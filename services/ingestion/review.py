@@ -539,6 +539,25 @@ def forget_vectors(client, revision_id: str, token: str | None) -> int:
     return remaining
 
 
+def withdraw_vectors(db: Session, g, qdrant_path: Path) -> int:
+    """Delete the vectors of every revision of the grant's file (searches never use them once
+    the grant is revoked; this removes the data too)."""
+    from qdrant_client import QdrantClient
+
+    client = QdrantClient(path=str(qdrant_path))
+    try:
+        revisions = db.scalars(
+            select(RevisionRow).where(
+                RevisionRow.book_id == g.book_id, RevisionRow.source_sha256 == g.source_sha256
+            )
+        ).all()
+        token = g.book_id.rsplit("-", 1)[-1] if g.book_id.startswith("nctb-") else None
+        ids = [r.id for r in revisions] or [""]
+        return sum(forget_vectors(client, rid, token) for rid in ids)
+    finally:
+        client.close()
+
+
 def purge(db: Session, revision_id: str, reviewer: str, evidence: str, qdrant=None) -> dict:
     """Delete a revision and everything derived from it, and revoke its grants. Returns a
     receipt to keep (the review trail is deleted with the revision)."""
@@ -652,6 +671,9 @@ def main(argv=None) -> None:
     rv.add_argument("--grant", type=int, required=True)
     rv.add_argument("--by", required=True)
     rv.add_argument("--reason", required=True)
+    rv.add_argument(
+        "--qdrant-path", type=Path, help="also delete vectors made under a processing grant"
+    )
     pk = sub.choices["package"]
     pk.add_argument("--blob-dir", type=Path, required=True)
     pk.add_argument("--out", type=Path, required=True)
@@ -709,6 +731,8 @@ def main(argv=None) -> None:
         elif a.command == "revoke":
             g = rights.revoke(db, a.grant, a.by, a.reason)
             result = {"grant_id": g.id, "revoked_at": g.revoked_at.isoformat()}
+            if a.qdrant_path and g.use in ("local_processing", "third_party_ai"):
+                result["vectors_remaining"] = withdraw_vectors(db, g, a.qdrant_path)
         elif a.command == "package":
             sources.BLOB_DIR = a.blob_dir
             pages = [int(x) for x in a.pages.split(",")] if a.pages else None

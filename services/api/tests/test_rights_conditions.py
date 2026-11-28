@@ -413,3 +413,26 @@ def test_an_embedding_run_stops_sending_a_book_whose_grant_is_withdrawn(tmp_path
     run = asyncio.run(indexer.index(a, External()))
     assert run["withdrawn_during_run"] == 3 and run["added"] == 3
     assert all(t.startswith("kept") for t in External.sent)
+
+
+def test_revoking_a_processing_grant_can_delete_its_vectors(connection, blob_dir, tmp_path):  # noqa: F811
+    import asyncio
+
+    from qdrant_client import QdrantClient
+
+    from services.api.retrieval import Doc, HashEmbedder, VectorIndex
+    from services.ingestion import review
+
+    rev = imported(connection, blob_dir, approved=False)["revision_id"]
+    path = tmp_path / "qdrant"
+    client = QdrantClient(path=str(path))
+    index = VectorIndex(HashEmbedder(), client)
+    asyncio.run(index.ensure([Doc("b1", "this book", rev), Doc("o1", "another book", "other-rev")]))
+    client.close()
+    with session(connection) as db, db.begin():
+        g = rights.revoke(db, current(db, rev, "local_processing").id, "test owner", "withdrawn")
+        assert review.withdraw_vectors(db, g, path) == 0
+    client = QdrantClient(path=str(path))
+    index = VectorIndex(HashEmbedder(), client)
+    assert index.count(rev) == 0 and index.count("other-rev") == 1
+    client.close()
