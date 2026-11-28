@@ -150,7 +150,8 @@ def import_book(
         i, text = page["pdf_page_index"], page["text"]
         spans = chunk_page(text, CHUNK_TOKENS, enc)
         gates = [
-            gate(meta["token"], page["mean_confidence"], ocr["lang"], text[s:e]) for s, e in spans
+            gate(meta["token"], page["mean_confidence"], ocr["lang"], text[s:e], meta["title"])
+            for s, e in spans
         ]
         page_id = f"{revision_id}-p{i}"
         db.add(

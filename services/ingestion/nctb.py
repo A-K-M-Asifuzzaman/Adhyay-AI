@@ -414,7 +414,9 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
                     "ocr_lang": lang,
                     "ocr_post": OCR_POST,
                     **pending(
-                        gate(f["token"], page["mean_confidence"], lang, page["text"][s:e]),
+                        gate(
+                            f["token"], page["mean_confidence"], lang, page["text"][s:e], f["title"]
+                        ),
                         (f["token"], page["pdf_page_index"]) in review,
                     ),
                     "tokens": len(enc.encode(page["text"][s:e])),

@@ -74,6 +74,37 @@ def test_gate_excludes_low_confidence_source_limited_and_arabic():
     assert gate("tok", 95.0, "eng", "x 107 particles")["verified_eligible"] is False
 
 
+@pytest.mark.parametrize(
+    "ocr,risk",
+    [
+        ("দশমিক সংখ্যা ৩।৫ এবং ২।২৫", "danda_between_digits"),
+        ("v = u + at", "equation_unreviewed"),
+        ("ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ", "equation_unreviewed"),
+        ("সাল ১৯৯১ ২০০১\nজনসংখ্যা ১১ ১৩\nশিক্ষা ৩৫ ৪৫\nআয় ১০ ২০", "table_values"),
+    ],
+)
+def test_maths_and_table_risks_are_flagged(ocr, risk):
+    assert risk in risks(ocr)
+
+
+def test_a_latin_digit_in_a_bangla_digit_book_is_never_verified():
+    from services.ingestion.quality import BANGLA_DIGIT_BOOKS
+
+    token = sorted(BANGLA_DIGIT_BOOKS)[0]
+    flags = gate(token, 95.0, "ben", "মৌলের সংখ্যা 8টি।")["quality_flags"]
+    assert "latin_digit_in_bangla_digit_book" in flags
+    assert gate(token, 95.0, "ben", "মৌলের সংখ্যা ৪টি।")["verified_eligible"]
+    assert gate("tok", 95.0, "ben+eng", "মৌলের সংখ্যা 8টি।")["verified_eligible"]
+
+
+def test_numbers_in_maths_and_chemistry_books_wait_for_a_person():
+    sum_line = "৩ এবং ৫ এর যোগফল ৮।"
+    for title in ("গণিত", "রসায়ন", "Physics", "হিসাববিজ্ঞান", "Higher Mathematics"):
+        assert "numeric_unreviewed" in gate("tok", 95.0, "ben", sum_line, title)["quality_flags"]
+    assert gate("tok", 95.0, "ben", sum_line, "বাংলাদেশ ও বিশ্বপরিচয়")["verified_eligible"]
+    assert gate("tok", 95.0, "ben", "অধ্যায় ৩: সেট", "গণিত")["verified_eligible"]  # a heading
+
+
 # --- round trips through the real Tesseract -----------------------------------------------------
 
 needs_tesseract = pytest.mark.skipif(
