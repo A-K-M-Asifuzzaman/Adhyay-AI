@@ -2,7 +2,7 @@
 
 import asyncio
 
-from services.api.banglish import recovery_support
+from services.api.banglish import recovery_match, recovery_support, recovery_terms
 from services.api.retrieval import (
     Doc,
     HashEmbedder,
@@ -74,3 +74,26 @@ def test_bangla_instrument_question_cannot_join_unrelated_passages():
         assert HybridRetriever(index).supported(supported) and supported.admitted == ("instrument",)
 
     asyncio.run(run())
+
+
+def test_mixed_query_tolerates_one_paraphrased_topic_of_four_but_not_fewer():
+    # Synthetic text; the learner's verb "পাল্টায়" paraphrases the source's "পরিবর্তন করে".
+    # Two-letter roots stay unstemmed (বলের), or "force" would also match the verb বলে.
+    text = "স্থির চাকা বল কমায় না, তবে দিক পরিবর্তন করে।"
+    assert recovery_support("চাকা কীভাবে force এর দিক পাল্টায়", text)
+    # Three topics still need all three; two of four are not enough.
+    assert not recovery_support("চাকা force পাল্টায়", text)
+    assert not recovery_support("চাকা দিয়ে সোনা রুপা বানায়", text)
+
+
+def test_bangla_function_words_are_frame_not_topics():
+    terms, _ = recovery_terms("পাতার chlorophyll আলো দিয়ে কী করে")
+    assert "দিয়ে" not in terms and {"পাতার", "chlorophyll", "আলো"} <= set(terms)
+
+
+def test_ambiguous_bangla_endings_keep_every_candidate_stem():
+    # চাঁদের is চাঁদ + ের, not চাঁ + দের; the alias must still meet its source word.
+    assert recovery_match("moon", "চাঁদের")
+    assert recovery_match("chand", "চাঁদ")  # chandrabindu typed as "n"
+    assert recovery_match("groho", "গ্রহ")  # final inherent vowel written by learners
+    assert not recovery_match("groho", "গুহা")

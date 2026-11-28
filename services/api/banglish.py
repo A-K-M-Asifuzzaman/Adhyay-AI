@@ -11,6 +11,7 @@ Safeguards: only Latin words of Banglish questions are expanded; question words 
 original query is always kept; expansions come only from the scope's own vocabulary.
 """
 
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -331,15 +332,32 @@ CODE_SWITCH = {
     "dui": "দুটি",
     "surface": "ভূপৃষ্ঠ",
     "chlorophyll": "ক্লোরোফিল",
+    # Added from remediation development failures only (phase-b3c/development.json).
+    "acid": "এসিড",
+    "earthquake": "ভূমিকম্প",
+    "fixed": "স্থির",
+    "litmus": "লিটমাস",
+    "moon": "চাঁদ",
+    "pulley": "কপিকল",
+    "use": "ব্যবহার",
 }
-BN_FRAME = set("কী কি কেন কোথায় কীভাবে কিভাবে কীসের হয় করে করি যায় এ এর আর এবং ও বলো".split())
+BN_FRAME = set(
+    "কী কি কেন কোথায় কীভাবে কিভাবে কীসের হয় করে করি যায় এ এর আর এবং ও বলো "
+    # postpositions, determiners and request nouns: structure, like QUESTION_WORDS/REQUEST_WORDS
+    "কোন কোনটি কোনো কে জন্য থেকে দিয়ে সাথে সঙ্গে মধ্যে নিয়ে গিয়ে হলে কাজ নিয়ম".split()
+)
 UNIT_WORDS = {"second", "minute", "meter", "metre", "kg", "সেকেন্ড", "মিনিট", "মিটার"}
 
 
 @lru_cache(maxsize=8192)
-def source_stem(word: str) -> str:
-    # Strip one attested Bangla inflection, keeping the source spelling as a separate form.
-    return re.sub(r"(?<=.{3})(?:দের|গুলো|রা|কে|তে|য়ের|ের|ালে|ানো|র|ে)$", "", word)
+def source_stems(word: str) -> frozenset[str]:
+    # The word plus every reading with one attested Bangla inflection stripped. Endings are
+    # ambiguous (ছাত্রদের = ছাত্র+দের, চাঁদের = চাঁদ+ের), so keep each candidate stem.
+    suffixes = ("দের", "গুলো", "রা", "কে", "তে", "য়ের", "ের", "ালে", "ানো", "র", "ে")
+    return frozenset(
+        {word}
+        | {word.removesuffix(x) for x in suffixes if word.endswith(x) and len(word) - len(x) >= 3}
+    )
 
 
 def recovery_terms(question: str) -> tuple[list[str], bool]:
@@ -351,7 +369,11 @@ def recovery_terms(question: str) -> tuple[list[str], bool]:
 
 @lru_cache(maxsize=8192)
 def roman_forms(word: str) -> frozenset[str]:
-    forms = {phonetic(romanize(w)) for w in (word, source_stem(word))}
+    # Chandrabindu is often typed as "n" (চাঁদ -> chand).
+    sources = source_stems(word) | {word.replace("ঁ", "ন্")}
+    forms = {phonetic(romanize(w)) for w in sources}
+    # Learners usually write the final inherent vowel that romanize omits (গ্রহ -> groho).
+    forms |= {f + "o" for f in forms if f and f[-1] not in "aeiou"}
     # Romanization inserts inherent 'o' inside conjuncts that a learner may omit.
     variants = {
         form[:i] + form[i + 1 :]
@@ -367,8 +389,8 @@ def recovery_match(term: str, word: str) -> bool:
     if term == word:
         return True
     if BANGLA_WORD.fullmatch(term):
-        return source_stem(term) == source_stem(word)
-    if CODE_SWITCH.get(term) in (word, source_stem(word)):
+        return bool(source_stems(term) & source_stems(word))
+    if CODE_SWITCH.get(term) in source_stems(word):
         return True
     if not BANGLA_WORD.fullmatch(word):
         return False
@@ -393,6 +415,13 @@ def recovery_candidates(question: str, passages: list[str]) -> list[list[str]]:
     ]
 
 
+def enough_topics(found: int, total: int, comparison: bool = False) -> bool:
+    """The evidence_coverage rule (>= .75 of original topics), applied within one passage.
+    Two- and three-topic questions still need every topic; comparisons always need all.
+    """
+    return found >= 2 and found >= (total if comparison else math.ceil(0.75 * total))
+
+
 def recovery_support(question: str, text: str) -> bool:
     terms, comparison = recovery_terms(question)
     if not 2 <= len(terms) <= 12:
@@ -408,6 +437,7 @@ def recovery_support(question: str, text: str) -> bool:
             continue
         words = set(re.findall(r"[a-z]+|[ঀ-৿]+", passage.casefold()))
         matches = [{w for w in words if recovery_match(term, w)} for term in terms]
-        if all(matches) and len(set.union(*matches)) >= len(terms):
+        hit = [m for m in matches if m]
+        if enough_topics(len(hit), len(terms), comparison) and len(set().union(*hit)) >= len(hit):
             return True
     return False

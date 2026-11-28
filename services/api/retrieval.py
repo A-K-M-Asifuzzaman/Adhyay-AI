@@ -336,6 +336,7 @@ async def hybrid_rank(
     from services.api.banglish import (
         BANGLA_WORD,
         LATIN_WORD,
+        enough_topics,
         evidence_coverage,
         expansions,
         is_banglish,
@@ -395,7 +396,7 @@ async def hybrid_rank(
         # Reuse the existing lexical index. No second embedding request. The alternate
         # ranking can propose evidence but only the original question can admit it.
         alternate = recovery_candidates(question, list(text.values()))
-        if alternate and all(alternate):
+        if alternate and enough_topics(sum(map(bool, alternate)), len(alternate), comparison):
             reranked = ranked(lexical.scores([w for matches in alternate for w in matches]))
             candidates = list(dict.fromkeys(reranked[:12] + ids[:12]))
             supported = [i for i in candidates if recovery_support(question, text[i])]
