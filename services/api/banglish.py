@@ -11,12 +11,14 @@ Safeguards: only Latin words of Banglish questions are expanded; question words 
 original query is always kept; expansions come only from the scope's own vocabulary.
 """
 
+import json
 import math
 import re
 import unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
 from functools import lru_cache
+from pathlib import Path
 
 # Bangla letters -> Latin. Inherent vowel "o" is added after a consonant unless a vowel sign,
 # a virama (্) or the end of the word follows.
@@ -360,8 +362,46 @@ def source_stems(word: str) -> frozenset[str]:
     )
 
 
+def en_lemma(word: str) -> str:
+    w = word.lower()
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and re.search(r"(?:ss|x|ch|sh|o)es$", w):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not re.search(r"(?:ss|is|us)$", w):
+        return w[:-1]
+    return w
+
+
+TERMINOLOGY = Path(__file__).parent / "fixtures/terminology-demo.json"
+
+
+@lru_cache(maxsize=1)
+def terms() -> dict[str, frozenset[str]]:
+    """Verified English -> Bangla pairs from services/ingestion/terminology.py. Only source-
+    evidenced pairs (title, definition, loanword or unambiguous statistics) are loaded;
+    "review" and "rejected" rows never reach retrieval."""
+    if not TERMINOLOGY.exists():
+        return {}
+    out: dict[str, set[str]] = {}
+    for row in json.loads(TERMINOLOGY.read_text())["entries"]:
+        if row["status"] == "verified":
+            out.setdefault(row["en"], set()).add(row["bn"])
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def aliases(term: str) -> frozenset[str]:
+    key = term.replace("_", " ")
+    found = terms().get(key) or terms().get(" ".join(en_lemma(w) for w in key.split()))
+    return found or frozenset()
+
+
 def recovery_terms(question: str) -> tuple[list[str], bool]:
-    words = re.findall(r"[a-z]+|[ঀ-৿]+", unicodedata.normalize("NFC", question.casefold()))
+    text = unicodedata.normalize("NFC", question.casefold())
+    # Verified multiword English terms stay one topic ("solar system", "tectonic plates").
+    for key in sorted((k for k in terms() if " " in k), key=len, reverse=True):
+        text = re.sub(rf"\b{key.replace(' ', r's? ')}s?\b", key.replace(" ", "_"), text)
+    words = re.findall(r"[a-z_]+|[ঀ-৿]+", text)
     comparison = bool(set(words) & COMPARISON)
     frame = QUESTION_WORDS | REQUEST_WORDS | BN_FRAME | COMPARISON | {"ra", "jonno", "modhye"}
     return list(dict.fromkeys(w for w in words if w not in frame and len(w) >= 2)), comparison
@@ -372,6 +412,8 @@ def roman_forms(word: str) -> frozenset[str]:
     # Chandrabindu is often typed as "n" (চাঁদ -> chand).
     sources = source_stems(word) | {word.replace("ঁ", "ন্")}
     forms = {phonetic(romanize(w)) for w in sources}
+    # ঙ্গ romanizes as "ngg", which learners write "ng" (and phonetic folds to "n").
+    forms |= {f.replace("ng", "n") for f in forms}
     # Learners usually write the final inherent vowel that romanize omits (গ্রহ -> groho).
     forms |= {f + "o" for f in forms if f and f[-1] not in "aeiou"}
     # Romanization inserts inherent 'o' inside conjuncts that a learner may omit.
@@ -382,7 +424,21 @@ def roman_forms(word: str) -> frozenset[str]:
         for i in range(1, len(form) - 1)
         if form[i] == "o" and form[i - 1] not in "aeiou" and form[i + 1] not in "aeiou"
     }
-    return frozenset(forms | variants)
+    return frozenset({glide(f) for f in forms | variants} | forms | variants)
+
+
+def glide(form: str) -> str:
+    """The য় glide between vowels is often written as a vowel or dropped (jouar, joar)."""
+    return re.sub(r"(?<=[aeiou])[yuw](?=[aeiou])", "", form)
+
+
+def inherent_o_dropped(form: str) -> set[str]:
+    """A learner may add the inherent 'o' that the romanizer omits (shunnosthane)."""
+    return {
+        form[:i] + form[i + 1 :]
+        for i in range(1, len(form) - 1)
+        if form[i] == "o" and form[i - 1] not in "aeiou" and form[i + 1] not in "aeiou"
+    }
 
 
 def recovery_match(term: str, word: str) -> bool:
@@ -391,6 +447,9 @@ def recovery_match(term: str, word: str) -> bool:
     if BANGLA_WORD.fullmatch(term):
         return bool(source_stems(term) & source_stems(word))
     if CODE_SWITCH.get(term) in source_stems(word):
+        return True
+    # Source-verified terminology: the Bangla equivalent must itself occur in this passage.
+    if any(a in source_stems(word) for a in aliases(term)):
         return True
     if not BANGLA_WORD.fullmatch(word):
         return False
@@ -401,7 +460,14 @@ def recovery_match(term: str, word: str) -> bool:
     for suffix in ("er", "r", "e"):
         if form.endswith(suffix):
             variants.add(form.removesuffix(suffix))
-    return any(f in roman_forms(word) for f in variants if len(f) >= 3 and len(skeleton(f)) >= 2)
+    variants |= {glide(f) for f in variants}
+    if len(skeleton(form)) >= 3:
+        variants |= {v for f in list(variants) for v in inherent_o_dropped(f)}
+    # Exact folded spelling with vowels: two consonants, or four letters (upay, chaya, ovabe).
+    forms = roman_forms(word)
+    return any(
+        f in forms for f in variants if len(f) >= 3 and (len(skeleton(f)) >= 2 or len(f) >= 4)
+    )
 
 
 def recovery_candidates(question: str, passages: list[str]) -> list[list[str]]:
