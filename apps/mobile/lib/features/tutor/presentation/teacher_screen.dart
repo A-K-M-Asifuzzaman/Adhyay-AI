@@ -326,7 +326,8 @@ class _Sending extends ConsumerWidget {
 Credit _creditOf(Citation c, Book? book) => creditFor(
   sourceKind: c.sourceKind,
   attribution: c.attribution,
-  demonstrationBook: book != null && book.isDemonstration && book.id == c.bookId,
+  demonstrationBook:
+      book != null && book.isDemonstration && book.id == c.bookId,
 );
 
 /// An answer built on external text that arrived without its required credit is withheld
