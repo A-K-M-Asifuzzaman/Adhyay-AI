@@ -13,6 +13,7 @@ original query is always kept; expansions come only from the scope's own vocabul
 
 import json
 import math
+import os
 import re
 import unicodedata
 from collections import Counter
@@ -376,16 +377,34 @@ def en_lemma(word: str) -> str:
 TERMINOLOGY = Path(__file__).parent / "fixtures/terminology-demo.json"
 
 
+TERMINOLOGY_AUDIT = Path(__file__).parent / "fixtures/terminology-audit.json"
+# Evidence that names the pair in the source itself. Co-occurrence statistics alone were
+# wrong in 6 of 62 audited pairs, so they stay disabled until a teacher reviews them.
+SOURCE_EVIDENCE = {"title", "definition", "loanword"}
+
+
 @lru_cache(maxsize=1)
 def terms() -> dict[str, frozenset[str]]:
-    """Verified English -> Bangla pairs from services/ingestion/terminology.py. Only source-
-    evidenced pairs (title, definition, loanword or unambiguous statistics) are loaded;
-    "review" and "rejected" rows never reach retrieval."""
+    """English -> Bangla pairs from services/ingestion/terminology.py that retrieval may use:
+    machine status "verified", at least one source-naming evidence kind (title, definition or
+    loanword), and not disabled by the audit overlay. Statistical-only, "review" and
+    "rejected" rows never reach retrieval. ADHYAY_TERMINOLOGY_STATISTICAL=1 re-enables
+    statistical-only pairs for evaluation; audited bad pairs stay disabled regardless."""
     if not TERMINOLOGY.exists():
         return {}
+    statistical = os.environ.get("ADHYAY_TERMINOLOGY_STATISTICAL") == "1"
+    disabled = set()
+    if TERMINOLOGY_AUDIT.exists():
+        audit = json.loads(TERMINOLOGY_AUDIT.read_text())
+        disabled = {(r["en"], r["bn"]) for r in audit["disabled"]}
+        approved = audit.get("teacher_approved", [])
     out: dict[str, set[str]] = {}
+    for r in approved if TERMINOLOGY_AUDIT.exists() else []:
+        out.setdefault(r["en"], set()).add(r["bn"])  # human-reviewed, any machine status
     for row in json.loads(TERMINOLOGY.read_text())["entries"]:
-        if row["status"] == "verified":
+        if row["status"] != "verified" or (row["en"], row["bn"]) in disabled:
+            continue
+        if statistical or SOURCE_EVIDENCE & set(row["evidence"]):
             out.setdefault(row["en"], set()).add(row["bn"])
     return {k: frozenset(v) for k, v in out.items()}
 

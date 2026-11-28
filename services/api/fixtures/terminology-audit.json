@@ -1,0 +1,42 @@
+{
+ "note": "Author audit (Phase B3-R2), not teacher verification. Pairs listed here never reach retrieval, whatever their machine status. A teacher-reviewed overlay may later add 'teacher-approved' pairs. 'teacher_approved' is empty: it may be filled only from a completed instructor review form (docs/evaluation/terminology-review-form.md), with reviewer name and date per row.",
+ "disabled": [
+  {
+   "en": "build",
+   "bn": "চাপ",
+   "verdict": "incorrect",
+   "why": "চাপ means pressure/stress; learned from 'pressure/stress builds up'"
+  },
+  {
+   "en": "bulge",
+   "bn": "সমুদ্রের",
+   "verdict": "incorrect",
+   "why": "সমুদ্রের means 'of the sea'"
+  },
+  {
+   "en": "machine",
+   "bn": "সরল",
+   "verdict": "incorrect",
+   "why": "সরল means simple; 'simple machine' is সরল যন্ত্র"
+  },
+  {
+   "en": "current",
+   "bn": "প্রবাহিত",
+   "verdict": "partial",
+   "why": "প্রবাহিত means flowing; current is প্রবাহ / বিদ্যুৎ প্রবাহ"
+  },
+  {
+   "en": "effort",
+   "bn": "প্রয়োগ",
+   "verdict": "partial",
+   "why": "প্রয়োগ means application (of force), not effort"
+  },
+  {
+   "en": "vapour",
+   "bn": "জলীয়",
+   "verdict": "partial",
+   "why": "জলীয় means watery; 'water vapour' is জলীয় বাষ্প"
+  }
+ ],
+ "teacher_approved": []
+}

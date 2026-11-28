@@ -30,7 +30,7 @@ def test_ambiguous_alignments_stay_in_review_and_never_reach_retrieval():
     assert stomach and all(r["status"] == "review" for r in stomach)
     assert not aliases("stomach")
     assert not recovery_match("stomach", "পাকস্থলীতে")
-    assert recovery_match("area", "ক্ষেত্রফল") and recovery_match("sacs", "বায়ুথলি")
+    assert recovery_match("area", "ক্ষেত্রফল") and recovery_match("epicentre", "উপকেন্দ্রের")
 
 
 def test_a_terminology_match_alone_cannot_admit_a_passage():
@@ -46,3 +46,21 @@ def test_transliteration_variants_without_short_collisions():
     assert recovery_match("jouarer", "জোয়ারের") and recovery_match("potongo", "পতঙ্গের")
     assert recovery_match("shunnosthane", "শূন্যস্থানের")
     assert not recovery_match("pani", "পাশ") and not recovery_match("tara", "তার")
+
+
+def test_statistical_only_and_audited_pairs_are_disabled_by_default(monkeypatch):
+    from services.api import banglish
+
+    def reload():
+        for f in (banglish.terms, banglish.aliases, banglish.recovery_match):
+            f.cache_clear()
+
+    reload()
+    assert "sac" not in banglish.terms() and "moon" not in banglish.terms()  # statistics only
+    assert "build" not in banglish.terms() and "machine" not in banglish.terms()
+    monkeypatch.setenv("ADHYAY_TERMINOLOGY_STATISTICAL", "1")
+    reload()
+    assert "sac" in banglish.terms()
+    assert "build" not in banglish.terms() and "machine" not in banglish.terms()  # audited
+    monkeypatch.delenv("ADHYAY_TERMINOLOGY_STATISTICAL")
+    reload()
