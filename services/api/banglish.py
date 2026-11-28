@@ -390,21 +390,29 @@ def terms() -> dict[str, frozenset[str]]:
     return {k: frozenset(v) for k, v in out.items()}
 
 
+@lru_cache(maxsize=8192)
 def aliases(term: str) -> frozenset[str]:
     key = term.replace("_", " ")
     found = terms().get(key) or terms().get(" ".join(en_lemma(w) for w in key.split()))
     return found or frozenset()
 
 
-def recovery_terms(question: str) -> tuple[list[str], bool]:
+@lru_cache(maxsize=1)
+def multiword() -> list[tuple[re.Pattern, str]]:
+    keys = sorted((k for k in terms() if " " in k), key=len, reverse=True)
+    return [(re.compile(rf"\b{k.replace(' ', r's? ')}s?\b"), k.replace(" ", "_")) for k in keys]
+
+
+@lru_cache(maxsize=4096)
+def recovery_terms(question: str) -> tuple[tuple[str, ...], bool]:
     text = unicodedata.normalize("NFC", question.casefold())
     # Verified multiword English terms stay one topic ("solar system", "tectonic plates").
-    for key in sorted((k for k in terms() if " " in k), key=len, reverse=True):
-        text = re.sub(rf"\b{key.replace(' ', r's? ')}s?\b", key.replace(" ", "_"), text)
+    for pattern, joined in multiword():
+        text = pattern.sub(joined, text)
     words = re.findall(r"[a-z_]+|[ঀ-৿]+", text)
     comparison = bool(set(words) & COMPARISON)
     frame = QUESTION_WORDS | REQUEST_WORDS | BN_FRAME | COMPARISON | {"ra", "jonno", "modhye"}
-    return list(dict.fromkeys(w for w in words if w not in frame and len(w) >= 2)), comparison
+    return tuple(dict.fromkeys(w for w in words if w not in frame and len(w) >= 2)), comparison
 
 
 @lru_cache(maxsize=8192)
@@ -441,6 +449,7 @@ def inherent_o_dropped(form: str) -> set[str]:
     }
 
 
+@lru_cache(maxsize=1 << 17)
 def recovery_match(term: str, word: str) -> bool:
     if term == word:
         return True
@@ -453,6 +462,11 @@ def recovery_match(term: str, word: str) -> bool:
         return True
     if not BANGLA_WORD.fullmatch(word):
         return False
+    return bool(term_variants(term) & roman_forms(word))
+
+
+@lru_cache(maxsize=8192)
+def term_variants(term: str) -> frozenset[str]:
     form = phonetic(term)
     # A trailing possessive 'r' in Latin transliteration is independent of source inflection.
     # Keep vowel evidence: this is exact folded matching, not another skeleton-only pass.
@@ -464,10 +478,7 @@ def recovery_match(term: str, word: str) -> bool:
     if len(skeleton(form)) >= 3:
         variants |= {v for f in list(variants) for v in inherent_o_dropped(f)}
     # Exact folded spelling with vowels: two consonants, or four letters (upay, chaya, ovabe).
-    forms = roman_forms(word)
-    return any(
-        f in forms for f in variants if len(f) >= 3 and (len(skeleton(f)) >= 2 or len(f) >= 4)
-    )
+    return frozenset(f for f in variants if len(f) >= 3 and (len(skeleton(f)) >= 2 or len(f) >= 4))
 
 
 def recovery_candidates(question: str, passages: list[str]) -> list[list[str]]:
