@@ -8,10 +8,12 @@ import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
 import '../../../core/progress/reader_position.dart';
@@ -234,6 +236,20 @@ class _SectionBody extends ConsumerWidget {
           for (final (_, _, entry) in glossaryRanges(b.text, glossary)) entry,
     };
 
+    final credit = creditFor(
+      sourceKind: section.sourceKind,
+      attribution: section.attribution,
+      demonstrationBook: found.book.isDemonstration,
+    );
+    if (credit == Credit.unavailable) {
+      // External text that arrived without its required credit: none of it is shown.
+      return ListView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(side, Space.md, side, Space.lg),
+        children: const [SourceUnavailable()],
+      );
+    }
+
     final children = <Widget>[
       Wrap(
         spacing: Space.sm,
@@ -272,6 +288,11 @@ class _SectionBody extends ConsumerWidget {
         ),
       ),
       const SizedBox(height: Space.md),
+      // The rights holder's credit sits with the text it covers, once per section.
+      if (credit == Credit.credited) ...[
+        SourceCredit(section.attribution!),
+        const SizedBox(height: Space.lg),
+      ],
     ];
 
     if (blocks == null) {

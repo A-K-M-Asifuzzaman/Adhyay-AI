@@ -930,4 +930,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get readerMarkedReadQueued =>
       'Marked as read on this device. It will be saved to your progress when you\'re online.';
+
+  @override
+  String get sourceCreditLabel => 'Source credit';
+
+  @override
+  String sourceCreditSemantics(String credit) {
+    return 'Source credit: $credit';
+  }
+
+  @override
+  String get sourceUnavailableTitle => 'This source can\'t be shown';
+
+  @override
+  String get sourceUnavailableBody =>
+      'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.';
+
+  @override
+  String get sourcePdfNotPermitted =>
+      'The original page image isn\'t part of this book\'s permission.';
 }

@@ -165,6 +165,8 @@ class Section {
     required this.sourcePageIds,
     this.blocks,
     this.revisionId,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory Section.fromJson(Map<String, Object?> json) => Section(
@@ -179,6 +181,8 @@ class Section {
         : (_list(json['blocks'], ContentBlock.fromJson)
             ..sort((a, b) => a.order.compareTo(b.order))),
     revisionId: json['revision_id'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   final String id;
@@ -186,6 +190,12 @@ class Section {
   final String title;
   final List<String> sourcePageIds;
   final String? revisionId;
+
+  /// Credit the rights holder requires beside this text, exactly as the server sent it.
+  final String? attribution;
+
+  /// `synthetic_fixture` (self-authored demonstration) or `official_pdf`.
+  final String? sourceKind;
 
   /// Null when the server only offers the original pages for this section.
   final List<ContentBlock>? blocks;
@@ -205,6 +215,8 @@ class SourcePage {
     this.textSha256,
     this.sourceSha256,
     this.pdfAssetPath,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory SourcePage.fromJson(Map<String, Object?> json) => SourcePage(
@@ -219,12 +231,16 @@ class SourcePage {
     textSha256: json['text_sha256'] as String?,
     sourceSha256: json['source_sha256'] as String?,
     pdfAssetPath: json['pdf_asset_path'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   final String id;
   final String bookId;
   final String editionId;
   final String originalText;
+  final String? attribution;
+  final String? sourceKind;
   final String provenanceStatus;
 
   /// Zero-based physical page in the PDF; distinct from the printed label.
@@ -238,7 +254,8 @@ class SourcePage {
   /// SHA-256 of the whole original PDF this page belongs to.
   final String? sourceSha256;
 
-  /// Server path of that PDF (`/v1/catalog/books/{id}/source.pdf?revision_id=…`).
+  /// Server path of that PDF (`/v1/catalog/books/{id}/source.pdf?revision_id=…`). The
+  /// server leaves it out when the book's permission does not include the PDF.
   final String? pdfAssetPath;
 }
 
@@ -260,6 +277,8 @@ class Citation {
     this.sourceSha256,
     this.pageTextSha256,
     this.pdfAssetPath,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory Citation.fromJson(Map<String, Object?> json) => Citation(
@@ -278,6 +297,8 @@ class Citation {
     sourceSha256: json['source_sha256'] as String?,
     pageTextSha256: json['page_text_sha256'] as String?,
     pdfAssetPath: json['pdf_asset_path'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   static const verifiedExcerpt = 'verified_excerpt';
@@ -302,6 +323,8 @@ class Citation {
   final String? sourceSha256;
   final String? pageTextSha256;
   final String? pdfAssetPath;
+  final String? attribution;
+  final String? sourceKind;
 
   bool get isVerifiedExcerpt => verificationStatus == verifiedExcerpt;
 
@@ -339,6 +362,8 @@ class Citation {
     sourceSha256: sourceSha256,
     pageTextSha256: pageTextSha256,
     pdfAssetPath: pdfAssetPath,
+    attribution: attribution,
+    sourceKind: sourceKind,
   );
 }
 

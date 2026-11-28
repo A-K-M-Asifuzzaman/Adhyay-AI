@@ -1693,6 +1693,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marked as read on this device. It will be saved to your progress when you\'re online.'**
   String get readerMarkedReadQueued;
+
+  /// No description provided for @sourceCreditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source credit'**
+  String get sourceCreditLabel;
+
+  /// No description provided for @sourceCreditSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Source credit: {credit}'**
+  String sourceCreditSemantics(String credit);
+
+  /// No description provided for @sourceUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This source can\'t be shown'**
+  String get sourceUnavailableTitle;
+
+  /// No description provided for @sourceUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.'**
+  String get sourceUnavailableBody;
+
+  /// No description provided for @sourcePdfNotPermitted.
+  ///
+  /// In en, this message translates to:
+  /// **'The original page image isn\'t part of this book\'s permission.'**
+  String get sourcePdfNotPermitted;
 }
 
 class _AppLocalizationsDelegate

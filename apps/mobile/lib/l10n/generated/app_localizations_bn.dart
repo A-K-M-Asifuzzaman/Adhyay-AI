@@ -921,4 +921,23 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get readerMarkedReadQueued =>
       'এই ডিভাইসে পড়া শেষ চিহ্নিত হয়েছে। অনলাইনে এলে তোমার অগ্রগতিতে যোগ হবে।';
+
+  @override
+  String get sourceCreditLabel => 'উৎসের স্বীকৃতি';
+
+  @override
+  String sourceCreditSemantics(String credit) {
+    return 'উৎসের স্বীকৃতি: $credit';
+  }
+
+  @override
+  String get sourceUnavailableTitle => 'এই উৎসটি দেখানো যাচ্ছে না';
+
+  @override
+  String get sourceUnavailableBody =>
+      'এর অনুমতিতে এখানে দেখানোর সুযোগ নেই, অথবা এর সঙ্গে যে স্বীকৃতি দিতে হয় তা নেই। তাই এর কোনো অংশ দেখানো হচ্ছে না।';
+
+  @override
+  String get sourcePdfNotPermitted =>
+      'এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।';
 }

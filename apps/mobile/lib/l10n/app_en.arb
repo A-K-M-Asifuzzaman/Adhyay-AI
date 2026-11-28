@@ -533,5 +533,17 @@
   "photoUnavailable": "No camera is available on this device right now. You can choose a photo from your library instead.",
   "photoTooLarge": "That photo is too large to keep (over 8 MB). Try a smaller one.",
   "photoFailed": "The photo couldn't be read or saved. Try again.",
-  "readerMarkedReadQueued": "Marked as read on this device. It will be saved to your progress when you're online."
+  "readerMarkedReadQueued": "Marked as read on this device. It will be saved to your progress when you're online.",
+  "sourceCreditLabel": "Source credit",
+  "sourceCreditSemantics": "Source credit: {credit}",
+  "@sourceCreditSemantics": {
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceUnavailableTitle": "This source can't be shown",
+  "sourceUnavailableBody": "Its permission doesn't allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.",
+  "sourcePdfNotPermitted": "The original page image isn't part of this book's permission."
 }
