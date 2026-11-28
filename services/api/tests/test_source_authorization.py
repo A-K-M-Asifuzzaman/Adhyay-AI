@@ -294,3 +294,29 @@ def test_nctb_chunks_are_never_indexed_without_the_rights_database(tmp_path):
     a = Namespace(chunks=chunks, qdrant_path=tmp_path / "q", qdrant_url=None, limit=None)
     with pytest.raises(SystemExit, match="local-processing right"):
         asyncio.run(index(a, HashEmbedder()))
+
+
+def test_flagged_pages_need_a_second_independent_reviewer(connection, blob_dir):  # noqa: F811
+    from services.ingestion.importer import import_book
+
+    from test_real_books import META, OCR, ocr_pages
+
+    pages = ocr_pages()
+    pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n"  # lost exponents
+    with session(connection) as db, db.begin():
+        rev = import_book(db, meta=META, pdf=scanned_pdf(), pages=pages, ocr=OCR)["revision_id"]
+        assert review.flagged_pages(db, rev) == {5}
+        for p in db.scalars(select(PageRow).where(PageRow.revision_id == rev)):
+            review.record_page(db, rev, p.pdf_page_index, p.text_sha256, "first", "accept")
+        assert review.unaccepted(db, rev)["second_check"] == [5]
+        page5 = db.scalar(
+            select(PageRow).where(PageRow.revision_id == rev, PageRow.pdf_page_index == 5)
+        )
+        review.record_page(db, rev, 5, page5.text_sha256, "first", "accept")  # same person again
+        with pytest.raises(ReviewError, match="1 flagged pages without a second reviewer"):
+            review.authorize(db, rev, "r", "e", technical_status="technically_validated")
+        review.record_page(db, rev, 5, page5.text_sha256, "second", "correct", "2x² + 3y²")
+        review.record_page(db, rev, 5, page5.text_sha256, "first", "accept")
+        assert review.unaccepted(db, rev)["second_check"] == [5]  # a disagreement starts over
+        review.record_page(db, rev, 5, page5.text_sha256, "second", "accept")
+        review.authorize(db, rev, "r", "e", technical_status="technically_validated")

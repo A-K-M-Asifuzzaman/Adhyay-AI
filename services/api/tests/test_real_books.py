@@ -103,10 +103,14 @@ PUBLISHED = dict(student_display="granted", redistribution="granted")
 
 
 def accept_every_page(db, revision_id):
+    """One reviewer accepts every page; a second checks the flagged ones (the two-person rule)."""
+    flagged = review.flagged_pages(db, revision_id)
     for p in db.scalars(select(PageRow).where(PageRow.revision_id == revision_id)):
-        review.record_page(
-            db, revision_id, p.pdf_page_index, p.text_sha256, "test reviewer", "accept"
-        )
+        people = ("test reviewer", "second test reviewer")[
+            : 2 if p.pdf_page_index in flagged else 1
+        ]
+        for who in people:
+            review.record_page(db, revision_id, p.pdf_page_index, p.text_sha256, who, "accept")
 
 
 def imported(connection, blob_dir, approved=True, rights=PUBLISHED):  # noqa: F811

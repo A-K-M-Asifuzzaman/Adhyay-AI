@@ -2,7 +2,9 @@
 
     python -m services.ingestion.review package   --database-url URL --blob-dir DIR \
         --revision ID --out DIR [--pages 0,5,9] [--no-images]
-    python -m services.ingestion.review import    --database-url URL --package DIR --reviewer NAME
+    python -m services.ingestion.review sheet     --database-url URL --revision ID --out FILE.csv
+    python -m services.ingestion.review import    --database-url URL --package DIR|FILE.csv \
+        --reviewer NAME
     python -m services.ingestion.review authorize --database-url URL --revision ID \
         --reviewer NAME --evidence TEXT [--technical-status S] [--student-display granted] ...
     python -m services.ingestion.review status    --database-url URL --revision ID
@@ -111,6 +113,46 @@ def page_decisions(db: Session, revision_id: str) -> dict[int, str]:
     return {r.pdf_page_index: r.action for r in rows}
 
 
+def flagged_pages(db: Session, revision_id: str) -> set[int]:
+    """Pages with a block the quality gate did not trust (numbers, formulas, tables, labels)."""
+    rows = db.execute(
+        select(PageRow.pdf_page_index)
+        .join(BlockRow, BlockRow.page_id == PageRow.id)
+        .where(PageRow.revision_id == revision_id, BlockRow.kind == "pdf_fallback")
+        .distinct()
+    )
+    return {i for (i,) in rows}
+
+
+def unaccepted(db: Session, revision_id: str) -> dict[str, list[int]]:
+    """Pages that keep a revision from validation. A page is accepted when its latest decision is
+    an accept; a flagged page needs accepts from two different people since its last
+    non-accept (the second check is independent; a correct or exclude starts it over)."""
+    r = _revision(db, revision_id)
+    since: dict[int, set[str]] = {}
+    latest: dict[int, str] = {}
+    for row in db.scalars(
+        select(ReviewRow)
+        .where(ReviewRow.revision_id == revision_id, ReviewRow.action != "authorize")
+        .order_by(ReviewRow.id)
+    ):
+        latest[row.pdf_page_index] = row.action
+        if row.action == "page_accept":
+            since.setdefault(row.pdf_page_index, set()).add(row.reviewer)
+        else:
+            since[row.pdf_page_index] = set()
+    flagged = flagged_pages(db, revision_id)
+    out: dict[str, list[int]] = {"unreviewed": [], "corrected_or_excluded": [], "second_check": []}
+    for i in range(r.pdf_page_count):
+        if i not in latest:
+            out["unreviewed"].append(i)
+        elif latest[i] != "page_accept":
+            out["corrected_or_excluded"].append(i)
+        elif i in flagged and len(since[i]) < 2:
+            out["second_check"].append(i)
+    return out
+
+
 def status(db: Session, revision_id: str) -> dict:
     r = _revision(db, revision_id)
     decisions = page_decisions(db, revision_id)
@@ -125,6 +167,7 @@ def status(db: Session, revision_id: str) -> dict:
         "pages": r.pdf_page_count,
         "pages_reviewed": len(decisions),
         "decisions": {a: list(decisions.values()).count(a) for a in DECISIONS.values()},
+        "blocking_validation": {k: len(v) for k, v in unaccepted(db, revision_id).items()},
     }
 
 
@@ -150,13 +193,14 @@ def authorize(
     if technical_status is not None and technical_status not in STATUSES:
         raise ReviewError(f"technical status must be one of {STATUSES}")
     if technical_status == "technically_validated" and r.source_kind == "official_pdf":
-        decisions = page_decisions(db, revision_id)
-        unreviewed = r.pdf_page_count - len(decisions)
-        other = sum(1 for a in decisions.values() if a != "page_accept")
-        if unreviewed or other:
+        left = unaccepted(db, revision_id)
+        if any(left.values()):
             raise ReviewError(
-                f"{unreviewed} pages unreviewed and {other} corrected or excluded: "
-                "every page must be accepted by a person (import corrections as a new revision)"
+                f"{len(left['unreviewed'])} pages unreviewed, "
+                f"{len(left['corrected_or_excluded'])} corrected or excluded and "
+                f"{len(left['second_check'])} flagged pages without a second reviewer: every page "
+                "must be accepted by a person, flagged pages by two (import corrections as a new "
+                "revision)"
             )
     changes = {}
     for key, value in [("technical_status", technical_status), ("approved", approved)] + [
@@ -247,11 +291,89 @@ def package(
     return n
 
 
+SHEET = (
+    "revision_id",
+    "pdf_page_index",
+    "printed_page_label",
+    "chapter",
+    "page_text_sha256",
+    "quality_flags",
+    "needs_second_reviewer",
+    "decision",
+    "correction_file",
+    "note",
+)
+
+
+def sheet(db: Session, revision_id: str, out: Path) -> int:
+    """A spreadsheet of a revision's pages (identity, flags; no textbook text) for reviewers to
+    fill in beside the page images. A correction goes in a text file named in correction_file,
+    relative to the sheet."""
+    import csv
+
+    r = _revision(db, revision_id)
+    if r.source_kind == "official_pdf" and r.rights_local_processing != "granted":
+        raise ReviewError("local processing of this book is not authorised; record the right first")
+    chapters = {
+        c.id: c.title for c in db.scalars(select(ChapterRow).where(ChapterRow.revision_id == r.id))
+    }
+    flagged = flagged_pages(db, revision_id)
+    pages = db.scalars(
+        select(PageRow).where(PageRow.revision_id == r.id).order_by(PageRow.pdf_page_index)
+    )
+    with out.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, SHEET)
+        w.writeheader()
+        n = 0
+        for page in pages:
+            w.writerow(
+                {
+                    "revision_id": r.id,
+                    "pdf_page_index": page.pdf_page_index,
+                    "printed_page_label": page.printed_page_label,
+                    "chapter": chapters.get(page.chapter_id, ""),
+                    "page_text_sha256": page.text_sha256,
+                    "quality_flags": " ".join(risks(page.original_text)),
+                    "needs_second_reviewer": "yes" if page.pdf_page_index in flagged else "",
+                    "decision": "",
+                    "correction_file": "",
+                    "note": "",
+                }
+            )
+            n += 1
+    return n
+
+
+def sheet_items(path: Path) -> list[dict]:
+    import csv
+
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    out = []
+    for row in rows:
+        correction = None
+        if row.get("correction_file"):
+            correction = (path.parent / row["correction_file"]).read_text(encoding="utf-8")
+        out.append(
+            row
+            | {
+                "pdf_page_index": int(row["pdf_page_index"]),
+                "decision": row.get("decision", "").strip().lower(),
+                "correction": correction,
+            }
+        )
+    return out
+
+
 def import_package(db: Session, path: Path, reviewer: str) -> dict:
-    """Record every filled-in decision in a package; blank ones are left unreviewed."""
+    """Record every filled-in decision in a package folder or a review sheet (.csv); blank ones
+    are left unreviewed."""
     done = skipped = 0
-    for f in sorted(path.glob("page-*.json")):
-        item = json.loads(f.read_text())
+    if path.suffix == ".csv":
+        items = sheet_items(path)
+    else:
+        items = [json.loads(f.read_text()) for f in sorted(path.glob("page-*.json"))]
+    for item in items:
         if not item.get("decision"):
             skipped += 1
             continue
@@ -348,7 +470,7 @@ def main(argv=None) -> None:
 
     p = argparse.ArgumentParser(prog="services.ingestion.review")
     sub = p.add_subparsers(dest="command", required=True)
-    for name in ("package", "import", "authorize", "status", "purge"):
+    for name in ("package", "sheet", "import", "authorize", "status", "purge"):
         s = sub.add_parser(name)
         s.add_argument("--database-url", required=True)
         if name != "import":
@@ -358,6 +480,7 @@ def main(argv=None) -> None:
     pk.add_argument("--out", type=Path, required=True)
     pk.add_argument("--pages", help="comma-separated PDF page indexes (default: all)")
     pk.add_argument("--no-images", action="store_true")
+    sub.choices["sheet"].add_argument("--out", type=Path, required=True)
     im = sub.choices["import"]
     im.add_argument("--package", type=Path, required=True)
     im.add_argument("--reviewer", required=True)
@@ -382,6 +505,8 @@ def main(argv=None) -> None:
             sources.BLOB_DIR = a.blob_dir
             pages = [int(x) for x in a.pages.split(",")] if a.pages else None
             result = {"pages": package(db, a.revision, a.out, pages, not a.no_images)}
+        elif a.command == "sheet":
+            result = {"pages": sheet(db, a.revision, a.out)}
         elif a.command == "import":
             result = import_package(db, a.package, a.reviewer)
         elif a.command == "authorize":
