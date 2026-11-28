@@ -23,7 +23,9 @@ CSE 464 Mobile App Development project, East Delta University. Flutter app + Fas
 | Practice Arena | Self-authored **demonstration** questions, graded on the server (no answer key on the device before submitting), explanations with source pages, history, retry |
 | Learning progress | Server-recorded reading and practice: continue reading, completed chapters, recent scores, sections to revise. Counts only, no mastery estimate |
 | Photo questions | Native camera or library; photos stay on the device, labelled **awaiting AI image support** — nothing is uploaded or analysed |
-| NCTB textbooks, real OpenAI RAG, AI image understanding, production deployment, signed release APK | **Not built** — see the progress ledger |
+| AI Teacher with a real language model (OpenAI) | Built server-side (hybrid retrieval, evidence gate, citation and number verification, capped spend ledger) and **evaluated once** in Phase B2: 30 calls, $0.023668, 25/25 expected behaviours ([report](docs/rag/PHASE-B2-LIVE-EVALUATION.md)). **Not used live in the demo**: no further spend is authorised |
+| Banglish and mixed-script questions | Measured on frozen self-authored sets: refusal of unsupported questions is strong, but many valid Banglish questions are still refused ([B3-R2 report](docs/rag/PHASE-B3-R2-FINAL-REPORT.md)) |
+| NCTB textbooks for learners, AI image understanding, production deployment, signed release APK | **Not done**: permission, owner decisions and keys are pending ([manual actions](docs/MANUAL-ACTIONS.md)) |
 
 All book content is **self-authored demonstration material, not NCTB textbooks**. No NCTB document is in this repository.
 
@@ -78,6 +80,23 @@ tool/capture_screenshots.sh <device> out integration_test/backend_journey_test.d
 - `apps/mobile/` — Flutter app (feature folders under `lib/features`, shared core under `lib/core`).
 - `services/api/` — FastAPI service, Alembic migrations, tests; `services/api/fixtures/` holds the demonstration PDF.
 - `contracts/` — generated OpenAPI and examples. `docs/` — ADRs, phase handoffs, audits' evidence, screenshots.
+
+## CSE 464 submission (Phase B4)
+
+| Item | Where |
+|---|---|
+| Compliance matrix (outline section by section) | [`docs/course/compliance-matrix.md`](docs/course/compliance-matrix.md) |
+| Architecture, API, ER diagram, state management | [`ARCHITECTURE`](docs/architecture/README.md) · [`API`](docs/api.md) · [`ER`](docs/data-model.md) · [`State`](docs/state-management.md) |
+| Testing | [`docs/testing.md`](docs/testing.md) · `flutter test` · `uv run pytest` |
+| Design (Figma-ready package) | [`docs/design/figma/`](docs/design/figma/README.md). **Figma View link: _[team to add after building the file]_** |
+| Release APK | [`docs/release/android.md`](docs/release/android.md). **Signed APK download: _[team to add after signing with the owner key]_** |
+| Demo and presentation | [`DEMO-RUNBOOK`](docs/demo/runbook.md) · [`PRESENTATION`](docs/course/presentation.md) · [`INSTRUCTOR-QA`](docs/course/viva-qa.md) |
+
+### Team
+
+| Name | Role | GitHub |
+|---|---|---|
+| _[member]_ | _[role]_ | _[profile]_ |
 
 ## Contributions and AI assistance
 
