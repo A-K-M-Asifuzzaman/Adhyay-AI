@@ -151,6 +151,7 @@ Future<FakeAuthGateway> pumpBackend(
   bool chosen = true,
   FakePdfRenderer? pdf,
   Size size = phone,
+  double textScale = 1,
 }) async {
   final auth = FakeAuthGateway(signedInAs: signedInAs);
   await pumpApp(
@@ -158,6 +159,7 @@ Future<FakeAuthGateway> pumpBackend(
     apiMode: true,
     pdf: pdf,
     size: size,
+    textScale: textScale,
     prefs: {
       if (chosen && signedInAs != null)
         'private.uid-$signedInAs.catalogue': selection,

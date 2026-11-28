@@ -2,11 +2,13 @@
 // test), through the real API repository over an in-process transport.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/content/offline_library.dart';
+import 'package:adhyay/core/content/pdf_page_renderer.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +42,15 @@ class Catalogue {
   List<int> pdf = pdfBytes;
   String rights = 'synthetic';
   String revision = 'demo-water-r1';
+
+  /// Set when the book's permission was revoked or ended: its records are refused.
+  bool refused = false;
+
+  /// The credit the server sends with pages now (none for the demonstration book).
+  String? pageCredit;
+
+  /// Pages served as an external book's whose permission does not include the PDF.
+  bool externalWithoutPdf = false;
 
   int count(String part) =>
       requests.where((o) => o.uri.path.endsWith(part)).length;
@@ -95,6 +106,17 @@ class Catalogue {
       );
     }
     final path = o.uri.path;
+    if (refused &&
+        (path.endsWith('/chapters') ||
+            path.endsWith('/sections') ||
+            path.contains('/pages/') ||
+            path.contains('/citations/'))) {
+      return json({
+        'status': 'error',
+        'request_id': 'r',
+        'error': {'code': 'not_found', 'retryable': false},
+      }, 404);
+    }
     if (path.endsWith('/offline')) {
       final books = data('books');
       final sections = data('sections');
@@ -138,8 +160,16 @@ class Catalogue {
     if (path.endsWith('/chapters')) return json(_envelope(data('chapters')));
     if (path.endsWith('/sections')) return json(_envelope(data('sections')));
     if (path.contains('/pages/')) {
+      final page = data(path.endsWith('page-1') ? 'page-1' : 'page-0');
       return json(
-        _envelope(data(path.endsWith('page-1') ? 'page-1' : 'page-0')),
+        _envelope({
+          ...page,
+          'attribution': ?pageCredit,
+          if (externalWithoutPdf) ...{
+            'source_kind': 'official_pdf',
+            'pdf_asset_path': null,
+          },
+        }),
       );
     }
     if (path.contains('/citations/')) {
@@ -148,13 +178,14 @@ class Catalogue {
     throw StateError('unexpected $path');
   }
 
-  ApiContentRepository repository() => ApiContentRepository(
+  ApiContentRepository repository({PdfCache? pdfCache}) => ApiContentRepository(
     ApiClient(
       Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'))
         ..httpClientAdapter = FakeAdapter(handle),
     ),
     selection: choice,
     editionId: 'demo-original-2026',
+    pdfCache: pdfCache,
   );
 }
 
@@ -400,6 +431,112 @@ void main() {
       expect(sha(pdf.readAsBytesSync()), pdfSha, reason: 'repaired on disk');
     },
   );
+
+  test(
+    'online, the catalogue decides: the current record wins over the copy',
+    () async {
+      final library = OfflineLibrary(tmp);
+      final server = Catalogue();
+      await download(library, server);
+      server.pageCredit = 'Credit the server sends now (test wording).';
+      final page = await aware(
+        server,
+        library,
+      ).page('demo-r1-page-0', 'demo-water-r1');
+      expect(page.attribution, server.pageCredit);
+    },
+  );
+
+  test(
+    'a downloaded copy the server no longer serves is deleted from the device',
+    () async {
+      final library = OfflineLibrary(tmp);
+      final server = Catalogue();
+      await download(library, server);
+      var told = 0;
+      final repo = OfflineAwareRepository(
+        server.repository(),
+        library,
+        library.entries(),
+        onWithdrawn: () => told++,
+      );
+      server.refused = true;
+      await expectLater(
+        repo.citation('demo-r1-cite-1-evaporation', 'demo-water-r1'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiErrorCode.notFound,
+          ),
+        ),
+      );
+      expect(told, 1);
+      expect(await library.entries(), isEmpty);
+      expect(files(tmp), isEmpty, reason: 'records and PDF are gone');
+      // Even with the connection gone afterwards, nothing of it can be read.
+      server
+        ..refused = false
+        ..offline = true;
+      await expectLater(
+        repo.page('demo-r1-page-0', 'demo-water-r1'),
+        throwsA(isA<ApiException>()),
+      );
+    },
+  );
+
+  test(
+    'a device that stays offline keeps reading its copy (it cannot be recalled)',
+    () async {
+      final library = OfflineLibrary(tmp);
+      final server = Catalogue();
+      await download(library, server);
+      server
+        ..refused = true
+        ..offline = true;
+      final page = await aware(
+        server,
+        library,
+      ).page('demo-r1-page-0', 'demo-water-r1');
+      expect(page.id, 'demo-r1-page-0');
+    },
+  );
+
+  group('the PDF kept for rendering pages viewed online', () {
+    late PdfCache cache;
+    late File kept;
+    setUp(() async {
+      cache = PdfCache(Directory('${tmp.path}/render'));
+      kept = await cache.file(pdfSha, () async => Uint8List.fromList(pdfBytes));
+    });
+
+    test('is deleted when the server refuses its book', () async {
+      final server = Catalogue();
+      final api = server.repository(pdfCache: cache);
+      final book = await api.activeBook();
+      server.refused = true;
+      await expectLater(
+        api.chapters(book.id, book.revisionId),
+        throwsA(isA<ApiException>()),
+      );
+      expect(kept.existsSync(), isFalse);
+    });
+
+    test('is deleted when the permission no longer includes the PDF', () async {
+      final server = Catalogue()..externalWithoutPdf = true;
+      final api = server.repository(pdfCache: cache);
+      final page = await api.page('demo-r1-page-0', 'demo-water-r1');
+      expect(page.pdfAssetPath, isNull);
+      expect(kept.existsSync(), isFalse);
+    });
+
+    test('is kept while the book is still served with its PDF', () async {
+      final server = Catalogue();
+      final api = server.repository(pdfCache: cache);
+      await api.page('demo-r1-page-0', 'demo-water-r1');
+      expect(kept.existsSync(), isTrue);
+    });
+  });
 
   test('only the exact downloaded revision is served', () async {
     final library = OfflineLibrary(tmp);
