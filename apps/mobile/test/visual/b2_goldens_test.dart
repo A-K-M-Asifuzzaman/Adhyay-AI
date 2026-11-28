@@ -1,5 +1,8 @@
 // Goldens for the Phase B2 screens (practice, result, progress, photo), in API mode over
 // the same in-process grading server the practice widget tests use.
+@Tags(['golden'])
+library;
+
 import 'dart:io';
 
 import 'package:adhyay/app/app.dart';

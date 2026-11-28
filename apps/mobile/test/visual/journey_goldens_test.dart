@@ -3,6 +3,9 @@
 //
 //   flutter test --update-goldens test/visual   # only after inspecting the images
 //   flutter test test/visual                    # compare
+@Tags(['golden'])
+library;
+
 import 'dart:convert';
 
 import 'package:adhyay/app/app.dart';

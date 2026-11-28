@@ -1,0 +1,4 @@
+# Golden images are rendered on macOS; text rasterises differently on other
+# platforms, so CI on Linux runs `flutter test --exclude-tags golden`.
+tags:
+  golden:

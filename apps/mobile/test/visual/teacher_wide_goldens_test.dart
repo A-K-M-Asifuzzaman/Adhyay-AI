@@ -1,5 +1,8 @@
 // The AI Teacher on a landscape tablet: conversation beside its sources, and the
 // original page it opens. Phone and portrait-tablet variants are in journey_goldens_test.
+@Tags(['golden'])
+library;
+
 import 'package:adhyay/app/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
