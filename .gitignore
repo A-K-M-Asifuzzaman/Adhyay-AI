@@ -35,3 +35,6 @@ node_modules/
 
 # Re-include test suites: some developer global ignores exclude "test" directories.
 !apps/mobile/test/
+
+# Local demo runtime (scripts/demo)
+/.demo-run/

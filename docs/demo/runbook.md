@@ -23,6 +23,8 @@ All book content is **self-authored demonstration material, not NCTB**, and ever
 
 ## Setup (once, about 5 minutes before the demo)
 
+**Preferred:** `scripts/demo/start-demo.sh` and `scripts/demo/stop-demo.sh` ([DEMO-KIT.md](DEMO-KIT.md) §1). The manual commands below do the same thing.
+
 ```sh
 # Terminal 1: Auth Emulator
 firebase emulators:start --only auth --project demo-adhyay-local --config firebase.json

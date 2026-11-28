@@ -37,6 +37,8 @@ Flutter 3.44 / Dart 3.12 · Riverpod 3 · go_router 18 · Dio 5 · firebase_auth
 
 ## Run locally
 
+**Quick demo:** `scripts/demo/start-demo.sh` sets up and starts the free local demo (Auth Emulator plus the API in fallback mode); `scripts/demo/stop-demo.sh` stops it. See [`docs/demo/README.md`](docs/demo/README.md). The full manual setup follows.
+
 Prerequisites: Python 3.12 with [uv](https://docs.astral.sh/uv/), PostgreSQL 16, Firebase CLI (Auth Emulator), Flutter 3.44 (Xcode for iOS, Android SDK for Android).
 
 ```sh
