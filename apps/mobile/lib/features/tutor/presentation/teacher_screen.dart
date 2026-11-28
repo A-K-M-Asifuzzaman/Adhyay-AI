@@ -7,11 +7,13 @@ import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/source_credit.dart';
 import '../../../core/photo/photo_questions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_button.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../application/teacher_controller.dart';
@@ -39,9 +41,9 @@ class TeacherScreen extends ConsumerWidget {
     };
     // Wide: the sources of an answer sit beside it; phones keep them below.
     final sources = switch (state.turn) {
-      TurnAnswered(:final answer, :final book) when answer.hasClaims => [
-        _AnswerSources(answer: answer, book: book),
-      ],
+      TurnAnswered(:final answer, :final book)
+          when answer.hasClaims && !_withheld(answer, book) =>
+        [_AnswerSources(answer: answer, book: book)],
       _ => const <Widget>[],
     };
     return TabPage(
@@ -88,6 +90,9 @@ class TeacherScreen extends ConsumerWidget {
           TurnIdle() => const _Intro(),
           TurnSending(:final question, :final stage, :final partial) =>
             _Sending(question: question, stage: stage, partial: partial),
+          TurnAnswered(:final question, :final answer, :final book)
+              when answer.hasClaims && _withheld(answer, book) =>
+            _Withheld(question: question),
           TurnAnswered(
             :final question,
             :final answer,
@@ -315,6 +320,35 @@ class _Sending extends ConsumerWidget {
   }
 }
 
+/// How a cited source may be shown. A citation that names no source kind counts as
+/// demonstration only when it belongs to the answer's own demonstration book.
+Credit _creditOf(Citation c, Book? book) => creditFor(
+  sourceKind: c.sourceKind,
+  attribution: c.attribution,
+  demonstrationBook:
+      book != null &&
+      book.isDemonstration &&
+      book.id == c.bookId &&
+      book.revisionId == c.revisionId,
+);
+
+/// An answer built on external text that arrived without its required credit is withheld
+/// whole: its claims quote that text.
+bool _withheld(TutorAnswer answer, Book? book) =>
+    answer.citations.any((c) => _creditOf(c, book) == Credit.unavailable);
+
+class _Withheld extends StatelessWidget {
+  const _Withheld({required this.question});
+
+  final String question;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [_QuestionHeading(question), const SourceUnavailable()],
+  );
+}
+
 class _Answer extends ConsumerWidget {
   const _Answer({
     required this.question,
@@ -480,6 +514,7 @@ class EvidencePlate extends ConsumerWidget {
       if (index != null) l10n.pdfPageLabel(localDigits(context, index + 1)),
     ].join(', ');
     final matched = citation.isVerifiedExcerpt;
+    final credit = _creditOf(citation, book);
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
@@ -533,8 +568,15 @@ class EvidencePlate extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.sm),
-          Text(citation.quote, style: readingStyle(p).copyWith(fontSize: 17)),
+          if (credit == Credit.unavailable)
+            Text(l10n.sourceUnavailableTitle, style: text.bodyMedium)
+          else
+            Text(citation.quote, style: readingStyle(p).copyWith(fontSize: 17)),
           const SizedBox(height: Space.sm),
+          if (credit == Credit.credited) ...[
+            SourceCredit(citation.attribution!),
+            const SizedBox(height: Space.sm),
+          ],
           Row(
             children: [
               Icon(
@@ -557,14 +599,15 @@ class EvidencePlate extends ConsumerWidget {
           ),
           Text(l10n.teacherEvidenceId(citation.id), style: text.bodySmall),
           const SizedBox(height: Space.sm),
-          OutlinedButton.icon(
-            onPressed: () => context.push(Routes.citation(citation.id)),
-            icon: const Icon(Icons.description_outlined),
-            label: Text(
-              l10n.teacherOpenPage(page),
-              semanticsLabel: l10n.teacherOpenPageSemantics(n, page),
+          if (credit != Credit.unavailable)
+            OutlinedButton.icon(
+              onPressed: () => context.push(Routes.citation(citation.id)),
+              icon: const Icon(Icons.description_outlined),
+              label: Text(
+                l10n.teacherOpenPage(page),
+                semanticsLabel: l10n.teacherOpenPageSemantics(n, page),
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -7,10 +7,12 @@ import '../../../core/api/api_client.dart';
 import '../../../core/content/cited_sources.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
 import 'pdf_zoom_viewer.dart';
@@ -134,6 +136,19 @@ class _SourceLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (:book, :page, cited: citation, :canonical) = source;
+    // The credit is the page's own, read from the catalogue now, not the answer's copy.
+    final credit = creditFor(
+      sourceKind: page.sourceKind,
+      attribution: page.attribution,
+      demonstrationBook:
+          (book?.isDemonstration ?? false) || page.provenanceStatus == 'mock',
+    );
+    if (credit == Credit.unavailable) {
+      return const SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: Space.gutter),
+        child: SourceUnavailable(),
+      );
+    }
     final match = citation == null
         ? null
         : checkEvidence(citation, page, canonical: canonical!);
@@ -147,6 +162,10 @@ class _SourceLayout extends StatelessWidget {
     );
     final details = <Widget>[
       _SourceHeader(book: book, page: page),
+      if (credit == Credit.credited) ...[
+        const SizedBox(height: Space.md),
+        SourceCredit(page.attribution!),
+      ],
       if (match != null) ...[
         const SizedBox(height: Space.md),
         _MatchBanner(match),
@@ -158,6 +177,8 @@ class _SourceLayout extends StatelessWidget {
     ];
     final image = page.pdfPageIndex == null
         ? Text(l10n.sourceNoPdfPage)
+        : !pdfPermitted(page)
+        ? Text(l10n.sourcePdfNotPermitted)
         : Column(
             children: [
               PdfPageImage(page: page, pageName: pageName),

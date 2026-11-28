@@ -1,3 +1,5 @@
+import 'models.dart';
+
 /// How a piece of source text may be shown, from what the server sent with it.
 ///
 /// The server decides who may see what; this only refuses to show text from an external
@@ -33,3 +35,8 @@ Credit creditFor({
   if (sourceKind == null && demonstrationBook) return Credit.demonstration;
   return validAttribution(attribution) ? Credit.credited : Credit.unavailable;
 }
+
+/// The server links an external book's PDF only when its permission includes the PDF; with
+/// no link there is no page image. Demonstration pages may have no link and still render.
+bool pdfPermitted(SourcePage page) =>
+    page.sourceKind != 'official_pdf' || page.pdfAssetPath != null;
