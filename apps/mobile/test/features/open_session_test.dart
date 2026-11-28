@@ -3,14 +3,23 @@
 // once access has ended. Self-authored demonstration book; "revoked" is the server
 // refusing it, exactly as it answers for a revoked, expired or narrowed permission.
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:adhyay/core/api/api_client.dart';
+import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/access_refresh.dart';
+import 'package:adhyay/core/content/content_repository.dart';
+import 'package:adhyay/core/content/offline_library.dart';
 import 'package:adhyay/features/reader/presentation/reader_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'backend_mode_test.dart' show WidgetBackend, ask, pumpBackend, question;
+import '../core/api_client_test.dart' show FakeAdapter;
+import '../helpers.dart';
+import 'backend_mode_test.dart'
+    show WidgetBackend, ask, pumpBackend, question, selection;
+import 'offline_reading_test.dart' show Catalogue, download;
 import 'reader_journey_test.dart' show tapNav, tapVisible;
 
 const evaporation = 'Evaporation changes liquid water into water vapour.';
@@ -23,9 +32,30 @@ class RevocableBackend extends WidgetBackend {
   /// No response at all (no connection).
   bool down = false;
 
+  /// What the availability check answers for a downloaded revision.
+  bool offlineCopy = true;
+
   @override
   Future<ResponseBody> handle(RequestOptions o) async {
     final path = o.uri.path;
+    if (path.endsWith('/availability') && !down) {
+      requests.add(o);
+      return ResponseBody.fromString(
+        jsonEncode({
+          'status': 'ok',
+          'request_id': 'r',
+          'data': {
+            'revision_id': path.split('/')[4],
+            'available': !revoked,
+            'offline_copy': !revoked && offlineCopy,
+          },
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
     final catalogue = path.startsWith('/v1/catalog/');
     if (down && catalogue) {
       requests.add(o);
@@ -179,6 +209,68 @@ void main() {
       await tester.pump(accessFreshness + const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(text(evaporation), findsNothing);
+    },
+  );
+
+  // The withdrawal path in a running app (L4). The D-R2 "hang" was this test environment,
+  // not the app: a fake-clock widget test must give real time to real file work. Here the
+  // copy is downloaded in real time, deletion uses the library's synchronous seam, and the
+  // decision, the request and the screen run as shipped.
+  testWidgets(
+    'a download the server no longer allows is withdrawn in the running app',
+    (tester) async {
+      final tmp = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('adhyay-open-session'),
+      ))!;
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final library = OfflineLibrary(tmp, delete: (f) async => f.deleteSync());
+      await tester.runAsync(() => download(library, Catalogue()));
+      final listed = (await tester.runAsync(library.entries))!;
+      expect(listed, hasLength(1));
+      final backend = RevocableBackend()..offlineCopy = false;
+      await pumpApp(
+        tester,
+        apiMode: true,
+        prefs: {'private.uid-a@example.test.catalogue': selection},
+        overrides: [
+          authGatewayProvider.overrideWithValue(
+            FakeAuthGateway(signedInAs: 'a@example.test'),
+          ),
+          catalogueEditionProvider.overrideWithValue('demo-original-2026'),
+          httpAdapterProvider.overrideWithValue(FakeAdapter(backend.handle)),
+          offlineLibraryProvider.overrideWithValue(library),
+        ],
+      );
+      await tapNav(tester, 'Learn');
+      final copy = File('${tmp.path}/demo-water@demo-water-r1.json');
+      expect(copy.existsSync(), isTrue);
+      for (
+        var i = 0;
+        i < 40 &&
+            (copy.existsSync() || library.ledger.pendingDeletion.isNotEmpty);
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(copy.existsSync(), isFalse);
+      expect(
+        backend.requests.where((o) => o.uri.path.endsWith('/availability')),
+        isNotEmpty,
+      );
+      expect(library.ledger.pendingDeletion, isEmpty);
+      expect((await tester.runAsync(library.entries))!, isEmpty);
+      // The library list is re-read from disk after the withdrawal: real file work again.
+      final label = find.textContaining('Downloaded on');
+      for (var i = 0; i < 40 && label.evaluate().isNotEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(label, findsNothing);
     },
   );
 }
