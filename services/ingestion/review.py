@@ -289,7 +289,7 @@ def grant_summary(r: RevisionRow) -> dict:
             "expires_at": g.expires_at.isoformat() if g.expires_at else None,
             "max_excerpt_chars": g.max_excerpt_chars, "attribution": g.attribution,
             "processors": g.processors, "full_page_display": g.full_page_display,
-            "pdf_download": g.pdf_download,
+            "pdf_download": g.pdf_download, "offline_packs": g.offline_packs,
         }  # fmt: skip
     return out
 
@@ -355,6 +355,12 @@ def authorize(
 def grant(db: Session, revision_id: str, use: str, **terms) -> rights.GrantRow:
     """Record a grant for this revision's exact file (one book, one use)."""
     r = _revision(db, revision_id)
+    if (
+        use == "student_display"
+        and r.source_kind == "official_pdf"
+        and not terms.get("attribution")
+    ):
+        raise ReviewError("an external book is shown only with the holder's attribution wording")
     return rights.record(db, book_id=r.book_id, source_sha256=r.source_sha256, use=use, **terms)
 
 
@@ -666,6 +672,7 @@ def main(argv=None) -> None:
     gr.add_argument("--attribution")
     gr.add_argument("--processors", help="comma-separated, e.g. openai")
     gr.add_argument("--pdf-download", action="store_true")
+    gr.add_argument("--offline-packs", action="store_true")
     gr.add_argument("--restrictions")
     rv = sub.choices["revoke"]
     rv.add_argument("--grant", type=int, required=True)
@@ -725,7 +732,8 @@ def main(argv=None) -> None:
                 max_excerpt_chars=a.max_excerpt_chars, full_page_display=a.full_page_display,
                 attribution=a.attribution,
                 processors=a.processors.split(",") if a.processors else None,
-                pdf_download=a.pdf_download, restrictions=a.restrictions,
+                pdf_download=a.pdf_download, offline_packs=a.offline_packs,
+                restrictions=a.restrictions,
             )  # fmt: skip
             result = {"grant_id": g.id} | status(db, a.revision)
         elif a.command == "revoke":

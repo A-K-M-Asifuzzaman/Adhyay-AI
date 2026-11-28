@@ -216,7 +216,11 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
                 b["grants"] = {
                     use: rehearsal_grant(db, r.book_id, r.source_sha256, use, **terms).id
                     for use, terms in {
-                        "student_display": dict(audience="all_learners", full_page_display=True),
+                        "student_display": dict(
+                            audience="all_learners",
+                            full_page_display=True,
+                            attribution="Self-authored rehearsal text, Adhyay project team.",
+                        ),  # fmt: skip
                         "third_party_ai": dict(processors=["openai"]),
                     }.items()
                 }

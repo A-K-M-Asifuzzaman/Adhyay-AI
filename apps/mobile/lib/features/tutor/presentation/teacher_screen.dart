@@ -321,15 +321,12 @@ class _Sending extends ConsumerWidget {
 }
 
 /// How a cited source may be shown. A citation that names no source kind counts as
-/// demonstration only when it belongs to the answer's own demonstration book.
+/// demonstration only when it belongs to the answer's own demonstration book (credited
+/// external text always names its kind; its credit is its own revision's).
 Credit _creditOf(Citation c, Book? book) => creditFor(
   sourceKind: c.sourceKind,
   attribution: c.attribution,
-  demonstrationBook:
-      book != null &&
-      book.isDemonstration &&
-      book.id == c.bookId &&
-      book.revisionId == c.revisionId,
+  demonstrationBook: book != null && book.isDemonstration && book.id == c.bookId,
 );
 
 /// An answer built on external text that arrived without its required credit is withheld

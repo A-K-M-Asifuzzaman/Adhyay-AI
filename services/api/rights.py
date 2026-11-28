@@ -6,7 +6,8 @@ holder, on written evidence:
 - `local_processing`: OCR, chunking, import, review material, local indexing and retrieval;
 - `third_party_ai`: sending text to the named processors (for example `openai`);
 - `student_display`: showing excerpts (and, if allowed, whole pages) to the grant's audience;
-- `redistribution`: offline packs on learners' devices and, if allowed, full PDF download.
+- `redistribution`: offline packs on learners' devices and full PDF download, each allowed
+  separately.
 
 Everything not granted is denied. That includes an absent, future, expired or revoked grant,
 the wrong audience or processor, and two grants active at once for the same use (ambiguous).
@@ -65,6 +66,7 @@ class GrantRow(Base):
     attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
     processors: Mapped[list | None] = mapped_column(JSON, nullable=True)
     pdf_download: Mapped[bool] = mapped_column(Boolean, default=False)
+    offline_packs: Mapped[bool] = mapped_column(Boolean, default=False)
     restrictions: Mapped[str | None] = mapped_column(Text, nullable=True)
     recorded_by: Mapped[str] = mapped_column(String(200))
     recorded_at: Mapped[datetime] = mapped_column(
@@ -175,12 +177,29 @@ def grant_of(r, use: str, **kw) -> GrantRow | None:
     return grant_for(db, r.book_id, r.source_sha256, use, **kw)
 
 
+MAX_ATTRIBUTION = 500
+
+
+def valid_attribution(text: str | None) -> bool:
+    """Wording that can be shown as given: not blank, bounded, no control characters."""
+    return (
+        isinstance(text, str)
+        and bool(text.strip())
+        and len(text) <= MAX_ATTRIBUTION
+        and not any(ord(ch) < 32 or 127 <= ord(ch) < 160 for ch in text)
+    )
+
+
 def student_visible(r, **kw) -> bool:
-    """May this deployment's learners see this revision's text and pages?"""
+    """May this deployment's learners see this revision's text and pages? A book from an
+    external rights holder is shown only with its attribution: a display grant without valid
+    attribution wording fails closed."""
+    d = grant_of(r, "student_display", **kw)
     return (
         bool(r.approved)
         and r.technical_status == "technically_validated"
-        and grant_of(r, "student_display", **kw) is not None
+        and d is not None
+        and (r.source_kind != "official_pdf" or valid_attribution(d.attribution))
     )
 
 
@@ -197,20 +216,24 @@ def may_send_to_ai(r, processor: str = "openai", **kw) -> bool:
     )
 
 
-def may_offline(r, **kw) -> bool:
-    """An offline pack holds whole pages: it needs redistribution and full-page display."""
-    d = grant_of(r, "student_display", **kw)
+def _whole_book(r, term: str, **kw) -> bool:
+    """Both an offline pack and the PDF put whole pages on the device: they need display with
+    whole pages, plus the redistribution term asked for. Neither implies the other."""
+    g = grant_of(r, "redistribution", **kw)
     return (
         student_visible(r, **kw)
-        and d is not None
-        and d.full_page_display
-        and grant_of(r, "redistribution", **kw) is not None
+        and full_pages(r, **kw)
+        and g is not None
+        and bool(getattr(g, term))
     )
 
 
+def may_offline(r, **kw) -> bool:
+    return _whole_book(r, "offline_packs", **kw)
+
+
 def may_download_pdf(r, **kw) -> bool:
-    g = grant_of(r, "redistribution", **kw)
-    return may_offline(r, **kw) and g is not None and g.pdf_download
+    return _whole_book(r, "pdf_download", **kw)
 
 
 def full_pages(r, **kw) -> bool:
@@ -260,6 +283,7 @@ def record(
     attribution: str | None = None,
     processors: list[str] | None = None,
     pdf_download: bool = False,
+    offline_packs: bool = False,
     restrictions: str | None = None,
 ) -> GrantRow:
     """Record one grant for one exact file. Refuses incomplete grants and any overlap with a
@@ -288,8 +312,14 @@ def record(
         raise RightsError("only a third-party AI grant names processors")
     if use != "student_display" and (max_excerpt_chars or full_page_display or attribution):
         raise RightsError("excerpt, page and attribution terms belong to a display grant")
-    if use != "redistribution" and pdf_download:
-        raise RightsError("PDF download belongs to a redistribution grant")
+    if use != "redistribution" and (pdf_download or offline_packs):
+        raise RightsError("PDF download and offline packs belong to a redistribution grant")
+    if use == "redistribution" and not (pdf_download or offline_packs):
+        raise RightsError("a redistribution grant allows offline packs, PDF download or both")
+    if attribution is not None and not valid_attribution(attribution):
+        raise RightsError(
+            f"attribution must be 1-{MAX_ATTRIBUTION} printable characters, as given by the holder"
+        )
     end = expires_at or datetime.max.replace(tzinfo=UTC)
     for g in grants(db, book_id, source_sha256, use):
         if g.revoked_at is not None:
@@ -311,6 +341,7 @@ def record(
         attribution=attribution,
         processors=processors,
         pdf_download=pdf_download,
+        offline_packs=offline_packs,
         restrictions=restrictions,
         recorded_by=recorded_by,
     )
@@ -341,7 +372,7 @@ SELF_AUTHORED_TERMS = {
     "local_processing": {},
     "third_party_ai": {"processors": ["openai"]},
     "student_display": {"audience": "all_learners", "full_page_display": True},
-    "redistribution": {"audience": "all_learners", "pdf_download": True},
+    "redistribution": {"audience": "all_learners", "pdf_download": True, "offline_packs": True},
 }
 
 
@@ -357,7 +388,12 @@ def self_authored(db: Session | None, book_id: str, sha: str, recorded_by: str =
         recorded_by=recorded_by,
     )
     if db is None:
-        base = {"audience": "project_team", "full_page_display": False, "pdf_download": False}
+        base = {
+            "audience": "project_team",
+            "full_page_display": False,
+            "pdf_download": False,
+            "offline_packs": False,
+        }
         return [
             GrantRow(use=use, **common, **(base | terms))
             for use, terms in SELF_AUTHORED_TERMS.items()
@@ -372,7 +408,20 @@ def visible_excerpt_chars(answer) -> int:
     return sum(len(c.quote) for c in answer.citations)
 
 
-def apply_display_terms(answer, terms: DisplayTerms, language: str = "en"):
+def presented(citation, r):
+    """A verified citation as the revision's current grants let it be shown: with the
+    required attribution, and with no link to the PDF unless the PDF may be downloaded.
+    Applied after verification, so stored citations stay comparable with their source."""
+    terms = display_terms(r)
+    return citation.model_copy(
+        update={
+            "attribution": terms.attribution if terms else None,
+            "pdf_asset_path": citation.pdf_asset_path if may_download_pdf(r) else None,
+        }
+    )
+
+
+def apply_display_terms(answer, terms: DisplayTerms, language: str = "en", pdf: bool = True):
     """The answer as this grant lets it be shown: whole claims (with their citations) in order
     while the total excerpt length fits, and the required attribution. Never cuts a quote,
     which would no longer match its page."""
@@ -415,15 +464,20 @@ def apply_display_terms(answer, terms: DisplayTerms, language: str = "en"):
                 "text": text,
             }
         )
-    if terms.attribution:
+    if terms.attribution or not pdf:
         answer = answer.model_copy(
             update={
                 "citations": [
-                    c.model_copy(update={"attribution": terms.attribution})
+                    c.model_copy(
+                        update={
+                            "attribution": terms.attribution,
+                            "pdf_asset_path": c.pdf_asset_path if pdf else None,
+                        }
+                    )
                     for c in answer.citations
                 ]
             }
         )
-        if terms.attribution not in notes:
-            notes.append(terms.attribution)
+    if terms.attribution and terms.attribution not in notes:
+        notes.append(terms.attribution)
     return answer.model_copy(update={"limitations": notes})

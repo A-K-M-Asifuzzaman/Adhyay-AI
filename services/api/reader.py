@@ -17,6 +17,7 @@ from services.api.rights import (
     full_pages,
     may_download_pdf,
     may_offline,
+    presented,
     student_visible,
 )
 from services.api.sources import (
@@ -152,7 +153,9 @@ def page_payload(r: RevisionRow, p: PageRow) -> dict:
         extraction_method=p.extraction_method,
         extraction_confidence=p.confidence,
         representation=p.representation,
-        pdf_asset_path=asset_path(r),
+        # The page image is drawn from the whole PDF on the device: linked only when the PDF
+        # itself may be downloaded.
+        pdf_asset_path=asset_path(r) if may_download_pdf(r) else None,
         offset_unit="unicode_code_points",
     )
 
@@ -173,7 +176,8 @@ def book_payload(r: RevisionRow) -> dict:
             "synthetic"
             if not official(r)
             else "rehosting_authorized"
-            if may_download_pdf(r)
+            # The app keeps a book offline as its records plus the original PDF.
+            if may_offline(r) and may_download_pdf(r)
             else "unknown"
         ),
         ingestion_status="review_required" if official(r) else "mock",
@@ -210,6 +214,7 @@ def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
                 source_page_ids=[p.id],
                 revision_id=r.id,
                 attribution=credit,
+                source_kind=r.source_kind,
                 blocks=[],
             )
             pages[p.id] = item
@@ -359,10 +364,7 @@ def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id
     terms = display_terms(r)
     if terms.max_excerpt_chars is not None and len(citation.quote) > terms.max_excerpt_chars:
         missing()  # longer than the permitted excerpt: the learner reads the page instead
-    return envelope(
-        request,
-        citation.model_copy(update={"attribution": terms.attribution}).model_dump(mode="json"),
-    )
+    return envelope(request, presented(citation, r).model_dump(mode="json"))
 
 
 def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
@@ -411,8 +413,7 @@ def offline_pack(
         sections[c.id] = sections_of(db, r, c)
         for e in evidence(db, r, [c.id]):
             citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
-            citation = citation.model_copy(update={"attribution": attribution(r)})
-            citations[citation.id] = citation.model_dump(mode="json")
+            citations[citation.id] = presented(citation, r).model_dump(mode="json")
     return envelope(
         request,
         dict(

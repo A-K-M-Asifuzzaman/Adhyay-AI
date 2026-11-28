@@ -19,6 +19,7 @@ from test_real_books import (  # noqa: F401
     META,
     OCR,
     START,
+    TEST_CREDIT,
     blob_dir,
     client_for,
     grant,
@@ -30,7 +31,7 @@ from test_real_books import (  # noqa: F401
 from test_slice import URL, connection, engine, events, headers  # noqa: F401
 from test_source_authorization import citation_of, reachable, scope
 
-FULL = dict(audience="all_learners", full_page_display=True)
+FULL = dict(audience="all_learners", full_page_display=True, attribution=TEST_CREDIT)
 SHA = "a" * 64
 
 
@@ -172,7 +173,9 @@ def test_grants_and_review_records_are_permanent(connection, blob_dir):  # noqa:
 
 
 def test_expiry_revocation_and_renewal_on_every_route(connection, blob_dir):  # noqa: F811
-    result = published(connection, blob_dir, redistribution=dict(audience="all_learners"))
+    result = published(
+        connection, blob_dir, redistribution=dict(audience="all_learners", offline_packs=True)
+    )
     rev = result["revision_id"]
     cite = citation_of(connection, result)
     with client_for(connection, blob_dir) as c:
@@ -261,7 +264,7 @@ def test_attribution_accompanies_every_kind_of_excerpt(connection, blob_dir):  #
     credit = "Source: test rights holder, used with permission."
     result = published(
         connection, blob_dir, display=FULL | {"attribution": credit},
-        redistribution=dict(audience="all_learners"),
+        redistribution=dict(audience="all_learners", offline_packs=True),
     )  # fmt: skip
     rev, book = result["revision_id"], result["book_id"]
     with client_for(connection, blob_dir) as c:
@@ -283,7 +286,9 @@ def test_attribution_accompanies_every_kind_of_excerpt(connection, blob_dir):  #
 
 
 def test_pdf_download_and_offline_packs_need_their_own_terms(connection, blob_dir):  # noqa: F811
-    result = published(connection, blob_dir, redistribution=dict(audience="all_learners"))
+    result = published(
+        connection, blob_dir, redistribution=dict(audience="all_learners", offline_packs=True)
+    )
     rev, book = result["revision_id"], result["book_id"]
     q = f"revision_id={rev}"
     with client_for(connection, blob_dir) as c:
@@ -294,14 +299,13 @@ def test_pdf_download_and_offline_packs_need_their_own_terms(connection, blob_di
         with session(connection) as db, db.begin():
             rights.revoke(db, current(db, rev, "student_display").id, "test owner", "excerpts only")
             grant(db, "student_display", effective_from=rights.now() - timedelta(seconds=1),
-                  audience="all_learners")  # fmt: skip
+                  audience="all_learners", attribution=TEST_CREDIT)  # fmt: skip
         # Redistribution alone cannot put whole pages on a device without full-page display.
         assert c.get(f"/v1/catalog/books/{book}/offline?{q}", headers=headers()).status_code == 404
 
 
 def test_audiences_nest_from_project_team_to_all_learners(connection, blob_dir):  # noqa: F811
-    result = published(connection, blob_dir, display=dict(audience="pilot_testers",
-                                                          full_page_display=True))  # fmt: skip
+    result = published(connection, blob_dir, display=FULL | dict(audience="pilot_testers"))
     cite = citation_of(connection, result)
     with client_for(connection, blob_dir) as c:
         assert not any(reachable(c, result, cite).values())  # a public deployment

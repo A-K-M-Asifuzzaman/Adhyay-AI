@@ -19,6 +19,8 @@
     "span_start": 86,
     "span_end": 137,
     "quote": "Evaporation changes liquid water into water vapour.",
-    "verification_status": "verified_excerpt"
+    "verification_status": "verified_excerpt",
+    "attribution": null,
+    "source_kind": "synthetic_fixture"
   }
 }

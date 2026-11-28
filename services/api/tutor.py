@@ -15,7 +15,13 @@ from sqlalchemy import func, select
 from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
-from services.api.rights import apply_display_terms, display_terms, may_retrieve, may_send_to_ai
+from services.api.rights import (
+    apply_display_terms,
+    display_terms,
+    may_download_pdf,
+    may_retrieve,
+    may_send_to_ai,
+)
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
@@ -270,7 +276,7 @@ def read_events(
     # The stored answer is the full verified one; what is shown follows the display grant in
     # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
     language = "bn" if r.medium == "bangla" else "en"
-    shown = apply_display_terms(answer, display_terms(r), language)
+    shown = apply_display_terms(answer, display_terms(r), language, pdf=may_download_pdf(r))
     if shown != answer:
         head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
         values = [

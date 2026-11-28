@@ -460,8 +460,18 @@ final offlineDownloadsProvider =
 /// immutable, so a pinned revision that is downloaded is served locally whether or not
 /// there is a connection; only discovering the current book needs the network, and when
 /// that fails the downloaded copy of the chosen book is offered instead, marked as such.
+/// Online, every record comes from the catalogue, which applies the book's permission as it
+/// stands now; the downloaded copy is used only when the catalogue cannot be reached. When
+/// the catalogue says a downloaded revision is no longer available (its permission was
+/// revoked, expired or narrowed), the copy is deleted from the device. A device that never
+/// reconnects keeps its copy: that cannot be recalled.
 class OfflineAwareRepository implements ContentRepository {
-  OfflineAwareRepository(this.api, this.library, this._entries);
+  OfflineAwareRepository(
+    this.api,
+    this.library,
+    this._entries, {
+    this.onWithdrawn,
+  });
 
   final ApiContentRepository api;
   final OfflineLibrary library;
@@ -469,8 +479,15 @@ class OfflineAwareRepository implements ContentRepository {
   /// The verified downloads, as [offlineEntriesProvider] read them.
   final Future<List<OfflineEntry>> _entries;
 
+  /// Told when a copy was deleted because the server no longer serves it.
+  final void Function()? onWithdrawn;
+
+  final _withdrawn = <String>{};
+
   Future<List<OfflineBook>> _all() async => [
-    for (final e in await _entries) ?e.offline,
+    for (final e in await _entries)
+      if (e.offline case final o?)
+        if (!_withdrawn.contains(o.book.revisionId)) o,
   ];
 
   Future<OfflineBook?> _at(String? revisionId) async {
@@ -485,7 +502,39 @@ class OfflineAwareRepository implements ContentRepository {
       e is ApiException &&
       (e.code == ApiErrorCode.network || e.code == ApiErrorCode.timeout);
 
+  /// The server answered that this record is not available to this learner now.
+  static bool _refused(Object e) =>
+      e is ApiException &&
+      (e.code == ApiErrorCode.notFound || e.code == ApiErrorCode.forbidden);
+
   static Never _missing() => throw const ApiException(ApiErrorCode.notFound);
+
+  Future<void> _withdraw(OfflineBook b) async {
+    final revision = b.book.revisionId!;
+    if (!_withdrawn.add(revision)) return;
+    await library.remove(b.book.id, revision);
+    onWithdrawn?.call();
+  }
+
+  /// The catalogue first; the downloaded copy of [revisionId] only when it is unreachable.
+  Future<T> _read<T>(
+    String? revisionId,
+    Future<T> Function() online,
+    T? Function(OfflineBook) stored,
+  ) async {
+    try {
+      return await online();
+    } on ApiException catch (e) {
+      final b = await _at(revisionId);
+      if (b == null) rethrow;
+      if (_refused(e)) {
+        await _withdraw(b);
+        rethrow;
+      }
+      if (!_unreachable(e)) rethrow;
+      return stored(b) ?? _missing();
+    }
+  }
 
   @override
   Future<Book> activeBook() async {
@@ -508,33 +557,36 @@ class OfflineAwareRepository implements ContentRepository {
   }
 
   @override
-  Future<List<Chapter>> chapters(String bookId, String? revisionId) async {
-    final b = await _at(revisionId);
-    if (b == null) return api.chapters(bookId, revisionId);
-    return b.book.id == bookId ? b.chapters : _missing();
-  }
+  Future<List<Chapter>> chapters(String bookId, String? revisionId) => _read(
+    revisionId,
+    () => api.chapters(bookId, revisionId),
+    (b) => b.book.id == bookId ? b.chapters : null,
+  );
 
   @override
-  Future<List<Section>> sections(String chapterId, String? revisionId) async {
-    final b = await _at(revisionId);
-    if (b == null) return api.sections(chapterId, revisionId);
-    return b.sections[chapterId] ?? _missing();
-  }
+  Future<List<Section>> sections(String chapterId, String? revisionId) => _read(
+    revisionId,
+    () => api.sections(chapterId, revisionId),
+    (b) => b.sections[chapterId],
+  );
 
   @override
-  Future<SourcePage> page(String pageId, String? revisionId) async {
-    final b = await _at(revisionId);
-    if (b == null) return api.page(pageId, revisionId);
-    return b.pages[pageId] ?? _missing();
-  }
+  Future<SourcePage> page(String pageId, String? revisionId) => _read(
+    revisionId,
+    () => api.page(pageId, revisionId),
+    (b) => b.pages[pageId],
+  );
 
   @override
   Future<Citation> citation(String citationId, String? revisionId) async {
-    final b = await _at(revisionId);
-    if (b != null) return b.citations[citationId] ?? _missing();
     try {
-      return await api.citation(citationId, revisionId);
+      return await _read(
+        revisionId,
+        () => api.citation(citationId, revisionId),
+        (b) => b.citations[citationId],
+      );
     } on ApiException catch (e) {
+      // A deep link names no revision: offline, any downloaded copy holding it will do.
       if (!_unreachable(e) || revisionId != null) rethrow;
       for (final b in await _all()) {
         if (b.citations[citationId] case final c?) return c;

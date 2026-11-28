@@ -102,10 +102,14 @@ def client_for(connection, blob_dir):  # noqa: F811
     return TestClient(app, raise_server_exceptions=False)
 
 
+# The test book stands in for an external book, which is shown only with an attribution.
+TEST_CREDIT = "Test book text, made for these tests (no real permission)."
 # The display and redistribution terms a fully published test book gets (use -> terms).
 PUBLISHED = {
-    "student_display": dict(audience="all_learners", full_page_display=True),
-    "redistribution": dict(audience="all_learners", pdf_download=True),
+    "student_display": dict(
+        audience="all_learners", full_page_display=True, attribution=TEST_CREDIT
+    ),
+    "redistribution": dict(audience="all_learners", pdf_download=True, offline_packs=True),
     "local_processing": {},
 }
 START = datetime(2026, 1, 1, tzinfo=UTC)

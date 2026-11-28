@@ -110,6 +110,7 @@ erDiagram
         text attribution
         json processors
         boolean pdf_download
+        boolean offline_packs
         text restrictions
         string recorded_by
         datetime recorded_at

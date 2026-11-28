@@ -19,6 +19,7 @@
     "text_sha256": "0a8c604087ee0e88d392127ec58119083329c039f34722060dcbad5122a6fbad",
     "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
     "origin_url": null,
-    "provenance_status": "mock"
+    "provenance_status": "mock",
+    "attribution": null
   }
 }

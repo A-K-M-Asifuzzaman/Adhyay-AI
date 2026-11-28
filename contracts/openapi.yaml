@@ -4610,6 +4610,22 @@
             "default": null,
             "title": "Revision Id"
           },
+          "source_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "official_pdf",
+                  "synthetic_fixture"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Kind"
+          },
           "attribution": {
             "anyOf": [
               {
@@ -7062,6 +7078,22 @@
             ],
             "default": null,
             "title": "Revision Id"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "official_pdf",
+                  "synthetic_fixture"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Kind"
           },
           "attribution": {
             "anyOf": [

@@ -53,7 +53,9 @@
         "title": "Evaporation",
         "source_page_ids": [
           "demo-r1-page-0"
-        ]
+        ],
+        "attribution": null,
+        "source_kind": "synthetic_fixture"
       },
       {
         "revision_id": "demo-water-r1",
@@ -84,7 +86,9 @@
         "title": "Condensation",
         "source_page_ids": [
           "demo-r1-page-1"
-        ]
+        ],
+        "attribution": null,
+        "source_kind": "synthetic_fixture"
       }
     ],
     "next_cursor": null

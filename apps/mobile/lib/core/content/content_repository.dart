@@ -381,6 +381,8 @@ final contentRepositoryProvider = Provider<ContentRepository>((ref) {
       api,
       library,
       ref.watch(offlineEntriesProvider.future),
+      // A copy deleted because its permission ended disappears from the library too.
+      onWithdrawn: () => ref.invalidate(offlineEntriesProvider),
     );
   }
   return DemoContentRepository(() => ref.read(demoBundleProvider.future));

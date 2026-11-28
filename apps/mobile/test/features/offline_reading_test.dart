@@ -259,8 +259,10 @@ void main() {
       cited.quote,
     );
     expect(sha(await repo.sourcePdf(page.pdfAssetPath!)), pdfSha);
-    // Only the book lookup tried the network; every pinned read was local.
-    expect(server.requests.length - before, 1);
+    // Every read asked the catalogue first (it decides what may be shown now) and fell
+    // back to the copy only because it was unreachable; the PDF was read from disk.
+    expect(server.requests.length - before, 5);
+    expect(server.count('source.pdf'), 1);
   });
 
   test('an interrupted download leaves nothing that looks complete', () async {

@@ -133,6 +133,9 @@ class ContentBlock(Wire):
 
 class Section(Wire):
     revision_id: Id | None = None
+    # Self-authored demonstration content, or a book from an external rights holder (which is
+    # shown only with its attribution).
+    source_kind: Literal["official_pdf", "synthetic_fixture"] | None = None
     # Credit the rights holder requires wherever this text is shown (None: none required).
     attribution: str | None = None
     blocks: list[ContentBlock] | None = None
@@ -176,6 +179,9 @@ class SourcePage(Wire):
 
 class Citation(Wire):
     revision_id: Id | None = None
+    # Self-authored demonstration content, or a book from an external rights holder (which is
+    # shown only with its attribution).
+    source_kind: Literal["official_pdf", "synthetic_fixture"] | None = None
     # Credit the rights holder requires wherever this text is shown (None: none required).
     attribution: str | None = None
     pdf_asset_path: str | None = None

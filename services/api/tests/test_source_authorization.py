@@ -13,6 +13,7 @@ from services.ingestion.review import ReviewError
 
 from test_real_books import (  # noqa: F401
     PUBLISHED,
+    TEST_CREDIT,
     accept_every_page,
     blob_dir,
     client_for,
@@ -104,7 +105,11 @@ def reachable(c, result: dict, citation: str) -> dict[str, bool]:
         # validated, but displayed only to the project team, not this deployment's learners
         dict(
             technical_status="technically_validated",
-            uses={"student_display": dict(audience="project_team", full_page_display=True)},
+            uses={
+                "student_display": dict(
+                    audience="project_team", full_page_display=True, attribution=TEST_CREDIT
+                )
+            },  # fmt: skip
         ),
     ],
 )
@@ -140,7 +145,11 @@ def test_display_without_redistribution_keeps_the_pdf_and_offline_pack_on_the_se
     result = imported(
         connection,
         blob_dir,
-        uses={"student_display": dict(audience="all_learners", full_page_display=True)},
+        uses={
+            "student_display": dict(
+                audience="all_learners", full_page_display=True, attribution=TEST_CREDIT
+            )
+        },  # fmt: skip
     )
     with client_for(connection, blob_dir) as c:
         got = reachable(c, result, citation_of(connection, result))

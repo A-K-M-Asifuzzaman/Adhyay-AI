@@ -64,6 +64,7 @@ def make_citation(e: Evidence) -> Citation:
         book_id=r.book_id,
         edition_id=r.edition_id,
         revision_id=r.id,
+        source_kind=r.source_kind,
         source_sha256=r.source_sha256,
         page_text_sha256=p.text_sha256,
         pdf_page_index=p.pdf_page_index,
