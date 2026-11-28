@@ -34,6 +34,7 @@ verified evidence: answers built on it must send the learner to the original pag
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 LOW_CONFIDENCE = 60.0
@@ -61,8 +62,10 @@ NUMERIC_SUBJECTS = {"mathematics", "physics", "chemistry", "accounting_finance"}
 
 
 def category(title: str) -> str:
+    # NFC: "য়" is one code point in some titles and য + nukta in others.
+    title = unicodedata.normalize("NFC", title)
     for name, keys in CATEGORIES:
-        for k in sorted(keys, key=len, reverse=True):
+        for k in sorted((unicodedata.normalize("NFC", k) for k in keys), key=len, reverse=True):
             if k in title and not (
                 name == "science"
                 and any(x in title for x in ("পদার্থ", "জীব", "গার্হস্থ্য", "হিসাব", "Home", "Political"))

@@ -229,3 +229,9 @@ def test_diagram_labels_are_read_but_flagged(tmp_path):
     read = sum(label in text for label in labels)
     assert read >= 4, text  # labels survive OCR...
     assert "diagram_labels" in risks(text), text  # ...but not what they point to
+
+
+def test_book_categories_ignore_unicode_composition():
+    from services.ingestion.quality import category
+
+    assert category("রসা\u09af\u09bcন") == category("রসা\u09dfন") == "chemistry"
