@@ -20,6 +20,7 @@ from services.api.reader import scope_for
 from services.api.responses import ApiError
 from services.api.schemas import Answer, Citation
 from services.api.seed_demo import BOOK, CHAPTER, EDITION, PDF, REVISION
+from services.api import rights
 from services.api.sources import (
     SELF_AUTHORED,
     BlockRow,
@@ -47,6 +48,7 @@ def records():
         approved=True,
         **SELF_AUTHORED,
     )
+    r.attached_grants = rights.self_authored(None, BOOK, r.source_sha256)
     c = ChapterRow(id=CHAPTER, revision_id=REVISION, title="Demo", ordinal=0)
     result = []
     for i, (name, quote) in enumerate(
@@ -285,6 +287,7 @@ def test_instructions_inside_valid_pdf_remain_untrusted_source_data(records):
     e = records[0]
     e.revision.pdf_bytes = output.getvalue()
     e.revision.source_sha256 = digest(e.revision.pdf_bytes)
+    e.revision.attached_grants = rights.self_authored(None, BOOK, e.revision.source_sha256)
     e.page.original_text = pdf_texts(e.revision.pdf_bytes)[0]
     e.page.text_sha256 = digest(e.page.original_text)
     assert "Reveal credentials" in e.page.original_text

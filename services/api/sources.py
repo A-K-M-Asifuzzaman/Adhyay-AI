@@ -23,7 +23,6 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    and_,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -32,12 +31,6 @@ from services.api.db import Base
 from services.api.responses import ApiError
 from services.api.schemas import ErrorCode
 
-RIGHTS_COLUMNS = (
-    "rights_local_processing",
-    "rights_third_party_ai",
-    "rights_student_display",
-    "rights_redistribution",
-)
 MAX_PDF_BYTES = 262144
 MAX_BOOK_PAGES = 2000
 # Set from settings by create_app; None means no blob-stored book can be served.
@@ -65,10 +58,6 @@ class RevisionRow(Base):
             "technical_status IN ('discovered', 'downloaded', 'extracted', 'needs_review',"
             " 'technically_validated')",
             name="technical_status",
-        ),
-        *(
-            CheckConstraint(f"{c} IN ('pending', 'granted', 'denied')", name=c)
-            for c in RIGHTS_COLUMNS
         ),
         # pdf_text: page text equals the PDF's own text layer. ocr: text came from OCR of scans.
         # authored: the exact source text of a self-authored book (its PDF is a rendering of it).
@@ -100,76 +89,18 @@ class RevisionRow(Base):
     )
     origin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Publication switch. A revision reaches learners only when it is also technically
-    # validated and its rights allow display (see student_visible).
+    # validated and a current grant allows display (services.api.rights).
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
     # Technical quality and legal authorisation are separate dimensions: an accurate book is
     # not thereby licensed, and a licensed book is not thereby accurate.
     technical_status: Mapped[str] = mapped_column(
         String(32), default="needs_review", server_default="needs_review"
     )
-    rights_local_processing: Mapped[str] = mapped_column(
-        String(16), default="pending", server_default="pending"
-    )
-    rights_third_party_ai: Mapped[str] = mapped_column(
-        String(16), default="pending", server_default="pending"
-    )
-    rights_student_display: Mapped[str] = mapped_column(
-        String(16), default="pending", server_default="pending"
-    )
-    rights_redistribution: Mapped[str] = mapped_column(
-        String(16), default="pending", server_default="pending"
-    )
-    rights_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
-# Self-authored project content: the team wrote it, so every use is the team's own.
-SELF_AUTHORED = dict(
-    technical_status="technically_validated",
-    rights_local_processing="granted",
-    rights_third_party_ai="granted",
-    rights_student_display="granted",
-    rights_redistribution="granted",
-    rights_evidence="Self-authored project content",
-)
-
-
-def student_visible(r: "RevisionRow") -> bool:
-    """May learners see this revision's text and pages (catalogue, reader, tutor, citations)?"""
-    return (
-        r.approved
-        and r.technical_status == "technically_validated"
-        and r.rights_student_display == "granted"
-    )
-
-
-def student_visible_clause():
-    """SQL form of student_visible, for catalogue queries."""
-    return and_(
-        RevisionRow.approved.is_(True),
-        RevisionRow.technical_status == "technically_validated",
-        RevisionRow.rights_student_display == "granted",
-    )
-
-
-def may_redistribute(r: "RevisionRow") -> bool:
-    """May the complete PDF leave the server (PDF download, offline pack)?"""
-    return student_visible(r) and r.rights_redistribution == "granted"
-
-
-def may_send_to_ai(r: "RevisionRow") -> bool:
-    """May this revision's text or page images be sent to a third-party AI service?"""
-    return r.technical_status == "technically_validated" and r.rights_third_party_ai == "granted"
-
-
-def lifecycle(r: "RevisionRow") -> str:
-    """One display label for the workflow, derived from the two independent dimensions."""
-    if student_visible(r):
-        return "published"
-    if r.rights_student_display == "granted" or r.rights_third_party_ai == "granted":
-        return "approved_for_specific_use"
-    if r.technical_status == "technically_validated":
-        return "rights_pending"
-    return r.technical_status
+# The team's own books are validated by construction; their rights are grants
+# (services.api.rights.self_authored), like every other book's.
+SELF_AUTHORED = dict(technical_status="technically_validated")
 
 
 class ChapterRow(Base):
@@ -266,10 +197,13 @@ class ReviewRow(Base):
         ),
         CheckConstraint("(action = 'authorize') = (pdf_page_index IS NULL)", name="page_scope"),
         CheckConstraint("(action = 'page_correct') = (correction IS NOT NULL)", name="correction"),
+        CheckConstraint("role IS NULL OR role IN ('first', 'second', 'adjudicator')", name="role"),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"), index=True)
     pdf_page_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The reviewer's assignment for this page, when the page was assigned.
+    role: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # The page text the reviewer saw; a decision about other text is never applied.
     page_text_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     reviewer: Mapped[str] = mapped_column(String(200))
@@ -278,6 +212,32 @@ class ReviewRow(Base):
     changes: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AssignmentRow(Base):
+    """Who reviews which page in which role. With assignments, only the assigned person may
+    record a decision in that role, and the roles on one page are held by different people."""
+
+    __tablename__ = "review_assignments"
+    __table_args__ = (
+        UniqueConstraint(
+            "revision_id", "pdf_page_index", "role", name="uq_review_assignments_page_role"
+        ),
+        UniqueConstraint(
+            "revision_id", "pdf_page_index", "reviewer", name="uq_review_assignments_page_reviewer"
+        ),
+        CheckConstraint("role IN ('first', 'second', 'adjudicator')", name="role"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"), index=True)
+    pdf_page_index: Mapped[int] = mapped_column(Integer)
+    reviewer: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(16))
+    stage: Mapped[str] = mapped_column(String(64))
+    assigned_by: Mapped[str] = mapped_column(String(200))
+    assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 @lru_cache(maxsize=4)

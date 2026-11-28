@@ -114,8 +114,10 @@ def test_only_authorised_books_reach_an_external_embedder(tmp_path, monkeypatch)
     assert External.sent == []
     asked = []
     monkeypatch.setattr(
-        indexer, "authorized_tokens", lambda url, use: asked.append(use) or {"book"}
+        indexer, "authorized_tokens", lambda url, use, files: asked.append(use) or {("book", None)}
     )
     run = asyncio.run(index(args_for(tmp_path, chunks_file, database_url="db"), External()))
-    assert asked == ["third_party_ai"] and run["excluded_unauthorized"] == 5
+    # Checked when the run starts and again before the batch is sent.
+    assert set(asked) == {"third_party_ai"} and len(asked) == 2
+    assert run["excluded_unauthorized"] == 5
     assert len(External.sent) == 5 and not any("other" in t for t in External.sent)

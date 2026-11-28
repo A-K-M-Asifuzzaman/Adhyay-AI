@@ -133,6 +133,8 @@ class ContentBlock(Wire):
 
 class Section(Wire):
     revision_id: Id | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     blocks: list[ContentBlock] | None = None
     id: Id
     chapter_id: Id
@@ -142,6 +144,8 @@ class Section(Wire):
 
 class SourcePage(Wire):
     revision_id: Id | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     extraction_method: str | None = None
     extraction_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
     representation: Literal["structured", "pdf_fallback"] | None = None
@@ -172,6 +176,8 @@ class SourcePage(Wire):
 
 class Citation(Wire):
     revision_id: Id | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     pdf_asset_path: str | None = None
     offset_unit: Literal["unicode_code_points"] | None = None
     highlight_mode: Literal["text_span_beside_pdf"] | None = None

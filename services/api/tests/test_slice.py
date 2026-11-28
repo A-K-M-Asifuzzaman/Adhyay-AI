@@ -25,6 +25,7 @@ from services.api.identity import InvalidToken, Principal
 from services.api.schemas import Answer, Citation, SourcePage
 from services.api.seed_demo import BOOK, CHAPTER, EDITION, PDF, REVISION, seed
 from services.api.settings import Settings
+from services.api import rights
 from services.api.sources import (
     BlockRow,
     PageRow,
@@ -278,6 +279,10 @@ def test_source_corruption_fails_at_real_endpoints(client, connection, mutation)
             p.pdf_page_index = 9
         else:
             r.approved = False
+        if mutation in {"missing", "corrupt", "checksum"}:
+            # Grants name the exact file; grant the altered one so the integrity check, not the
+            # rights check, is what refuses it.
+            rights.self_authored(db, BOOK, r.source_sha256, "test")
     for path in [
         "/v1/catalog/pages/demo-r1-page-0",
         "/v1/catalog/citations/demo-r1-cite-1-evaporation",

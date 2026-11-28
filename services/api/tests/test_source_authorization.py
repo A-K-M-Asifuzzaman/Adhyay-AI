@@ -5,8 +5,9 @@ Uses the self-made scanned book from test_real_books (no NCTB text)."""
 import pytest
 from sqlalchemy import func, select
 
-from services.api import sources
-from services.api.sources import BlockRow, PageRow, ReviewRow, RevisionRow, lifecycle
+from services.api import rights, sources
+from services.api.rights import lifecycle
+from services.api.sources import BlockRow, PageRow, ReviewRow, RevisionRow
 from services.ingestion import review
 from services.ingestion.review import ReviewError
 
@@ -15,6 +16,8 @@ from test_real_books import (  # noqa: F401
     accept_every_page,
     blob_dir,
     client_for,
+    grant,
+    import_test_book,
     imported,
     scanned_pdf,
     session,
@@ -96,9 +99,13 @@ def reachable(c, result: dict, citation: str) -> dict[str, bool]:
     "case",
     [
         dict(approved=False),  # imported, nothing reviewed
-        dict(technical_status=None, rights=PUBLISHED),  # rights granted, not validated
-        dict(technical_status="technically_validated", rights={}),  # validated, rights pending
-        dict(technical_status="technically_validated", rights=dict(student_display="denied")),
+        dict(technical_status=None, uses=PUBLISHED),  # granted, not validated
+        dict(technical_status="technically_validated", uses={}),  # validated, no display grant
+        # validated, but displayed only to the project team, not this deployment's learners
+        dict(
+            technical_status="technically_validated",
+            uses={"student_display": dict(audience="project_team", full_page_display=True)},
+        ),
     ],
 )
 def test_a_book_without_every_clearance_is_unreachable_everywhere(connection, blob_dir, case):  # noqa: F811
@@ -109,8 +116,11 @@ def test_a_book_without_every_clearance_is_unreachable_everywhere(connection, bl
             accept_every_page(db, rev)
             review.authorize(
                 db, rev, "test reviewer", "test", approved=True,
-                technical_status=case["technical_status"], **case["rights"],
+                technical_status=case["technical_status"],
             )  # fmt: skip
+            for use, terms in case["uses"].items():
+                if use != "local_processing":
+                    grant(db, use, **dict(terms))
     citation = citation_of(connection, result)
     with client_for(connection, blob_dir) as c:
         assert not any(reachable(c, result, citation).values())
@@ -127,7 +137,11 @@ def test_display_without_redistribution_keeps_the_pdf_and_offline_pack_on_the_se
     connection,  # noqa: F811
     blob_dir,  # noqa: F811
 ):
-    result = imported(connection, blob_dir, rights=dict(student_display="granted"))
+    result = imported(
+        connection,
+        blob_dir,
+        uses={"student_display": dict(audience="all_learners", full_page_display=True)},
+    )
     with client_for(connection, blob_dir) as c:
         got = reachable(c, result, citation_of(connection, result))
     assert {k for k, v in got.items() if not v} == {"pdf", "offline"}, got
@@ -161,20 +175,23 @@ def test_an_external_ai_provider_is_refused_without_a_third_party_ai_grant(conne
     assert turn.status_code == 403 and ExternalSpy.calls == 0
 
 
-def test_lifecycle_labels_follow_both_dimensions():
-    r = RevisionRow(approved=False, technical_status="needs_review", **{
-        c: "pending" for c in sources.RIGHTS_COLUMNS
-    })  # fmt: skip
+def test_lifecycle_labels_follow_validation_and_current_grants():
+    r = RevisionRow(
+        approved=False, technical_status="needs_review", book_id="b", source_sha256="a" * 64
+    )
+    every = {g.use: g for g in rights.self_authored(None, "b", "a" * 64)}
+    r.attached_grants = []
     assert lifecycle(r) == "needs_review"
     r.technical_status = "technically_validated"
     assert lifecycle(r) == "rights_pending"
-    r.rights_third_party_ai = "granted"
+    r.attached_grants = [every["third_party_ai"]]
     assert lifecycle(r) == "approved_for_specific_use"
-    r.rights_student_display = "granted"
+    assert rights.may_send_to_ai(r) and not rights.may_send_to_ai(r, processor="other")
+    r.attached_grants += [every["student_display"]]
     assert lifecycle(r) == "approved_for_specific_use"  # publication switch still off
     r.approved = True
     assert lifecycle(r) == "published"
-    assert not sources.may_redistribute(r) and sources.may_send_to_ai(r)
+    assert not rights.may_offline(r) and not rights.may_download_pdf(r)
 
 
 def test_validation_needs_a_person_to_accept_every_page(connection, blob_dir):  # noqa: F811
@@ -192,17 +209,21 @@ def test_validation_needs_a_person_to_accept_every_page(connection, blob_dir):  
             review.record_page(db, rev, 3, pages[3].text_sha256, " ", "accept")
         accept_every_page(db, rev)
         review.record_page(db, rev, 3, pages[3].text_sha256, "r2", "correct", "fixed text")
-        with pytest.raises(ReviewError, match="1 corrected or excluded"):
+        with pytest.raises(ReviewError, match="1 disputed"):
             review.authorize(db, rev, "r", "e", technical_status="technically_validated")
-        review.record_page(db, rev, 3, pages[3].text_sha256, "r3", "accept", note="re-checked")
+        review.record_page(db, rev, 3, pages[3].text_sha256, "r3", "accept")
+        with pytest.raises(ReviewError, match="1 disputed"):  # a third accept is not a ruling
+            review.authorize(db, rev, "r", "e", technical_status="technically_validated")
+        review.record_page(db, rev, 3, pages[3].text_sha256, "r2", "accept", note="re-checked")
         with pytest.raises(ReviewError, match="written evidence"):
             review.authorize(db, rev, "r", "", technical_status="technically_validated")
         review.authorize(db, rev, "r", "e", technical_status="technically_validated")
         trail = db.scalar(
             select(func.count()).select_from(ReviewRow).where(ReviewRow.revision_id == rev)
         )
-        assert trail == 30 + 2 + 1  # every decision kept, superseded ones included
-        assert review.status(db, rev)["lifecycle"] == "rights_pending"
+        assert trail == 30 + 3 + 1  # every decision kept, superseded ones included
+        # Validated, and allowed local processing only: never published by that alone.
+        assert review.status(db, rev)["lifecycle"] == "approved_for_specific_use"
         assert pages[3].original_text != "fixed text"  # a review never edits stored text
     assert sources.blob_path(result["source_sha256"]).read_bytes() == scanned_pdf()
 
@@ -212,9 +233,11 @@ def test_a_review_package_round_trips_without_touching_the_source(connection, bl
     rev = result["revision_id"]
     out = tmp_path / "package"
     with session(connection) as db, db.begin():
+        local = rights.grant_of(db.get(RevisionRow, rev), "local_processing")
+        rights.revoke(db, local.id, "test owner", "test: withdrawn")
         with pytest.raises(ReviewError, match="local processing"):
-            review.package(db, rev, out, images=False)  # the right is pending
-        review.authorize(db, rev, "test reviewer", "test fixture", local_processing="granted")
+            review.package(db, rev, out, images=False)  # withdrawn: no more processing
+        grant(db, "local_processing", effective_from=rights.now())
         assert review.package(db, rev, out, pages=[0, 5, 13], images=False) == 3
     import json
 
@@ -263,16 +286,27 @@ def test_an_external_embedder_counts_as_sending_text_to_a_third_party(connection
     [
         ["services.ingestion.nctb", "ocr", "--data", "x"],
         ["services.ingestion.nctb", "chunk", "--data", "x"],
-        ["services.ingestion.importer", "--data", "x", "--token", "t", "--database-url", "u",
-         "--blob-dir", "b"],
     ],
 )  # fmt: skip
-def test_nctb_tools_refuse_new_processing_without_written_permission(argv):
+def test_nctb_tools_refuse_new_processing_without_the_rights_database(argv):
     import importlib
 
     module = importlib.import_module(argv[0])
-    with pytest.raises(SystemExit, match="evidence"):
+    with pytest.raises(SystemExit, match="database-url"):
         module.main(argv[1:])
+
+
+def test_importing_needs_a_current_local_grant_for_the_exact_file(connection, blob_dir):  # noqa: F811
+    from services.ingestion.importer import import_book
+
+    from test_real_books import META, OCR, ocr_pages
+
+    with session(connection) as db, db.begin():
+        with pytest.raises(ValueError, match="no current local-processing grant"):
+            import_book(db, meta=META, pdf=scanned_pdf(), pages=ocr_pages(), ocr=OCR)
+        grant(db, "local_processing", sha="b" * 64)  # another file of the same book
+        with pytest.raises(ValueError, match="no current local-processing grant"):
+            import_book(db, meta=META, pdf=scanned_pdf(), pages=ocr_pages(), ocr=OCR)
 
 
 def test_nctb_chunks_are_never_indexed_without_the_rights_database(tmp_path):
@@ -297,14 +331,12 @@ def test_nctb_chunks_are_never_indexed_without_the_rights_database(tmp_path):
 
 
 def test_flagged_pages_need_a_second_independent_reviewer(connection, blob_dir):  # noqa: F811
-    from services.ingestion.importer import import_book
-
-    from test_real_books import META, OCR, ocr_pages
+    from test_real_books import ocr_pages
 
     pages = ocr_pages()
     pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n"  # lost exponents
     with session(connection) as db, db.begin():
-        rev = import_book(db, meta=META, pdf=scanned_pdf(), pages=pages, ocr=OCR)["revision_id"]
+        rev = import_test_book(db, pages=pages)["revision_id"]
         assert review.flagged_pages(db, rev) == {5}
         for p in db.scalars(select(PageRow).where(PageRow.revision_id == rev)):
             review.record_page(db, rev, p.pdf_page_index, p.text_sha256, "first", "accept")
@@ -316,7 +348,6 @@ def test_flagged_pages_need_a_second_independent_reviewer(connection, blob_dir):
         with pytest.raises(ReviewError, match="1 flagged pages without a second reviewer"):
             review.authorize(db, rev, "r", "e", technical_status="technically_validated")
         review.record_page(db, rev, 5, page5.text_sha256, "second", "correct", "2x² + 3y²")
-        review.record_page(db, rev, 5, page5.text_sha256, "first", "accept")
-        assert review.unaccepted(db, rev)["second_check"] == [5]  # a disagreement starts over
-        review.record_page(db, rev, 5, page5.text_sha256, "second", "accept")
+        assert review.unaccepted(db, rev)["disputed"] == [5]  # a disagreement blocks
+        review.record_page(db, rev, 5, page5.text_sha256, "second", "accept")  # second re-checks
         review.authorize(db, rev, "r", "e", technical_status="technically_validated")

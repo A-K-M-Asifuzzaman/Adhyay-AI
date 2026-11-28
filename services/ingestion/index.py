@@ -48,22 +48,21 @@ def load_chunks(path: Path, limit: int | None = None) -> list[dict]:
     return out
 
 
-def authorized_tokens(database_url: str, use: str) -> set[str]:
-    """Books (manifest tokens) whose imported revision allows `use`: 'local' or 'third_party_ai'."""
-    from sqlalchemy import select
-
-    from services.api import catalog  # noqa: F401  (registers grades)
+def authorized_tokens(database_url: str, use: str, files: set[tuple[str, str]]) -> set[tuple]:
+    """The (token, source SHA-256) pairs with a current grant for `use` ('local' or
+    'third_party_ai', the latter for OpenAI). Read fresh from the database on every call."""
+    from services.api import catalog, rights  # noqa: F401  (registers tables)
     from services.api.db import make_sessions
-    from services.api.sources import RevisionRow, may_send_to_ai
+    from services.ingestion.nctb import book_id
 
+    name = "local_processing" if use == "local" else use
     with make_sessions(database_url)() as db:
-        rows = db.scalars(select(RevisionRow).where(RevisionRow.source_kind == "official_pdf"))
-        ok = (
-            may_send_to_ai
-            if use == "third_party_ai"
-            else lambda r: r.rights_local_processing == "granted"
-        )
-        return {r.book_id.rsplit("-", 1)[-1] for r in rows if ok(r)}
+        return {
+            (token, sha)
+            for token, sha in files
+            if sha
+            and rights.grant_for(db, book_id(token), sha, name, processor="openai") is not None
+        }
 
 
 def select_chunks(a, use: str) -> tuple[list[dict], int]:
@@ -76,8 +75,8 @@ def select_chunks(a, use: str) -> tuple[list[dict], int]:
         if any("egov_url" in c for c in chunks):  # official NCTB chunks
             raise SystemExit("indexing NCTB chunks needs --database-url (local-processing right)")
         return chunks, 0
-    allowed = authorized_tokens(url, use)
-    kept = [c for c in chunks if c["token"] in allowed]
+    allowed = authorized_tokens(url, use, {(c["token"], c.get("source_sha256")) for c in chunks})
+    kept = [c for c in chunks if (c["token"], c.get("source_sha256")) in allowed]
     return kept, len(chunks) - len(kept)
 
 
@@ -121,7 +120,7 @@ async def index(a, embedder) -> dict:
     chunks, unauthorized = select_chunks(a, use)
     client = client_for(a)
     name = collection_name(a.chunks, embedder.model)
-    added = skipped = relabelled = 0
+    added = skipped = relabelled = withdrawn = 0
     started = time.monotonic()
     for i in range(0, len(chunks), BATCH):
         batch = chunks[i : i + BATCH]
@@ -135,6 +134,15 @@ async def index(a, embedder) -> dict:
                 client.overwrite_payload(name, payload(c), points=[pid])
                 relabelled += 1
         skipped += len(batch) - len(todo)
+        if todo and use == "third_party_ai":
+            # Re-checked before every paid batch: a grant revoked or expired mid-run stops
+            # its book's text from being sent, whatever the run started with.
+            still = authorized_tokens(
+                a.database_url, use, {(c["token"], c.get("source_sha256")) for _, c in todo}
+            )
+            kept = [(pid, c) for pid, c in todo if (c["token"], c.get("source_sha256")) in still]
+            withdrawn += len(todo) - len(kept)
+            todo = kept
         if not todo:
             continue
         vectors = await embedder.embed([c["text"] for _, c in todo])
@@ -161,6 +169,7 @@ async def index(a, embedder) -> dict:
         "collection": name,
         "chunks": len(chunks),
         "excluded_unauthorized": unauthorized,
+        "withdrawn_during_run": withdrawn,
         "added": added,
         "skipped_already_indexed": skipped,
         "payload_updated": relabelled,

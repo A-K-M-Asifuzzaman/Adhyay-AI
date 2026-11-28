@@ -6,8 +6,9 @@
 The PDF goes to the content-addressed blob store; pages keep their OCR text, its hash, the
 printed page number and the OCR method; blocks are the page-accurate chunks. A block that
 fails the evidence quality gate is stored as `pdf_fallback`, and a page with any such block is
-shown as its original image. Nothing is approved for learners unless asked, and an existing
-revision is never silently replaced.
+shown as its original image. Nothing is approved for learners unless asked, an existing
+revision is never silently replaced, and nothing is imported without a current local-processing
+grant for that exact file (services.api.rights).
 """
 
 import argparse
@@ -19,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
+from services.api.rights import grant_for
 from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
 from services.ingestion.nctb import (
     CHUNK_TOKENS,
@@ -95,11 +97,14 @@ def import_book(
     import tiktoken
 
     enc = tiktoken.get_encoding(ENCODING)
+    book_id = f"nctb-{EDITION}-{meta['token']}"
+    # Importing is local processing of this exact file: it needs a current grant for it.
+    if grant_for(db, book_id, digest(pdf), "local_processing") is None:
+        raise ValueError(f"{book_id}: no current local-processing grant for this exact file")
     sha = store_blob(pdf)
     page_count = sources.check_book_pdf(pdf)
     if len(pages) != page_count:
         raise ValueError("OCR pages do not match the PDF")
-    book_id = f"nctb-{EDITION}-{meta['token']}"
     revision_id = f"{book_id}-{sha[:12]}"
     if db.get(RevisionRow, revision_id) or db.scalar(
         select(RevisionRow).where(RevisionRow.book_id == book_id)
@@ -123,12 +128,9 @@ def import_book(
         text_source="ocr",
         origin_url=meta["egov_url"],
         approved=approved,
-        # Unreviewed OCR and unlicensed use: invisible to learners whatever `approved` says.
+        # Unreviewed OCR: invisible to learners whatever `approved` says, and every use other
+        # than local processing still needs its own grant.
         technical_status="needs_review",
-        rights_local_processing="pending",
-        rights_third_party_ai="pending",
-        rights_student_display="pending",
-        rights_redistribution="pending",
     )
     db.add(revision)
     db.flush()
@@ -217,13 +219,7 @@ def main(argv=None) -> None:
         action="store_true",
         help="mark it approved so a local app can show it; NOT clearance to publish",
     )
-    p.add_argument("--reviewer", help="who records the local-processing permission")
-    p.add_argument(
-        "--local-processing-evidence", help="NCTB's written permission for local processing"
-    )
     a = p.parse_args(argv)
-    if not (a.local_processing_evidence or "").strip() or not (a.reviewer or "").strip():
-        raise SystemExit("importing an NCTB book needs --reviewer and --local-processing-evidence")
     sources.BLOB_DIR = a.blob_dir
     manifest = json.loads((a.data / "manifest.json").read_text())
     meta = next(f for f in manifest["files"] if f["token"] == a.token)
@@ -240,12 +236,6 @@ def main(argv=None) -> None:
             ocr=ocr,
             approved=a.approve_for_local_review,
         )
-        from services.ingestion.review import authorize
-
-        authorize(
-            db, result["revision_id"], a.reviewer, a.local_processing_evidence,
-            local_processing="granted",
-        )  # fmt: skip
     print(json.dumps(result, indent=1))
 
 

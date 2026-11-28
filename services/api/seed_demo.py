@@ -9,6 +9,7 @@ from services.api.catalog import GradeRow  # noqa: F401 (metadata)
 from services.api.db import make_sessions
 from services.api.practice import QuestionRow
 from services.api.settings import Settings
+from services.api import rights
 from services.api.sources import (
     SELF_AUTHORED,
     BlockRow,
@@ -188,6 +189,7 @@ def seed_revision(db: Session) -> None:
     )
     db.add(revision)
     db.flush()
+    rights.self_authored(db, BOOK, revision.source_sha256)
     db.add(
         ChapterRow(
             id=CHAPTER,

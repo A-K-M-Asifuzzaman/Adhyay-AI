@@ -34,6 +34,9 @@ class Settings(BaseModel):
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
     blob_dir: str | None = None
+    # Who this deployment serves. A source is shown only under a display grant whose audience
+    # covers it; unset means the widest audience, so only grants for all learners apply.
+    audience: Literal["project_team", "pilot_testers", "all_learners"] = "all_learners"
 
     @model_validator(mode="after")
     def paid_calls_are_capped(self):

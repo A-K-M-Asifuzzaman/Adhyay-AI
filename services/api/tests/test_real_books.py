@@ -11,13 +11,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
-from services.api import sources
+from datetime import UTC, datetime
+
+from services.api import rights, sources
 from services.api.app import create_app
 from services.api.db import get_db
 from services.api.grounding import DeterministicTutor
 from services.api.retrieval import HashEmbedder, HybridRetriever, VectorIndex
 from services.api.settings import Settings
-from services.api.sources import PageRow, RevisionRow, check_book_pdf
+from services.api.sources import PageRow, RevisionRow, check_book_pdf, digest
 from services.ingestion import review
 from services.ingestion.importer import detect_chapters, import_book
 
@@ -91,6 +93,7 @@ def client_for(connection, blob_dir):  # noqa: F811
 
     def db():
         with session(connection) as s, s.begin():
+            s.info["audience"] = app.state.audience  # as get_db does
             yield s
 
     app.dependency_overrides[get_db] = db
@@ -99,7 +102,53 @@ def client_for(connection, blob_dir):  # noqa: F811
     return TestClient(app, raise_server_exceptions=False)
 
 
-PUBLISHED = dict(student_display="granted", redistribution="granted")
+# The display and redistribution terms a fully published test book gets (use -> terms).
+PUBLISHED = {
+    "student_display": dict(audience="all_learners", full_page_display=True),
+    "redistribution": dict(audience="all_learners", pdf_download=True),
+    "local_processing": {},
+}
+START = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def grant(db, use, *, book_id=None, sha=None, **terms):
+    """A grant for the test book (or another file), with labelled test evidence."""
+    return rights.record(
+        db,
+        book_id=book_id or f"nctb-2026-{META['token']}",
+        source_sha256=sha or digest(scanned_pdf()),
+        use=use,
+        rights_holder=terms.pop("rights_holder", "test rights holder"),
+        evidence_reference=terms.pop("evidence_reference", "test fixture (no real permission)"),
+        effective_from=terms.pop("effective_from", START),
+        recorded_by="test",
+        **terms,
+    )
+
+
+def import_test_book(db, pages=None, approved=False):
+    """Importing needs a local-processing grant first, as for a real book."""
+    if (
+        rights.grant_for(
+            db, f"nctb-2026-{META['token']}", digest(scanned_pdf()), "local_processing"
+        )
+        is None
+    ):
+        grant(db, "local_processing")
+    return import_book(
+        db, meta=META, pdf=scanned_pdf(), pages=pages or ocr_pages(), ocr=OCR, approved=approved
+    )
+
+
+def publish(db, revision_id, uses=PUBLISHED):
+    """Review complete, validated, and the given grants (other than local, already there)."""
+    accept_every_page(db, revision_id)
+    review.authorize(
+        db, revision_id, "test reviewer", "test fixture", technical_status="technically_validated"
+    )
+    for use, terms in uses.items():
+        if use != "local_processing":
+            grant(db, use, **dict(terms))
 
 
 def accept_every_page(db, revision_id):
@@ -113,18 +162,12 @@ def accept_every_page(db, revision_id):
             review.record_page(db, revision_id, p.pdf_page_index, p.text_sha256, who, "accept")
 
 
-def imported(connection, blob_dir, approved=True, rights=PUBLISHED):  # noqa: F811
-    """approved=True also stands for a completed review and the given rights (test only)."""
+def imported(connection, blob_dir, approved=True, uses=PUBLISHED):  # noqa: F811
+    """approved=True also stands for a completed review and the given grants (test only)."""
     with session(connection) as db, db.begin():
-        result = import_book(
-            db, meta=META, pdf=scanned_pdf(), pages=ocr_pages(), ocr=OCR, approved=approved
-        )
+        result = import_test_book(db, approved=approved)
         if approved:
-            accept_every_page(db, result["revision_id"])
-            review.authorize(
-                db, result["revision_id"], "test reviewer", "test fixture",
-                technical_status="technically_validated", **rights,
-            )  # fmt: skip
+            publish(db, result["revision_id"], uses)
         return result
 
 
@@ -310,12 +353,8 @@ def test_a_page_with_unreadable_maths_is_not_answered_from_ocr(connection, blob_
     # Printed page 4 (PDF index 5): exponents the scan lost, as Tesseract really outputs them.
     pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n\n\n3) (m+n)® - (m-n)®"
     with session(connection) as db, db.begin():
-        result = import_book(db, meta=META, pdf=scanned_pdf(), pages=pages, ocr=OCR, approved=True)
-        accept_every_page(db, result["revision_id"])
-        review.authorize(
-            db, result["revision_id"], "test reviewer", "test fixture",
-            technical_status="technically_validated", **PUBLISHED,
-        )  # fmt: skip
+        result = import_test_book(db, pages=pages, approved=True)
+        publish(db, result["revision_id"])
 
     class Spy:
         calls = 0

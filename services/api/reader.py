@@ -12,25 +12,36 @@ from services.api.requests import DB, User, missing
 from services.api.grounding import Evidence, asset_path, make_citation, verify_citation
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Grade, Id, Scope
+from services.api.rights import (
+    display_terms,
+    full_pages,
+    may_download_pdf,
+    may_offline,
+    student_visible,
+)
 from services.api.sources import (
     BlockRow,
     ChapterRow,
     PageRow,
     RevisionRow,
     blob_path,
-    may_redistribute,
-    student_visible,
-    student_visible_clause,
     checked_page,
     checked_pdf,
 )
 
 
+def candidates():
+    """Revisions that could be visible; the grant check (student_visible) is applied to each."""
+    return select(RevisionRow).where(
+        RevisionRow.approved.is_(True), RevisionRow.technical_status == "technically_validated"
+    )
+
+
 def revision(db: Session, book_id: str, revision_id: str | None) -> RevisionRow:
-    query = select(RevisionRow).where(RevisionRow.book_id == book_id, student_visible_clause())
+    query = candidates().where(RevisionRow.book_id == book_id)
     if revision_id is not None:
         query = query.where(RevisionRow.id == revision_id)
-    rows = db.scalars(query.limit(2)).all()
+    rows = [r for r in db.scalars(query.limit(3)) if student_visible(r)][:2]
     if not rows:
         missing()
     if len(rows) != 1:
@@ -111,9 +122,22 @@ def status(r: RevisionRow) -> dict:
     return dict(origin_url=None, provenance_status="mock")
 
 
+def attribution(r: RevisionRow) -> str | None:
+    terms = display_terms(r)
+    return terms.attribution if terms else None
+
+
+def require_full_pages(r: RevisionRow) -> None:
+    """Whole pages and sections are shown only under a grant allowing it; otherwise only
+    limited excerpts (citations) are."""
+    if not full_pages(r):
+        missing()
+
+
 def page_payload(r: RevisionRow, p: PageRow) -> dict:
     checked_page(r, p)
     return dict(
+        attribution=attribution(r),
         id=p.id,
         book_id=r.book_id,
         edition_id=r.edition_id,
@@ -149,7 +173,7 @@ def book_payload(r: RevisionRow) -> dict:
             "synthetic"
             if not official(r)
             else "rehosting_authorized"
-            if may_redistribute(r)
+            if may_download_pdf(r)
             else "unknown"
         ),
         ingestion_status="review_required" if official(r) else "mock",
@@ -174,6 +198,7 @@ def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
     records = evidence(db, r, [c.id])
     pages = {}
     values = []
+    credit = attribution(r)
     for e in records:
         citation = verify_citation(make_citation(e), records, scope_for(r, [c.id]))
         p, b = e.page, e.block
@@ -184,6 +209,7 @@ def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
                 title=p.section_title,
                 source_page_ids=[p.id],
                 revision_id=r.id,
+                attribution=credit,
                 blocks=[],
             )
             pages[p.id] = item
@@ -214,6 +240,22 @@ def page_result(request, values, cursor, limit):
     )
 
 
+# ponytail: the grant check runs per revision in Python, so the catalogue is filtered after the
+# query; fine for hundreds of revisions, move it into SQL if the catalogue grows past that.
+def visible_revisions(db: Session, grade: int, medium: str, edition_id: str) -> list[RevisionRow]:
+    rows = db.scalars(
+        candidates()
+        .options(defer(RevisionRow.pdf_bytes))
+        .where(
+            RevisionRow.grade_id == f"grade-{grade}",
+            RevisionRow.medium == medium,
+            RevisionRow.edition_id == edition_id,
+        )
+        .order_by(RevisionRow.book_id, RevisionRow.id)
+    )
+    return [r for r in rows if student_visible(r)]
+
+
 def list_subjects(
     request: Request,
     _: User,
@@ -224,19 +266,9 @@ def list_subjects(
     cursor: Cursor = "0",
     limit: Limit = 20,
 ):
-    rows = db.execute(
-        select(RevisionRow.subject_id, RevisionRow.subject_title)
-        .where(
-            student_visible_clause(),
-            RevisionRow.grade_id == f"grade-{grade}",
-            RevisionRow.medium == medium,
-            RevisionRow.edition_id == edition_id,
-        )
-        .distinct()
-        .order_by(RevisionRow.subject_id)
-        .offset(int(cursor))
-        .limit(limit + 1)
-    ).all()
+    visible = visible_revisions(db, grade, medium, edition_id)
+    subjects = sorted({(r.subject_id, r.subject_title) for r in visible})
+    rows = subjects[int(cursor) : int(cursor) + limit + 1]
     values = [
         {"id": sid, "title": title, "provenance_status": "mock"} for sid, title in rows[:limit]
     ]
@@ -256,19 +288,7 @@ def list_books(
     cursor: Cursor = "0",
     limit: Limit = 20,
 ):
-    rows = db.scalars(
-        select(RevisionRow)
-        .options(defer(RevisionRow.pdf_bytes))
-        .where(
-            student_visible_clause(),
-            RevisionRow.grade_id == f"grade-{grade}",
-            RevisionRow.medium == medium,
-            RevisionRow.edition_id == edition_id,
-        )
-        .order_by(RevisionRow.book_id, RevisionRow.id)
-        .offset(int(cursor))
-        .limit(limit + 1)
-    ).all()
+    rows = visible_revisions(db, grade, medium, edition_id)[int(cursor) : int(cursor) + limit + 1]
     return envelope(
         request,
         {
@@ -314,6 +334,7 @@ def list_sections(
     limit: Limit = 20,
 ):
     c, r = chapter(db, chapter_id, revision_id)
+    require_full_pages(r)
     values = sections_of(db, r, c)
     return page_result(request, values, cursor, limit)
 
@@ -323,6 +344,7 @@ def get_page(request: Request, _: User, db: DB, page_id: Id, revision_id: Id | N
     if p is None:
         missing()
     _, r = chapter(db, p.chapter_id, revision_id)
+    require_full_pages(r)
     return envelope(request, page_payload(r, p))
 
 
@@ -334,13 +356,19 @@ def get_citation(request: Request, _: User, db: DB, citation_id: Id, revision_id
     c, r = chapter(db, p.chapter_id, revision_id)
     e = Evidence(r, c, p, b)
     citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
-    return envelope(request, citation.model_dump(mode="json"))
+    terms = display_terms(r)
+    if terms.max_excerpt_chars is not None and len(citation.quote) > terms.max_excerpt_chars:
+        missing()  # longer than the permitted excerpt: the learner reads the page instead
+    return envelope(
+        request,
+        citation.model_copy(update={"attribution": terms.attribution}).model_dump(mode="json"),
+    )
 
 
 def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Annotated[Id, Query()]):
     r = revision(db, book_id, revision_id)
-    if not may_redistribute(r):
-        missing()  # the whole file may not leave the server; pages stay readable as text
+    if not may_download_pdf(r):
+        missing()  # the whole file may not leave the server
     checked_pdf(r)
     headers = {
         "Content-Disposition": 'inline; filename="'
@@ -367,8 +395,8 @@ def offline_pack(
     """Every record needed to read one exact revision without a connection, in one
     response, shaped as the app stores it. Each citation is verified like getCitation."""
     r = revision(db, book_id, revision_id)
-    if not may_redistribute(r):
-        missing()
+    if not may_offline(r):
+        missing()  # a pack puts whole pages on the device: redistribution and full pages
     checked_pdf(r)
     chapters = db.scalars(
         select(ChapterRow).where(ChapterRow.revision_id == r.id).order_by(ChapterRow.ordinal)
@@ -383,6 +411,7 @@ def offline_pack(
         sections[c.id] = sections_of(db, r, c)
         for e in evidence(db, r, [c.id]):
             citation = verify_citation(make_citation(e), [e], scope_for(r, [c.id]))
+            citation = citation.model_copy(update={"attribution": attribution(r)})
             citations[citation.id] = citation.model_dump(mode="json")
     return envelope(
         request,

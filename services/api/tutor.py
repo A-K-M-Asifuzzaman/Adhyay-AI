@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
-from services.api.sources import may_send_to_ai
+from services.api.rights import apply_display_terms, display_terms, may_retrieve, may_send_to_ai
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
@@ -59,9 +59,10 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
             TutorSessionRow.idempotency_key == idempotency_key,
         )
     )
+    # Checked before any replay too: a stored response never outlives the book's rights.
+    r, scope = validate_scope(db, body.scope)
     if previous:
         return replay(previous, fp, 201)
-    r, scope = validate_scope(db, body.scope)
     checked_pdf(r)
     day = datetime.now(timezone.utc) - timedelta(days=1)
     count = db.scalar(
@@ -107,6 +108,10 @@ async def create_turn(
             TutorTurnRow.session_id == session.id, TutorTurnRow.idempotency_key == idempotency_key
         )
     )
+    from services.api.schemas import Scope
+
+    # Checked before any replay too: a stored response never outlives the book's rights.
+    r, scope = validate_scope(db, Scope.model_validate(session.scope))
     if previous:
         return replay(previous, fp, 202)
     if body.allow_broader_scope:
@@ -120,18 +125,26 @@ async def create_turn(
     )
     if count >= MAX_TURNS_PER_MINUTE:
         raise ApiError(429, ErrorCode.quota_exceeded, "Demo tutor rate limit reached.")
-    from services.api.schemas import Scope
-
-    r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
     provider = request.app.state.tutor_provider
     retriever = request.app.state.retriever
     embedder = getattr(getattr(retriever, "index", None), "embedder", None)
-    # Both the answering model and the embedder may send the book's text to a third party.
-    external = any(getattr(x, "external", False) for x in (provider, embedder))
-    if external and not may_send_to_ai(r):
-        # Fail closed before any text leaves the server: this source is not licensed for it.
-        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for AI processing.")
+    # Both the answering model and the embedder may send the book's text to a third party;
+    # each needs a current grant naming it.
+    processors = {
+        getattr(x, "processor", "openai")
+        for x in (provider, embedder)
+        if getattr(x, "external", False)
+    }
+
+    def authorised(fresh: bool = False) -> bool:
+        return may_retrieve(r, fresh=fresh) and all(
+            may_send_to_ai(r, processor=name, fresh=fresh) for name in processors
+        )
+
+    if not authorised():
+        # Fail closed before any processing: this source is not licensed for it.
+        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     try:
         async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
@@ -163,6 +176,9 @@ async def create_turn(
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Request disconnected before completion."
         )
+    if not authorised(fresh=True):
+        # Revoked or expired while this turn was being answered: nothing is stored or shown.
+        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     usage = answer.usage or Usage(provider="deterministic_demo")
     answer = answer.model_copy(update={"usage": usage})
     tid = str(uuid4())
@@ -251,6 +267,18 @@ def read_events(
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Saved evidence unavailable."
         ) from None
+    # The stored answer is the full verified one; what is shown follows the display grant in
+    # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
+    language = "bn" if r.medium == "bangla" else "en"
+    shown = apply_display_terms(answer, display_terms(r), language)
+    if shown != answer:
+        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
+        values = [
+            EVENT.validate_python(
+                head | {"sequence": i + 1, "event": name, "data": data}
+            ).model_dump(mode="json")
+            for i, (name, data) in enumerate(event_data(shown, turn_id))
+        ]
     pending = [e for e in values if e["sequence"] > last_event_id]
 
     async def stream():

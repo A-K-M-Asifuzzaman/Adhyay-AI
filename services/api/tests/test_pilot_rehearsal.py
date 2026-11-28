@@ -10,6 +10,7 @@ httpx.MockTransport (no network); the spend ledger is the real one in the test d
 import json
 import re
 import shutil
+from datetime import UTC, datetime
 from decimal import ROUND_CEILING, Decimal
 
 import httpx
@@ -19,12 +20,12 @@ from sqlalchemy import func, select
 
 from services.api.openai_tutor import OpenAITutor, cost, count_tokens
 from services.api.retrieval import HashEmbedder, HybridRetriever, OpenAIEmbedder, VectorIndex
-from services.api.sources import ChapterRow, RevisionRow, TutorSessionRow
+from services.api import rights
+from services.api.sources import ChapterRow, RevisionRow, TutorSessionRow, digest
 from services.ingestion import review
 from services.ingestion.demo_books import pages_for
 from services.ingestion.importer import import_book
 from services.ingestion.nctb import ocr_page
-from services.ingestion.review import ReviewError
 
 from test_rag import budget, responses_body  # noqa: F401
 from test_real_books import blob_dir, client_for, session  # noqa: F401
@@ -71,6 +72,16 @@ def render(lang: str, pages: list[dict]) -> bytes:
     out = io.BytesIO()
     images[0].save(out, "PDF", save_all=True, append_images=images[1:], resolution=150)
     return out.getvalue()
+
+
+def rehearsal_grant(db, book_id, sha, use, **terms):
+    return rights.record(
+        db, book_id=book_id, source_sha256=sha, use=use,
+        rights_holder="Adhyay project team (self-authored rehearsal book)",
+        evidence_reference="self-authored test content; no third-party material",
+        effective_from=terms.pop("effective_from", datetime(2026, 1, 1, tzinfo=UTC)),
+        recorded_by=REVIEWER, **terms,
+    )  # fmt: skip
 
 
 def rehearsal_book(tmp_path, lang: str) -> tuple[dict, bytes, list[dict], dict]:
@@ -156,9 +167,12 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
     with session(connection) as db, db.begin():
         for lang in ("en", "bn"):
             meta, pdf, pages, ocr = rehearsal_book(tmp_path, lang)
+            with pytest.raises(ValueError, match="no current local-processing grant"):
+                import_book(db, meta=meta, pdf=pdf, pages=pages, ocr=ocr)
+            rehearsal_grant(db, f"nctb-2026-{meta['token']}", digest(pdf), "local_processing")
             result = import_book(db, meta=meta, pdf=pdf, pages=pages, ocr=ocr)
             r = db.get(RevisionRow, result["revision_id"])
-            assert r.source_kind == "official_pdf" and r.rights_third_party_ai == "pending"
+            assert r.source_kind == "official_pdf" and rights.grant_of(r, "third_party_ai") is None
             chapter = db.scalar(
                 select(ChapterRow.id)
                 .where(ChapterRow.revision_id == r.id)
@@ -182,13 +196,10 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
         assert ask(c, books["en"], "What is evaporation?", "en", "0")[0] == 404
         assert openai.requests == []
 
-        # 2. Review: a package needs the local-processing right; then a person decides each page.
+        # 2. Review: a person decides each page from the package.
         with session(connection) as db, db.begin():
             for lang, b in books.items():
                 rev = b["revision_id"]
-                with pytest.raises(ReviewError, match="local processing"):
-                    review.package(db, rev, tmp_path / f"pkg-{lang}", images=False)
-                review.authorize(db, rev, REVIEWER, "self-authored", local_processing="granted")
                 n = review.package(db, rev, tmp_path / f"pkg-{lang}", images=lang == "en")
                 assert n == PAGES
                 for f in (tmp_path / f"pkg-{lang}").glob("page-*.json"):
@@ -199,8 +210,16 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
                 )
                 review.authorize(
                     db, rev, REVIEWER, "self-authored", technical_status="technically_validated",
-                    approved=True, student_display="granted", third_party_ai="granted",
+                    approved=True,
                 )  # fmt: skip
+                r = db.get(RevisionRow, rev)
+                b["grants"] = {
+                    use: rehearsal_grant(db, r.book_id, r.source_sha256, use, **terms).id
+                    for use, terms in {
+                        "student_display": dict(audience="all_learners", full_page_display=True),
+                        "third_party_ai": dict(processors=["openai"]),
+                    }.items()
+                }
         assert (tmp_path / "pkg-en" / "page-0000.png").exists()
 
         # 3. Answers in English, Bangla and Banglish, each verified against its printed page.
@@ -255,17 +274,13 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
         # 7. Revoking third-party AI processing stops every call before any text leaves.
         sent = len(openai.requests)
         with session(connection) as db, db.begin():
-            review.authorize(
-                db, books["en"]["revision_id"], REVIEWER, "revoked", third_party_ai="denied"
-            )
+            rights.revoke(db, books["en"]["grants"]["third_party_ai"], REVIEWER, "rehearsal")
         assert ask(c, books["en"], "What is evaporation?", "en", "6")[0] == 403
         assert len(openai.requests) == sent
 
         # 8. Revoking display hides the book everywhere.
         with session(connection) as db, db.begin():
-            review.authorize(
-                db, books["en"]["revision_id"], REVIEWER, "revoked", student_display="denied"
-            )
+            rights.revoke(db, books["en"]["grants"]["student_display"], REVIEWER, "rehearsal")
         assert ask(c, books["en"], "What is evaporation?", "en", "7")[0] == 404
 
     # 9. A deletion request removes the source, what quotes it, its PDF and its vectors.

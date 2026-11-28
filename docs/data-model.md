@@ -70,6 +70,16 @@ erDiagram
         date month PK
         numeric usd
     }
+    review_assignments {
+        integer id PK
+        string revision_id FK
+        integer pdf_page_index
+        string reviewer
+        string role
+        string stage
+        string assigned_by
+        datetime assigned_at
+    }
     source_blocks {
         string id PK
         string page_id FK
@@ -84,6 +94,28 @@ erDiagram
         string revision_id FK
         string title
         integer ordinal
+    }
+    source_grants {
+        integer id PK
+        string book_id
+        string source_sha256
+        string use
+        string rights_holder
+        text evidence_reference
+        datetime effective_from
+        datetime expires_at
+        string audience
+        integer max_excerpt_chars
+        boolean full_page_display
+        text attribution
+        json processors
+        boolean pdf_download
+        text restrictions
+        string recorded_by
+        datetime recorded_at
+        datetime revoked_at
+        string revoked_by
+        text revocation_reason
     }
     source_pages {
         string id PK
@@ -103,6 +135,7 @@ erDiagram
         integer id PK
         string revision_id FK
         integer pdf_page_index
+        string role
         string page_text_sha256
         string reviewer
         string action
@@ -129,11 +162,6 @@ erDiagram
         string origin_url
         boolean approved
         string technical_status
-        string rights_local_processing
-        string rights_third_party_ai
-        string rights_student_display
-        string rights_redistribution
-        text rights_evidence
     }
     tutor_sessions {
         string id PK
@@ -164,6 +192,7 @@ erDiagram
     source_blocks ||--o{ practice_questions : "block_id"
     source_chapters ||--o{ practice_questions : "chapter_id, revision_id"
     source_revisions ||--o{ practice_questions : "revision_id"
+    source_revisions ||--o{ review_assignments : "revision_id"
     source_pages ||--o{ source_blocks : "page_id"
     source_revisions ||--o{ source_chapters : "revision_id"
     source_chapters ||--o{ source_pages : "chapter_id, revision_id"
@@ -190,5 +219,7 @@ erDiagram
 - `practice_answers` primary key `(attempt_id, question_id)`: one saved answer per question per attempt.
 - `learning_events` primary key `(owner_uid, event_id)`: a retried event is stored once. Its chapter must exist in its revision (composite foreign key).
 - Source blocks cited by a practice question cannot be deleted (foreign key).
-- `source_revisions`: technical quality and legal rights are separate columns. `technical_status IN ('discovered','downloaded','extracted','needs_review','technically_validated')`; each of `rights_local_processing`, `rights_third_party_ai`, `rights_student_display`, `rights_redistribution` is `pending`, `granted` or `denied` (official books start `needs_review` with every right `pending`). Learners see a revision only when it is `approved`, `technically_validated` and display is granted; the PDF and offline pack also need redistribution; an external AI provider needs the third-party AI right.
-- `source_reviews` is append-only: a page decision (`page_accept`, `page_correct` with its correction, `page_exclude`) names its page and the hash of the text the reviewer saw; an `authorize` row records each status or rights change with its evidence and names no page.
+- `source_revisions.technical_status IN ('discovered','downloaded','extracted','needs_review','technically_validated')`. Technical quality and legal rights are separate: rights are rows in `source_grants`, never columns of the revision.
+- `source_grants`: one row permits one use (`local_processing`, `third_party_ai`, `student_display`, `redistribution`) of one exact file (`book_id` plus `source_sha256`), from a named rights holder, on written evidence, from `effective_from` until `expires_at` (if any). Each row carries its terms: the audience (`project_team` ⊂ `pilot_testers` ⊂ `all_learners`), the excerpt limit, whether whole pages may be shown, required attribution, the third-party processors (required for `third_party_ai`), and whether the full PDF may be downloaded. Absent, future, expired, revoked or overlapping grants all mean deny, and a new edition (another SHA-256) has none. Rows are never updated except to add their revocation, and never deleted except by a deletion request (database trigger).
+- `source_reviews` is append-only (database trigger): a page decision (`page_accept`, `page_correct` with its correction, `page_exclude`) names its page, the reviewer's role and the hash of the text the reviewer saw; an `authorize` row records each technical-status or publication change with its evidence and names no page.
+- `review_assignments`: one reviewer per role (`first`, `second`, `adjudicator`) per page, and one role per reviewer per page, so the people on a page are always different.

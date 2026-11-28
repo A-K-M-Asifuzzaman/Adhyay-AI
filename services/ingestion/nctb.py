@@ -44,6 +44,11 @@ EDITION = "2026"
 UA = {"User-Agent": "adhyay-ingestion/0.1"}
 
 
+def book_id(token: str) -> str:
+    """The catalogue's book ID for an official file (rights are granted per book and file)."""
+    return f"nctb-{EDITION}-{token}"
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -373,7 +378,7 @@ def pending(quality: dict, under_review: bool) -> dict:
     }
 
 
-def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
+def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0, only=None):
     """Every chunk of every OCR'd file, with its source identity and page-accurate citation."""
     import tiktoken
 
@@ -381,7 +386,7 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
     review = review_pending(data)
     for f in load(data)["files"]:
         path = data / "ocr" / f"{f['token']}.jsonl"
-        if not path.exists():
+        if not path.exists() or (only is not None and f["token"] not in only):
             continue
         from services.ingestion.quality import gate
 
@@ -423,15 +428,17 @@ def chunks(data: Path, max_tokens: int = CHUNK_TOKENS, overlap: int = 0):
                 }
 
 
-def count(data: Path, overlap: int = 0, write: bool = False) -> dict:
+def count(data: Path, overlap: int = 0, write: bool = False, only=None) -> dict:
     """Chunks and exact cl100k_base tokens (what an embedding call bills), optionally saved."""
     metas = [json.loads(p.read_text()) for p in sorted((data / "ocr").glob("*.meta.json"))]
     files = [f for f in load(data)["files"] if (data / "ocr" / f"{f['token']}.jsonl").exists()]
     n = tokens = 0
     per: dict[str, int] = {}
     status: Counter = Counter()
-    out = (data / f"chunks-o{overlap}.jsonl").open("w") if write else None
-    for c in chunks(data, overlap=overlap):
+    # A run limited to authorised books writes its own file and never replaces the full one.
+    name = f"chunks-o{overlap}" + ("-authorised" if only is not None else "") + ".jsonl"
+    out = (data / name).open("w") if write else None
+    for c in chunks(data, overlap=overlap, only=only):
         status[c["printed_page_status"]] += 1
         n += 1
         tokens += c["tokens"]
@@ -577,16 +584,24 @@ def main(argv=None) -> None:
         "--lang", help="re-OCR --only files with this Tesseract language (keeps the old result)"
     )
     p.add_argument(
-        "--local-processing-evidence",
-        help="NCTB's written permission for local processing (required by ocr and chunk)",
+        "--database-url",
+        help="rights database: ocr and chunk process only books with a current local-processing "
+        "grant for their exact file",
     )
     a = p.parse_args(argv)
-    if a.command in ("ocr", "chunk") and not (a.local_processing_evidence or "").strip():
-        # Local processing (use A) is pending for every NCTB book: making new OCR text or chunks
-        # needs the written permission, recorded here and in each imported revision's rights.
-        raise SystemExit(
-            f"{a.command} creates new derived NCTB text: pass --local-processing-evidence"
-        )
+    if a.command in ("ocr", "chunk"):
+        # Making new OCR text or chunks is local processing: only granted files are processed.
+        if not a.database_url:
+            raise SystemExit(f"{a.command} needs --database-url to check local-processing grants")
+        from services.ingestion.index import authorized_tokens
+
+        files = {(f["token"], f.get("sha256")) for f in load(a.data)["files"]}
+        allowed = {token for token, _ in authorized_tokens(a.database_url, "local", files)}
+        if a.only:
+            allowed &= set(a.only)
+        if not allowed:
+            raise SystemExit("no selected book has a current local-processing grant")
+        a.only = sorted(allowed)
     if a.command == "manifest":
         manifest(a.data)
     elif a.command == "fetch":
@@ -598,7 +613,8 @@ def main(argv=None) -> None:
     elif a.command == "audit":
         audit(a.data)
     else:
-        count(a.data, overlap=a.overlap, write=a.command == "chunk")
+        only = set(a.only) if a.command == "chunk" else None
+        count(a.data, overlap=a.overlap, write=a.command == "chunk", only=only)
 
 
 if __name__ == "__main__":

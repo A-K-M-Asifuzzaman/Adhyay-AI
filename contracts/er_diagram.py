@@ -1,7 +1,7 @@
 """Print a Mermaid ER diagram of the PostgreSQL schema from the SQLAlchemy models that
 Alembic migrates (`alembic check` keeps the two equal). Usage: python -m contracts.er_diagram"""
 
-from services.api import catalog, openai_tutor, practice, progress, sources  # noqa: F401  (registers tables)
+from services.api import catalog, openai_tutor, practice, progress, rights, sources  # noqa: F401  (registers tables)
 from services.api.db import Base
 
 

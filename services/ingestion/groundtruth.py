@@ -4,7 +4,7 @@
     python -m services.ingestion.groundtruth sheets --plan PLAN.json --out DIR
     python -m services.ingestion.groundtruth check  --plan PLAN.json --sheets DIR
     python -m services.ingestion.groundtruth score  --plan PLAN.json --sheets DIR --data DIR \
-        --local-processing-evidence TEXT
+        --database-url URL
 
 `plan` picks 100 pages from an existing sample's metadata (book, class, version, subject,
 content type), stratified by subject; it reads no textbook text. `sheets` writes two blank
@@ -12,7 +12,8 @@ sheets per page, one for each of two people who transcribe the page independentl
 page image, without seeing the OCR. `check` validates filled sheets and compares the pair:
 two transcriptions that differ in any digit or by more than 1% of characters must be settled
 by a third person in an adjudication sheet. `score` measures stored OCR against the settled
-transcriptions; it reads OCR text, so it needs the local-processing permission.
+transcriptions; it reads OCR text, so it scores only pages of books with a current
+local-processing grant for their exact file.
 
 Sheets hold textbook text once filled in, so they live outside the repository. Nothing here
 writes a transcription or a name: only people do.
@@ -220,10 +221,12 @@ def main(argv=None) -> None:
     p.add_argument("--out", type=Path)
     p.add_argument("--sheets", type=Path)
     p.add_argument("--data", type=Path)
-    p.add_argument("--local-processing-evidence")
+    p.add_argument("--database-url", help="rights database (score)")
     a = p.parse_args(argv)
-    if a.command == "score" and not (a.local_processing_evidence or "").strip():
-        raise SystemExit("score reads NCTB OCR text: pass --local-processing-evidence")
+    if a.command == "score" and not a.database_url:
+        raise SystemExit(
+            "score reads NCTB OCR text: needs --database-url (local-processing grants)"
+        )
     if a.command == "plan":
         entries = plan(json.loads(a.sample.read_text()))
         a.out.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n")
@@ -242,7 +245,16 @@ def main(argv=None) -> None:
     if a.command == "check":
         result = check(entries, a.sheets)
     else:
-        result = score(entries, a.sheets, a.data)
+        from services.ingestion.index import authorized_tokens
+
+        sha = {
+            f["token"]: f.get("sha256")
+            for f in json.loads((a.data / "manifest.json").read_text())["files"]
+        }
+        files = {(e["token"], sha.get(e["token"])) for e in entries}
+        allowed = {token for token, _ in authorized_tokens(a.database_url, "local", files)}
+        result = score([e for e in entries if e["token"] in allowed], a.sheets, a.data)
+        result["pages_without_local_grant"] = sum(e["token"] not in allowed for e in entries)
     print(json.dumps({k: v for k, v in result.items() if k != "per_page"}, indent=1))
 
 

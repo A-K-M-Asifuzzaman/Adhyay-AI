@@ -12,8 +12,8 @@ from services.api.sources import (
     RevisionRow,
     checked_page,
     digest,
-    student_visible,
 )
+from services.api.rights import student_visible
 
 
 @dataclass(frozen=True)

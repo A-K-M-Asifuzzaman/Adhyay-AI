@@ -16,7 +16,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
+from services.api import catalog, rights, sources  # noqa: F401  (catalog registers grades)
 from services.api.sources import (
     SELF_AUTHORED,
     BlockRow,
@@ -200,6 +200,7 @@ def build(db: Session, lang: str) -> dict:
         )
     )
     db.flush()
+    rights.self_authored(db, book_id, sha)
     names = {"science": ("Science", "বিজ্ঞান"), "maths": ("Mathematics", "গণিত")}
     for ordinal, key in enumerate(("science", "maths")):
         db.add(

@@ -7,11 +7,12 @@ import json
 import pytest
 from sqlalchemy import select
 
-from services.api.sources import ReviewRow
+from services.api import rights
+from services.api.sources import PageRow, ReviewRow, RevisionRow
 from services.ingestion import groundtruth, review
 from services.ingestion.review import ReviewError
 
-from test_real_books import blob_dir, imported, session  # noqa: F401
+from test_real_books import blob_dir, grant, imported, session  # noqa: F401
 from test_slice import connection, engine  # noqa: F401
 
 
@@ -19,9 +20,11 @@ def test_a_review_sheet_round_trips_with_a_correction_file(connection, blob_dir,
     rev = imported(connection, blob_dir, approved=False)["revision_id"]
     path = tmp_path / "sheet.csv"
     with session(connection) as db, db.begin():
+        local = rights.grant_of(db.get(RevisionRow, rev), "local_processing")
+        rights.revoke(db, local.id, "test owner", "test: withdrawn")
         with pytest.raises(ReviewError, match="local processing"):
             review.sheet(db, rev, path)
-        review.authorize(db, rev, "test owner", "test fixture", local_processing="granted")
+        grant(db, "local_processing", effective_from=rights.now())
         assert review.sheet(db, rev, path) == 30
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
     assert "Water changes state" not in path.read_text()  # identity and flags only, no text
@@ -121,3 +124,64 @@ def test_the_reference_plan_is_stratified_and_reads_no_text():
         all("text" not in e for e in entries)
         and entries[0]["pdf_page_number"] == entries[0]["pdf_page_index"] + 1
     )
+
+
+def test_assigned_two_person_review_with_adjudication_and_chapter_progress(connection, blob_dir):  # noqa: F811
+    from test_real_books import import_test_book, ocr_pages
+
+    pages = ocr_pages()
+    pages[5]["text"] = "Science 4\n\nExercise 3.2\n\n1) 2x? + 3y? 2) 7m? - 2n"  # lost exponents
+    a, b, c, d = "test reviewer A", "test reviewer B", "test reviewer C", "test adjudicator D"
+    with session(connection) as db, db.begin():
+        rev = import_test_book(db, pages=pages)["revision_id"]
+        with pytest.raises(ReviewError, match="different people"):
+            review.assign(db, rev, "stage 1", "test coordinator", first=[a], second=[a])
+        with pytest.raises(ReviewError, match="second reviewers"):
+            review.assign(db, rev, "stage 1", "test coordinator", first=[a])
+        made = review.assign(db, rev, "stage 1", "test coordinator", first=[a, b], second=[c])
+        assert made["assigned"] == {"first": 30, "second": 1}
+        texts = {p.pdf_page_index: p.text_sha256 for p in db.scalars(
+            select(PageRow).where(PageRow.revision_id == rev))}  # fmt: skip
+        first = {i: (a, b)[n % 2] for n, i in enumerate(range(30))}
+        with pytest.raises(ReviewError, match="assigned to others"):
+            review.record_page(db, rev, 0, texts[0], "someone else", "accept")
+        for i in range(30):
+            review.record_page(db, rev, i, texts[i], first[i], "accept")
+        assert review.page_states(db, rev)[5] == "second_check"
+        review.record_page(db, rev, 5, texts[5], c, "correct", "1) 2x² + 3y² 2) 7m² − 2n")
+        assert review.page_states(db, rev)[5] == "disputed"
+        with pytest.raises(ReviewError, match="third person"):
+            review.assign_adjudicator(db, rev, 5, b, "test coordinator")  # voted on page 5
+        with pytest.raises(ReviewError, match="not disputed"):
+            review.assign_adjudicator(db, rev, 4, d, "test coordinator")
+        review.assign_adjudicator(db, rev, 5, d, "test coordinator")
+        progress = review.progress(db, rev)
+        assert progress["book"]["disputed"] == 1 and not progress["can_validate"]
+        assert sum(ch["pages"] for ch in progress["chapters"]) == 30
+        assert sum(ch["disputed"] for ch in progress["chapters"]) == 1
+        with pytest.raises(ReviewError, match="1 disputed"):
+            review.authorize(db, rev, "test owner", "e", technical_status="technically_validated")
+        review.record_page(db, rev, 5, texts[5], d, "correct", "1) 2x² + 3y² 2) 7m² − 2n")
+        assert review.page_states(db, rev)[5] == "corrected_or_excluded"  # needs a new revision
+        trail = db.scalars(select(ReviewRow).where(ReviewRow.pdf_page_index == 5,
+                                                   ReviewRow.revision_id == rev)).all()  # fmt: skip
+        assert [(r.reviewer, r.role, r.action) for r in trail] == [
+            (b, "first", "page_accept"),
+            (c, "second", "page_correct"),
+            (d, "adjudicator", "page_correct"),
+        ]
+        assert all(r.page_text_sha256 == texts[5] for r in trail)  # what each person saw
+
+
+def test_an_adjudicator_never_replaces_the_second_reviewer():
+    flagged = True
+    one = {"A": ("page_accept", "first")}
+    assert review.page_state(one, flagged) == "second_check"
+    # An adjudicator's accept without a dispute is an ordinary vote, and still two people.
+    assert review.page_state(one | {"D": ("page_accept", "adjudicator")}, flagged) == "accepted"
+    assert review.page_state({"D": ("page_accept", "adjudicator")}, flagged) == "second_check"
+    dispute = {"A": ("page_accept", "first"), "C": ("page_correct", "second")}
+    assert review.page_state(dispute, flagged) == "disputed"
+    assert review.page_state(dispute | {"D": ("page_accept", "adjudicator")}, flagged) == "accepted"
+    assert review.page_state({}, flagged) == "unreviewed"
+    assert review.page_state({"A": ("page_accept", None)}, False) == "accepted"
