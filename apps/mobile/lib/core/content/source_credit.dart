@@ -17,11 +17,15 @@ enum Credit {
 
 const _maxAttribution = 500;
 
+/// Bidirectional embedding, override and isolate controls reorder how text is drawn.
+bool _bidiControl(int c) =>
+    (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069);
+
 bool validAttribution(String? text) =>
     text != null &&
     text.trim().isNotEmpty &&
     text.length <= _maxAttribution &&
-    !text.runes.any((c) => c < 32 || (c >= 127 && c < 160));
+    !text.runes.any((c) => c < 32 || (c >= 127 && c < 160) || _bidiControl(c));
 
 /// [sourceKind] is the record's own `source_kind`. Older records without one count as
 /// demonstration only when they belong to a book already known to be demonstration
