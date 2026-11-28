@@ -7,19 +7,28 @@ import 'package:flutter_test/flutter_test.dart';
 /// every string that names NCTB must be a disclaimer ("not NCTB" / "NCTB নয়").
 void main() {
   for (final (file, negation) in [
-    ('lib/l10n/app_en.arb', RegExp(r'\bnot\b|\bno\b|\bNothing\b', caseSensitive: false)),
+    (
+      'lib/l10n/app_en.arb',
+      RegExp(r'\bnot\b|\bno\b|\bNothing\b', caseSensitive: false),
+    ),
     ('lib/l10n/app_bn.arb', RegExp(r'নয়|নেই|নয়|নেই')),
   ]) {
     test('$file: every NCTB mention is a disclaimer', () {
-      final strings = (jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>)
-          .entries
-          .where((e) => !e.key.startsWith('@') && e.value is String);
+      final strings =
+          (jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>)
+              .entries
+              .where((e) => !e.key.startsWith('@') && e.value is String);
       final claims = [
         for (final e in strings)
-          if ((e.value as String).contains('NCTB') && !negation.hasMatch(e.value as String))
+          if ((e.value as String).contains('NCTB') &&
+              !negation.hasMatch(e.value as String))
             e.key,
       ];
-      expect(claims, isEmpty, reason: 'Strings implying NCTB coverage: $claims');
+      expect(
+        claims,
+        isEmpty,
+        reason: 'Strings implying NCTB coverage: $claims',
+      );
     });
   }
 
