@@ -1,3 +1,10 @@
+import java.util.Properties
+
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -15,21 +22,34 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "bd.adhyay.adhyay"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    // Release signing comes only from android/key.properties (git-ignored, owner-held key).
+    // Without it a release build fails, unless -PadhyayTestSigning=true explicitly asks for a
+    // debug-signed TEST build, which must never be described as production-signed.
+    signingConfigs {
+        if (keyProps.isNotEmpty()) {
+            create("release") {
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = when {
+                keyProps.isNotEmpty() -> signingConfigs.getByName("release")
+                project.hasProperty("adhyayTestSigning") -> signingConfigs.getByName("debug")
+                else -> null
+            }
         }
     }
 }
@@ -42,4 +62,15 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Fail loudly instead of emitting an unsigned "app-release.apk" that cannot be installed.
+gradle.taskGraph.whenReady {
+    val release = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (release && keyProps.isEmpty() && !project.hasProperty("adhyayTestSigning")) {
+        throw GradleException(
+            "No release key: create android/key.properties (see docs/release/android.md), " +
+                "or pass -PadhyayTestSigning=true for a debug-signed TEST build."
+        )
+    }
 }
