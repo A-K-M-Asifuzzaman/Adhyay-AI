@@ -89,6 +89,14 @@ class PdfCache {
   File target(String sha256) =>
       File('${directory.path}/adhyay-pdf-$sha256.pdf');
 
+  /// Deletes the local copy of [sha256], when the book's permission no longer includes
+  /// keeping its PDF. A render already in progress keeps its file.
+  Future<void> evict(String? sha256) async {
+    if (sha256 == null || !_sha256.hasMatch(sha256)) return;
+    if (_inFlight.containsKey(sha256)) return;
+    await _delete(target(sha256));
+  }
+
   Future<File> _populate(
     String sha256,
     Future<Uint8List> Function() download,

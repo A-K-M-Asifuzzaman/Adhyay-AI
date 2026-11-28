@@ -9,6 +9,7 @@ import '../auth/auth.dart';
 import '../settings/settings.dart';
 import 'models.dart';
 import 'offline_library.dart';
+import 'pdf_page_renderer.dart';
 
 /// Where book content comes from. The demo adapter reads the bundled, self-authored
 /// demonstration textbook; the API adapter reads the backend catalogue over Dio. Every
@@ -221,11 +222,50 @@ class ApiContentRepository implements ContentRepository {
     this._api, {
     required this.selection,
     this.editionId = catalogueEditionId,
-  });
+    PdfCache? pdfCache,
+  }) : _pdfCache = pdfCache ?? PdfCache.shared;
 
   final ApiClient _api;
   final CatalogueSelection? selection;
   final String editionId;
+
+  /// Where pages viewed online keep their PDF while it is being rendered.
+  final PdfCache _pdfCache;
+
+  /// The PDF each revision read in this session is drawn from.
+  final _pdfOf = <String, String>{};
+
+  void _remember(String? revisionId, String? sha256) {
+    if (revisionId != null && sha256 != null) _pdfOf[revisionId] = sha256;
+  }
+
+  /// When the server refuses a revision it served before (its permission was revoked or
+  /// ended), the copy of its PDF kept for rendering is deleted as well.
+  Future<T> _checked<T>(String? revisionId, Future<T> Function() read) async {
+    try {
+      return await read();
+    } on ApiException catch (e) {
+      if (e.code == ApiErrorCode.notFound || e.code == ApiErrorCode.forbidden) {
+        await _pdfCache.evict(_pdfOf[revisionId]);
+      }
+      rethrow;
+    }
+  }
+
+  /// Deletes the copy of a PDF kept for rendering (a withdrawn download's book).
+  Future<void> evictPdf(String? sha256) => _pdfCache.evict(sha256);
+
+  /// A page or citation of an external book that no longer links its PDF: the PDF is not
+  /// part of its permission now, so no copy is kept.
+  Future<void> _settle(
+    String? revisionId,
+    String? sha,
+    String? kind,
+    String? asset,
+  ) async {
+    _remember(revisionId, sha);
+    if (kind == 'official_pdf' && asset == null) await _pdfCache.evict(sha);
+  }
 
   static String _q(String path, Map<String, Object?> query) {
     final params = {
@@ -287,6 +327,9 @@ class ApiContentRepository implements ContentRepository {
       'medium': choice.medium,
       'edition_id': editionId,
     }, Book.fromJson);
+    for (final b in books) {
+      _remember(b.revisionId, b.sourceSha256);
+    }
     // The server already filters; re-check so a different edition is never shown in its place.
     for (final b in books) {
       if (b.subjectId == choice.subjectId &&
@@ -301,35 +344,61 @@ class ApiContentRepository implements ContentRepository {
   }
 
   @override
-  Future<List<Chapter>> chapters(String bookId, String? revisionId) async =>
-      (await _all('/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters', {
-        'revision_id': revisionId,
-      }, Chapter.fromJson))..sort((a, z) => a.order.compareTo(z.order));
-
-  @override
-  Future<List<Section>> sections(String chapterId, String? revisionId) => _all(
-    '/v1/catalog/chapters/${Uri.encodeComponent(chapterId)}/sections',
-    {'revision_id': revisionId},
-    Section.fromJson,
+  Future<List<Chapter>> chapters(String bookId, String? revisionId) => _checked(
+    revisionId,
+    () async => (await _all(
+      '/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters',
+      {'revision_id': revisionId},
+      Chapter.fromJson,
+    ))..sort((a, z) => a.order.compareTo(z.order)),
   );
 
   @override
-  Future<SourcePage> page(String pageId, String? revisionId) async =>
-      (await _api.get(
-        _q('/v1/catalog/pages/${Uri.encodeComponent(pageId)}', {
-          'revision_id': revisionId,
-        }),
-        (data) => SourcePage.fromJson(asJson(data)),
-      )).data;
+  Future<List<Section>> sections(String chapterId, String? revisionId) =>
+      _checked(
+        revisionId,
+        () => _all(
+          '/v1/catalog/chapters/${Uri.encodeComponent(chapterId)}/sections',
+          {'revision_id': revisionId},
+          Section.fromJson,
+        ),
+      );
 
   @override
-  Future<Citation> citation(String citationId, String? revisionId) async =>
-      (await _api.get(
-        _q('/v1/catalog/citations/${Uri.encodeComponent(citationId)}', {
-          'revision_id': revisionId,
-        }),
-        (data) => Citation.fromJson(asJson(data)),
-      )).data;
+  Future<SourcePage> page(String pageId, String? revisionId) =>
+      _checked(revisionId, () async {
+        final page = (await _api.get(
+          _q('/v1/catalog/pages/${Uri.encodeComponent(pageId)}', {
+            'revision_id': revisionId,
+          }),
+          (data) => SourcePage.fromJson(asJson(data)),
+        )).data;
+        await _settle(
+          page.revisionId,
+          page.sourceSha256,
+          page.sourceKind,
+          page.pdfAssetPath,
+        );
+        return page;
+      });
+
+  @override
+  Future<Citation> citation(String citationId, String? revisionId) =>
+      _checked(revisionId, () async {
+        final cited = (await _api.get(
+          _q('/v1/catalog/citations/${Uri.encodeComponent(citationId)}', {
+            'revision_id': revisionId,
+          }),
+          (data) => Citation.fromJson(asJson(data)),
+        )).data;
+        await _settle(
+          cited.revisionId,
+          cited.sourceSha256,
+          cited.sourceKind,
+          cited.pdfAssetPath,
+        );
+        return cited;
+      });
 
   @override
   Future<Uint8List> sourcePdf(String assetPath) {

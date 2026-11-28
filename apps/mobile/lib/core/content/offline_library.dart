@@ -513,6 +513,7 @@ class OfflineAwareRepository implements ContentRepository {
     final revision = b.book.revisionId!;
     if (!_withdrawn.add(revision)) return;
     await library.remove(b.book.id, revision);
+    await api.evictPdf(b.pdfSha256);
     onWithdrawn?.call();
   }
 
