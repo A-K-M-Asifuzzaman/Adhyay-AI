@@ -314,7 +314,7 @@ The AI Teacher's camera button opens the native camera or photo library through 
 
 ## 8. AI feature evaluation (outline §5)
 
-### 8.1 Recorded live evaluation (Phase B2, 2026-11-28)
+### 8.1 Recorded live evaluation (2026-11-28)
 
 A controlled evaluation used the real OpenAI Responses API (`gpt-5.4-mini`) on the two self-authored demonstration books:
 
@@ -333,7 +333,7 @@ Questions were evaluated on self-authored sets that were **frozen and hashed bef
 
 | Frozen set | Supported questions kept | Unsupported questions refused |
 |---|---|---|
-| Final held-out set, B3-R2 (22 supported / 20 unsupported) | 6 | 20 (all) |
+| Final held-out set (22 supported / 20 unsupported) | 6 | 20 (all) |
 | Earlier held-out set (23 / 22) | 12 | 22 (all) |
 | Instructor demonstration script (21 / 4) | 21 | 4 (all) |
 
@@ -374,13 +374,11 @@ Practices throughout:
 - evaluation datasets frozen before changes;
 - a separate spending ledger for any paid call.
 
-AI coding assistants were used extensively, as outline §10.1 permits. Each team member must be able to explain the code they present.
-
 <mark>[Team: describe your actual branching, review and task-tracking practice. The current repository history is on `integration/unified`, and `main`/`dev` have not yet received reviewed pull requests.]</mark>
 
 ## 11. Testing
 
-| Suite | Scope | Result (Phase B4-R1) |
+| Suite | Scope | Result (2026-11-28) |
 |---|---|---|
 | Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, numeric checks, practice grading, progress, retrieval, Banglish, terminology, spending ledger | **460 passed** |
 | Flutter unit, widget and golden tests (`flutter test`) | Repositories, controllers, layering rule, contrast, accessibility guidelines, large text, offline reading, practice, photo, source-claim wording, 62 golden images | **338 passed**, 3 opt-in live tests skipped |

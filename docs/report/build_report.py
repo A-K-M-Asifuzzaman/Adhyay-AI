@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
-ROOT = HERE.parents[2]
+ROOT = HERE.parents[1]
 FONTS = ROOT / "apps/mobile/assets/fonts"
 FIG = HERE / "figures"
 INK, HERO, CANVAS, MARIGOLD, LINE = "#16113A", "#1E1758", "#F6F1E6", "#FFB81C", "#7A6C55"
