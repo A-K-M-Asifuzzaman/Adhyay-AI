@@ -1,6 +1,6 @@
 # Instructor terminology review form
 
-Phase B4 · self-authored demo books only. **Nothing below is teacher-verified yet.** The pairs were learned automatically from the parallel English and Bangla demo books (`services/ingestion/terminology.py`).
+Self-authored demo books only. **Nothing below is teacher-verified yet.** The pairs were learned automatically from the parallel English and Bangla demo books (`services/ingestion/terminology.py`).
 
 Each pair you approve is copied, with your name and the date, into `teacher_approved` in `services/api/fixtures/terminology-audit.json`. Only then may retrieval use it. Unapproved rows stay disabled.
 

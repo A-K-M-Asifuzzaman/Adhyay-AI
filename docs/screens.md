@@ -6,7 +6,7 @@ What does exist, and must not be presented as a Figma deliverable:
 
 - **Phase 0A design boards:** static images made before implementation, outside this repository.
 - **Golden images:** rendered by the test suite from the real widgets (`apps/mobile/test/visual/goldens/`).
-- **Device screenshots:** captured by integration tests on simulators and emulators (`docs/screenshots/`, `docs/phase-b2/evidence/`).
+- **Device screenshots:** captured by integration tests on simulators and emulators (`docs/screenshots/`).
 
 A team member can build the Figma file from these screenshots. The identity (**Jamdani**: tokens, type, components, layout) is documented in `docs/design/JAMDANI.md`, with the code in `lib/app/theme/` and `lib/shared/widgets/jamdani.dart`.
 

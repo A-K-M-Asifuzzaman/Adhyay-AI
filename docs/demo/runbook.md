@@ -1,4 +1,4 @@
-# University demo runbook (Phase B4)
+# Demo runbook
 
 **Duration:** about 10 minutes.
 
@@ -9,21 +9,19 @@
 
 **Cost:** $0. No OpenAI call is possible in this configuration.
 
-The earlier runbook, [`docs/demo/INSTRUCTOR-DEMO.md`](../demo/INSTRUCTOR-DEMO.md), remains valid for the two self-authored books. This runbook adds the full course journey and the B4 build.
-
 ## Say which kind of answer the audience is seeing
 
 | What | Where it comes from | Label in the app | How to describe it |
 |---|---|---|---|
 | **Prepared demonstration answer** (everything in this demo) | The deterministic tutor quotes the retrieved passages word for word; no language model | "Demonstration" badge and "Prepared demonstration answer, not generated live" | "Retrieval and verification are real; the wording is quoted, not generated" |
 | **Live OpenAI generation** | `gpt-5.4-mini` via the server, only with an approved spend cap | No prepared label; notes say "AI-generated wording" | **Not shown today.** No new paid calls are authorised |
-| **Recorded live evaluation** | Phase B2, 2026-11-28: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only | "Recorded evidence, not live": show `docs/rag/PHASE-B2-LIVE-EVALUATION.md` |
+| **Recorded live evaluation** | 2026-11-28: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only | "Recorded evidence, not live": show `docs/rag/PHASE-B2-LIVE-EVALUATION.md` |
 
 All book content is **self-authored demonstration material, not NCTB**, and every page says so.
 
 ## Setup (once, about 5 minutes before the demo)
 
-**Preferred:** `scripts/demo/start-demo.sh` and `scripts/demo/stop-demo.sh` ([DEMO-KIT.md](DEMO-KIT.md) §1). The manual commands below do the same thing.
+**Preferred:** `scripts/demo/start-demo.sh` and `scripts/demo/stop-demo.sh` ([DEMO-KIT.md](README.md) §1). The manual commands below do the same thing.
 
 ```sh
 # Terminal 1: Auth Emulator
@@ -66,7 +64,7 @@ uv run python -m services.ingestion.demo_rehearsal --database-url postgresql+psy
 | 15 | Offline reading | **Stop the API (Ctrl-C in terminal 2)**, reopen the book and its original page | `features/11…13-offline-*.png` |
 | 16 | Photo question | AI Teacher → camera icon → take or choose a photo. It is saved **on the device only**, labelled "awaiting AI image support"; **no AI reads photos yet** | `features/09-photo.png` |
 | + | Tablet | iPad: the answer beside its sources | `ipad/` |
-| + | Banglish | Bangla book, ask `rongdhonu kivabe toiri hoy?`. Then say the limitation: about half or more of valid Banglish questions are still refused | `docs/rag/PHASE-B3-R2-FINAL-REPORT.md` |
+| + | Banglish | Bangla book, ask `rongdhonu kivabe toiri hoy?`. Then say the limitation: about half or more of valid Banglish questions are still refused | [evaluation](../evaluation/README.md) |
 
 ## If something fails
 

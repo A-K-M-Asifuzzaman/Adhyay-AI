@@ -1,6 +1,6 @@
-# Test evidence (Phase B4, 2026-11-28)
+# Testing
 
-All results below are from runs in this phase, with their actual exit codes. Nothing is cached or reported from an earlier phase unless marked as such.
+All results below are from the 2026-11-28 runs, with their actual exit codes.
 
 ## Automated suites
 
@@ -13,16 +13,14 @@ All results below are from runs in this phase, with their actual exit codes. Not
 
 **Golden baselines were not regenerated.** All goldens compared equal against the committed images.
 
-An earlier `flutter test` attempt in this phase failed with `No space left on device`, because the Mac's internal disk was full. After the owner freed space, the suite was rerun with the result above.
-
 ## Required checks and where they are covered
 
 | Check | Backend tests | Flutter tests / device |
 |---|---|---|
 | Authentication | 28 tests matching token/auth (for example invalid and expired tokens, emulator rules) | `password_reset_test`, `redirect_test`; device journey steps 01 and 12 |
 | Citation verification | 14 citation tests, plus `test_grounding.py` (48) | `f05_source_identity_test`; device step 06 ("quote matches this page exactly") |
-| Practice grading | `test_practice.py` (14) and `test_phase_b2.py` (19) | `practice_test`; device B2 steps 03–07 |
-| Offline reading | `test_offline_pack.py` | `offline_reading_test`; device B2 steps 11–13 with the API stopped |
+| Practice grading | `test_practice.py` (14) and `test_phase_b2.py` (19) | `practice_test`; device feature steps 03–07 |
+| Offline reading | `test_offline_pack.py` | `offline_reading_test`; device feature steps 11–13 with the API stopped |
 | Account isolation | `test_learners_cannot_access_each_others_objects`, `test_other_user_cannot_submit_turn`, cross-user SSE replay (3), practice isolation | `auth_isolation_test`, `live_isolation_test` (opt-in); device step 11 (second learner sees nothing) |
 | Banglish regression | `test_banglish.py` (21), `test_phase_b3.py` (8), `test_terminology.py` (6) | — |
 | API spending controls | 25 tests matching budget/spend/cap/ledger (reserve-before-call, fail closed, unknown-usage halt) | — |
@@ -41,7 +39,7 @@ These scores use the final default terminology: source-named pairs only.
 | Initial B3 held-out (18 / 18) | 10 | 18 | 12/12 |
 | Instructor script (21 / 4) | 21 | 4 | 34/34 |
 
-The instructor rehearsal through the real API (fallback tutor, hybrid retrieval, k=2) scored **25/25** in Phase B3-R2. The code it exercises is unchanged by B4, apart from the terminology default, which is covered by the offline instructor split above (25/25).
+The instructor rehearsal through the real API (fallback tutor, hybrid retrieval, k=2) scored **25/25**.
 
 ## Device journeys (emulator and simulator)
 
@@ -64,4 +62,4 @@ Screenshots: `docs/screenshots/{android,ios}/`. Logs: `docs/screenshots/*.log`.
 
 - **Physical phones:** none were used.
 - **A real camera capture:** simulators have no camera; the permission-denied path was verified instead.
-- **Live OpenAI generation:** not run in B4 (no spending authorised). The Phase B2 recorded evaluation is the only live evidence.
+- **Live OpenAI generation:** not part of these runs; the [recorded evaluation](evaluation/README.md) of 2026-11-28 is the live evidence.

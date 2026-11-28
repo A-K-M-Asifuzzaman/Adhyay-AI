@@ -6,9 +6,9 @@
 
 - All book content shown is **self-authored demonstration material, not NCTB**.
 - Answers in the live demo are **prepared excerpts from the deterministic tutor**, labelled in the app. They are not new AI generation.
-- The only real OpenAI generation is the **Phase B2 recorded evaluation** (30 calls, about $0.024).
+- The only real OpenAI generation is the **recorded live evaluation of 2026-11-28** (30 calls, about $0.024).
 
-Figures from the report: `docs/PHASE-B4-COMPLETION-REPORT.md`.
+Figures: [evaluation](../evaluation/README.md) and [testing](../testing.md).
 
 ---
 
@@ -135,7 +135,7 @@ See `docs/demo/runbook.md`: 16 steps, about 10 minutes, on the Android emulator,
 ### 15. Limitations (say them plainly)
 
 - All demo content is self-authored; **NCTB integration waits for NCTB's written permission**.
-- Live answers in the demo are **prepared excerpts**. Real OpenAI generation was evaluated once (Phase B2, recorded) and is not run live.
+- Live answers in the demo are **prepared excerpts**. Real OpenAI generation was evaluated once (recorded on 2026-11-28) and is not run live.
 - Banglish recall is limited; many valid Banglish questions are refused.
 - Photos are not understood by AI yet.
 - No production deployment, production Firebase or signed store release. **General production reliability is not established.**

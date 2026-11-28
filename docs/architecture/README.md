@@ -1,6 +1,6 @@
-# Adhyay AI: final architecture (Phase B4)
+# Architecture
 
-This document extends [`docs/architecture/mobile.md`](../phase-b2/ARCHITECTURE.md), which still describes the app layering, data locations and the Practice and Progress APIs accurately. What changed after B2 is the **AI Teacher's retrieval and generation layer** (Phases A–B3) and the release configuration (B4).
+This document extends [`docs/architecture/mobile.md`](mobile.md), which still describes the app layering, data locations and the Practice and Progress APIs accurately. What changed after B2 is the **AI Teacher's retrieval and generation layer** (Phases A–B3) and the release configuration (B4).
 
 ## System
 
@@ -77,7 +77,7 @@ Layering is enforced by tests:
 
 ## Data model
 
-See [`docs/data-model.md`](../phase-b2/ER-DIAGRAM.md), generated from the migrated models by `contracts/er_diagram.py`.
+See [`docs/data-model.md`](../data-model.md), generated from the migrated models by `contracts/er_diagram.py`.
 
 Migrations 0005–0006 added:
 

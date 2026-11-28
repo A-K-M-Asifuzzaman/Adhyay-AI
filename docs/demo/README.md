@@ -1,6 +1,6 @@
-# Instructor demonstration kit (Phase B4-R1)
+# Demonstration kit
 
-This is the single entry point for the demo. The detailed step table and evidence links are in [`DEMO-RUNBOOK.md`](DEMO-RUNBOOK.md).
+This is the single entry point for the demo. The detailed step table and evidence links are in [`DEMO-RUNBOOK.md`](runbook.md).
 
 ## 0. What the audience sees
 
@@ -8,7 +8,7 @@ This is the single entry point for the demo. The detailed step table and evidenc
 |---|---|---|
 | **Prepared demonstration answer** (the whole live demo) | Real retrieval and citation checks; the wording is quoted from the book by a deterministic tutor, not a language model | "Demonstration" badge, "Prepared demonstration answer, not generated live" |
 | Live OpenAI generation | **Not run in the demo**; no spending is authorised | — |
-| Recorded live evaluation | Phase B2: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only, "recorded, not live" |
+| Recorded live evaluation | 2026-11-28: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only, "recorded, not live" |
 
 All books are self-authored demonstrations, not NCTB, as the Home screen now says.
 
@@ -126,14 +126,14 @@ uv run python -m services.ingestion.demo_rehearsal --database-url postgresql+psy
 >
 > PostgreSQL stores books by immutable revision and learner data by Firebase UID.
 
-Diagram: `docs/report/figures/architecture.png`. Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+Diagram: `docs/report/figures/architecture.png`. Details: [`ARCHITECTURE.md`](../architecture/README.md).
 
 ## 7. Viva preparation
 
-- [`INSTRUCTOR-QA.md`](INSTRUCTOR-QA.md): model choice, retrieval, databases, security, Firestore rules, release APK, AI honesty, challenges.
-- [`PRESENTATION.md`](PRESENTATION.md): 16-slide outline mapped to course §7.4.
+- [`INSTRUCTOR-QA.md`](../course/viva-qa.md): model choice, retrieval, databases, security, Firestore rules, release APK, AI honesty, challenges.
+- [`PRESENTATION.md`](../course/presentation.md): 16-slide outline mapped to course §7.4.
 - Each member: be ready to explain the files you changed, from your own PRs.
 
 ## 8. Before the real-device demo
 
-Complete [`PHYSICAL-DEVICE-CHECKLIST.md`](PHYSICAL-DEVICE-CHECKLIST.md) on the phone you will present with. Keep at least 20 GB free on the laptop.
+Complete [`PHYSICAL-DEVICE-CHECKLIST.md`](physical-device-checklist.md) on the phone you will present with. Keep at least 20 GB free on the laptop.

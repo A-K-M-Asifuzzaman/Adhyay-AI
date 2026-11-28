@@ -4,10 +4,10 @@
 
 > **Final Figma View link:** `______________________________________________` *(paste here, in the README and in the report)*
 
-## 0. Package accuracy (verified 2026-11-28, Phase B4-R1)
+## 0. Package accuracy (verified 2026-11-28)
 
 - **Tokens** are generated from `apps/mobile/lib/app/theme/palette.dart` and `theme.dart` by `apps/mobile/tool/figma/export_design_package.py`. They cannot drift from the app unless someone edits them by hand.
-- **Screens** are copies of the reviewed golden images rendered from the real widgets. The 5 Home renders were regenerated in B4-R1 after the wording correction ("self-authored demonstrations, not NCTB textbooks"), and the whole suite matches its goldens (`flutter test`: 338 passed).
+- **Screens** are copies of the reviewed golden images rendered from the real widgets. The 5 Home renders were regenerated in, and the whole suite matches its goldens (`flutter test`: 338 passed).
 - **Coverage:** 66 renders across 10 flows: phone Day and Night, 320 dp at 200% text, 700×450 at 200%, tablet, and landscape tablet. The Home, Learn, Reader and Teacher flows also have landscape variants.
 
 ## 1. File structure and screen order
@@ -105,7 +105,7 @@ Use instant transitions: the app honours reduced motion.
 ## 6. Design decisions to annotate (at least 5 required; 8 provided)
 
 1. **Sign in:** the hero states the promise "Learn from the page, not from guesses", and a permanent notice warns that demo accounts are throwaway. Firebase error codes are never shown raw.
-2. **Home:** the subtitle says plainly that this version's books are self-authored demonstrations, not NCTB textbooks (B4-R1 correction). The river map is a decorative stitched thread; the chapter knots repeat their information as text.
+2. **Home:** the subtitle says plainly that this version's books are self-authored demonstrations, not NCTB textbooks. The river map is a decorative stitched thread; the chapter knots repeat their information as text.
 3. **AI Teacher:** every claim carries a terracotta [n] that pairs with a numbered source card. "Prepared demonstration answer, not generated live" sits above the answer, not in small print.
 4. **Source page:** the printed page label (for example D-8) is shown with the PDF page index, the exact-quote check states its limit ("checks the wording, not whether the answer is right"), and the cited span is highlighted in marigold.
 5. **Reader:** Tiro Bangla at 19/1.75 for book text, a measure capped at 720, and the original page one tap away (side by side on tablets).

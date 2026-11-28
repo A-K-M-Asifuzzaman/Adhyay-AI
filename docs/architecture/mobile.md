@@ -1,6 +1,6 @@
-# Architecture
+# Mobile app architecture
 
-Status as of Phase B2 (2026-11-07), updated for the architecture and design upgrade (2026-11-15, branches `upgrade/c1-architecture` and `upgrade/c2-jamdani`). **Implemented** means built, tested and run in this repository; **Future** means designed or required but not built. Nothing under Future exists yet.
+Layering, learner data locations and the practice and progress API of the Flutter app. **Implemented** means built and tested; **Future** means designed but not built.
 
 ## System at a glance
 
@@ -63,7 +63,7 @@ The rule is enforced by `test/architecture/layering_test.dart`, which also check
 | Persistence | PostgreSQL 16 via SQLAlchemy 2 and Alembic (`0001`–`0003`); one transaction per request; statement and lock timeouts in demo mode | `services/api/db.py`, `migrations/` |
 | Contract | OpenAPI 3.1 generated from the Pydantic wire types; the committed file, the generator and the served `/openapi.json` are test-enforced equal | `contracts/` |
 
-### API added in Phase B2
+### Practice and progress API
 
 | Operation | Behaviour |
 |---|---|

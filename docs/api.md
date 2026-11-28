@@ -1,6 +1,6 @@
 # API reference (generated summary)
 
-Generated from [`contracts/openapi.yaml`](../../contracts/openapi.yaml) (OpenAPI 3.1, `1.0.0-draft.1`). The YAML is the full specification: schemas, examples and the error envelope. A test enforces that the committed file, its generator and the served `/openapi.json` are equal. Behaviour notes: [`contracts/INTEGRATION-CONTRACT.md`](../phase-0e/INTEGRATION-CONTRACT.md).
+Generated from [`contracts/openapi.yaml`](../contracts/openapi.yaml) (OpenAPI 3.1, `1.0.0-draft.1`). The YAML is the full specification: schemas, examples and the error envelope. A test enforces that the committed file, its generator and the served `/openapi.json` are equal. Behaviour notes: [`contracts/INTEGRATION-CONTRACT.md`](../contracts/INTEGRATION-CONTRACT.md).
 
 **Conventions:**
 

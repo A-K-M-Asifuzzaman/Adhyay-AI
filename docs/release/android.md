@@ -1,15 +1,13 @@
-# Android release build and artifacts (Phase B4)
+# Android release build
 
-This supersedes the Android part of [`docs/phase-b2/RELEASE-BUILD.md`](../phase-b2/RELEASE-BUILD.md).
-
-## What exists now (rebuilt 2026-11-28 in B4-R1 with the corrected Home wording, verified on the Android 16 emulator)
+## Test builds (verified on the Android 16 emulator, 2026-11-28)
 
 | Artifact | Mode | Signed by | Talks to | Verified |
 |---|---|---|---|---|
 | `adhyay-1.0.0+2-release-TEST-debug-signed.apk` (60.4 MB) | **release** (AOT, R8, tree-shaken) | **Android Debug key**, so it is a TEST build | Nothing: uses the bundled self-authored demo book (default `ADHYAY_DATA_SOURCE=demo`); no sign-in | Installs and launches; Home, Learn and the demo teacher render; no crash in logcat |
 | `adhyay-1.0.0+2-profile-DEMO-local-backend-debug-signed.apk` (107.1 MB) | **profile** (AOT; release-like performance; plain HTTP allowed) | **Android Debug key**, so it is a DEMO build | Local FastAPI at `127.0.0.1:8000` and the Auth Emulator at `:9099`, through `adb reverse` | Installs, launches, shows the development sign-in notice; the full journeys pass on the same configuration (see the completion report) |
 
-**Location:** `/Volumes/ssd(mac)2/Adhyay-Workspace/apk-artifacts/`, outside the repository, with `SHA256SUMS.txt`. The B4 builds with the old Home wording are kept in `superseded-22fdf2e/`. APKs are not committed. Owner signing procedure: [`APK-SIGNING.md`](APK-SIGNING.md).
+**Location:** test builds are kept outside the repository; only the signed release is published, on GitHub Releases. See [signing](signing.md).
 
 **SHA-256:**
 
@@ -45,7 +43,7 @@ fe3230683db1a741ff0a8bb301fcf81ead08438225c3c724fbf365b38918becd  adhyay-1.0.0+2
 
 `key.properties`, `*.jks` and `*.keystore` are git-ignored (`apps/mobile/android/.gitignore`).
 
-## Owner actions for a real signed release (course §2.8)
+## Steps for a signed release (course §2.8)
 
 1. **Create the upload key** yourself, outside the repository. Never commit it; back it up in a password manager.
 
