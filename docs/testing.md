@@ -52,7 +52,7 @@ Screenshots: `docs/screenshots/{android,ios}/`. Logs: `docs/screenshots/*.log`.
 | Android 16 emulator (1080×2400, 420 dpi), demo backend | `backend_journey_test`: sign in, class, catalogue, reader, grounded answer, cited original page, unsupported question, offline and retry after a backend restart, second learner isolated, password reset | **Pass**, 12 screenshots. See the note below |
 | Android 16 emulator | `phase_b2_test` step 1: download, practice, server-graded result, progress, photo | **Pass** |
 | Android 16 emulator, **API stopped** | `phase_b2_test` step 2: fresh process reads the downloaded book and its original PDF page | **Pass** |
-| Android 16 emulator at 360×640 dp, **font scale 2.0** | Release-mode TEST APK: Home, Learn, AI Teacher, Practice | Rendered without clipping; no overflow or fatal errors in logcat (`evidence/android/small-200pct/`) |
+| Android 16 emulator at 360×640 dp, **font scale 2.0** | Release-mode TEST APK: Home, Learn, AI Teacher, Practice | Rendered without clipping; no overflow or fatal errors in logcat (`evidence/android/small-200pct/`). `home.png` was recaptured in B4-R1 with the corrected wording; the other three are unchanged screens |
 | Android 16 emulator | Release-mode TEST APK and profile DEMO APK: install and launch | **Pass** (`ANDROID-RELEASE.md`) |
 | iPhone 17 simulator (iOS 26.5) | `backend_journey_test` | **Pass**, 12 screenshots |
 | iPhone 17 simulator | `phase_b2_test` steps 1, 3 (camera permission revoked, explained) and 2 (API stopped) | **Pass**, 13 screenshots |
