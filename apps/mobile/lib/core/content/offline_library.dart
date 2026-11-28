@@ -11,6 +11,7 @@ import '../auth/auth.dart';
 import 'content_repository.dart';
 import 'models.dart';
 import 'pdf_page_renderer.dart';
+import 'rights_ledger.dart';
 
 /// Rights under which a copy may be kept on the device. Books whose rights are `unknown`
 /// or `source_link_only` are read online only.
@@ -163,7 +164,13 @@ typedef OfflineEntry = ({
 /// ```text
 /// root/BOOK@REVISION.json   catalogue records + SHA-256 of them, written last
 /// root/pdf/                 the original PDFs, in a PdfCache
+/// root/render/              PDFs of pages viewed online, kept while being rendered
+/// root/rights.json          withdrawn revisions and what each cached PDF belongs to
 /// ```
+///
+/// A withdrawn revision is never read again, whether or not its files could be deleted;
+/// failed deletions are retried on the next start, and cached PDFs no record accounts for
+/// are removed then too. Sign-out deletes the whole folder.
 ///
 /// A download is visible only once its record file is published by an atomic rename, after
 /// the verified PDF, so an interrupted download leaves nothing that looks complete: the
@@ -174,12 +181,36 @@ class OfflineLibrary {
     this.root, {
     this.staleAfter = const Duration(minutes: 10),
     Future<void> Function(File file, List<int> bytes)? write,
+    Future<void> Function(File file)? delete,
+    void Function(File file)? deleteSync,
   }) : _write = write ?? ((f, b) => f.writeAsBytes(b, flush: true)),
-       pdfs = PdfCache(Directory('${root.path}/pdf'), write: write);
+       _deleteFile = delete ?? ((f) => f.delete()),
+       ledger = RightsLedger.open(File('${root.path}/rights.json')) {
+    pdfs = PdfCache(
+      Directory('${root.path}/pdf'),
+      write: write,
+      refuse: _refused,
+      deleteSync: deleteSync,
+    );
+    render = PdfCache(
+      Directory('${root.path}/render'),
+      write: write,
+      refuse: _refused,
+      deleteSync: deleteSync,
+    );
+  }
 
   final Directory root;
   final Duration staleAfter;
-  final PdfCache pdfs;
+  late final PdfCache pdfs;
+
+  /// PDFs of pages viewed online, scoped to this learner and recorded in [ledger].
+  late final PdfCache render;
+  final RightsLedger ledger;
+  final Future<void> Function(File file) _deleteFile;
+  bool _recovered = false;
+
+  bool _refused(String sha256) => ledger.withdrawnPdfs.contains(sha256);
   final Future<void> Function(File file, List<int> bytes) _write;
   final _inFlight = <String, Future<OfflineBook>>{};
   static var _counter = 0;
@@ -196,9 +227,16 @@ class OfflineLibrary {
 
   bool get busy => _inFlight.isNotEmpty;
 
-  /// Every stored download, verified. Damaged copies are listed with no book.
-  Future<List<OfflineEntry>> entries() async {
+  /// Every stored download, verified. Damaged copies are listed with no book. Withdrawn
+  /// revisions are never listed. While the rights record is lost, nothing is listed unless
+  /// [unverified] (reconciliation, which asks the server about each copy).
+  Future<List<OfflineEntry>> entries({bool unverified = false}) async {
     if (!await root.exists()) return const [];
+    if (!_recovered) {
+      _recovered = true;
+      await recover();
+    }
+    if (ledger.trustLost && !unverified) return const [];
     final out = <OfflineEntry>[];
     final cutoff = DateTime.now().subtract(staleAfter);
     await for (final entity in root.list()) {
@@ -207,13 +245,13 @@ class OfflineLibrary {
       if (name.endsWith('.part')) {
         // Left by a run that stopped mid-write.
         if (!busy && (await entity.lastModified()).isBefore(cutoff)) {
-          await _delete(entity);
+          await _tryDelete(entity);
         }
         continue;
       }
       if (!name.endsWith('.json')) continue;
       final parts = name.substring(0, name.length - 5).split('@');
-      if (parts.length != 2) continue;
+      if (parts.length != 2 || ledger.isWithdrawn(parts[1])) continue;
       OfflineBook? offline;
       try {
         offline = await _read(entity, parts[0], parts[1]);
@@ -252,6 +290,10 @@ class OfflineLibrary {
 
   /// Downloads [book]'s exact revision: [records] fetches the catalogue records, [pdf] the
   /// original PDF. Concurrent calls for the same revision share one download.
+  ///
+  /// [allowed] asks the server whether a copy may be kept: before starting, and again just
+  /// before the copy is published, so a permission withdrawn mid-download (or a withdrawal
+  /// recorded meanwhile) leaves nothing usable behind.
   Future<OfflineBook> download(
     Book book, {
     required Future<Map<String, Object?>> Function(
@@ -260,12 +302,13 @@ class OfflineLibrary {
     records,
     required Future<Uint8List> Function(String assetPath) pdf,
     void Function(int done, int total)? progress,
+    Future<bool> Function()? allowed,
   }) {
     if (!canKeepOffline(book)) {
       return Future.error(const ApiException(ApiErrorCode.rightsRestricted));
     }
     final k = key(book.id, book.revisionId!);
-    return _inFlight[k] ??= _download(book, records, pdf, progress)
+    return _inFlight[k] ??= _download(book, records, pdf, progress, allowed)
         .whenComplete(() {
           _inFlight.remove(k);
         });
@@ -276,7 +319,16 @@ class OfflineLibrary {
     Future<Map<String, Object?>> Function(void Function(int, int)) records,
     Future<Uint8List> Function(String) pdf,
     void Function(int, int)? progress,
+    Future<bool> Function()? allowed,
   ) async {
+    const refused = ApiException(ApiErrorCode.rightsRestricted);
+    final revision = book.revisionId!;
+    if (allowed != null) {
+      if (!await allowed()) throw refused;
+      ledger.restore(revision); // re-granted: a copy may be kept again
+    } else if (ledger.isWithdrawn(revision)) {
+      throw refused;
+    }
     var total = 1;
     final raw = await records((done, known) {
       total = known + 1; // + the PDF
@@ -309,9 +361,15 @@ class OfflineLibrary {
       await pdfs.file(offline.pdfSha256, () => pdf(offline.pdfAssetPath));
       await root.create(recursive: true);
       await _write(part, body);
+      // Re-checked at the last moment: withdrawn meanwhile, or no longer permitted.
+      if (ledger.isWithdrawn(revision) ||
+          (allowed != null && !await allowed())) {
+        await _tryDelete(part);
+        throw refused;
+      }
       await part.rename(file.path);
     } on FileSystemException catch (e) {
-      await _delete(part);
+      await _tryDelete(part);
       // ENOSPC is 28 on Android (Linux), iOS and macOS.
       if (e.osError?.errorCode == 28) {
         throw const ApiException(ApiErrorCode.noSpace);
@@ -322,16 +380,83 @@ class OfflineLibrary {
     return offline;
   }
 
-  /// Deletes one download, and any PDF no remaining download uses.
+  /// Deletes one download, and any PDF no remaining download uses. Throws when a file
+  /// that should be gone is still there.
   Future<void> remove(String bookId, String revisionId) async {
     await _delete(_file(bookId, revisionId));
     await _dropUnusedPdfs();
   }
 
+  /// The server no longer lets this learner keep [revisionId]: recorded first, then its
+  /// records, its PDF and any cached rendering PDF are deleted. Returns whether everything
+  /// was deleted; if not, the revision stays withdrawn (never read) and deletion is retried
+  /// on the next start.
+  Future<bool> withdraw(
+    String bookId,
+    String revisionId, {
+    String? pdfSha256,
+  }) async {
+    ledger.withdraw(bookId, revisionId, pdfSha256: pdfSha256);
+    return _purge(bookId, revisionId);
+  }
+
+  Future<bool> _purge(String bookId, String revisionId) async {
+    var gone = true;
+    try {
+      await remove(bookId, revisionId);
+    } on FileSystemException {
+      gone = false;
+    }
+    for (final sha in {...ledger.pdfsOf(revisionId), ...ledger.withdrawnPdfs}) {
+      if (await render.evict(sha)) {
+        ledger.forgetPdf(sha);
+      } else {
+        gone = false;
+      }
+      if (!_usedByAnother(sha, revisionId) && !await pdfs.evict(sha)) {
+        gone = false;
+      }
+    }
+    if (gone) ledger.markDeleted(revisionId);
+    return gone;
+  }
+
+  bool _usedByAnother(String sha, String revisionId) {
+    if (!root.existsSync()) return false;
+    for (final f in root.listSync().whereType<File>()) {
+      final name = f.uri.pathSegments.last;
+      if (!name.endsWith('.json') || name == 'rights.json') continue;
+      final rev = name.substring(0, name.length - 5).split('@').last;
+      if (rev == revisionId || ledger.isWithdrawn(rev)) continue;
+      try {
+        final json = asJson(jsonDecode(f.readAsStringSync()));
+        final book = asJson(asJson(json['records'])['book']);
+        if (book['source_sha256'] == sha) return true;
+      } on Object {
+        continue;
+      }
+    }
+    return false;
+  }
+
+  /// On start: finish deletions a failure interrupted, and remove cached rendering PDFs no
+  /// record accounts for (or that belong to a withdrawn revision).
+  Future<void> recover() async {
+    for (final revision in ledger.pendingDeletion.toList()) {
+      final book = ledger.bookOf(revision);
+      if (book != null) await _purge(book, revision);
+    }
+    for (final sha in render.cached()) {
+      if (!ledger.knowsPdf(sha) || ledger.withdrawnPdfs.contains(sha)) {
+        if (await render.evict(sha)) ledger.forgetPdf(sha);
+      }
+    }
+  }
+
   Future<void> _dropUnusedPdfs() async {
     if (busy || !await pdfs.directory.exists()) return;
     final used = {
-      for (final e in await entries())
+      for (final e in await entries(unverified: true))
         if (e.offline case final o?) pdfs.target(o.pdfSha256).path,
     };
     await for (final entity in pdfs.directory.list()) {
@@ -339,11 +464,20 @@ class OfflineLibrary {
     }
   }
 
-  static Future<void> _delete(File file) async {
+  /// Deletes [file]; a file that is still there afterwards is a failure.
+  Future<void> _delete(File file) async {
     try {
-      await file.delete();
+      await _deleteFile(file);
     } on FileSystemException {
-      // Already gone.
+      if (await file.exists()) rethrow;
+    }
+  }
+
+  Future<void> _tryDelete(File file) async {
+    try {
+      await _delete(file);
+    } on FileSystemException {
+      // A temporary file: swept on the next start.
     }
   }
 }
@@ -371,11 +505,20 @@ final offlineLibraryProvider = Provider<OfflineLibrary?>((ref) {
       }
     }().catchError((Object _) {}),
   );
+  // PDFs earlier versions kept in the shared temporary folder, for any account.
+  unawaited(_sweepShared());
   return OfflineLibrary(Directory('${parent.path}/$name'));
 });
 
+Future<void> _sweepShared() async {
+  for (final sha in PdfCache.shared.cached()) {
+    await PdfCache.shared.evict(sha);
+  }
+}
+
 /// Deletes the learner's downloads; part of signing out.
 Future<void> forgetDownloads(OfflineLibrary? library) async {
+  await _sweepShared();
   if (library == null) return;
   try {
     await library.root.delete(recursive: true);
@@ -433,6 +576,8 @@ class OfflineDownloads extends Notifier<Map<String, DownloadProgress>> {
         records: (progress) => api.offlineRecords(book, progress: progress),
         pdf: api.sourcePdf,
         progress: (done, total) => _set(key, DownloadProgress(done, total)),
+        // Asked before starting and again just before the copy is kept.
+        allowed: () async => (await api.availability(revision)).offlineCopy,
       );
       _set(key, null);
     } on Object catch (e) {
@@ -456,15 +601,12 @@ final offlineDownloadsProvider =
       OfflineDownloads.new,
     );
 
-/// The backend catalogue, with downloaded revisions read from the device. Revisions are
-/// immutable, so a pinned revision that is downloaded is served locally whether or not
-/// there is a connection; only discovering the current book needs the network, and when
-/// that fails the downloaded copy of the chosen book is offered instead, marked as such.
-/// Online, every record comes from the catalogue, which applies the book's permission as it
-/// stands now; the downloaded copy is used only when the catalogue cannot be reached. When
-/// the catalogue says a downloaded revision is no longer available (its permission was
-/// revoked, expired or narrowed), the copy is deleted from the device. A device that never
-/// reconnects keeps its copy: that cannot be recalled.
+/// The backend catalogue, with downloaded revisions as a fallback. Online, every record comes
+/// from the catalogue, which applies the book's permission as it stands now; the downloaded
+/// copy is used only when no response arrives at all. Downloads are reconciled with the
+/// server after the first successful catalogue read and on every access refresh; a copy the
+/// server no longer lets this learner keep is withdrawn. A device that never reconnects
+/// keeps its copy: that cannot be recalled.
 class OfflineAwareRepository implements ContentRepository {
   OfflineAwareRepository(
     this.api,
@@ -484,10 +626,14 @@ class OfflineAwareRepository implements ContentRepository {
 
   final _withdrawn = <String>{};
 
+  bool _reconciled = false;
+
   Future<List<OfflineBook>> _all() async => [
     for (final e in await _entries)
       if (e.offline case final o?)
-        if (!_withdrawn.contains(o.book.revisionId)) o,
+        if (!_withdrawn.contains(o.book.revisionId) &&
+            !library.ledger.isWithdrawn(o.book.revisionId))
+          o,
   ];
 
   Future<OfflineBook?> _at(String? revisionId) async {
@@ -498,7 +644,8 @@ class OfflineAwareRepository implements ContentRepository {
     return null;
   }
 
-  static bool _unreachable(Object e) => e is ApiException && e.serverUnreachable;
+  static bool _unreachable(Object e) =>
+      e is ApiException && e.serverUnreachable;
 
   /// The server answered that this record is not available to this learner now.
   static bool _refused(Object e) =>
@@ -510,9 +657,42 @@ class OfflineAwareRepository implements ContentRepository {
   Future<void> _withdraw(OfflineBook b) async {
     final revision = b.book.revisionId!;
     if (!_withdrawn.add(revision)) return;
-    await library.remove(b.book.id, revision);
-    await api.evictPdf(b.pdfSha256);
+    // Recorded before deletion: a copy that cannot be deleted is still never read.
+    await library.withdraw(b.book.id, revision, pdfSha256: b.pdfSha256);
     onWithdrawn?.call();
+  }
+
+  /// Asks the server about every downloaded revision, exactly, and withdraws each one it
+  /// no longer lets this learner keep. A failed question (no connection, a server error)
+  /// withdraws nothing and proves nothing: absence from a catalogue listing is never read
+  /// as revocation. Returns how many copies were withdrawn.
+  Future<int> reconcile() async {
+    final stored = library.ledger.trustLost
+        ? [
+            for (final e in await library.entries(unverified: true))
+              (e.bookId, e.revisionId, e.offline?.pdfSha256),
+          ]
+        : [
+            for (final e in await _entries)
+              (e.bookId, e.revisionId, e.offline?.pdfSha256),
+          ];
+    var withdrawn = 0;
+    var confirmed = true;
+    for (final (bookId, revision, sha) in stored) {
+      if (_withdrawn.contains(revision)) continue;
+      try {
+        final a = await api.availability(revision);
+        if (a.available && a.offlineCopy) continue;
+        _withdrawn.add(revision);
+        await library.withdraw(bookId, revision, pdfSha256: sha);
+        withdrawn++;
+      } on ApiException {
+        confirmed = false;
+      }
+    }
+    if (confirmed) library.ledger.restoreTrust();
+    if (withdrawn > 0) onWithdrawn?.call();
+    return withdrawn;
   }
 
   /// The catalogue first; the downloaded copy of [revisionId] only when it is unreachable.
@@ -535,13 +715,27 @@ class OfflineAwareRepository implements ContentRepository {
     }
   }
 
+  /// Once per repository, whenever the server has answered (with the book or without it,
+  /// as when it was withdrawn from the catalogue): check every download with it.
+  Future<void> _reconcileOnce() async {
+    if (_reconciled) return;
+    _reconciled = true;
+    await reconcile();
+  }
+
   @override
   Future<Book> activeBook() async {
     try {
-      return await api.activeBook();
+      final book = await api.activeBook();
+      await _reconcileOnce();
+      return book;
     } on ApiException catch (e) {
       final choice = api.selection;
-      if (!_unreachable(e) || choice == null) rethrow;
+      if (!_unreachable(e)) {
+        await _reconcileOnce();
+        rethrow;
+      }
+      if (choice == null) rethrow;
       for (final b in await _all()) {
         final book = b.book;
         if (book.subjectId == choice.subjectId &&

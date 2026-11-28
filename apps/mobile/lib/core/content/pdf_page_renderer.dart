@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import 'content_repository.dart';
+import 'offline_library.dart';
 import 'models.dart';
 
 @immutable
@@ -56,7 +57,14 @@ class PdfCache {
     this.directory, {
     this.staleAfter = const Duration(minutes: 10),
     Future<void> Function(File file, List<int> bytes)? write,
-  }) : _write = write ?? _writeFlushed;
+    this.refuse,
+    void Function(File file)? deleteSync,
+  }) : _write = write ?? _writeFlushed,
+       _deleteSync = deleteSync ?? ((f) => f.deleteSync());
+
+  /// PDFs that may not be opened (their revision was withdrawn): never served or fetched.
+  final bool Function(String sha256)? refuse;
+  final void Function(File file) _deleteSync;
 
   /// The app's temporary directory: pages viewed while online. Downloaded books keep
   /// their own instance in persistent storage (see `OfflineLibrary`).
@@ -79,6 +87,9 @@ class PdfCache {
     if (!_sha256.hasMatch(sha256)) {
       return Future.error(const ApiException(ApiErrorCode.integrity));
     }
+    if (refuse?.call(sha256) ?? false) {
+      return Future.error(const ApiException(ApiErrorCode.rightsRestricted));
+    }
     // The callback must return nothing: whenComplete waits on a returned future, and
     // remove() would return this very future.
     return _inFlight[sha256] ??= _populate(sha256, download).whenComplete(() {
@@ -90,18 +101,31 @@ class PdfCache {
       File('${directory.path}/adhyay-pdf-$sha256.pdf');
 
   /// Deletes the local copy of [sha256], when the book's permission no longer includes
-  /// keeping its PDF. A render already in progress keeps its file.
-  Future<void> evict(String? sha256) async {
-    if (sha256 == null || !_sha256.hasMatch(sha256)) return;
-    if (_inFlight.containsKey(sha256)) return;
-    // One small file, removed synchronously so the refusal that caused it is reported
-    // only after the copy is gone.
+  /// keeping its PDF. True when no copy remains; false when it could not be deleted (the
+  /// caller keeps it refused until a later attempt succeeds). Synchronous: one file, removed
+  /// before the refusal that caused it is reported.
+  Future<bool> evict(String? sha256) async {
+    if (sha256 == null || !_sha256.hasMatch(sha256)) return true;
+    final file = target(sha256);
     try {
-      final file = target(sha256);
-      if (file.existsSync()) file.deleteSync();
+      if (file.existsSync()) _deleteSync(file);
     } on FileSystemException {
-      // Already gone, or not ours to delete: nothing to keep in either case.
+      // Reported below by the file still being there.
     }
+    return !file.existsSync();
+  }
+
+  /// The SHA-256 of every PDF published here.
+  Set<String> cached() {
+    if (!directory.existsSync()) return {};
+    return {
+      for (final f in directory.listSync().whereType<File>())
+        if (RegExp(
+              r'^adhyay-pdf-([a-f0-9]{64})\.pdf$',
+            ).firstMatch(f.uri.pathSegments.last)
+            case final m?)
+          m.group(1)!,
+    };
   }
 
   Future<File> _populate(
@@ -200,8 +224,11 @@ class ChannelPdfPageRenderer implements PdfPageRenderer {
   }
 }
 
+/// Renders from the signed-in learner's own cache (deleted at sign-out, recorded in their
+/// rights ledger); the shared temporary folder only in a build that keeps no downloads.
 final pdfPageRendererProvider = Provider<PdfPageRenderer>(
-  (ref) => ChannelPdfPageRenderer(),
+  (ref) =>
+      ChannelPdfPageRenderer(cache: ref.watch(offlineLibraryProvider)?.render),
 );
 
 /// One page of an original PDF, identified by the source record that points at it.

@@ -56,6 +56,16 @@ class Catalogue {
   /// Pages served as an external book's whose permission does not include the PDF.
   bool externalWithoutPdf = false;
 
+  /// What the availability endpoint answers for the downloaded revision.
+  bool available = true;
+  bool offlineCopy = true;
+
+  /// When set, the availability question fails this way (a network failure, a 503...).
+  Future<ResponseBody> Function(RequestOptions o)? availabilityFailure;
+
+  /// When set, the book list carries no book (withdrawn from the catalogue, or filtered).
+  bool listEmpty = false;
+
   int count(String part) =>
       requests.where((o) => o.uri.path.endsWith(part)).length;
 
@@ -125,6 +135,20 @@ class Catalogue {
         'error': {'code': 'not_found', 'retryable': false},
       }, 404);
     }
+    if (path.endsWith('/availability')) {
+      if (availabilityFailure case final fail?) return fail(o);
+      final asked = path.split('/')[path.split('/').length - 2];
+      final ours = asked == revision;
+      // Not through _envelope: the asked revision must come back exactly as asked.
+      return json({
+        ...raw('books'),
+        'data': {
+          'revision_id': asked,
+          'available': ours && available,
+          'offline_copy': ours && available && offlineCopy,
+        },
+      });
+    }
     if (path.endsWith('/offline')) {
       final books = data('books');
       final sections = data('sections');
@@ -161,7 +185,7 @@ class Catalogue {
       return json(
         _envelope({
           ...books,
-          'items': [item],
+          'items': [if (!listEmpty) item],
         }),
       );
     }
@@ -481,7 +505,13 @@ void main() {
       );
       expect(told, 1);
       expect(await library.entries(), isEmpty);
-      expect(files(tmp), isEmpty, reason: 'records and PDF are gone');
+      expect(
+        files(tmp),
+        ['rights.json'],
+        reason: 'records and PDF are gone; the withdrawal itself is remembered',
+      );
+      expect(library.ledger.isWithdrawn('demo-water-r1'), isTrue);
+      expect(library.ledger.pendingDeletion, isEmpty);
       // Even with the connection gone afterwards, nothing of it can be read.
       server
         ..refused = false

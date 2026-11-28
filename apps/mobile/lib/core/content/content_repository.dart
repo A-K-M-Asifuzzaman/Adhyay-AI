@@ -10,6 +10,7 @@ import '../settings/settings.dart';
 import 'models.dart';
 import 'offline_library.dart';
 import 'pdf_page_renderer.dart';
+import 'rights_ledger.dart';
 
 /// Where book content comes from. The demo adapter reads the bundled, self-authored
 /// demonstration textbook; the API adapter reads the backend catalogue over Dio. Every
@@ -223,6 +224,8 @@ class ApiContentRepository implements ContentRepository {
     required this.selection,
     this.editionId = catalogueEditionId,
     PdfCache? pdfCache,
+    this.ledger,
+    this.onRefused,
   }) : _pdfCache = pdfCache ?? PdfCache.shared;
 
   final ApiClient _api;
@@ -232,39 +235,97 @@ class ApiContentRepository implements ContentRepository {
   /// Where pages viewed online keep their PDF while it is being rendered.
   final PdfCache _pdfCache;
 
-  /// The PDF each revision read in this session is drawn from.
-  final _pdfOf = <String, String>{};
+  /// The learner's persistent record of cached PDFs and withdrawn revisions (none in a
+  /// build without storage: then the index below lasts for the session only).
+  final RightsLedger? ledger;
 
-  void _remember(String? revisionId, String? sha256) {
-    if (revisionId != null && sha256 != null) _pdfOf[revisionId] = sha256;
+  /// Told when the server refuses a revision: whatever depends on it must be cleared.
+  final void Function(String revisionId)? onRefused;
+
+  /// revision -> (book, PDF), as read in this session.
+  final _pdfOf = <String, (String, String)>{};
+
+  void _remember(String? bookId, String? revisionId, String? sha256) {
+    if (bookId == null || revisionId == null || sha256 == null) return;
+    _pdfOf[revisionId] = (bookId, sha256);
+    ledger?.recordPdf(sha256, bookId, revisionId);
   }
 
-  /// When the server refuses a revision it served before (its permission was revoked or
-  /// ended), the copy of its PDF kept for rendering is deleted as well.
+  /// When the server refuses a revision (its permission was revoked, ended or narrowed),
+  /// the revision is recorded as withdrawn, its PDF kept for rendering is deleted, and the
+  /// refusal is reported. When it serves a withdrawn revision again, the record is lifted.
   Future<T> _checked<T>(String? revisionId, Future<T> Function() read) async {
     try {
-      return await read();
+      final value = await read();
+      if (revisionId != null && (ledger?.isWithdrawn(revisionId) ?? false)) {
+        ledger!.restore(revisionId);
+      }
+      return value;
     } on ApiException catch (e) {
-      if (e.code == ApiErrorCode.notFound || e.code == ApiErrorCode.forbidden) {
-        await _pdfCache.evict(_pdfOf[revisionId]);
+      if (revisionId != null &&
+          (e.code == ApiErrorCode.notFound ||
+              e.code == ApiErrorCode.forbidden)) {
+        await refuse(revisionId);
       }
       rethrow;
     }
   }
 
+  /// [revisionId] may no longer be read: withdraw it and delete its rendering PDFs.
+  Future<void> refuse(String revisionId) async {
+    final known = _pdfOf[revisionId];
+    final shas = {?known?.$2, ...?ledger?.pdfsOf(revisionId)};
+    final book = known?.$1 ?? ledger?.bookOf(revisionId);
+    if (book != null) {
+      ledger?.withdraw(book, revisionId, pdfSha256: known?.$2);
+    }
+    var gone = true;
+    for (final sha in shas) {
+      if (await _pdfCache.evict(sha)) {
+        ledger?.forgetPdf(sha);
+      } else {
+        gone = false;
+      }
+    }
+    // Downloads are deleted by the offline library, which marks completion itself.
+    if (gone && book != null) ledger?.markDeleted(revisionId);
+    onRefused?.call(revisionId);
+  }
+
+  /// Whether [revisionId] is still available to this learner, and may be kept offline.
+  Future<({bool available, bool offlineCopy})> availability(
+    String revisionId,
+  ) async {
+    final data = (await _api.get(
+      '/v1/catalog/revisions/${Uri.encodeComponent(revisionId)}/availability',
+      (data) => asJson(data),
+    )).data;
+    if (data['revision_id'] != revisionId) {
+      throw const ApiException(ApiErrorCode.badResponse);
+    }
+    return (
+      available: data['available'] == true,
+      offlineCopy: data['offline_copy'] == true,
+    );
+  }
+
   /// Deletes the copy of a PDF kept for rendering (a withdrawn download's book).
-  Future<void> evictPdf(String? sha256) => _pdfCache.evict(sha256);
+  Future<bool> evictPdf(String? sha256) => _pdfCache.evict(sha256);
 
   /// A page or citation of an external book that no longer links its PDF: the PDF is not
   /// part of its permission now, so no copy is kept.
   Future<void> _settle(
+    String? bookId,
     String? revisionId,
     String? sha,
     String? kind,
     String? asset,
   ) async {
-    _remember(revisionId, sha);
-    if (kind == 'official_pdf' && asset == null) await _pdfCache.evict(sha);
+    if (kind == 'official_pdf' && asset == null) {
+      if (await _pdfCache.evict(sha) && sha != null) ledger?.forgetPdf(sha);
+      return;
+    }
+    _remember(bookId, revisionId, sha);
   }
 
   static String _q(String path, Map<String, Object?> query) {
@@ -328,7 +389,7 @@ class ApiContentRepository implements ContentRepository {
       'edition_id': editionId,
     }, Book.fromJson);
     for (final b in books) {
-      _remember(b.revisionId, b.sourceSha256);
+      _remember(b.id, b.revisionId, b.sourceSha256);
     }
     // The server already filters; re-check so a different edition is never shown in its place.
     for (final b in books) {
@@ -374,6 +435,7 @@ class ApiContentRepository implements ContentRepository {
           (data) => SourcePage.fromJson(asJson(data)),
         )).data;
         await _settle(
+          page.bookId,
           page.revisionId,
           page.sourceSha256,
           page.sourceKind,
@@ -392,6 +454,7 @@ class ApiContentRepository implements ContentRepository {
           (data) => Citation.fromJson(asJson(data)),
         )).data;
         await _settle(
+          cited.bookId,
           cited.revisionId,
           cited.sourceSha256,
           cited.sourceKind,
@@ -437,12 +500,14 @@ class ApiContentRepository implements ContentRepository {
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   ref.watch(sessionOwnerProvider);
   if (ref.watch(usesApiProvider)) {
+    final library = ref.watch(offlineLibraryProvider);
     final api = ApiContentRepository(
       ref.watch(apiClientProvider),
       selection: ref.watch(catalogueSelectionProvider),
       editionId: ref.watch(catalogueEditionProvider),
+      pdfCache: library?.render,
+      ledger: library?.ledger,
     );
-    final library = ref.watch(offlineLibraryProvider);
     if (library == null) return api;
     // Watching the future (not its value) rebuilds only when a download or removal
     // invalidates the entries, never merely because the read finished.
