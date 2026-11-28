@@ -35,3 +35,7 @@ A textbook's use is governed by its rights holder. Technical quality says nothin
   - text already sent to a third-party AI service;
   - what learners have already read.
 - Content already open in a running app session is re-checked when the catalogue is next refreshed. Citations are re-checked every time they are opened.
+
+## Later changes
+
+[ADR 0006](0006-revocation-and-local-copies.md) amends decision 6 and the last consequence above. The audit found that content already open was not re-checked during normal reading, and that a book dropping out of the catalogue kept its download. Open content is now re-checked on navigation, on resume and every five minutes. Downloads are reconciled per revision, withdrawals are recorded persistently, and citations under excerpts-only permissions are issued per learner.

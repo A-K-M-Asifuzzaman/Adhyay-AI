@@ -22,7 +22,8 @@ Every `/v1` request, including PDF and SSE, carries `Authorization: Bearer <runt
 | GET `/v1/catalog/books/{book_id}/chapters` | Optional `revision_id`; return chapter `id,book_id,title,order,mapping_status,revision_id` |
 | GET `/v1/catalog/chapters/{chapter_id}/sections` | Optional `revision_id`; section `id,chapter_id,title,source_page_ids,revision_id,blocks` |
 | GET `/v1/catalog/pages/{page_id}` | Optional `revision_id`; full SourcePage below |
-| GET `/v1/catalog/citations/{citation_id}` | Optional `revision_id`; canonical Citation below |
+| GET `/v1/catalog/citations/{citation_id}` | Optional `revision_id`; canonical Citation below. When the book permits excerpts only, 404 unless the citation was issued to this learner in a stored answer (`issued_citations`) |
+| GET `/v1/catalog/revisions/{revision_id}/availability` | `{revision_id, available, offline_copy}` for this learner now; unknown and hidden revisions both read `false, false`. The app withdraws a download only on this explicit answer |
 | GET `/v1/catalog/books/{book_id}/source.pdf` | **Required** `revision_id`; original `application/pdf`, `X-Source-SHA256`; same auth/error JSON as other routes |
 | POST `/v1/tutor/sessions` | Required Idempotency-Key; `{scope,mode:"explain"}` →201 `{id,scope,mode}` |
 | POST `/v1/tutor/sessions/{session_id}/turns` | Required Idempotency-Key; `{question,language:"en"|"bn",allow_broader_scope:false}` →202 `{id,session_id,state:"completed",events_path}` |
