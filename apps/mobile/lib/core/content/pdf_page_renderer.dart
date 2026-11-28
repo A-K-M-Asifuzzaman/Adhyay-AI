@@ -94,7 +94,14 @@ class PdfCache {
   Future<void> evict(String? sha256) async {
     if (sha256 == null || !_sha256.hasMatch(sha256)) return;
     if (_inFlight.containsKey(sha256)) return;
-    await _delete(target(sha256));
+    // One small file, removed synchronously so the refusal that caused it is reported
+    // only after the copy is gone.
+    try {
+      final file = target(sha256);
+      if (file.existsSync()) file.deleteSync();
+    } on FileSystemException {
+      // Already gone, or not ours to delete: nothing to keep in either case.
+    }
   }
 
   Future<File> _populate(
