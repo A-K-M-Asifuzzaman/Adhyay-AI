@@ -57,6 +57,14 @@ class ApiException implements Exception {
   /// Server request ID, shown to users only as a support reference.
   final String? requestId;
 
+  /// No HTTP response arrived: the connection or name lookup failed, or the client gave
+  /// up waiting. Only this may fall back to a downloaded copy. A response of any status
+  /// never counts, whatever its error code says: a server-sent 504 `timeout` means the
+  /// server is reachable, and 401, 403, 404 and 5xx are its answer.
+  bool get serverUnreachable =>
+      statusCode == null &&
+      (code == ApiErrorCode.network || code == ApiErrorCode.timeout);
+
   /// Maps transport failures and v1 error envelopes to a typed exception.
   /// Server `message` text is deliberately not surfaced: the UI shows localized copy per code.
   factory ApiException.fromDio(DioException e) {

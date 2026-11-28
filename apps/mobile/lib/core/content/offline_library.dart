@@ -498,9 +498,7 @@ class OfflineAwareRepository implements ContentRepository {
     return null;
   }
 
-  static bool _unreachable(Object e) =>
-      e is ApiException &&
-      (e.code == ApiErrorCode.network || e.code == ApiErrorCode.timeout);
+  static bool _unreachable(Object e) => e is ApiException && e.serverUnreachable;
 
   /// The server answered that this record is not available to this learner now.
   static bool _refused(Object e) =>

@@ -46,6 +46,10 @@ class Catalogue {
   /// Set when the book's permission was revoked or ended: its records are refused.
   bool refused = false;
 
+  /// When set, every catalogue read fails this way (a status code and envelope, or a
+  /// transport failure thrown before any response).
+  Future<ResponseBody> Function(RequestOptions o)? failure;
+
   /// The credit the server sends with pages now (none for the demonstration book).
   String? pageCredit;
 
@@ -106,6 +110,10 @@ class Catalogue {
       );
     }
     final path = o.uri.path;
+    if (failure case final fail?
+        when !path.endsWith('/offline') && !path.endsWith('/source.pdf')) {
+      return fail(o);
+    }
     if (refused &&
         (path.endsWith('/chapters') ||
             path.endsWith('/sections') ||
