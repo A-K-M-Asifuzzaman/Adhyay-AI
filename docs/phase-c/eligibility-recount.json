@@ -2,13 +2,13 @@
  "totals": {
   "chunks": 90044,
   "tokens": 25462744,
-  "eligible_chunks": 65725,
-  "eligible_tokens": 18293754
+  "eligible_chunks": 65532,
+  "eligible_tokens": 18243003
  },
  "flags": [
   [
    "numeric_unreviewed",
-   8929
+   9601
   ],
   [
    "latin_digit_in_bangla_digit_book",
@@ -78,39 +78,39 @@
   ],
   [
    "numeric_unreviewed",
-   1905
+   2098
   ],
   [
    "detached_numbers",
-   1414
+   1395
   ],
   [
    "latin_noise_in_bangla",
-   1059
+   962
   ],
   [
    "table_values",
-   655
+   651
   ],
   [
    "diagram_labels",
-   536
+   531
   ],
   [
    "lost_subscript",
-   350
+   344
   ],
   [
    "possible_exponent_or_subscript",
-   295
+   293
   ],
   [
    "mixed_digit_scripts",
-   229
+   164
   ],
   [
    "equation_unreviewed",
-   151
+   136
   ],
   [
    "arabic_ocr_partial",
@@ -118,7 +118,7 @@
   ],
   [
    "lost_superscript",
-   109
+   103
   ],
   [
    "danda_between_digits",
@@ -151,16 +151,16 @@
    "eligible_tokens": 363111
   },
   "chemistry": {
-   "chunks": 445,
-   "tokens": 114261,
-   "eligible_chunks": 74,
-   "eligible_tokens": 9072
+   "chunks": 2110,
+   "tokens": 598947,
+   "eligible_chunks": 810,
+   "eligible_tokens": 210073
   },
   "humanities": {
-   "chunks": 45221,
-   "tokens": 12733234,
-   "eligible_chunks": 37326,
-   "eligible_tokens": 10392459
+   "chunks": 43556,
+   "tokens": 12248548,
+   "eligible_chunks": 36397,
+   "eligible_tokens": 10140707
   },
   "language": {
    "chunks": 16631,
@@ -784,8 +784,8 @@
   },
   "sDHVsdQgt7dVQzO": {
    "chunks": 1665,
-   "eligible_chunks": 929,
-   "eligible_tokens": 251752
+   "eligible_chunks": 736,
+   "eligible_tokens": 201001
   },
   "NKhK1DeslyIovOV": {
    "chunks": 445,
