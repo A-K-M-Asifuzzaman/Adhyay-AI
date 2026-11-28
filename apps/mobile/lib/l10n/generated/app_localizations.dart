@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Adhyay teaches from your NCTB textbook and shows the exact page behind every answer.'**
+  /// **'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.'**
   String get homeSubtitle;
 
   /// No description provided for @homeHowTitle.

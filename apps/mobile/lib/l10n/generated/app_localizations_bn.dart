@@ -34,7 +34,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSubtitle =>
-      'অধ্যায় তোমার NCTB পাঠ্যবই থেকে শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়।';
+      'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়। এই সংস্করণের বইগুলো নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
 
   @override
   String get homeHowTitle => 'একটি পাঠ যেভাবে চলে';

@@ -51,6 +51,9 @@ void main() {
       overrides: [contentRepositoryProvider.overrideWithValue(repo)],
     );
     expect(repo.calls, 1);
+    // The error card sits below the Home intro; scroll to it as a learner would.
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(repo.calls, 2);

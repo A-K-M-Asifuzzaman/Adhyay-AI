@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSubtitle =>
-      'Adhyay teaches from your NCTB textbook and shows the exact page behind every answer.';
+      'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.';
 
   @override
   String get homeHowTitle => 'How a lesson works';
