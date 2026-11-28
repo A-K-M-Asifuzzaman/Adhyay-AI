@@ -29,4 +29,20 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Before 0010 every redistribution grant allowed offline packs. A grant recorded since
+    # with offline packs off (PDF download only) would silently gain them, and a later
+    # upgrade would write that broadening back into the record. Refuse instead, before
+    # anything changes; revoked grants count too, since their record must stay true.
+    narrower = (
+        op.get_bind()
+        .exec_driver_sql(
+            "SELECT count(*) FROM source_grants WHERE use = 'redistribution' AND NOT offline_packs"
+        )
+        .scalar()
+    )
+    if narrower:
+        raise RuntimeError(
+            f"{narrower} redistribution grants do not allow offline packs; downgrading below "
+            "0010 would broaden them. Keep 0010, or have the owner revoke them first"
+        )
     op.drop_column("source_grants", "offline_packs")
