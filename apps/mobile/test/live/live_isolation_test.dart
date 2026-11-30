@@ -21,7 +21,12 @@ import '../core/backend_contract_test.dart' show scope;
 
 const live = bool.fromEnvironment('ADHYAY_LIVE');
 const auth = 'http://127.0.0.1:9099';
-const database = 'adhyay_phase0e_live';
+
+/// The database the server under test uses; a disposable copy can be named instead.
+const database = String.fromEnvironment(
+  'ADHYAY_LIVE_DB',
+  defaultValue: 'adhyay_phase0e_live',
+);
 
 class RealHttp extends HttpOverrides {}
 
