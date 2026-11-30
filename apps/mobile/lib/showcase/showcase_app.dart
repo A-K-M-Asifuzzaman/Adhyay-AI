@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 
 import '../design/aurora/aurora.dart';
 import 'concept_celestial.dart';
@@ -72,73 +73,81 @@ class ConceptView extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final layouts = ConceptLayouts.of(concept);
-            return Scaffold(
-              backgroundColor: tokens.canvas,
-              body: AuroraBackdrop(
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    final wide = c.maxWidth >= wideBreakpoint;
-                    final body = KeyedSubtree(
-                      key: ValueKey(screen),
-                      child: switch (screen) {
-                        ShowcaseScreen.home => layouts.home(context, wide),
-                        ShowcaseScreen.library => layouts.library(
-                          context,
-                          wide,
-                        ),
-                        ShowcaseScreen.teacher => layouts.teacher(
-                          context,
-                          wide,
-                        ),
-                        ShowcaseScreen.practice => layouts.practice(
-                          context,
-                          wide,
-                        ),
-                        ShowcaseScreen.gallery => ComponentGallery(wide: wide),
-                      },
-                    );
-                    void select(int i) =>
-                        onScreen?.call(ShowcaseScreen.values[i]);
-                    if (wide) {
-                      return SafeArea(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: AuroraNavigationRail(
-                                destinations: showcaseDestinations,
-                                index: screen.index,
-                                onSelect: select,
-                                extended: c.maxWidth >= 1200,
-                                leading: AuroraAssistantOrb(
-                                  size: 52,
-                                  onPressed: () =>
-                                      select(ShowcaseScreen.teacher.index),
+            // Status bar icons follow the appearance (there is no app bar to set them).
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: brightness == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: Scaffold(
+                backgroundColor: tokens.canvas,
+                body: AuroraBackdrop(
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final wide = c.maxWidth >= wideBreakpoint;
+                      final body = KeyedSubtree(
+                        key: ValueKey(screen),
+                        child: switch (screen) {
+                          ShowcaseScreen.home => layouts.home(context, wide),
+                          ShowcaseScreen.library => layouts.library(
+                            context,
+                            wide,
+                          ),
+                          ShowcaseScreen.teacher => layouts.teacher(
+                            context,
+                            wide,
+                          ),
+                          ShowcaseScreen.practice => layouts.practice(
+                            context,
+                            wide,
+                          ),
+                          ShowcaseScreen.gallery => ComponentGallery(
+                            wide: wide,
+                          ),
+                        },
+                      );
+                      void select(int i) =>
+                          onScreen?.call(ShowcaseScreen.values[i]);
+                      if (wide) {
+                        return SafeArea(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: AuroraNavigationRail(
+                                  destinations: showcaseDestinations,
+                                  index: screen.index,
+                                  onSelect: select,
+                                  extended: c.maxWidth >= 1200,
+                                  leading: AuroraAssistantOrb(
+                                    size: 52,
+                                    onPressed: () =>
+                                        select(ShowcaseScreen.teacher.index),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Expanded(child: body),
-                          ],
-                        ),
-                      );
-                    }
-                    return Stack(
-                      children: [
-                        Positioned.fill(child: body),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: AuroraNavigationBar(
-                            destinations: showcaseDestinations,
-                            index: screen.index,
-                            onSelect: select,
+                              Expanded(child: body),
+                            ],
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                        );
+                      }
+                      return Stack(
+                        children: [
+                          Positioned.fill(child: body),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: AuroraNavigationBar(
+                              destinations: showcaseDestinations,
+                              index: screen.index,
+                              onSelect: select,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             );
