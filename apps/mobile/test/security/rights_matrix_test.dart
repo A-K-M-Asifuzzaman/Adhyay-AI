@@ -480,4 +480,24 @@ void main() {
       }
     },
   );
+
+  test(
+    'directional marks are allowed; a credit must have a visible character',
+    () {
+      // The same cases as the server's test.
+      for (final (text, ok) in [
+        ('بإذن الناشر\u200f (2026)', true),
+        ('Used with permission\u200e of the holder', true),
+        ('NCTB-এর অনুমতিক্রমে ব্যবহৃত', true),
+        ('ক্\u200dষ conjunct with ZWJ, ক্\u200cষ with ZWNJ', true),
+        ('\u200e', false),
+        ('\u200f\u200e ', false),
+        ('\u200b', false),
+        ('\ufeff\u2060', false),
+        ('\u202ecredit', false),
+      ]) {
+        expect(validAttribution(text), ok, reason: text.runes.toString());
+      }
+    },
+  );
 }

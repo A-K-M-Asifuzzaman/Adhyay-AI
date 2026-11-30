@@ -193,10 +193,10 @@ def test_the_revision_lookup_checks_every_candidate_in_order(connection, blob_di
     [
         ("NCTB-এর অনুমতিক্রমে ব্যবহৃত", True),
         ("Used with permission of the test holder.", True),
-        ("Credit ‪hidden‬ part", False),  # LRE ... PDF
-        ("Credit ‮reversed", False),  # RLO
-        ("Credit ⁦isolated⁩", False),  # LRI ... PDI
-        ("Credit ⁧x", False),  # RLI
+        ("Credit \u202ahidden\u202c part", False),  # LRE ... PDF
+        ("Credit \u202ereversed", False),  # RLO
+        ("Credit \u2066isolated\u2069", False),  # LRI ... PDI
+        ("Credit \u2067x", False),  # RLI
     ],
 )
 def test_attribution_rejects_bidirectional_controls(connection, text, ok):  # noqa: F811
@@ -208,3 +208,21 @@ def test_attribution_rejects_bidirectional_controls(connection, text, ok):  # no
         else:
             with pytest.raises(RightsError, match="attribution"):
                 grant(db, "student_display", attribution=text, audience="all_learners")
+
+
+@pytest.mark.parametrize(
+    "text,ok",
+    [
+        ("بإذن الناشر\u200f (2026)", True),  # Arabic with RLM before Latin digits
+        ("Used with permission\u200e of the holder", True),  # LRM inside wording
+        ("NCTB-এর অনুমতিক্রমে ব্যবহৃত", True),
+        ("ক্\u200dষ conjunct with ZWJ, ক্\u200cষ with ZWNJ", True),
+        ("\u200e", False),  # a lone LRM: an empty-looking credit
+        ("\u200f\u200e ", False),  # marks and a space only
+        ("\u200b", False),  # zero-width space only
+        ("\ufeff\u2060", False),  # BOM and word joiner only
+        ("\u202ecredit", False),  # an override is still refused
+    ],
+)
+def test_directional_marks_are_allowed_but_a_credit_must_be_visible(text, ok):
+    assert valid_attribution(text) is ok

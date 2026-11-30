@@ -21,11 +21,27 @@ const _maxAttribution = 500;
 bool _bidiControl(int c) =>
     (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069);
 
+/// Characters that draw nothing; the same set as the server's `INVISIBLE`. Directional
+/// marks and joiners (ZWJ, ZWNJ: Bangla conjuncts) are allowed inside wording, but wording
+/// made only of these would show an empty credit.
+bool _invisible(int c) =>
+    c == 0x00AD ||
+    c == 0x061C ||
+    c == 0x180E ||
+    (c >= 0x200B && c <= 0x200F) ||
+    (c >= 0x2060 && c <= 0x2064) ||
+    (c >= 0x2066 && c <= 0x206F) ||
+    c == 0xFEFF;
+
 bool validAttribution(String? text) =>
     text != null &&
-    text.trim().isNotEmpty &&
     text.length <= _maxAttribution &&
-    !text.runes.any((c) => c < 32 || (c >= 127 && c < 160) || _bidiControl(c));
+    !text.runes.any(
+      (c) => c < 32 || (c >= 127 && c < 160) || _bidiControl(c),
+    ) &&
+    text.runes.any(
+      (c) => !_invisible(c) && String.fromCharCode(c).trim().isNotEmpty,
+    );
 
 /// [sourceKind] is the record's own `source_kind`. Older records without one count as
 /// demonstration only when they belong to a book already known to be demonstration

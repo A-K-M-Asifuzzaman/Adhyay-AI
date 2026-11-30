@@ -208,14 +208,26 @@ MAX_ATTRIBUTION = 500
 BIDI_CONTROLS = {*range(0x202A, 0x202F), *range(0x2066, 0x206A)}
 
 
+# Characters that draw nothing. Directional marks (LRM, RLM, ALM) and joiners (ZWJ, ZWNJ,
+# which Bangla conjuncts need) are allowed inside wording: marks only settle the direction
+# of neutral characters and cannot reorder words. Wording made of nothing but these would
+# display as an empty credit, so at least one visible character is required. The app
+# (source_credit.dart) uses the same set.
+INVISIBLE = {
+    0x00AD, 0x061C, 0x180E, *range(0x200B, 0x2010), *range(0x2060, 0x2065),
+    *range(0x2066, 0x2070), 0xFEFF,
+}  # fmt: skip
+
+
 def valid_attribution(text: str | None) -> bool:
-    """Wording that can be shown as given: not blank, bounded, no control characters and no
-    bidirectional controls. Bangla, English and other ordinary text is unaffected."""
+    """Wording that can be shown as given: bounded, no control characters, no bidirectional
+    embedding, override or isolate controls, and at least one visible character. Bangla,
+    English, Arabic and other ordinary text is unaffected."""
     return (
         isinstance(text, str)
-        and bool(text.strip())
         and len(text) <= MAX_ATTRIBUTION
         and not any(ord(ch) < 32 or 127 <= ord(ch) < 160 or ord(ch) in BIDI_CONTROLS for ch in text)
+        and any(not ch.isspace() and ord(ch) not in INVISIBLE for ch in text)
     )
 
 
