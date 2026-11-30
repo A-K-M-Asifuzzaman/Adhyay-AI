@@ -185,20 +185,42 @@ class OfflineLibrary {
     void Function(File file)? deleteSync,
   }) : _write = write ?? ((f, b) => f.writeAsBytes(b, flush: true)),
        _deleteFile = delete ?? ((f) => f.delete()),
-       ledger = RightsLedger.open(File('${root.path}/rights.json')) {
+       ledger = RightsLedger.open(
+         File('${root.path}/rights.json'),
+         protectedFiles: _holdsProtectedFiles(root),
+       ) {
+    // A download's PDF is never opened once its revision is withdrawn, nor while trust in
+    // the record is lost or a sign-out is unfinished.
     pdfs = PdfCache(
       Directory('${root.path}/pdf'),
       write: write,
-      refuse: _refused,
+      refuse: (sha) =>
+          _closed || ledger.trustLost || ledger.withdrawnPdfs.contains(sha),
       deleteSync: deleteSync,
     );
+    // A PDF kept for pages viewed online is used only with a page record the server has
+    // just served; it is refused while its withdrawn revision's deletion is unconfirmed.
     render = PdfCache(
       Directory('${root.path}/render'),
       write: write,
-      refuse: _refused,
+      refuse: (sha) => _closed || ledger.pendingPdfs.contains(sha),
       deleteSync: deleteSync,
     );
   }
+
+  /// Downloads, PDFs or temporary files: anything a lost record would leave unaccounted for.
+  static bool _holdsProtectedFiles(Directory root) {
+    if (!root.existsSync()) return false;
+    for (final e in root.listSync(recursive: true)) {
+      if (e is! File) continue;
+      final name = e.uri.pathSegments.last;
+      if (name != 'rights.json' && name != 'rights.json.part') return true;
+    }
+    return false;
+  }
+
+  /// Signed out (possibly unfinished): nothing here may be read or written.
+  bool get _closed => ledger.signedOut;
 
   final Directory root;
   final Duration staleAfter;
@@ -209,8 +231,6 @@ class OfflineLibrary {
   final RightsLedger ledger;
   final Future<void> Function(File file) _deleteFile;
   bool _recovered = false;
-
-  bool _refused(String sha256) => ledger.withdrawnPdfs.contains(sha256);
   final Future<void> Function(File file, List<int> bytes) _write;
   final _inFlight = <String, Future<OfflineBook>>{};
   static var _counter = 0;
@@ -236,7 +256,10 @@ class OfflineLibrary {
       _recovered = true;
       await recover();
     }
-    if (ledger.trustLost && !unverified) return const [];
+    if (_closed) return const [];
+    // While trust is lost nothing is listed (reconciliation asks the server about each
+    // copy first); stale temporary files are removed either way.
+    final listed = !ledger.trustLost || unverified;
     final out = <OfflineEntry>[];
     final cutoff = DateTime.now().subtract(staleAfter);
     await for (final entity in root.list()) {
@@ -249,7 +272,7 @@ class OfflineLibrary {
         }
         continue;
       }
-      if (!name.endsWith('.json')) continue;
+      if (!listed || !name.endsWith('.json')) continue;
       final parts = name.substring(0, name.length - 5).split('@');
       if (parts.length != 2 || ledger.isWithdrawn(parts[1])) continue;
       OfflineBook? offline;
@@ -323,9 +346,13 @@ class OfflineLibrary {
   ) async {
     const refused = ApiException(ApiErrorCode.rightsRestricted);
     final revision = book.revisionId!;
+    if (_closed) throw refused;
     if (allowed != null) {
       if (!await allowed()) throw refused;
-      ledger.restore(revision); // re-granted: a copy may be kept again
+      // Authorized for offline use just now: a withdrawn revision may be kept again once
+      // its old files are confirmed gone (deletion is retried first).
+      if (ledger.isPending(revision)) await _purge(revision);
+      if (!ledger.restoreForDownload(revision)) throw refused;
     } else if (ledger.isWithdrawn(revision)) {
       throw refused;
     }
@@ -360,6 +387,7 @@ class OfflineLibrary {
     try {
       await pdfs.file(offline.pdfSha256, () => pdf(offline.pdfAssetPath));
       await root.create(recursive: true);
+      ledger.ensureSaved();
       await _write(part, body);
       // Re-checked at the last moment: withdrawn meanwhile, or no longer permitted.
       if (ledger.isWithdrawn(revision) ||
@@ -387,27 +415,67 @@ class OfflineLibrary {
     await _dropUnusedPdfs();
   }
 
-  /// The server no longer lets this learner keep [revisionId]: recorded first, then its
-  /// records, its PDF and any cached rendering PDF are deleted. Returns whether everything
-  /// was deleted; if not, the revision stays withdrawn (never read) and deletion is retried
-  /// on the next start.
+  /// The one way a copy stops being usable: the server refused [revisionId], or no longer
+  /// lets this learner keep it. Recorded first (nothing of it is readable from then on),
+  /// then every file of the revision found on disk is deleted and checked: its records and
+  /// temporary files, its downloaded PDF and any PDF kept for rendering. Returns whether all
+  /// are confirmed gone; only then is the deletion recorded as complete. Otherwise it stays
+  /// pending, and is retried on the next start, the next withdrawal and before any new
+  /// download of the revision.
   Future<bool> withdraw(
-    String bookId,
     String revisionId, {
+    String? bookId,
     String? pdfSha256,
   }) async {
-    ledger.withdraw(bookId, revisionId, pdfSha256: pdfSha256);
-    return _purge(bookId, revisionId);
+    if (!_safeId.hasMatch(revisionId)) {
+      throw const ApiException(ApiErrorCode.integrity);
+    }
+    ledger.withdraw(revisionId, bookId: bookId, pdfSha256: pdfSha256);
+    return _purge(revisionId);
   }
 
-  Future<bool> _purge(String bookId, String revisionId) async {
-    var gone = true;
+  /// Files on disk that belong to [revisionId], whichever book they name and whether or not
+  /// any listing would show them.
+  List<File> _filesOf(String revisionId) => [
+    if (root.existsSync())
+      for (final f in root.listSync().whereType<File>())
+        if (_revisionOfName(f.uri.pathSegments.last) == revisionId) f,
+  ];
+
+  /// The revision in `book@revision.json` or one of its temporary files.
+  static String? _revisionOfName(String name) {
+    if (name.startsWith('rights.json')) return null;
+    final at = name.indexOf('@');
+    final end = at < 0 ? -1 : name.indexOf('.json', at);
+    return end < 0 ? null : name.substring(at + 1, end);
+  }
+
+  /// The PDF a stored record names, read without trusting the rest of it.
+  static String? _pdfNamedBy(File f) {
     try {
-      await remove(bookId, revisionId);
-    } on FileSystemException {
-      gone = false;
+      final json = asJson(jsonDecode(f.readAsStringSync()));
+      return asJson(asJson(json['records'])['book'])['source_sha256']
+          as String?;
+    } on Object {
+      return null;
     }
-    for (final sha in {...ledger.pdfsOf(revisionId), ...ledger.withdrawnPdfs}) {
+  }
+
+  Future<bool> _purge(String revisionId) async {
+    final files = _filesOf(revisionId);
+    final shas = {
+      ...ledger.pdfsOf(revisionId),
+      for (final f in files) ?_pdfNamedBy(f),
+    };
+    var gone = true;
+    for (final f in files) {
+      try {
+        await _delete(f);
+      } on FileSystemException {
+        gone = false;
+      }
+    }
+    for (final sha in shas) {
       if (await render.evict(sha)) {
         ledger.forgetPdf(sha);
       } else {
@@ -417,40 +485,80 @@ class OfflineLibrary {
         gone = false;
       }
     }
-    if (gone) ledger.markDeleted(revisionId);
-    return gone;
+    // Confirmed on disk, not inferred from the steps above.
+    if (gone && _filesOf(revisionId).isEmpty) ledger.markDeleted(revisionId);
+    return !ledger.isPending(revisionId);
   }
 
   bool _usedByAnother(String sha, String revisionId) {
     if (!root.existsSync()) return false;
     for (final f in root.listSync().whereType<File>()) {
       final name = f.uri.pathSegments.last;
-      if (!name.endsWith('.json') || name == 'rights.json') continue;
-      final rev = name.substring(0, name.length - 5).split('@').last;
+      final rev = _revisionOfName(name);
+      if (!name.endsWith('.json') || rev == null) continue;
       if (rev == revisionId || ledger.isWithdrawn(rev)) continue;
-      try {
-        final json = asJson(jsonDecode(f.readAsStringSync()));
-        final book = asJson(asJson(json['records'])['book']);
-        if (book['source_sha256'] == sha) return true;
-      } on Object {
-        continue;
-      }
+      if (_pdfNamedBy(f) == sha) return true;
     }
     return false;
   }
 
-  /// On start: finish deletions a failure interrupted, and remove cached rendering PDFs no
-  /// record accounts for (or that belong to a withdrawn revision).
+  /// On start: finish an interrupted sign-out, finish deletions a failure interrupted, and
+  /// remove cached rendering PDFs no record accounts for (or whose withdrawn revision's
+  /// deletion is unconfirmed). Temporary files are never readable; [entries] removes those
+  /// old enough that no running download can own them.
   Future<void> recover() async {
+    if (_closed) {
+      // The learner signed in again after a sign-out that did not finish: their old files
+      // are deleted first; the folder opens again only once it is empty.
+      if (await _finishSignOut()) ledger.reset();
+      return;
+    }
     for (final revision in ledger.pendingDeletion.toList()) {
-      final book = ledger.bookOf(revision);
-      if (book != null) await _purge(book, revision);
+      await _purge(revision);
     }
     for (final sha in render.cached()) {
-      if (!ledger.knowsPdf(sha) || ledger.withdrawnPdfs.contains(sha)) {
+      if (!ledger.knowsPdf(sha) || ledger.pendingPdfs.contains(sha)) {
         if (await render.evict(sha)) ledger.forgetPdf(sha);
       }
     }
+  }
+
+  /// Sign-out: the folder is closed at once (nothing readable), then every file is deleted,
+  /// the rights record last. Returns whether the folder is gone. If not, it stays closed and
+  /// the deletion is finished the next time this learner's folder is opened; another
+  /// account deletes it on its own start (it never reads it).
+  Future<bool> signOut() async {
+    if (!root.existsSync()) return true;
+    ledger.beginSignOut();
+    return _finishSignOut();
+  }
+
+  Future<bool> _finishSignOut() async {
+    if (!root.existsSync()) return true;
+    var ok = true;
+    for (final e in root.listSync(recursive: true)) {
+      if (e is! File) continue;
+      if (e.parent.path == root.path &&
+          e.uri.pathSegments.last.startsWith('rights.json')) {
+        continue; // the record goes last
+      }
+      try {
+        await _delete(e);
+      } on FileSystemException {
+        ok = false;
+      }
+    }
+    if (!ok) return false;
+    try {
+      for (final name in ['rights.json.part', 'rights.json']) {
+        final f = File('${root.path}/$name');
+        if (f.existsSync()) await _delete(f);
+      }
+      await root.delete(recursive: true);
+    } on FileSystemException {
+      return false;
+    }
+    return !root.existsSync();
   }
 
   Future<void> _dropUnusedPdfs() async {
@@ -503,7 +611,11 @@ final offlineLibraryProvider = Provider<OfflineLibrary?>((ref) {
           await dir.delete(recursive: true);
         }
       }
-    }().catchError((Object _) {}),
+      // Never read by this account (each folder is keyed by its own learner); retried on
+      // every start until it is gone.
+    }().catchError((Object e) {
+      debugPrint('Another account\'s files remain: $e');
+    }),
   );
   // PDFs earlier versions kept in the shared temporary folder, for any account.
   unawaited(_sweepShared());
@@ -516,15 +628,17 @@ Future<void> _sweepShared() async {
   }
 }
 
-/// Deletes the learner's downloads; part of signing out.
-Future<void> forgetDownloads(OfflineLibrary? library) async {
+/// Deletes the learner's downloads and cached PDFs; part of signing out. Returns whether
+/// everything is gone. If not, the folder stays closed (nothing in it is readable) and the
+/// deletion is finished on the next start, by this learner or by any other account.
+Future<bool> forgetDownloads(OfflineLibrary? library) async {
   await _sweepShared();
-  if (library == null) return;
-  try {
-    await library.root.delete(recursive: true);
-  } on FileSystemException {
-    // Nothing downloaded.
+  if (library == null) return true;
+  final gone = await library.signOut();
+  if (!gone) {
+    debugPrint('Sign-out: some downloaded files could not be deleted yet.');
   }
+  return gone;
 }
 
 final offlineEntriesProvider = FutureProvider<List<OfflineEntry>>(
@@ -658,7 +772,7 @@ class OfflineAwareRepository implements ContentRepository {
     final revision = b.book.revisionId!;
     if (!_withdrawn.add(revision)) return;
     // Recorded before deletion: a copy that cannot be deleted is still never read.
-    await library.withdraw(b.book.id, revision, pdfSha256: b.pdfSha256);
+    await library.withdraw(revision, bookId: b.book.id, pdfSha256: b.pdfSha256);
     onWithdrawn?.call();
   }
 
@@ -684,7 +798,7 @@ class OfflineAwareRepository implements ContentRepository {
         final a = await api.availability(revision);
         if (a.available && a.offlineCopy) continue;
         _withdrawn.add(revision);
-        await library.withdraw(bookId, revision, pdfSha256: sha);
+        await library.withdraw(revision, bookId: bookId, pdfSha256: sha);
         withdrawn++;
       } on ApiException {
         confirmed = false;

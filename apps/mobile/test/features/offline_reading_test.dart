@@ -210,7 +210,12 @@ class Catalogue {
     throw StateError('unexpected $path');
   }
 
-  ApiContentRepository repository({PdfCache? pdfCache}) => ApiContentRepository(
+  /// With [library], wired exactly as `contentRepositoryProvider` wires the app: the
+  /// library owns withdrawal, its ledger and its render cache.
+  ApiContentRepository repository({
+    PdfCache? pdfCache,
+    OfflineLibrary? library,
+  }) => ApiContentRepository(
     ApiClient(
       Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'))
         ..httpClientAdapter = FakeAdapter(handle),
@@ -218,6 +223,7 @@ class Catalogue {
     selection: choice,
     editionId: 'demo-original-2026',
     pdfCache: pdfCache,
+    library: library,
   );
 }
 
@@ -238,8 +244,13 @@ Future<OfflineBook> download(
   );
 }
 
+/// The repository as the app builds it (production wiring).
 OfflineAwareRepository aware(Catalogue server, OfflineLibrary library) =>
-    OfflineAwareRepository(server.repository(), library, library.entries());
+    OfflineAwareRepository(
+      server.repository(library: library),
+      library,
+      library.entries(),
+    );
 
 List<String> files(Directory dir) => [
   for (final e in dir.listSync(recursive: true))
@@ -264,9 +275,11 @@ void main() {
       Catalogue(),
       progress: (d, t) => steps.add((d, t)),
     );
+    // The rights record is written before the first copy is published.
     expect(files(tmp), [
       'demo-water@demo-water-r1.json',
       'pdf/adhyay-pdf-$pdfSha.pdf',
+      'rights.json',
     ]);
     expect(
       sha(File('${tmp.path}/pdf/adhyay-pdf-$pdfSha.pdf').readAsBytesSync()),
@@ -622,7 +635,9 @@ void main() {
     final library = OfflineLibrary(tmp);
     await download(library, Catalogue());
     await library.remove('demo-water', 'demo-water-r1');
-    expect(files(tmp), isEmpty);
+    expect(files(tmp), [
+      'rights.json',
+    ], reason: 'only the rights record remains');
     expect(await library.entries(), isEmpty);
   });
 

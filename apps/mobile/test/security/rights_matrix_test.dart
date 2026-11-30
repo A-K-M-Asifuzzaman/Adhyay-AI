@@ -264,8 +264,8 @@ void main() {
         final server = Catalogue();
         await download(library, server);
         final gone = await library.withdraw(
-          'demo-water',
           'demo-water-r1',
+          bookId: 'demo-water',
           pdfSha256: pdfSha,
         );
         expect(
@@ -295,8 +295,9 @@ void main() {
         expect(await restarted.entries(), isEmpty);
         expect(restarted.ledger.pendingDeletion, isEmpty);
         expect(files(tmp), ['rights.json']);
-        // A server that serves the revision again lifts the record.
-        restarted.ledger.restore('demo-water-r1');
+        // Only a new download authorized for offline use lifts the record, and only now
+        // that the old files are confirmed gone.
+        expect(restarted.ledger.restoreForDownload('demo-water-r1'), isTrue);
         expect(restarted.ledger.isWithdrawn('demo-water-r1'), isFalse);
       },
     );
@@ -324,8 +325,8 @@ void main() {
       library.ledger.recordPdf(pdfSha, 'demo-water', 'demo-water-r1');
       expect(
         await library.withdraw(
-          'demo-water',
           'demo-water-r1',
+          bookId: 'demo-water',
           pdfSha256: pdfSha,
         ),
         isTrue,
@@ -364,7 +365,7 @@ void main() {
 
     test('ledger survives a restart byte for byte', () {
       final ledger = RightsLedger.open(File('${tmp.path}/rights.json'))
-        ..withdraw('b', 'r', pdfSha256: pdfSha);
+        ..withdraw('r', bookId: 'b', pdfSha256: pdfSha);
       final again = RightsLedger.open(File('${tmp.path}/rights.json'));
       expect(again.isWithdrawn('r'), isTrue);
       expect(again.withdrawnPdfs, {pdfSha});
@@ -395,7 +396,11 @@ void main() {
       await started.future;
       // The server stops allowing a copy, and the app records the withdrawal.
       server.offlineCopy = false;
-      await library.withdraw('demo-water', 'demo-water-r1', pdfSha256: pdfSha);
+      await library.withdraw(
+        'demo-water-r1',
+        bookId: 'demo-water',
+        pdfSha256: pdfSha,
+      );
       release.complete();
       await expectLater(
         running,
