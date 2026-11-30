@@ -7,10 +7,9 @@ import 'aurora_motion.dart';
 import 'aurora_tokens.dart';
 
 /// A frosted panel: backdrop blur with added saturation, a translucent fill, a rim of light
-/// along the top edge, a hairline border and a soft diagonal sheen. Shadows fall only
-/// outside the shape (BlurStyle.outer), so they never darken the glass itself. In the
-/// lightweight appearance there is no BackdropFilter: a near-opaque surface keeps the same
-/// contrast without the blur's cost.
+/// along the top edge, a hairline border and a soft diagonal sheen. Only [raised] panels
+/// cast a shadow. In the lightweight appearance there is no BackdropFilter: a near-opaque
+/// surface keeps the same contrast without the blur's cost.
 class AuroraGlassPanel extends StatelessWidget {
   const AuroraGlassPanel({
     super.key,

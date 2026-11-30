@@ -193,7 +193,7 @@ class _AuroraShowcaseAppState extends State<AuroraShowcaseApp> {
   var _concept = AuroraConcept.forest;
   var _brightness = Brightness.dark;
   var _screen = ShowcaseScreen.home;
-  var _lightweight = false;
+  var _lightweight = const bool.fromEnvironment('AURORA_LIGHTWEIGHT');
   var _controls = true;
   Timer? _tour;
   final _timings = <FrameTiming>[];
@@ -218,6 +218,7 @@ class _AuroraShowcaseAppState extends State<AuroraShowcaseApp> {
           _brightness = b;
           _screen = s;
         });
+        debugPrint('AURORA_STEP $step ${c.name} ${s.name} ${b.name}');
       });
     }
   }
