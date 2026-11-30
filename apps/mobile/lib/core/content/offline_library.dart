@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../auth/auth.dart';
 import 'content_repository.dart';
+import 'install_identity.dart';
 import 'models.dart';
 import 'pdf_page_renderer.dart';
 import 'rights_ledger.dart';
@@ -184,11 +185,15 @@ class OfflineLibrary {
     Future<void> Function(File file, List<int> bytes)? write,
     Future<void> Function(File file)? delete,
     void Function(File file)? deleteSync,
+    String? installId,
+    String? account,
   }) : _write = write ?? ((f, b) => f.writeAsBytes(b, flush: true)),
        _deleteFile = delete ?? ((f) => f.delete()),
        ledger = RightsLedger.open(
          File('${root.path}/rights.json'),
          protectedFiles: _holdsProtectedFiles(root),
+         installId: installId,
+         account: account,
        ) {
     // A download's PDF is never opened once its revision is withdrawn, nor while trust in
     // the record is lost or a sign-out is unfinished.
@@ -720,7 +725,13 @@ final offlineLibraryProvider = Provider<OfflineLibrary?>((ref) {
   );
   // PDFs earlier versions kept in the shared temporary folder, for any account.
   unawaited(_sweepShared());
-  return OfflineLibrary(Directory('${parent.path}/$name'));
+  // Bound to this installation and this learner: a folder restored from a backup or
+  // carried over from elsewhere is not trusted until the server confirms its copies.
+  return OfflineLibrary(
+    Directory('${parent.path}/$name'),
+    installId: ref.watch(installIdProvider),
+    account: name,
+  );
 });
 
 Future<void> _sweepShared() async {

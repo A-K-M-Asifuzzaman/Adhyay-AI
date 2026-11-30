@@ -25,11 +25,25 @@ class RightsLedger {
     this._pdfs, {
     required this.trustLost,
     required this.signedOut,
+    this.installId,
+    this.account,
   });
 
   /// [protectedFiles]: the folder holds downloads or cached PDFs. Without a readable record
   /// they cannot be trusted; with no files at all, a missing record is a first start.
-  factory RightsLedger.open(File file, {bool protectedFiles = false}) {
+  ///
+  /// [installId] and [account] bind the record to this installation and this learner's
+  /// folder. A record written under another installation (restored from a backup or
+  /// transferred from another device), for another account, or before records were bound,
+  /// is not trusted: its downloaded copies stay unreadable, offline too, until the server
+  /// confirms each of them again. Its tombstones are kept. Null skips that check (builds
+  /// without storage and tests that do not exercise it).
+  factory RightsLedger.open(
+    File file, {
+    bool protectedFiles = false,
+    String? installId,
+    String? account,
+  }) {
     if (!file.existsSync()) {
       final ledger = RightsLedger._(
         file,
@@ -37,6 +51,8 @@ class RightsLedger {
         {},
         trustLost: protectedFiles,
         signedOut: false,
+        installId: installId,
+        account: account,
       );
       if (protectedFiles) ledger._save();
       return ledger;
@@ -48,13 +64,21 @@ class RightsLedger {
         for (final MapEntry(:key, :value) in (json[key]! as Map).entries)
           key as String: (value as Map).cast<String, Object?>(),
       };
-      return RightsLedger._(
+      final foreign =
+          (installId != null && json['install_id'] != installId) ||
+          (account != null && json['account'] != account);
+      final ledger = RightsLedger._(
         file,
         table('withdrawn'),
         table('pdfs'),
-        trustLost: json['trust_lost'] == true,
+        trustLost: json['trust_lost'] == true || foreign,
         signedOut: json['signed_out'] == true,
+        installId: installId ?? json['install_id'] as String?,
+        account: account ?? json['account'] as String?,
       );
+      // Bound to this installation from now on, with trust lost until reconciled.
+      if (foreign) ledger._save();
+      return ledger;
     } on Object {
       final ledger = RightsLedger._(
         file,
@@ -62,11 +86,17 @@ class RightsLedger {
         {},
         trustLost: true,
         signedOut: false,
+        installId: installId,
+        account: account,
       );
       ledger._save();
       return ledger;
     }
   }
+
+  /// The installation and the learner's folder this record belongs to.
+  final String? installId;
+  final String? account;
 
   final File file;
   final Map<String, Map<String, Object?>> _withdrawn;
@@ -217,6 +247,8 @@ class RightsLedger {
     part.writeAsStringSync(
       jsonEncode({
         'format': 1,
+        'install_id': ?installId,
+        'account': ?account,
         'trust_lost': trustLost,
         'signed_out': signedOut,
         'withdrawn': _withdrawn,

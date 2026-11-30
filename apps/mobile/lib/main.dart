@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/auth/auth.dart';
 import 'core/content/content_repository.dart';
+import 'core/content/install_identity.dart';
 import 'core/content/offline_library.dart';
 import 'core/photo/photo_questions.dart';
 import 'core/settings/settings.dart';
@@ -40,6 +41,14 @@ Future<void> main() async {
     Directory('${storage.path}/offline'),
     ios: Platform.isIOS,
   );
+  // This installation's identifier, kept where no backup reaches; rights records written
+  // under another one (a restore, a transfer) are not trusted.
+  final installDir = installIdentityDirectory(
+    storage,
+    android: Platform.isAndroid,
+  );
+  await excludeFromBackup(installDir, ios: Platform.isIOS);
+  final installId = installIdentity(installDir);
   runApp(
     ProviderScope(
       overrides: [
@@ -48,6 +57,7 @@ Future<void> main() async {
         offlineStorageProvider.overrideWithValue(
           dataSource == 'api' ? storage : null,
         ),
+        installIdProvider.overrideWithValue(installId),
         photoStorageProvider.overrideWithValue(storage),
       ],
       child: const AdhyayApp(),
