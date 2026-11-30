@@ -50,3 +50,7 @@ The second pass found five problems in ADR 0006's implementation:
 - **Excerpts-only books.** None is available until the holder's limits are recorded in full. Practice is never offered for such a book.
 - **Deletion failures.** A file the operating system refuses to delete stays on disk, recorded as pending and never read, until a later attempt succeeds.
 - **Old backups.** A backup taken before this change could still restore copies with an older rights record. Such copies are reconciled with the server on the first online session; until then they follow the offline policy.
+
+## Later changes
+
+[ADR 0008](0008-installation-bound-trust-and-access-deadlines.md) binds the rights record to the installation, so restored records are not trusted. It also shortens the freshness interval to 2 minutes with a hard 10-second deadline on every authorization request, and adds app-switcher privacy.
