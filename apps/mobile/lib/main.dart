@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -33,6 +35,11 @@ Future<void> main() async {
   // Downloads and photo questions live in application support storage, which the OS
   // does not purge and other apps cannot read.
   final storage = await getApplicationSupportDirectory();
+  // Never in a device backup: a restored copy would bypass the server's permission.
+  await excludeFromBackup(
+    Directory('${storage.path}/offline'),
+    ios: Platform.isIOS,
+  );
   runApp(
     ProviderScope(
       overrides: [

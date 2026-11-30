@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -669,6 +670,24 @@ class OfflineLibrary {
     } on FileSystemException {
       // A temporary file: swept on the next start.
     }
+  }
+}
+
+/// Keeps [offline] (downloads, their PDFs, rendering PDFs and the rights record) out of
+/// device backups, so a restore never brings back a copy without the server's current
+/// permission. iOS: `isExcludedFromBackup` through `adhyay/storage`. Android: declared in
+/// `res/xml/backup_rules.xml` and `data_extraction_rules.xml`, nothing to do at run time.
+/// A failure is reported and never stops the app; reconciliation still applies.
+Future<void> excludeFromBackup(
+  Directory offline, {
+  bool ios = false,
+  MethodChannel channel = const MethodChannel('adhyay/storage'),
+}) async {
+  if (!ios) return;
+  try {
+    await channel.invokeMethod<void>('excludeFromBackup', offline.path);
+  } on Object catch (e) {
+    debugPrint('Downloads could not be excluded from backup: $e');
   }
 }
 

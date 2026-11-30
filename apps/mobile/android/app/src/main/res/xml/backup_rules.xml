@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier (Auto Backup). Downloaded books, their PDFs, PDFs kept for
+     pages viewed online and the rights record (files/offline/) are never backed up: a
+     restored copy would come back without the server's current permission. -->
+<full-backup-content>
+    <exclude domain="file" path="offline/" />
+</full-backup-content>
