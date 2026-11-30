@@ -22,7 +22,10 @@ from test_real_books import (  # noqa: F401
 from test_rights_conditions import answer_of, ask, current, published
 from test_slice import connection, engine, events, headers  # noqa: F401
 
-EXCERPTS = dict(audience="all_learners", attribution=TEST_CREDIT, max_excerpt_chars=3000)
+EXCERPTS = dict(
+    audience="all_learners", attribution=TEST_CREDIT, max_excerpt_chars=3000,
+    max_total_excerpt_chars=50_000, excerpt_allowance_hours=24,
+)  # fmt: skip
 
 
 def excerpts_only(connection, blob_dir, **terms):  # noqa: F811
@@ -77,15 +80,10 @@ def test_answers_cannot_gather_more_than_the_allowance(connection, blob_dir):  #
         assert again["citations"] and {x["id"] for x in again["citations"]} <= set(given)
 
 
-def test_the_conservative_default_allowance_applies_when_none_is_stated():
-    terms = rights.DisplayTerms(max_excerpt_chars=500, attribution=TEST_CREDIT)
-    assert rights.daily_allowance(terms) == 5000
-    full = rights.DisplayTerms(None, TEST_CREDIT, full_pages=True)
-    assert rights.daily_allowance(full) is None
-
-
 def test_a_stored_answer_replays_no_more_than_was_issued(connection, blob_dir):  # noqa: F811
-    result = excerpts_only(connection, blob_dir, max_total_excerpt_chars=2000)
+    result = excerpts_only(
+        connection, blob_dir, max_excerpt_chars=2000, max_total_excerpt_chars=2000
+    )
     with client_for(connection, blob_dir) as c:
         _, first = ask(c, result, "rep1", question="page 3")
         _, second = ask(c, result, "rep2", question="page 4")
@@ -97,7 +95,7 @@ def test_a_stored_answer_replays_no_more_than_was_issued(connection, blob_dir): 
         with session(connection) as db, db.begin():
             rights.revoke(db, current(db, result["revision_id"], "student_display").id, "t", "w")
             grant(db, "student_display", effective_from=rights.now() - timedelta(seconds=1),
-                  **(EXCERPTS | {"max_excerpt_chars": 100000}))  # fmt: skip
+                  **(EXCERPTS | {"max_excerpt_chars": 50_000}))  # fmt: skip
         assert {x["id"] for x in answer_of(c, second)[1]["citations"]} == issued
 
 
@@ -190,7 +188,7 @@ def test_attribution_rejects_bidirectional_controls(connection, text, ok):  # no
     with session(connection) as db, db.begin():
         if ok:
             grant(db, "student_display", attribution=text, audience="all_learners",
-                  effective_from=datetime(2030, 1, 1, tzinfo=UTC))  # fmt: skip
+                  full_page_display=True, effective_from=datetime(2030, 1, 1, tzinfo=UTC))  # fmt: skip
         else:
             with pytest.raises(RightsError, match="attribution"):
                 grant(db, "student_display", attribution=text, audience="all_learners")

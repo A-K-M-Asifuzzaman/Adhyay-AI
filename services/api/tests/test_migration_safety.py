@@ -11,6 +11,8 @@ from sqlalchemy.engine import make_url
 
 from test_slice import ROOT, URL
 
+HEAD = "0012"
+
 GRANT = (
     "INSERT INTO source_grants (book_id, source_sha256, use, rights_holder, evidence_reference,"
     " effective_from, audience, full_page_display, pdf_download, recorded_by{extra_cols})"
@@ -72,7 +74,7 @@ def test_downgrade_is_refused_while_a_pdf_only_grant_exists(scratch):
         command.downgrade(config, "0009")
     # Nothing changed at all: the whole downgrade is one transaction, so even 0011's step
     # (which had nothing to lose) was rolled back with the refusal.
-    assert version(engine) == "0011" and rows(engine) == before
+    assert version(engine) == HEAD and rows(engine) == before
     # A re-upgrade after the refusal restores nothing broader.
     command.upgrade(config, "head")
     assert rows(engine) == before
@@ -125,7 +127,7 @@ def test_an_interrupted_upgrade_leaves_0009_intact(scratch):
 
 def test_0011_downgrade_is_refused_when_an_allowance_is_stated(scratch):
     config, engine = scratch
-    command.upgrade(config, "head")
+    command.upgrade(config, "0011")
     with engine.begin() as c:
         c.execute(text(
             "INSERT INTO source_grants (book_id, source_sha256, use, rights_holder,"
@@ -136,3 +138,43 @@ def test_0011_downgrade_is_refused_when_an_allowance_is_stated(scratch):
     with pytest.raises(RuntimeError, match="aggregate excerpt allowance"):
         command.downgrade(config, "0010")
     assert version(engine) == "0011"
+
+
+LEGACY_EXCERPTS = (
+    "INSERT INTO source_grants (book_id, source_sha256, use, rights_holder, evidence_reference,"
+    " effective_from, audience, full_page_display, pdf_download, offline_packs,"
+    " max_excerpt_chars, recorded_by) VALUES ('legacy-x', repeat('d',64), 'student_display',"
+    " 'h', 'e', now(), 'all_learners', false, false, false, 3000, 't')"
+)
+
+
+def test_0012_keeps_legacy_incomplete_grants_as_evidence_and_refuses_new_ones(scratch):
+    config, engine = scratch
+    command.upgrade(config, "0011")
+    with engine.begin() as c:
+        c.execute(text(LEGACY_EXCERPTS))
+    command.upgrade(config, "head")
+    with engine.connect() as c:
+        kept = c.execute(text(
+            "SELECT max_excerpt_chars, max_total_excerpt_chars, excerpt_allowance_hours"
+            " FROM source_grants WHERE book_id = 'legacy-x'"
+        )).one()  # fmt: skip
+    assert tuple(kept) == (3000, None, None)  # unchanged; the server never serves it
+    with pytest.raises(Exception, match="excerpt_terms"):
+        with engine.begin() as c:
+            c.execute(text(LEGACY_EXCERPTS.replace("legacy-x", "new-x")))
+    # Below 0012 the legacy grant would be served with a default allowance: refused.
+    with pytest.raises(RuntimeError, match="excerpts-only display grants"):
+        command.downgrade(config, "0011")
+    assert version(engine) == HEAD
+
+
+def test_0012_round_trip_without_excerpt_grants(scratch):
+    config, engine = scratch
+    command.upgrade(config, "head")
+    insert(engine, "both", True, True)
+    before = rows(engine)
+    command.downgrade(config, "0011")
+    assert version(engine) == "0011"
+    command.upgrade(config, "head")
+    assert version(engine) == HEAD and rows(engine) == before

@@ -26,7 +26,7 @@ from test_real_books import (  # noqa: F401
     scanned_pdf,
     session,
 )
-from test_rights_conditions import FULL, answer_of, ask, current, published
+from test_rights_conditions import ALLOWANCE, FULL, answer_of, ask, current, published
 from test_slice import client as slice_client  # noqa: F401
 from test_slice import connection, engine, events, headers  # noqa: F401
 from test_source_authorization import citation_of, reachable
@@ -162,7 +162,8 @@ def test_whole_book_routes_close_in_every_unauthorised_state(connection, blob_di
     now = rights.now()
     if state == "excerpts_only":
         result = published(connection, blob_dir, display=dict(audience="all_learners",
-                           attribution=TEST_CREDIT), redistribution=BOTH)  # fmt: skip
+                           attribution=TEST_CREDIT, max_excerpt_chars=3000, **ALLOWANCE),
+                           redistribution=BOTH)  # fmt: skip
     elif state == "wrong_audience":
         result = published(connection, blob_dir,
                            redistribution=BOTH | dict(audience="pilot_testers"))  # fmt: skip

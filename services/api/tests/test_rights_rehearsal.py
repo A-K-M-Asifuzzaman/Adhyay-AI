@@ -69,7 +69,8 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
         ends = now + timedelta(days=30)
         display = rehearsal_grant(
             db, r.book_id, r.source_sha256, "student_display", audience="pilot_testers",
-            max_excerpt_chars=2000, attribution=CREDIT, expires_at=ends,
+            max_excerpt_chars=2000, attribution=CREDIT,
+            max_total_excerpt_chars=20_000, excerpt_allowance_hours=24, expires_at=ends,
         ).id  # fmt: skip
         ai = rehearsal_grant(db, r.book_id, r.source_sha256, "third_party_ai",
                              processors=["openai"], expires_at=ends).id  # fmt: skip
@@ -79,7 +80,8 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
         review.record_page(db, o.id, 0, page0.text_sha256, REVIEWER, "accept")
         with pytest.raises(review.ReviewError, match="3 pages unreviewed"):
             review.authorize(db, o.id, REVIEWER, "e", technical_status="technically_validated")
-        rehearsal_grant(db, o.book_id, o.source_sha256, "student_display", audience="pilot_testers")
+        rehearsal_grant(db, o.book_id, o.source_sha256, "student_display", audience="pilot_testers",
+                        max_excerpt_chars=2000, max_total_excerpt_chars=20_000, excerpt_allowance_hours=24)  # fmt: skip
 
     openai = OpenAI()
     budget.cap = Decimal("1")
@@ -117,7 +119,8 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
             rights.revoke(db, display, REVIEWER, "tighter limit")
             display = rehearsal_grant(
                 db, r.book_id, r.source_sha256, "student_display", audience="pilot_testers",
-                max_excerpt_chars=40, attribution=CREDIT, expires_at=ends,
+                max_excerpt_chars=40, attribution=CREDIT,
+            max_total_excerpt_chars=20_000, excerpt_allowance_hours=24, expires_at=ends,
                 effective_from=rights.now() - timedelta(seconds=1),
             ).id  # fmt: skip
         status, answer = ask(c, book, "What is evaporation?", "en", "3")
@@ -155,7 +158,7 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
             rehearsal_grant(
                 db, r.book_id, r.source_sha256, "student_display", audience="pilot_testers",
                 effective_from=rights.now() - timedelta(days=2),
-                expires_at=rights.now() - timedelta(seconds=1),
+                expires_at=rights.now() - timedelta(seconds=1), max_excerpt_chars=2000, max_total_excerpt_chars=20_000, excerpt_allowance_hours=24,
             )  # fmt: skip
         assert ask(c, book, "What is evaporation?", "en", "8")[0] == 404
         assert c.get(path, headers=headers()).status_code == 404  # the cache cannot bypass it
@@ -164,7 +167,7 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
         with session(connection) as db, db.begin():
             rehearsal_grant(db, r.book_id, r.source_sha256, "student_display",
                             audience="pilot_testers", attribution=CREDIT,
-                            effective_from=rights.now())  # fmt: skip
+                            effective_from=rights.now(), max_excerpt_chars=2000, max_total_excerpt_chars=20_000, excerpt_allowance_hours=24)  # fmt: skip
         status, answer = ask(c, book, "What is evaporation?", "en", "9")
         assert status == 202 and CREDIT in answer["limitations"]
         assert c.get(path, headers=headers()).status_code == 200

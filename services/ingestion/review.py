@@ -287,7 +287,11 @@ def grant_summary(r: RevisionRow) -> dict:
         out[use] = None if g is None else {
             "grant_id": g.id, "rights_holder": g.rights_holder, "audience": g.audience,
             "expires_at": g.expires_at.isoformat() if g.expires_at else None,
-            "max_excerpt_chars": g.max_excerpt_chars, "attribution": g.attribution,
+            "max_excerpt_chars": g.max_excerpt_chars,
+            "max_total_excerpt_chars": g.max_total_excerpt_chars,
+            "excerpt_allowance_hours": g.excerpt_allowance_hours,
+            "terms_complete": rights.display_complete(g) if use == "student_display" else None,
+            "attribution": g.attribution,
             "processors": g.processors, "full_page_display": g.full_page_display,
             "pdf_download": g.pdf_download, "offline_packs": g.offline_packs,
         }  # fmt: skip
@@ -670,7 +674,11 @@ def main(argv=None) -> None:
     gr.add_argument("--expires-at", help="ISO date-time with time zone")
     gr.add_argument("--recorded-by", required=True)
     gr.add_argument("--audience", choices=rights.AUDIENCES, default="project_team")
-    gr.add_argument("--max-excerpt-chars", type=int)
+    gr.add_argument("--max-excerpt-chars", type=int, help="per answer, as the holder states")
+    gr.add_argument(
+        "--max-total-excerpt-chars", type=int, help="per learner per period, as the holder states"
+    )
+    gr.add_argument("--excerpt-allowance-hours", type=int, help="the holder's allowance period")
     gr.add_argument("--full-page-display", action="store_true")
     gr.add_argument("--attribution")
     gr.add_argument("--processors", help="comma-separated, e.g. openai")
@@ -732,7 +740,10 @@ def main(argv=None) -> None:
                 effective_from=datetime.fromisoformat(a.effective_from),
                 expires_at=datetime.fromisoformat(a.expires_at) if a.expires_at else None,
                 recorded_by=a.recorded_by, audience=a.audience,
-                max_excerpt_chars=a.max_excerpt_chars, full_page_display=a.full_page_display,
+                max_excerpt_chars=a.max_excerpt_chars,
+                max_total_excerpt_chars=a.max_total_excerpt_chars,
+                excerpt_allowance_hours=a.excerpt_allowance_hours,
+                full_page_display=a.full_page_display,
                 attribution=a.attribution,
                 processors=a.processors.split(",") if a.processors else None,
                 pdf_download=a.pdf_download, offline_packs=a.offline_packs,

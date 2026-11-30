@@ -39,6 +39,22 @@ AUDIENCES = ("project_team", "pilot_testers", "all_learners")
 DEFAULT_AUDIENCE = "all_learners"  # a deployment that says nothing is treated as public
 
 
+# Display terms a grant must state, enforced here, in record() and when serving
+# (display_complete): whole pages carry no aggregate allowance; excerpts only state the
+# per-answer limit, the aggregate allowance and its period, with the allowance at least one
+# answer's worth. Nothing is assumed for a term the holder did not state.
+MAX_ALLOWANCE_HOURS = 24 * 366
+EXCERPT_PERIOD_SQL = f"excerpt_allowance_hours IS NULL OR excerpt_allowance_hours BETWEEN 1 AND {MAX_ALLOWANCE_HOURS}"
+EXCERPT_TERMS_SQL = (
+    "use <> 'student_display'"
+    " OR (full_page_display AND max_total_excerpt_chars IS NULL"
+    " AND excerpt_allowance_hours IS NULL)"
+    " OR (NOT full_page_display AND max_excerpt_chars IS NOT NULL"
+    " AND max_total_excerpt_chars IS NOT NULL AND excerpt_allowance_hours IS NOT NULL"
+    " AND max_total_excerpt_chars >= max_excerpt_chars)"
+)
+
+
 class GrantRow(Base):
     __tablename__ = "source_grants"
     __table_args__ = (
@@ -49,6 +65,8 @@ class GrantRow(Base):
         CheckConstraint(
             "max_total_excerpt_chars IS NULL OR max_total_excerpt_chars > 0", name="excerpt_total"
         ),
+        CheckConstraint(EXCERPT_PERIOD_SQL, name="excerpt_period"),
+        CheckConstraint(EXCERPT_TERMS_SQL, name="excerpt_terms"),
         CheckConstraint("use <> 'third_party_ai' OR processors IS NOT NULL", name="processors"),
         CheckConstraint(
             "(revoked_at IS NULL) = (revoked_by IS NULL AND revocation_reason IS NULL)",
@@ -65,9 +83,10 @@ class GrantRow(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     audience: Mapped[str] = mapped_column(String(32))
     max_excerpt_chars: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    # Quoted characters one learner may receive from this file per 24 hours when whole pages
-    # are not permitted (None: not stated by the holder; see daily_allowance).
+    # Excerpts only: quoted characters one learner may receive from this file per
+    # excerpt_allowance_hours, both as stated by the holder (required; see display_complete).
     max_total_excerpt_chars: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    excerpt_allowance_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
     full_page_display: Mapped[bool] = mapped_column(Boolean, default=False)
     attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
     processors: Mapped[list | None] = mapped_column(JSON, nullable=True)
@@ -209,7 +228,61 @@ def student_visible(r, **kw) -> bool:
         bool(r.approved)
         and r.technical_status == "technically_validated"
         and d is not None
+        and display_complete(d)
         and (r.source_kind != "official_pdf" or valid_attribution(d.attribution))
+    )
+
+
+def display_problem(
+    full_page_display: bool,
+    max_excerpt_chars: int | None,
+    max_total_excerpt_chars: int | None,
+    excerpt_allowance_hours: int | None,
+) -> str | None:
+    """Why these display terms cannot be served as stated, or None. Same rule as the
+    excerpt_terms constraint; applied when recording and again when serving."""
+    for name, value in (
+        ("max_excerpt_chars", max_excerpt_chars),
+        ("max_total_excerpt_chars", max_total_excerpt_chars),
+        ("excerpt_allowance_hours", excerpt_allowance_hours),
+    ):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+            return f"{name} must be a whole number"
+        if value is not None and value <= 0:
+            return f"{name} must be positive"
+    if excerpt_allowance_hours is not None and excerpt_allowance_hours > MAX_ALLOWANCE_HOURS:
+        return f"excerpt_allowance_hours must be at most {MAX_ALLOWANCE_HOURS}"
+    if full_page_display:
+        if max_total_excerpt_chars is not None or excerpt_allowance_hours is not None:
+            return "a whole-page grant states no excerpt allowance; record what the holder gave"
+        return None
+    missing = [
+        name
+        for name, value in (
+            ("max_excerpt_chars", max_excerpt_chars),
+            ("max_total_excerpt_chars", max_total_excerpt_chars),
+            ("excerpt_allowance_hours", excerpt_allowance_hours),
+        )
+        if value is None
+    ]
+    if missing:
+        return f"an excerpts-only grant states the holder's {', '.join(missing)}"
+    if max_total_excerpt_chars < max_excerpt_chars:
+        return "the aggregate allowance is smaller than one answer's excerpt limit"
+    return None
+
+
+def display_complete(d) -> bool:
+    """A display grant whose terms are complete. Grants recorded before these terms were
+    required, without them, are kept as evidence but never served."""
+    return (
+        display_problem(
+            bool(d.full_page_display),
+            d.max_excerpt_chars,
+            d.max_total_excerpt_chars,
+            d.excerpt_allowance_hours,
+        )
+        is None
     )
 
 
@@ -249,7 +322,7 @@ def may_download_pdf(r, **kw) -> bool:
 def full_pages(r, **kw) -> bool:
     """May whole pages (page text, sections) be shown, rather than limited excerpts?"""
     d = grant_of(r, "student_display", **kw)
-    return d is not None and d.full_page_display
+    return d is not None and display_complete(d) and d.full_page_display
 
 
 @dataclass(frozen=True)
@@ -258,33 +331,38 @@ class DisplayTerms:
     attribution: str | None
     full_pages: bool = False
     max_total_excerpt_chars: int | None = None
+    allowance_hours: int | None = None
 
 
 def display_terms(r, **kw) -> DisplayTerms | None:
+    """The display terms in force, or None: no grant, or one whose terms are incomplete."""
     d = grant_of(r, "student_display", **kw)
-    if d is None:
+    if d is None or not display_complete(d):
         return None
     return DisplayTerms(
-        d.max_excerpt_chars, d.attribution, d.full_page_display, d.max_total_excerpt_chars
+        d.max_excerpt_chars,
+        d.attribution,
+        d.full_page_display,
+        d.max_total_excerpt_chars,
+        d.excerpt_allowance_hours,
     )
 
 
-# Excerpts-only permission names a per-excerpt limit, not how much one learner may gather
-# over many answers. Until the holder states that, a conservative engineering default
-# applies: ten answers' worth of quotation per learner per file per 24 hours.
-DEFAULT_ALLOWANCE_ANSWERS = 10
-DEFAULT_EXCERPT_CHARS = 2000
-ALLOWANCE_WINDOW_HOURS = 24
+@dataclass(frozen=True)
+class Allowance:
+    chars: int
+    hours: int
 
 
-def daily_allowance(terms: DisplayTerms) -> int | None:
-    """Quoted characters one learner may receive per window; None when whole pages are
-    permitted (the whole text is then the learner's to read)."""
+def excerpt_allowance(terms: DisplayTerms) -> Allowance | None:
+    """What one learner may gather from this file, exactly as the holder stated it; None
+    when whole pages are permitted (the whole text is then the learner's to read). There is
+    no default: incomplete excerpts-only terms are never served (display_complete)."""
     if terms.full_pages:
         return None
-    if terms.max_total_excerpt_chars is not None:
-        return terms.max_total_excerpt_chars
-    return DEFAULT_ALLOWANCE_ANSWERS * (terms.max_excerpt_chars or DEFAULT_EXCERPT_CHARS)
+    if terms.max_total_excerpt_chars is None or terms.allowance_hours is None:
+        raise RightsError("excerpts-only terms without the holder's allowance are not served")
+    return Allowance(terms.max_total_excerpt_chars, terms.allowance_hours)
 
 
 def lifecycle(r) -> str:
@@ -312,6 +390,7 @@ def record(
     expires_at: datetime | None = None,
     max_excerpt_chars: int | None = None,
     max_total_excerpt_chars: int | None = None,
+    excerpt_allowance_hours: int | None = None,
     full_page_display: bool = False,
     attribution: str | None = None,
     processors: list[str] | None = None,
@@ -344,7 +423,11 @@ def record(
     if use != "third_party_ai" and processors:
         raise RightsError("only a third-party AI grant names processors")
     if use != "student_display" and (
-        max_excerpt_chars or max_total_excerpt_chars or full_page_display or attribution
+        max_excerpt_chars is not None
+        or max_total_excerpt_chars is not None
+        or excerpt_allowance_hours is not None
+        or full_page_display
+        or attribution
     ):
         raise RightsError("excerpt, page and attribution terms belong to a display grant")
     if use != "redistribution" and (pdf_download or offline_packs):
@@ -355,6 +438,12 @@ def record(
         raise RightsError(
             f"attribution must be 1-{MAX_ATTRIBUTION} printable characters, as given by the holder"
         )
+    if use == "student_display" and (
+        problem := display_problem(
+            full_page_display, max_excerpt_chars, max_total_excerpt_chars, excerpt_allowance_hours
+        )
+    ):
+        raise RightsError(problem)
     end = expires_at or datetime.max.replace(tzinfo=UTC)
     for g in grants(db, book_id, source_sha256, use):
         if g.revoked_at is not None:
@@ -373,6 +462,7 @@ def record(
         audience=audience,
         max_excerpt_chars=max_excerpt_chars,
         max_total_excerpt_chars=max_total_excerpt_chars,
+        excerpt_allowance_hours=excerpt_allowance_hours,
         full_page_display=full_page_display,
         attribution=attribution,
         processors=processors,

@@ -115,6 +115,7 @@ erDiagram
         string audience
         integer max_excerpt_chars
         integer max_total_excerpt_chars
+        integer excerpt_allowance_hours
         boolean full_page_display
         text attribution
         json processors

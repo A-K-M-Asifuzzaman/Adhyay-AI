@@ -32,6 +32,8 @@ from test_slice import URL, connection, engine, events, headers  # noqa: F401
 from test_source_authorization import citation_of, reachable, scope
 
 FULL = dict(audience="all_learners", full_page_display=True, attribution=TEST_CREDIT)
+# Excerpts only, with every term a holder must state (synthetic test values).
+ALLOWANCE = dict(max_total_excerpt_chars=50_000, excerpt_allowance_hours=24)
 SHA = "a" * 64
 
 
@@ -133,11 +135,11 @@ def test_grants_are_complete_single_book_and_never_overlap(connection):  # noqa:
             grant(db, "redistribution", max_excerpt_chars=100)
         with pytest.raises(RightsError, match="end after"):
             grant(db, "student_display", expires_at=START)
-        first = grant(db, "student_display", expires_at=START + timedelta(days=90))
+        first = grant(db, "student_display", expires_at=START + timedelta(days=90), **FULL)
         with pytest.raises(RightsError, match="overlaps"):
-            grant(db, "student_display", effective_from=START + timedelta(days=30))
+            grant(db, "student_display", effective_from=START + timedelta(days=30), **FULL)
         # A renewal starting when the first ends is fine.
-        grant(db, "student_display", effective_from=first.expires_at)
+        grant(db, "student_display", effective_from=first.expires_at, **FULL)
 
 
 def test_grants_and_review_records_are_permanent(connection, blob_dir):  # noqa: F811
@@ -226,7 +228,7 @@ def test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers(connect
         with session(connection) as db, db.begin():
             rights.revoke(db, current(db, rev, "student_display").id, "test owner", "stricter")
             grant(db, "student_display", effective_from=rights.now() - timedelta(seconds=1),
-                  audience="all_learners", max_excerpt_chars=limit,
+                  audience="all_learners", max_excerpt_chars=limit, **ALLOWANCE,
                   attribution="Excerpt courtesy of the test rights holder.")  # fmt: skip
         # The stored answer replays under the grant in force now.
         status, shown = answer_of(c, path)
@@ -302,7 +304,8 @@ def test_pdf_download_and_offline_packs_need_their_own_terms(connection, blob_di
         with session(connection) as db, db.begin():
             rights.revoke(db, current(db, rev, "student_display").id, "test owner", "excerpts only")
             grant(db, "student_display", effective_from=rights.now() - timedelta(seconds=1),
-                  audience="all_learners", attribution=TEST_CREDIT)  # fmt: skip
+                  audience="all_learners", attribution=TEST_CREDIT, max_excerpt_chars=3000,
+                  **ALLOWANCE)  # fmt: skip
         # Redistribution alone cannot put whole pages on a device without full-page display.
         assert c.get(f"/v1/catalog/books/{book}/offline?{q}", headers=headers()).status_code == 404
 

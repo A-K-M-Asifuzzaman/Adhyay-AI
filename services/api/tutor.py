@@ -16,10 +16,9 @@ from services.api.grounding import UncertainEvidence, uncertain, uncertain_answe
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.rights import (
-    ALLOWANCE_WINDOW_HOURS,
     allowance_note,
     apply_display_terms,
-    daily_allowance,
+    excerpt_allowance,
     display_terms,
     issued_note,
     keep_within,
@@ -258,10 +257,10 @@ def issuable(db, uid: str, r, answer):
     terms = display_terms(r)
     language = language_of(r)
     shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
-    allowance = daily_allowance(terms)
+    allowance = excerpt_allowance(terms)
     if allowance is None:
         return shown
-    since = datetime.now(timezone.utc) - timedelta(hours=ALLOWANCE_WINDOW_HOURS)
+    since = datetime.now(timezone.utc) - timedelta(hours=allowance.hours)
     held = dict(
         db.execute(
             select(IssuedCitationRow.citation_id, func.max(IssuedCitationRow.quote_chars))
@@ -273,7 +272,7 @@ def issuable(db, uid: str, r, answer):
             .group_by(IssuedCitationRow.citation_id)
         ).all()
     )
-    remaining = max(0, allowance - sum(held.values()))
+    remaining = max(0, allowance.chars - sum(held.values()))
     return keep_within(shown, remaining, language, allowance_note(language), free=set(held))
 
 
