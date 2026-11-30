@@ -20,10 +20,13 @@ const rev = 'demo-water-r1';
 /// A download whose steps wait for the test: [recordsHeld] before its records arrive,
 /// [finalCheck] for the server's last answer before publication.
 class HeldDownload {
-  HeldDownload(this.library, {this.holdRecords = false});
+  HeldDownload(this.library, {this.holdRecords = false, this.holdPdf = false});
 
   final OfflineLibrary library;
   final bool holdRecords;
+  final bool holdPdf;
+  final pdfAsked = Completer<void>();
+  final pdfHeld = Completer<void>();
   final server = Catalogue();
   final recordsAsked = Completer<void>();
   final recordsHeld = Completer<void>();
@@ -44,7 +47,11 @@ class HeldDownload {
         if (holdRecords) await recordsHeld.future;
         return api.offlineRecords(book, progress: p);
       },
-      pdf: api.sourcePdf,
+      pdf: (asset) async {
+        pdfAsked.complete();
+        if (holdPdf) await pdfHeld.future;
+        return api.sourcePdf(asset);
+      },
       allowed: () async {
         if (++checks == 1) return true; // authorized at the start
         finalAsked.complete();
@@ -130,6 +137,22 @@ void main() {
     expect(await d.outcome(), refusal);
     expectWithdrawnAndGone(library);
   });
+
+  test(
+    'withdrawn while the PDF downloads: the PDF written after is deleted too',
+    () async {
+      final library = OfflineLibrary(tmp);
+      final d = HeldDownload(library, holdPdf: true);
+      await d.start();
+      await d.pdfAsked.future;
+      // No file names the PDF yet, and the withdrawal does not know its checksum.
+      await library.withdraw(rev);
+      expect(library.ledger.pendingDeletion, [rev]);
+      d.pdfHeld.complete();
+      expect(await d.outcome(), refusal);
+      expectWithdrawnAndGone(library);
+    },
+  );
 
   test(
     'withdrawn right after publication: the published copy is deleted',

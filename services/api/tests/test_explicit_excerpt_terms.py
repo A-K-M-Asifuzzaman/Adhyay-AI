@@ -249,3 +249,17 @@ def test_the_allowance_belongs_to_the_file_not_the_revision(connection, blob_dir
             assert again == [], "a re-imported revision of the same file shares one allowance"
         else:
             assert again, "another file has its own grant and its own allowance"
+
+
+def test_the_allowance_is_never_defaulted_even_if_reached():
+    """Defence in depth: incomplete terms are rejected before serving, and the allowance
+    itself refuses rather than invent one if that ever changed."""
+    for terms in (
+        rights.DisplayTerms(3000, TEST_CREDIT),
+        rights.DisplayTerms(3000, TEST_CREDIT, max_total_excerpt_chars=9000),
+        rights.DisplayTerms(3000, TEST_CREDIT, allowance_hours=24),
+    ):
+        with pytest.raises(RightsError, match="not served"):
+            rights.excerpt_allowance(terms)
+    stated = rights.DisplayTerms(3000, TEST_CREDIT, False, 9000, 24)
+    assert rights.excerpt_allowance(stated) == rights.Allowance(9000, 24)
