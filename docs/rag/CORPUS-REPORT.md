@@ -161,7 +161,7 @@ Counted with `cl100k_base`, as billed by the `text-embedding-3` models.
 
 `cl100k_base` splits Bangla into about 4.4× more tokens per page than English: about 1,795 against about 404 on the pilot.
 
-**Overlap:** on the local baseline (hash embedder), a 64-token overlap changed recall by one or two questions per language, in opposite directions. That is not significant on 15 questions each. Decide it in the paid benchmark below, which tests both settings for about $0.10.
+**Overlap:** on the local baseline (hash embedder), a 64-token overlap changed recall by one or two questions per language, in opposite directions. That is not significant on 15 questions each. Decide it in the benchmark below, which tests both settings.
 
 ## 9. Storage and bottlenecks
 
@@ -173,5 +173,5 @@ Counted with `cl100k_base`, as billed by the `text-embedding-3` models.
 - **Qdrant mode:** the app currently uses `qdrant-client` local mode (in-process). That suits tests and the pilot, not 88k vectors. For the full corpus, run the free Qdrant server locally (Docker) or Qdrant's on-disk storage. No cloud service is needed.
 - **The serving database is still demo-sized** (10 pages and 256 KB per book revision). Importing real books needs PDF object storage and a reviewed import. This is the main engineering bottleneck before learners see NCTB content.
 - **OCR is done:** 24,629 pages took about 5 hours of wall-clock time on 8–11 CPU threads. Re-running it is unnecessary; only the 4 Arabic/Pali books need a re-run with `ara`.
-- **Embedding throughput:** about 28.7 M tokens is roughly 350 requests of 256 chunks each. Wall-clock time depends on the account's rate limit (TPM), which I can't see. Every request is budget-checked first.
+- **Embedding throughput:** about 28.7 M tokens is roughly 350 requests of 256 chunks each. Wall-clock time depends on the account's rate limit (TPM), which I can't see. Every request is checked against the usage cap first.
 - **Quality bottleneck:** OCR numbers, formulas and diagrams (§4). Retrieval will find the right page; correct maths needs the page image.

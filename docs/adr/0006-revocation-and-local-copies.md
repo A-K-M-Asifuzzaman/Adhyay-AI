@@ -45,3 +45,13 @@ ADR 0005 made the server the only authority and the app online first. The audit 
 - A failed deletion leaves a file on disk that the app will not read; the file is reported, not ignored.
 - The default allowance is a project choice, not a rights holder's term. Before any excerpts-only grant is used, the holder's aggregate limit must be recorded in `max_total_excerpt_chars`.
 - Still not recallable: copies on a device that never reconnects, text already sent to an AI service, and what learners have already read.
+
+## Later changes
+
+[ADR 0007](0007-withdrawal-coordinator-and-answer-freshness.md) amends decisions 4, 6 and 7:
+
+- one component (`OfflineLibrary.withdraw`) now owns withdrawal, and deletion is confirmed on disk before it is recorded;
+- a display-only re-grant restores nothing;
+- publication and withdrawal are serialised per revision;
+- an excerpts-only grant must state the holder's per-answer limit, aggregate allowance and period, with no default;
+- AI Teacher answers are replayed under today's terms on every access check.
