@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth.dart';
+import '../../../core/content/access_policy.dart';
 import '../../../core/content/cited_sources.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
@@ -182,7 +183,9 @@ class TeacherController extends Notifier<TeacherState> {
     TutorAnswer? fresh;
     Object? failure;
     try {
-      fresh = await ref.read(tutorRepositoryProvider).recheck(turn.attempt!);
+      fresh = await withinAccessDeadline(
+        ref.read(tutorRepositoryProvider).recheck(turn.attempt!),
+      );
     } on ApiException catch (e) {
       failure = e;
     }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../auth/auth.dart';
 import '../settings/settings.dart';
+import 'access_policy.dart';
 import 'models.dart';
 import 'offline_library.dart';
 import 'pdf_page_renderer.dart';
@@ -256,7 +257,8 @@ class ApiContentRepository implements ContentRepository {
   /// the server authorizes for offline use.
   Future<T> _checked<T>(String? revisionId, Future<T> Function() read) async {
     try {
-      return await read();
+      // Bounded end to end: a hanging request never keeps content on screen past it.
+      return await withinAccessDeadline(read());
     } on ApiException catch (e) {
       if (revisionId != null &&
           (e.code == ApiErrorCode.notFound ||
@@ -368,7 +370,9 @@ class ApiContentRepository implements ContentRepository {
   );
 
   @override
-  Future<Book> activeBook() async {
+  Future<Book> activeBook() => withinAccessDeadline(_activeBook());
+
+  Future<Book> _activeBook() async {
     final choice = selection;
     if (editionId.isEmpty) {
       throw const ApiException(ApiErrorCode.notConfigured);

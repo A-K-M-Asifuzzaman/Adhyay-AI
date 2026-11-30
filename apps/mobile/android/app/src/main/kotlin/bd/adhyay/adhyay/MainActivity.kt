@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
+import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -17,6 +19,16 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val pdfWorker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // App-switcher privacy: on Android 13 and later, Recents shows no snapshot of this
+        // app's screen. Screenshots stay possible (that would be FLAG_SECURE, not used).
+        // Earlier versions rely on the in-app privacy cover drawn when the app is inactive.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

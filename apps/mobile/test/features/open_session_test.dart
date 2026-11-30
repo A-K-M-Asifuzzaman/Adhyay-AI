@@ -2,6 +2,7 @@
 // navigation, on resume and at least every `accessFreshness`, and comes off the screen
 // once access has ended. Self-authored demonstration book; "revoked" is the server
 // refusing it, exactly as it answers for a revoked, expired or narrowed permission.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -62,10 +63,17 @@ class RevocableBackend extends WidgetBackend {
     };
   }
 
+  /// The server accepts requests and never answers (a hanging connection).
+  bool hang = false;
+
   @override
   Future<ResponseBody> handle(RequestOptions o) async {
     final path = o.uri.path;
     final replay = o.method == 'GET' && path.startsWith('/v1/tutor/turns/');
+    if (hang && (replay || path.startsWith('/v1/catalog/'))) {
+      requests.add(o);
+      return Completer<ResponseBody>().future;
+    }
     if (replay && down) {
       requests.add(o);
       throw DioException(

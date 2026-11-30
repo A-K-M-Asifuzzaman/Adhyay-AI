@@ -261,23 +261,46 @@ class ApiTutorRepository implements TutorRepository {
     return out.stream;
   }
 
+  /// Completes as soon as the replay's final event arrives. The stream is then cancelled
+  /// without waiting for the connection to close: a slow close must never make a
+  /// permitted answer miss its access deadline.
   @override
-  Future<TutorAnswer?> recheck(TutorAttempt a) async {
+  Future<TutorAnswer?> recheck(TutorAttempt a) {
     final path = a.eventsPath;
-    if (path == null) return null;
-    var expected = 1;
-    await for (final event in _api.events(path)) {
-      if (event['sequence'] != expected++ || event['turn_id'] != a.turnId) {
-        throw const ApiException(ApiErrorCode.badResponse);
-      }
-      if (event['event'] == 'error') {
-        throw const ApiException(ApiErrorCode.badResponse);
-      }
-      if (event['event'] == 'complete') {
-        return TutorAnswer.fromJson(asJson(event['data']));
-      }
+    if (path == null) return Future.value();
+    final done = Completer<TutorAnswer?>();
+    late final StreamSubscription<Map<String, Object?>> events;
+    void finish(Object result) {
+      if (done.isCompleted) return;
+      result is TutorAnswer
+          ? done.complete(result)
+          : done.completeError(result);
+      events.cancel().ignore();
     }
-    throw const ApiException(ApiErrorCode.network, retryable: true);
+
+    var expected = 1;
+    events = _api
+        .events(path)
+        .listen(
+          (event) {
+            if (event['sequence'] != expected++ ||
+                event['turn_id'] != a.turnId ||
+                event['event'] == 'error') {
+              finish(const ApiException(ApiErrorCode.badResponse));
+            } else if (event['event'] == 'complete') {
+              try {
+                finish(TutorAnswer.fromJson(asJson(event['data'])));
+              } on Object {
+                finish(const ApiException(ApiErrorCode.badResponse));
+              }
+            }
+          },
+          onError: (Object e) => finish(e),
+          // Ended without its final event: unconfirmed.
+          onDone: () =>
+              finish(const ApiException(ApiErrorCode.network, retryable: true)),
+        );
+    return done.future;
   }
 
   Stream<TutorEvent> _run(TutorAttempt a, CancelToken cancel) async* {

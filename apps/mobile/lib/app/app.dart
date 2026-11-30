@@ -25,17 +25,40 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
   late final AppLifecycleListener _lifecycle;
   Timer? _freshness;
 
+  /// App-switcher privacy: textbook content is covered whenever the app is not in the
+  /// foreground (the system may snapshot it), and on returning stays covered until the
+  /// server has answered for access, or [accessDeadline] has passed.
+  bool _covered = false;
+  int _resumes = 0;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () {
-        _refresh();
-        _start();
+      onInactive: _cover,
+      onHide: () {
+        _cover();
+        _stop();
       },
-      onHide: _stop,
+      onResume: _resumed,
     );
     _start();
+  }
+
+  void _cover() {
+    if (mounted && !_covered) setState(() => _covered = true);
+  }
+
+  Future<void> _resumed() async {
+    final resume = ++_resumes;
+    _start();
+    try {
+      await refreshAccess(ref).timeout(accessDeadline);
+    } on Object {
+      // Unreachable or refused: the screens show that once uncovered.
+    }
+    // A later lifecycle change owns the cover now.
+    if (mounted && resume == _resumes) setState(() => _covered = false);
   }
 
   void _start() {
@@ -76,6 +99,45 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) =>
+          PrivacyCover(covered: _covered, child: child ?? const SizedBox()),
+    );
+  }
+}
+
+/// Covers every screen with an opaque panel showing only the app's name: nothing of the
+/// content underneath is painted, reachable by touch or read by a screen reader.
+class PrivacyCover extends StatelessWidget {
+  const PrivacyCover({super.key, required this.covered, required this.child});
+
+  final bool covered;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        ExcludeSemantics(
+          excluding: covered,
+          child: AbsorbPointer(absorbing: covered, child: child),
+        ),
+        if (covered)
+          Positioned.fill(
+            child: ColoredBox(
+              key: const Key('privacy-cover'),
+              color: scheme.surface,
+              child: Center(
+                child: Text(
+                  AppLocalizations.of(context).appName,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(color: scheme.onSurface),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
