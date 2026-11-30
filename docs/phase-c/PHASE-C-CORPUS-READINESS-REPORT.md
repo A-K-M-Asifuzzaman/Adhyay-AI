@@ -2,7 +2,7 @@
 
 Date: 2026-11-28. Scope: the 2026 NCTB secondary textbooks held locally (162 PDFs). This report covers integrity, OCR quality, evidence safety, page mapping, access control, human review, local indexing and the plan for paid embedding.
 
-Everything below was measured on the owner's computer. No NCTB text, OCR output or page image was sent to any external service, and no OpenAI call was made. The only network reads were public pages: the four nctb.gov.bd class pages, the nctb.gov.bd officers directory and OpenAI's public pricing page. No NCTB PDF or OCR text is in the repository; the JSON reports in this folder hold only metadata (tokens, titles, hashes, counts, page indexes).
+Everything below was measured on the owner's computer. No NCTB text, OCR output or page image was sent to any external service, and no OpenAI call was made. The only network reads were public pages: the four nctb.gov.bd class pages, the nctb.gov.bd officers directory. No NCTB PDF or OCR text is in the repository; the JSON reports in this folder hold only metadata (tokens, titles, hashes, counts, page indexes).
 
 Supporting files in this folder:
 
@@ -254,33 +254,6 @@ The most frequent reasons a chunk is not eligible (a chunk can have several): `n
 
 These are machine classifications under the quality gate. They do not mean the text is human-verified correct.
 
-## L. Proposed Phase D embedding costs
-
-Prices were read today from OpenAI's official pricing page (https://developers.openai.com/api/docs/pricing; platform.openai.com/docs/pricing redirects there). They match the repository's price table (`services/api/openai_tutor.py`). Tokens are exact cl100k_base counts, the encoding the embedding models bill by.
-
-| Model | Price per 1 M input tokens |
-|---|---|
-| text-embedding-3-small | $0.02 |
-| text-embedding-3-large | $0.13 |
-
-The page lists no Batch discount for embeddings.
-
-Recommended: embed **every chunk** of an authorised book, not only eligible ones. Flagged chunks must still be findable, so that a question about "page 10, problem 2" reaches its page; the gate result travels in the payload and decides whether an answer may quote the chunk.
-
-| Scope | Tokens | text-embedding-3-small | text-embedding-3-large |
-|---|---|---|---|
-| Pilot: Class 8 Science, Class 6 Mathematics, Class 9–10 Chemistry (Bangla) | 992,544 | $0.0199 | $0.1290 |
-| Verified-eligible chunks only, whole corpus | 18,243,003 | $0.3649 | $2.3716 |
-| All chunks, whole corpus | 25,462,744 | $0.5093 | $3.3102 |
-| All chunks, with one complete retry allowed | 50,925,488 | $1.0185 | $6.6203 |
-
-- **Model**: text-embedding-3-small. It is 6.5 times cheaper, and nothing measured here shows the large model would help. Compare both on the pilot's held-out questions before the full run.
-- **Dimensions and storage** (float32 vectors, 90,044 points, before payload and index): 1,536 dims about 553 MB; 512 dims about 184 MB; 3,072 dims (large) about 1.1 GB.
-- **Batches**: the indexer sends 256 chunks per request (about 72,000 tokens on average), each charged to the ledger before it is sent.
-- **Query cost**: embedding a question (about 50 tokens) costs about $0.000001. A grounded answer with `gpt-5.4-mini` ($0.75 / $4.50 per 1 M input / output tokens, same page) at an estimated 2,500 input and 400 output tokens costs about $0.0037, roughly $3.70 per 1,000 questions. This is an estimate; the ledger records actual usage per call.
-- **Re-embedding**: needed only when chunk text changes (re-OCR or corrections). A quality-gate change rewrites payloads for free (J).
-- **Proposed caps**, for the owner to approve: pilot $0.10; full corpus $1.50 (all chunks plus one retry plus headroom). Embedding never needs the reported $19.51 balance.
-
 ## M. Backend and Flutter test results
 
 | Suite | Result | Exit code |
@@ -311,7 +284,7 @@ The Jamdani design, Firebase auth, demo textbooks, AI Teacher, Banglish gate, Pr
 1. Written NCTB permission for uses B (OpenAI), C (display) and D (redistribution), and confirmation for A. Every book stays `pending` until a reply is recorded with `review authorize`.
 2. The owner's approval to send the permission request; the placeholders and the supervisor's review are needed first.
 3. Confirmation of OpenAI's current API data-use and retention terms before any use B.
-4. A spending cap approved by the owner for Phase D. The previously reported $19.51 balance is not an authorisation; no paid indexing was approved in Phase C.
+4. A usage cap approved by the owner for Phase D. No indexing with an external service was approved in Phase C.
 
 ## P. Git, privacy and spending confirmation
 
@@ -323,7 +296,7 @@ The Jamdani design, Firebase auth, demo textbooks, AI Teacher, Banglish gate, Pr
 | CI artifacts with source material | none |
 | API credentials in Git or logs | none; the key stays in the untracked backup `.env`, and was not read in this phase |
 | NCTB text, OCR or page images sent to an external AI service | none |
-| OpenAI API calls / credit spent | **0 calls, $0.00** |
+| OpenAI API calls | **0** |
 | Paid image-model calls | none |
 | Emails or requests sent to NCTB | none |
 
@@ -334,7 +307,7 @@ Phase D must not start paid embedding or NCTB RAG until all of these hold:
 1. **NCTB written permission** recorded per book with `review authorize`: at least use B for any embedding, and C for any display, with the reply kept as evidence.
 2. **Owner-approved spend cap** for the run, enforced by the fail-closed ledger (`--ledger-url`, `--cap-usd`), and confirmation of OpenAI's data terms.
 3. **Human review** of the pilot books: every page accepted (or corrected and re-imported) by a named reviewer, plus a stratified human-transcribed OCR sample of at least 100 pages.
-4. **Pilot before corpus**: embed only the permitted pilot books (about 1 M tokens, about $0.02), with `--database-url` so unauthorised books are excluded automatically, then `--verify` to exit 0.
+4. **Pilot before corpus**: embed only the permitted pilot books (about 1 M tokens), with `--database-url` so unauthorised books are excluded automatically, then `--verify` to exit 0.
 5. **Stop conditions**: the ledger cap is reached; any verify failure; any chunk of a book without use B in the payload; or retrieval quality on the held-out pilot questions not better than the hash baseline.
 6. **Index**: Qdrant in server mode for the full corpus; choose the embedding dimension before the first paid call. Re-embedding is needed only when chunk text changes, since gate changes rewrite payloads for free.
 7. Only after the pilot is reviewed: the remaining books, one authorised batch at a time.

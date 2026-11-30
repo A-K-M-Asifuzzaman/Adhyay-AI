@@ -1,6 +1,6 @@
 """OCR evidence quality: which chunks may back a verified answer, and which stay unverified.
 
-Built from the manual OCR audit (docs/rag/CORPUS-COST-REPORT.md §4). Each risk names a
+Built from the manual OCR audit (docs/rag/CORPUS-REPORT.md §4). Each risk names a
 specific way OCR corrupts meaning, shown there on real pages:
 
 - mixed_digit_scripts: Bangla and Latin digits on one line. Tesseract swaps ৪ (four) and 8,

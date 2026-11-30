@@ -229,7 +229,7 @@ Only a written, signed or official NCTB reply may become a grant. A draft, a ver
 | Name real reviewers (at least three) and a coordinator | owner, supervisor |
 | Run the Class 8 Science calibration stage and replace the workload assumptions with measured times | reviewers |
 | Transcribe the 100-page reference sample | reviewers |
-| Approve a spending cap ($1.00 pilot, $1.50 full index proposed), and confirm OpenAI's data terms | owner |
+| Approve a usage cap, and confirm OpenAI's data terms | owner |
 | Decide the pilot deployment's audience (`ADHYAY_AUDIENCE=pilot_testers`) and who the testers are | owner |
 
 ## L. Exact Phase D activation conditions
@@ -250,7 +250,7 @@ No NCTB book meets condition 1 today.
 
 | Item | Status |
 |---|---|
-| OpenAI calls / spend in this phase | **0 calls, $0.00** |
+| OpenAI calls in this phase | **0** |
 | NCTB content sent to external AI providers | none |
 | Paid image interpretation | none |
 | NCTB content processed further | none: only existing metadata (reports, quality flags) was read for the workload estimate |

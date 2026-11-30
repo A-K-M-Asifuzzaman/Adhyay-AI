@@ -6,7 +6,7 @@
 
 - All book content shown is **self-authored demonstration material, not NCTB**.
 - Answers in the live demo are **prepared excerpts from the deterministic tutor**, labelled in the app. They are not new AI generation.
-- The only real OpenAI generation is the **recorded live evaluation of 2026-11-28** (30 calls, about $0.024).
+- The only real OpenAI generation is the **recorded live evaluation of 2026-11-28** (30 calls).
 
 Figures: [evaluation](../evaluation/README.md) and [testing](../testing.md).
 

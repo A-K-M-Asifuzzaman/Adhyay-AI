@@ -40,7 +40,7 @@ flowchart LR
 | API | `services/api/*.py` | Routes, identity, idempotency, rate limits |
 | Retrieval | `services/api/retrieval.py`, `banglish.py`, `fixtures/terminology-*.json` | Hybrid ranking, evidence gate, Banglish recovery, source-verified terminology |
 | Grounding | `services/api/grounding.py`, `numeric.py` | Citation and numeric verification, refusal |
-| Generation | `services/api/openai_tutor.py`, `tutor.py` | Deterministic demo tutor; OpenAI Responses tutor behind a budget |
+| Generation | `services/api/openai_tutor.py`, `tutor.py` | Deterministic demo tutor; OpenAI Responses tutor behind a usage cap |
 | Ingestion (offline tools) | `services/ingestion/*` | Book import, OCR quality gate, chapter and page-label detection, evaluations, terminology builder |
 
 Layering is enforced by tests:

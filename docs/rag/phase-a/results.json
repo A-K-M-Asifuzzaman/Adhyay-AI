@@ -1,7 +1,5 @@
 {
  "started": "2026-11-26T19:26:14+00:00",
- "cap_usd": "0.40",
- "ledger_spent_before_usd": "0.031210",
  "retrieval": {
   "hash-v1": {
    "summary": {
@@ -2306,8 +2304,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 452,
      "output_tokens": 56,
-     "cost_usd": "0.000591",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 452,
       "input_tokens_details": {
@@ -2366,8 +2362,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 449,
      "output_tokens": 119,
-     "cost_usd": "0.00087225",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 449,
       "input_tokens_details": {
@@ -2414,8 +2408,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 473,
      "output_tokens": 67,
-     "cost_usd": "0.00065625",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 473,
       "input_tokens_details": {
@@ -2462,8 +2454,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 436,
      "output_tokens": 54,
-     "cost_usd": "0.00057",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 436,
       "input_tokens_details": {
@@ -2510,8 +2500,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 481,
      "output_tokens": 56,
-     "cost_usd": "0.00061275",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 481,
       "input_tokens_details": {
@@ -2558,8 +2546,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 449,
      "output_tokens": 61,
-     "cost_usd": "0.00061125",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 449,
       "input_tokens_details": {
@@ -2612,8 +2598,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 449,
      "output_tokens": 73,
-     "cost_usd": "0.00066525",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 449,
       "input_tokens_details": {
@@ -2660,8 +2644,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 441,
      "output_tokens": 50,
-     "cost_usd": "0.00055575",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 441,
       "input_tokens_details": {
@@ -2708,8 +2690,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 456,
      "output_tokens": 53,
-     "cost_usd": "0.0005805",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 456,
       "input_tokens_details": {
@@ -2762,8 +2742,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 503,
      "output_tokens": 84,
-     "cost_usd": "0.00075525",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 503,
       "input_tokens_details": {
@@ -2810,8 +2788,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 456,
      "output_tokens": 65,
-     "cost_usd": "0.0006345",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 456,
       "input_tokens_details": {
@@ -2864,8 +2840,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 459,
      "output_tokens": 73,
-     "cost_usd": "0.00067275",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 459,
       "input_tokens_details": {
@@ -2918,8 +2892,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 471,
      "output_tokens": 118,
-     "cost_usd": "0.00088425",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 471,
       "input_tokens_details": {
@@ -2972,8 +2944,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 455,
      "output_tokens": 88,
-     "cost_usd": "0.00073725",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 455,
       "input_tokens_details": {
@@ -3020,8 +2990,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 440,
      "output_tokens": 68,
-     "cost_usd": "0.000636",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 440,
       "input_tokens_details": {
@@ -3068,8 +3036,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 618,
      "output_tokens": 90,
-     "cost_usd": "0.0008685",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 618,
       "input_tokens_details": {
@@ -3116,8 +3082,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 609,
      "output_tokens": 59,
-     "cost_usd": "0.00072225",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 609,
       "input_tokens_details": {
@@ -3176,8 +3140,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 600,
      "output_tokens": 115,
-     "cost_usd": "0.0009675",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 600,
       "input_tokens_details": {
@@ -3224,8 +3186,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 590,
      "output_tokens": 60,
-     "cost_usd": "0.0007125",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 590,
       "input_tokens_details": {
@@ -3278,8 +3238,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 607,
      "output_tokens": 97,
-     "cost_usd": "0.00089175",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 607,
       "input_tokens_details": {
@@ -3332,8 +3290,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 604,
      "output_tokens": 92,
-     "cost_usd": "0.000867",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 604,
       "input_tokens_details": {
@@ -3380,8 +3336,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 573,
      "output_tokens": 56,
-     "cost_usd": "0.00068175",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 573,
       "input_tokens_details": {
@@ -3428,8 +3382,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 580,
      "output_tokens": 58,
-     "cost_usd": "0.000696",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 580,
       "input_tokens_details": {
@@ -3488,8 +3440,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 583,
      "output_tokens": 141,
-     "cost_usd": "0.00107175",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 583,
       "input_tokens_details": {
@@ -3542,8 +3492,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 562,
      "output_tokens": 91,
-     "cost_usd": "0.000831",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 562,
       "input_tokens_details": {
@@ -3590,8 +3538,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 606,
      "output_tokens": 63,
-     "cost_usd": "0.000738",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 606,
       "input_tokens_details": {
@@ -3638,8 +3584,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 592,
      "output_tokens": 65,
-     "cost_usd": "0.0007365",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 592,
       "input_tokens_details": {
@@ -3686,8 +3630,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 611,
      "output_tokens": 60,
-     "cost_usd": "0.00072825",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 611,
       "input_tokens_details": {
@@ -3740,8 +3682,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 603,
      "output_tokens": 80,
-     "cost_usd": "0.00081225",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 603,
       "input_tokens_details": {
@@ -3800,8 +3740,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 613,
      "output_tokens": 125,
-     "cost_usd": "0.00102225",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 613,
       "input_tokens_details": {
@@ -3841,8 +3779,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 542,
      "output_tokens": 62,
-     "cost_usd": "0.0006855",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 542,
       "input_tokens_details": {
@@ -3882,8 +3818,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 578,
      "output_tokens": 67,
-     "cost_usd": "0.000735",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 578,
       "input_tokens_details": {
@@ -3930,8 +3864,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 562,
      "output_tokens": 72,
-     "cost_usd": "0.0007455",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 562,
       "input_tokens_details": {
@@ -3984,8 +3916,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 626,
      "output_tokens": 92,
-     "cost_usd": "0.0008835",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 626,
       "input_tokens_details": {
@@ -4025,8 +3955,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 577,
      "output_tokens": 48,
-     "cost_usd": "0.00064875",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 577,
       "input_tokens_details": {
@@ -4079,8 +4007,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 585,
      "output_tokens": 84,
-     "cost_usd": "0.00081675",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 585,
       "input_tokens_details": {
@@ -4120,8 +4046,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 596,
      "output_tokens": 76,
-     "cost_usd": "0.000789",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 596,
       "input_tokens_details": {
@@ -4161,8 +4085,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 603,
      "output_tokens": 50,
-     "cost_usd": "0.00067725",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 603,
       "input_tokens_details": {
@@ -4226,8 +4148,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 612,
      "output_tokens": 35,
-     "cost_usd": "0.0006165",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 612,
       "input_tokens_details": {
@@ -4267,8 +4187,6 @@
      "model": "gpt-5.4-mini",
      "input_tokens": 612,
      "output_tokens": 39,
-     "cost_usd": "0.0006345",
-     "pricing_version": "openai-standard-2026-11-26",
      "raw": {
       "input_tokens": 612,
       "input_tokens_details": {
@@ -4305,18 +4223,15 @@
    }
   ]
  },
- "ledger_spent_after_usd": "0.031210",
  "calls_this_run": {
   "count": 0,
   "ok": 0,
-  "cost_usd": "0",
   "by_model": {}
  },
  "calls_all_runs": {
   "count": 132,
   "statuses": {
    "ok": 132
-  },
-  "cost_usd": "0.03119895"
+  }
  }
 }

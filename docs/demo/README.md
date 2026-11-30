@@ -8,7 +8,7 @@ This is the single entry point for the demo. The detailed step table and evidenc
 |---|---|---|
 | **Prepared demonstration answer** (the whole live demo) | Real retrieval and citation checks; the wording is quoted from the book by a deterministic tutor, not a language model | "Demonstration" badge, "Prepared demonstration answer, not generated live" |
 | Live OpenAI generation | **Not run in the demo**; no spending is authorised | — |
-| Recorded live evaluation | 2026-11-28: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only, "recorded, not live" |
+| Recorded live evaluation | 2026-11-28: 30 real calls, 25/25 expected behaviours | Slides only, "recorded, not live" |
 
 All books are self-authored demonstrations, not NCTB, as the Home screen now says.
 
@@ -122,7 +122,7 @@ uv run python -m services.ingestion.demo_rehearsal --database-url postgresql+psy
 
 > Flutter app (Riverpod, go_router, Dio) → HTTPS with a Firebase ID token → FastAPI.
 >
-> FastAPI checks the token, finds passages from the student's book only (BM25 plus Bangla stems and Banglish spelling, plus vectors, fused), and refuses if one passage does not cover the question. Otherwise it writes the answer: prepared excerpts in the demo, or OpenAI on the server with a capped budget. It then verifies every quote and number against the page, and streams the result.
+> FastAPI checks the token, finds passages from the student's book only (BM25 plus Bangla stems and Banglish spelling, plus vectors, fused), and refuses if one passage does not cover the question. Otherwise it writes the answer: prepared excerpts in the demo, or OpenAI on the server under a usage cap. It then verifies every quote and number against the page, and streams the result.
 >
 > PostgreSQL stores books by immutable revision and learner data by Firebase UID.
 

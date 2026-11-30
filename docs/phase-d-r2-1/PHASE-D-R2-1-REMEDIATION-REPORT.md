@@ -350,13 +350,12 @@ No production database was used.
 - A file the operating system refuses to delete stays on disk, unreadable by the app, until a later start or sign-out removes it.
 - Widget tests that touch real files must give that work real time (see the addendum).
 
-## 17. Cost and API usage
+## 17. API usage
 
 | Item | Usage |
 |---|---|
 | OpenAI API calls | 0 |
 | Embedding calls | 0 |
-| Paid API usage | $0.00 |
 
 The suites use the deterministic tutor and mocked providers. No key was read or printed.
 

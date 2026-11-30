@@ -64,7 +64,7 @@ Students cite the page number printed on the page, as in "10 no page 2 no math" 
 
 - **Ranking:** BM25 plus dense vectors in Qdrant, fused with reciprocal rank fusion (k = 60).
   - BM25 tokenizes Bangla as whole words. Vowel signs are not `\w` in Python.
-- **Embedders:** `OpenAIEmbedder` (HTTPS, backend key, budget-gated), or the deterministic `HashEmbedder` for tests and free evaluation.
+- **Embedders:** `OpenAIEmbedder` (HTTPS, backend key, usage-capped), or the deterministic `HashEmbedder` for tests and free evaluation.
 - **Scope:**
   - The vector search is filtered to the point IDs of the PostgreSQL in-scope blocks.
   - Every hit is mapped back to an in-scope record.
@@ -93,12 +93,11 @@ Students cite the page number printed on the page, as in "10 no page 2 no math" 
 - **Ledger:** a `provider_spend` row per month in PostgreSQL (migration 0004).
 - **Reservation:** each paid call first reserves its worst-case cost (estimated input plus the maximum output) under the cap, then settles to the usage OpenAI reports.
   - A failed call keeps its reservation.
-  - An exhausted budget returns `429 quota_exceeded`.
+  - An exhausted usage cap returns `429 quota_exceeded`.
 - **Settings:**
   - `ADHYAY_TUTOR=openai` and `ADHYAY_EMBEDDER=openai` both require `ADHYAY_OPENAI_API_KEY` and a positive `ADHYAY_OPENAI_MONTHLY_CAP_USD`.
-  - Models without a verified price are refused.
+  - Models without verified usage metering are refused.
   - A key set without an OpenAI feature is refused.
-- **Pricing:** stored in code as `PRICING_VERSION openai-standard-2026-11-26`.
 
 ### 6. Evaluation (`services/ingestion/evaluate.py`, gold set `services/ingestion/eval/c6-science.json`)
 

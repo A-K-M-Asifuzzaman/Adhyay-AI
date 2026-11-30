@@ -39,7 +39,6 @@ Each answer points to the evidence. "We" means the team. Every member should be 
 **Which model, and why?**
 
 - `gpt-5.4-mini` through the OpenAI Responses API, with a strict JSON schema, `store: false`, and low reasoning effort.
-- It is cheap: about $0.0008 per answer in the recorded evaluation, against $0.75 / $4.50 per million input / output tokens.
 - It is fast: median about 1.6 s.
 - Strict JSON lets the server verify every claim before showing it.
 
@@ -76,7 +75,7 @@ Each answer points to the evidence. "We" means the team. Every member should be 
 **Is the demo AI live?**
 
 - **No.** The demo uses the deterministic tutor, which quotes the retrieved passages and is labelled "Prepared demonstration answer, not generated live".
-- Real generation was evaluated once, on 2026-11-28 (30 calls, $0.023668), and recorded in [`docs/evaluation/README.md`](../evaluation/README.md). No new paid calls were authorised for the demo.
+- Real generation was evaluated once, on 2026-11-28 (30 calls), and recorded in [`docs/evaluation/README.md`](../evaluation/README.md). No further calls were authorised for the demo.
 
 **Why are NCTB books not shown?**
 

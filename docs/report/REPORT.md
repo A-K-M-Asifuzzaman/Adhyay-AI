@@ -41,7 +41,7 @@ The system has two parts:
 
 - 460 backend tests and 338 Flutter tests pass.
 - The main journeys pass on an Android 16 emulator and on iPhone and iPad simulators.
-- A recorded live evaluation with an OpenAI model met 25/25 expected behaviours on the demonstration script, at a cost of US$0.024.
+- A recorded live evaluation with an OpenAI model met 25/25 expected behaviours on the demonstration script.
 
 **Limitations:**
 
@@ -321,7 +321,6 @@ A controlled evaluation used the real OpenAI Responses API (`gpt-5.4-mini`) on t
 | Measure | Result |
 |---|---|
 | Real API calls | 30 |
-| Estimated cost | US$0.023668, against a separate US$0.10 cap |
 | Expected behaviours on the 25-question demonstration script | 25/25 (24 judged satisfactory; one explanation limited by its source) |
 | Off-topic cases | Refused before any model call, at no cost |
 

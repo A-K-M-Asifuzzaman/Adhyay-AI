@@ -18,10 +18,6 @@
     "input_tokens": 11241,
     "output_tokens": 3384,
     "reasoning_tokens_included_in_output": 593,
-    "estimated_provider_cost_usd": "0.02365875",
-    "conservative_ledger_usd": "0.023668",
-    "remaining_cap_usd": "0.076332",
-    "cap_usd": "0.10",
     "citations_checked": 21,
     "all_final_citations_valid": true,
     "request_model": "gpt-5.4-mini",
@@ -63,11 +59,9 @@
           "at": "2026-11-27T19:46:58+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6172,
-          "reserved_usd": "0.008229",
           "status": "ok",
           "input_tokens": 370,
           "output_tokens": 119,
-          "cost_usd": "0.000813",
           "seconds": 6.63,
           "question_id": "demo-01"
         }
@@ -80,9 +74,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 370,
-          "output_tokens": 119,
-          "cost_usd": "0.000813",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 119
         },
         "answer_status": "grounded",
         "text": "Green plants make their own food in their leaves by photosynthesis. Chlorophyll captures energy from sunlight.\n\nUsing this energy, the leaf combines carbon dioxide from the air with water taken up by the roots to make glucose, a kind of sugar.\n\nOxygen is released into the air as a by-product.",
@@ -146,16 +138,13 @@
           "at": "2026-11-27T19:46:58+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6172,
-          "reserved_usd": "0.008229",
           "status": "ok",
           "input_tokens": 370,
           "output_tokens": 119,
-          "cost_usd": "0.000813",
           "seconds": 6.63,
           "question_id": "demo-01"
         }
       ],
-      "cumulative_cost_usd": "0.000813",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -192,11 +181,9 @@
           "at": "2026-11-27T19:47:05+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6176,
-          "reserved_usd": "0.008232",
           "status": "ok",
           "input_tokens": 370,
           "output_tokens": 75,
-          "cost_usd": "0.000615",
           "seconds": 1.37,
           "question_id": "demo-02"
         }
@@ -209,9 +196,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 370,
-          "output_tokens": 75,
-          "cost_usd": "0.000615",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 75
         },
         "answer_status": "grounded",
         "text": "When water vapour cools high in the sky, it turns back into tiny drops of water.\n\nThis change is called condensation.",
@@ -268,16 +253,13 @@
           "at": "2026-11-27T19:47:05+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6176,
-          "reserved_usd": "0.008232",
           "status": "ok",
           "input_tokens": 370,
           "output_tokens": 75,
-          "cost_usd": "0.000615",
           "seconds": 1.37,
           "question_id": "demo-02"
         }
       ],
-      "cumulative_cost_usd": "0.000615",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -314,11 +296,9 @@
           "at": "2026-11-27T19:55:07+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6615,
-          "reserved_usd": "0.008562",
           "status": "ok",
           "input_tokens": 460,
           "output_tokens": 124,
-          "cost_usd": "0.000903",
           "seconds": 2.84,
           "question_id": "demo-03"
         }
@@ -331,9 +311,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 460,
-          "output_tokens": 124,
-          "cost_usd": "0.000903",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 124
         },
         "answer_status": "grounded",
         "text": "A compass uses the property of a freely hung bar magnet turning until its north pole points roughly towards the Earth's north.\n\nSo a compass points north because it works by using this magnetic property.",
@@ -390,11 +368,9 @@
           "at": "2026-11-27T19:47:07+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6084,
-          "reserved_usd": "0.008163",
           "status": "ok",
           "input_tokens": 358,
           "output_tokens": 90,
-          "cost_usd": "0.0006735",
           "seconds": 1.29,
           "question_id": "demo-03"
         },
@@ -402,16 +378,13 @@
           "at": "2026-11-27T19:55:07+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6615,
-          "reserved_usd": "0.008562",
           "status": "ok",
           "input_tokens": 460,
           "output_tokens": 124,
-          "cost_usd": "0.000903",
           "seconds": 2.84,
           "question_id": "demo-03"
         }
       ],
-      "cumulative_cost_usd": "0.0015765",
       "answer_correctness": {
         "review": "source-limited: orientation property is supported, but the frozen source does not explain Earth magnetic-field causation",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -448,11 +421,9 @@
           "at": "2026-11-27T19:47:08+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6057,
-          "reserved_usd": "0.008143",
           "status": "ok",
           "input_tokens": 357,
           "output_tokens": 74,
-          "cost_usd": "0.00060075",
           "seconds": 1.53,
           "question_id": "demo-04"
         }
@@ -465,9 +436,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 357,
-          "output_tokens": 74,
-          "cost_usd": "0.00060075",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 74
         },
         "answer_status": "grounded",
         "text": "The Moon's gravity pulls on the Earth's oceans and makes the water bulge.\n\nAs the Earth turns, the sea level rises and falls about twice a day. This is called tides.",
@@ -524,16 +493,13 @@
           "at": "2026-11-27T19:47:08+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6057,
-          "reserved_usd": "0.008143",
           "status": "ok",
           "input_tokens": 357,
           "output_tokens": 74,
-          "cost_usd": "0.00060075",
           "seconds": 1.53,
           "question_id": "demo-04"
         }
       ],
-      "cumulative_cost_usd": "0.00060075",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -569,11 +535,9 @@
           "at": "2026-11-27T19:47:09+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 5728,
-          "reserved_usd": "0.007896",
           "status": "ok",
           "input_tokens": 274,
           "output_tokens": 100,
-          "cost_usd": "0.0006555",
           "seconds": 1.44,
           "question_id": "demo-05"
         }
@@ -586,9 +550,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 274,
-          "output_tokens": 100,
-          "cost_usd": "0.0006555",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 100
         },
         "answer_status": "grounded",
         "text": "We can stop germs from spreading by washing hands with soap for at least twenty seconds.\n\nWe should drink safe water to help stop germs from spreading.\n\nWe should cover the mouth when coughing to stop germs from spreading.",
@@ -652,16 +614,13 @@
           "at": "2026-11-27T19:47:09+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 5728,
-          "reserved_usd": "0.007896",
           "status": "ok",
           "input_tokens": 274,
           "output_tokens": 100,
-          "cost_usd": "0.0006555",
           "seconds": 1.44,
           "question_id": "demo-05"
         }
       ],
-      "cumulative_cost_usd": "0.0006555",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -698,11 +657,9 @@
           "at": "2026-11-27T19:47:11+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6130,
-          "reserved_usd": "0.008198",
           "status": "ok",
           "input_tokens": 378,
           "output_tokens": 51,
-          "cost_usd": "0.000513",
           "seconds": 1.38,
           "question_id": "demo-06"
         }
@@ -715,9 +672,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 378,
-          "output_tokens": 51,
-          "cost_usd": "0.000513",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 51
         },
         "answer_status": "grounded",
         "text": "The area of the rectangle is 40 square metres.",
@@ -767,16 +722,13 @@
           "at": "2026-11-27T19:47:11+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6130,
-          "reserved_usd": "0.008198",
           "status": "ok",
           "input_tokens": 378,
           "output_tokens": 51,
-          "cost_usd": "0.000513",
           "seconds": 1.38,
           "question_id": "demo-06"
         }
       ],
-      "cumulative_cost_usd": "0.000513",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -813,11 +765,9 @@
           "at": "2026-11-27T19:51:30+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6408,
-          "reserved_usd": "0.008406",
           "status": "ok",
           "input_tokens": 448,
           "output_tokens": 49,
-          "cost_usd": "0.0005565",
           "seconds": 1.74,
           "question_id": "demo-07"
         }
@@ -830,9 +780,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 448,
-          "output_tokens": 49,
-          "cost_usd": "0.0005565",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 49
         },
         "answer_status": "grounded",
         "text": "20% of 150 is 30.",
@@ -882,11 +830,9 @@
           "at": "2026-11-27T19:47:12+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6064,
-          "reserved_usd": "0.008148",
           "status": "ok",
           "input_tokens": 381,
           "output_tokens": 52,
-          "cost_usd": "0.00051975",
           "seconds": 1.55,
           "question_id": "demo-07"
         },
@@ -894,16 +840,13 @@
           "at": "2026-11-27T19:51:30+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6408,
-          "reserved_usd": "0.008406",
           "status": "ok",
           "input_tokens": 448,
           "output_tokens": 49,
-          "cost_usd": "0.0005565",
           "seconds": 1.74,
           "question_id": "demo-07"
         }
       ],
-      "cumulative_cost_usd": "0.00107625",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -938,11 +881,9 @@
           "at": "2026-11-27T19:55:09+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6234,
-          "reserved_usd": "0.008276",
           "status": "ok",
           "input_tokens": 382,
           "output_tokens": 159,
-          "cost_usd": "0.001002",
           "seconds": 1.99,
           "question_id": "demo-08"
         }
@@ -955,9 +896,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 382,
-          "output_tokens": 159,
-          "cost_usd": "0.001002",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 159
         },
         "answer_status": "grounded",
         "text": "Page 3 explains that matter can exist as a solid, a liquid, or a gas.\n\nA solid has a fixed shape and a fixed volume, and the excerpt gives ice as an example.\n\nA liquid has a fixed volume but takes the shape of its container, and the excerpt gives water as an example.\n\nA gas has neither a fixed shape nor a fixed volume and spreads to fill any space; heating or cooling can change matter from one state to another.",
@@ -1028,11 +967,9 @@
           "at": "2026-11-27T19:47:14+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 5769,
-          "reserved_usd": "0.007927",
           "status": "ok",
           "input_tokens": 296,
           "output_tokens": 74,
-          "cost_usd": "0.000555",
           "seconds": 1.32,
           "question_id": "demo-08"
         },
@@ -1040,11 +977,9 @@
           "at": "2026-11-27T19:51:32+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6045,
-          "reserved_usd": "0.008134",
           "status": "ok",
           "input_tokens": 347,
           "output_tokens": 156,
-          "cost_usd": "0.00096225",
           "seconds": 1.49,
           "question_id": "demo-08"
         },
@@ -1052,16 +987,13 @@
           "at": "2026-11-27T19:55:09+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6234,
-          "reserved_usd": "0.008276",
           "status": "ok",
           "input_tokens": 382,
           "output_tokens": 159,
-          "cost_usd": "0.001002",
           "seconds": 1.99,
           "question_id": "demo-08"
         }
       ],
-      "cumulative_cost_usd": "0.00251925",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1098,11 +1030,9 @@
           "at": "2026-11-27T19:47:15+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6069,
-          "reserved_usd": "0.008152",
           "status": "ok",
           "input_tokens": 338,
           "output_tokens": 67,
-          "cost_usd": "0.000555",
           "seconds": 1.72,
           "question_id": "demo-09"
         }
@@ -1115,9 +1045,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 338,
-          "output_tokens": 67,
-          "cost_usd": "0.000555",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 67
         },
         "answer_status": "grounded",
         "text": "LED bulbs are useful because they save electricity.\n\nSaving electricity saves money and reduces pollution.",
@@ -1174,16 +1102,13 @@
           "at": "2026-11-27T19:47:15+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6069,
-          "reserved_usd": "0.008152",
           "status": "ok",
           "input_tokens": 338,
           "output_tokens": 67,
-          "cost_usd": "0.000555",
           "seconds": 1.72,
           "question_id": "demo-09"
         }
       ],
-      "cumulative_cost_usd": "0.000555",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1220,11 +1145,9 @@
           "at": "2026-11-27T19:51:33+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7665,
-          "reserved_usd": "0.009349",
           "status": "ok",
           "input_tokens": 530,
           "output_tokens": 62,
-          "cost_usd": "0.0006765",
           "seconds": 1.33,
           "question_id": "demo-10"
         }
@@ -1237,9 +1160,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 530,
-          "output_tokens": 62,
-          "cost_usd": "0.0006765",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 62
         },
         "answer_status": "grounded",
         "text": "সালোকসংশ্লেষণে অক্সিজেন গ্যাস বাতাসে মুক্ত হয়।",
@@ -1289,11 +1210,9 @@
           "at": "2026-11-27T19:47:17+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6412,
-          "reserved_usd": "0.008409",
           "status": "ok",
           "input_tokens": 349,
           "output_tokens": 42,
-          "cost_usd": "0.00045075",
           "seconds": 1.53,
           "question_id": "demo-10"
         },
@@ -1301,16 +1220,13 @@
           "at": "2026-11-27T19:51:33+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7665,
-          "reserved_usd": "0.009349",
           "status": "ok",
           "input_tokens": 530,
           "output_tokens": 62,
-          "cost_usd": "0.0006765",
           "seconds": 1.33,
           "question_id": "demo-10"
         }
       ],
-      "cumulative_cost_usd": "0.00112725",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1347,11 +1263,9 @@
           "at": "2026-11-27T19:51:35+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7601,
-          "reserved_usd": "0.009301",
           "status": "ok",
           "input_tokens": 544,
           "output_tokens": 192,
-          "cost_usd": "0.001272",
           "seconds": 1.57,
           "question_id": "demo-11"
         }
@@ -1364,9 +1278,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 544,
-          "output_tokens": 192,
-          "cost_usd": "0.001272",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 192
         },
         "answer_status": "grounded",
         "text": "পৃথিবীর বাইরের স্তর টেকটোনিক প্লেট নামে কয়েকটি বিশাল খণ্ডে বিভক্ত, এবং এগুলো খুব ধীরে নড়াচড়া করে।\n\nযেখানে প্লেটগুলো একে অপরকে ধাক্কা দেয় বা পাশ দিয়ে সরে যায়, সেখানে শিলায় চাপ জমে।\n\nহঠাৎ শিলা ভেঙে গেলে বা সরে গেলে শক্তি তরঙ্গ আকারে বের হয় এবং ভূমি কেঁপে ওঠে।\n\nএই কম্পনই ভূমিকম্প।",
@@ -1437,11 +1349,9 @@
           "at": "2026-11-27T19:47:19+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6362,
-          "reserved_usd": "0.008372",
           "status": "ok",
           "input_tokens": 348,
           "output_tokens": 42,
-          "cost_usd": "0.00045",
           "seconds": 1.08,
           "question_id": "demo-11"
         },
@@ -1449,16 +1359,13 @@
           "at": "2026-11-27T19:51:35+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7601,
-          "reserved_usd": "0.009301",
           "status": "ok",
           "input_tokens": 544,
           "output_tokens": 192,
-          "cost_usd": "0.001272",
           "seconds": 1.57,
           "question_id": "demo-11"
         }
       ],
-      "cumulative_cost_usd": "0.001722",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1495,11 +1402,9 @@
           "at": "2026-11-27T19:47:20+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6937,
-          "reserved_usd": "0.008803",
           "status": "ok",
           "input_tokens": 435,
           "output_tokens": 60,
-          "cost_usd": "0.00059625",
           "seconds": 1.44,
           "question_id": "demo-12"
         }
@@ -1512,9 +1417,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 435,
-          "output_tokens": 60,
-          "cost_usd": "0.00059625",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 60
         },
         "answer_status": "grounded",
         "text": "বন্যার পরে নতুন পলি জমে, তাই জমি উর্বর হয়।",
@@ -1564,16 +1467,13 @@
           "at": "2026-11-27T19:47:20+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6937,
-          "reserved_usd": "0.008803",
           "status": "ok",
           "input_tokens": 435,
           "output_tokens": 60,
-          "cost_usd": "0.00059625",
           "seconds": 1.44,
           "question_id": "demo-12"
         }
       ],
-      "cumulative_cost_usd": "0.00059625",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1609,11 +1509,9 @@
           "at": "2026-11-27T19:47:21+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6154,
-          "reserved_usd": "0.008216",
           "status": "ok",
           "input_tokens": 322,
           "output_tokens": 183,
-          "cost_usd": "0.001065",
           "seconds": 1.93,
           "question_id": "demo-13"
         }
@@ -1626,9 +1524,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 322,
-          "output_tokens": 183,
-          "cost_usd": "0.001065",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 183
         },
         "answer_status": "grounded",
         "text": "আমরা নাক দিয়ে বাতাস গ্রহণ করি, আর সেই বাতাস শ্বাসনালি দিয়ে বুকের ভেতরের দুটি ফুসফুসে যায়।\n\nফুসফুসের ভেতরের ছোট ছোট বায়ুথলি থেকে অক্সিজেন রক্তে যায়।\n\nরক্ত থেকে কার্বন ডাইঅক্সাইড বায়ুথলিতে আসে।\n\nএরপর আমরা কার্বন ডাইঅক্সাইড ত্যাগ করি।",
@@ -1699,16 +1595,13 @@
           "at": "2026-11-27T19:47:21+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6154,
-          "reserved_usd": "0.008216",
           "status": "ok",
           "input_tokens": 322,
           "output_tokens": 183,
-          "cost_usd": "0.001065",
           "seconds": 1.93,
           "question_id": "demo-13"
         }
       ],
-      "cumulative_cost_usd": "0.001065",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1744,11 +1637,9 @@
           "at": "2026-11-27T19:47:23+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6157,
-          "reserved_usd": "0.008218",
           "status": "ok",
           "input_tokens": 333,
           "output_tokens": 97,
-          "cost_usd": "0.00068625",
           "seconds": 1.58,
           "question_id": "demo-14"
         }
@@ -1761,9 +1652,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 333,
-          "output_tokens": 97,
-          "cost_usd": "0.00068625",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 97
         },
         "answer_status": "grounded",
         "text": "একই হরবিশিষ্ট দুটি ভগ্নাংশ যোগ করতে লব দুটি যোগ করতে হয় এবং হর একই থাকে।\n\nউদাহরণ: ১/৫ + ২/৫ = ৩/৫।",
@@ -1820,16 +1709,13 @@
           "at": "2026-11-27T19:47:23+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6157,
-          "reserved_usd": "0.008218",
           "status": "ok",
           "input_tokens": 333,
           "output_tokens": 97,
-          "cost_usd": "0.00068625",
           "seconds": 1.58,
           "question_id": "demo-14"
         }
       ],
-      "cumulative_cost_usd": "0.00068625",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -1864,11 +1750,9 @@
           "at": "2026-11-27T19:51:36+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6643,
-          "reserved_usd": "0.008583",
           "status": "ok",
           "input_tokens": 394,
           "output_tokens": 228,
-          "cost_usd": "0.0013215",
           "seconds": 1.79,
           "question_id": "demo-15"
         }
@@ -1881,9 +1765,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 394,
-          "output_tokens": 228,
-          "cost_usd": "0.0013215",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 228
         },
         "answer_status": "grounded",
         "text": "এখানে ঘর্ষণ সম্পর্কে বলা হয়েছে। ঘর্ষণ পরস্পরের সংস্পর্শে থাকা দুটি তলের মধ্যে কাজ করে এবং গতির বিরোধিতা করে।\n\nঘাসের উপর গড়িয়ে চলা বল ঘর্ষণের কারণে ধীরে ধীরে থেমে যায়, আর মসৃণ তলের চেয়ে খসখসে তলে ঘর্ষণ বেশি হয়।\n\nঘর্ষণ উপকারী, কারণ এর জন্য আমরা পিছলে না পড়ে হাঁটতে পারি এবং ব্রেক সাইকেল থামাতে পারে।\n\nঘর্ষণে যন্ত্রাংশ ক্ষয় হয় ও তাপ উৎপন্ন হয়, তাই চলমান যন্ত্রাংশে তেল দেওয়া হয়।",
@@ -1954,11 +1836,9 @@
           "at": "2026-11-27T19:47:25+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6365,
-          "reserved_usd": "0.008374",
           "status": "ok",
           "input_tokens": 343,
           "output_tokens": 57,
-          "cost_usd": "0.00051375",
           "seconds": 1.2,
           "question_id": "demo-15"
         },
@@ -1966,16 +1846,13 @@
           "at": "2026-11-27T19:51:36+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6643,
-          "reserved_usd": "0.008583",
           "status": "ok",
           "input_tokens": 394,
           "output_tokens": 228,
-          "cost_usd": "0.0013215",
           "seconds": 1.79,
           "question_id": "demo-15"
         }
       ],
-      "cumulative_cost_usd": "0.00183525",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2011,11 +1888,9 @@
           "at": "2026-11-27T19:47:26+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6381,
-          "reserved_usd": "0.008386",
           "status": "ok",
           "input_tokens": 359,
           "output_tokens": 176,
-          "cost_usd": "0.00106125",
           "seconds": 1.72,
           "question_id": "demo-16"
         }
@@ -2028,9 +1903,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 359,
-          "output_tokens": 176,
-          "cost_usd": "0.00106125",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 176
         },
         "answer_status": "grounded",
         "text": "সূর্যের সাদা আলো অনেকগুলো রঙের মিশ্রণ। বৃষ্টির ফোঁটার মধ্য দিয়ে যাওয়ার সময় প্রতিটি রং সামান্য ভিন্ন পরিমাণে বেঁকে যায়, তাই আলো রঙের একটি পট্টিতে ছড়িয়ে পড়ে।\n\nএই ছড়িয়ে পড়াকে আলোর বিচ্ছুরণ বলে। এভাবেই রংধনু তৈরি হয়।\n\nসাধারণত সূর্য তোমার পেছনে আর বৃষ্টি সামনে থাকলে রংধনু দেখা যায়।",
@@ -2094,16 +1967,13 @@
           "at": "2026-11-27T19:47:26+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6381,
-          "reserved_usd": "0.008386",
           "status": "ok",
           "input_tokens": 359,
           "output_tokens": 176,
-          "cost_usd": "0.00106125",
           "seconds": 1.72,
           "question_id": "demo-16"
         }
       ],
-      "cumulative_cost_usd": "0.00106125",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2139,11 +2009,9 @@
           "at": "2026-11-27T19:47:28+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6335,
-          "reserved_usd": "0.008352",
           "status": "ok",
           "input_tokens": 354,
           "output_tokens": 56,
-          "cost_usd": "0.0005175",
           "seconds": 1.09,
           "question_id": "demo-17"
         }
@@ -2156,9 +2024,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 354,
-          "output_tokens": 56,
-          "cost_usd": "0.0005175",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 56
         },
         "answer_status": "grounded",
         "text": "হৃৎপিণ্ডে চারটি প্রকোষ্ঠ আছে।",
@@ -2208,16 +2074,13 @@
           "at": "2026-11-27T19:47:28+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6335,
-          "reserved_usd": "0.008352",
           "status": "ok",
           "input_tokens": 354,
           "output_tokens": 56,
-          "cost_usd": "0.0005175",
           "seconds": 1.09,
           "question_id": "demo-17"
         }
       ],
-      "cumulative_cost_usd": "0.0005175",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2253,11 +2116,9 @@
           "at": "2026-11-27T19:47:29+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6204,
-          "reserved_usd": "0.008253",
           "status": "ok",
           "input_tokens": 328,
           "output_tokens": 135,
-          "cost_usd": "0.0008535",
           "seconds": 1.56,
           "question_id": "demo-18"
         }
@@ -2270,9 +2131,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 328,
-          "output_tokens": 135,
-          "cost_usd": "0.0008535",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 135
         },
         "answer_status": "grounded",
         "text": "আগ্নেয়গিরি থেকে ম্যাগমা বের হয়ে ভূত্বকের মুখ দিয়ে উপরে ওঠে; ভূপৃষ্ঠে পৌঁছালে তাকে লাভা বলে।\n\nআগ্নেয় ছাইও বের হয় এবং তা বাতাসে অনেক দূর যায়।",
@@ -2329,16 +2188,13 @@
           "at": "2026-11-27T19:47:29+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6204,
-          "reserved_usd": "0.008253",
           "status": "ok",
           "input_tokens": 328,
           "output_tokens": 135,
-          "cost_usd": "0.0008535",
           "seconds": 1.56,
           "question_id": "demo-18"
         }
       ],
-      "cumulative_cost_usd": "0.0008535",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2374,11 +2230,9 @@
           "at": "2026-11-27T19:47:31+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6123,
-          "reserved_usd": "0.008193",
           "status": "ok",
           "input_tokens": 315,
           "output_tokens": 108,
-          "cost_usd": "0.00072225",
           "seconds": 1.55,
           "question_id": "demo-19"
         }
@@ -2391,9 +2245,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 315,
-          "output_tokens": 108,
-          "cost_usd": "0.00072225",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 108
         },
         "answer_status": "grounded",
         "text": "কপিকলে একটি চাকা থাকে, যার খাঁজে দড়ি চলে। দড়ির এক প্রান্ত নিচের দিকে টানলে অন্য প্রান্তে বাঁধা বোঝা উপরে ওঠে।\n\nকপিকল বলের দিক পরিবর্তন করে, তাই কুয়া থেকে পানি তোলা সহজ হয়।",
@@ -2450,16 +2302,13 @@
           "at": "2026-11-27T19:47:31+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6123,
-          "reserved_usd": "0.008193",
           "status": "ok",
           "input_tokens": 315,
           "output_tokens": 108,
-          "cost_usd": "0.00072225",
           "seconds": 1.55,
           "question_id": "demo-19"
         }
       ],
-      "cumulative_cost_usd": "0.00072225",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2496,11 +2345,9 @@
           "at": "2026-11-27T19:51:38+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7156,
-          "reserved_usd": "0.008967",
           "status": "ok",
           "input_tokens": 490,
           "output_tokens": 130,
-          "cost_usd": "0.0009525",
           "seconds": 1.91,
           "question_id": "demo-20"
         }
@@ -2513,9 +2360,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 490,
-          "output_tokens": 130,
-          "cost_usd": "0.0009525",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 130
         },
         "answer_status": "grounded",
         "text": "শতকরা মানে প্রতি একশতে। কোনো সংখ্যার শতকরা অংশ বের করতে সংখ্যাটিকে শতকরা হার দিয়ে গুণ করে ১০০ দিয়ে ভাগ করতে হয়।\n\nউদাহরণ: ১৫০ এর ২০% হলো ১৫০ × ২০ ÷ ১০০ = ৩০।",
@@ -2572,11 +2417,9 @@
           "at": "2026-11-27T19:47:33+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6025,
-          "reserved_usd": "0.008119",
           "status": "ok",
           "input_tokens": 312,
           "output_tokens": 146,
-          "cost_usd": "0.000891",
           "seconds": 1.66,
           "question_id": "demo-20"
         },
@@ -2584,16 +2427,13 @@
           "at": "2026-11-27T19:51:38+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 7156,
-          "reserved_usd": "0.008967",
           "status": "ok",
           "input_tokens": 490,
           "output_tokens": 130,
-          "cost_usd": "0.0009525",
           "seconds": 1.91,
           "question_id": "demo-20"
         }
       ],
-      "cumulative_cost_usd": "0.0018435",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2628,11 +2468,9 @@
           "at": "2026-11-27T19:51:40+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6570,
-          "reserved_usd": "0.008528",
           "status": "ok",
           "input_tokens": 388,
           "output_tokens": 225,
-          "cost_usd": "0.0013035",
           "seconds": 2.03,
           "question_id": "demo-21"
         }
@@ -2645,9 +2483,7 @@
           "provider": "openai",
           "model": "gpt-5.4-mini",
           "input_tokens": 388,
-          "output_tokens": 225,
-          "cost_usd": "0.0013035",
-          "pricing_version": "openai-standard-2026-11-26"
+          "output_tokens": 225
         },
         "answer_status": "grounded",
         "text": "এই পাতায় চুম্বকের আকর্ষণ ও বিকর্ষণের কথা আছে। চুম্বক লোহা, নিকেল ও কোবাল্টের তৈরি বস্তুকে আকর্ষণ করে; সমমেরু বিকর্ষণ করে আর বিপরীত মেরু আকর্ষণ করে।\n\nপ্রতিটি চুম্বকের দুটি মেরু থাকে: উত্তর মেরু ও দক্ষিণ মেরু।\n\nদণ্ড চুম্বককে মুক্তভাবে ঝুলালে এটি ঘুরে গিয়ে এমনভাবে থামে যে এর উত্তর মেরু মোটামুটি পৃথিবীর উত্তর দিকে থাকে।\n\nকম্পাস এই ধর্ম কাজে লাগিয়ে দিক নির্দেশ করে।",
@@ -2718,11 +2554,9 @@
           "at": "2026-11-27T19:47:34+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6296,
-          "reserved_usd": "0.008322",
           "status": "ok",
           "input_tokens": 338,
           "output_tokens": 255,
-          "cost_usd": "0.001401",
           "seconds": 2.26,
           "question_id": "demo-21"
         },
@@ -2730,16 +2564,13 @@
           "at": "2026-11-27T19:51:40+00:00",
           "model": "gpt-5.4-mini",
           "estimated_input_tokens": 6570,
-          "reserved_usd": "0.008528",
           "status": "ok",
           "input_tokens": 388,
           "output_tokens": 225,
-          "cost_usd": "0.0013035",
           "seconds": 2.03,
           "question_id": "demo-21"
         }
       ],
-      "cumulative_cost_usd": "0.0027045",
       "answer_correctness": {
         "review": "satisfactory for this self-authored demonstration",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2774,9 +2605,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "The selected chapters do not answer this question.",
@@ -2792,7 +2621,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2827,9 +2655,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -2845,7 +2671,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2880,9 +2705,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -2898,7 +2721,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2933,9 +2755,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "The selected chapters do not answer this question.",
@@ -2951,7 +2771,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -2987,9 +2806,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3005,7 +2822,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -3041,9 +2857,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3059,7 +2873,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -3095,9 +2908,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3113,7 +2924,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -3149,9 +2959,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3167,7 +2975,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -3203,9 +3010,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3221,7 +3026,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"
@@ -3257,9 +3061,7 @@
           "provider": "deterministic_demo",
           "model": null,
           "input_tokens": 0,
-          "output_tokens": 0,
-          "cost_usd": "0",
-          "pricing_version": "demo-zero-v1"
+          "output_tokens": 0
         },
         "answer_status": "not_found",
         "text": "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।",
@@ -3275,7 +3077,6 @@
       "refusal_stage": "pre_generation",
       "idempotency_sse_owner_checks": "pass",
       "all_phase_b2_calls": [],
-      "cumulative_cost_usd": "0",
       "answer_correctness": {
         "review": "correct pre-generation refusal",
         "reviewer": "Author qualitative review, not independent teacher validation"

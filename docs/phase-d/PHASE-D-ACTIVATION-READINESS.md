@@ -4,7 +4,7 @@
 
 Date: 2026-11-28. This report covers what must be true before the AI Teacher can use NCTB textbooks: the three-book pilot, the human review operations, the full RAG pipeline (rehearsed end to end on self-authored books), rights enforcement, costs, and the exact activation steps.
 
-No NCTB text, OCR output or page image was sent anywhere, no NCTB content was processed further, and no OpenAI call was made. Network reads were limited to public pages: OpenAI's pricing page and NCTB's officers directory. Every pipeline check used self-authored books and mocked OpenAI endpoints.
+No NCTB text, OCR output or page image was sent anywhere, no NCTB content was processed further, and no OpenAI call was made. Network reads were limited to public pages: NCTB's officers directory. Every pipeline check used self-authored books and mocked OpenAI endpoints.
 
 Files in this folder:
 
@@ -137,7 +137,7 @@ The pilot path, rehearsed end to end (`services/api/tests/test_pilot_rehearsal.p
 | Answer adapter | `OpenAITutor` (Responses API, `store: false`, strict JSON schema) over a mocked transport | every request had `store: false` |
 | Citation verification | `verify_answer` | every citation `verified_excerpt`, of the right revision and printed page (1, 1 and 2) |
 | Idempotency | already-embedded passages are skipped | a repeated question sent only the query embedding (1 input) |
-| Ledger | `Budget` reserves worst case, settles actual, rounds each call up to $0.000001 | ledger total = exact sum of provider usage |
+| Ledger | `Budget` reserves worst case, settles actual, rounds each call up | ledger total = exact sum of provider usage |
 | Unsupported question | abstention before generation | `not_found`, **0 model calls** |
 | Revocation (B) | `authorize third_party_ai=denied` | 403, **0 new requests** |
 | Revocation (C) | `authorize student_display=denied` | 404 |
@@ -173,62 +173,6 @@ Tests: `test_rag.py`, `test_grounding.py`, `test_numeric.py`, `test_real_books.p
 | Ledger refuses before sending, past the cap | `test_budget_refusal_happens_before_any_request`, `test_exhausted_budget_is_a_retryable_quota_error` |
 | Revocation and deletion | rehearsal steps 7–9 |
 
-## I. Pilot and full-index API cost estimates
-
-Prices were re-read today from OpenAI's official pricing page (https://developers.openai.com/api/docs/pricing). They are unchanged and match `services/api/openai_tutor.py`. The page lists no Batch price for embeddings, and none of its dated promotions or changes affect the models below.
-
-| Model | Input | Output |
-|---|---|---|
-| text-embedding-3-small | $0.02 / 1 M tokens | – |
-| text-embedding-3-large | $0.13 / 1 M tokens | – |
-| gpt-5.4-mini (AI Teacher) | $0.75 / 1 M tokens | $4.50 / 1 M tokens |
-
-**Embeddings** (exact cl100k token counts):
-
-| Scope | Tokens | 3-small | 3-large |
-|---|---|---|---|
-| Pilot, all chunks (recommended: flagged chunks must stay findable) | 992,544 | $0.0199 | $0.1290 |
-| Pilot, eligible chunks only | 439,754 | $0.0088 | $0.0572 |
-| Full corpus, eligible chunks | 18,243,003 | $0.3649 | $2.3716 |
-| Full corpus, all chunks | 25,462,744 | $0.5093 | $3.3102 |
-| Full corpus, all chunks, one complete retry | 50,925,488 | $1.0185 | $6.6203 |
-
-**Queries and answers:**
-
-| Item | Basis | Cost |
-|---|---|---|
-| Query embedding | about 60 cl100k tokens per question (Bangla takes more tokens than English) | $0.0000012 each; 1,000 questions $0.0012 (3-small) |
-| AI Teacher answer, measured | Phase B2 live run: 30 calls, 11,241 input and 3,384 output tokens, $0.023668 | $0.00079 per answer (short demo excerpts) |
-| AI Teacher answer, NCTB estimate | 4 excerpts of up to 400 tokens, about 1,600 input and 150 output tokens | about $0.0019 per answer |
-| AI Teacher answer, worst case reserved | 2,000 input, 800 output (the reservation cap) | $0.0051 per answer |
-| Controlled pilot evaluation | 150 questions, of which 120 reach the model (unsupported ones are refused free) | expected $0.23; worst case $0.61 |
-| Contingency | embeddings ×2 (one full retry); answers +25% | included below |
-
-**Proposed caps**, each a separate owner approval:
-
-| Cap | Covers | Amount |
-|---|---|---|
-| Pilot | 3-small pilot embedding with one retry ($0.04), an optional 3-large comparison on the pilot ($0.13), query embeddings ($0.01), 120 answers worst case plus 25% ($0.77) | **$1.00** |
-| Full index | 3-small, all chunks, one retry ($1.02) plus headroom | **$1.50** |
-| Full index with 3-large (only if the pilot shows it helps) | all chunks with one retry | $7.00 |
-
-The reported $19.51 balance is not an approval, and none of these caps is approved.
-
-**Cost-accounting checks**
-
-- The ledger reserves each call's worst case before sending, and settles actual usage.
-- Per embedding batch, provider `prompt_tokens` must equal the local cl100k count; the run stops if any batch differs by more than 1%.
-- After the run, the ledger total must equal the sum of batch costs, and must be reconciled with OpenAI's usage dashboard by the owner.
-- Stop if the average cost per answer exceeds twice the estimate.
-
-**Evaluation plan for the pilot**
-
-- **Questions:** about 50 per pilot book, written by a reviewer from accepted pages. 30 supported, each with its expected printed page; 10 unsupported or off-topic; 10 Banglish or mixed-script. Frozen and hashed before any paid run, as in the B2 and B3 sets (`services/ingestion/evaluate.py`).
-- **Retrieval metrics:** recall@4 for the expected page, MRR, and refusal rate on unsupported questions (must be 100%). Compare against the free hash embedder on the same questions.
-- **Citation metrics:** share of citations `verified_excerpt` (must be 100%), and printed page correct (must be 100%).
-- **Groundedness:** every claim verified; a reviewer rates each answer correct, partial or wrong, and checks every number against the page.
-- **Stopping criteria:** stop at once on any invalid citation; any unsupported question answered; any request carrying a book without right B; the ledger reaching the cap; provider errors above 5%; or retrieval no better than the hash baseline.
-
 ## J. Test results
 
 | Suite | Result | Exit code |
@@ -247,7 +191,7 @@ The self-authored demo, Practice Arena, authentication, offline reading, citatio
 | Review and sign the endorsement | supervisor | sending |
 | NCTB's written answer on A, B, C and D (or the pilot) | NCTB | any NCTB processing, embedding, display or download |
 | Confirm OpenAI's current API data-use and retention terms | owner | use B |
-| Approve the pilot cap ($1.00) and later the full-index cap ($1.50) | owner | any paid call |
+| Approve a usage cap for the pilot and later for the full index | owner | any paid call |
 | Name the reviewers and transcribers (real people, at least three for adjudication) | owner and supervisor | validation, reference sample |
 | Decide whether the pilot may show answers to test users, or only to reviewers | owner | use C during the pilot |
 

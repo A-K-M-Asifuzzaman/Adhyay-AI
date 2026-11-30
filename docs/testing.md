@@ -23,7 +23,7 @@ All results below are from the 2026-11-28 runs, with their actual exit codes.
 | Offline reading | `test_offline_pack.py` | `offline_reading_test`; device feature steps 11–13 with the API stopped |
 | Account isolation | `test_learners_cannot_access_each_others_objects`, `test_other_user_cannot_submit_turn`, cross-user SSE replay (3), practice isolation | `auth_isolation_test`, `live_isolation_test` (opt-in); device step 11 (second learner sees nothing) |
 | Banglish regression | `test_banglish.py` (21), `test_phase_b3.py` (8), `test_terminology.py` (6) | — |
-| API spending controls | 25 tests matching budget/spend/cap/ledger (reserve-before-call, fail closed, unknown-usage halt) | — |
+| API usage controls | 25 tests (reserve-before-call, fail closed, unknown-usage halt) | — |
 | Idempotency and SSE | 32 idempotency tests | `stop_lifecycle_test`; device steps 09–10 (backend restart, Try again) |
 | Responsive layout | — | Goldens at 320 dp with 200% text, 390 light and dark, 700×450 at 200%, tablet portrait and landscape; device small-screen check (below) |
 | Accessibility | — | `journey_accessibility_test`, `f06_large_text_test`, `contrast_test`, semantics guideline checks in 9 files, reduced motion in 3 files |
