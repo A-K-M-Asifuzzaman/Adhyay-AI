@@ -282,6 +282,45 @@ void main() {
       expect(find.text('revealed'), findsOneWidget);
     });
 
+    testWidgets('reduced motion: navigation changes selection at once', (
+      tester,
+    ) async {
+      for (final concept in AuroraConcept.values) {
+        var index = 0;
+        await tester.pumpWidget(
+          themed(
+            StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AuroraNavigationBar(
+                    destinations: showcaseDestinations,
+                    index: index,
+                    onSelect: (i) => setState(() => index = i),
+                  ),
+                  SizedBox(
+                    height: 420,
+                    child: AuroraNavigationRail(
+                      destinations: showcaseDestinations,
+                      index: index,
+                      onSelect: (i) => setState(() => index = i),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            concept: concept,
+            reduceMotion: true,
+          ),
+        );
+        await tester.pumpAndSettle(); // the theme's own change of concept
+        await tester.tap(find.bySemanticsLabel('Library').first);
+        await tester.pump();
+        expect(index, 1);
+        expect(tester.hasRunningAnimations, isFalse, reason: concept.name);
+      }
+    });
+
     testWidgets('full motion: the orb breathes and content reveals', (
       tester,
     ) async {

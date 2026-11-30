@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'aurora_glass.dart';
+import 'aurora_motion.dart';
 import 'aurora_tokens.dart';
 
 @immutable
@@ -86,7 +87,7 @@ class _Item extends StatelessWidget {
       selected: selected,
       semanticLabel: d.label,
       builder: (context, states) => AnimatedContainer(
-        duration: t.motionBase,
+        duration: auroraReducedMotion(context) ? Duration.zero : t.motionBase,
         curve: t.ease,
         constraints: const BoxConstraints(minHeight: AuroraTokens.minTouch),
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -107,7 +108,9 @@ class _Item extends StatelessWidget {
             const SizedBox(height: 3),
             if (t.concept == AuroraConcept.celestial)
               AnimatedContainer(
-                duration: t.motionBase,
+                duration: auroraReducedMotion(context)
+                    ? Duration.zero
+                    : t.motionBase,
                 width: selected ? 5 : 0,
                 height: 5,
                 decoration: BoxDecoration(
@@ -214,7 +217,7 @@ class _RailItem extends StatelessWidget {
       selected: selected,
       semanticLabel: d.label,
       builder: (context, states) => AnimatedContainer(
-        duration: t.motionBase,
+        duration: auroraReducedMotion(context) ? Duration.zero : t.motionBase,
         curve: t.ease,
         constraints: const BoxConstraints(minHeight: 56),
         padding: EdgeInsets.symmetric(
