@@ -178,3 +178,19 @@ def test_0012_round_trip_without_excerpt_grants(scratch):
     assert version(engine) == "0011"
     command.upgrade(config, "head")
     assert version(engine) == HEAD and rows(engine) == before
+
+
+def test_0011_downgrade_is_refused_while_issued_citations_exist(scratch):
+    config, engine = scratch
+    command.upgrade(config, "0011")
+    with engine.begin() as c:
+        # An issued citation without its turn: the foreign key is skipped for this insert
+        # only (replica role), to keep the test free of the tutor schema.
+        c.execute(text("SET LOCAL session_replication_role = replica"))
+        c.execute(text(
+            "INSERT INTO issued_citations (turn_id, citation_id, owner_uid, revision_id,"
+            " quote_chars) VALUES ('t', 'c', 'u', 'r', 10)"
+        ))  # fmt: skip
+    with pytest.raises(RuntimeError, match="issued citations are recorded"):
+        command.downgrade(config, "0010")
+    assert version(engine) == "0011"

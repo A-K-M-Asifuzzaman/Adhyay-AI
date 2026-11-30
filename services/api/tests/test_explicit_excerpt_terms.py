@@ -204,3 +204,48 @@ def test_concurrent_turns_of_one_learner_are_serialised(engine):  # noqa: F811
             second.execute(text("SET LOCAL lock_timeout = '200ms'"))
             with pytest.raises(Exception, match="lock timeout"):
                 owner_lock(second, "uid-a@example.test")
+
+
+def sibling(db, r, suffix, sha):
+    """Another revision row of the same book: a re-import of the same file (same sha) or
+    another file (another edition, its own grant)."""
+    s = RevisionRow(
+        id=f"{r.book_id}-{suffix}", book_id=r.book_id, edition_id=r.edition_id,
+        grade_id=r.grade_id, subject_id=r.subject_id, subject_title=r.subject_title,
+        title=r.title, medium=r.medium, source_sha256=sha, pdf_page_count=1,
+        pdf_store="blob", source_kind="official_pdf", text_source="ocr", approved=False,
+        origin_url=r.origin_url, technical_status="technically_validated",
+    )  # fmt: skip
+    db.add(s)
+    db.flush()
+    return s.id
+
+
+def exhaust(c, result):
+    """Asks about one page after another until the allowance gives nothing more; returns
+    that page (it has quotes to give, as its earlier pages had)."""
+    for n in range(2, 20):
+        if not quoted(c, result, f"exh{n}", f"page {n}"):
+            return n
+    raise AssertionError("the allowance was never used up")
+
+
+@pytest.mark.parametrize("same_file", [True, False])
+def test_the_allowance_belongs_to_the_file_not_the_revision(connection, blob_dir, same_file):  # noqa: F811
+    # Small enough to be used up by a few answers about the test book.
+    result = excerpts_only(
+        connection, blob_dir, max_excerpt_chars=2000, max_total_excerpt_chars=2000
+    )
+    with client_for(connection, blob_dir) as c:
+        page = exhaust(c, result)
+        # The quotes were given while reading another revision row of this book.
+        with session(connection) as db, db.begin():
+            r = db.get(RevisionRow, result["revision_id"])
+            other = sibling(db, r, "reimport" if same_file else "edition2",
+                            r.source_sha256 if same_file else "e" * 64)  # fmt: skip
+            db.execute(update(IssuedCitationRow).values(revision_id=other))
+        again = quoted(c, result, "after-move", f"page {page}")
+        if same_file:
+            assert again == [], "a re-imported revision of the same file shares one allowance"
+        else:
+            assert again, "another file has its own grant and its own allowance"

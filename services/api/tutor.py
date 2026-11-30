@@ -29,7 +29,13 @@ from services.api.rights import (
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
-from services.api.sources import IssuedCitationRow, TutorSessionRow, TutorTurnRow, checked_pdf
+from services.api.sources import (
+    IssuedCitationRow,
+    RevisionRow,
+    TutorSessionRow,
+    TutorTurnRow,
+    checked_pdf,
+)
 from pydantic import TypeAdapter
 
 MAX_TURNS_PER_MINUTE = 30
@@ -261,12 +267,17 @@ def issuable(db, uid: str, r, answer):
     if allowance is None:
         return shown
     since = datetime.now(timezone.utc) - timedelta(hours=allowance.hours)
+    # Counted at the grant's own scope: one exact file (book and PDF checksum), across every
+    # revision imported from it, so a re-imported revision never starts a fresh allowance.
+    # Another file (another edition) has its own grant and its own allowance.
     held = dict(
         db.execute(
             select(IssuedCitationRow.citation_id, func.max(IssuedCitationRow.quote_chars))
+            .join(RevisionRow, RevisionRow.id == IssuedCitationRow.revision_id)
             .where(
                 IssuedCitationRow.owner_uid == uid,
-                IssuedCitationRow.revision_id == r.id,
+                RevisionRow.book_id == r.book_id,
+                RevisionRow.source_sha256 == r.source_sha256,
                 IssuedCitationRow.issued_at >= since,
             )
             .group_by(IssuedCitationRow.citation_id)

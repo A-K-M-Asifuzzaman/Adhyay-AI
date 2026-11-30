@@ -62,6 +62,13 @@ def downgrade() -> None:
         raise RuntimeError(
             f"{stated} grants state an aggregate excerpt allowance; downgrading would drop it"
         )
+    issued = bind.exec_driver_sql("SELECT count(*) FROM issued_citations").scalar()
+    if issued:
+        # The record of what each learner was given: dropping it would reset every
+        # excerpt allowance and every issued-only citation check.
+        raise RuntimeError(
+            f"{issued} issued citations are recorded; downgrading would discard them"
+        )
     op.drop_constraint(op.f("ck_source_grants_excerpt_total"), "source_grants", type_="check")
     op.drop_column("source_grants", "max_total_excerpt_chars")
     op.drop_index("ix_issued_citations_owner_revision", table_name="issued_citations")
