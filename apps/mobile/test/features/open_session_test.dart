@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/api_client_test.dart' show FakeAdapter;
+import '../core/backend_contract_test.dart' show data, events, frames;
 import '../helpers.dart';
 import 'backend_mode_test.dart'
     show WidgetBackend, ask, pumpBackend, question, selection;
@@ -35,9 +36,70 @@ class RevocableBackend extends WidgetBackend {
   /// What the availability check answers for a downloaded revision.
   bool offlineCopy = true;
 
+  /// The answers quote an external holder's text (with its credit), not demo content.
+  bool external = false;
+
+  /// The stored answer may no longer be shown (its permission narrowed), while the book
+  /// itself stays listed.
+  bool answerRefused = false;
+
+  static Map<String, Object?> _asExternal(Map<String, Object?> e) {
+    if (e['event'] != 'complete' && e['event'] != 'citation') return e;
+    Map<String, Object?> credit(Object? c) => {
+      ...(c! as Map).cast<String, Object?>(),
+      'source_kind': 'official_pdf',
+      'attribution': 'Used with permission of the test rights holder.',
+    };
+    final d = (e['data']! as Map).cast<String, Object?>();
+    return {
+      ...e,
+      'data': e['event'] == 'citation'
+          ? credit(d)
+          : {
+              ...d,
+              'citations': [for (final c in d['citations']! as List) credit(c)],
+            },
+    };
+  }
+
   @override
   Future<ResponseBody> handle(RequestOptions o) async {
     final path = o.uri.path;
+    final replay = o.method == 'GET' && path.startsWith('/v1/tutor/turns/');
+    if (replay && down) {
+      requests.add(o);
+      throw DioException(
+        requestOptions: o,
+        type: DioExceptionType.connectionError,
+      );
+    }
+    if (replay && (revoked || answerRefused)) {
+      requests.add(o);
+      return ResponseBody.fromString(
+        jsonEncode({
+          'status': 'error',
+          'request_id': 'r',
+          'error': {'code': 'not_found', 'retryable': false},
+        }),
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
+    if (replay && external) {
+      requests.add(o);
+      final grounded = path.contains(data('turn-grounded')['id']! as String);
+      final after = int.tryParse('${o.headers['Last-Event-ID'] ?? 0}') ?? 0;
+      return ResponseBody.fromString(
+        frames(
+          events(
+            grounded ? 'grounded' : 'unsupported',
+          ).where((e) => (e['sequence']! as int) > after).map(_asExternal),
+        ),
+        200,
+      );
+    }
     if (path.endsWith('/availability') && !down) {
       requests.add(o);
       return ResponseBody.fromString(
@@ -273,4 +335,68 @@ void main() {
       expect(label, findsNothing);
     },
   );
+
+  testWidgets(
+    'probe D: an external answer leaves the screen when the server cannot '
+    'be reached, within the freshness interval',
+    (tester) async {
+      final backend = RevocableBackend()..external = true;
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+      expect(
+        text('Used with permission of the test rights holder.'),
+        findsWidgets,
+      );
+      backend.down = true;
+      await tester.pump(accessFreshness + const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('From 2 pages of the book'), findsNothing);
+      expect(text(evaporation), findsNothing);
+      expect(
+        text('Used with permission of the test rights holder.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'an answer whose permission narrows is taken down while the book stays '
+    'listed',
+    (tester) async {
+      final backend = RevocableBackend()..external = true;
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      expect(find.text('From 2 pages of the book'), findsOneWidget);
+      backend.answerRefused = true; // the catalogue still serves the book
+      await tester.pump(accessFreshness + const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('From 2 pages of the book'), findsNothing);
+      await openSection(tester, 'Evaporation');
+      expect(
+        text(evaporation),
+        findsWidgets,
+        reason: 'the book itself is still readable',
+      );
+    },
+  );
+
+  testWidgets('resuming the app re-checks the answer on screen', (
+    tester,
+  ) async {
+    final backend = RevocableBackend()..external = true;
+    await pumpBackend(tester, backend);
+    await tapNav(tester, 'AI Teacher');
+    await ask(tester, question);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    backend.answerRefused = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('From 2 pages of the book'), findsNothing);
+  });
 }

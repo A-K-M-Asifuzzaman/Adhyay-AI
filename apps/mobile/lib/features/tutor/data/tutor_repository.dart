@@ -88,6 +88,12 @@ class TutorCompleted extends TutorEvent {
 abstract interface class TutorRepository {
   /// Runs or resumes [attempt]. Errors arrive as [ApiException] on the stream.
   Stream<TutorEvent> ask(TutorAttempt attempt);
+
+  /// The answer to [attempt] as the server would show it now: its stored turn replayed
+  /// under the permission and display terms in force today (expiry, audience, excerpt
+  /// limits, attribution). Throws [ApiException] when it may no longer be shown (404) or
+  /// cannot be confirmed. Null when there is no server to ask (the bundled demo).
+  Future<TutorAnswer?> recheck(TutorAttempt attempt);
 }
 
 /// Deterministic demonstration tutor over the bundled demo book. Exact catalogue questions
@@ -98,6 +104,9 @@ class DemoTutorRepository implements TutorRepository {
     this._bundle, {
     this.step = const Duration(milliseconds: 450),
   });
+
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
 
   final Future<DemoBundle> Function() _bundle;
   final Duration step;
@@ -250,6 +259,25 @@ class ApiTutorRepository implements TutorRepository {
         return inner?.cancel().catchError((Object _) {});
       };
     return out.stream;
+  }
+
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt a) async {
+    final path = a.eventsPath;
+    if (path == null) return null;
+    var expected = 1;
+    await for (final event in _api.events(path)) {
+      if (event['sequence'] != expected++ || event['turn_id'] != a.turnId) {
+        throw const ApiException(ApiErrorCode.badResponse);
+      }
+      if (event['event'] == 'error') {
+        throw const ApiException(ApiErrorCode.badResponse);
+      }
+      if (event['event'] == 'complete') {
+        return TutorAnswer.fromJson(asJson(event['data']));
+      }
+    }
+    throw const ApiException(ApiErrorCode.network, retryable: true);
   }
 
   Stream<TutorEvent> _run(TutorAttempt a, CancelToken cancel) async* {

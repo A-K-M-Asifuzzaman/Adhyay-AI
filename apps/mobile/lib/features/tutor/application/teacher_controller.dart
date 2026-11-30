@@ -35,10 +35,23 @@ class TurnAnswered extends TurnState {
     this.answer, {
     required this.isMock,
     this.book,
+    this.attempt,
+    this.verifiedAt,
   });
   final String question;
   final TutorAnswer answer;
   final bool isMock;
+
+  /// The turn it came from, so the server can be asked whether it may still be shown.
+  final TutorAttempt? attempt;
+
+  /// When the server last served or confirmed this answer.
+  final DateTime? verifiedAt;
+
+  /// Quotes text from an external rights holder (anything not self-authored demonstration
+  /// content; a citation that does not say counts as external).
+  bool get protected =>
+      answer.citations.any((c) => c.sourceKind != 'synthetic_fixture');
 
   /// The book revision the answer was asked about. It stays the answer's context even if
   /// the learner later chooses another class, so its citations are never reinterpreted.
@@ -103,6 +116,9 @@ class TeacherController extends Notifier<TeacherState> {
         }
       }
     });
+    // Access is checked again (resume, the freshness interval, a refusal): the answer on
+    // screen is confirmed with the server, updated to today's terms, or taken down.
+    ref.listen(catalogueEpochProvider, (_, _) => unawaited(reverify()));
     // Asked about from Home or the reader: that chapter becomes the scope.
     ref.listen(askAboutProvider, (_, scope) {
       if (scope != null) setScope(scope);
@@ -155,6 +171,40 @@ class TeacherController extends Notifier<TeacherState> {
     }
   }
 
+  /// Asks the server whether the answer on screen may still be shown, as it shows it now.
+  /// A refusal or a server error takes it down. A server that cannot be reached takes down
+  /// an answer quoting an external holder's text (offline permission for a book never
+  /// covers AI answers about it); self-authored demonstration answers stay. A reply that
+  /// arrives after the answer was replaced or taken down changes nothing.
+  Future<void> reverify() async {
+    final turn = state.turn;
+    if (turn is! TurnAnswered || turn.attempt == null) return;
+    TutorAnswer? fresh;
+    Object? failure;
+    try {
+      fresh = await ref.read(tutorRepositoryProvider).recheck(turn.attempt!);
+    } on ApiException catch (e) {
+      failure = e;
+    }
+    if (!ref.mounted || !identical(state.turn, turn)) return; // stale reply
+    if (failure case ApiException(:final serverUnreachable)) {
+      if (serverUnreachable && !turn.protected) return;
+      state = state.copyWith(turn: const TurnIdle());
+      return;
+    }
+    if (fresh == null) return;
+    state = state.copyWith(
+      turn: TurnAnswered(
+        turn.question,
+        fresh,
+        isMock: turn.isMock,
+        book: turn.book,
+        attempt: turn.attempt,
+        verifiedAt: DateTime.now(),
+      ),
+    );
+  }
+
   /// Puts the last question back into the composer for editing.
   void editLastQuestion() {
     final question = switch (state.turn) {
@@ -192,6 +242,8 @@ class TeacherController extends Notifier<TeacherState> {
                         answer,
                         isMock: isMock,
                         book: attempt.scope.book,
+                        attempt: attempt,
+                        verifiedAt: DateTime.now(),
                       ),
                   },
                 ),

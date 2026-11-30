@@ -67,6 +67,9 @@ class RewritingTutor implements TutorRepository {
   );
 
   @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
+
+  @override
   Stream<TutorEvent> ask(TutorAttempt attempt) => _demo
       .ask(attempt)
       .map(
@@ -85,6 +88,9 @@ class FlakyTutor implements TutorRepository {
   );
 
   final attempts = <TutorAttempt>[];
+
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
 
   @override
   Stream<TutorEvent> ask(TutorAttempt attempt) {
