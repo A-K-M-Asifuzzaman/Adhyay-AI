@@ -4,10 +4,11 @@ revision lookup and attribution controls. Self-made test book and test grants on
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from sqlalchemy import text
 
 
 from services.api import rights
-from services.api.reader import revision
+from services.api.reader import candidates, revision
 from services.api.rights import RightsError, valid_attribution
 from services.api.sources import RevisionRow
 
@@ -155,10 +156,12 @@ def test_progress_shows_no_titles_from_books_no_longer_visible(connection, blob_
 
 
 def test_the_revision_lookup_checks_every_candidate_in_order(connection, blob_dir):  # noqa: F811
+    """The authorized revision is placed beyond the first three rows an unordered scan
+    returns, where the lookup before D-R2.1 (`limit(3)`, unordered) never looked."""
     result = published(connection, blob_dir)
     with session(connection) as db, db.begin():
         r = db.get(RevisionRow, result["revision_id"])
-        # Earlier-sorting approved revisions of the same book without any grant.
+        # Approved revisions of the same book without any grant.
         for n in range(4):
             db.add(RevisionRow(
                 id=f"{r.book_id}-0000000{n}", book_id=r.book_id, edition_id=r.edition_id,
@@ -169,6 +172,19 @@ def test_the_revision_lookup_checks_every_candidate_in_order(connection, blob_di
                 technical_status="technically_validated",
             ))  # fmt: skip
         db.flush()
+        # Changing an indexed column (and back) writes a new row version and new index
+        # entries after those of the rows inserted above, so both a sequential scan and
+        # the book_id index meet the authorized revision last.
+        for book in (r.book_id + "~", r.book_id):
+            db.execute(
+                text("UPDATE source_revisions SET book_id = :b WHERE id = :id"),
+                {"b": book, "id": r.id},
+            )
+        db.expire_all()
+        first_three = db.scalars(
+            candidates().where(RevisionRow.book_id == r.book_id).limit(3)
+        ).all()
+        assert r.id not in {x.id for x in first_three}, "fixture: authorized row must be 4th+"
         assert revision(db, r.book_id, None).id == r.id
 
 

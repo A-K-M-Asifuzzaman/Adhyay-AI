@@ -39,3 +39,24 @@ Date: 2026-11-29. This addendum corrects the record. The [Phase D-R2 implementat
 - Widget tests that touch real files must give that work real time (`runAsync`), or use the library's synchronous seams. This is documented in the tests that do it.
 - A file the operating system refuses to delete stays on disk, unreadable by the app, until a later start succeeds. Sign-out deletes the learner's whole folder.
 - A device that never reconnects keeps its copies. This is the documented offline limit (ADR 0005, ADR 0006).
+
+---
+
+## Correction (Phase D-R2.2, 2026-11-30)
+
+The section "What actually happened" above overstates one point. This correction replaces it; the text above is kept as it was written.
+
+**Inaccurate statement.** "Asynchronous file I/O started inside the test's zone never completes … This was reproduced again in this phase: a widget test that withdraws a download stalls on the library's asynchronous file reads and deletes, both outside and between `runAsync` calls."
+
+**What the evidence shows.**
+
+| Situation | Behaviour |
+|---|---|
+| Production (a device) | Asynchronous `File` operations complete on the event loop. No hang or deadlock was ever observed in the app, and there is no evidence of one. |
+| `testWidgets`, fake clock, only `pump`/`pumpAndSettle` | Real asynchronous file I/O does not complete, because the test never yields to the real event loop. This is what made the D-R2 test time out. |
+| `testWidgets` with `tester.runAsync(...)` gaps | The same file I/O completes during the real-time gaps. The committed test `b4f5bb9` relies on this: the library's asynchronous `entries()` reload completes and the label disappears. |
+| Dio inside `testWidgets` | Dio schedules fake-clock timers. A zero-duration `tester.pump()` does not fire them; `tester.pump(Duration)` does. |
+
+**Why the earlier claim was wrong.** During D-R2.1, a widget test appeared stuck on file I/O "even between `runAsync` calls". The stall was in fact a Dio request that never left. Its timer was never fired, because the loop pumped only zero-duration frames. With the file work given real time and the fake clock advanced, the same test completed. So the stall was misattributed to file I/O.
+
+**Withdrawal and deletion since D-R2.2.** See [ADR 0007](../adr/0007-withdrawal-coordinator-and-answer-freshness.md). One component owns withdrawal. Deletion is confirmed on disk before it is recorded. A display-only re-grant restores nothing.
