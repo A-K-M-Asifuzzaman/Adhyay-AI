@@ -233,6 +233,30 @@ class OfflineLibrary {
   bool _recovered = false;
   final Future<void> Function(File file, List<int> bytes) _write;
   final _inFlight = <String, Future<OfflineBook>>{};
+
+  /// Per revision, the tail of a chain of exclusive operations: publishing a download and
+  /// purging a withdrawn revision never interleave. Other revisions are not held up.
+  final _locks = <String, Future<void>>{};
+
+  /// Per revision, bumped synchronously by every withdrawal. A download publishes only if
+  /// the generation it was authorized under is still current.
+  final _generation = <String, int>{};
+
+  /// Per revision, downloads still running. Deletion is never recorded as complete while
+  /// one of them could still leave a file behind.
+  final _active = <String, int>{};
+
+  /// Runs [body] once every earlier exclusive operation on [revision] has finished.
+  Future<T> _exclusive<T>(String revision, Future<T> Function() body) {
+    final previous = _locks[revision] ?? Future<void>.value();
+    final done = Completer<void>();
+    _locks[revision] = done.future;
+    return previous.then((_) => body()).whenComplete(() {
+      done.complete();
+      if (identical(_locks[revision], done.future)) _locks.remove(revision);
+    });
+  }
+
   static var _counter = 0;
 
   static String key(String bookId, String revisionId) => '$bookId@$revisionId';
@@ -351,11 +375,48 @@ class OfflineLibrary {
       if (!await allowed()) throw refused;
       // Authorized for offline use just now: a withdrawn revision may be kept again once
       // its old files are confirmed gone (deletion is retried first).
-      if (ledger.isPending(revision)) await _purge(revision);
-      if (!ledger.restoreForDownload(revision)) throw refused;
+      final restored = await _exclusive(revision, () async {
+        if (ledger.isPending(revision)) await _purge(revision);
+        return ledger.restoreForDownload(revision);
+      });
+      if (!restored) throw refused;
     } else if (ledger.isWithdrawn(revision)) {
       throw refused;
     }
+    // The authorization this download publishes under; any withdrawal from now on ends it.
+    final generation = _generation[revision] ?? 0;
+    _active.update(revision, (n) => n + 1, ifAbsent: () => 1);
+    try {
+      return await _fetchAndPublish(
+        book,
+        records,
+        pdf,
+        progress,
+        allowed,
+        generation,
+      );
+    } finally {
+      if (_active.update(revision, (n) => n - 1) == 0) _active.remove(revision);
+      // Withdrawn while this run was active: whatever it left is deleted now (its PDF
+      // included, which no file on disk may name any more), and the deletion recorded
+      // once nothing remains.
+      if (ledger.isWithdrawn(revision)) {
+        ledger.notePdfs(revision, {?book.sourceSha256});
+        await _exclusive(revision, () => _purge(revision));
+      }
+    }
+  }
+
+  Future<OfflineBook> _fetchAndPublish(
+    Book book,
+    Future<Map<String, Object?>> Function(void Function(int, int)) records,
+    Future<Uint8List> Function(String) pdf,
+    void Function(int, int)? progress,
+    Future<bool> Function()? allowed,
+    int generation,
+  ) async {
+    const refused = ApiException(ApiErrorCode.rightsRestricted);
+    final revision = book.revisionId!;
     var total = 1;
     final raw = await records((done, known) {
       total = known + 1; // + the PDF
@@ -384,18 +445,28 @@ class OfflineLibrary {
     final part = File(
       '${file.path}.$pid-${_counter++}-${DateTime.now().microsecondsSinceEpoch}.part',
     );
+    bool superseded() =>
+        (_generation[revision] ?? 0) != generation ||
+        ledger.isWithdrawn(revision);
+    // Withdrawn while the records arrived: nothing more is fetched or written.
+    if (superseded()) throw refused;
     try {
       await pdfs.file(offline.pdfSha256, () => pdf(offline.pdfAssetPath));
       await root.create(recursive: true);
       ledger.ensureSaved();
       await _write(part, body);
-      // Re-checked at the last moment: withdrawn meanwhile, or no longer permitted.
-      if (ledger.isWithdrawn(revision) ||
-          (allowed != null && !await allowed())) {
-        await _tryDelete(part);
-        throw refused;
-      }
-      await part.rename(file.path);
+      // Asked again at the last moment, then published only if no withdrawal happened
+      // since this download was authorized: checked and renamed under the revision's lock,
+      // which a withdrawal also takes, so the two never interleave.
+      final stillAllowed =
+          !superseded() && (allowed == null || await allowed());
+      await _exclusive(revision, () async {
+        if (!stillAllowed || _closed || superseded()) {
+          await _tryDelete(part);
+          throw refused;
+        }
+        await part.rename(file.path);
+      });
     } on FileSystemException catch (e) {
       await _tryDelete(part);
       // ENOSPC is 28 on Android (Linux), iOS and macOS.
@@ -430,8 +501,11 @@ class OfflineLibrary {
     if (!_safeId.hasMatch(revisionId)) {
       throw const ApiException(ApiErrorCode.integrity);
     }
+    // Synchronously, before anything else can run: no read, and no download authorized
+    // before this moment, can publish from now on.
+    _generation.update(revisionId, (n) => n + 1, ifAbsent: () => 1);
     ledger.withdraw(revisionId, bookId: bookId, pdfSha256: pdfSha256);
-    return _purge(revisionId);
+    return _exclusive(revisionId, () => _purge(revisionId));
   }
 
   /// Files on disk that belong to [revisionId], whichever book they name and whether or not
@@ -467,6 +541,9 @@ class OfflineLibrary {
       ...ledger.pdfsOf(revisionId),
       for (final f in files) ?_pdfNamedBy(f),
     };
+    // Kept with the tombstone: once the record naming a PDF is deleted, a PDF that could
+    // not be deleted with it is still known, and its deletion is retried.
+    ledger.notePdfs(revisionId, shas);
     var gone = true;
     for (final f in files) {
       try {
@@ -485,8 +562,13 @@ class OfflineLibrary {
         gone = false;
       }
     }
-    // Confirmed on disk, not inferred from the steps above.
-    if (gone && _filesOf(revisionId).isEmpty) ledger.markDeleted(revisionId);
+    // Confirmed on disk, not inferred from the steps above, and only when no download of
+    // the revision is still running (it would clean up after itself, then record this).
+    if (gone &&
+        _filesOf(revisionId).isEmpty &&
+        !_active.containsKey(revisionId)) {
+      ledger.markDeleted(revisionId);
+    }
     return !ledger.isPending(revisionId);
   }
 
@@ -514,7 +596,7 @@ class OfflineLibrary {
       return;
     }
     for (final revision in ledger.pendingDeletion.toList()) {
-      await _purge(revision);
+      await _exclusive(revision, () => _purge(revision));
     }
     for (final sha in render.cached()) {
       if (!ledger.knowsPdf(sha) || ledger.pendingPdfs.contains(sha)) {

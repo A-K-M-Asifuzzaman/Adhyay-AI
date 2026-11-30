@@ -99,8 +99,7 @@ class RightsLedger {
 
   Set<String> _pdfsWhere(bool Function(String revision) test) => {
     for (final MapEntry(:key, :value) in _withdrawn.entries)
-      if (test(key))
-        if (value['pdf_sha256'] case final String sha) sha,
+      if (test(key)) ..._namedBy(value),
     for (final MapEntry(:key, :value) in _pdfs.entries)
       if (value['revision_id'] case final String revision
           when isWithdrawn(revision) && test(revision))
@@ -111,8 +110,27 @@ class RightsLedger {
   Set<String> pdfsOf(String revisionId) => {
     for (final MapEntry(:key, :value) in _pdfs.entries)
       if (value['revision_id'] == revisionId) key,
-    if (_withdrawn[revisionId]?['pdf_sha256'] case final String sha) sha,
+    ...?switch (_withdrawn[revisionId]) {
+      final w? => _namedBy(w),
+      null => null,
+    },
   };
+
+  static Set<String> _namedBy(Map<String, Object?> withdrawn) => {
+    if (withdrawn['pdf_sha256'] case final String sha) sha,
+    for (final sha in (withdrawn['pdfs'] as List?) ?? const []) sha as String,
+  };
+
+  /// Remembers, with [revisionId]'s tombstone, every PDF found to belong to it.
+  void notePdfs(String revisionId, Iterable<String> shas) {
+    final w = _withdrawn[revisionId];
+    if (w == null) return;
+    final known = _namedBy(w);
+    final more = shas.where((s) => !known.contains(s)).toList();
+    if (more.isEmpty) return;
+    w['pdfs'] = [...((w['pdfs'] as List?) ?? const []), ...more];
+    _save();
+  }
 
   bool knowsPdf(String sha256) => _pdfs.containsKey(sha256);
 
@@ -123,6 +141,7 @@ class RightsLedger {
     _withdrawn[revisionId] = {
       'book_id': ?(bookId ?? before?['book_id']),
       'pdf_sha256': ?(pdfSha256 ?? before?['pdf_sha256']),
+      'pdfs': ?before?['pdfs'],
       'at': before?['at'] ?? DateTime.now().toUtc().toIso8601String(),
       'deleted': false,
     };
