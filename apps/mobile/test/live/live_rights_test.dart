@@ -80,6 +80,10 @@ void main() {
       }
       expect(container.read(teacherProvider).turn, isA<TurnAnswered>());
 
+      // While permitted, the server's replay keeps the answer (the success path).
+      await teacher.reverify();
+      expect(container.read(teacherProvider).turn, isA<TurnAnswered>());
+
       // The rights holder's permission ends, recorded on the server.
       await sql(revoke);
 
