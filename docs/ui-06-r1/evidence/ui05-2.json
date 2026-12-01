@@ -1,0 +1,684 @@
+{
+  "exit_code": 1,
+  "frame_samples": [
+    {
+      "frames": 2303,
+      "over_budget": 9,
+      "raster_ms": {
+        "mean": 4.456090316977855,
+        "p50": 4.537,
+        "p95": 5.819,
+        "p99": 6.398
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 580468736,
+      "step": "launch-auth",
+      "ui_ms": {
+        "mean": 2.1368571428571426,
+        "p50": 1.595,
+        "p95": 3.344,
+        "p99": 4.762
+      }
+    },
+    {
+      "frames": 14,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 3.076285714285714,
+        "p50": 2.93,
+        "p95": 4.32,
+        "p99": 4.32
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 575897600,
+      "step": "dashboard",
+      "ui_ms": {
+        "mean": 2.067,
+        "p50": 0.749,
+        "p95": 17.71,
+        "p99": 17.71
+      }
+    },
+    {
+      "frames": 43,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 3.3283488372093024,
+        "p50": 3.217,
+        "p95": 5.226,
+        "p99": 6.469
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 621232128,
+      "step": "catalogue",
+      "ui_ms": {
+        "mean": 4.42846511627907,
+        "p50": 1.328,
+        "p95": 15.035,
+        "p99": 52.676
+      }
+    },
+    {
+      "frames": 151,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 4.586258278145695,
+        "p50": 4.74,
+        "p95": 6.438,
+        "p99": 7.057
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 631554048,
+      "step": "primary-navigation",
+      "ui_ms": {
+        "mean": 2.228609271523179,
+        "p50": 1.453,
+        "p95": 3.457,
+        "p99": 36.114
+      }
+    },
+    {
+      "frames": 64,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 1.08109375,
+        "p50": 1.003,
+        "p95": 1.667,
+        "p99": 2.233
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 638910464,
+      "step": "reader-open-scroll",
+      "ui_ms": {
+        "mean": 2.0843125,
+        "p50": 1.438,
+        "p95": 4.44,
+        "p99": 23.349
+      }
+    },
+    {
+      "frames": 63,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 1.0203492063492063,
+        "p50": 0.891,
+        "p95": 1.946,
+        "p99": 2.119
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 661635072,
+      "step": "chapter-and-paper",
+      "ui_ms": {
+        "mean": 4.478761904761905,
+        "p50": 1.956,
+        "p95": 22.043,
+        "p99": 31.191
+      }
+    },
+    {
+      "frames": 27,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 4.273037037037037,
+        "p50": 3.316,
+        "p95": 8.339,
+        "p99": 23.933
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 631685120,
+      "step": "teacher-submit-stream",
+      "ui_ms": {
+        "mean": 9.421111111111111,
+        "p50": 5.521,
+        "p95": 37.287,
+        "p99": 56.687
+      }
+    },
+    {
+      "frames": 33,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 3.242242424242424,
+        "p50": 3.394,
+        "p95": 6.489,
+        "p99": 6.956
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 638451712,
+      "step": "teacher-evidence",
+      "ui_ms": {
+        "mean": 3.422848484848485,
+        "p50": 1.789,
+        "p95": 14.911,
+        "p99": 22.959
+      }
+    },
+    {
+      "frames": 63,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 3.0007619047619047,
+        "p50": 2.809,
+        "p95": 4.144,
+        "p99": 5.935
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 656343040,
+      "step": "practice-navigation",
+      "ui_ms": {
+        "mean": 2.9496349206349204,
+        "p50": 1.046,
+        "p95": 11.119,
+        "p99": 30.184
+      }
+    },
+    {
+      "frames": 42,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 2.9828333333333337,
+        "p50": 2.868,
+        "p95": 5.301,
+        "p99": 5.711
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 683638784,
+      "step": "submission-result-analytics",
+      "ui_ms": {
+        "mean": 4.4948571428571436,
+        "p50": 0.822,
+        "p95": 17.225,
+        "p99": 38.894
+      }
+    },
+    {
+      "frames": 76,
+      "over_budget": 10,
+      "raster_ms": {
+        "mean": 1.6475394736842106,
+        "p50": 0.857,
+        "p95": 6.631,
+        "p99": 8.236
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 688062464,
+      "step": "appearance",
+      "ui_ms": {
+        "mean": 7.296118421052632,
+        "p50": 2.07,
+        "p95": 54.457,
+        "p99": 59.121
+      }
+    },
+    {
+      "frames": 25,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 0.7016,
+        "p50": 0.608,
+        "p95": 1.189,
+        "p99": 1.999
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 686850048,
+      "step": "pdf",
+      "ui_ms": {
+        "mean": 4.3939200000000005,
+        "p50": 3.505,
+        "p95": 18.256,
+        "p99": 22.356
+      }
+    },
+    {
+      "frames": 18,
+      "over_budget": 0,
+      "raster_ms": {
+        "mean": 0.6305555555555555,
+        "p50": 0.619,
+        "p95": 0.817,
+        "p99": 0.817
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 689389568,
+      "step": "pdf-return",
+      "ui_ms": {
+        "mean": 3.2675555555555555,
+        "p50": 3.19,
+        "p95": 14.506,
+        "p99": 14.506
+      }
+    }
+  ],
+  "framework_error_steps": [
+    "catalogue"
+  ],
+  "idle_frames_2s": 0,
+  "longest_practice_trace_frames": [
+    {
+      "after_marker": "start attempt",
+      "build_max_us": 18101,
+      "framework_frame_us": 33462,
+      "layout_max_us": 27550,
+      "paint_max_us": 1600,
+      "relative_trace_start_us": 573402,
+      "semantics_max_us": 2904
+    },
+    {
+      "after_marker": "start attempt",
+      "build_max_us": 15430,
+      "framework_frame_us": 25834,
+      "layout_max_us": 20802,
+      "paint_max_us": 1086,
+      "relative_trace_start_us": 497850,
+      "semantics_max_us": 1229
+    },
+    {
+      "after_marker": "review",
+      "build_max_us": 8150,
+      "framework_frame_us": 14724,
+      "layout_max_us": 10686,
+      "paint_max_us": 728,
+      "relative_trace_start_us": 1264607,
+      "semantics_max_us": 759
+    },
+    {
+      "after_marker": "edit",
+      "build_max_us": 8293,
+      "framework_frame_us": 12762,
+      "layout_max_us": 10212,
+      "paint_max_us": 606,
+      "relative_trace_start_us": 1347557,
+      "semantics_max_us": 1109
+    },
+    {
+      "after_marker": "open branch",
+      "build_max_us": 5973,
+      "framework_frame_us": 12459,
+      "layout_max_us": 7352,
+      "paint_max_us": 1998,
+      "relative_trace_start_us": 31384,
+      "semantics_max_us": 1289
+    },
+    {
+      "after_marker": "review again",
+      "build_max_us": 7318,
+      "framework_frame_us": 11264,
+      "layout_max_us": 8921,
+      "paint_max_us": 400,
+      "relative_trace_start_us": 1431140,
+      "semantics_max_us": 967
+    },
+    {
+      "after_marker": "next",
+      "build_max_us": 6937,
+      "framework_frame_us": 10604,
+      "layout_max_us": 8327,
+      "paint_max_us": 635,
+      "relative_trace_start_us": 764391,
+      "semantics_max_us": 1041
+    },
+    {
+      "after_marker": "choose first answer",
+      "build_max_us": 6973,
+      "framework_frame_us": 10409,
+      "layout_max_us": 7700,
+      "paint_max_us": 609,
+      "relative_trace_start_us": 681040,
+      "semantics_max_us": 918
+    }
+  ],
+  "observed_platform_background": false,
+  "practice_frames_by_marker": {
+    "before first marker": [
+      {
+        "raster_us": 3513,
+        "relative_vsync_us": -3606,
+        "ui_us": 214
+      }
+    ],
+    "choose first answer": [
+      {
+        "raster_us": 3588,
+        "relative_vsync_us": 646395,
+        "ui_us": 433
+      },
+      {
+        "raster_us": 2512,
+        "relative_vsync_us": 663061,
+        "ui_us": 8599
+      },
+      {
+        "raster_us": 2128,
+        "relative_vsync_us": 679728,
+        "ui_us": 445
+      },
+      {
+        "raster_us": 3424,
+        "relative_vsync_us": 696394,
+        "ui_us": 137
+      },
+      {
+        "raster_us": 2625,
+        "relative_vsync_us": 713061,
+        "ui_us": 67
+      },
+      {
+        "raster_us": 2053,
+        "relative_vsync_us": 729728,
+        "ui_us": 95
+      }
+    ],
+    "choose second answer": [
+      {
+        "raster_us": 2536,
+        "relative_vsync_us": 1163063,
+        "ui_us": 8597
+      },
+      {
+        "raster_us": 2550,
+        "relative_vsync_us": 1179728,
+        "ui_us": 1022
+      },
+      {
+        "raster_us": 2139,
+        "relative_vsync_us": 1196395,
+        "ui_us": 307
+      },
+      {
+        "raster_us": 2101,
+        "relative_vsync_us": 1213061,
+        "ui_us": 185
+      },
+      {
+        "raster_us": 2463,
+        "relative_vsync_us": 1229728,
+        "ui_us": 210
+      }
+    ],
+    "edit": [
+      {
+        "raster_us": 3511,
+        "relative_vsync_us": 1329727,
+        "ui_us": 11119
+      },
+      {
+        "raster_us": 2454,
+        "relative_vsync_us": 1346394,
+        "ui_us": 492
+      },
+      {
+        "raster_us": 1788,
+        "relative_vsync_us": 1363061,
+        "ui_us": 200
+      },
+      {
+        "raster_us": 2363,
+        "relative_vsync_us": 1379728,
+        "ui_us": 131
+      },
+      {
+        "raster_us": 2441,
+        "relative_vsync_us": 1396394,
+        "ui_us": 129
+      }
+    ],
+    "next": [
+      {
+        "raster_us": 2813,
+        "relative_vsync_us": 746394,
+        "ui_us": 9239
+      },
+      {
+        "raster_us": 2382,
+        "relative_vsync_us": 763061,
+        "ui_us": 1997
+      },
+      {
+        "raster_us": 2328,
+        "relative_vsync_us": 779728,
+        "ui_us": 5511
+      },
+      {
+        "raster_us": 3196,
+        "relative_vsync_us": 796394,
+        "ui_us": 1433
+      },
+      {
+        "raster_us": 2547,
+        "relative_vsync_us": 829728,
+        "ui_us": 1632
+      },
+      {
+        "raster_us": 3248,
+        "relative_vsync_us": 863061,
+        "ui_us": 1368
+      },
+      {
+        "raster_us": 2717,
+        "relative_vsync_us": 896395,
+        "ui_us": 1283
+      },
+      {
+        "raster_us": 4144,
+        "relative_vsync_us": 929727,
+        "ui_us": 2128
+      },
+      {
+        "raster_us": 2809,
+        "relative_vsync_us": 963061,
+        "ui_us": 1766
+      },
+      {
+        "raster_us": 3719,
+        "relative_vsync_us": 996394,
+        "ui_us": 567
+      },
+      {
+        "raster_us": 3928,
+        "relative_vsync_us": 1029727,
+        "ui_us": 600
+      },
+      {
+        "raster_us": 4120,
+        "relative_vsync_us": 1063061,
+        "ui_us": 638
+      },
+      {
+        "raster_us": 3527,
+        "relative_vsync_us": 1096396,
+        "ui_us": 1270
+      },
+      {
+        "raster_us": 3573,
+        "relative_vsync_us": 1129728,
+        "ui_us": 2478
+      },
+      {
+        "raster_us": 2653,
+        "relative_vsync_us": 1146395,
+        "ui_us": 380
+      }
+    ],
+    "open branch": [
+      {
+        "raster_us": 2634,
+        "relative_vsync_us": 13061,
+        "ui_us": 10881
+      },
+      {
+        "raster_us": 3173,
+        "relative_vsync_us": 29728,
+        "ui_us": 1723
+      },
+      {
+        "raster_us": 2991,
+        "relative_vsync_us": 46394,
+        "ui_us": 898
+      },
+      {
+        "raster_us": 2933,
+        "relative_vsync_us": 63061,
+        "ui_us": 618
+      },
+      {
+        "raster_us": 2280,
+        "relative_vsync_us": 96394,
+        "ui_us": 767
+      },
+      {
+        "raster_us": 4000,
+        "relative_vsync_us": 129728,
+        "ui_us": 849
+      },
+      {
+        "raster_us": 3788,
+        "relative_vsync_us": 163061,
+        "ui_us": 1008
+      },
+      {
+        "raster_us": 2505,
+        "relative_vsync_us": 196394,
+        "ui_us": 1957
+      },
+      {
+        "raster_us": 2361,
+        "relative_vsync_us": 229727,
+        "ui_us": 1109
+      },
+      {
+        "raster_us": 2622,
+        "relative_vsync_us": 263060,
+        "ui_us": 1046
+      },
+      {
+        "raster_us": 2950,
+        "relative_vsync_us": 296396,
+        "ui_us": 1867
+      },
+      {
+        "raster_us": 4258,
+        "relative_vsync_us": 329729,
+        "ui_us": 2076
+      },
+      {
+        "raster_us": 4101,
+        "relative_vsync_us": 363063,
+        "ui_us": 2978
+      },
+      {
+        "raster_us": 3893,
+        "relative_vsync_us": 396396,
+        "ui_us": 1832
+      },
+      {
+        "raster_us": 3174,
+        "relative_vsync_us": 413061,
+        "ui_us": 945
+      }
+    ],
+    "review": [
+      {
+        "raster_us": 3955,
+        "relative_vsync_us": 1246394,
+        "ui_us": 11719
+      },
+      {
+        "raster_us": 2048,
+        "relative_vsync_us": 1263060,
+        "ui_us": 734
+      },
+      {
+        "raster_us": 2689,
+        "relative_vsync_us": 1279729,
+        "ui_us": 238
+      },
+      {
+        "raster_us": 2250,
+        "relative_vsync_us": 1296394,
+        "ui_us": 172
+      },
+      {
+        "raster_us": 2658,
+        "relative_vsync_us": 1313061,
+        "ui_us": 1246
+      }
+    ],
+    "review again": [
+      {
+        "raster_us": 2891,
+        "relative_vsync_us": 1413061,
+        "ui_us": 9612
+      },
+      {
+        "raster_us": 1985,
+        "relative_vsync_us": 1429727,
+        "ui_us": 558
+      },
+      {
+        "raster_us": 3853,
+        "relative_vsync_us": 1446394,
+        "ui_us": 233
+      },
+      {
+        "raster_us": 2751,
+        "relative_vsync_us": 1463061,
+        "ui_us": 165
+      },
+      {
+        "raster_us": 2206,
+        "relative_vsync_us": 1558031,
+        "ui_us": 1786
+      }
+    ],
+    "start attempt": [
+      {
+        "raster_us": 2965,
+        "relative_vsync_us": 429727,
+        "ui_us": 4433
+      },
+      {
+        "raster_us": 3046,
+        "relative_vsync_us": 446394,
+        "ui_us": 2278
+      },
+      {
+        "raster_us": 3060,
+        "relative_vsync_us": 463062,
+        "ui_us": 3195
+      },
+      {
+        "raster_us": 5935,
+        "relative_vsync_us": 479728,
+        "ui_us": 23858
+      },
+      {
+        "raster_us": 4666,
+        "relative_vsync_us": 546394,
+        "ui_us": 30184
+      },
+      {
+        "raster_us": 2534,
+        "relative_vsync_us": 629727,
+        "ui_us": 190
+      }
+    ]
+  },
+  "source": "0cb0cad",
+  "steps_started": [
+    "launch-auth",
+    "dashboard",
+    "catalogue",
+    "primary-navigation",
+    "reader-open-scroll",
+    "chapter-and-paper",
+    "teacher-submit-stream",
+    "teacher-evidence",
+    "practice-navigation",
+    "submission-result-analytics",
+    "appearance",
+    "pdf",
+    "pdf-return"
+  ],
+  "trace_count": 1218,
+  "tutor_partial_updates": 1
+}

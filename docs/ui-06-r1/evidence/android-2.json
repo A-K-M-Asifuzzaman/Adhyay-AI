@@ -1,0 +1,300 @@
+{
+  "exit_code": 0,
+  "frame_samples": [
+    {
+      "frames": 2334,
+      "over_budget": 42,
+      "raster_ms": {
+        "mean": 2.0205175664095973,
+        "p50": 1.385,
+        "p95": 3.305,
+        "p99": 19.687
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 470822912,
+      "step": "launch-auth",
+      "ui_ms": {
+        "mean": 1.7348581833761783,
+        "p50": 1.261,
+        "p95": 1.993,
+        "p99": 6.846
+      }
+    },
+    {
+      "frames": 23,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 1.2941304347826088,
+        "p50": 1.098,
+        "p95": 2.616,
+        "p99": 3.311
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 469639168,
+      "step": "dashboard",
+      "ui_ms": {
+        "mean": 2.024695652173913,
+        "p50": 0.81,
+        "p95": 2.783,
+        "p99": 24.646
+      }
+    },
+    {
+      "frames": 60,
+      "over_budget": 6,
+      "raster_ms": {
+        "mean": 2.3134166666666665,
+        "p50": 1.342,
+        "p95": 6.397,
+        "p99": 20.739
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 480452608,
+      "step": "catalogue",
+      "ui_ms": {
+        "mean": 4.0744,
+        "p50": 0.802,
+        "p95": 19.587,
+        "p99": 53.699
+      }
+    },
+    {
+      "frames": 175,
+      "over_budget": 48,
+      "raster_ms": {
+        "mean": 10.84072,
+        "p50": 2.034,
+        "p95": 37.384,
+        "p99": 62.951
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 489259008,
+      "step": "primary-navigation",
+      "ui_ms": {
+        "mean": 2.6091028571428567,
+        "p50": 1.807,
+        "p95": 4.407,
+        "p99": 41.589
+      }
+    },
+    {
+      "frames": 54,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 1.5133703703703705,
+        "p50": 1.165,
+        "p95": 2.451,
+        "p99": 8.226
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 499175424,
+      "step": "reader-open-scroll",
+      "ui_ms": {
+        "mean": 2.003111111111111,
+        "p50": 0.933,
+        "p95": 8.643,
+        "p99": 27.251
+      }
+    },
+    {
+      "frames": 81,
+      "over_budget": 6,
+      "raster_ms": {
+        "mean": 1.287962962962963,
+        "p50": 1.089,
+        "p95": 2.045,
+        "p99": 7.193
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 511594496,
+      "step": "chapter-and-paper",
+      "ui_ms": {
+        "mean": 3.975530864197531,
+        "p50": 0.763,
+        "p95": 20.825,
+        "p99": 34.99
+      }
+    },
+    {
+      "frames": 33,
+      "over_budget": 6,
+      "raster_ms": {
+        "mean": 3.867212121212121,
+        "p50": 1.452,
+        "p95": 19.046,
+        "p99": 19.102
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 520564736,
+      "step": "teacher-submit-stream",
+      "ui_ms": {
+        "mean": 4.8445757575757575,
+        "p50": 1.328,
+        "p95": 28.209,
+        "p99": 32.195
+      }
+    },
+    {
+      "frames": 50,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 2.0185,
+        "p50": 1.39,
+        "p95": 6.305,
+        "p99": 15.751
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 515772416,
+      "step": "teacher-evidence",
+      "ui_ms": {
+        "mean": 2.69034,
+        "p50": 1.443,
+        "p95": 14.429,
+        "p99": 25.232
+      }
+    },
+    {
+      "frames": 78,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 2.0354358974358973,
+        "p50": 1.385,
+        "p95": 7.316,
+        "p99": 9.082
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 509911040,
+      "step": "practice-navigation",
+      "ui_ms": {
+        "mean": 2.9090128205128205,
+        "p50": 0.838,
+        "p95": 14.774,
+        "p99": 28.226
+      }
+    },
+    {
+      "frames": 68,
+      "over_budget": 7,
+      "raster_ms": {
+        "mean": 2.117779411764706,
+        "p50": 1.33,
+        "p95": 5.159,
+        "p99": 19.388
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 536776704,
+      "step": "submission-result-analytics",
+      "ui_ms": {
+        "mean": 4.052147058823529,
+        "p50": 1.125,
+        "p95": 19.71,
+        "p99": 50.055
+      }
+    },
+    {
+      "frames": 97,
+      "over_budget": 8,
+      "raster_ms": {
+        "mean": 1.3213505154639174,
+        "p50": 1.061,
+        "p95": 2.165,
+        "p99": 7.722
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 519368704,
+      "step": "appearance",
+      "ui_ms": {
+        "mean": 6.265587628865979,
+        "p50": 0.838,
+        "p95": 44.483,
+        "p99": 124.153
+      }
+    },
+    {
+      "frames": 33,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 1.0007575757575757,
+        "p50": 0.793,
+        "p95": 2.371,
+        "p99": 4.139
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 525742080,
+      "step": "pdf",
+      "ui_ms": {
+        "mean": 3.208060606060606,
+        "p50": 1.726,
+        "p95": 18.946,
+        "p99": 22.018
+      }
+    },
+    {
+      "frames": 19,
+      "over_budget": 0,
+      "raster_ms": {
+        "mean": 0.969421052631579,
+        "p50": 0.922,
+        "p95": 1.696,
+        "p99": 1.696
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 520749056,
+      "step": "pdf-return",
+      "ui_ms": {
+        "mean": 3.681631578947368,
+        "p50": 3.66,
+        "p95": 12.507,
+        "p99": 12.507
+      }
+    },
+    {
+      "frames": 0,
+      "over_budget": 0,
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 508551168,
+      "step": "background-and-resume"
+    },
+    {
+      "frames": 2526,
+      "over_budget": 51,
+      "raster_ms": {
+        "mean": 2.1214184481393508,
+        "p50": 1.397,
+        "p95": 4.958,
+        "p99": 19.69
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 532033536,
+      "step": "sign-out-and-isolation",
+      "ui_ms": {
+        "mean": 1.2719707046714173,
+        "p50": 1.014,
+        "p95": 1.661,
+        "p99": 6.84
+      }
+    }
+  ],
+  "framework_error_steps": [],
+  "idle_frames_2s": 0,
+  "observed_platform_background": true,
+  "source": "1b0f2c58990919de077b4bd308c38dd5a11d5ab3",
+  "steps_started": [
+    "launch-auth",
+    "dashboard",
+    "catalogue",
+    "primary-navigation",
+    "reader-open-scroll",
+    "chapter-and-paper",
+    "teacher-submit-stream",
+    "teacher-evidence",
+    "practice-navigation",
+    "submission-result-analytics",
+    "appearance",
+    "pdf",
+    "pdf-return",
+    "background-and-resume",
+    "sign-out-and-isolation"
+  ],
+  "tutor_partial_updates": 1
+}
