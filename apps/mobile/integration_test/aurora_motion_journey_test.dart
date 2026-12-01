@@ -8,9 +8,12 @@ import 'dart:ui' show FramePhase, PlatformDispatcher;
 import 'package:adhyay/app/app.dart';
 import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart';
+import 'package:adhyay/features/practice/presentation/result_screen.dart';
 import 'package:adhyay/features/tutor/application/teacher_controller.dart';
 import 'package:adhyay/main.dart' as app;
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show debugProfileLayoutsEnabled;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,11 @@ const capture = bool.fromEnvironment('ADHYAY_UI06_CAPTURE');
 const trace = bool.fromEnvironment('ADHYAY_UI06_TRACE');
 const traceStage = String.fromEnvironment('ADHYAY_UI06_TRACE_STAGE');
 const nativeLifecycle = bool.fromEnvironment('ADHYAY_UI06_NATIVE_LIFECYCLE');
+const practiceBenchmark = bool.fromEnvironment('ADHYAY_UI06_PRACTICE_BENCH');
+const benchmarkLightweight = bool.fromEnvironment(
+  'ADHYAY_UI06_BENCH_LIGHTWEIGHT',
+);
+const profileWidgets = bool.fromEnvironment('ADHYAY_UI06_PROFILE_WIDGETS');
 
 /// Run against the seeded loopback API and Firebase emulator on a disposable device.
 /// Use the same defines and test body on either side of a performance change.
@@ -45,6 +53,9 @@ void main() {
     await prefs.clear();
     await prefs.setString('settings.locale', 'en');
     await prefs.setString('settings.theme_mode', 'dark');
+    if (practiceBenchmark && benchmarkLightweight) {
+      await prefs.setBool('settings.lightweight', true);
+    }
 
     final frames = <FrameTiming>[];
     final steps = <({String name, int start, int end, int rss})>[];
@@ -55,10 +66,18 @@ void main() {
     );
 
     Future<void> traceAction(Future<void> Function() action) async {
-      final timeline = await binding.traceTimeline(
-        action,
-        streams: ['Dart', 'Embedder', 'GC'],
-      );
+      final oldBuilds = debugProfileBuildsEnabledUserWidgets;
+      final oldLayouts = debugProfileLayoutsEnabled;
+      final timeline = await binding.traceTimeline(() async {
+        debugProfileBuildsEnabledUserWidgets = profileWidgets;
+        debugProfileLayoutsEnabled = profileWidgets;
+        try {
+          await action();
+        } finally {
+          debugProfileBuildsEnabledUserWidgets = oldBuilds;
+          debugProfileLayoutsEnabled = oldLayouts;
+        }
+      }, streams: ['Dart', 'Embedder', 'GC']);
       final file = File(
         '${Directory.systemTemp.path}/adhyay-ui06-timeline.json',
       );
@@ -153,6 +172,52 @@ void main() {
       await waitFor(find.text('Open chapter'));
     }
 
+    Future<void> practiceRounds() async {
+      for (var run = 0; run <= 5; run++) {
+        final label = run == 0 ? 'warmup' : 'round-$run';
+        await nav('Home');
+        await phase('$label/practice', () async {
+          await phase('$label/tab', () => nav('Practice'));
+          await phase('$label/entry', () async {
+            await tap(find.text('Start practice'));
+            await waitFor(find.textContaining('Question 1 of'));
+          });
+          await phase('$label/answer-1', () {
+            return tap(find.byType(RadioListTile<String>).first);
+          });
+          await phase('$label/next', () => tap(find.text('Next')));
+          await phase('$label/answer-2', () {
+            return tap(find.byType(RadioListTile<String>).at(1));
+          });
+          await phase('$label/review', () => tap(find.text('Review answers')));
+          await phase('$label/edit', () => tap(find.text('Question 1')));
+          await phase('$label/review-again', () {
+            return tap(find.text('Review answers'));
+          });
+        });
+        await phase('$label/open-confirmation', () async {
+          await tap(find.text('Submit answers'));
+          expect(find.byType(AlertDialog), findsOneWidget);
+        });
+        await phase('$label/submit', () async {
+          await tester.tap(
+            find
+                .descendant(
+                  of: find.byType(AlertDialog),
+                  matching: find.text('Submit answers'),
+                )
+                .hitTestable(),
+          );
+          await waitFor(find.byType(ResultScreen));
+        });
+        await phase('$label/result', () async {
+          await waitFor(find.textContaining(RegExp(r'^\d+ of \d+ correct$')));
+          await tester.pumpAndSettle();
+        });
+        await tap(find.text('Back to practice'));
+      }
+    }
+
     var streamingUpdates = 0;
     Future<void> journey() async {
       await phase('launch-auth', () async {
@@ -174,6 +239,10 @@ void main() {
       });
       await phase('dashboard', () async => nav('Learn'));
       await phase('catalogue', selectCatalogue);
+      if (practiceBenchmark) {
+        await practiceRounds();
+        return;
+      }
       await shot('library');
       await phase('primary-navigation', () async {
         await nav('Home');
@@ -409,7 +478,7 @@ void main() {
       } else {
         await journey();
       }
-      if (nativeLifecycle) await verifyAccountLifecycle();
+      if (nativeLifecycle && !practiceBenchmark) await verifyAccountLifecycle();
     } finally {
       await Future<void>.delayed(const Duration(seconds: 1));
       for (final step in steps) {
@@ -417,17 +486,20 @@ void main() {
           final at = frame.timestampInMicroseconds(FramePhase.vsyncStart);
           return at >= step.start && at < step.end;
         }).toList();
-        debugPrint(
+        debugPrintSynchronously(
           'ADHYAY_UI06_SAMPLE:${jsonEncode({'step': step.name, 'refresh_reported_hz': hz, 'frames': sample.length, if (sample.isNotEmpty) 'ui_ms': stats(sample.map((f) => f.buildDuration)), if (sample.isNotEmpty) 'raster_ms': stats(sample.map((f) => f.rasterDuration)), 'over_budget': sample.where((f) => f.buildDuration.inMicroseconds > budget || f.rasterDuration.inMicroseconds > budget).length, 'rss_bytes_after_step': step.rss})}',
         );
-        if (trace && step.name == traceStage) {
+        if ((trace && step.name == traceStage) ||
+            (practiceBenchmark && step.name.contains('/'))) {
           for (final frame in sample) {
             final timing = [
               frame.timestampInMicroseconds(FramePhase.vsyncStart),
               frame.buildDuration.inMicroseconds,
               frame.rasterDuration.inMicroseconds,
             ];
-            debugPrint('ADHYAY_UI06_FRAME:${jsonEncode(timing)}');
+            debugPrintSynchronously(
+              'ADHYAY_UI06_FRAME:${jsonEncode(practiceBenchmark ? [step.name, ...timing] : timing)}',
+            );
           }
         }
       }
@@ -437,7 +509,7 @@ void main() {
     debugPrint('ADHYAY_UI06_IDLE:${frames.length - beforeIdle}');
     debugPrint('ADHYAY_UI06_STREAM_UPDATES:$streamingUpdates');
     expect(frames, isNotEmpty);
-    expect(streamingUpdates, greaterThan(0));
+    if (!practiceBenchmark) expect(streamingUpdates, greaterThan(0));
     expect(frameworkError ?? tester.takeException(), isNull);
   });
 }
