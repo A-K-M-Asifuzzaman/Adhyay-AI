@@ -34,8 +34,12 @@ def font(path, size, weight):
 
 
 def diamond(d, cx, cy, r, fill=None, outline=None, width=1):
-    d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=fill,
-              outline=outline, width=width)
+    d.polygon(
+        [(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)],
+        fill=fill,
+        outline=outline,
+        width=width,
+    )
 
 
 def woven_field(d, w, h, step, r, colour, fade_from):
@@ -55,8 +59,15 @@ def icon(size=1024) -> Image.Image:
     # Woven band under the glyph, like the band under every page title.
     band_y = int(size * 0.80)
     for i in range(9):
-        diamond(d, int(size * (0.18 + i * 0.08)), band_y, size // 40,
-                fill=MARIGOLD if i % 2 == 0 else None, outline=MARIGOLD, width=size // 200 + 1)
+        diamond(
+            d,
+            int(size * (0.18 + i * 0.08)),
+            band_y,
+            size // 40,
+            fill=MARIGOLD if i % 2 == 0 else None,
+            outline=MARIGOLD,
+            width=size // 200 + 1,
+        )
     f = font(FONT, int(size * 0.62), 800)
     box = d.textbbox((0, 0), "অ", font=f)
     gw, gh = box[2] - box[0], box[3] - box[1]
