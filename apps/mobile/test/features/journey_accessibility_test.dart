@@ -334,7 +334,7 @@ void main() {
         expect(
           tester.hasRunningAnimations,
           isFalse,
-          reason: 'three ripples, then rest',
+          reason: 'the waypoint settles',
         );
       },
     );

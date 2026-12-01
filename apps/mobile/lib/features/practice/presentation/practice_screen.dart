@@ -424,7 +424,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
                     dimension: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      value: auroraReducedMotion(context) ? .4 : null,
+                      value: auroraLoadingValue(context),
                     ),
                   )
                 : const Icon(Icons.play_arrow),

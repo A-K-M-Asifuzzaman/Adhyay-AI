@@ -129,6 +129,35 @@ void main() {
     expect(enabled(tester, 'Zoom out'), isTrue);
   });
 
+  testWidgets('zoom ticks keep the authorized base image subtree stable', (
+    tester,
+  ) async {
+    final pdf = await openViewer(tester);
+    final image = find
+        .descendant(
+          of: find.byType(PdfZoomViewer),
+          matching: find.byType(Image),
+        )
+        .first;
+    final base = tester.widget<Image>(image);
+    final requests = pdf.requests.length;
+    await tester.tap(find.byTooltip('Zoom in'));
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 24));
+      expect(tester.widget<Image>(image), same(base));
+      expect(pdf.requests, hasLength(requests));
+    }
+    expect(level(tester), isNot('100%'));
+    await tester.pumpAndSettle();
+    expect(level(tester), '150%');
+    expect(
+      pdf.requests,
+      hasLength(requests + 1),
+      reason: 'one settled detail tile',
+    );
+  });
+
   testWidgets('a two-finger pinch zooms the page', (tester) async {
     final pdf = await openViewer(tester);
     final centre = tester.getCenter(find.byType(InteractiveViewer));

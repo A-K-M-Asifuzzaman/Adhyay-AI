@@ -323,6 +323,7 @@ class _Review extends ConsumerWidget {
         .length;
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: AuroraMotion.sheet.style(context),
       builder: (context) => Consumer(
         builder: (context, ref, _) {
           final setAccess = ref
@@ -467,7 +468,7 @@ class _Review extends ConsumerWidget {
                   dimension: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    value: auroraReducedMotion(context) ? .4 : null,
+                    value: auroraLoadingValue(context),
                   ),
                 )
               : const Icon(Icons.send),

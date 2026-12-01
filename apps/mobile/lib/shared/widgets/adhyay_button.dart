@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../design/aurora/aurora_motion.dart';
+
 enum AdhyayButtonVariant { primary, secondary, quiet }
 
 /// The single button component. One primary button per view.
@@ -28,9 +30,14 @@ class AdhyayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = loading ? null : onPressed;
     final leading = loading
-        ? const SizedBox.square(
+        ? SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: ExcludeSemantics(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                value: auroraLoadingValue(context),
+              ),
+            ),
           )
         : (icon == null ? null : Icon(icon, size: 20));
     final text = Text(label, textAlign: TextAlign.center);

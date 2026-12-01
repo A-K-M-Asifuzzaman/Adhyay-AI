@@ -60,9 +60,7 @@ Future<void> showReadingAppearance(BuildContext context) =>
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      sheetAnimationStyle: auroraReducedMotion(context)
-          ? AnimationStyle.noAnimation
-          : null,
+      sheetAnimationStyle: AuroraMotion.sheet.style(context),
       builder: (_) => const _ReaderAppearanceSheet(),
     );
 

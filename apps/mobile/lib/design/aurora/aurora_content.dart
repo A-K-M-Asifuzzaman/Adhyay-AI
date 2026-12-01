@@ -363,7 +363,7 @@ class _AuroraAssistantOrbState extends State<AuroraAssistantOrb>
     with SingleTickerProviderStateMixin {
   late final AnimationController _loop = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3600),
+    duration: AuroraMotion.ambientCycle,
   );
 
   @override
@@ -381,8 +381,8 @@ class _AuroraAssistantOrbState extends State<AuroraAssistantOrb>
   AuroraOrbState? _playing;
 
   void _sync() {
-    if (auroraReducedMotion(context)) {
-      _playing = null;
+    if (!auroraMotionActive(context)) {
+      _playing = widget.state;
       _loop
         ..stop()
         ..value = 0.5;
@@ -691,10 +691,7 @@ Future<T?> showAuroraModalSheet<T>(
     backgroundColor: Colors.transparent,
     barrierColor: t.scrim,
     elevation: 0,
-    sheetAnimationStyle: AnimationStyle(
-      duration: auroraReducedMotion(context) ? Duration.zero : t.motionSlow,
-      curve: t.ease,
-    ),
+    sheetAnimationStyle: AuroraMotion.extended.style(context),
     builder: (context) =>
         AuroraModalSheet(title: title, child: builder(context)),
   );

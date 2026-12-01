@@ -123,6 +123,9 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text('Zoom page'));
     expect(find.byType(PdfZoomViewer), findsOneWidget);
+    await tester.tap(find.byTooltip('Zoom in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
     backend.revoked = true;
     stateOf(tester).read(catalogueEpochProvider.notifier).bump();
     await tester.pumpAndSettle();

@@ -228,9 +228,7 @@ class _LearningContext extends ConsumerWidget {
       side: BorderSide(color: p.border),
     );
     return ExpansionTile(
-      expansionAnimationStyle: auroraReducedMotion(context)
-          ? AnimationStyle.noAnimation
-          : null,
+      expansionAnimationStyle: AuroraMotion.feedback.style(context),
       shape: shape,
       collapsedShape: shape,
       backgroundColor: p.surface,
@@ -464,7 +462,7 @@ class _Sending extends ConsumerWidget {
                           ? CircularProgressIndicator(
                               strokeWidth: 2.5,
                               // Reduced motion: a static ring instead of a spinner.
-                              value: auroraReducedMotion(context) ? 0.4 : null,
+                              value: auroraLoadingValue(context),
                             )
                           : Icon(
                               Icons.radio_button_unchecked,

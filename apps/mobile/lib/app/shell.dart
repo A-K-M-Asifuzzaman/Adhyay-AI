@@ -57,7 +57,6 @@ class AppShell extends StatelessWidget {
       (Icons.quiz_outlined, Icons.quiz, l10n.tabPractice),
     ];
     final tokens = AuroraTokens.of(context);
-    final reduced = auroraReducedMotion(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= railBreakpoint;
@@ -121,9 +120,9 @@ class AppShell extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     child: NavigationBar(
                       backgroundColor: Colors.transparent,
-                      animationDuration: reduced
-                          ? Duration.zero
-                          : tokens.motionBase,
+                      animationDuration: AuroraMotion.navigation.duration(
+                        context,
+                      ),
                       height: barHeight(context, [
                         for (final (_, _, l) in destinations) l,
                       ]),

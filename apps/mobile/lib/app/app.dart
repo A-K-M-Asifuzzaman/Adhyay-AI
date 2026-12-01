@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/content/access_refresh.dart';
 import '../core/settings/settings.dart';
+import '../design/aurora/aurora_motion.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 import 'theme/theme.dart';
@@ -131,9 +132,9 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
       theme: lightweight ? AdhyayApp._lightweightDay : AdhyayApp._light,
       darkTheme: lightweight ? AdhyayApp._lightweightNight : AdhyayApp._dark,
       themeMode: settings.themeMode,
-      themeAnimationDuration: reduceMotion
+      themeAnimationDuration: reduceMotion || _covered
           ? Duration.zero
-          : const Duration(milliseconds: 200),
+          : AuroraMotion.themeChange,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -166,12 +167,18 @@ class PrivacyCover extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Stack(
+      fit: StackFit.expand,
       children: [
-        ExcludeSemantics(
-          excluding: covered,
-          child: ExcludeFocus(
+        // Keep authorization listeners running without painting or focusing the
+        // navigator behind the cover. TickerMode would pause Riverpod consumers.
+        Offstage(
+          offstage: covered,
+          child: ExcludeSemantics(
             excluding: covered,
-            child: AbsorbPointer(absorbing: covered, child: child),
+            child: ExcludeFocus(
+              excluding: covered,
+              child: AbsorbPointer(absorbing: covered, child: child),
+            ),
           ),
         ),
         if (covered)

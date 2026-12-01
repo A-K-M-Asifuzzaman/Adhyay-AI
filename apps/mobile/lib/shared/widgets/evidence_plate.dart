@@ -137,9 +137,7 @@ class EvidencePlate extends StatelessWidget {
           ),
           if (credit != Credit.unavailable) ...[
             ExpansionTile(
-              expansionAnimationStyle: auroraReducedMotion(context)
-                  ? AnimationStyle.noAnimation
-                  : null,
+              expansionAnimationStyle: AuroraMotion.feedback.style(context),
               shape: const Border(),
               collapsedShape: const Border(),
               tilePadding: EdgeInsets.zero,

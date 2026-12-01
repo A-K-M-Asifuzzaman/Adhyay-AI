@@ -207,7 +207,7 @@ class _AuroraPressableState extends State<AuroraPressable> {
       if (_focused) WidgetState.focused,
       if (widget.selected ?? false) WidgetState.selected,
     };
-    final still = auroraReducedMotion(context);
+    final duration = AuroraMotion.feedback.duration(context);
     return Semantics(
       button: widget.button,
       enabled: _enabled,
@@ -236,12 +236,12 @@ class _AuroraPressableState extends State<AuroraPressable> {
           onTapUp: (_) => setState(() => _pressed = false),
           onTap: _enabled ? _activate : null,
           child: AnimatedScale(
-            scale: _pressed && !still ? 0.97 : 1,
-            duration: t.motionFast,
-            curve: t.ease,
+            scale: _pressed && duration != Duration.zero ? 0.97 : 1,
+            duration: duration,
+            curve: AuroraMotion.feedback.curve(context),
             child: AnimatedOpacity(
               opacity: _enabled ? 1 : 0.45,
-              duration: still ? Duration.zero : t.motionFast,
+              duration: duration,
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(

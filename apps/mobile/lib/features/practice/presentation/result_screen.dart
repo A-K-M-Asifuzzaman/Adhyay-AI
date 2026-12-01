@@ -207,11 +207,11 @@ class _ScoreSummary extends StatelessWidget {
         ],
       ],
     );
+    final duration = AuroraMotion.progress.duration(context);
     Widget ring(double value) => TweenAnimationBuilder<double>(
-      tween: Tween(begin: auroraReducedMotion(context) ? value : 0, end: value),
-      duration: auroraReducedMotion(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 320),
+      tween: Tween(begin: duration == Duration.zero ? value : 0, end: value),
+      duration: duration,
+      curve: AuroraMotion.progress.curve(context),
       builder: (context, progress, _) => SizedBox.square(
         dimension: 82,
         child: CircularProgressIndicator(

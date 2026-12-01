@@ -96,7 +96,9 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
     with SingleTickerProviderStateMixin {
   late final TransformationController _transform;
   late final AnimationController _animation;
-  Animation<Matrix4>? _tween;
+  Matrix4Tween? _tween;
+  Duration _zoomDuration = Duration.zero;
+  Curve _zoomCurve = Curves.linear;
   Size _viewport = Size.zero;
   Rect _page = Rect.zero;
   Rect? _region;
@@ -106,14 +108,28 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
   @override
   void initState() {
     super.initState();
-    _transform = TransformationController()..addListener(_onTransform);
-    _animation =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 220),
-        )..addListener(() {
-          if (_tween case final tween?) _transform.value = tween.value;
-        });
+    _transform = TransformationController();
+    _animation = AnimationController(vsync: this)
+      ..addListener(() {
+        if (_tween case final tween?) {
+          _transform.value = tween.transform(
+            _zoomCurve.transform(_animation.value),
+          );
+        }
+      });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _zoomDuration = AuroraMotion.spatial.duration(context);
+    _zoomCurve = AuroraMotion.spatial.curve(context);
+    if (_zoomDuration == Duration.zero && _animation.isAnimating) {
+      _animation.stop();
+      _transform.value = _tween!.end!;
+      _tween = null;
+      _region = visibleRegion(_transform.value, _viewport, _page);
+    }
   }
 
   @override
@@ -123,23 +139,28 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
     super.dispose();
   }
 
-  void _onTransform() => setState(() {});
-
   /// A new view: drop the old detail tile, request one for what is visible now.
-  void _settle() => setState(
-    () => _region = visibleRegion(_transform.value, _viewport, _page),
-  );
+  void _settle() =>
+      _setRegion(visibleRegion(_transform.value, _viewport, _page));
+
+  void _setRegion(Rect? region) {
+    if (_region != region) setState(() => _region = region);
+  }
 
   Future<void> _zoomTo(double scale) async {
     final target = zoomAroundCentre(_transform.value, scale, _viewport);
-    setState(() => _region = null);
-    if (auroraReducedMotion(context)) {
+    _setRegion(null);
+    if (_zoomDuration == Duration.zero) {
       _transform.value = target;
     } else {
-      _tween = Matrix4Tween(begin: _transform.value, end: target).animate(
-        CurvedAnimation(parent: _animation, curve: Curves.easeOutCubic),
-      );
-      await _animation.forward(from: 0);
+      _tween = Matrix4Tween(begin: _transform.value, end: target);
+      _animation.duration = _zoomDuration;
+      try {
+        await _animation.forward(from: 0).orCancel;
+      } on TickerCanceled {
+        return;
+      }
+      _tween = null;
     }
     if (mounted) _settle();
   }
@@ -162,7 +183,6 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
-    final percent = localDigits(context, (_scale * 100).round());
     return Scaffold(
       appBar: AppBar(title: Text(l10n.pageLabel(widget.pageName))),
       body: Column(
@@ -180,7 +200,7 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
                     transform: _transform,
                     region: _region,
                     onLaidOut: (page) => _page = page,
-                    onStart: () => setState(() => _region = null),
+                    onStart: () => _setRegion(null),
                     onEnd: _settle,
                   ),
                 );
@@ -199,46 +219,57 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
                   horizontal: Space.md,
                   vertical: Space.xs,
                 ),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: Space.sm,
-                  children: [
-                    if (widget.showDemo) const DemoBadge(),
-                    IconButton(
-                      tooltip: l10n.zoomOut,
-                      onPressed: _nextOut == null
-                          ? null
-                          : () => _zoomTo(_nextOut!),
-                      icon: const Icon(Icons.zoom_out),
-                    ),
-                    Semantics(
-                      liveRegion: true,
-                      label: l10n.zoomLevelSemantics(percent),
-                      child: ExcludeSemantics(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 56),
-                          child: Text(
-                            l10n.zoomLevel(percent),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleSmall,
+                // InteractiveViewer owns the transform. Only the controls need
+                // the live zoom value; the page and attribution do not rebuild.
+                child: ValueListenableBuilder<Matrix4>(
+                  valueListenable: _transform,
+                  builder: (context, transform, _) {
+                    final percent = localDigits(
+                      context,
+                      (transform.getMaxScaleOnAxis() * 100).round(),
+                    );
+                    return Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: Space.sm,
+                      children: [
+                        if (widget.showDemo) const DemoBadge(),
+                        IconButton(
+                          tooltip: l10n.zoomOut,
+                          onPressed: _nextOut == null
+                              ? null
+                              : () => _zoomTo(_nextOut!),
+                          icon: const Icon(Icons.zoom_out),
+                        ),
+                        Semantics(
+                          liveRegion: true,
+                          label: l10n.zoomLevelSemantics(percent),
+                          child: ExcludeSemantics(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 56),
+                              child: Text(
+                                l10n.zoomLevel(percent),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.zoomIn,
-                      onPressed: _nextIn == null
-                          ? null
-                          : () => _zoomTo(_nextIn!),
-                      icon: const Icon(Icons.zoom_in),
-                    ),
-                    TextButton.icon(
-                      onPressed: _scale > 1.01 ? () => _zoomTo(1) : null,
-                      icon: const Icon(Icons.fit_screen_outlined),
-                      label: Text(l10n.zoomReset),
-                    ),
-                  ],
+                        IconButton(
+                          tooltip: l10n.zoomIn,
+                          onPressed: _nextIn == null
+                              ? null
+                              : () => _zoomTo(_nextIn!),
+                          icon: const Icon(Icons.zoom_in),
+                        ),
+                        TextButton.icon(
+                          onPressed: _scale > 1.01 ? () => _zoomTo(1) : null,
+                          icon: const Icon(Icons.fit_screen_outlined),
+                          label: Text(l10n.zoomReset),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
