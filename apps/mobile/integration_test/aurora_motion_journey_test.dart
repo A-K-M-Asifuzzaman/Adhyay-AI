@@ -225,11 +225,13 @@ void main() {
           },
         );
         try {
+          if (capture) await tap(find.byType(TextField));
           await tester.enterText(
             find.byType(TextField),
             'Describe the two changes of state.',
           );
           await tester.pump();
+          if (capture) await tester.pumpAndSettle();
           await shot('teacher-keyboard');
           await tap(find.byTooltip('Send question'));
           await waitFor(find.text('From 2 pages of the book'));

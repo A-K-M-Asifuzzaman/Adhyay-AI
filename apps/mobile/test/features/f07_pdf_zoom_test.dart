@@ -198,6 +198,15 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Zoom in'));
       await tester.pumpAndSettle();
+      final viewer = find.byType(InteractiveViewer);
+      final transform = tester
+          .widget<InteractiveViewer>(viewer)
+          .transformationController!;
+      final beforePan = transform.value.getTranslation();
+      await tester.drag(viewer, const Offset(75, 45));
+      await tester.pumpAndSettle();
+      expect(transform.value.getTranslation(), isNot(beforePan));
+      expect(level(tester), '150%');
       await tester.tap(find.byType(CloseButton));
       await tester.pumpAndSettle();
       expect(find.byType(PdfZoomViewer), findsNothing);
