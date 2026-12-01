@@ -9,6 +9,44 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get libraryCollection => 'অরোরা পাঠসংগ্রহ';
+
+  @override
+  String get libraryNoClasses => 'এখন কোনো শ্রেণি পাওয়া যাচ্ছে না';
+
+  @override
+  String get libraryReadingPosition => 'তোমার সংরক্ষিত পড়ার অবস্থান';
+
+  @override
+  String get readerAppearance => 'পড়ার রূপ';
+
+  @override
+  String get readerContents => 'সূচিপত্র';
+
+  @override
+  String get readerFollowApp => 'অ্যাপের মতো';
+
+  @override
+  String get readerWarmPaper => 'উষ্ণ কাগজ';
+
+  @override
+  String get readerLargerText => 'পড়ার অক্ষর বড় করো';
+
+  @override
+  String get readerOpenSpacing => 'লাইনের ফাঁক বাড়াও';
+
+  @override
+  String get offlineRevalidate =>
+      'এই ডিভাইসের ডাউনলোড যাচাই করতে ইন্টারনেটে সংযোগ করো।';
+
+  @override
+  String get offlineWithdrawalPending =>
+      'অনুমতি প্রত্যাহার করা হয়েছে। স্থানীয় ফাইল সরানো এখনো বাকি।';
+
+  @override
+  String get offlineAccessWithdrawn => 'এই কপিটি এখন আর অফলাইনে পড়া যাবে না।';
+
+  @override
   String get appName => 'অধ্যায়';
 
   @override

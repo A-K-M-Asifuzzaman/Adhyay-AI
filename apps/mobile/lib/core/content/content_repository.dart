@@ -567,19 +567,20 @@ ApiContentRepository? _apiRepository(Ref ref) =>
       _ => null,
     };
 
-final gradesProvider = FutureProvider<List<int>>(
-  (ref) async => await _apiRepository(ref)?.grades() ?? const [],
-);
+final gradesProvider = FutureProvider<List<int>>((ref) async {
+  ref.watch(catalogueEpochProvider);
+  return await _apiRepository(ref)?.grades() ?? const [];
+});
 
 final subjectsProvider =
     FutureProvider.family<
       List<({String id, String title})>,
       ({int grade, String medium})
-    >(
-      (ref, key) async =>
-          await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
-          const [],
-    );
+    >((ref, key) async {
+      ref.watch(catalogueEpochProvider);
+      return await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
+          const [];
+    });
 
 final activeBookProvider = FutureProvider<Book>((ref) {
   ref.watch(catalogueEpochProvider);
@@ -654,6 +655,40 @@ final bookOutlineProvider = FutureProvider<BookOutline>((ref) async {
         ),
     ],
   );
+});
+
+/// Riverpod can retain data inside a loading state during an explicit refresh.
+extension CurrentAuthorization<T> on AsyncValue<T> {
+  AsyncValue<T> get withoutRetainedData =>
+      isLoading ? const AsyncLoading() : this;
+}
+
+/// Presentation join only. The existing repository remains the authorization authority.
+final currentOutlineProvider = Provider<AsyncValue<BookOutline>>((ref) {
+  final owner = ref.watch(sessionOwnerProvider);
+  final gateway = ref.watch(usesApiProvider)
+      ? ref.watch(authGatewayProvider)
+      : null;
+  final active = ref.watch(activeBookProvider).withoutRetainedData;
+  final outline = ref.watch(bookOutlineProvider).withoutRetainedData;
+  if (owner == null || (gateway != null && gateway.currentUid != owner)) {
+    return const AsyncLoading();
+  }
+  if (active case AsyncError(:final error, :final stackTrace)) {
+    return AsyncError(error, stackTrace);
+  }
+  if (active.isLoading) return const AsyncLoading();
+  if (outline.isLoading || outline.hasError) return outline;
+  final book = active.asData?.value;
+  final match = outline.asData?.value.book;
+  if (book == null ||
+      match == null ||
+      book.id != match.id ||
+      book.revisionId != match.revisionId ||
+      book.offlineSince != match.offlineSince) {
+    return const AsyncLoading();
+  }
+  return outline;
 });
 
 /// "Try again" for anything built on the catalogue: drops the whole chain, including the

@@ -10,6 +10,9 @@ import '../../../core/content/pdf_page_renderer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/states.dart';
+import '../../../shared/widgets/source_credit.dart';
+import '../../../shared/widgets/notices.dart';
+import '../../../design/aurora/aurora_motion.dart';
 
 /// Zoom steps for the buttons; pinching moves freely between the ends.
 const zoomSteps = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0];
@@ -70,12 +73,20 @@ Matrix4 zoomAroundCentre(Matrix4 current, double scale, Size viewport) {
 /// engine (PDFKit or PdfRenderer) from the same verified PDF, so text stays sharp without
 /// rasterising the whole page at the zoomed size. Zoom belongs to this page only.
 class PdfZoomViewer extends StatefulWidget {
-  const PdfZoomViewer({super.key, required this.page, required this.pageName});
+  const PdfZoomViewer({
+    super.key,
+    required this.page,
+    required this.pageName,
+    this.attribution,
+    this.showDemo = false,
+  });
 
   final SourcePage page;
 
   /// Localised page name ("D-8").
   final String pageName;
+  final String? attribution;
+  final bool showDemo;
 
   @override
   State<PdfZoomViewer> createState() => _PdfZoomViewerState();
@@ -122,7 +133,7 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
   Future<void> _zoomTo(double scale) async {
     final target = zoomAroundCentre(_transform.value, scale, _viewport);
     setState(() => _region = null);
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (auroraReducedMotion(context)) {
       _transform.value = target;
     } else {
       _tween = Matrix4Tween(begin: _transform.value, end: target).animate(
@@ -193,6 +204,7 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: Space.sm,
                   children: [
+                    if (widget.showDemo) const DemoBadge(),
                     IconButton(
                       tooltip: l10n.zoomOut,
                       onPressed: _nextOut == null
@@ -231,6 +243,22 @@ class _PdfZoomViewerState extends State<PdfZoomViewer>
               ),
             ),
           ),
+          if (widget.attribution case final attribution?)
+            SafeArea(
+              top: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .18,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.lg,
+                    vertical: Space.sm,
+                  ),
+                  child: SourceCredit(attribution),
+                ),
+              ),
+            ),
         ],
       ),
     );

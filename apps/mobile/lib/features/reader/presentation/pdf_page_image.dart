@@ -7,6 +7,7 @@ import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/content_repository.dart';
 import '../../../core/content/pdf_page_renderer.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -68,7 +69,7 @@ class PdfPageImage extends ConsumerWidget {
         );
         return SizedBox(
           width: width,
-          child: switch (rendered) {
+          child: switch (rendered.withoutRetainedData) {
             AsyncData(:final value) => Container(
               decoration: frame,
               clipBehavior: Clip.antiAlias,
@@ -77,7 +78,6 @@ class PdfPageImage extends ConsumerWidget {
                 child: Image.memory(
                   value.png,
                   fit: BoxFit.contain,
-                  gaplessPlayback: true,
                   semanticLabel: l10n.sourceImageLabel(pageName),
                 ),
               ),

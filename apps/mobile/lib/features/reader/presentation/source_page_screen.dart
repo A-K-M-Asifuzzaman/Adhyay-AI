@@ -12,6 +12,7 @@ import '../../../core/content/text_spans.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
@@ -53,6 +54,9 @@ final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, Str
     // An original page opened from the reader, which only shows the active book.
     final active = await ref.watch(activeBookProvider.future);
     final page = await repository.page(pageId!, active.revisionId);
+    if (!_holds(active, page)) {
+      throw const ApiException(ApiErrorCode.versionMismatch);
+    }
     return (page: page, cited: null, canonical: null, book: active);
   }
   final answered = _citedInAnswer(ref, citationId);
@@ -65,7 +69,7 @@ final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, Str
     (answered?.cited ?? canonical).revisionId,
   );
   // Only current data: in error, `.value` would still hold the previous class's book.
-  final active = switch (ref.read(activeBookProvider)) {
+  final active = switch (ref.read(activeBookProvider).withoutRetainedData) {
     AsyncData(:final value) => value,
     _ => null,
   };
@@ -96,8 +100,52 @@ class SourcePageScreen extends ConsumerWidget {
     final key = (pageId, citationId);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sourceTitle)),
-      body: switch (ref.watch(_sourceProvider(key))) {
-        AsyncData(:final value) => _SourceLayout(source: value),
+      body: switch (ref.watch(_sourceProvider(key)).withoutRetainedData) {
+        AsyncData(:final value) => _SourceLayout(
+          source: value,
+          onZoom: () {
+            final initial = value.page;
+            Navigator.of(context, rootNavigator: true).push(
+              PageRouteBuilder<void>(
+                fullscreenDialog: true,
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: Duration.zero,
+                pageBuilder: (_, _, _) => Consumer(
+                  builder: (context, ref, _) {
+                    final current = ref
+                        .watch(_sourceProvider(key))
+                        .withoutRetainedData;
+                    final source = current.asData?.value;
+                    final page = source?.page;
+                    if (page != null &&
+                        source != null &&
+                        _samePage(initial, page) &&
+                        pdfPermitted(page) &&
+                        _sourceCredit(source) != Credit.unavailable) {
+                      return PdfZoomViewer(
+                        page: page,
+                        pageName: _pageName(context, page),
+                        showDemo: _sourceCredit(source) == Credit.demonstration,
+                        attribution: _sourceCredit(source) == Credit.credited
+                            ? page.attribution
+                            : null,
+                      );
+                    }
+                    return Scaffold(
+                      appBar: AppBar(title: Text(l10n.sourceTitle)),
+                      body: current.isLoading
+                          ? LoadingState(label: l10n.sourceRendering)
+                          : const SingleChildScrollView(
+                              padding: EdgeInsets.all(Space.gutter),
+                              child: SourceUnavailable(),
+                            ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        ),
         AsyncError(:final error) => SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
           child:
@@ -127,22 +175,39 @@ class SourcePageScreen extends ConsumerWidget {
   }
 }
 
+bool _samePage(SourcePage before, SourcePage now) =>
+    before.id == now.id &&
+    before.bookId == now.bookId &&
+    before.editionId == now.editionId &&
+    before.revisionId == now.revisionId &&
+    before.sourceSha256 == now.sourceSha256 &&
+    before.pdfPageIndex == now.pdfPageIndex;
+
+String _pageName(BuildContext context, SourcePage page) => localDigits(
+  context,
+  page.printedPageLabel ?? ((page.pdfPageIndex ?? 0) + 1),
+);
+
+Credit _sourceCredit(_Source source) => creditFor(
+  sourceKind: source.page.sourceKind,
+  attribution: source.page.attribution,
+  demonstrationBook:
+      (source.book?.isDemonstration ?? false) ||
+      source.page.provenanceStatus == 'mock',
+);
+
 class _SourceLayout extends StatelessWidget {
-  const _SourceLayout({required this.source});
+  const _SourceLayout({required this.source, required this.onZoom});
 
   final _Source source;
+  final VoidCallback onZoom;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (:book, :page, cited: citation, :canonical) = source;
     // The credit is the page's own, read from the catalogue now, not the answer's copy.
-    final credit = creditFor(
-      sourceKind: page.sourceKind,
-      attribution: page.attribution,
-      demonstrationBook:
-          (book?.isDemonstration ?? false) || page.provenanceStatus == 'mock',
-    );
+    final credit = _sourceCredit(source);
     if (credit == Credit.unavailable) {
       return const SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: Space.gutter),
@@ -155,13 +220,12 @@ class _SourceLayout extends StatelessWidget {
     final highlight = match == EvidenceMatch.matched
         ? utf16Range(page.originalText, citation!.spanStart, citation.spanEnd)
         : null;
-    final printed = page.printedPageLabel;
-    final pageName = localDigits(
-      context,
-      printed ?? ((page.pdfPageIndex ?? 0) + 1),
-    );
+    final pageName = _pageName(context, page);
     final details = <Widget>[
-      _SourceHeader(book: book, page: page),
+      AdhyayCard(
+        emphasis: true,
+        child: _SourceHeader(book: book, page: page),
+      ),
       if (credit == Credit.credited) ...[
         const SizedBox(height: Space.md),
         SourceCredit(page.attribution!),
@@ -184,14 +248,7 @@ class _SourceLayout extends StatelessWidget {
               PdfPageImage(page: page, pageName: pageName),
               const SizedBox(height: Space.sm),
               OutlinedButton.icon(
-                onPressed: () =>
-                    Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute<void>(
-                        fullscreenDialog: true,
-                        builder: (_) =>
-                            PdfZoomViewer(page: page, pageName: pageName),
-                      ),
-                    ),
+                onPressed: onZoom,
                 icon: const Icon(Icons.zoom_in),
                 label: Text(l10n.zoomOpen),
               ),

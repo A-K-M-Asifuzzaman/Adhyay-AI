@@ -17,6 +17,7 @@ class TabPage extends StatelessWidget {
     this.bottom,
     this.aside = const [],
     this.atmospheric = false,
+    this.maxContentWidth = Space.maxContentWidth,
   });
 
   /// Secondary content: beside the main column when the page is wide, after it otherwise.
@@ -29,6 +30,7 @@ class TabPage extends StatelessWidget {
   final List<Widget> children;
   final bool showProfile;
   final bool atmospheric;
+  final double maxContentWidth;
 
   /// Shown before the title, e.g. a back button on pushed pages.
   final Widget? leading;
@@ -90,7 +92,7 @@ class TabPage extends StatelessWidget {
     if (!wide) {
       return Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Space.maxContentWidth),
+          constraints: BoxConstraints(maxWidth: maxContentWidth),
           child: main,
         ),
       );

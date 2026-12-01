@@ -9,10 +9,16 @@ import '../../core/navigation/routes.dart';
 /// One section as a stop on the chapter's river. A Material ListTile, so the whole row is
 /// the 48dp+ target and its tap action reaches screen readers unchanged.
 class SectionTile extends StatelessWidget {
-  const SectionTile({super.key, required this.section, required this.current});
+  const SectionTile({
+    super.key,
+    required this.section,
+    required this.current,
+    this.onPressed,
+  });
 
   final Section section;
   final bool current;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +53,9 @@ class SectionTile extends StatelessWidget {
           ? Text(AppLocalizations.of(context).learnPdfOnly)
           : null,
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.go(Routes.section(section.chapterId, section.id)),
+      onTap:
+          onPressed ??
+          () => context.go(Routes.section(section.chapterId, section.id)),
     );
   }
 }

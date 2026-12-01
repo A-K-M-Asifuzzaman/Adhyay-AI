@@ -6,13 +6,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
+import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
+import '../../../design/aurora/aurora_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/section_tile.dart';
 import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
@@ -21,6 +24,7 @@ import '../../../shared/widgets/catalogue_problem.dart';
 import '../../../core/content/scope.dart';
 import '../../../core/progress/reading_recorder.dart';
 import '../../../core/navigation/routes.dart';
+import 'reader_appearance.dart';
 
 /// A section of the book as an editorial page: provenance first, then the structured
 /// blocks with links to each original page, then the way to ask about it.
@@ -40,24 +44,31 @@ class ReaderScreen extends ConsumerStatefulWidget {
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   late final ScrollController _scroll;
+  late final String? _owner;
+  bool _pinContents = false;
 
   @override
   void initState() {
     super.initState();
+    _owner = ref.read(sessionOwnerProvider);
     final saved = ref.read(readerPositionProvider);
     _scroll = ScrollController(
-      initialScrollOffset: saved?.sectionId == widget.sectionId
+      initialScrollOffset:
+          saved?.sectionId == widget.sectionId &&
+              saved?.chapterId == widget.chapterId
           ? saved!.offset
           : 0,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _save();
-      if (mounted) _recordOpen(ref.read(bookOutlineProvider).value);
+      if (mounted) _recordOpen(ref.read(currentOutlineProvider).asData?.value);
     });
   }
 
   void _recordOpen(BookOutline? outline) {
-    if (outline != null) {
+    if (outline != null &&
+        _locate(outline) != null &&
+        _owner == ref.read(sessionOwnerProvider)) {
       ref.read(readingRecorderProvider).opened(outline.book, widget.chapterId);
     }
   }
@@ -69,7 +80,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   void _save() {
-    if (!mounted) return;
+    if (!mounted || _owner != ref.read(sessionOwnerProvider)) return;
     ref
         .read(readerPositionProvider.notifier)
         .save(
@@ -84,71 +95,144 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final outline = ref.watch(bookOutlineProvider);
+    final outline = ref.watch(currentOutlineProvider);
+    final preferences = ref.watch(readerAppearanceProvider);
+    final outer = Theme.of(context);
+    final light =
+        preferences.paper == ReadingPaper.light ||
+        preferences.paper == ReadingPaper.warm;
+    final theme = preferences.paper == ReadingPaper.followApp
+        ? outer
+        : buildTheme(
+            light ? Brightness.light : Brightness.dark,
+            lightweight: outer.extension<AuroraTokens>()?.lightweight ?? false,
+          );
+    final paper = preferences.paper == ReadingPaper.warm
+        ? const Color(0xFFF7EEDB)
+        : theme.colorScheme.surface;
     // Opening a chapter is recorded on the server (once per session) for progress.
-    ref.listen(bookOutlineProvider, (_, next) => _recordOpen(next.value));
+    ref.listen(
+      currentOutlineProvider,
+      (_, next) => _recordOpen(next.asData?.value),
+    );
     final found = switch (outline) {
       AsyncData(:final value) => _locate(value),
       _ => null,
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          found?.chapter.title ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (found != null) ...[
+    final confirmation = found == null ? null : _confirmation(ref, found);
+    final fresh = confirmation?.asData?.value;
+    final displayed = fresh == null || found == null
+        ? null
+        : found.withSection(fresh);
+    final allowed =
+        displayed != null &&
+        creditFor(
+              sourceKind: displayed.section.sourceKind,
+              attribution: displayed.section.attribution,
+              demonstrationBook: displayed.book.isDemonstration,
+            ) !=
+            Credit.unavailable;
+    final contextChapter = allowed ? displayed.chapter : null;
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: paper,
+        appBar: AppBar(
+          backgroundColor: paper,
+          title: Text(
+            contextChapter?.title ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
             IconButton(
-              tooltip: l10n.readerAsk,
-              onPressed: () => _ask(found),
-              icon: const Icon(Icons.forum_outlined),
+              tooltip: l10n.readerAppearance,
+              onPressed: () => showReadingAppearance(context),
+              icon: const Icon(Icons.text_fields_rounded),
             ),
-            if (found.section.sourcePageIds.isNotEmpty)
+            if (allowed) ...[
               IconButton(
-                tooltip: l10n.readerOpenOriginal,
-                onPressed: () => context.push(
-                  Routes.page(found.section.sourcePageIds.first),
-                ),
-                icon: const Icon(Icons.picture_as_pdf_outlined),
+                tooltip: l10n.readerContents,
+                onPressed: _openContents,
+                icon: const Icon(Icons.list_alt_outlined),
               ),
+              IconButton(
+                tooltip: l10n.readerAsk,
+                onPressed: () => _ask(displayed),
+                icon: const Icon(Icons.forum_outlined),
+              ),
+              if (displayed.section.sourcePageIds.isNotEmpty)
+                IconButton(
+                  tooltip: l10n.readerOpenOriginal,
+                  onPressed: () => context.push(
+                    Routes.page(displayed.section.sourcePageIds.first),
+                  ),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                ),
+            ],
           ],
-        ],
-      ),
-      body: switch (outline) {
-        AsyncData() when found == null => _Padded(
-          child: EmptyState(
-            icon: Icons.search_off,
-            title: l10n.readerMissingTitle,
-            body: l10n.readerMissingBody,
-            action: OutlinedButton(
-              onPressed: () => context.go(Routes.learn),
-              child: Text(l10n.readerBackToLibrary),
+        ),
+        body: switch (outline) {
+          AsyncData() when found == null => _Padded(
+            child: EmptyState(
+              icon: Icons.search_off,
+              title: l10n.readerMissingTitle,
+              body: l10n.readerMissingBody,
+              action: OutlinedButton(
+                onPressed: () => context.go(Routes.learn),
+                child: Text(l10n.readerBackToLibrary),
+              ),
             ),
           ),
-        ),
-        // The text shown is the section as the catalogue serves it now, never the cached
-        // outline's copy: opening a section (and every refresh) asks the server again.
-        AsyncData() => switch (ref.watch(
-          freshSectionProvider((
-            chapter: widget.chapterId,
-            section: widget.sectionId,
-            revision: found!.book.revisionId,
-          )),
-        )) {
-          AsyncData(:final value) =>
-            NotificationListener<ScrollEndNotification>(
-              onNotification: (_) {
-                _save();
-                return false;
+          // The text shown is the section as the catalogue serves it now, never the cached
+          // outline's copy: opening a section (and every refresh) asks the server again.
+          AsyncData(:final value) => switch (confirmation) {
+            AsyncData() => LayoutBuilder(
+              builder: (context, box) {
+                final reading = NotificationListener<ScrollEndNotification>(
+                  onNotification: (_) {
+                    _save();
+                    return false;
+                  },
+                  child: _SectionBody(
+                    found: displayed!,
+                    controller: _scroll,
+                    onAsk: () => _ask(displayed),
+                  ),
+                );
+                if (!_pinContents || !allowed || box.maxWidth < 1000) {
+                  return reading;
+                }
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: 268,
+                      child: Material(
+                        color: Theme.of(context).colorScheme.surfaceContainer,
+                        child: _ReaderContents(
+                          outline: value,
+                          chapterId: widget.chapterId,
+                          sectionId: widget.sectionId,
+                          onSection: _openSection,
+                        ),
+                      ),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: reading),
+                  ],
+                );
               },
-              child: _SectionBody(
-                found: found.withSection(value),
-                controller: _scroll,
-                onAsk: () => _ask(found),
-              ),
             ),
+            AsyncError(:final error) => _Padded(
+              child:
+                  catalogueProblem(context, error) ??
+                  ErrorState(
+                    message: describeError(l10n, error),
+                    onRetry: () => retryCatalogue(ref),
+                  ),
+            ),
+            _ => LoadingState(label: l10n.readerOpening),
+          },
           AsyncError(:final error) => _Padded(
             child:
                 catalogueProblem(context, error) ??
@@ -159,16 +243,74 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
           _ => LoadingState(label: l10n.readerOpening),
         },
-        AsyncError(:final error) => _Padded(
-          child:
-              catalogueProblem(context, error) ??
-              ErrorState(
-                message: describeError(l10n, error),
-                onRetry: () => retryCatalogue(ref),
-              ),
-        ),
-        _ => LoadingState(label: l10n.readerOpening),
-      },
+      ),
+    );
+  }
+
+  AsyncValue<Section> _confirmation(WidgetRef ref, _Found found) => ref
+      .watch(
+        freshSectionProvider((
+          chapter: widget.chapterId,
+          section: widget.sectionId,
+          revision: found.book.revisionId,
+        )),
+      )
+      .withoutRetainedData;
+
+  void _openSection(Section section) {
+    if (section.chapterId == widget.chapterId &&
+        section.id == widget.sectionId) {
+      return;
+    }
+    context.go(Routes.section(section.chapterId, section.id));
+  }
+
+  void _openContents() {
+    if (MediaQuery.sizeOf(context).width >= 1200) {
+      setState(() => _pinContents = !_pinContents);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      // Protected titles never remain in an outgoing animation.
+      sheetAnimationStyle: AnimationStyle.noAnimation,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final outline = ref.watch(currentOutlineProvider).asData?.value;
+          final found = outline == null ? null : _locate(outline);
+          final section = found == null
+              ? null
+              : _confirmation(ref, found).asData?.value;
+          final verified =
+              section != null &&
+              outline != null &&
+              creditFor(
+                    sourceKind: section.sourceKind,
+                    attribution: section.attribution,
+                    demonstrationBook: outline.book.isDemonstration,
+                  ) !=
+                  Credit.unavailable;
+          return SizedBox(
+            height: MediaQuery.sizeOf(context).height * .67,
+            child: verified
+                ? _ReaderContents(
+                    outline: outline,
+                    chapterId: widget.chapterId,
+                    sectionId: widget.sectionId,
+                    onClose: () => Navigator.of(sheetContext).pop(),
+                    onSection: (selection) {
+                      Navigator.of(sheetContext).pop();
+                      if (mounted) _openSection(selection);
+                    },
+                  )
+                : const SourceUnavailable(),
+          );
+        },
+      ),
     );
   }
 
@@ -195,6 +337,61 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         .read(askAboutProvider.notifier)
         .ask(scopeFor(ref, found.book, found.chapter));
     context.go(Routes.teacher);
+  }
+}
+
+class _ReaderContents extends StatelessWidget {
+  const _ReaderContents({
+    required this.outline,
+    required this.chapterId,
+    required this.sectionId,
+    required this.onSection,
+    this.onClose,
+  });
+
+  final BookOutline outline;
+  final String chapterId, sectionId;
+  final ValueChanged<Section> onSection;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l10n.readerContents, style: text.headlineSmall),
+              ),
+            ),
+            if (onClose != null)
+              IconButton(
+                onPressed: onClose,
+                tooltip: MaterialLocalizations.of(context).closeButtonLabel,
+                icon: const Icon(Icons.close),
+              ),
+          ],
+        ),
+        for (final (chapter, sections) in outline.chapters) ...[
+          const SizedBox(height: Space.lg),
+          Semantics(
+            header: true,
+            child: Text(chapter.title, style: text.titleMedium),
+          ),
+          for (final section in sections)
+            SectionTile(
+              section: section,
+              current: chapter.id == chapterId && section.id == sectionId,
+              onPressed: () => onSection(section),
+            ),
+        ],
+      ],
+    );
   }
 }
 
@@ -246,6 +443,11 @@ class _SectionBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final p = context.palette;
+    final preferences = ref.watch(readerAppearanceProvider);
+    final prose = readingStyle(p).copyWith(
+      fontSize: preferences.largerText ? 22 : 19,
+      height: preferences.openSpacing ? 2.02 : 1.75,
+    );
     final glossary = ref.watch(glossaryProvider).value ?? const [];
     final section = found.section;
     final blocks = section.blocks;
@@ -354,13 +556,13 @@ class _SectionBody extends ConsumerWidget {
           ),
           ContentBlock.paragraph => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
-            child: GlossaryText(block.text, glossary: glossary),
+            child: GlossaryText(block.text, glossary: glossary, style: prose),
           ),
           // pdf_fallback and any kind this client does not know: show the original page
           // (wide: it is in the panel already, so only its text is repeated here).
           _ when wide => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
-            child: Text(block.text, style: readingStyle(p)),
+            child: Text(block.text, style: prose),
           ),
           _ => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
@@ -533,10 +735,16 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
 /// Paragraph text with glossary terms marked. Any text is safe: no terms, repeated terms
 /// and overlapping terms all render (definitions are listed after the section).
 class GlossaryText extends StatelessWidget {
-  const GlossaryText(this.text, {super.key, this.glossary = const []});
+  const GlossaryText(
+    this.text, {
+    super.key,
+    this.glossary = const [],
+    this.style,
+  });
 
   final String text;
   final List<GlossaryEntry> glossary;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -560,7 +768,10 @@ class GlossaryText extends StatelessWidget {
       at = end;
     }
     if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
-    return Text.rich(TextSpan(children: spans, style: readingStyle(p)));
+    // Normal Unicode line breaking keeps the canonical text and glossary offsets intact.
+    return Text.rich(
+      TextSpan(children: spans, style: style ?? readingStyle(p)),
+    );
   }
 }
 
@@ -576,7 +787,9 @@ class _PageMarker extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final page = ref
         .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
-        .value;
+        .withoutRetainedData
+        .asData
+        ?.value;
     final label = page?.printedPageLabel;
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -613,7 +826,9 @@ class _OriginalPageSlot extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final page = ref
         .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
-        .value;
+        .withoutRetainedData
+        .asData
+        ?.value;
     final index = page?.pdfPageIndex;
     final name = localDigits(
       context,

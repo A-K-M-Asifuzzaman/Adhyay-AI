@@ -9,6 +9,45 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get libraryCollection => 'Aurora reading collection';
+
+  @override
+  String get libraryNoClasses => 'No classes available';
+
+  @override
+  String get libraryReadingPosition => 'Your saved reading position';
+
+  @override
+  String get readerAppearance => 'Reading appearance';
+
+  @override
+  String get readerContents => 'Table of contents';
+
+  @override
+  String get readerFollowApp => 'Follow app';
+
+  @override
+  String get readerWarmPaper => 'Warm paper';
+
+  @override
+  String get readerLargerText => 'Larger reading text';
+
+  @override
+  String get readerOpenSpacing => 'More space between lines';
+
+  @override
+  String get offlineRevalidate =>
+      'Connect to the internet to verify downloads on this device.';
+
+  @override
+  String get offlineWithdrawalPending =>
+      'Access has been withdrawn. Removal of local files is pending.';
+
+  @override
+  String get offlineAccessWithdrawn =>
+      'This copy is no longer available offline.';
+
+  @override
   String get appName => 'Adhyay';
 
   @override

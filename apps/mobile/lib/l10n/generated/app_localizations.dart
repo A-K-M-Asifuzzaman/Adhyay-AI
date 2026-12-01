@@ -98,6 +98,78 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @libraryCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora reading collection'**
+  String get libraryCollection;
+
+  /// No description provided for @libraryNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes available'**
+  String get libraryNoClasses;
+
+  /// No description provided for @libraryReadingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved reading position'**
+  String get libraryReadingPosition;
+
+  /// No description provided for @readerAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading appearance'**
+  String get readerAppearance;
+
+  /// No description provided for @readerContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents'**
+  String get readerContents;
+
+  /// No description provided for @readerFollowApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow app'**
+  String get readerFollowApp;
+
+  /// No description provided for @readerWarmPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm paper'**
+  String get readerWarmPaper;
+
+  /// No description provided for @readerLargerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger reading text'**
+  String get readerLargerText;
+
+  /// No description provided for @readerOpenSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'More space between lines'**
+  String get readerOpenSpacing;
+
+  /// No description provided for @offlineRevalidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to verify downloads on this device.'**
+  String get offlineRevalidate;
+
+  /// No description provided for @offlineWithdrawalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Access has been withdrawn. Removal of local files is pending.'**
+  String get offlineWithdrawalPending;
+
+  /// No description provided for @offlineAccessWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy is no longer available offline.'**
+  String get offlineAccessWithdrawn;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

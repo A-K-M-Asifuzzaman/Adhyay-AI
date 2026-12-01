@@ -111,6 +111,8 @@ class RightsLedger {
   bool isWithdrawn(String? revisionId) =>
       revisionId != null && _withdrawn.containsKey(revisionId);
 
+  bool get hasWithdrawals => _withdrawn.isNotEmpty;
+
   /// Withdrawn revisions whose files are not yet confirmed deleted.
   Iterable<String> get pendingDeletion => [
     for (final MapEntry(:key, :value) in _withdrawn.entries)
