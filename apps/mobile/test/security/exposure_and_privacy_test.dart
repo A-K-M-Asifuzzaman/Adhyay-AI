@@ -3,7 +3,10 @@
 // "revoked" is the server refusing it. Measurements print as `MEASURED …` lines.
 import 'dart:io';
 
+import 'package:adhyay/app/shell.dart';
 import 'package:adhyay/core/content/access_refresh.dart';
+import 'package:adhyay/features/account/presentation/profile_screen.dart';
+import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -198,6 +201,23 @@ void main() {
   });
 
   group('app-switcher privacy', () {
+    testWidgets('account routes cannot animate an outgoing learner surface', (
+      tester,
+    ) async {
+      await pumpBackend(tester, RevocableBackend());
+      Duration transitionOf<T extends Widget>() =>
+          ModalRoute.of(tester.element(find.byType(T)))!.transitionDuration;
+
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      expect(transitionOf<AppShell>(), Duration.zero);
+      await tapVisible(tester, find.byTooltip('Profile and settings'));
+      expect(transitionOf<ProfileScreen>(), Duration.zero);
+      await tapVisible(tester, find.text('Sign out'));
+      expect(transitionOf<SignInScreen>(), Duration.zero);
+      expect(find.text('From 2 pages of the book'), findsNothing);
+    });
+
     Future<void> covers(WidgetTester tester, Finder content) async {
       expect(content, findsWidgets);
       final semantics = tester.ensureSemantics();

@@ -45,6 +45,7 @@ void main() {
 
     final frames = <FrameTiming>[];
     final steps = <({String name, int start, int end, int rss})>[];
+    Object? frameworkError;
     SchedulerBinding.instance.addTimingsCallback(frames.addAll);
     addTearDown(
       () => SchedulerBinding.instance.removeTimingsCallback(frames.addAll),
@@ -58,6 +59,11 @@ void main() {
         debugPrint('ADHYAY_UI06_STEP:$name');
         await action();
       } finally {
+        final error = tester.takeException();
+        if (error != null) {
+          debugPrint('ADHYAY_UI06_FRAMEWORK_ERROR:$name');
+          frameworkError ??= error;
+        }
         task.finish();
         steps.add((
           name: name,
@@ -294,6 +300,11 @@ void main() {
         expect(find.text('150%'), findsOneWidget);
       });
       await shot('pdf-zoom');
+      await phase('pdf-return', () async {
+        await tap(find.byType(CloseButton));
+        await back();
+        await waitFor(find.byTooltip('Table of contents'));
+      });
     }
 
     final hz = PlatformDispatcher.instance.views.first.display.refreshRate;
@@ -343,6 +354,6 @@ void main() {
     debugPrint('ADHYAY_UI06_STREAM_UPDATES:$streamingUpdates');
     expect(frames, isNotEmpty);
     expect(streamingUpdates, greaterThan(0));
-    expect(tester.takeException(), isNull);
+    expect(frameworkError ?? tester.takeException(), isNull);
   });
 }

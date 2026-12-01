@@ -41,9 +41,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       return atSignIn ? Routes.home : null;
     },
     routes: [
-      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: Routes.signIn,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const SignInScreen(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        // This root page can contain any authenticated branch during sign-out.
+        pageBuilder: (_, state, shell) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: AppShell(shell: shell),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -162,7 +172,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.profile,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const ProfileScreen(),
+        ),
+      ),
     ],
     // Unknown deep links land on Home rather than an error page.
     onException: (context, state, router) => router.go(Routes.home),
