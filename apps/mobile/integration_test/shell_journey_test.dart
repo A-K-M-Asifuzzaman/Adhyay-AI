@@ -34,7 +34,7 @@ void main() {
     const tabs = [
       ('Home', 'How a lesson works', 'home'),
       ('Learn', 'Your library', 'learn'),
-      ('AI Teacher', 'Ask about a page you are reading', 'teacher'),
+      ('AI Teacher', "What are you curious about?", 'teacher'),
       ('Practice', 'No practice sets yet', 'practice'),
     ];
 

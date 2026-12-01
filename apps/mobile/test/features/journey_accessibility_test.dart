@@ -109,6 +109,8 @@ void main() {
       await activate('Ask about this section');
       expect(find.byType(TeacherScreen), findsOneWidget);
 
+      await tester.ensureVisible(find.text(grounded));
+      await tester.pumpAndSettle();
       await activate(grounded);
       await activate('Send question');
       expect(find.text('Sources'), findsOneWidget);

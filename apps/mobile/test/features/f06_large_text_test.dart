@@ -69,7 +69,7 @@ void main() {
     (tester) async {
       await pumpApp(tester, size: smallPhone, textScale: 2, prefs: bn);
       await go(tester, Routes.teacher);
-      final scope = find.textContaining('খোঁজা হচ্ছে');
+      final scope = find.text('পাঠের প্রসঙ্গ');
       expect(scope, findsOneWidget);
       // It begins on the first screen, above the question composer (the rest scrolls).
       // With the full notice it started below the composer, out of sight.
@@ -117,7 +117,7 @@ void main() {
   testWidgets('summary text still takes the full 200% scale', (tester) async {
     await pumpApp(tester, textScale: 2);
     await go(tester, Routes.teacher);
-    final summary = find.text('Demonstration: prepared answers, not live AI.');
+    final summary = find.text('Demo: prepared answers, no live AI.');
     final style = tester.widget<Text>(summary).style!;
     final scaled = MediaQuery.textScalerOf(
       tester.element(summary),

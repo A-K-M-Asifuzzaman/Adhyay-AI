@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
+
 import 'package:adhyay/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -7,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Bundled self-authored content only. Run on an isolated simulator installation.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('library, chapter selection, reading appearance and native PDF', (
     tester,
   ) async {
@@ -24,11 +28,14 @@ void main() {
     addTearDown(
       () => SchedulerBinding.instance.removeTimingsCallback(timings.addAll),
     );
-    Future<void> tap(Finder finder) async {
+    Future<void> tap(String target, Finder finder) async {
+      final task = TimelineTask()
+        ..start('reader step', arguments: {'target': target});
       await tester.ensureVisible(finder);
       await tester.pumpAndSettle();
       await tester.tap(finder);
       await tester.pumpAndSettle(const Duration(milliseconds: 16));
+      task.finish();
     }
 
     Future<void> shot(String name) async {
@@ -36,46 +43,67 @@ void main() {
       await Future<void>.delayed(const Duration(seconds: 3));
     }
 
-    await tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await shot('library');
-    await tap(find.text('Open chapter'));
-    await shot('reader-dark');
-    await tap(find.byTooltip('Table of contents'));
-    await shot('contents');
-    await tap(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('১.২ সালোকসংশ্লেষণ'),
-      ),
-    );
-    await tap(find.byTooltip('Reading appearance'));
-    await tap(find.text('Warm paper'));
-    await tap(find.text('Close'));
-    await shot('reader-warm');
-    await tester.fling(
-      find.byType(ListView).hitTestable().first,
-      const Offset(0, -310),
-      750,
-    );
-    await tester.pumpAndSettle();
-    await tap(find.byTooltip('Open original page'));
-    final zoom = find.text('Zoom page');
-    if (zoom.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        zoom,
-        240,
-        scrollable: find.byType(Scrollable).hitTestable().first,
+    Future<void> readJourney() async {
+      await tap(
+        'Learn tab',
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
       );
+      await shot('library');
+      await tap('open chapter', find.text('Open chapter'));
+      await shot('reader-dark');
+      await tap('table of contents', find.byTooltip('Table of contents'));
+      await shot('contents');
+      await tap(
+        'choose photosynthesis',
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('১.২ সালোকসংশ্লেষণ'),
+        ),
+      );
+      await tap('reading appearance', find.byTooltip('Reading appearance'));
+      await tap('warm paper', find.text('Warm paper'));
+      await tap('close appearance', find.text('Close'));
+      await shot('reader-warm');
+      final scroll = TimelineTask()..start('reader scroll');
+      await tester.fling(
+        find.byType(ListView).hitTestable().first,
+        const Offset(0, -310),
+        750,
+      );
+      await tester.pumpAndSettle();
+      scroll.finish();
+      await tap('open original page', find.byTooltip('Open original page'));
+      final zoom = find.text('Zoom page');
+      if (zoom.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          zoom,
+          240,
+          scrollable: find.byType(Scrollable).hitTestable().first,
+        );
+      }
+      await tap('open PDF zoom', zoom);
+      await tap('zoom in', find.byTooltip('Zoom in'));
+      expect(find.text('150%'), findsOneWidget);
+      await shot('pdf-zoom');
     }
-    await tap(zoom);
-    await tap(find.byTooltip('Zoom in'));
-    expect(find.text('150%'), findsOneWidget);
-    await shot('pdf-zoom');
+
+    if (const bool.fromEnvironment('ADHYAY_READER_TRACE')) {
+      final timeline = await binding.traceTimeline(
+        readJourney,
+        streams: ['Dart', 'Embedder', 'GC'],
+      );
+      final file = File(
+        '${Directory.systemTemp.path}/adhyay-reader-timeline.json',
+      );
+      await file.writeAsString(jsonEncode(timeline.toJson()));
+      debugPrint('ADHYAY_READER_TRACE:${file.path}');
+      await Future<void>.delayed(const Duration(seconds: 5));
+    } else {
+      await readJourney();
+    }
 
     String summary(Iterable<Duration> values) {
       final micros = values.map((duration) => duration.inMicroseconds).toList()

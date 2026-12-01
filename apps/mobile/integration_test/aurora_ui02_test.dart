@@ -43,7 +43,7 @@ void main() {
     debugPrint('AURORA_UI02_READY');
     await Future<void>.delayed(const Duration(seconds: 3));
     await visit('Learn', 'Your library');
-    await visit('AI Teacher', 'Ask about a page you are reading');
+    await visit('AI Teacher', "What are you curious about?");
     await visit('Practice', 'No practice sets yet');
     await visit('Home', 'Your study grove');
     final homeScroll = find.byType(CustomScrollView).hitTestable().first;

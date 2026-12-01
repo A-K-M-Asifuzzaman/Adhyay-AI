@@ -159,10 +159,23 @@ class DemoTutorRepository implements TutorRepository {
   }
 
   /// Prepared questions to offer as suggestions.
-  static Future<List<String>> suggestions(DemoBundle bundle) async => [
-    for (final s in (bundle.tutor['suggestions'] as List? ?? const []))
-      s as String,
-  ];
+  static List<String> suggestions(DemoBundle bundle, String chapterId) {
+    final pages = {
+      for (final section in bundle.sections)
+        if (section.chapterId == chapterId) ...section.sourcePageIds,
+    };
+    final examples = (bundle.tutor['questions'] as List).map(asJson);
+    if (!examples.any((entry) {
+      final answer = TutorAnswer.fromJson(asJson(entry['answer']));
+      return answer.citations.isNotEmpty &&
+          answer.citations.every(
+            (citation) => pages.contains(citation.sourcePageId),
+          );
+    })) {
+      return const [];
+    }
+    return (bundle.tutor['suggestions'] as List? ?? const []).cast<String>();
+  }
 }
 
 /// Contract tutor flow: create (or reuse) a session for the scope, post the turn, then read
@@ -354,9 +367,11 @@ final tutorRepositoryProvider = Provider<TutorRepository>((ref) {
   return DemoTutorRepository(() => ref.read(demoBundleProvider.future));
 });
 
-final tutorSuggestionsProvider = FutureProvider<List<String>>((ref) async {
-  if (ref.watch(usesApiProvider)) return const [];
-  return DemoTutorRepository.suggestions(
-    await ref.watch(demoBundleProvider.future),
-  );
-});
+final tutorSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<String>, String>((ref, chapterId) async {
+      if (ref.watch(usesApiProvider)) return const [];
+      return DemoTutorRepository.suggestions(
+        await ref.watch(demoBundleProvider.future),
+        chapterId,
+      );
+    });

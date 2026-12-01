@@ -128,11 +128,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teacherTitle => 'AI Teacher';
 
   @override
-  String get teacherEmptyTitle => 'Ask about a page you are reading';
+  String get teacherWorkspace => 'Aurora Intelligence';
+
+  @override
+  String get teacherWorkspaceDemo => 'Demo: prepared answers, no live AI.';
+
+  @override
+  String get teacherContext => 'Learning context';
+
+  @override
+  String get teacherChangeContext => 'Change chapter';
+
+  @override
+  String get teacherCheckingAccess => 'Checking access to this answer…';
+
+  @override
+  String get teacherInspectEvidence => 'Read the excerpt';
+
+  @override
+  String get teacherFollowUp => 'Ask a follow-up';
+
+  @override
+  String get photoLocalOnly => 'Private on this device';
+
+  @override
+  String get teacherEmptyTitle => 'What are you curious about?';
 
   @override
   String get teacherEmptyBody =>
-      'Answers will cite the textbook page they come from. When the book does not cover a question, your teacher will say so.';
+      'Ask about your chapter and follow the answer back to the book. If the chapter doesn’t cover it, your teacher will say so.';
 
   @override
   String get teacherComposerLabel => 'Your question';

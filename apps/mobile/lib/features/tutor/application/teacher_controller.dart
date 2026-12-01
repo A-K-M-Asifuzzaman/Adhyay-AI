@@ -73,6 +73,8 @@ class TeacherState {
     this.draft = '',
     this.scope,
     this.turn = const TurnIdle(),
+    this.checkingAnswer = false,
+    this.answerUnavailable = false,
   });
 
   /// Unsent text in the composer. Held in memory only: it survives tab switches but is
@@ -80,13 +82,23 @@ class TeacherState {
   final String draft;
   final TutorScope? scope;
   final TurnState turn;
+  final bool checkingAnswer;
+  final bool answerUnavailable;
 
-  TeacherState copyWith({String? draft, TutorScope? scope, TurnState? turn}) =>
-      TeacherState(
-        draft: draft ?? this.draft,
-        scope: scope ?? this.scope,
-        turn: turn ?? this.turn,
-      );
+  TeacherState copyWith({
+    String? draft,
+    TutorScope? scope,
+    TurnState? turn,
+    bool? checkingAnswer,
+    bool? answerUnavailable,
+  }) => TeacherState(
+    draft: draft ?? this.draft,
+    scope: scope ?? this.scope,
+    turn: turn ?? this.turn,
+    checkingAnswer: checkingAnswer ?? (turn == null && this.checkingAnswer),
+    answerUnavailable:
+        answerUnavailable ?? (turn == null && this.answerUnavailable),
+  );
 }
 
 /// Rebuilt from empty whenever the signed-in learner changes; the previous learner's
@@ -96,24 +108,32 @@ class TeacherController extends Notifier<TeacherState> {
   /// returns; that is expected, so those futures are ignored.
   StreamSubscription<TutorEvent>? _subscription;
   TutorAttempt? _active;
+  Object? _accessCheck;
 
   @override
   TeacherState build() {
     ref.watch(sessionOwnerProvider);
     // A new learner: stop the previous learner's question so none of it is sent or shown.
     ref.onDispose(() {
+      _accessCheck = null;
       _active?.stop();
       _subscription?.cancel().ignore();
     });
     // The server refused the answer's book: its text and quotes come off the screen.
     ref.listen(refusedRevisionsProvider, (_, refused) {
+      if (state.turn case TurnSending(
+        :final attempt,
+      ) when refused.contains(attempt.scope.book.revisionId)) {
+        cancel();
+        _withdraw();
+      }
       if (state.turn case TurnAnswered(:final answer, :final book)) {
         final revisions = {
           book?.revisionId,
           for (final c in answer.citations) c.revisionId,
         };
         if (revisions.any(refused.contains)) {
-          state = state.copyWith(turn: const TurnIdle());
+          _withdraw();
         }
       }
     });
@@ -180,6 +200,8 @@ class TeacherController extends Notifier<TeacherState> {
   Future<void> reverify() async {
     final turn = state.turn;
     if (turn is! TurnAnswered || turn.attempt == null) return;
+    final check = _accessCheck = Object();
+    if (turn.protected) state = state.copyWith(checkingAnswer: true);
     TutorAnswer? fresh;
     Object? failure;
     try {
@@ -189,13 +211,20 @@ class TeacherController extends Notifier<TeacherState> {
     } on ApiException catch (e) {
       failure = e;
     }
-    if (!ref.mounted || !identical(state.turn, turn)) return; // stale reply
-    if (failure case ApiException(:final serverUnreachable)) {
-      if (serverUnreachable && !turn.protected) return;
-      state = state.copyWith(turn: const TurnIdle());
+    if (!ref.mounted ||
+        !identical(_accessCheck, check) ||
+        !identical(state.turn, turn)) {
       return;
     }
-    if (fresh == null) return;
+    if (failure case ApiException(:final serverUnreachable)) {
+      if (serverUnreachable && !turn.protected) return;
+      _withdraw();
+      return;
+    }
+    if (fresh == null) {
+      if (turn.protected) _withdraw();
+      return;
+    }
     state = state.copyWith(
       turn: TurnAnswered(
         turn.question,
@@ -207,6 +236,9 @@ class TeacherController extends Notifier<TeacherState> {
       ),
     );
   }
+
+  void _withdraw() =>
+      state = state.copyWith(turn: const TurnIdle(), answerUnavailable: true);
 
   /// Puts the last question back into the composer for editing.
   void editLastQuestion() {
@@ -220,42 +252,49 @@ class TeacherController extends Notifier<TeacherState> {
   void _run(TutorAttempt attempt) {
     _subscription?.cancel().ignore();
     _active = attempt;
+    final epochAtStart = ref.read(catalogueEpochProvider);
     state = state.copyWith(turn: TurnSending(attempt, null));
     _subscription = ref
         .read(tutorRepositoryProvider)
         .ask(attempt)
         .listen(
-          (event) => _late(attempt)
-              ? null
-              : state = state.copyWith(
-                  turn: switch (event) {
-                    TutorStage(:final stage) => TurnSending(
-                      attempt,
-                      stage,
-                      partial: _partial,
-                    ),
-                    TutorPartial(:final text) => TurnSending(
-                      attempt,
-                      _stage,
-                      partial: text,
-                    ),
-                    TutorCompleted(:final answer, :final isMock) =>
-                      TurnAnswered(
-                        attempt.question,
-                        answer,
-                        isMock: isMock,
-                        book: attempt.scope.book,
-                        attempt: attempt,
-                        verifiedAt: DateTime.now(),
-                      ),
-                  },
+          (event) {
+            if (_late(attempt)) return;
+            state = state.copyWith(
+              turn: switch (event) {
+                TutorStage(:final stage) => TurnSending(
+                  attempt,
+                  stage,
+                  partial: _partial,
                 ),
+                TutorPartial(:final text) => TurnSending(
+                  attempt,
+                  _stage,
+                  partial: text,
+                ),
+                TutorCompleted(:final answer, :final isMock) => TurnAnswered(
+                  attempt.question,
+                  answer,
+                  isMock: isMock,
+                  book: attempt.scope.book,
+                  attempt: attempt,
+                  verifiedAt: DateTime.now(),
+                ),
+              },
+            );
+            // A refresh during streaming must apply to the terminal external answer too.
+            if (state.turn case TurnAnswered(
+              protected: true,
+            ) when ref.read(catalogueEpochProvider) != epochAtStart) {
+              unawaited(reverify());
+            }
+          },
           onError: (Object error) => _late(attempt)
               ? null
               : state = state.copyWith(turn: TurnFailed(attempt, error)),
           onDone: () {
             // A stream that ends without an answer is a broken response, not success.
-            if (state.turn is TurnSending) {
+            if (!_late(attempt) && state.turn is TurnSending) {
               state = state.copyWith(
                 turn: TurnFailed(
                   attempt,

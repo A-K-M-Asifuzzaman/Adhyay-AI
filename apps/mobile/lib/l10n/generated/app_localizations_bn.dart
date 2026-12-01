@@ -128,6 +128,31 @@ class AppLocalizationsBn extends AppLocalizations {
   String get teacherTitle => 'এআই শিক্ষক';
 
   @override
+  String get teacherWorkspace => 'অরোরা ইন্টেলিজেন্স';
+
+  @override
+  String get teacherWorkspaceDemo => 'প্রদর্শনী: প্রস্তুত উত্তর, লাইভ নয়।';
+
+  @override
+  String get teacherContext => 'পাঠের প্রসঙ্গ';
+
+  @override
+  String get teacherChangeContext => 'অধ্যায় বদলাও';
+
+  @override
+  String get teacherCheckingAccess =>
+      'এই উত্তর দেখানোর অনুমতি যাচাই করা হচ্ছে…';
+
+  @override
+  String get teacherInspectEvidence => 'উদ্ধৃতি পড়ো';
+
+  @override
+  String get teacherFollowUp => 'আরও প্রশ্ন করো';
+
+  @override
+  String get photoLocalOnly => 'শুধু এই ডিভাইসে';
+
+  @override
   String get teacherEmptyTitle => 'যে পৃষ্ঠা পড়ছ তা নিয়ে প্রশ্ন করো';
 
   @override

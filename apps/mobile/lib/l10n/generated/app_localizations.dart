@@ -320,16 +320,64 @@ abstract class AppLocalizations {
   /// **'AI Teacher'**
   String get teacherTitle;
 
+  /// No description provided for @teacherWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora Intelligence'**
+  String get teacherWorkspace;
+
+  /// No description provided for @teacherWorkspaceDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: prepared answers, no live AI.'**
+  String get teacherWorkspaceDemo;
+
+  /// No description provided for @teacherContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning context'**
+  String get teacherContext;
+
+  /// No description provided for @teacherChangeContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Change chapter'**
+  String get teacherChangeContext;
+
+  /// No description provided for @teacherCheckingAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking access to this answer…'**
+  String get teacherCheckingAccess;
+
+  /// No description provided for @teacherInspectEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the excerpt'**
+  String get teacherInspectEvidence;
+
+  /// No description provided for @teacherFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a follow-up'**
+  String get teacherFollowUp;
+
+  /// No description provided for @photoLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Private on this device'**
+  String get photoLocalOnly;
+
   /// No description provided for @teacherEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask about a page you are reading'**
+  /// **'What are you curious about?'**
   String get teacherEmptyTitle;
 
   /// No description provided for @teacherEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Answers will cite the textbook page they come from. When the book does not cover a question, your teacher will say so.'**
+  /// **'Ask about your chapter and follow the answer back to the book. If the chapter doesn’t cover it, your teacher will say so.'**
   String get teacherEmptyBody;
 
   /// No description provided for @teacherComposerLabel.

@@ -16,7 +16,7 @@ void main() {
 
     for (final (tab, title) in [
       ('Learn', 'Your library'),
-      ('AI Teacher', 'Ask about a page you are reading'),
+      ('AI Teacher', "What are you curious about?"),
       ('Practice', 'No practice sets yet'),
       ('Home', 'How a lesson works'),
     ]) {

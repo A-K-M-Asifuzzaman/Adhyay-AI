@@ -129,6 +129,10 @@ void main() {
           exposed,
           lessThanOrEqualTo(accessFreshness + accessDeadline + step),
         );
+        expect(find.text('Checking access to this answer…'), findsOneWidget);
+        await tester.pump(accessDeadline + step);
+        expect(find.text('Checking access to this answer…'), findsNothing);
+        expect(find.text('From 2 pages of the book'), findsNothing);
       },
     );
 
