@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -18,6 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const capture = bool.fromEnvironment('ADHYAY_UI06_CAPTURE');
 const trace = bool.fromEnvironment('ADHYAY_UI06_TRACE');
+const traceStage = String.fromEnvironment('ADHYAY_UI06_TRACE_STAGE');
+const nativeLifecycle = bool.fromEnvironment('ADHYAY_UI06_NATIVE_LIFECYCLE');
 
 /// Run against the seeded loopback API and Firebase emulator on a disposable device.
 /// Use the same defines and test body on either side of a performance change.
@@ -51,13 +54,29 @@ void main() {
       () => SchedulerBinding.instance.removeTimingsCallback(frames.addAll),
     );
 
+    Future<void> traceAction(Future<void> Function() action) async {
+      final timeline = await binding.traceTimeline(
+        action,
+        streams: ['Dart', 'Embedder', 'GC'],
+      );
+      final file = File(
+        '${Directory.systemTemp.path}/adhyay-ui06-timeline.json',
+      );
+      await file.writeAsString(jsonEncode(timeline.toJson()));
+      debugPrint('ADHYAY_UI06_TRACE:${file.path}');
+    }
+
     Future<void> phase(String name, Future<void> Function() action) async {
       final start = Timeline.now;
       final task = TimelineTask()
         ..start('Aurora journey', arguments: {'step': name});
       try {
         debugPrint('ADHYAY_UI06_STEP:$name');
-        await action();
+        if (trace && name == traceStage) {
+          await traceAction(action);
+        } else {
+          await action();
+        }
       } finally {
         final error = tester.takeException();
         if (error != null) {
@@ -109,6 +128,31 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 1400));
     }
 
+    Future<void> createLearner() async {
+      await waitFor(find.byType(SignInScreen));
+      final fields = find.byType(TextFormField);
+      await waitFor(fields);
+      final learner = Random.secure().nextInt(1 << 32).toRadixString(16);
+      await tester.enterText(fields.first, 'motion-$learner@example.test');
+      await tester.enterText(fields.at(1), 'demo-pass-$learner');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tap(find.text('Create account'));
+      await waitFor(find.text('Choose your class'));
+    }
+
+    Future<void> selectCatalogue() async {
+      await tap(find.text('Choose class and subject'));
+      await tap(find.text('Class 6'));
+      await tap(find.text('English'));
+      await tap(
+        find.descendant(
+          of: find.byType(ChooseBookScreen),
+          matching: find.byType(ListTile),
+        ),
+      );
+      await waitFor(find.text('Open chapter'));
+    }
+
     var streamingUpdates = 0;
     Future<void> journey() async {
       await phase('launch-auth', () async {
@@ -126,29 +170,10 @@ void main() {
           await waitFor(signOut);
           await tester.tap(signOut);
         }
-        await waitFor(find.byType(SignInScreen));
-        final fields = find.byType(TextFormField);
-        await waitFor(fields);
-        final learner = Random.secure().nextInt(1 << 32).toRadixString(16);
-        await tester.enterText(fields.first, 'motion-$learner@example.test');
-        await tester.enterText(fields.at(1), 'demo-pass-$learner');
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tap(find.text('Create account'));
-        await waitFor(find.text('Choose your class'));
+        await createLearner();
       });
       await phase('dashboard', () async => nav('Learn'));
-      await phase('catalogue', () async {
-        await tap(find.text('Choose class and subject'));
-        await tap(find.text('Class 6'));
-        await tap(find.text('English'));
-        await tap(
-          find.descendant(
-            of: find.byType(ChooseBookScreen),
-            matching: find.byType(ListTile),
-          ),
-        );
-        await waitFor(find.text('Open chapter'));
-      });
+      await phase('catalogue', selectCatalogue);
       await shot('library');
       await phase('primary-navigation', () async {
         await nav('Home');
@@ -225,15 +250,23 @@ void main() {
       });
 
       await phase('practice-navigation', () async {
+        Timeline.instantSync('Practice: open branch');
         await nav('Practice');
+        Timeline.instantSync('Practice: start attempt');
         await tap(find.text('Start practice'));
         await waitFor(find.textContaining('Question 1 of'));
+        Timeline.instantSync('Practice: choose first answer');
         await tap(find.byType(RadioListTile<String>).first);
         await shot('practice-choice');
+        Timeline.instantSync('Practice: next');
         await tap(find.text('Next'));
+        Timeline.instantSync('Practice: choose second answer');
         await tap(find.byType(RadioListTile<String>).at(1));
+        Timeline.instantSync('Practice: review');
         await tap(find.text('Review answers'));
+        Timeline.instantSync('Practice: edit');
         await tap(find.text('Question 1'));
+        Timeline.instantSync('Practice: review again');
         await tap(find.text('Review answers'));
       });
       await shot('practice-review');
@@ -301,9 +334,56 @@ void main() {
       });
       await shot('pdf-zoom');
       await phase('pdf-return', () async {
+        await tester.drag(find.byType(InteractiveViewer), const Offset(80, 50));
+        await tester.pumpAndSettle();
+        expect(find.text('150%'), findsOneWidget);
         await tap(find.byType(CloseButton));
         await back();
         await waitFor(find.byTooltip('Table of contents'));
+        expect(find.text('Condensation'), findsWidgets);
+      });
+    }
+
+    Future<void> verifyAccountLifecycle() async {
+      await phase('background-and-resume', () async {
+        final resumed = Completer<void>();
+        var sawBackground = false;
+        final listener = AppLifecycleListener(
+          onStateChange: (state) {
+            if (state == AppLifecycleState.paused) {
+              sawBackground = true;
+              debugPrint('ADHYAY_UI06_BACKGROUND');
+            } else if (state == AppLifecycleState.resumed &&
+                sawBackground &&
+                !resumed.isCompleted) {
+              resumed.complete();
+            }
+          },
+        );
+        try {
+          debugPrint('ADHYAY_UI06_REQUEST_BACKGROUND');
+          await resumed.future.timeout(const Duration(seconds: 30));
+          await waitFor(find.byTooltip('Table of contents').hitTestable());
+          expect(find.byKey(const Key('privacy-cover')), findsNothing);
+          await shot('authenticated-resume');
+        } finally {
+          listener.dispose();
+        }
+      });
+      await phase('sign-out-and-isolation', () async {
+        await nav('Home');
+        await tap(find.byTooltip('Profile and settings'));
+        await tap(find.text('Sign out'));
+        await createLearner();
+        await nav('Learn');
+        await selectCatalogue();
+        await nav('AI Teacher');
+        expect(find.text('Describe the two changes of state.'), findsNothing);
+        expect(find.text('From 2 pages of the book'), findsNothing);
+        await nav('Practice');
+        await tap(find.text('Your progress'));
+        await waitFor(find.text('Nothing recorded yet'));
+        expect(find.text('Recent practice'), findsNothing);
       });
     }
 
@@ -322,20 +402,12 @@ void main() {
     }
 
     try {
-      if (trace) {
-        final timeline = await binding.traceTimeline(
-          journey,
-          streams: ['Dart', 'Embedder', 'GC'],
-        );
-        final file = File(
-          '${Directory.systemTemp.path}/adhyay-ui06-timeline.json',
-        );
-        await file.writeAsString(jsonEncode(timeline.toJson()));
-        debugPrint('ADHYAY_UI06_TRACE:${file.path}');
-        await Future<void>.delayed(const Duration(seconds: 4));
+      if (trace && traceStage.isEmpty) {
+        await traceAction(journey);
       } else {
         await journey();
       }
+      if (nativeLifecycle) await verifyAccountLifecycle();
     } finally {
       await Future<void>.delayed(const Duration(seconds: 1));
       for (final step in steps) {
@@ -346,6 +418,16 @@ void main() {
         debugPrint(
           'ADHYAY_UI06_SAMPLE:${jsonEncode({'step': step.name, 'refresh_reported_hz': hz, 'frames': sample.length, if (sample.isNotEmpty) 'ui_ms': stats(sample.map((f) => f.buildDuration)), if (sample.isNotEmpty) 'raster_ms': stats(sample.map((f) => f.rasterDuration)), 'over_budget': sample.where((f) => f.buildDuration.inMicroseconds > budget || f.rasterDuration.inMicroseconds > budget).length, 'rss_bytes_after_step': step.rss})}',
         );
+        if (trace && step.name == traceStage) {
+          for (final frame in sample) {
+            final timing = [
+              frame.timestampInMicroseconds(FramePhase.vsyncStart),
+              frame.buildDuration.inMicroseconds,
+              frame.rasterDuration.inMicroseconds,
+            ];
+            debugPrint('ADHYAY_UI06_FRAME:${jsonEncode(timing)}');
+          }
+        }
       }
     }
     final beforeIdle = frames.length;

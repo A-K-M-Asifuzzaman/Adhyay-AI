@@ -193,7 +193,10 @@ void main() {
       await tester.scrollUntilVisible(note, 160);
       await tester.enterText(note, 'Exercise 3, page 12');
       await tapText(tester, 'Save photo question');
-      await settleIO(tester, until: find.text('Saved on this device.'));
+      await settleIO(
+        tester,
+        until: find.widgetWithText(ListTile, 'Exercise 3, page 12'),
+      );
       expect(find.text('Saved on this device.'), findsOneWidget);
       expect(find.text('Exercise 3, page 12'), findsOneWidget);
       expect(
