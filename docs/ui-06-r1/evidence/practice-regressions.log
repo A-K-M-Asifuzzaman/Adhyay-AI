@@ -1,0 +1,36 @@
+00:00 +0: loading <repo>/apps/mobile/test/features/aurora_arena_test.dart
+00:00 +0: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: (setUpAll)
+00:00 +0: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: practice-light
+00:02 +1: <repo>/apps/mobile/test/features/practice_test.dart: a whole attempt: counter, navigation, review, confirm, result
+00:02 +2: <repo>/apps/mobile/test/features/practice_test.dart: a whole attempt: counter, navigation, review, confirm, result
+00:02 +3: <repo>/apps/mobile/test/features/practice_test.dart: a whole attempt: counter, navigation, review, confirm, result
+00:03 +4: <repo>/apps/mobile/test/features/practice_test.dart: a whole attempt: counter, navigation, review, confirm, result
+00:03 +5: <repo>/apps/mobile/test/features/practice_test.dart: a whole attempt: counter, navigation, review, confirm, result
+00:03 +6: <repo>/apps/mobile/test/features/aurora_arena_test.dart: long 200% assessment reaches any question without changing the saved answer
+00:04 +7: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: landscape result with exact counts and explanation outcomes
+00:04 +8: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: landscape result with exact counts and explanation outcomes
+00:04 +9: <repo>/apps/mobile/test/features/aurora_arena_test.dart: result shows only the authorized grade and closes expanded evidence during refresh
+00:04 +10: <repo>/apps/mobile/test/features/practice_test.dart: a lost submit response is retried with the same key, graded once
+00:05 +11: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: numbered source with the actual excerpt in a practice outcome
+00:05 +12: <repo>/apps/mobile/test/features/aurora_arena_test.dart: the opened original page follows result permission even when catalogue is readable
+00:05 +13: <repo>/apps/mobile/test/features/aurora_arena_test.dart: the opened original page follows result permission even when catalogue is readable
+00:05 +14: <repo>/apps/mobile/test/features/aurora_arena_test.dart: the opened original page follows result permission even when catalogue is readable
+00:05 +15: <repo>/apps/mobile/test/features/practice_test.dart: phone at 200% text: question, review and result fit
+00:06 +16: <repo>/apps/mobile/test/features/practice_test.dart: phone at 200% text: question, review and result fit
+00:06 +17: <repo>/apps/mobile/test/features/aurora_arena_test.dart: a revoked assessment disables an already open confirmation
+00:06 +18: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: progress offline failure
+00:06 +19: <repo>/apps/mobile/test/features/practice_test.dart: 320dp at 200% text: question, review and result fit
+00:06 +20: <repo>/apps/mobile/test/features/practice_test.dart: 320dp at 200% text: question, review and result fit
+00:07 +21: <repo>/apps/mobile/test/features/aurora_arena_test.dart: submission stays pending, ignores a second activation and confirms once
+00:07 +22: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: submitted answers waiting for the server
+00:07 +23: <repo>/apps/mobile/test/features/practice_test.dart: tablet at 200% text: question, review and result fit
+00:07 +24: <repo>/apps/mobile/test/features/aurora_arena_test.dart: history retains the recorded score after the authorization response strips its title
+00:07 +25: <repo>/apps/mobile/test/features/practice_test.dart: progress: reading, scores and what to revise, without mastery claims
+00:07 +26: <repo>/apps/mobile/test/features/aurora_arena_test.dart: keyboard focus reaches an option and Space selects it
+00:08 +27: <repo>/apps/mobile/test/features/practice_test.dart: a new learner on the device starts with none of the answers
+00:08 +28: <repo>/apps/mobile/test/features/practice_test.dart: a new learner on the device starts with none of the answers
+00:08 +29: <repo>/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result
+00:08 +30: <repo>/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result
+00:08 +31: <repo>/apps/mobile/test/features/practice_test.dart: without the backend, practice says it needs the server
+00:09 +32: <repo>/apps/mobile/test/features/aurora_arena_test.dart: a zero-question result has no score percentage or score ring
+00:09 +33: All tests passed!

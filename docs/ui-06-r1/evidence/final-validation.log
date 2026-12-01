@@ -1,0 +1,13 @@
+Exact final application and test source
+1b0f2c58990919de077b4bd308c38dd5a11d5ab3
+Flutter exact exit 0
+00:36 +657 ~4: All tests passed!
+Formatted 146 files (0 changed) in 0.56 seconds.
+Analyzing mobile...
+No issues found! (ran in 3.3s)
+Backend exit 0
+615 passed, 4 warnings in 213.16s (0:03:33)
+ios-build exit 0
+✓ Built build/ios/iphonesimulator/Runner.app
+apk-build exit 0
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
