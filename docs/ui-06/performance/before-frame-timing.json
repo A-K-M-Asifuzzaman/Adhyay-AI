@@ -1,0 +1,331 @@
+{
+  "checkpoint": "before",
+  "checkpoints_started": [
+    "launch-auth",
+    "dashboard",
+    "catalogue",
+    "primary-navigation",
+    "reader-open-scroll",
+    "chapter-and-paper",
+    "teacher-submit-stream",
+    "teacher-evidence",
+    "practice-navigation",
+    "submission-result-analytics",
+    "appearance",
+    "pdf"
+  ],
+  "exit_code": 1,
+  "frame_samples": [
+    {
+      "frames": 2303,
+      "over_budget": 9,
+      "raster_ms": {
+        "mean": 4.288569257490231,
+        "p50": 4.311,
+        "p95": 5.483,
+        "p99": 6.205
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 520536064,
+      "step": "launch-auth",
+      "ui_ms": {
+        "mean": 2.42241641337386,
+        "p50": 2.031,
+        "p95": 3.178,
+        "p99": 5.055
+      }
+    },
+    {
+      "frames": 13,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 2.944,
+        "p50": 2.816,
+        "p95": 4.158,
+        "p99": 4.158
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 532545536,
+      "step": "dashboard",
+      "ui_ms": {
+        "mean": 3.8274615384615385,
+        "p50": 1.603,
+        "p95": 30.209,
+        "p99": 30.209
+      }
+    },
+    {
+      "frames": 41,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 3.580756097560976,
+        "p50": 3.463,
+        "p95": 6.089,
+        "p99": 6.313
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 599146496,
+      "step": "catalogue",
+      "ui_ms": {
+        "mean": 6.65109756097561,
+        "p50": 2.118,
+        "p95": 22.918,
+        "p99": 75.639
+      }
+    },
+    {
+      "frames": 148,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 4.317844594594595,
+        "p50": 4.492,
+        "p95": 5.398,
+        "p99": 6.968
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 546258944,
+      "step": "primary-navigation",
+      "ui_ms": {
+        "mean": 3.401283783783784,
+        "p50": 2.353,
+        "p95": 3.657,
+        "p99": 48.561
+      }
+    },
+    {
+      "frames": 63,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 1.0269841269841269,
+        "p50": 0.904,
+        "p95": 1.713,
+        "p99": 3.023
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 558317568,
+      "step": "reader-open-scroll",
+      "ui_ms": {
+        "mean": 2.39468253968254,
+        "p50": 1.042,
+        "p95": 5.63,
+        "p99": 31.783
+      }
+    },
+    {
+      "frames": 62,
+      "over_budget": 6,
+      "raster_ms": {
+        "mean": 1.031758064516129,
+        "p50": 0.928,
+        "p95": 1.707,
+        "p99": 1.95
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 595492864,
+      "step": "chapter-and-paper",
+      "ui_ms": {
+        "mean": 5.235064516129032,
+        "p50": 2.21,
+        "p95": 27.521,
+        "p99": 34.704
+      }
+    },
+    {
+      "frames": 25,
+      "over_budget": 9,
+      "raster_ms": {
+        "mean": 5.94576,
+        "p50": 3.627,
+        "p95": 16.958,
+        "p99": 42.003
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 607272960,
+      "step": "teacher-submit-stream",
+      "ui_ms": {
+        "mean": 12.8934,
+        "p50": 7.335,
+        "p95": 37.093,
+        "p99": 71.095
+      }
+    },
+    {
+      "frames": 34,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 2.9871764705882353,
+        "p50": 2.941,
+        "p95": 6.562,
+        "p99": 7.31
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 611483648,
+      "step": "teacher-evidence",
+      "ui_ms": {
+        "mean": 3.9433823529411764,
+        "p50": 2.315,
+        "p95": 17.683,
+        "p99": 30.095
+      }
+    },
+    {
+      "frames": 61,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 2.6438688524590166,
+        "p50": 2.445,
+        "p95": 3.65,
+        "p99": 6.51
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 616841216,
+      "step": "practice-navigation",
+      "ui_ms": {
+        "mean": 3.199704918032787,
+        "p50": 1.029,
+        "p95": 11.803,
+        "p99": 34.425
+      }
+    },
+    {
+      "frames": 34,
+      "over_budget": 7,
+      "raster_ms": {
+        "mean": 3.405970588235294,
+        "p50": 3.387,
+        "p95": 5.983,
+        "p99": 6.981
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 643940352,
+      "step": "submission-result-analytics",
+      "ui_ms": {
+        "mean": 7.7615,
+        "p50": 1.612,
+        "p95": 34.58,
+        "p99": 68.988
+      }
+    },
+    {
+      "frames": 74,
+      "over_budget": 8,
+      "raster_ms": {
+        "mean": 1.3505,
+        "p50": 0.76,
+        "p95": 4.594,
+        "p99": 5.067
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 463618048,
+      "step": "appearance",
+      "ui_ms": {
+        "mean": 7.45927027027027,
+        "p50": 1.243,
+        "p95": 54.496,
+        "p99": 74.351
+      }
+    },
+    {
+      "frames": 24,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 0.6855416666666666,
+        "p50": 0.606,
+        "p95": 1.181,
+        "p99": 2.271
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 439222272,
+      "step": "pdf",
+      "ui_ms": {
+        "mean": 5.025333333333333,
+        "p50": 4.15,
+        "p95": 18.415,
+        "p99": 21.505
+      }
+    }
+  ],
+  "observed_tutor_partial_updates": 1,
+  "retained_trace_event_count": 6204,
+  "riverpod_build_assertion": true,
+  "runtime": "iOS 26.5, iPhone 17 simulator, Flutter debug",
+  "settled_idle_frames_in_two_seconds": 0,
+  "timeline_summary": {
+    "appearance": {
+      "Animator::BeginFrame": {
+        "count": 170,
+        "p95_ms": 19.491
+      },
+      "BUILD": {
+        "count": 119,
+        "p95_ms": 13.892
+      },
+      "CompositorContext::ScopedFrame::Raster": {
+        "count": 75,
+        "p95_ms": 0.07
+      },
+      "GPURasterizer::Draw": {
+        "count": 74,
+        "p95_ms": 4.615
+      },
+      "LAYOUT": {
+        "count": 75,
+        "p95_ms": 47.908
+      },
+      "LayerTree::Paint": {
+        "count": 75,
+        "p95_ms": 0.024
+      },
+      "LayerTree::Preroll": {
+        "count": 75,
+        "p95_ms": 0.016
+      },
+      "PAINT": {
+        "count": 75,
+        "p95_ms": 2.334
+      },
+      "PlatformViewsController::SubmitFrame": {
+        "count": 74,
+        "p95_ms": 4.347
+      }
+    },
+    "pdf": {
+      "Animator::BeginFrame": {
+        "count": 35,
+        "p95_ms": 20.206
+      },
+      "BUILD": {
+        "count": 57,
+        "p95_ms": 5.359
+      },
+      "CompositorContext::ScopedFrame::Raster": {
+        "count": 25,
+        "p95_ms": 0.032
+      },
+      "GPURasterizer::Draw": {
+        "count": 24,
+        "p95_ms": 1.192
+      },
+      "LAYOUT": {
+        "count": 25,
+        "p95_ms": 10.288
+      },
+      "LayerTree::Paint": {
+        "count": 25,
+        "p95_ms": 0.012
+      },
+      "LayerTree::Preroll": {
+        "count": 25,
+        "p95_ms": 0.008
+      },
+      "PAINT": {
+        "count": 25,
+        "p95_ms": 0.965
+      },
+      "PlatformViewsController::SubmitFrame": {
+        "count": 24,
+        "p95_ms": 0.934
+      }
+    }
+  }
+}
