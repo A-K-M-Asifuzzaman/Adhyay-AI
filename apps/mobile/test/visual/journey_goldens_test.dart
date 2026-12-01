@@ -93,6 +93,7 @@ void main() {
           pdf: PageImageRenderer(),
           prefs: {
             'settings.locale': 'bn',
+            if (name == 'source-citation') 'settings.reduce_motion': true,
             if (c.dark) 'settings.theme_mode': 'dark',
           },
         );

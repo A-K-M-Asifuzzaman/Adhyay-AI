@@ -82,7 +82,9 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(
-          '../../../../docs/ui-02/screenshots/widget/$name.png',
+          variant == 'learn'
+              ? 'goldens/ui03_navigation_learn.png'
+              : '../../../../docs/ui-02/screenshots/widget/$name.png',
         ),
       );
     });
