@@ -392,6 +392,138 @@ abstract class AppLocalizations {
   /// **'Practice'**
   String get practiceTitle;
 
+  /// No description provided for @practiceArenaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora Learning Arena'**
+  String get practiceArenaTitle;
+
+  /// No description provided for @practiceArenaIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chapter to practise, then use your results to decide what to revisit.'**
+  String get practiceArenaIntro;
+
+  /// No description provided for @practiceWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter practice'**
+  String get practiceWorkspace;
+
+  /// No description provided for @practiceQuestionMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Question map'**
+  String get practiceQuestionMap;
+
+  /// No description provided for @practiceReviewUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered questions'**
+  String get practiceReviewUnanswered;
+
+  /// No description provided for @practiceSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting answers…'**
+  String get practiceSubmitting;
+
+  /// No description provided for @practiceHistoryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice attempt'**
+  String get practiceHistoryGeneric;
+
+  /// No description provided for @practiceHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessment details are unavailable.'**
+  String get practiceHistoryUnavailable;
+
+  /// No description provided for @practiceScoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No score available'**
+  String get practiceScoreUnavailable;
+
+  /// No description provided for @practiceReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review result'**
+  String get practiceReviewAction;
+
+  /// No description provided for @practiceOutcomeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Question outcomes'**
+  String get practiceOutcomeSummary;
+
+  /// No description provided for @practiceQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String practiceQuestionCount(String count);
+
+  /// No description provided for @practiceEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source evidence'**
+  String get practiceEvidenceTitle;
+
+  /// No description provided for @practiceEvidenceRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the excerpt'**
+  String get practiceEvidenceRead;
+
+  /// No description provided for @progressWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic Intelligence'**
+  String get progressWorkspace;
+
+  /// No description provided for @progressOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded learning activity'**
+  String get progressOverview;
+
+  /// No description provided for @progressCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters marked as read'**
+  String get progressCompletedCount;
+
+  /// No description provided for @progressAttemptCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent submitted attempts'**
+  String get progressAttemptCount;
+
+  /// No description provided for @progressEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic evidence'**
+  String get progressEvidenceTitle;
+
+  /// No description provided for @progressNoEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No assessment evidence recorded yet.'**
+  String get progressNoEvidence;
+
+  /// No description provided for @progressNoRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'No revision topics were suggested for the recorded attempts.'**
+  String get progressNoRevision;
+
+  /// No description provided for @progressLimitedEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence from a single submitted attempt'**
+  String get progressLimitedEvidence;
+
   /// No description provided for @practiceEmptyTitle.
   ///
   /// In en, this message translates to:

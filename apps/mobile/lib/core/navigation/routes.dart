@@ -33,6 +33,7 @@ abstract final class Routes {
   static const photo = '$teacher/photo';
 
   /// The page a practice question's explanation cites.
-  static String practiceSource(String citationId) =>
-      '$practice/source/${Uri.encodeComponent(citationId)}';
+  static String practiceSource(String citationId, {String? attemptId}) =>
+      '$practice/source/${Uri.encodeComponent(citationId)}'
+      '${attemptId == null ? '' : '?attempt=${Uri.encodeQueryComponent(attemptId)}'}';
 }

@@ -165,6 +165,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceTitle => 'Practice';
 
   @override
+  String get practiceArenaTitle => 'Aurora Learning Arena';
+
+  @override
+  String get practiceArenaIntro =>
+      'Choose a chapter to practise, then use your results to decide what to revisit.';
+
+  @override
+  String get practiceWorkspace => 'Chapter practice';
+
+  @override
+  String get practiceQuestionMap => 'Question map';
+
+  @override
+  String get practiceReviewUnanswered => 'Unanswered questions';
+
+  @override
+  String get practiceSubmitting => 'Submitting answers…';
+
+  @override
+  String get practiceHistoryGeneric => 'Practice attempt';
+
+  @override
+  String get practiceHistoryUnavailable =>
+      'Assessment details are unavailable.';
+
+  @override
+  String get practiceScoreUnavailable => 'No score available';
+
+  @override
+  String get practiceReviewAction => 'Review result';
+
+  @override
+  String get practiceOutcomeSummary => 'Question outcomes';
+
+  @override
+  String practiceQuestionCount(String count) {
+    return '$count questions';
+  }
+
+  @override
+  String get practiceEvidenceTitle => 'Source evidence';
+
+  @override
+  String get practiceEvidenceRead => 'Read the excerpt';
+
+  @override
+  String get progressWorkspace => 'Academic Intelligence';
+
+  @override
+  String get progressOverview => 'Recorded learning activity';
+
+  @override
+  String get progressCompletedCount => 'Chapters marked as read';
+
+  @override
+  String get progressAttemptCount => 'Recent submitted attempts';
+
+  @override
+  String get progressEvidenceTitle => 'Topic evidence';
+
+  @override
+  String get progressNoEvidence => 'No assessment evidence recorded yet.';
+
+  @override
+  String get progressNoRevision =>
+      'No revision topics were suggested for the recorded attempts.';
+
+  @override
+  String get progressLimitedEvidence =>
+      'Evidence from a single submitted attempt';
+
+  @override
   String get practiceEmptyTitle => 'No practice sets yet';
 
   @override

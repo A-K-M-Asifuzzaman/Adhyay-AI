@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../api/idempotency.dart';
 import '../auth/auth.dart';
+import '../content/access_policy.dart';
 import '../content/content_repository.dart';
 import '../content/models.dart';
 import '../content/scope.dart';
@@ -27,7 +28,13 @@ class PracticeQuestion {
 
 @immutable
 class PracticeSet {
-  const PracticeSet(this.id, this.chapterIds, this.questions);
+  const PracticeSet(
+    this.id,
+    this.chapterIds,
+    this.questions, {
+    this.bookId,
+    this.revisionId,
+  });
 
   factory PracticeSet.fromJson(Map<String, Object?> json) => PracticeSet(
     json['id']! as String,
@@ -36,11 +43,14 @@ class PracticeSet {
       for (final q in json['questions']! as List)
         PracticeQuestion.fromJson(asJson(q)),
     ],
+    bookId: asJson(json['scope'])['book_id'] as String?,
+    revisionId: asJson(json['scope'])['revision_id'] as String?,
   );
 
   final String id;
   final List<String> chapterIds;
   final List<PracticeQuestion> questions;
+  final String? bookId, revisionId;
 }
 
 @immutable
@@ -75,7 +85,7 @@ class GradedItem {
   final List<Citation> citations;
 }
 
-/// The server's grading of one attempt. The app never computes a score itself.
+/// The server's grading of one attempt. The app derives a percentage of these counts.
 @immutable
 class PracticeResult {
   const PracticeResult(this.attemptId, this.correct, this.total, this.items);
@@ -91,6 +101,9 @@ class PracticeResult {
   final int correct;
   final int total;
   final List<GradedItem> items;
+
+  double? get fraction =>
+      total > 0 && correct >= 0 && correct <= total ? correct / total : null;
 }
 
 @immutable
@@ -237,7 +250,12 @@ class ProgressReport {
   final List<ReadingEvent> history;
 
   bool get isEmpty =>
-      continueReading == null && completed.isEmpty && recent.isEmpty;
+      continueReading == null &&
+      completed.isEmpty &&
+      recent.isEmpty &&
+      weak.isEmpty &&
+      suggestions.isEmpty &&
+      history.isEmpty;
 }
 
 /// Practice and progress over the v1 contract. Every POST carries an `Idempotency-Key`
@@ -261,6 +279,20 @@ class PracticeRepository {
     '/v1/assessments/${_id(assessmentId)}',
     (d) => PracticeSet.fromJson(asJson(d)),
   )).data;
+
+  Future<({String assessmentId, bool submitted})> attempt(String id) async =>
+      (await _api.get('/v1/attempts/${_id(id)}', (data) {
+        final value = asJson(data);
+        if (value['id'] != id ||
+            value['assessment_id'] is! String ||
+            !const {'submitted', 'in_progress'}.contains(value['state'])) {
+          throw const ApiException(ApiErrorCode.badResponse);
+        }
+        return (
+          assessmentId: value['assessment_id']! as String,
+          submitted: value['state'] == 'submitted',
+        );
+      })).data;
 
   Future<String> start(String assessmentId, String key) async =>
       (await _api.post(
@@ -314,10 +346,13 @@ final practiceRepositoryProvider = Provider<PracticeRepository?>((ref) {
 });
 
 final practiceHistoryProvider =
-    FutureProvider.autoDispose<List<AttemptSummary>>(
-      (ref) async =>
-          await ref.watch(practiceRepositoryProvider)?.history() ?? [],
-    );
+    FutureProvider.autoDispose<List<AttemptSummary>>((ref) async {
+      ref.watch(catalogueEpochProvider);
+      final repository = ref.watch(practiceRepositoryProvider);
+      return repository == null
+          ? const []
+          : withinAccessDeadline(repository.history());
+    });
 
 final progressProvider = FutureProvider.autoDispose<ProgressReport?>((
   ref,
@@ -326,18 +361,41 @@ final progressProvider = FutureProvider.autoDispose<ProgressReport?>((
   ref.watch(
     readingSyncProvider,
   ); // refresh after queued reading reaches the server
-  return ref.watch(practiceRepositoryProvider)?.progress();
+  final repository = ref.watch(practiceRepositoryProvider);
+  return repository == null
+      ? null
+      : withinAccessDeadline(repository.progress());
 });
 
 final practiceSetProvider = FutureProvider.autoDispose
-    .family<PracticeSet, String>(
-      (ref, id) => ref.watch(practiceRepositoryProvider)!.set(id),
-    );
+    .family<PracticeSet, String>((ref, id) async {
+      ref.watch(catalogueEpochProvider);
+      final repository = ref.watch(practiceRepositoryProvider);
+      if (repository == null) throw const ApiException(ApiErrorCode.notFound);
+      final set = await withinAccessDeadline(repository.set(id));
+      if (set.id != id) throw const ApiException(ApiErrorCode.versionMismatch);
+      return set;
+    });
+
+final practiceAttemptProvider = FutureProvider.autoDispose
+    .family<({String assessmentId, bool submitted}), String>((ref, id) {
+      ref.watch(catalogueEpochProvider);
+      final repository = ref.watch(practiceRepositoryProvider);
+      if (repository == null) throw const ApiException(ApiErrorCode.notFound);
+      return withinAccessDeadline(repository.attempt(id));
+    });
 
 final practiceResultProvider = FutureProvider.autoDispose
-    .family<PracticeResult, String>(
-      (ref, id) => ref.watch(practiceRepositoryProvider)!.result(id),
-    );
+    .family<PracticeResult, String>((ref, id) async {
+      ref.watch(catalogueEpochProvider);
+      final repository = ref.watch(practiceRepositoryProvider);
+      if (repository == null) throw const ApiException(ApiErrorCode.notFound);
+      final result = await withinAccessDeadline(repository.result(id));
+      if (result.attemptId != id) {
+        throw const ApiException(ApiErrorCode.versionMismatch);
+      }
+      return result;
+    });
 
 /// One attempt in progress: the learner's selections (in memory only, discarded when the
 /// account changes), and its submission. The submit key is fixed for the attempt, so
@@ -382,11 +440,14 @@ class AttemptController extends Notifier<AttemptState> {
   AttemptController(this.attemptId);
 
   final String attemptId;
-  final String _submitKey = newIdempotencyKey('submit');
+  late String _submitKey;
+  Object? _ownerEpoch;
 
   @override
   AttemptState build() {
     ref.watch(sessionOwnerProvider);
+    _ownerEpoch = Object();
+    _submitKey = newIdempotencyKey('submit');
     return const AttemptState();
   }
 
@@ -403,6 +464,8 @@ class AttemptController extends Notifier<AttemptState> {
   Future<void> submit() async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || state.submitting || state.result != null) return;
+    final epoch = _ownerEpoch;
+    bool current() => ref.mounted && identical(epoch, _ownerEpoch);
     state = state.copyWith(submitting: true, clearError: true);
     try {
       final result = await repository.submit(
@@ -410,27 +473,34 @@ class AttemptController extends Notifier<AttemptState> {
         state.answers,
         _submitKey,
       );
-      if (ref.mounted) {
+      if (current()) {
         state = state.copyWith(submitting: false, result: result);
         ref
+          ..invalidate(practiceAttemptProvider(attemptId))
+          ..invalidate(practiceResultProvider(attemptId))
           ..invalidate(practiceHistoryProvider)
           ..invalidate(progressProvider);
       }
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!current()) return;
       // Submitted already (e.g. before a restart): show the grading that was saved.
       if (e.code == ApiErrorCode.conflict) {
         try {
-          final saved = await repository.result(attemptId);
-          if (ref.mounted) {
+          final saved = await withinAccessDeadline(
+            repository.result(attemptId),
+          );
+          if (current()) {
             state = state.copyWith(submitting: false, result: saved);
+            ref
+              ..invalidate(practiceAttemptProvider(attemptId))
+              ..invalidate(practiceResultProvider(attemptId));
           }
           return;
         } on ApiException {
           // Fall through to the original error.
         }
       }
-      if (ref.mounted) state = state.copyWith(submitting: false, error: e);
+      if (current()) state = state.copyWith(submitting: false, error: e);
     }
   }
 }

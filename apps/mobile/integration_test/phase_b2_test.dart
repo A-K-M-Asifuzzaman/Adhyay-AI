@@ -5,6 +5,7 @@ import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart';
 import 'package:adhyay/main.dart' as app;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// plus the ADHYAY_DATA_SOURCE / ADHYAY_AUTH_EMULATOR / ADHYAY_EDITION_ID defines.
 /// Prints ADHYAY_SHOT lines for tool/capture_screenshots.sh.
 const step = int.fromEnvironment('ADHYAY_B2_STEP');
+const arena = bool.fromEnvironment('ADHYAY_UI05_CAPTURE');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -83,6 +85,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     await prefs.setString('settings.locale', 'en');
+    if (arena) await prefs.setString('settings.theme_mode', 'dark');
     await app.main();
     await settle(tester);
     if (find.byType(SignInScreen).evaluate().isEmpty) {
@@ -127,12 +130,29 @@ void main() {
     await waitFor(tester, find.textContaining('Downloaded on'));
     await shot('b2-02-downloaded');
 
+    final timings = <FrameTiming>[];
+    if (arena) {
+      await tapVisible(tester, find.text('Open chapter').first);
+      await tester.pageBack();
+      await settle(tester);
+      SchedulerBinding.instance.addTimingsCallback(timings.addAll);
+      addTearDown(
+        () => SchedulerBinding.instance.removeTimingsCallback(timings.addAll),
+      );
+    }
+
     // B2.2: a practice attempt graded by the server.
     await tapNav(tester, 'Practice');
     await waitFor(tester, find.text('Start practice'));
     await shot('b2-03-practice');
+    if (arena) {
+      await tester.ensureVisible(find.text('Start practice').first);
+      await tester.pumpAndSettle();
+      await shot('ui05-assessment-selection');
+    }
     await tapVisible(tester, find.text('Start practice'));
     await waitFor(tester, find.textContaining('Question 1 of'));
+    if (arena) await shot('ui05-question');
     await tester.tap(find.byType(RadioListTile<String>).first);
     await settle(tester);
     await shot('b2-04-question');
@@ -142,6 +162,19 @@ void main() {
     await tapVisible(tester, find.text('Review answers'));
     await waitFor(tester, find.textContaining('Answered 2 of'));
     await shot('b2-05-review');
+    if (arena) {
+      await tapVisible(tester, find.text('Question 1'));
+      expect(find.byType(RadioListTile<String>), findsWidgets);
+      expect(
+        tester
+            .widget<RadioListTile<String>>(
+              find.byType(RadioListTile<String>).first,
+            )
+            .selected,
+        isTrue,
+      );
+      await tapVisible(tester, find.text('Review answers'));
+    }
     await tapVisible(tester, find.text('Submit answers'));
     await waitFor(tester, find.byType(AlertDialog));
     await shot('b2-06-confirm');
@@ -156,12 +189,48 @@ void main() {
       'ADHYAY_B2:score ${(find.textContaining(RegExp(r'^\d+ of \d+ correct$')).evaluate().first.widget as Text).data}',
     );
     await shot('b2-07-result');
+    if (arena) {
+      await tapVisible(tester, find.text('Read the excerpt').first);
+      await tester.ensureVisible(find.text('Source evidence').first);
+      await tester.pumpAndSettle();
+      await shot('ui05-expanded-evidence');
+      await tapVisible(tester, find.textContaining('Source: page').first);
+      await waitFor(tester, find.text('Original page'));
+      await shot('ui05-original-page');
+      await tester.pageBack();
+      await settle(tester);
+    }
     await tapVisible(tester, find.text('Back to practice'));
 
     // B2.3: what the server recorded.
     await tapVisible(tester, find.text('Your progress'));
     await waitFor(tester, find.text('Recent practice'));
     await shot('b2-08-progress');
+    if (arena) {
+      final history = find.text('Reading history');
+      await tester.ensureVisible(history);
+      await tester.pumpAndSettle();
+      await shot('ui05-reading-history');
+      String stats(Iterable<Duration> values) {
+        final us = values.map((d) => d.inMicroseconds).toList()..sort();
+        final mean = us.reduce((a, b) => a + b) / us.length / 1000;
+        final p95 = us[(us.length * .95).ceil() - 1] / 1000;
+        return '${mean.toStringAsFixed(2)}/${p95.toStringAsFixed(2)}';
+      }
+
+      expect(timings, isNotEmpty);
+      const budget = Duration(microseconds: 16667);
+      debugPrint(
+        'ADHYAY_UI05_FRAMES count=${timings.length} '
+        'ui_mean_p95_ms=${stats(timings.map((frame) => frame.buildDuration))} '
+        'raster_mean_p95_ms=${stats(timings.map((frame) => frame.rasterDuration))} '
+        'over_budget=${timings.where((frame) => frame.buildDuration > budget || frame.rasterDuration > budget).length}',
+      );
+      await Future<void>.delayed(const Duration(seconds: 1));
+      timings.clear();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      debugPrint('ADHYAY_UI05_IDLE count=${timings.length}');
+    }
     await tester.pageBack();
     await settle(tester);
 

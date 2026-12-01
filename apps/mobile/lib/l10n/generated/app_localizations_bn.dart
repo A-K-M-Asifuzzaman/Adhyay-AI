@@ -166,6 +166,77 @@ class AppLocalizationsBn extends AppLocalizations {
   String get practiceTitle => 'অনুশীলন';
 
   @override
+  String get practiceArenaTitle => 'অরোরা অনুশীলন অঙ্গন';
+
+  @override
+  String get practiceArenaIntro =>
+      'অনুশীলনের জন্য একটি অধ্যায় বেছে নাও। ফল দেখে ঠিক করো কোন অংশ আবার পড়বে।';
+
+  @override
+  String get practiceWorkspace => 'অধ্যায় অনুশীলন';
+
+  @override
+  String get practiceQuestionMap => 'প্রশ্নের তালিকা';
+
+  @override
+  String get practiceReviewUnanswered => 'উত্তর না দেওয়া প্রশ্ন';
+
+  @override
+  String get practiceSubmitting => 'উত্তর জমা হচ্ছে…';
+
+  @override
+  String get practiceHistoryGeneric => 'অনুশীলনের চেষ্টা';
+
+  @override
+  String get practiceHistoryUnavailable =>
+      'অনুশীলনের বিস্তারিত দেখা যাচ্ছে না।';
+
+  @override
+  String get practiceScoreUnavailable => 'স্কোর পাওয়া যায়নি';
+
+  @override
+  String get practiceReviewAction => 'ফল দেখো';
+
+  @override
+  String get practiceOutcomeSummary => 'প্রশ্নের ফল';
+
+  @override
+  String practiceQuestionCount(String count) {
+    return '$countটি প্রশ্ন';
+  }
+
+  @override
+  String get practiceEvidenceTitle => 'উৎসের প্রমাণ';
+
+  @override
+  String get practiceEvidenceRead => 'উদ্ধৃতি পড়ো';
+
+  @override
+  String get progressWorkspace => 'শেখার হিসাব';
+
+  @override
+  String get progressOverview => 'নথিভুক্ত শেখার কাজ';
+
+  @override
+  String get progressCompletedCount => 'পড়া হিসেবে চিহ্নিত অধ্যায়';
+
+  @override
+  String get progressAttemptCount => 'সাম্প্রতিক জমা দেওয়া অনুশীলন';
+
+  @override
+  String get progressEvidenceTitle => 'বিষয়ভিত্তিক প্রমাণ';
+
+  @override
+  String get progressNoEvidence => 'অনুশীলনের কোনো প্রমাণ এখনো নথিভুক্ত হয়নি।';
+
+  @override
+  String get progressNoRevision =>
+      'নথিভুক্ত অনুশীলনের জন্য কোনো বিষয় আবার পড়ার পরামর্শ নেই।';
+
+  @override
+  String get progressLimitedEvidence => 'একটি জমা দেওয়া অনুশীলনের প্রমাণ';
+
+  @override
   String get practiceEmptyTitle => 'এখনো কোনো অনুশীলন সেট নেই';
 
   @override

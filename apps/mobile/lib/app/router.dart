@@ -127,6 +127,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'source/:citationId',
                     builder: (_, state) => SourcePageScreen.citation(
                       state.pathParameters['citationId']!,
+                      practice: true,
+                      practiceAttemptId: state.uri.queryParameters['attempt'],
                     ),
                   ),
                 ],

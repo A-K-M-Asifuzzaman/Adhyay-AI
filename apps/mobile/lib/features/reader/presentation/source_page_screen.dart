@@ -9,6 +9,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
+import '../../../core/progress/practice_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
@@ -42,62 +43,96 @@ typedef _Source = ({
 /// whichever class or book is selected now. Its canonical record is fetched from the
 /// authenticated catalogue for comparison. The book is shown only when it is the book the
 /// answer was about (or the active one) and matches the page exactly.
-final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, String?)>((
-  ref,
-  key,
-) async {
-  final (pageId, citationId) = key;
-  final repository = ref.watch(contentRepositoryProvider);
-  // Fetched from the catalogue on every open and refresh: never a cached page.
-  ref.watch(catalogueEpochProvider);
-  if (citationId == null) {
-    // An original page opened from the reader, which only shows the active book.
-    final active = await ref.watch(activeBookProvider.future);
-    final page = await repository.page(pageId!, active.revisionId);
-    if (!_holds(active, page)) {
-      throw const ApiException(ApiErrorCode.versionMismatch);
-    }
-    return (page: page, cited: null, canonical: null, book: active);
-  }
-  final answered = _citedInAnswer(ref, citationId);
-  final canonical = await repository.citation(
-    citationId,
-    answered?.cited.revisionId,
-  );
-  final page = await repository.page(
-    (answered?.cited ?? canonical).sourcePageId,
-    (answered?.cited ?? canonical).revisionId,
-  );
-  // Only current data: in error, `.value` would still hold the previous class's book.
-  final active = switch (ref.read(activeBookProvider).withoutRetainedData) {
-    AsyncData(:final value) => value,
-    _ => null,
-  };
-  return (
-    page: page,
-    cited: answered?.cited ?? canonical,
-    canonical: canonical,
-    book: _holds(answered?.book, page)
-        ? answered!.book
-        : (_holds(active, page) ? active : null),
-  );
-});
+final _sourceProvider = FutureProvider.autoDispose
+    .family<_Source, (String?, String?, bool, String?)>((ref, key) async {
+      final (pageId, citationId, practice, attemptId) = key;
+      final repository = ref.watch(contentRepositoryProvider);
+      // Fetched from the catalogue on every open and refresh: never a cached page.
+      ref.watch(catalogueEpochProvider);
+      if (citationId == null) {
+        // An original page opened from the reader, which only shows the active book.
+        final active = await ref.watch(activeBookProvider.future);
+        final page = await repository.page(pageId!, active.revisionId);
+        if (!_holds(active, page)) {
+          throw const ApiException(ApiErrorCode.versionMismatch);
+        }
+        return (page: page, cited: null, canonical: null, book: active);
+      }
+      final answered = practice ? null : _citedInAnswer(ref, citationId);
+      Citation? practiceCitation;
+      if (attemptId != null) {
+        final result = await ref.watch(
+          practiceResultProvider(attemptId).future,
+        );
+        practiceCitation = result.items
+            .expand((item) => item.citations)
+            .where((citation) => citation.id == citationId)
+            .firstOrNull;
+        if (practiceCitation == null ||
+            creditFor(
+                  sourceKind: practiceCitation.sourceKind,
+                  attribution: practiceCitation.attribution,
+                ) ==
+                Credit.unavailable) {
+          throw const ApiException(ApiErrorCode.notFound);
+        }
+      }
+      final cited = practiceCitation ?? answered?.cited;
+      final canonical = await repository.citation(
+        citationId,
+        cited?.revisionId,
+      );
+      final page = await repository.page(
+        (cited ?? canonical).sourcePageId,
+        (cited ?? canonical).revisionId,
+      );
+      if (practiceCitation != null &&
+          (canonical.id != practiceCitation.id ||
+              canonical.revisionId != practiceCitation.revisionId ||
+              page.id != practiceCitation.sourcePageId ||
+              page.bookId != practiceCitation.bookId ||
+              page.revisionId != practiceCitation.revisionId ||
+              page.sourceSha256 != practiceCitation.sourceSha256)) {
+        throw const ApiException(ApiErrorCode.versionMismatch);
+      }
+      // Only current data: in error, `.value` would still hold the previous class's book.
+      final active = switch (ref.read(activeBookProvider).withoutRetainedData) {
+        AsyncData(:final value) => value,
+        _ => null,
+      };
+      return (
+        page: page,
+        cited: cited ?? canonical,
+        canonical: canonical,
+        book: _holds(answered?.book, page)
+            ? answered!.book
+            : (_holds(active, page) ? active : null),
+      );
+    });
 
 /// The original page: the rendered PDF page beside its text, with the cited span
 /// highlighted only when the quote really is that span of this page.
 class SourcePageScreen extends ConsumerWidget {
   const SourcePageScreen.page(String this.pageId, {super.key})
-    : citationId = null;
-  const SourcePageScreen.citation(String this.citationId, {super.key})
-    : pageId = null;
+    : citationId = null,
+      practice = false,
+      practiceAttemptId = null;
+  const SourcePageScreen.citation(
+    String this.citationId, {
+    super.key,
+    this.practice = false,
+    this.practiceAttemptId,
+  }) : pageId = null;
 
   final String? pageId;
   final String? citationId;
+  final bool practice;
+  final String? practiceAttemptId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final key = (pageId, citationId);
+    final key = (pageId, citationId, practice, practiceAttemptId);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sourceTitle)),
       body: switch (ref.watch(_sourceProvider(key)).withoutRetainedData) {
