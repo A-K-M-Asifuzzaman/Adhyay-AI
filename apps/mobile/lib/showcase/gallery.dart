@@ -40,7 +40,7 @@ class ComponentGallery extends StatelessWidget {
               Text(DesignFixtures.mixed, style: t.body),
               Text(DesignFixtures.conjuncts, style: t.body),
               Text(DesignFixtures.numerals, style: t.body),
-              Text(DesignFixtures.maths, style: t.body),
+              AuroraMathText(DesignFixtures.maths, style: t.body),
               SizedBox(height: t.space[2]),
               Text('LABEL · CAPTION', style: t.label),
               Text('Caption: secondary information', style: t.caption),

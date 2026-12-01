@@ -333,9 +333,11 @@ class _AuroraSearchFieldState extends State<AuroraSearchField> {
 
 enum AuroraOrbState { idle, thinking }
 
-/// The AI Teacher's presence: a luminous sphere. Idle, it breathes slowly; thinking, a ring
-/// of light turns around it. It never moves under reduced motion or in the lightweight
-/// appearance, and it is a button when [onPressed] is given.
+/// The AI Teacher's presence: a luminous sphere. Idle, it breathes for [idleBreaths] slow
+/// cycles and then rests, so a settled screen stops drawing frames (each frame would
+/// re-composite every blurred panel); thinking, a ring of light turns around it until the
+/// state changes. It never moves under reduced motion or in the lightweight appearance, and
+/// it is a button when [onPressed] is given.
 class AuroraAssistantOrb extends StatefulWidget {
   const AuroraAssistantOrb({
     super.key,
@@ -343,8 +345,11 @@ class AuroraAssistantOrb extends StatefulWidget {
     this.state = AuroraOrbState.idle,
     this.onPressed,
     this.semanticLabel = 'Ask the AI Teacher',
+    this.idleBreaths = 2,
   });
 
+  /// Idle cycles before resting; null breathes for as long as the orb is shown.
+  final int? idleBreaths;
   final double size;
   final AuroraOrbState state;
   final VoidCallback? onPressed;
@@ -373,14 +378,26 @@ class _AuroraAssistantOrbState extends State<AuroraAssistantOrb>
     _sync();
   }
 
+  AuroraOrbState? _playing;
+
   void _sync() {
     if (auroraReducedMotion(context)) {
+      _playing = null;
       _loop
         ..stop()
         ..value = 0.5;
-    } else if (!_loop.isAnimating) {
-      _loop.repeat();
+      return;
     }
+    // Start (again) only when the state changes, so rebuilds never restart a rested orb.
+    if (_playing == widget.state) return;
+    _playing = widget.state;
+    _loop
+      ..value = 0
+      ..repeat(
+        count: widget.state == AuroraOrbState.thinking
+            ? null
+            : widget.idleBreaths,
+      );
   }
 
   @override

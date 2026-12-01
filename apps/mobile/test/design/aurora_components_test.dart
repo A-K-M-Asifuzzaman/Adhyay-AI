@@ -517,15 +517,22 @@ void main() {
     );
   });
 
-  test('production never routes to the showcase or the concept designs', () {
-    for (final path in [
-      'lib/main.dart',
-      'lib/app/app.dart',
-      'lib/app/router.dart',
-    ]) {
-      final source = File(path).readAsStringSync();
-      expect(source, isNot(contains('showcase/')), reason: path);
-      expect(source, isNot(contains('design/aurora')), reason: path);
+  test('production never imports the developer showcase', () {
+    // UI-02 brings the Aurora design system into production; the showcase (other
+    // concepts, design fixture data) stays a separate entry point that no production file
+    // reaches.
+    final production = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .where((f) => !f.path.startsWith('lib/showcase/'));
+    expect(production, isNotEmpty);
+    for (final file in production) {
+      expect(
+        file.readAsStringSync(),
+        isNot(contains('showcase/')),
+        reason: file.path,
+      );
     }
   });
 }

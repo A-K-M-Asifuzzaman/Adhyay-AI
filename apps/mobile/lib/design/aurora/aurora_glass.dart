@@ -10,6 +10,13 @@ import 'aurora_tokens.dart';
 /// along the top edge, a hairline border and a soft diagonal sheen. Only [raised] panels
 /// cast a shadow. In the lightweight appearance there is no BackdropFilter: a near-opaque
 /// surface keeps the same contrast without the blur's cost.
+///
+/// Three treatments give a screen its hierarchy ([level]): **primary** is dense, raised
+/// glass for the one surface that leads a screen; **secondary** is ordinary glass for
+/// grouped content; **tertiary** has no blur at all, only a faint wash and a hairline, for
+/// the many quiet rows that would otherwise turn a screen into a wall of glass. [frosted]
+/// false keeps the look but skips the blur (for glass over a plain ground, where blurring
+/// changes nothing but costs a pass).
 class AuroraGlassPanel extends StatelessWidget {
   const AuroraGlassPanel({
     super.key,
@@ -19,7 +26,13 @@ class AuroraGlassPanel extends StatelessWidget {
     this.strong = false,
     this.raised = false,
     this.tint,
+    this.level,
+    this.frosted = true,
   });
+
+  /// Overrides [strong] and [raised] when given.
+  final AuroraSurface? level;
+  final bool frosted;
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -36,19 +49,40 @@ class AuroraGlassPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AuroraTokens.of(context);
     final r = BorderRadius.circular(radius ?? t.radiusLg);
-    var fill = t.blurs
+    final strong = switch (level) {
+      AuroraSurface.primary => true,
+      AuroraSurface.secondary || AuroraSurface.tertiary => false,
+      null => this.strong,
+    };
+    final raised = switch (level) {
+      AuroraSurface.primary => true,
+      AuroraSurface.secondary || AuroraSurface.tertiary => false,
+      null => this.raised,
+    };
+    final tertiary = level == AuroraSurface.tertiary;
+    final blur = t.blurs && frosted && !tertiary;
+    var fill = tertiary
+        ? t.ink.withValues(alpha: t.dark ? 0.04 : 0.03)
+        : t.blurs
         ? (strong ? t.glassFillStrong : t.glassFill)
         : t.glassSolid;
     if (tint != null) {
       fill = Color.alphaBlend(tint!.withValues(alpha: 0.10), fill);
     }
     Widget surface = CustomPaint(
-      foregroundPainter: _RimPainter(r, t.rim, t.hairline),
+      foregroundPainter: _RimPainter(
+        r,
+        tertiary ? t.rim.withValues(alpha: 0) : t.rim,
+        t.hairline,
+      ),
       child: DecoratedBox(
         decoration: BoxDecoration(color: fill, borderRadius: r),
         position: DecorationPosition.background,
         child: DecoratedBox(
-          decoration: BoxDecoration(gradient: t.sheen, borderRadius: r),
+          decoration: BoxDecoration(
+            gradient: tertiary ? null : t.sheen,
+            borderRadius: r,
+          ),
           child: Padding(
             padding: padding ?? EdgeInsets.all(t.space[4]),
             child: child,
@@ -56,7 +90,7 @@ class AuroraGlassPanel extends StatelessWidget {
         ),
       ),
     );
-    if (t.blurs) {
+    if (blur) {
       surface = BackdropFilter(
         filter: ui.ImageFilter.compose(
           outer: ui.ImageFilter.blur(
@@ -225,6 +259,9 @@ class _AuroraPressableState extends State<AuroraPressable> {
     );
   }
 }
+
+/// Card hierarchy: see [AuroraGlassPanel.level].
+enum AuroraSurface { primary, secondary, tertiary }
 
 enum AuroraButtonKind { primary, glass, quiet }
 
