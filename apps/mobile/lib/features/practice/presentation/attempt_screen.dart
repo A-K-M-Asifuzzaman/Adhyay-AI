@@ -52,16 +52,24 @@ class _AttemptScreenState extends ConsumerState<AttemptScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final attemptId = widget.attemptId;
-    final assessmentId = widget.assessmentId;
-    final provider = attemptProvider(attemptId);
+    final provider = attemptProvider(widget.attemptId);
     ref.listen(provider.select((s) => s.result), (_, result) {
       if (result != null) _openResult();
     });
     ref.listen(provider.select((s) => (s.index, s.reviewing)), (_, _) {
       if (_scroll.hasClients) _scroll.jumpTo(0);
     });
+    return PracticePage(
+      title: AppLocalizations.of(context).practiceTitle,
+      controller: _scroll,
+      children: [Consumer(builder: _buildContent)],
+    );
+  }
+
+  Widget _buildContent(BuildContext context, WidgetRef ref, Widget? child) {
+    final l10n = AppLocalizations.of(context);
+    final attemptId = widget.attemptId;
+    final assessmentId = widget.assessmentId;
     final attempt = ref
         .watch(practiceAttemptProvider(attemptId))
         .withoutRetainedData;
@@ -85,25 +93,19 @@ class _AttemptScreenState extends ConsumerState<AttemptScreen> {
       (AsyncData(), AsyncData()) when !attempt.asData!.value.submitted => set,
       _ => const AsyncLoading<PracticeSet>(),
     };
-    return PracticePage(
-      title: l10n.practiceTitle,
-      controller: _scroll,
-      children: [
-        AsyncValueView(
-          value: available,
-          error: practiceAccessProblem,
-          onRetry: () => ref
-            ..invalidate(practiceAttemptProvider(attemptId))
-            ..invalidate(practiceSetProvider(assessmentId)),
-          data: (set) => set.questions.isEmpty
-              ? EmptyState(
-                  icon: Icons.quiz_outlined,
-                  title: l10n.practiceNoQuestions,
-                  body: l10n.practiceDemoNotice,
-                )
-              : _Attempt(set: set, attemptId: attemptId),
-        ),
-      ],
+    return AsyncValueView(
+      value: available,
+      error: practiceAccessProblem,
+      onRetry: () => ref
+        ..invalidate(practiceAttemptProvider(attemptId))
+        ..invalidate(practiceSetProvider(assessmentId)),
+      data: (set) => set.questions.isEmpty
+          ? EmptyState(
+              icon: Icons.quiz_outlined,
+              title: l10n.practiceNoQuestions,
+              body: l10n.practiceDemoNotice,
+            )
+          : _Attempt(set: set, attemptId: attemptId),
     );
   }
 }

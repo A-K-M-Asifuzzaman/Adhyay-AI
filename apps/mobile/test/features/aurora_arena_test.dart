@@ -5,7 +5,9 @@ import 'package:adhyay/app/router.dart';
 import 'package:adhyay/core/content/access_policy.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/progress/practice_repository.dart';
+import 'package:adhyay/features/practice/presentation/practice_screen.dart';
 import 'package:adhyay/shared/widgets/evidence_plate.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +60,49 @@ class LongAssessment extends PracticeServer {
   }
 }
 
+class _HeldAssessment extends PracticeServer {
+  final release = Completer<void>();
+
+  @override
+  Future<ResponseBody> handle(RequestOptions request) async {
+    if (request.method == 'GET' &&
+        request.uri.path == '/v1/assessments/set-1') {
+      await release.future;
+    }
+    return super.handle(request);
+  }
+}
+
 void main() {
+  testWidgets('the attempt frame stays mounted through permission changes', (
+    tester,
+  ) async {
+    final server = _HeldAssessment();
+    await pumpPractice(tester, server);
+    final start = find.text('Start practice');
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start.hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final page = find.byType(PracticePage);
+    final frame = tester.widget<PracticePage>(page);
+    expect(find.text('Question 1 of 3'), findsNothing);
+
+    server.release.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<PracticePage>(page), same(frame));
+    expect(find.text('Question 1 of 3'), findsOneWidget);
+
+    server.assessmentAllowed = false;
+    _container(tester).read(catalogueEpochProvider.notifier).bump();
+    await tester.pump();
+    expect(find.text('Question 1 of 3'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PracticePage>(page), same(frame));
+    expect(find.text('Question 1 of 3'), findsNothing);
+  });
+
   testWidgets(
     'long 200% assessment reaches any question without changing the saved answer',
     (tester) async {
