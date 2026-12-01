@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/theme.dart';
-import 'jamdani.dart';
+import '../../design/aurora/aurora_backdrop.dart';
 import 'notices.dart';
 
 /// Scrollable page body for a primary tab: large title, safe areas, and a centred
@@ -16,6 +16,7 @@ class TabPage extends StatelessWidget {
     this.leading,
     this.bottom,
     this.aside = const [],
+    this.atmospheric = false,
   });
 
   /// Secondary content: beside the main column when the page is wide, after it otherwise.
@@ -27,6 +28,7 @@ class TabPage extends StatelessWidget {
   final Widget? eyebrow;
   final List<Widget> children;
   final bool showProfile;
+  final bool atmospheric;
 
   /// Shown before the title, e.g. a back button on pushed pages.
   final Widget? leading;
@@ -36,17 +38,16 @@ class TabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Expanded(child: _scroll(context)),
-            ?bottom,
-          ],
-        ),
+    final body = SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Expanded(child: _scroll(context)),
+          ?bottom,
+        ],
       ),
     );
+    return Scaffold(body: atmospheric ? AuroraBackdrop(child: body) : body);
   }
 
   Widget _scroll(BuildContext context) {
@@ -61,10 +62,15 @@ class TabPage extends StatelessWidget {
           ),
           sliver: SliverToBoxAdapter(
             child: LayoutBuilder(
-              builder: (context, constraints) => _body(
-                context,
-                constraints.maxWidth >= Breakpoints.wide && aside.isNotEmpty,
-              ),
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final wide =
+                    width >= Breakpoints.wide ||
+                    (atmospheric &&
+                        width >= 600 &&
+                        MediaQuery.textScalerOf(context).scale(16) <= 21);
+                return _body(context, width, wide && aside.isNotEmpty);
+              },
             ),
           ),
         ),
@@ -72,10 +78,14 @@ class TabPage extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, bool wide) {
+  Widget _body(BuildContext context, double width, bool wide) {
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_header(context), ...children, if (!wide) ...aside],
+      children: [
+        if (!atmospheric || !wide) _header(context),
+        ...children,
+        if (!wide) ...aside,
+      ],
     );
     if (!wide) {
       return Center(
@@ -91,17 +101,25 @@ class TabPage extends StatelessWidget {
           maxWidth:
               Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: main),
-            const SizedBox(width: Space.xxl),
-            SizedBox(
-              width: Breakpoints.asideColumn,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: aside,
-              ),
+            if (atmospheric) _header(context),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: main),
+                const SizedBox(width: Space.xxl),
+                SizedBox(
+                  width: atmospheric && width < Breakpoints.wide
+                      ? 240
+                      : Breakpoints.asideColumn,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: aside,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -132,8 +150,6 @@ class TabPage extends StatelessWidget {
                     textScaler: headingScaler(context),
                   ),
                 ),
-                const SizedBox(height: Space.sm),
-                const JamdaniBand(),
               ],
             ),
           ),

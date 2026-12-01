@@ -72,7 +72,9 @@ void main() {
     await tester.scrollUntilVisible(message, 200);
     expect(message, findsOneWidget);
     final before = calls;
-    await tester.tap(find.text('Try again'));
+    final retry = find.text('Try again').hitTestable();
+    await tester.scrollUntilVisible(retry, 180);
+    await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(calls, before + 1);
   });

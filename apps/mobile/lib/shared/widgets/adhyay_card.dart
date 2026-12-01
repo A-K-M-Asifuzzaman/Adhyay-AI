@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/palette.dart';
 import '../../app/theme/theme.dart';
 
-/// A bordered surface. Quiet by default; with [emphasis], the Jamdani signature: an ink
-/// outline and a hard shadow, for the one or two surfaces a screen is about.
+/// Opaque Forest surface for readable content, raised only when emphasized.
 class AdhyayCard extends StatelessWidget {
   const AdhyayCard({
     super.key,
@@ -31,9 +30,7 @@ class AdhyayCard extends StatelessWidget {
     final p = context.palette;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Radii.card),
-      side: emphasis
-          ? BorderSide(color: p.ink, width: 1.5)
-          : BorderSide(color: p.border),
+      side: BorderSide(color: p.border),
     );
     final content = Padding(padding: padding, child: child);
     final card = Material(
@@ -50,7 +47,7 @@ class AdhyayCard extends StatelessWidget {
           ? DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Radii.card),
-                boxShadow: inkShadow(p),
+                boxShadow: surfaceShadow(context),
               ),
               child: card,
             )

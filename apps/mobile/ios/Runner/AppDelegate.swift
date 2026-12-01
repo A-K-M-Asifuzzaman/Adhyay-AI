@@ -19,6 +19,17 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AdhyayStorage") {
       StorageChannel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AdhyayAppearance") {
+      let channel = FlutterMethodChannel(
+        name: "adhyay/appearance", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        if call.method == "reduceTransparency" {
+          result(UIAccessibility.isReduceTransparencyEnabled)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    }
   }
 }
 

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/content/access_refresh.dart';
@@ -14,6 +16,14 @@ class AdhyayApp extends ConsumerStatefulWidget {
 
   static final _light = buildTheme(Brightness.light);
   static final _dark = buildTheme(Brightness.dark);
+  static final _lightweightDay = buildTheme(
+    Brightness.light,
+    lightweight: true,
+  );
+  static final _lightweightNight = buildTheme(
+    Brightness.dark,
+    lightweight: true,
+  );
 
   @override
   ConsumerState<AdhyayApp> createState() => _AdhyayAppState();
@@ -29,6 +39,7 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
   /// foreground (the system may snapshot it), and on returning stays covered until the
   /// server has answered for access, or [accessDeadline] has passed.
   bool _covered = false;
+  bool _platformReduceTransparency = false;
   int _resumes = 0;
 
   @override
@@ -43,14 +54,35 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
       onResume: _resumed,
     );
     _start();
+    unawaited(_updateTransparency());
+  }
+
+  Future<void> _updateTransparency() async {
+    if (!Platform.isIOS) return;
+    try {
+      final enabled =
+          await const MethodChannel(
+            'adhyay/appearance',
+          ).invokeMethod<bool>('reduceTransparency') ??
+          false;
+      if (mounted && enabled != _platformReduceTransparency) {
+        setState(() => _platformReduceTransparency = enabled);
+      }
+    } on PlatformException {
+      // The in-app lightweight setting remains available.
+    } on MissingPluginException {
+      // Non-production runners may not register this bridge.
+    }
   }
 
   void _cover() {
+    _resumes++;
     if (mounted && !_covered) setState(() => _covered = true);
   }
 
   Future<void> _resumed() async {
     final resume = ++_resumes;
+    unawaited(_updateTransparency());
     _start();
     try {
       await refreshAccess(ref).timeout(accessDeadline);
@@ -85,22 +117,39 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    final lightweight =
+        settings.lightweight ||
+        _platformReduceTransparency ||
+        MediaQuery.highContrastOf(context);
+    final reduceMotion =
+        settings.reduceMotion ||
+        lightweight ||
+        MediaQuery.maybeDisableAnimationsOf(context) == true;
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
-      theme: AdhyayApp._light,
-      darkTheme: AdhyayApp._dark,
+      theme: lightweight ? AdhyayApp._lightweightDay : AdhyayApp._light,
+      darkTheme: lightweight ? AdhyayApp._lightweightNight : AdhyayApp._dark,
       themeMode: settings.themeMode,
-      themeAnimationDuration:
-          MediaQuery.maybeDisableAnimationsOf(context) == true
+      themeAnimationDuration: reduceMotion
           ? Duration.zero
           : const Duration(milliseconds: 200),
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          PrivacyCover(covered: _covered, child: child ?? const SizedBox()),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations:
+              _covered ||
+              reduceMotion ||
+              MediaQuery.disableAnimationsOf(context),
+        ),
+        child: PrivacyCover(
+          covered: _covered,
+          child: child ?? const SizedBox(),
+        ),
+      ),
     );
   }
 }
@@ -120,7 +169,10 @@ class PrivacyCover extends StatelessWidget {
       children: [
         ExcludeSemantics(
           excluding: covered,
-          child: AbsorbPointer(absorbing: covered, child: child),
+          child: ExcludeFocus(
+            excluding: covered,
+            child: AbsorbPointer(absorbing: covered, child: child),
+          ),
         ),
         if (covered)
           Positioned.fill(

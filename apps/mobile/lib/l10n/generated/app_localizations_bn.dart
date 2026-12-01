@@ -33,11 +33,27 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeHeadline => 'অনুমান নয়, বইয়ের পাতা থেকে শেখো।';
 
   @override
+  String get homeDashboardTitle => 'তোমার পড়ার আঙিনা';
+
+  @override
   String get homeSubtitle =>
       'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়। এই সংস্করণের বইগুলো নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
 
   @override
   String get homeHowTitle => 'একটি পাঠ যেভাবে চলে';
+
+  @override
+  String get homeSubjectsTitle => 'বিষয়গুলো দেখো';
+
+  @override
+  String get homeBrowseCatalogue => 'বইয়ের তালিকা দেখো';
+
+  @override
+  String get homeTeacherService =>
+      'বাংলা বা ইংরেজিতে প্রশ্ন করো। আগে তৈরি প্রদর্শনী উত্তরে আলাদা চিহ্ন থাকে।';
+
+  @override
+  String get homeOverviewTitle => 'শেখার সারসংক্ষেপ';
 
   @override
   String get homeStepReadTitle => 'পৃষ্ঠাটি পড়ো';
@@ -105,6 +121,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appearanceTitle => 'থিম';
+
+  @override
+  String get appearanceLightweight => 'হালকা রূপ';
+
+  @override
+  String get appearanceLightweightDetails =>
+      'কম স্বচ্ছতা ও কম চলন ব্যবহার করো।';
+
+  @override
+  String get appearanceReduceMotion => 'চলন কমাও';
 
   @override
   String get themeSystem => 'সিস্টেম';

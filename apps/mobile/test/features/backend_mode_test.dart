@@ -90,6 +90,18 @@ class WidgetBackend {
       return json(raw('books'));
     }
     if (path.endsWith('/chapters')) return json(raw('chapters'));
+    if (path == '/v1/learning/progress') {
+      return json({
+        ...raw('books'),
+        'data': {
+          'completed_chapters': [],
+          'recent_scores': [],
+          'weak_chapters': [],
+          'suggestions': [],
+          'history': [],
+        },
+      });
+    }
     if (path.endsWith('/sections')) return json(raw('sections'));
     if (path.contains('/pages/')) {
       return json(raw(path.endsWith('page-1') ? 'page-1' : 'page-0'));

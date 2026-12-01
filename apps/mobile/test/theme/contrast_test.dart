@@ -12,8 +12,8 @@ double contrast(Color a, Color b) {
 
 void main() {
   for (final (name, p) in [
-    ('Jamdani Day', AdhyayPalette.light),
-    ('Jamdani Night', AdhyayPalette.dark),
+    ('Forest Day', AdhyayPalette.light),
+    ('Forest Night', AdhyayPalette.dark),
   ]) {
     group(name, () {
       test('text reaches 4.5:1 on every surface it is placed on', () {
@@ -91,11 +91,14 @@ void main() {
     });
   }
 
-  test('marigold is too light for body text on Jamdani Day surfaces', () {
-    // Documents the design rule: marigold is for illustration and fills only.
-    expect(
-      contrast(AdhyayPalette.light.science, AdhyayPalette.light.surface),
-      lessThan(4.5),
-    );
+  test('gold is too light for body text on Forest Day surfaces', () {
+    // Documents the design rule: the gold accent is for fills, badges and marks on dark
+    // grounds only; never text on light surfaces.
+    for (final bg in [
+      AdhyayPalette.light.canvas,
+      AdhyayPalette.light.surface,
+    ]) {
+      expect(contrast(AdhyayPalette.light.accent, bg), lessThan(4.5));
+    }
   });
 }

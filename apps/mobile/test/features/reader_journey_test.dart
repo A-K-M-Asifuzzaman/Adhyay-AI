@@ -415,7 +415,7 @@ void main() {
       ];
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(extensions: const [AdhyayPalette.light]),
+          theme: ThemeData(extensions: [AdhyayPalette.light]),
           home: const Column(
             children: [
               GlossaryText('এটি অন্য একটি পাঠ।', glossary: glossary),

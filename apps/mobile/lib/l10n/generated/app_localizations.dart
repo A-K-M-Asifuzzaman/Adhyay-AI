@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Learn from the page, not from guesses.'**
   String get homeHeadline;
 
+  /// No description provided for @homeDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your study grove'**
+  String get homeDashboardTitle;
+
   /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
@@ -157,6 +163,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How a lesson works'**
   String get homeHowTitle;
+
+  /// No description provided for @homeSubjectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore subjects'**
+  String get homeSubjectsTitle;
+
+  /// No description provided for @homeBrowseCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the catalogue'**
+  String get homeBrowseCatalogue;
+
+  /// No description provided for @homeTeacherService.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in Bangla or English. Prepared demo answers are labelled.'**
+  String get homeTeacherService;
+
+  /// No description provided for @homeOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning overview'**
+  String get homeOverviewTitle;
 
   /// No description provided for @homeStepReadTitle.
   ///
@@ -277,6 +307,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get appearanceTitle;
+
+  /// No description provided for @appearanceLightweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightweight appearance'**
+  String get appearanceLightweight;
+
+  /// No description provided for @appearanceLightweightDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Use less transparency and motion.'**
+  String get appearanceLightweightDetails;
+
+  /// No description provided for @appearanceReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get appearanceReduceMotion;
 
   /// No description provided for @themeSystem.
   ///

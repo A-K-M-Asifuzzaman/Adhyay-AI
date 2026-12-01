@@ -33,11 +33,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Learn from the page, not from guesses.';
 
   @override
+  String get homeDashboardTitle => 'Your study grove';
+
+  @override
   String get homeSubtitle =>
       'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.';
 
   @override
   String get homeHowTitle => 'How a lesson works';
+
+  @override
+  String get homeSubjectsTitle => 'Explore subjects';
+
+  @override
+  String get homeBrowseCatalogue => 'Browse the catalogue';
+
+  @override
+  String get homeTeacherService =>
+      'Ask in Bangla or English. Prepared demo answers are labelled.';
+
+  @override
+  String get homeOverviewTitle => 'Learning overview';
 
   @override
   String get homeStepReadTitle => 'Read the page';
@@ -104,6 +120,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLightweight => 'Lightweight appearance';
+
+  @override
+  String get appearanceLightweightDetails =>
+      'Use less transparency and motion.';
+
+  @override
+  String get appearanceReduceMotion => 'Reduce motion';
 
   @override
   String get themeSystem => 'System';

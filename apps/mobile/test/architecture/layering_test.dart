@@ -3,7 +3,7 @@
 //   app       composition root: may import anything
 //   features  core, shared, theme, l10n and their own feature only, never another
 //             feature and never the router
-//   shared    core, theme and l10n
+//   shared    core, theme, l10n and the dependency-free Aurora design components
 //   core      core only
 //
 // A feature that needs something another feature owns moves it into core (data, state)
@@ -52,15 +52,18 @@ void main() {
         final allowed = switch (from.split('/').first) {
           'app' || 'main.dart' => true,
           'core' => to.startsWith('core/'),
+          'design' => to.startsWith('design/aurora/'),
           'shared' =>
             to.startsWith('core/') ||
                 to.startsWith('shared/') ||
                 to.startsWith('app/theme/') ||
+                to.startsWith('design/aurora/') ||
                 to.startsWith('l10n/'),
           'features' =>
             to.startsWith('core/') ||
                 to.startsWith('shared/') ||
                 to.startsWith('app/theme/') ||
+                to.startsWith('design/aurora/') ||
                 to.startsWith('l10n/') ||
                 featureOf(to) == featureOf(from),
           _ => true,
