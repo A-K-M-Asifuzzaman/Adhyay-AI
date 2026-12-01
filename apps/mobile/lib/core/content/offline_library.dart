@@ -296,9 +296,15 @@ class OfflineLibrary {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
       if (name.endsWith('.part')) {
-        // Left by a run that stopped mid-write.
-        if (!busy && (await entity.lastModified()).isBefore(cutoff)) {
-          await _tryDelete(entity);
+        // The ledger owns its staging file. A download part may have been renamed
+        // after the directory enumerated it, so missing metadata is expected.
+        if (!busy && name != 'rights.json.part') {
+          final info = await entity.stat();
+          if (!busy &&
+              info.type == FileSystemEntityType.file &&
+              info.modified.isBefore(cutoff)) {
+            await _tryDelete(entity);
+          }
         }
         continue;
       }
