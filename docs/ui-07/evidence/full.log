@@ -1,0 +1,13 @@
+Exit 0
+01:44 +659 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: expanded excerpt and localized source numbering
+01:44 +660 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-light
+01:44 +661 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: offline failure with a retained question and retry
+01:44 +662 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-dark
+01:44 +663 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+01:44 +664 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+01:44 +665 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 700x450-200pct
+01:45 +666 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+01:45 +667 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+01:45 +668 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: bundled source renders the original chemical equation
+01:45 +669 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: (tearDownAll)
+01:45 +669 ~4: All tests passed!

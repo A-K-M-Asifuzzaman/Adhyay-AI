@@ -1,0 +1,6 @@
+Exit 1
+Xcode build done.                                           154.9s
+ADHYAY_UI06_STEP:launch-auth
+Expected: at least one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "TextFormField": []>
+00:14 +0 -1: Some tests failed.
