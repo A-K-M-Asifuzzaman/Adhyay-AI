@@ -155,7 +155,9 @@ def tutor(reply, budget=None, seen=None):
 
 def test_generated_answer_cites_real_excerpts_and_verifies(records):  # noqa: F811
     seen = []
-    claim = "Evaporation changes liquid water into water vapour, so the water slowly disappears."
+    # QA-01-R1 (M02): the claim restates the excerpt in its own words. An inference the excerpt
+    # does not state ("so the water slowly disappears") is no longer accepted (asserted below).
+    claim = "Liquid water changes into water vapour during evaporation."
     t = tutor(
         lambda _: responses_body(
             {"status": "grounded", "claims": [{"text": claim, "evidence": ["E1"]}]}
@@ -168,6 +170,23 @@ def test_generated_answer_cites_real_excerpts_and_verifies(records):  # noqa: F8
     )
     assert verified.claims[0].support_status == "model_cited"
     assert verified.citations[0].verification_status == "verified_excerpt"
+    elaborated = tutor(
+        lambda _: responses_body(
+            {
+                "status": "grounded",
+                "claims": [
+                    {
+                        "text": "Evaporation changes liquid water into water vapour, "
+                        "so the water slowly disappears.",
+                        "evidence": ["E1"],
+                    }
+                ],
+            }
+        )
+    )
+    unsupported = run(elaborated.generate("What does evaporation do?", "en", records[:1]))
+    with pytest.raises(ValueError, match="not supported"):
+        verify_answer(unsupported, records, scope_for(records[0].revision, [records[0].chapter.id]))
     assert answer.usage.provider == "openai" and answer.usage.input_tokens == 420
     assert answer.usage.cost_usd == str(cost("gpt-5.4-mini", 420, 60))
     request = json.loads(seen[0].content)
@@ -224,6 +243,9 @@ def test_support_check():
     quote = ["Evaporation changes liquid water into water vapour."]
     assert supported_by("Evaporation turns liquid water into vapour.", quote)
     assert not supported_by("Volcanoes erupt molten rock.", quote)
+    # QA-01-R1 (M02): contradictions the lexical check used to accept.
+    assert not supported_by("Evaporation does not change liquid water into water vapour.", quote)
+    assert not supported_by("Condensation changes liquid water into water vapour.", quote)
     assert not supported_by("", quote)
 
 
@@ -330,7 +352,9 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
         label = re.search(r"\[(E\d+)\] " + re.escape(claim), request["input"][0]["content"]).group(
             1
         )
-        text = claim + " It happens at the surface."
+        # QA-01-R1 (M02): a supported restatement; "It happens at the surface." is not in the
+        # excerpt and is now rejected (see test_generated_answer_cites_real_excerpts_and_verifies).
+        text = "Liquid water changes into water vapour during evaporation."
         return responses_body(
             {"status": "grounded", "claims": [{"text": text, "evidence": [label]}]}
         )

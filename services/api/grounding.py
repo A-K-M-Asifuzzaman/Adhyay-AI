@@ -106,7 +106,20 @@ MIN_SUPPORT = 0.5
 
 
 def supported_by(claim: str, quotes: Sequence[str]) -> bool:
-    """A generated claim is backed by its cited excerpts.
+    """A generated claim is backed by its cited excerpts (QA-01-R1, M02).
+
+    Delegates to `claim_check.assess`. A conservative rule-based check of numbers and units,
+    negation, opposite terms, reversed comparisons, swapped subject and object, added
+    universals or causes, and words absent from the evidence; it is not semantic entailment.
+    Only a `supported` verdict passes. Unknown or ambiguous wording fails safe.
+    """
+    from services.api.claim_check import Verdict, assess
+
+    return assess(claim, quotes).verdict is Verdict.SUPPORTED
+
+
+def _legacy_supported_by(claim: str, quotes: Sequence[str]) -> bool:
+    """The QA-01 audited lexical check, kept only to measure the change (not used).
 
     Numbers and formulas go through `numeric.check`: arithmetic written in the claim must hold
     exactly and take its inputs from the excerpts (the result need not be printed there); any
