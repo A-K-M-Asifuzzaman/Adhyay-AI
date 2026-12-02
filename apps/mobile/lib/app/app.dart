@@ -146,14 +146,35 @@ class _AdhyayAppState extends ConsumerState<AdhyayApp> {
               reduceMotion ||
               MediaQuery.disableAnimationsOf(context),
         ),
-        child: PrivacyCover(
-          covered: _covered,
-          child: child ?? const SizedBox(),
+        // The status bar follows the app's own appearance on every screen without an app bar
+        // of its own (QA-01 L08). Without this fallback the last app bar's request stayed in
+        // force: after the reader's light "Warm paper" bar, the dark Teacher and Home screens
+        // kept dark status icons. A screen's own app bar is found first, so it still decides.
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: appStatusBarStyle(Theme.of(context).brightness),
+          child: PrivacyCover(
+            covered: _covered,
+            child: child ?? const SizedBox(),
+          ),
         ),
       ),
     );
   }
 }
+
+/// Status-bar content readable over the app's [brightness]: light icons over the dark
+/// theme, dark icons over the light one. Only status-bar fields are set; the navigation
+/// bar is left as the platform has it.
+SystemUiOverlayStyle appStatusBarStyle(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? const SystemUiOverlayStyle(
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
+      )
+    : const SystemUiOverlayStyle(
+        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
+      );
 
 /// Covers every screen with an opaque panel showing only the app's name: nothing of the
 /// content underneath is painted, reachable by touch or read by a screen reader.
