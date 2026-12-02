@@ -325,7 +325,8 @@ class _Review extends ConsumerWidget {
         .length;
     final ok = await showDialog<bool>(
       context: context,
-      animationStyle: AuroraMotion.sheet.style(context),
+      // Submission can mount the result as soon as this route pops.
+      animationStyle: AnimationStyle.noAnimation,
       builder: (context) => Consumer(
         builder: (context, ref, _) {
           final setAccess = ref

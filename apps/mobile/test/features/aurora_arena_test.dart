@@ -220,6 +220,7 @@ void main() {
       );
       await tester.tap(button);
       await tester.pump();
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Submitting answers…'), findsOneWidget);
       expect(find.text('33%'), findsNothing);

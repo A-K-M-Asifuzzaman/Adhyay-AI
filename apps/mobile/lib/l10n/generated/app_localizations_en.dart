@@ -69,6 +69,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading';
 
   @override
+  String get startupLoading => 'Starting Adhyay…';
+
+  @override
+  String get startupSlow =>
+      'Adhyay is taking longer to start. Close and reopen the app if this continues.';
+
+  @override
+  String get startupFailed =>
+      'Adhyay couldn’t start. Try again, or close and reopen the app.';
+
+  @override
   String get homeHeadline => 'Learn from the page, not from guesses.';
 
   @override

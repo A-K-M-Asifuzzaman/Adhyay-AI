@@ -25,6 +25,7 @@ const capture = bool.fromEnvironment('ADHYAY_UI06_CAPTURE');
 const trace = bool.fromEnvironment('ADHYAY_UI06_TRACE');
 const traceStage = String.fromEnvironment('ADHYAY_UI06_TRACE_STAGE');
 const nativeLifecycle = bool.fromEnvironment('ADHYAY_UI06_NATIVE_LIFECYCLE');
+const visualQa = bool.fromEnvironment('ADHYAY_UI07_VISUAL_QA');
 const practiceBenchmark = bool.fromEnvironment('ADHYAY_UI06_PRACTICE_BENCH');
 const benchmarkLightweight = bool.fromEnvironment(
   'ADHYAY_UI06_BENCH_LIGHTWEIGHT',
@@ -146,6 +147,7 @@ void main() {
 
     Future<void> createLearner() async {
       await waitFor(find.byType(SignInScreen));
+      if (visualQa && !practiceBenchmark) await shot('sign-in');
       final fields = find.byType(TextFormField);
       await waitFor(fields);
       final learner = Random.secure().nextInt(1 << 32).toRadixString(16);
@@ -158,14 +160,18 @@ void main() {
 
     Future<void> selectCatalogue() async {
       await tap(find.text('Choose class and subject'));
+      if (visualQa && !practiceBenchmark) await shot('class-selection');
       await tap(find.text('Class 6'));
       await tap(find.text('English'));
-      await tap(
-        find.descendant(
-          of: find.byType(ChooseBookScreen),
-          matching: find.byType(ListTile),
-        ),
+      final subjects = find.descendant(
+        of: find.byType(ChooseBookScreen),
+        matching: find.byType(ListTile),
       );
+      if (visualQa && !practiceBenchmark) {
+        await waitFor(subjects);
+        await shot('book-selection');
+      }
+      await tap(subjects);
       await waitFor(find.text('Open chapter'));
     }
 
@@ -333,8 +339,17 @@ void main() {
         await shot('teacher-evidence');
         await tap(find.text('Open page D-8'));
         await waitFor(find.text("The quote matches this page's text exactly."));
+        if (visualQa) await shot('source-page');
         await back();
       });
+      if (visualQa) {
+        await phase('photo-question', () async {
+          await tap(find.byTooltip('Photo question'));
+          await waitFor(find.text('Take photo'));
+          await shot('photo');
+          await back();
+        });
+      }
 
       await phase('practice-navigation', () async {
         Timeline.instantSync('Practice: open branch');
@@ -381,6 +396,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         await tap(find.byTooltip('Profile and settings'));
+        if (visualQa) await shot('profile');
         await tap(find.text('Light'));
         await shot('light');
         await tap(find.text('Reduce motion'));
@@ -472,6 +488,14 @@ void main() {
         await waitFor(find.text('Nothing recorded yet'));
         expect(find.text('Recent practice'), findsNothing);
       });
+      if (visualQa) {
+        await phase('download-for-offline-run', () async {
+          await nav('Learn');
+          await tap(find.text('Download for offline reading'));
+          await waitFor(find.textContaining('Downloaded on'));
+          await shot('downloaded');
+        });
+      }
     }
 
     final hz = PlatformDispatcher.instance.views.first.display.refreshRate;

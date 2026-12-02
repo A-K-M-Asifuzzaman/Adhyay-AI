@@ -212,6 +212,24 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get loading;
 
+  /// No description provided for @startupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Adhyay…'**
+  String get startupLoading;
+
+  /// No description provided for @startupSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay is taking longer to start. Close and reopen the app if this continues.'**
+  String get startupSlow;
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay couldn’t start. Try again, or close and reopen the app.'**
+  String get startupFailed;
+
   /// No description provided for @homeHeadline.
   ///
   /// In en, this message translates to:

@@ -13,6 +13,7 @@ import 'package:adhyay/features/reader/presentation/source_page_screen.dart';
 import 'package:adhyay/features/tutor/application/teacher_controller.dart';
 import 'package:adhyay/features/tutor/data/tutor_repository.dart';
 import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
+import 'package:adhyay/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +37,8 @@ Future<void> answered(WidgetTester tester) async {
   final teacher = containerOf(tester).read(teacherProvider.notifier);
   teacher.setDraft(grounded);
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Send question'));
+  final l10n = AppLocalizations.of(tester.element(find.byType(TeacherScreen)));
+  await tester.tap(find.byTooltip(l10n.teacherSend));
   await tester.pumpAndSettle();
 }
 
@@ -190,6 +192,33 @@ void main() {
           await scrollThrough(tester, '$where at $name');
         }
       });
+    }
+
+    for (final size in [
+      const Size(360, 640),
+      const Size(390, 844),
+      const Size(430, 932),
+      const Size(768, 1024),
+      const Size(1366, 1024),
+    ]) {
+      for (final locale in ['en', 'bn']) {
+        testWidgets(
+          '${size.width.toInt()} × ${size.height.toInt()} $locale at 200%',
+          (tester) async {
+            for (final (where, open) in journey) {
+              await pumpApp(
+                tester,
+                size: size,
+                textScale: 2,
+                prefs: {'settings.locale': locale},
+              );
+              await open(tester);
+              await tester.pumpAndSettle();
+              await scrollThrough(tester, '$where at $size ($locale)');
+            }
+          },
+        );
+      }
     }
   });
 

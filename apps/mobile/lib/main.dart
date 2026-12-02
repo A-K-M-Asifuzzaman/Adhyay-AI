@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/startup.dart';
 import 'core/auth/auth.dart';
 import 'core/content/content_repository.dart';
 import 'core/content/install_identity.dart';
@@ -30,6 +31,10 @@ Future<void> main() async {
       ], await rootBundle.loadString('assets/fonts/$file-OFL.txt'));
     });
   }
+  runApp(const AppStartup(initialize: _initialize));
+}
+
+Future<Widget> _initialize() async {
   final prefs = await SharedPreferences.getInstance();
   await forgetDeviceWideState(prefs);
   final auth = dataSource == 'api' ? await FirebaseAuthGateway.start() : null;
@@ -49,18 +54,16 @@ Future<void> main() async {
   );
   await excludeFromBackup(installDir, ios: Platform.isIOS);
   final installId = installIdentity(installDir);
-  runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        authGatewayProvider.overrideWithValue(auth),
-        offlineStorageProvider.overrideWithValue(
-          dataSource == 'api' ? storage : null,
-        ),
-        installIdProvider.overrideWithValue(installId),
-        photoStorageProvider.overrideWithValue(storage),
-      ],
-      child: const AdhyayApp(),
-    ),
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      authGatewayProvider.overrideWithValue(auth),
+      offlineStorageProvider.overrideWithValue(
+        dataSource == 'api' ? storage : null,
+      ),
+      installIdProvider.overrideWithValue(installId),
+      photoStorageProvider.overrideWithValue(storage),
+    ],
+    child: const AdhyayApp(),
   );
 }

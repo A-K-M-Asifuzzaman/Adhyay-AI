@@ -68,6 +68,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loading => 'লোড হচ্ছে';
 
   @override
+  String get startupLoading => 'অধ্যায় চালু হচ্ছে…';
+
+  @override
+  String get startupSlow =>
+      'অধ্যায় চালু হতে বেশি সময় লাগছে। এমন থাকলে অ্যাপটি বন্ধ করে আবার খোলো।';
+
+  @override
+  String get startupFailed =>
+      'অধ্যায় চালু করা যায়নি। আবার চেষ্টা করো, অথবা অ্যাপটি বন্ধ করে আবার খোলো।';
+
+  @override
   String get homeHeadline => 'অনুমান নয়, বইয়ের পাতা থেকে শেখো।';
 
   @override
