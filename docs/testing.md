@@ -1,15 +1,15 @@
 # Testing
 
-All results below are from the 2026-11-28 runs, with their actual exit codes.
+Rows marked QA-01-R1 are from the QA-01-R1 verification (see `docs/qa-01-r1/FINAL-REGRESSION-VERIFICATION.md`); the other results are from the 2026-11-28 runs. All show their actual exit codes.
 
 ## Automated suites
 
 | Suite | Command | Result | Exit |
 |---|---|---|---|
-| Backend (pytest, isolated PostgreSQL database `adhyay_b4_regression`) | `ADHYAY_TEST_DATABASE_URL=… pytest -q` | **460 passed**, 3 pre-existing deprecation warnings | 0 |
+| Backend (pytest, disposable PostgreSQL database marked by `db_safety`) | `ADHYAY_TEST_DATABASE_URL=… pytest -q -rs` | **671 passed**, 0 skipped (QA-01-R1) | 0 |
 | Ruff lint and format | `ruff check` / `ruff format --check` on `services/` and `contracts/` | clean | 0 |
 | Flutter static analysis | `flutter analyze` | No issues found | 0 |
-| Flutter unit, widget and golden tests | `flutter test` | **335 passed, 3 skipped** (opt-in live tests) | 0 |
+| Flutter unit, widget and golden tests | `flutter test` | **674 passed, 4 skipped** (the opt-in live tests); the 189 macOS goldens are included in the 674 (QA-01-R1) | 0 |
 
 **Golden baselines were not regenerated.** All goldens compared equal against the committed images.
 

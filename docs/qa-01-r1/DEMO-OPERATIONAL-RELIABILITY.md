@@ -32,7 +32,7 @@ There is one manager for `start | status | stop`, with the instructor profile vi
 | Storage | An existing database is never re-imported. Missing or altered PDFs stop the start with exit 5 before any service starts. |
 | PostgreSQL | Checked, never started or stopped (it is the machine's shared server): exit 3 with the command to run |
 
-**Not done (owner approval needed):** a `launchd` agent would restart the stack after logout or reboot. The supervisor covers process loss while the user is logged in. A LaunchAgent would mean a persistent OS service, so it is not installed. To add one later, a user LaunchAgent with `ProgramArguments=[…/demo-service.sh, --instructor, start]` and `RunAtLoad=true` is enough. Changing login items needs the owner's approval.
+**launchd mode (`7fbdd6f`), not installed.** After the recurrence below, the supervisor can run under launchd: `scripts/demo/launchd/com.adhyay.demo-supervisor.plist.template` (KeepAlive, RunAtLoad) runs `demo-service.sh --instructor supervise` with `ADHYAY_DEMO_SUPERVISOR_EXTERNAL=1`, and `start` then leaves supervision to launchd. Installing it creates a persistent OS service, so it needs the owner's approval (see "Owner actions").
 
 ## Rehearsal (disposable clone)
 
@@ -72,3 +72,34 @@ Files only; no running process was signalled.
 - the supervisor is PID 14373.
 
 **L04 status:** the demo now runs the pinned package's code, not the development checkout. Future development on any branch cannot change it.
+
+## Recurrence at about 22:55 (final verification)
+
+| Process | Result |
+|---|---|
+| Instructor API 61387 and its supervisor 14373 | **Both gone**, with no shutdown output |
+| Rehearsal API and its supervisor | Both gone |
+| Instructor Android emulator (qemu, AVD `Adhyay_UI06_Audit`) | Gone. Its AVD definition is no longer listed on disk (`direct_shot`, `Medium_Phone`, `Pixel_3a_XL` remain). |
+| The R1 disposable Android emulator | Gone |
+| Node-based Auth Emulators, including the instructor's 14205 | **Survived**; accounts kept |
+
+Swap was 15.3 of 16 GB in use; no kernel kill record was found. The cause is still undetermined. It is consistent with memory pressure, but that is not proven.
+
+**What this shows.** A supervisor started from a shell dies with everything else, so in-process supervision alone cannot recover this event. It covers single API crashes (rehearsal scenarios 4 and 5) but not a mass kill.
+
+**Recovery.** `START_ADHYAY_DEMO.command` at about 22:56:
+- it reused the surviving emulator (14205, accounts intact) and started a new API (17238) and supervisor (17270) from the pinned runtime;
+- `/ready` reported the database ok and migrations current.
+
+**launchd mode verified on the rehearsal stack (23:03).** The shell supervisor was removed, the supervisor ran with `ADHYAY_DEMO_SUPERVISOR_EXTERNAL=1`, and the API was killed with SIGKILL. The supervisor started a new API (20430 → 28648), which became ready. KeepAlive itself was not exercised because nothing was installed.
+
+## Owner actions
+
+1. **Android device for the demo.** Start any installed emulator (for example `Pixel_3a_XL`), then run the four `adb` commands in `DEMO-GUIDE.md` (reverse 8016 and 9199, install `builds/Adhyay-demo-debug.apk`, start). Sign in with a fresh demo learner.
+2. **Optional, needs approval: the LaunchAgent.** The pinned runtime still has the pre-launchd `demo-service.sh`. It does not know `ADHYAY_DEMO_SUPERVISOR_EXTERNAL` and would exit every few seconds under launchd. Steps, in order:
+   1. replace the file atomically (`cp` to a temporary name inside `runtime/scripts/demo/`, then `mv` over it), so the running supervisor, which bash reads from the old file, is not disturbed;
+   2. fill in `RUNTIME` in the template and save it as `~/Library/LaunchAgents/com.adhyay.demo-supervisor.plist`;
+   3. stop the shell supervisor (`kill` the PID in `runtime/.demo-run/instructor/supervisor.pid`) and run `launchctl bootstrap gui/$(id -u) <plist>`.
+
+   Remove with `launchctl bootout gui/$(id -u)/com.adhyay.demo-supervisor`.
+3. **Memory.** Close unused simulators and emulators before the session. Swap was close to full during the second outage (swap was not recorded during the first).
