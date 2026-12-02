@@ -85,6 +85,7 @@ Full detail is in `docs/qa-01/SECURITY-FINDINGS.md`. There are none at Critical.
 | Low | **L06** pytest advisory |
 | Low | **L07** body-limit middleware untested (M26) |
 | Low | **L08** status bar |
+| Low | **L09** instructor launcher cannot recover a half-failed session (observed during the takeover; API restored) |
 | Informational | I01–I05 |
 | Hypotheses | H1 startup retry with real plugins; H2 Android < 33 snapshots; H4 Android composer under the keyboard (not reproduced) |
 
