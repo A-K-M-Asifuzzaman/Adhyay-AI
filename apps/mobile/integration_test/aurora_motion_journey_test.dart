@@ -6,6 +6,7 @@ import 'dart:math';
 import 'dart:ui' show FramePhase, PlatformDispatcher;
 
 import 'package:adhyay/app/app.dart';
+import 'package:adhyay/core/settings/settings.dart';
 import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart';
 import 'package:adhyay/features/practice/presentation/result_screen.dart';
@@ -53,10 +54,6 @@ void main() {
     await prefs.clear();
     await prefs.setString('settings.locale', 'en');
     await prefs.setString('settings.theme_mode', 'dark');
-    if (practiceBenchmark && benchmarkLightweight) {
-      await prefs.setBool('settings.lightweight', true);
-    }
-
     final frames = <FrameTiming>[];
     final steps = <({String name, int start, int end, int rss})>[];
     Object? frameworkError;
@@ -240,6 +237,13 @@ void main() {
       await phase('dashboard', () async => nav('Learn'));
       await phase('catalogue', selectCatalogue);
       if (practiceBenchmark) {
+        if (benchmarkLightweight) {
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(AdhyayApp)),
+          );
+          await container.read(settingsProvider.notifier).setLightweight(true);
+          await tester.pumpAndSettle();
+        }
         await practiceRounds();
         return;
       }
