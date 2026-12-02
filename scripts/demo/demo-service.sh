@@ -222,6 +222,9 @@ ensure_api() {
 ensure_supervisor() {
   prune supervisor
   [ -n "$(owned_pids supervisor)" ] && return 0
+  if [ "${#PROFILE_ARGS[@]}" -gt 0 ] && launchctl list 2>/dev/null | grep -q "com.adhyay.demo-supervisor"; then
+    say "Supervisor: provided by launchd (com.adhyay.demo-supervisor)"; return 0
+  fi
   rm -f "$RUN/stopping"
   nohup "$SELF" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} supervise >> "$RUN/supervisor.log" 2>&1 < /dev/null &
   remember supervisor $!
@@ -233,7 +236,8 @@ supervise() {
   say "supervisor started for API $PORT"
   while [ ! -f "$RUN/stopping" ]; do
     sleep 5
-    is_owned supervisor $$ || { say "superseded; exiting"; exit 0; }
+    # Under launchd (ADHYAY_DEMO_SUPERVISOR_EXTERNAL=1) launchd owns the process and restarts it.
+    [ "${ADHYAY_DEMO_SUPERVISOR_EXTERNAL:-0}" = 1 ] || is_owned supervisor $$ || { say "superseded; exiting"; exit 0; }
     [ -f "$RUN/stopping" ] && break
     if api_ready; then misses=0; continue; fi
     misses=$((misses + 1))

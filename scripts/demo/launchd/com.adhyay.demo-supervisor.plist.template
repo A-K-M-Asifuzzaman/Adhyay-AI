@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- QA-01-R1 (L09). NOT installed. With the owner's approval, replace RUNTIME with the absolute
+     path of the instructor package's runtime folder, save as
+     ~/Library/LaunchAgents/com.adhyay.demo-supervisor.plist and load it with
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.adhyay.demo-supervisor.plist
+     Remove with: launchctl bootout gui/$(id -u)/com.adhyay.demo-supervisor
+     launchd then keeps the API supervisor alive (KeepAlive): it restarts the supervisor if the
+     supervisor itself is killed, which a shell-started supervisor cannot survive. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.adhyay.demo-supervisor</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>RUNTIME/scripts/demo/demo-service.sh</string>
+    <string>--instructor</string>
+    <string>supervise</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>ADHYAY_DEMO_SUPERVISOR_EXTERNAL</key><string>1</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>RUNTIME/.demo-run/instructor/supervisor.log</string>
+  <key>StandardErrorPath</key><string>RUNTIME/.demo-run/instructor/supervisor.log</string>
+</dict>
+</plist>
