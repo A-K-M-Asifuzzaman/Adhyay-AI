@@ -17,6 +17,10 @@ class Settings(BaseModel):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     demo_enabled: bool = False
+    # Serve the authenticated learning API (catalogue, reader, practice, progress, tutor
+    # sessions) without demo mode. Every route still requires a verified identity and stays
+    # default-deny on content rights; the AI Teacher answers only if a provider is configured.
+    learning_routes: bool = False
     auth_mode: Literal["disabled", "firebase", "firebase_emulator"] = "disabled"
     firebase_project_id: str | None = None
     auth_emulator_host: str | None = None
@@ -79,6 +83,15 @@ class Settings(BaseModel):
                 raise ValueError("Auth Emulator must be an explicit IPv4 loopback host:port")
         elif self.auth_emulator_host is not None:
             raise ValueError("Emulator configuration forbidden outside emulator authentication")
+        return self
+
+    @model_validator(mode="after")
+    def learning_routes_need_identity(self):
+        # Automated tests inject a verifier instead (create_app allows that only in env=test).
+        if self.learning_routes and self.auth_mode == "disabled" and self.env != "test":
+            raise ValueError("Learning routes require configured authentication")
+        if self.learning_routes and self.env == "production" and self.auth_mode != "firebase":
+            raise ValueError("Production learning routes require Firebase authentication")
         return self
 
     @model_validator(mode="after")

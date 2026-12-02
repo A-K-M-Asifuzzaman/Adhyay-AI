@@ -109,6 +109,10 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
 async def create_turn(
     request: Request, user: User, db: DB, session_id: Id, body: TurnCreate, idempotency_key: Key
 ):
+    if request.app.state.tutor_provider is None:
+        raise ApiError(
+            503, ErrorCode.capability_disabled, "The AI Teacher is not enabled on this deployment."
+        )
     # Waiting on another request's transaction must not block this worker's event loop.
     await run_in_threadpool(owner_lock, db, user.uid)
     session = db.scalar(

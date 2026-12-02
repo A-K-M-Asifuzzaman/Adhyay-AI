@@ -156,6 +156,11 @@ def create_app(
     app.state.verifier = verifier
     app.state.firebase_verifier = firebase_verifier
     app.state.demo_enabled = settings.demo_enabled
+    # No tutor unless one is configured: outside demo mode the AI Teacher reports itself
+    # disabled (generative tutoring is a separate, unapproved gate; QA-01 M02).
+    app.state.tutor_provider = None
+    app.state.retriever = None
+    serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
         app.state.retriever = DemoRetriever()
@@ -171,7 +176,8 @@ def create_app(
                 request.client is None or request.client.host not in {"127.0.0.1", "::1"}
             ):
                 raise ApiError(403, ErrorCode.forbidden, "Local emulator access only.")
-            if settings.demo_enabled and request.method in {"POST", "PATCH", "PUT"}:
+            # Every configuration bounds request bodies (QA-01 M01/L07), not only demo mode.
+            if request.method in {"POST", "PATCH", "PUT"}:
                 raw = bytearray()
                 try:
                     async with asyncio.timeout(2):
@@ -287,7 +293,7 @@ def create_app(
                 **practice.HANDLERS,
                 **progress.HANDLERS,
             }
-            if settings.demo_enabled
+            if serve_learning
             else IMPLEMENTED
         )
         handler = implemented.get(op.name, disabled)
@@ -301,7 +307,7 @@ def create_app(
         )
     app.add_api_route(
         "/v1/catalog/books/{book_id}/source.pdf",
-        reader.source_pdf if settings.demo_enabled else disabled,
+        reader.source_pdf if serve_learning else disabled,
         methods=["GET"],
         name="getSourcePdf",
     )

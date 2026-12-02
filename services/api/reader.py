@@ -469,17 +469,24 @@ def offline_pack(
     )
 
 
-def capabilities(request: Request, _: User):
+def capabilities(request: Request, _: User, db: DB):
+    """What this deployment actually offers: the tutor only with a configured provider, and
+    the curriculum as demonstration data, a rights-visible subset, or empty."""
+    if request.app.state.demo_enabled:
+        status = "mock"
+    else:
+        visible = any(student_visible(r) for r in db.scalars(candidates()))
+        status = "verified_subset" if visible else "empty"
     return envelope(
         request,
         dict(
             catalog=True,
-            tutor=True,
+            tutor=request.app.state.tutor_provider is not None,
             assessments=True,
             analytics=False,
             image_upload=False,
             jev_mode="off",
-            curriculum_status="mock",
+            curriculum_status=status,
         ),
     )
 
