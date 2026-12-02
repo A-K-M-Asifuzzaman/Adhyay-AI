@@ -147,9 +147,9 @@ void main() {
 
     Future<void> createLearner() async {
       await waitFor(find.byType(SignInScreen));
-      if (visualQa && !practiceBenchmark) await shot('sign-in');
       final fields = find.byType(TextFormField);
       await waitFor(fields);
+      if (visualQa && !practiceBenchmark) await shot('sign-in');
       final learner = Random.secure().nextInt(1 << 32).toRadixString(16);
       await tester.enterText(fields.first, 'motion-$learner@example.test');
       await tester.enterText(fields.at(1), 'demo-pass-$learner');
@@ -382,7 +382,24 @@ void main() {
         );
         await waitFor(find.textContaining(RegExp(r'^\d+ of \d+ correct$')));
         await shot('practice-result');
-        await tap(find.text('Back to practice'));
+        final backToPractice = find.text('Back to practice');
+        if (visualQa) {
+          // Scroll the six outcomes as a learner would before using the footer.
+          final visible = backToPractice.hitTestable();
+          for (var page = 0; page < 16 && visible.evaluate().isEmpty; page++) {
+            await tester.drag(
+              find.byType(Scrollable).hitTestable().first,
+              const Offset(0, -340),
+            );
+            await tester.pumpAndSettle();
+          }
+          expect(visible, findsOneWidget);
+          await shot('result-footer');
+          await tester.tap(visible);
+          await tester.pumpAndSettle();
+        } else {
+          await tap(backToPractice);
+        }
         await tap(find.text('Your progress'));
         await waitFor(find.text('Recent practice'));
         await shot('progress');
