@@ -17,7 +17,13 @@ import '../core/backend_contract_test.dart' show scope;
 import '../features/backend_mode_test.dart' show question;
 import '../features/offline_reading_test.dart' show choice;
 import 'live_isolation_test.dart'
-    show EmulatorGateway, RealHttp, database, live, signUp;
+    show
+        EmulatorGateway,
+        RealHttp,
+        database,
+        live,
+        requireDisposableDatabase,
+        signUp;
 
 Future<void> sql(String statement) async {
   final r = await Process.run('psql', ['-d', database, '-qtAc', statement]);
@@ -40,6 +46,7 @@ const regrant =
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  if (live) setUpAll(requireDisposableDatabase);
 
   test(
     'S5 live: a grant revoked on the server is refused by the app, everywhere',

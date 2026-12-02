@@ -3,7 +3,6 @@
 import asyncio
 import io
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
@@ -18,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from contracts.build import ROOT, document
+from db_safety import disposable_url
 from services.api.app import create_app, log
 from services.api.db import get_db
 from services.api.grounding import DeterministicTutor
@@ -35,7 +35,8 @@ from services.api.sources import (
     digest,
 )
 
-URL = os.environ.get("ADHYAY_TEST_DATABASE_URL", "postgresql+psycopg:///adhyay_test")
+# Fail-closed (QA-01 L03): only a positively identified disposable database is used.
+URL = disposable_url()
 SCOPE = dict(
     grade=6,
     medium="english",
