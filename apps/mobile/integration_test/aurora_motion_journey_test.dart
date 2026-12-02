@@ -179,10 +179,22 @@ void main() {
             await tap(find.text('Start practice'));
             await waitFor(find.textContaining('Question 1 of'));
           });
+          expect(
+            find.text(
+              'In this demonstration, what does condensation change water vapour into?',
+            ),
+            findsOneWidget,
+          );
           await phase('$label/answer-1', () {
             return tap(find.byType(RadioListTile<String>).first);
           });
           await phase('$label/next', () => tap(find.text('Next')));
+          expect(
+            find.text(
+              'In this demonstration, what does evaporation change liquid water into?',
+            ),
+            findsOneWidget,
+          );
           await phase('$label/answer-2', () {
             return tap(find.byType(RadioListTile<String>).at(1));
           });
