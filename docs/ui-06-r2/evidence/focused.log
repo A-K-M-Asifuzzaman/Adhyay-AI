@@ -1,0 +1,27 @@
+[Tail of verbose test output]
+00:16 +267: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet landscape 200%
+00:16 +268: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet landscape 200%
+00:17 +269: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet landscape 200%
+00:17 +270: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet landscape 200%
+00:17 +271: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet landscape 200%
+00:17 +272: <repo>/apps/mobile/test/design/aurora_screenshots_test.dart: Celestial Scholar home dark 1366x1024
+00:17 +273: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet portrait
+00:18 +274: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet portrait
+00:18 +275: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale tablet portrait
+00:18 +276: <repo>/apps/mobile/test/design/aurora_screenshots_test.dart: Celestial Scholar library light 1366x1024
+00:18 +277: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: long Bengali book, chapter and section titles reflow at 320dp 200%
+00:18 +278: <repo>/apps/mobile/test/design/aurora_screenshots_test.dart: Celestial Scholar home at 200% text, 360x640
+00:18 +279: <repo>/apps/mobile/test/design/aurora_screenshots_test.dart: Celestial Scholar home at 200% text, 360x640
+00:18 +280: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens no animation runs on learn
+00:18 +281: <repo>/apps/mobile/test/design/aurora_screenshots_test.dart: Celestial Scholar home lightweight appearance
+00:18 +282: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens no animation runs on reader
+00:18 +283: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens no animation runs on teacher answer
+00:18 +284: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens no animation runs on source page
+00:19 +285: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens the home map ripple never starts under reduced motion (first frames)
+00:19 +286: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens teacher progress is static while a turn runs
+00:19 +287: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens control: without reduced motion the map ripple runs, then stops
+00:19 +288: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: targets reader meets 48dp and labelled-target guidelines
+00:19 +289: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: targets teacher answer meets 48dp and labelled-target guidelines
+00:19 +290: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: targets source page meets 48dp and labelled-target guidelines
+00:19 +291: All tests passed!
+Process exit 0

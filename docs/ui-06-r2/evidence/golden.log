@@ -1,0 +1,27 @@
+[Tail of verbose test output]
+00:19 +166: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:19 +167: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:19 +168: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:19 +169: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose 390-light
+00:20 +170: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose 390-light
+00:20 +171: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: bundled source renders the original chemical equation
+00:20 +172: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: teacher-answer tablet
+00:20 +173: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose 390-dark
+00:20 +174: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-light
+00:20 +175: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose 320-200pct
+00:20 +176: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-dark
+00:20 +177: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose tablet
+00:20 +178: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 320-200pct
+00:21 +179: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile 390-light
+00:21 +180: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 700x450-200pct
+00:21 +181: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile 390-dark
+00:21 +182: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation tablet
+00:21 +183: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile 320-200pct
+00:21 +184: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile tablet
+00:21 +185: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 390-light
+00:21 +186: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 390-dark
+00:22 +187: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 320-200pct
+00:22 +188: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo tablet
+00:22 +189: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: (tearDownAll)
+00:22 +189: All tests passed!
+Process exit 0
