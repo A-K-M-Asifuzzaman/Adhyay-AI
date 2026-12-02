@@ -31,6 +31,7 @@ Source was inspected directly. Earlier reports were treated as claims; the table
 | QA01-L02 | Low | Per-excerpt limit on `getCitation` under whole-page grants is not protected by any test (mutant M12 survived; production code is correct) |
 | QA01-L03 | Low | Destructive backend test fixtures have no database-name guard on a server shared with the instructor demo |
 | QA01-L07 | Low | The 16 KiB body-limit middleware works but no test protects it (mutant M26 survived) |
+| QA01-L08 | Low | No explicit system-overlay style; actual captures show dark status icons over the dark Teacher screen after text input |
 
 Details and reproduction steps are in [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md).
 
@@ -44,7 +45,8 @@ Details and reproduction steps are in [SECURITY-FINDINGS.md](SECURITY-FINDINGS.m
 
 ## Unverified hypotheses (not findings)
 
-- **H3. Dark iOS status bar.** Production sets no explicit `AnnotatedRegion<SystemUiOverlayStyle>`. In an audit widget harness, all four tabs nevertheless request light status-bar content under in-app Dark, so the UI-07 screenshot observation is not reproduced at the Flutter layer. Check it on iOS with the system appearance Light and the in-app appearance Dark.
+- **Status bar (now confirmed as QA01-L08).** Production sets no explicit `AnnotatedRegion<SystemUiOverlayStyle>`. Flutter requests light icons in every audit harness, yet actual iOS and Android captures show dark icons after text input. The root cause is below Flutter and still to be traced.
+- **H4. Android composer under the keyboard.** Not reproduced in a corrected widget harness; probably capture timing.
 
 - **H1. Startup retry after partial native initialization.** If `_initialize()` fails after `Firebase.initializeApp` and `useAuthEmulator` have run (for example, `excludeFromBackup` throws), Retry calls both again. FlutterFire normally returns the existing default app, but a second `useAuthEmulator` on an initialized instance may throw on some platforms, which would make Retry fail repeatedly. The UI-07 tests use a fake initializer, so this path is untested. It only affects emulator builds. To verify, inject a failure after Firebase initialization on a simulator.
 - **H2. Android API < 33.** `setRecentsScreenshotEnabled(false)` exists only from API 33. On older devices the app-switcher snapshot relies solely on the Flutter cover being painted before the snapshot is taken. This is timing-dependent and needs a physical-device check (already listed as a pending device gate).

@@ -21,7 +21,7 @@ Four separate decisions, judged on the evidence in this audit. Passing one never
 | G5 Production auth | Real Firebase project, signed tokens, revocation | Not provisioned | ❌ (pending) |
 | G6 Production API surface | Learning routes served outside demo mode, with body limits | QA01-M01 | ❌ |
 | G7 AI grounding | Generated claims cannot invert their evidence | QA01-M02 (dormant while the OpenAI tutor is off) | ❌ before enabling generative tutoring |
-| G8 Accessibility on devices | Spoken TalkBack/VoiceOver, external keyboard | Pending; dark iOS status bar not reproduced at the Flutter layer (H3) | ❌ (pending) |
+| G8 Accessibility on devices | Spoken TalkBack/VoiceOver, external keyboard | Pending; dark status-bar icons on the Teacher after text input (QA01-L08) | ❌ (pending) |
 | G9 Performance on devices | Profile-mode handset baseline | UI-06-R2 simulator evidence preserved; no physical run | ❌ (pending) |
 | G10 CI | CI green on the integrated branch | Last CI run 28 Nov 2026 on `dev`. UI and D-R2 work never ran in CI (QA01-L05). | ❌ |
 | G11 Repository hygiene | Private; no secrets in tree or history; no pushes | Verified | ✅ |

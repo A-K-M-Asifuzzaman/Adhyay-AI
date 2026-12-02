@@ -27,10 +27,12 @@ Every confirmed finding below was reproduced by the audit itself: by executing c
 | QA01-L05 | Low | CI | CI coverage gaps: no CI run since 28 Nov; silent OCR skips; goldens never in CI; lockfile not enforced; actions not SHA-pinned |
 | QA01-L06 | Low | Dev dependencies | `pytest` 8.4.2 local tmpdir advisory |
 | QA01-L07 | Low | Backend tests | No test protects the 16 KiB request-body middleware (mutant M26 survived) |
+| QA01-L08 | Low | Mobile UI | Dark status-bar icons over dark AI Teacher screens after text input (actual captures, iOS and Android) |
 | QA01-I01 | Info | Identity | Emulator authentication is not a security boundary (by design) |
 | QA01-I02 | Info | Test inventory | Six test renames in UI-02 not disclosed |
 | QA01-I03 | Info | Documentation | `docs/testing.md` reports stale counts |
 | QA01-I04 | Info | Backend tests | Bearer-token whitespace check untested (M21; near-equivalent) |
+| QA01-I05 | Info | Performance evidence | UI-06-R2 percentage claims rest on n = 5, single cold samples and an exit-1 baseline |
 
 ---
 
@@ -237,6 +239,28 @@ GHSA-6w46-j5rx-g56g / CVE-2025-71176, fixed in 9.0.3. Affects only development a
 
 ---
 
+### QA01-L08: Dark status-bar icons over dark AI Teacher screens on device (Low)
+
+**Evidence (actual captures, both platforms):** `docs/ui-07/evidence/screens/ios-teacher-answer.png` and `ios-teacher-evidence.png` (iPhone 17 simulator) and `android-teacher-keyboard.png` (Android 16 emulator) all show the clock and status icons in dark grey over the dark Aurora background. In `ios-teacher.png`, before a question is typed, the same screen shows light icons.
+
+**Severity justification.** The system clock, connectivity and battery become hard to read on the screen learners use most. This is an accessibility and legibility issue, not a data issue, and it is cosmetic in the sense that app content stays readable. Hence Low.
+
+**What the audit established:**
+- **The Flutter layer requests the correct style.** Two audit harnesses on the real app, under iOS and in-app Dark, show this. `status_bar_test.dart` covers all four tabs; `status_bar_answer_test.dart` covers the Teacher before and after a submitted question with the answer rendered. Every case requests `statusBarBrightness=dark` / `statusBarIconBrightness=light` (light icons).
+- **No production code sets an explicit style.** There is no `AnnotatedRegion<SystemUiOverlayStyle>` and no `SystemChrome` call outside the showcase; the style comes from whichever Material `AppBar` last set it.
+- **Every faulty capture follows text input** (iOS answer and evidence after typing; Android with the keyboard up). The root cause therefore probably sits below Flutter's requested style: the native or system-bar state after the software keyboard. **It was not identified** without a device session. The demonstration simulators were not used for experiments.
+
+**Expected:** light status content over every dark screen. **Actual:** dark content after text input on the Teacher screen.
+
+**Recommended correction:**
+1. Wrap the shell (and pushed full-screen routes) in an `AnnotatedRegion<SystemUiOverlayStyle>` derived from the active theme's brightness.
+2. Re-assert the style when the keyboard hides (`didChangeMetrics` when the bottom inset returns to 0).
+3. Verify on an audit simulator and emulator.
+
+**Regression test:** a native integration step (iOS and Android): type and send a question in Dark, dismiss the keyboard, screenshot, and assert light status content. The widget harnesses above remain as the Flutter-layer guard.
+
+---
+
 ### QA01-I01: Emulator authentication is not a security boundary (Informational)
 
 The Firebase Auth Emulator issues unsigned tokens. The backend compensates by restricting emulator mode:
@@ -258,6 +282,16 @@ Six tests from the `1f13365` baseline are absent by name at `f362a8c`. All six w
 
 It states "335 passed, 3 skipped"; the reproduced numbers are 669 passed and 4 skipped. **Remediation:** update it with the final course testing summary.
 
+### QA01-I05: UI-06-R2 performance percentages are not statistically supported (Informational)
+
+`docs/ui-06-r2/CONTROLLED-BENCHMARK-RESULTS.md`: the "warm UI p95 improved 5.7 %" figure (12.84 → 12.11 ms median) and "cold 23.7 % slower" figure (18.53 → 22.92 ms) have weak foundations:
+- each configuration has **5** warm repetitions, with within-configuration spreads up to about 6 ms (R2 final: 11.41–17.83 ms);
+- cold is a **single** sample per configuration;
+- the UI-05 baseline run **exited 1** with the catalogue framework error;
+- all runs are debug-mode iPhone-simulator runs.
+
+The method is careful (fixed question order, matched sources, isolated backend), and the conclusion that the experimental patches lacked evidence is sound. But the percentage deltas are within noise and should not be quoted as improvements or regressions. **Remediation:** profile-mode device runs with ≥ 10 repetitions and confidence intervals (QA-02).
+
 ### QA01-I04: Bearer whitespace check untested (Informational)
 
 `services/api/identity.py`: `any(c.isspace() for c in token)` → 401. Mutant M21 removed it and the suite stayed green. Behaviour is unchanged in practice, because such a token is not a valid JWT and the verifier rejects it (probe P03: 401). Add a unit case when convenient.
@@ -270,7 +304,7 @@ It states "335 passed, 3 skipped"; the reproduced numbers are 669 passed and 4 s
 |---|---|---|---|
 | H1 | Startup Retry after a failure *after* Firebase initialization may fail again, because `useAuthEmulator` is called twice | `main.dart` `_initialize` and `auth.dart:94–110`; UI-07 tests use a fake initializer | Inject a throw after `FirebaseAuthGateway.start()` on a simulator and press Retry |
 | H2 | On Android below API 33, the app-switcher snapshot relies on the Flutter cover being painted in time | `MainActivity.kt` uses `setRecentsScreenshotEnabled` (API 33+) | Physical Android 12 device |
-| H3 | Dark iOS Teacher status bar shows dark icons (UI-07 observation) | **Not reproduced at the Flutter layer.** Audit widget test (`docs/qa-01/adversarial/status_bar_test.dart`): under in-app Dark on iOS, Home, Learn, AI Teacher and Practice all request `statusBarBrightness=dark` (light icons). Production sets no explicit `AnnotatedRegion`, so the style comes from whichever app bar last set it, and on iOS the system appearance can differ from the in-app choice. | iOS device or simulator with the **system** appearance Light and the in-app appearance Dark, opening the Teacher tab first after a cold start. If confirmed, set an `AnnotatedRegion<SystemUiOverlayStyle>` from the theme brightness in the shell. |
+| H4 | Android Teacher composer hidden by the keyboard (`android-teacher-keyboard.png` shows no question field above the keyboard) | Audit widget harness `composer_keyboard_test.dart` (keyboard inset applied before mounting, navigation via router): the field stays above a 300 dp keyboard at 390×844 (bottom 536 < keyboard top 544) and 360×640 (332 < 340). The UI-07 IME evidence is only `mInputShown=true`. The likely explanation is a capture taken during the keyboard animation. | On an audit emulator, focus the field, wait for the IME animation to finish, then screenshot |
 
 **Known limits (documented design, not defects):**
 - Offline revocation is not instantaneous while a device is disconnected.

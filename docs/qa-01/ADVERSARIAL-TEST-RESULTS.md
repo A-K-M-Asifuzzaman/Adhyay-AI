@@ -67,7 +67,11 @@ Scripts and raw results are in [`adversarial/`](adversarial/).
 
 ### Status-bar probe (iOS, in-app Dark)
 
-`adversarial/status_bar_test.dart`, a widget harness on the real app: Home, Learn, AI Teacher and Practice all request `statusBarBrightness=dark` (light icons). The UI-07 observation is **not reproduced at the Flutter layer** (hypothesis H3).
+Two widget harnesses on the real app: `adversarial/status_bar_test.dart` (all four tabs) and `adversarial/status_bar_answer_test.dart` (the Teacher before and after a submitted question, with the answer rendered). Every case requests `statusBarBrightness=dark` (light icons). The actual UI-07 captures nevertheless show dark icons after text input on iOS and Android, so the defect is confirmed from device captures and sits below Flutter's requested style (**QA01-L08**).
+
+### Keyboard and composer probe
+
+`adversarial/composer_keyboard_test.dart`: with a 300 dp keyboard inset applied before mounting, the Teacher question field stays above the keyboard (390×844: field bottom 536, keyboard top 544; 360×640: 332 vs 340). Both cases pass. The Android capture without a visible field is therefore treated as hypothesis H4. An earlier version of this probe changed the inset after mounting; it falsely reported the field as hidden, because the test helper reads the view's MediaQuery only once. It was corrected, and its result was discarded.
 
 ### Production-configuration probe
 

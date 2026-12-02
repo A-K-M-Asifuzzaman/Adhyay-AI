@@ -44,6 +44,10 @@ The audit then did the following:
    - a production-configuration probe ([ADVERSARIAL-TEST-RESULTS.md](ADVERSARIAL-TEST-RESULTS.md)).
 5. **Dependency advisories** queried at OSV for all 168 locked packages; secrets scanned in the tree and the entire history ([DEPENDENCY-SECURITY-REVIEW.md](DEPENDENCY-SECURITY-REVIEW.md)).
 6. **Academic deliverables** checked against what exists ([ACADEMIC-READINESS-REVIEW.md](ACADEMIC-READINESS-REVIEW.md)).
+7. **UI quality:**
+   - the 33 actual UI-07 captures inspected as images;
+   - status-bar and keyboard harnesses on the real app ([UI-QUALITY-REVIEW.md](UI-QUALITY-REVIEW.md)).
+8. **Remediation proposals,** ordered by risk ([PRIORITIZED-REMEDIATION-PLAN.md](PRIORITIZED-REMEDIATION-PLAN.md)). Handover documents are in [`../handover/`](../handover/).
 
 ## Claims checked
 
@@ -57,7 +61,7 @@ The audit then did the following:
 | Security baseline preserved | Every live and HTTP probe of rights, withdrawal, isolation and assessment integrity passed. 35 of 39 mutants were detected. Of the 4 survivors, 3 are test gaps on correct code and 1 is near-equivalent. |
 | "No baseline test missing" (UI-02) | **Partly accurate.** Nothing was silently dropped, but six tests were renamed without disclosure (QA01-I02). |
 | Instructor session runs the pinned package | **Not accurate.** It runs from the development checkout (QA01-L04); the backend code is identical today. |
-| Dark iOS Teacher status-bar issue | **Not reproduced at the Flutter layer** (H3); needs a device check |
+| Dark iOS Teacher status-bar issue | **Confirmed from actual captures, on iOS and also Android** (QA01-L08). Flutter's requested style is correct; the native root cause is not yet identified. |
 | Academic checklist (UI-07) | **Accurate:** debug-signed APK, no Figma link, 16-page report, single-contributor history, no reviewed PRs |
 
 ## Findings
@@ -76,7 +80,8 @@ Full detail, reproduction steps and regression tests are in [SECURITY-FINDINGS.m
 | QA01-L05 | Low | CI gaps: no run since 28 Nov, silent OCR skips, goldens never in CI, unenforced Flutter lock, tag-pinned actions |
 | QA01-L06 | Low | `pytest` 8.4.2 tmpdir advisory (development only) |
 | QA01-L07 | Low | No test protects the 16 KiB request-body middleware (M26 survived; behaviour verified correct) |
-| QA01-I01 to I04 | Info | Emulator auth is not a security boundary; undisclosed test renames; stale `docs/testing.md` counts; bearer-whitespace check untested (M21, near-equivalent) |
+| QA01-L08 | Low | Dark status-bar icons over dark AI Teacher screens after text input (actual iOS and Android captures) |
+| QA01-I01 to I05 | Info | Emulator auth is not a security boundary; undisclosed test renames; stale `docs/testing.md` counts; bearer-whitespace check untested (M21, near-equivalent); UI-06-R2 percentage claims within noise |
 
 No Critical finding. No exploitable defect was found in the delivered demonstration configuration.
 
@@ -101,7 +106,8 @@ None needs a redesign. The three test gaps (L01, L02, L07) should be closed at t
 | 5 | L03 | Database-name guard in the destructive fixtures | Small | Fixture refuses a demo database name |
 | 6 | L04 | Restart the instructor session from the pinned package before the assessed demo; correct the guide | Small | API's working directory inside `Instructor-Demo/runtime` |
 | 7 | L05, L06 | Install Tesseract and Poppler in CI; macOS golden job; `--enforce-lockfile`; SHA-pin actions; pytest ≥ 9.0.3; run CI before merging | Small–medium | Green CI on the integrated branch |
-| 8 | H1–H3 | Confirm or dismiss on a simulator or device | Small | Recorded evidence |
+| 8 | L08 | Shell-level `AnnotatedRegion` from the theme brightness; re-assert after the keyboard hides | Small | Native capture after typing shows light icons |
+| 9 | H1, H2, H4 | Confirm or dismiss on an audit simulator or device | Small | Recorded evidence |
 
 The academic and release gates (signed APK, Figma link, report length, real team contributions and reviews, physical-device profiling and spoken accessibility, production Firebase and HTTPS backend) are owner and team actions. They are not engineering remediation, and this audit does not perform them.
 
