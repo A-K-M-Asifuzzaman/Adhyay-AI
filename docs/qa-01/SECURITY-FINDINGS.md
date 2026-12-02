@@ -28,6 +28,7 @@ Every confirmed finding below was reproduced by the audit itself: by executing c
 | QA01-L06 | Low | Dev dependencies | `pytest` 8.4.2 local tmpdir advisory |
 | QA01-L07 | Low | Backend tests | No test protects the 16 KiB request-body middleware (mutant M26 survived) |
 | QA01-L08 | Low | Mobile UI | Dark status-bar icons over dark AI Teacher screens after text input (actual captures, iOS and Android) |
+| QA01-L09 | Low | Operations | Instructor launcher cannot recover a session whose API died while the emulator lives (observed; API restored from the pinned package) |
 | QA01-I01 | Info | Identity | Emulator authentication is not a security boundary (by design) |
 | QA01-I02 | Info | Test inventory | Six test renames in UI-02 not disclosed |
 | QA01-I03 | Info | Documentation | `docs/testing.md` reports stale counts |
@@ -258,6 +259,30 @@ GHSA-6w46-j5rx-g56g / CVE-2025-71176, fixed in 9.0.3. Affects only development a
 3. Verify on an audit simulator and emulator.
 
 **Regression test:** a native integration step (iOS and Android): type and send a question in Dark, dismiss the keyboard, screenshot, and assert light status content. The widget harnesses above remain as the Flutter-layer guard.
+
+---
+
+### QA01-L09: The instructor launcher cannot recover a session whose API died (Low)
+
+**Location:** `Adhyay-AI-Instructor-Demo/START_ADHYAY_DEMO.command` → `runtime/scripts/demo/start-demo.sh:45–50`. In `--instructor` mode it exits 1 when any of 9199, 4411 or 4511 is listening.
+
+**What happened (observed during the takeover):**
+1. The instructor API (PID 21601, started 12:13 from the development checkout) stopped abruptly some time after its last logged request at 14:58. There was no shutdown or error line in `Adhyay-AI-publish/.demo-run/instructor/api.log`, which is consistent with the owning terminal closing. The audit never signalled that process; the exact cause is unknown.
+2. At 16:45 `/ready` returned no reply, while the Auth Emulator (PID 21482) was still serving.
+3. Double-clicking `START_ADHYAY_DEMO.command` ran `start-demo.sh --instructor`. It refused because emulator port 9199 was still in use, exited, and its exit trap ran STOP, which owned nothing. The result was no API and no error visible beyond the Terminal window.
+4. Restarting the emulator would erase its in-memory learner accounts and sign both demo apps out.
+
+**Severity justification.** This hits demonstration availability, not security. A half-failed session cannot be recovered by the documented launcher without losing the signed-in demo accounts. Hence Low, but worth fixing before the assessed demonstration.
+
+**Recovery applied (owner request: keep the demo showable):**
+- only the API was started, with the launcher's exact step-3 settings, from the **pinned package runtime**, reusing the running emulator and the same database (`docs/handover/restore-instructor-api.command`);
+- the result: `/ready` → ready at 16:48, with the API working directory now `Adhyay-AI-Instructor-Demo/runtime`;
+- both apps reconnected and stayed signed in (screenshots taken);
+- no database, PDF, account or device was reset.
+
+**Remediation:** in `start-demo.sh --instructor`, reuse a listening Auth Emulator (as the non-instructor path already does) and start only the missing services. Document the API-only recovery in `DEMO-GUIDE.md`.
+
+**Regression check:** with the emulator up and the API down, START brings the API to `/ready` without touching the emulator.
 
 ---
 

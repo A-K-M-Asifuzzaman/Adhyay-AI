@@ -81,6 +81,7 @@ Full detail, reproduction steps and regression tests are in [SECURITY-FINDINGS.m
 | QA01-L06 | Low | `pytest` 8.4.2 tmpdir advisory (development only) |
 | QA01-L07 | Low | No test protects the 16 KiB request-body middleware (M26 survived; behaviour verified correct) |
 | QA01-L08 | Low | Dark status-bar icons over dark AI Teacher screens after text input (actual iOS and Android captures) |
+| QA01-L09 | Low | Instructor launcher cannot recover a half-failed session (observed; API restored from the pinned package, accounts preserved) |
 | QA01-I01 to I05 | Info | Emulator auth is not a security boundary; undisclosed test renames; stale `docs/testing.md` counts; bearer-whitespace check untested (M21, near-equivalent); UI-06-R2 percentage claims within noise |
 
 No Critical finding. No exploitable defect was found in the delivered demonstration configuration.

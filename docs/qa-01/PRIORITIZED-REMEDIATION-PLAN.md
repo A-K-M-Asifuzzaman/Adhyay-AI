@@ -27,6 +27,7 @@ This is a proposal for **QA-01-R1**. Nothing here has been started, and each ite
 | 9 | QA01-L03 | Destructive fixtures refuse database names that do not match a test pattern, plus a deny-list (demo and instructor databases) | S |
 | 10 | QA01-L04 | Before the assessed demo, restart the instructor session from `START_ADHYAY_DEMO.command`; correct the demo guide's wording | S (owner timing) |
 | 11 | QA01-L05 | CI: install `tesseract-ocr` and `poppler-utils`; skip budget (`-rs`, fail on unexpected skips); macOS golden job; `flutter pub get --enforce-lockfile`; SHA-pinned actions. Run CI on the integrated branch before any merge. | M |
+| 11a | QA01-L09 | `start-demo.sh --instructor`: reuse a running emulator and start only missing services; document API-only recovery | S |
 | 12 | QA01-L06 | `pytest` ≥ 9.0.3 at the next toolchain refresh | XS |
 | 13 | QA01-I02, I03, I05 | Record renames in inventories; refresh `docs/testing.md`; restate R2 deltas as inconclusive | XS |
 

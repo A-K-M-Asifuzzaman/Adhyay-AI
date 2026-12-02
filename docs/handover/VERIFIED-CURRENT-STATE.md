@@ -35,7 +35,7 @@ Verified by Claude Code on 2 December 2026. Every row was checked directly, by a
 | Auth Emulator | 127.0.0.1:9199 (project `demo-adhyay-instructor`) |
 | Database | `adhyay_instructor_ui06r3` (never used by the audit) |
 | Devices | iOS Simulator "Adhyay UI-06 Audit Phone" booted with the app; Android `emulator-5580` with the app, `adb reverse` 8016/9199 in place |
-| Source | Runs from the **development checkout** (working directory and `.venv` in `Adhyay-AI-publish`), not the pinned package. The backend code is identical (QA01-L04). |
+| Source | Originally ran from the development checkout (QA01-L04). That API stopped after 14:58 (cause unknown) and was **restored at 16:48 from the pinned package** (`Instructor-Demo/runtime`) with `docs/handover/restore-instructor-api.command`, reusing the original Auth Emulator (still configured from the development checkout) and database. The START launcher could not do this (QA01-L09). |
 | Physical Android phone | **Not connected** (`adb devices`, `system_profiler SPUSBDataType`) |
 
 ## Content and rights

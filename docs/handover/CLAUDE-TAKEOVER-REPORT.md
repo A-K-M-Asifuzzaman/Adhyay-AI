@@ -18,7 +18,7 @@
    - no existing `CLAUDE.md`.
 
    The older `Adhyay-AI-claude` checkout was not used.
-2. **Instructor demonstration located and protected** (API 8016, Auth 9199, database `adhyay_instructor_ui06r3`, iOS Simulator and Android emulator). It was never stopped or reused for tests, and it was confirmed still ready after every audit activity. Its source runs from the development checkout (QA01-L04).
+2. **Instructor demonstration located and protected** (API 8016, Auth 9199, database `adhyay_instructor_ui06r3`, iOS Simulator and Android emulator). The audit never stopped it or used it for tests. Its API, which ran from the development checkout (QA01-L04), **stopped on its own** some time after 14:58 (no shutdown in its log; cause unknown). The documented START launcher then could not recover it while the old emulator was running (QA01-L09). The API was restored at 16:48 from the **pinned package runtime**, reusing the live emulator, database and accounts. Both apps reconnected, still signed in.
 3. **Isolated audit environment:**
    - worktrees `Adhyay-AI-qa01` (audit branch) and `Adhyay-AI-qa01-live` (a clean copy for the live stack, removed afterwards);
    - disposable databases `adhyay_qa01_*` (dropped afterwards);
@@ -93,7 +93,7 @@ Full detail is in `docs/qa-01/SECURITY-FINDINGS.md`. There are none at Critical.
 | Area | Status |
 |---|---|
 | Engineering | `QA_01_CHANGES_REQUIRED` (Wave 1 of the remediation plan) |
-| Instructor demo | **Ready** (emulator-based); restart from the package before the assessed session |
+| Instructor demo | **Ready** (emulator-based). The API now runs from the pinned package; the Auth Emulator is still the original process. Keep both Terminal windows open. |
 | Academic submission | **Not ready:** debug-signed APK, no Figma link, report 16/15 pages, single-contributor history, no reviewed PRs |
 | Physical devices | **Pending;** no phone connected |
 | NCTB activation | **Not authorised** |
