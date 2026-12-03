@@ -102,6 +102,13 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         client = QdrantClient(path=settings.qdrant_path)
     app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
+    app.state.ai_ledger = None
+    if settings.tutor == "openai":
+        from services.api.ai_ledger import Ledger, LedgerBudget
+
+        # Live answers draw only from a per-answer reservation in the persistent ledger.
+        app.state.ai_ledger = Ledger(app.state.sessions, settings.live_limits())
+        budget = LedgerBudget()
     if settings.claim_verifier == "hybrid":
         from services.api.semantic_verifier import OpenAIClaimVerifier
 
@@ -165,6 +172,7 @@ def create_app(
     app.state.tutor_provider = None
     app.state.retriever = None
     app.state.claim_verifier = None
+    app.state.ai_ledger = None
     serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()

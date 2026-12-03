@@ -91,11 +91,26 @@ def main():
         tutor="openai", retrieval="hybrid", embedder="hash", retrieval_k=4,
         claim_verifier="hybrid", openai_api_key=key, openai_monthly_cap_usd=args.cap,
         openai_model="gpt-5.4-mini", openai_verifier_model="gpt-5.4-mini", blob_dir=args.blobs,
+        # Evaluation only: the runner's own SharedBudget does the accounting (below).
+        live_activation="approved", independent_review_ref="evaluation-runner",
+        openai_total_cap_usd=args.cap, openai_session_cap_usd=args.cap,
+        ai_answers_per_learner_per_day=30, ai_concurrent_answers=1, openai_max_input_tokens=12000,
     )  # fmt: skip
     app = create_app(settings, lambda token: Principal(token))
     budget = SharedBudget(args.cap, {"generation": 30, "verification": 120})
     app.state.tutor_provider.budget = budget.for_kind("generation")
     app.state.claim_verifier.budget = budget.for_kind("verification")
+
+    class RunnerLedger:  # the runtime ledger is bypassed: SharedBudget enforces this run's caps
+        def reserve(self, *_):
+            from types import SimpleNamespace
+
+            return SimpleNamespace(row_id="", committed=Decimal(0))
+
+        def settle(self, *_):
+            pass
+
+    app.state.ai_ledger = RunnerLedger()
 
     if args.mock:  # wiring check only: canned replies from a local transport
         import httpx

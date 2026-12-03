@@ -202,11 +202,29 @@ def uncertain_answer(evidence: Sequence[Evidence], language: str) -> Answer:
     )
 
 
-def extractive_answer(evidence: Sequence[Evidence], language: str) -> Answer:
+NOTICES = {
+    # Phase E-02: why a live AI explanation was not attempted or could not be completed.
+    "ai_unavailable": (
+        "AI explanations are unavailable right now, so the textbook's own words are shown.",
+        "এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না, তাই বইয়ের নিজের কথা দেখানো হলো।",
+    ),
+    "usage_limit": (
+        "You have reached your AI explanation limit for now. Textbook mode is still available.",
+        "এখনকার মতো তোমার এআই ব্যাখ্যার সীমা শেষ হয়েছে। বইয়ের অংশ দেখা এখনও যাবে।",
+    ),
+}
+
+
+def extractive_answer(
+    evidence: Sequence[Evidence], language: str, notice: str | None = None
+) -> Answer:
     """The textbook's own words for the retrieved evidence: shown instead of a generated
-    explanation that could not be verified (QA-01-R4). Abstains when nothing was retrieved."""
+    explanation that could not be verified (QA-01-R4), or that was not attempted (`notice`,
+    Phase E-02). Abstains when nothing was retrieved."""
+    note = [NOTICES[notice][language == "bn"]] if notice else []
     if not evidence:
         return Answer(
+            notice=notice,
             answer_status="not_found",
             text=(
                 "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।"
@@ -215,10 +233,11 @@ def extractive_answer(evidence: Sequence[Evidence], language: str) -> Answer:
             ),
             claims=[],
             citations=[],
-            limitations=[],
+            limitations=note,
         )
     citations = [make_citation(e) for e in evidence]
     return Answer(
+        notice=notice,
         answer_status="grounded",
         text="\n\n".join(c.quote for c in citations),
         claims=[
@@ -226,7 +245,8 @@ def extractive_answer(evidence: Sequence[Evidence], language: str) -> Answer:
             for c in citations
         ],
         citations=citations,
-        limitations=[
+        limitations=note
+        or [
             "তৈরি করা ব্যাখ্যাটি বইয়ের অংশের সাথে মেলানো যায়নি, তাই বইয়ের নিজের কথা দেখানো হলো।"
             if language == "bn"
             else "The generated explanation could not be verified against the textbook, so the "

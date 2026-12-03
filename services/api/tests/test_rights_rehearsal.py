@@ -10,6 +10,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from live_helpers import generous_ledger
 from qdrant_client import QdrantClient
 from sqlalchemy import select
 
@@ -92,6 +93,7 @@ def test_a_scoped_permission_from_grant_to_expiry(connection, blob_dir, budget, 
     with client_for(connection, blob_dir) as c:
         c.app.state.retriever = paid
         c.app.state.tutor_provider = OpenAITutor("sk-test", "gpt-5.4-mini", budget, openai.client())
+        c.app.state.ai_ledger = generous_ledger(c.app.state.sessions)  # Phase E-02
 
         # 1. Outside the permitted audience: a public deployment sees nothing; nothing is sent.
         assert ask(c, book, "What is evaporation?", "en", "1")[0] == 404

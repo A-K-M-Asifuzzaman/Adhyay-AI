@@ -271,7 +271,8 @@ class Usage(Wire):
     model: str | None = None
     input_tokens: Annotated[int, Field(ge=0)] = 0
     output_tokens: Annotated[int, Field(ge=0)] = 0
-    cost_usd: Annotated[str, Field(pattern=r"^[0-9]+(\.[0-9]+)?$")] = "0"
+    # Withheld (null) in answers sent to learners; the server keeps the amount in its ledger.
+    cost_usd: Annotated[str, Field(pattern=r"^[0-9]+(\.[0-9]+)?$")] | None = "0"
     pricing_version: str = "demo-zero-v1"
 
     @model_validator(mode="after")
@@ -289,6 +290,9 @@ class Usage(Wire):
 
 class Answer(Wire):
     usage: Usage | None = None
+    # Phase E-02: set when a live AI explanation was not attempted or not completed and the
+    # textbook's own words (or an abstention) are shown instead.
+    notice: Literal["ai_unavailable", "usage_limit"] | None = None
     answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
     text: str
     claims: list[Claim]

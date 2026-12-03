@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from live_helpers import LIVE_FIELDS
 from pydantic import ValidationError
 
 from services.api.claim_check import Verdict
@@ -120,7 +121,8 @@ def test_a_hybrid_configuration_builds_the_verifier_without_calling_it():
             retrieval="hybrid",
             claim_verifier="hybrid",
             openai_api_key="test-key",
-            openai_monthly_cap_usd=Decimal("0.01"),
+            openai_monthly_cap_usd=Decimal("5"),
+            **LIVE_FIELDS,  # Phase E-02: a live configuration needs every runtime limit
         )  # fmt: skip
     )
     assert isinstance(app.state.claim_verifier, OpenAIClaimVerifier)

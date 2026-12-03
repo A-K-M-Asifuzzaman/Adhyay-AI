@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import uuid4
 
+import httpx
 from fastapi import Header, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
@@ -20,6 +21,7 @@ from services.api.grounding import (
     uncertain_answer,
     verify_answer,
 )
+from services.api.ai_ledger import CURRENT, LimitReached
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.rights import (
@@ -49,6 +51,51 @@ MAX_TURNS_PER_MINUTE = 30
 MAX_SESSIONS_PER_DAY = 100
 PROVIDER_TIMEOUT_SECONDS = 2.0
 EVENT = TypeAdapter(StreamEvent)
+# Live provider trouble that ends in the textbook's own words, never in an error (Phase E-02).
+LIVE_FAILURES = (BudgetExceeded, httpx.HTTPError, ValueError, KeyError, TypeError, TimeoutError)
+
+
+async def live_answer(request: Request, uid: str, session_id: str, key: str, body, trusted):
+    """(candidate, judgments) for an external provider. Every paid call runs inside one answer
+    reservation in the persistent ledger; any limit, accounting, provider, timeout or budget
+    failure falls back to the authorised excerpts with a notice. Rights were checked before."""
+    import logging
+
+    log = logging.getLogger("adhyay.tutor")
+    provider = request.app.state.tutor_provider
+    verifier = getattr(request.app.state, "claim_verifier", None)
+    ledger = getattr(request.app.state, "ai_ledger", None)
+
+    def fallback(reason: str):
+        return extractive_answer(trusted, body.language, notice=reason), {}
+
+    if not trusted:  # nothing to explain from: the provider abstains without any call
+        return await provider.generate(body.question, body.language, trusted), {}
+    if ledger is None:
+        return fallback("ai_unavailable")
+    try:
+        allowance = await run_in_threadpool(ledger.reserve, uid, session_id, key)
+    except LimitReached as exc:
+        log.info("live answer not attempted: %s", exc)
+        return fallback(exc.reason)
+    except Exception as exc:  # accounting unavailable: nothing is sent
+        log.warning("live answer not attempted: ledger %s", type(exc).__name__)
+        return fallback("ai_unavailable")
+    token = CURRENT.set(allowance)
+    try:
+        async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
+            candidate = await provider.generate(body.question, body.language, trusted)
+            judgments = await judge_claims(verifier, candidate) if verifier else {}
+        return candidate, judgments
+    except LIVE_FAILURES as exc:
+        log.warning("live answer fell back: %s", type(exc).__name__)
+        return fallback("ai_unavailable")
+    finally:
+        CURRENT.reset(token)
+        try:  # synchronous on purpose: also runs when the request is cancelled
+            ledger.settle(allowance.row_id, allowance.committed)
+        except Exception as exc:  # the row keeps its whole reservation: never under-counted
+            log.warning("ledger settle failed: %s", type(exc).__name__)
 
 
 def live_status(answer) -> str:
@@ -174,6 +221,7 @@ async def create_turn(
         # Fail closed before any processing: this source is not licensed for it.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
+    live = getattr(provider, "external", False)
     try:
         async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
             retrieved = retriever.retrieve(body.question, records)
@@ -182,11 +230,16 @@ async def create_turn(
             # Generate only from evidence the OCR quality gate trusts; if nothing trusted
             # matched, say the page could not be read instead of answering from it.
             trusted = [e for e in retrieved if not uncertain(e)]
+            judgments = {}
             if retrieved and not trusted:
                 candidate = uncertain_answer(retrieved, body.language)
-            else:
+            elif not live:
                 candidate = await provider.generate(body.question, body.language, trusted)
-            judgments = await judge_claims(verifier, candidate) if verifier else {}
+                judgments = await judge_claims(verifier, candidate) if verifier else {}
+        if live and not (retrieved and not trusted):
+            candidate, judgments = await live_answer(
+                request, user.uid, session.id, idempotency_key, body, trusted
+            )
         try:
             answer = verify_answer(candidate, retrieved, scope, judgments)
         except UncertainEvidence:
@@ -218,7 +271,9 @@ async def create_turn(
         # Revoked or expired while this turn was being answered: nothing is stored or shown.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     usage = answer.usage or Usage(provider="deterministic_demo")
-    answer = answer.model_copy(update={"usage": usage})
+    # Learners never receive amounts: the ledger and the turn row keep them server-side.
+    public = usage.model_copy(update={"cost_usd": None}) if usage.provider == "openai" else usage
+    answer = answer.model_copy(update={"usage": public})
     shown = issuable(db, user.uid, r, answer)
     tid = str(uuid4())
     result = envelope(

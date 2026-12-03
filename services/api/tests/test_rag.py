@@ -29,6 +29,7 @@ from services.api.schemas import Answer, Usage
 from services.api.settings import Settings
 
 from test_grounding import records  # noqa: F401  (fixture)
+from live_helpers import LIVE_FIELDS, generous_ledger
 from test_slice import SCOPE, URL, connection, create_session, engine, events, headers  # noqa: F401
 from test_slice import client as slice_client  # noqa: F401
 
@@ -298,6 +299,16 @@ def test_usage_wire_rules():
                 "openai_api_key": "k",
                 "openai_monthly_cap_usd": "5",
             },
+            False,  # Phase E-02: live answers also need activation and every runtime limit
+        ),
+        (
+            {
+                "tutor": "openai",
+                "retrieval": "hybrid",
+                "openai_api_key": "k",
+                "openai_monthly_cap_usd": "5",
+                **LIVE_FIELDS,
+            },
             True,
         ),
     ],
@@ -363,6 +374,7 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
     budget.cap = Decimal("1")
     app.state.retriever = HybridRetriever(VectorIndex(HashEmbedder()))
     app.state.tutor_provider = OpenAITutor("sk-test", "gpt-5.4-mini", budget, mock_openai(reply))
+    app.state.ai_ledger = generous_ledger(budget.sessions)  # Phase E-02: every live answer reserves
     sid = create_session(slice_client).json()["data"]["id"]
     r = slice_client.post(
         f"/v1/tutor/sessions/{sid}/turns",
@@ -374,24 +386,35 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
     assert {e["status"] for e in values} == {"live"}
     answer = Answer.model_validate(values[-1]["data"])
     assert answer.claims[0].support_status == "model_cited" and answer.usage.provider == "openai"
+    assert answer.usage.cost_usd is None  # Phase E-02: amounts stay server-side
     assert budget.spent() == cost("gpt-5.4-mini", 420, 60)
     # Replay re-verifies against PostgreSQL and keeps the live label.
     assert events(slice_client, r.json()["data"]["events_path"]) == values
 
 
-def test_exhausted_budget_is_a_retryable_quota_error(slice_client, budget):  # noqa: F811
+def test_exhausted_budget_falls_back_to_the_textbook(slice_client, budget):  # noqa: F811
+    # Phase E-02: an exhausted budget no longer ends in a 429; the learner gets the textbook's
+    # own words with an "AI unavailable" notice, and nothing is sent.
     app = slice_client.app
     app.state.retriever = HybridRetriever(VectorIndex(HashEmbedder()))
+    seen = []
     app.state.tutor_provider = OpenAITutor(
-        "sk-test", "gpt-5.4-mini", Budget(budget.sessions, Decimal("0.000001")), mock_openai(dict)
-    )
+        "sk-test", "gpt-5.4-mini", Budget(budget.sessions, Decimal("0.000001")),
+        mock_openai(dict, seen),
+    )  # fmt: skip
+    app.state.ai_ledger = generous_ledger(budget.sessions)
     sid = create_session(slice_client).json()["data"]["id"]
     r = slice_client.post(
         f"/v1/tutor/sessions/{sid}/turns",
         json={"question": "What does evaporation do?", "language": "en"},
         headers=headers("a", "turn-cap-0001"),
     )
-    assert r.status_code == 429 and r.json()["error"]["code"] == "quota_exceeded"
+    assert r.status_code == 202, r.text
+    answer = Answer.model_validate(
+        events(slice_client, r.json()["data"]["events_path"])[-1]["data"]
+    )
+    assert answer.notice == "ai_unavailable" and not seen
+    assert {c.support_status for c in answer.claims} == {"excerpt_only"}
 
 
 # --- printed page references --------------------------------------------------------------------

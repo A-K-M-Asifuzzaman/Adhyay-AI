@@ -4134,6 +4134,22 @@
             ],
             "default": null
           },
+          "notice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ai_unavailable",
+                  "usage_limit"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notice"
+          },
           "answer_status": {
             "enum": [
               "grounded",
@@ -8160,10 +8176,17 @@
             "type": "integer"
           },
           "cost_usd": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "default": "0",
-            "pattern": "^[0-9]+(\\.[0-9]+)?$",
-            "title": "Cost Usd",
-            "type": "string"
+            "title": "Cost Usd"
           },
           "pricing_version": {
             "default": "demo-zero-v1",

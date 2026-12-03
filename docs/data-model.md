@@ -6,6 +6,17 @@ There is no `users` table: identity is the Firebase UID from a verified ID token
 
 ```mermaid
 erDiagram
+    ai_spend {
+        string id PK
+        string owner_uid
+        string session_id
+        string turn_key
+        datetime created_at
+        date month
+        numeric reserved_usd
+        numeric charged_usd
+        string state
+    }
     grades {
         string id PK
         smallinteger numeric_grade

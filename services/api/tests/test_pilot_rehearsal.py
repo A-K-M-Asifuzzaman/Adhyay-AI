@@ -15,6 +15,7 @@ from decimal import ROUND_CEILING, Decimal
 
 import httpx
 import pytest
+from live_helpers import generous_ledger
 from qdrant_client import QdrantClient
 from sqlalchemy import func, select
 
@@ -191,6 +192,7 @@ def test_the_pilot_path_end_to_end_on_self_authored_books(connection, blob_dir, 
     with client_for(connection, blob_dir) as c:
         c.app.state.retriever = HybridRetriever(index)
         c.app.state.tutor_provider = OpenAITutor("sk-test", "gpt-5.4-mini", budget, openai.client())
+        c.app.state.ai_ledger = generous_ledger(c.app.state.sessions)  # Phase E-02
 
         # 1. Imported but not reviewed or authorised: invisible, and nothing is sent.
         assert ask(c, books["en"], "What is evaporation?", "en", "0")[0] == 404

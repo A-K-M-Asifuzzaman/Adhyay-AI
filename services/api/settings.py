@@ -37,6 +37,16 @@ class Settings(BaseModel):
     claim_verifier: Literal["rules", "hybrid"] = "rules"
     openai_verifier_model: str = "gpt-5.4-mini"
     openai_monthly_cap_usd: Decimal | None = None
+    # Live AI answers (Phase E-02). Off unless every limit below is set, activation is approved
+    # and an independent review is referenced. Values come from the private environment only.
+    live_activation: Literal["off", "approved"] = "off"
+    independent_review_ref: str | None = None
+    openai_total_cap_usd: Decimal | None = None
+    # Per learner session: the learner's spend over the last 24 h (server-defined; see ai_ledger).
+    openai_session_cap_usd: Decimal | None = None
+    ai_answers_per_learner_per_day: int | None = None
+    ai_concurrent_answers: int | None = None
+    openai_max_input_tokens: int | None = None
     qdrant_path: str | None = None
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
@@ -72,7 +82,39 @@ class Settings(BaseModel):
             )
         if self.tutor == "openai" and self.retrieval != "hybrid":
             raise ValueError("The OpenAI tutor needs hybrid retrieval")
+        if self.tutor == "openai":
+            self.live_limits()  # every live answer must be bounded before the app starts
         return self
+
+    def live_limits(self):
+        """The validated runtime limits for live answers; any gap refuses paid execution."""
+        from services.api.ai_ledger import Limits
+
+        if self.live_activation != "approved" or not (self.independent_review_ref or "").strip():
+            raise ValueError(
+                "Live AI answers need ADHYAY_LIVE_ACTIVATION=approved and ADHYAY_INDEPENDENT_REVIEW_REF"
+            )
+        if self.embedder != "hash":
+            raise ValueError("Live AI answers use the evaluated retrieval (hash embedder)")
+        caps = (self.openai_total_cap_usd, self.openai_monthly_cap_usd, self.openai_session_cap_usd)
+        counts = (self.ai_answers_per_learner_per_day, self.ai_concurrent_answers,
+                  self.openai_max_input_tokens)  # fmt: skip
+        if any(v is None or v <= 0 for v in caps + counts):
+            raise ValueError("Live AI answers need every spending limit set to a positive value")
+        total, monthly, session = caps
+        if not session <= monthly <= total:
+            raise ValueError("Spending limits must satisfy session <= monthly <= total")
+        limits = Limits(
+            total_usd=total, monthly_usd=monthly, session_usd=session,
+            answers_per_day=self.ai_answers_per_learner_per_day,
+            concurrent=self.ai_concurrent_answers, max_input_tokens=self.openai_max_input_tokens,
+            generation_model=self.openai_model, generation_output_tokens=800,
+            verifier_model=self.openai_verifier_model if self.claim_verifier == "hybrid" else None,
+            verifier_output_tokens=200,
+        )  # fmt: skip
+        if limits.answer_worst_case() > session:
+            raise ValueError("The session limit cannot cover one answer's worst case")
+        return limits
 
     @model_validator(mode="after")
     def identity_environment(self):
