@@ -526,23 +526,23 @@
    "all": {
     "confusion": {
      "supported": {
-      "supported": 117,
-      "contradicted": 12
+      "supported": 116,
+      "contradicted": 12,
+      "insufficient": 1
      },
      "contradicted": {
       "contradicted": 189
      },
      "insufficient": {
-      "supported": 2,
-      "insufficient": 44,
+      "insufficient": 46,
       "contradicted": 16
      }
     },
     "per_class": {
      "supported": {
-      "precision": 0.9831932773109243,
-      "recall": 0.9069767441860465,
-      "f1": 0.9435483870967741,
+      "precision": 1.0,
+      "recall": 0.8992248062015504,
+      "f1": 0.9469387755102041,
       "support": 129
      },
      "contradicted": {
@@ -552,21 +552,21 @@
       "support": 189
      },
      "insufficient": {
-      "precision": 1.0,
-      "recall": 0.7096774193548387,
-      "f1": 0.8301886792452831,
+      "precision": 0.9787234042553191,
+      "recall": 0.7419354838709677,
+      "f1": 0.8440366972477064,
       "support": 62
      }
     },
-    "macro_f1": 0.9015905163668926,
-    "weighted_f1": 0.9188288349738702,
+    "macro_f1": 0.9073366518388437,
+    "weighted_f1": 0.9222391960830353,
     "accepted": {
      "supported": [
-      117,
+      116,
       129,
       [
-       0.8444297827197439,
-       0.9459852679872635
+       0.835202307119764,
+       0.940157218811872
       ]
      ],
      "contradicted": [
@@ -578,11 +578,11 @@
       ]
      ],
      "insufficient": [
-      2,
+      0,
       62,
       [
-       0.008891184997076397,
-       0.11020677131018222
+       0.0,
+       0.05834609122500061
       ]
      ]
     }
@@ -590,23 +590,23 @@
    "en": {
     "confusion": {
      "supported": {
-      "supported": 72,
-      "contradicted": 8
+      "supported": 71,
+      "contradicted": 8,
+      "insufficient": 1
      },
      "contradicted": {
       "contradicted": 113
      },
      "insufficient": {
-      "supported": 2,
-      "insufficient": 28,
+      "insufficient": 30,
       "contradicted": 12
      }
     },
     "per_class": {
      "supported": {
-      "precision": 0.972972972972973,
-      "recall": 0.9,
-      "f1": 0.935064935064935,
+      "precision": 1.0,
+      "recall": 0.8875,
+      "f1": 0.9403973509933775,
       "support": 80
      },
      "contradicted": {
@@ -616,21 +616,21 @@
       "support": 113
      },
      "insufficient": {
-      "precision": 1.0,
-      "recall": 0.6666666666666666,
-      "f1": 0.8,
+      "precision": 0.967741935483871,
+      "recall": 0.7142857142857143,
+      "f1": 0.821917808219178,
       "support": 42
      }
     },
-    "macro_f1": 0.8845880406856016,
-    "weighted_f1": 0.9030561827033026,
+    "macro_f1": 0.8936714487348084,
+    "weighted_f1": 0.9087886985308807,
     "accepted": {
      "supported": [
-      72,
+      71,
       80,
       [
-       0.8148912101660255,
-       0.9484530008223144
+       0.7998158913432244,
+       0.9396738130517298
       ]
      ],
      "contradicted": [
@@ -642,11 +642,11 @@
       ]
      ],
      "insufficient": [
-      2,
+      0,
       42,
       [
-       0.013157248639206365,
-       0.1579013531547973
+       0.0,
+       0.08380161250916197
       ]
      ]
     }
