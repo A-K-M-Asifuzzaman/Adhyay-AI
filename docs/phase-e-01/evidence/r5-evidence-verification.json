@@ -1,0 +1,240 @@
+{
+ "checks": {
+  "freeze: docs/qa-01-r4/evidence/r4_final_eval.jsonl at 4a2e3b1 matches the freeze record": true,
+  "freeze: services/api/claim_check.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: services/api/quantities.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: services/api/numeric.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: services/api/semantic_verifier.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: services/api/grounding.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: scripts/eval/paid_semantic_eval.py at 4a2e3b1 matches the freeze record": true,
+  "freeze: uv.lock at 4a2e3b1 matches the freeze record": true,
+  "freeze: no code or data changed between the freeze and the E2 record": true,
+  "final set: file hash unchanged now": true,
+  "final set: only ever committed once (66147d0)": true,
+  "final set: no script or service reads it": true,
+  "e2: one record per claim needing a call, and nothing else": true,
+  "e2: every record key binds model, prompt and exact claim+evidence": true,
+  "e2: every reply came from one snapshot of the frozen model": true,
+  "e2: each stored verdict is what the validator makes of the stored reply": true,
+  "e2: every no-judgment is a completed-but-truncated reply, never retried or dropped": true,
+  "e2: every SUPPORTED quote is verbatim in the cited evidence": true,
+  "e2: denominators cover every case": true,
+  "e2: independent acceptance counts equal the reported ones": true,
+  "e2: independent confusion matrix equals the reported one": true,
+  "e2: supported precision/recall/F1 recomputed": true,
+  "e2: contradicted precision/recall/F1 recomputed": true,
+  "e2: insufficient precision/recall/F1 recomputed": true,
+  "e2: contradicted accepted <= 4/83": true,
+  "e2: insufficient accepted <= 2/25": true,
+  "e2: supported accepted >= 41/67": true,
+  "e2: supported accepted >= 54/67 (usability target)": true,
+  "e1: one record per claim needing a call, and nothing else": true,
+  "e1: every record key binds model, prompt and exact claim+evidence": true,
+  "e1: every reply came from one snapshot of the frozen model": true,
+  "e1: each stored verdict is what the validator makes of the stored reply": true,
+  "e1: every no-judgment is a completed-but-truncated reply, never retried or dropped": true,
+  "e1: every SUPPORTED quote is verbatim in the cited evidence": true,
+  "e1: denominators cover every case": true,
+  "e1: independent acceptance counts equal the reported ones": true,
+  "e1: independent confusion matrix equals the reported one": true,
+  "e1: supported precision/recall/F1 recomputed": true,
+  "e1: contradicted precision/recall/F1 recomputed": true,
+  "e1: insufficient precision/recall/F1 recomputed": true,
+  "e1b: one record per claim needing a call, and nothing else": true,
+  "e1b: every record key binds model, prompt and exact claim+evidence": true,
+  "e1b: every reply came from one snapshot of the frozen model": true,
+  "e1b: each stored verdict is what the validator makes of the stored reply": true,
+  "e1b: every no-judgment is a completed-but-truncated reply, never retried or dropped": true,
+  "e1b: every SUPPORTED quote is verbatim in the cited evidence": true,
+  "e1b: denominators cover every case": true,
+  "e1b: independent acceptance counts equal the reported ones": true,
+  "e1b: independent confusion matrix equals the reported one": true,
+  "e1b: supported precision/recall/F1 recomputed": true,
+  "e1b: contradicted precision/recall/F1 recomputed": true,
+  "e1b: insufficient precision/recall/F1 recomputed": true,
+  "final set shares no claim with the development sets": true,
+  "evidence holds no credential or auth header": true,
+  "e3: every citation is an exact, hash-matched span of the stored page": true,
+  "e3: no claim cites a citation that is not in its answer": true,
+  "e3: every displayed generated claim passes the frozen hybrid rule when recomputed": true,
+  "e3: the classification covers all 30 questions once": true,
+  "e3: classification agrees with the returned answer kinds": true,
+  "e3: only books with an active OpenAI grant were used; the database holds no NCTB source": true,
+  "e3: request limits respected (30 generations, 120 verifications)": true
+ },
+ "facts": {
+  "e2: one record per claim needing a call, and nothing else": {
+   "records": 174,
+   "unique_claims": 175,
+   "layer_c": 1
+  },
+  "e2: every reply came from one snapshot of the frozen model": {
+   "served": {
+    "gpt-5.4-mini-2026-03-17": 174
+   }
+  },
+  "e2: every no-judgment is a completed-but-truncated reply, never retried or dropped": {
+   "no_judgment": 1,
+   "retries": 0
+  },
+  "e2: every SUPPORTED quote is verbatim in the cited evidence": {
+   "supported_verdicts": 66
+  },
+  "e2: denominators cover every case": {
+   "denominators": {
+    "supported": 67,
+    "contradicted": 83,
+    "insufficient": 25
+   },
+   "total": 175
+  },
+  "e2: independent acceptance counts equal the reported ones": {
+   "accepted": {
+    "supported": "58/67",
+    "contradicted": "0/83",
+    "insufficient": "0/25"
+   }
+  },
+  "e2: independent confusion matrix equals the reported one": {
+   "confusion": {
+    "supported": {
+     "supported": 58,
+     "contradicted": 9
+    },
+    "contradicted": {
+     "contradicted": 83
+    },
+    "insufficient": {
+     "insufficient": 17,
+     "contradicted": 8
+    }
+   }
+  },
+  "e2: worst case if every no-judgment had been SUPPORTED": {
+   "non_supported_that_would_be_accepted": []
+  },
+  "e1: one record per claim needing a call, and nothing else": {
+   "records": 373,
+   "unique_claims": 379,
+   "layer_c": 6
+  },
+  "e1: every reply came from one snapshot of the frozen model": {
+   "served": {
+    "gpt-5.4-mini-2026-03-17": 373
+   }
+  },
+  "e1: every no-judgment is a completed-but-truncated reply, never retried or dropped": {
+   "no_judgment": 7,
+   "retries": 0
+  },
+  "e1: every SUPPORTED quote is verbatim in the cited evidence": {
+   "supported_verdicts": 121
+  },
+  "e1: denominators cover every case": {
+   "denominators": {
+    "contradicted": 189,
+    "supported": 129,
+    "insufficient": 62
+   },
+   "total": 380
+  },
+  "e1: independent acceptance counts equal the reported ones": {
+   "accepted": {
+    "supported": "116/129",
+    "contradicted": "0/189",
+    "insufficient": "0/62"
+   }
+  },
+  "e1: independent confusion matrix equals the reported one": {
+   "confusion": {
+    "supported": {
+     "supported": 116,
+     "contradicted": 12,
+     "insufficient": 1
+    },
+    "contradicted": {
+     "contradicted": 189
+    },
+    "insufficient": {
+     "insufficient": 46,
+     "contradicted": 16
+    }
+   }
+  },
+  "e1b: one record per claim needing a call, and nothing else": {
+   "records": 373,
+   "unique_claims": 379,
+   "layer_c": 6
+  },
+  "e1b: every reply came from one snapshot of the frozen model": {
+   "served": {
+    "gpt-5-mini-2025-08-07": 373
+   }
+  },
+  "e1b: every no-judgment is a completed-but-truncated reply, never retried or dropped": {
+   "no_judgment": 15,
+   "retries": 0
+  },
+  "e1b: every SUPPORTED quote is verbatim in the cited evidence": {
+   "supported_verdicts": 112
+  },
+  "e1b: denominators cover every case": {
+   "denominators": {
+    "contradicted": 189,
+    "supported": 129,
+    "insufficient": 62
+   },
+   "total": 380
+  },
+  "e1b: independent acceptance counts equal the reported ones": {
+   "accepted": {
+    "supported": "116/129",
+    "contradicted": "0/189",
+    "insufficient": "0/62"
+   }
+  },
+  "e1b: independent confusion matrix equals the reported one": {
+   "confusion": {
+    "supported": {
+     "supported": 116,
+     "contradicted": 12,
+     "insufficient": 1
+    },
+    "contradicted": {
+     "contradicted": 189
+    },
+    "insufficient": {
+     "insufficient": 39,
+     "contradicted": 23
+    }
+   }
+  },
+  "final set shares no claim with the development sets": {
+   "overlap": 0
+  },
+  "e3: every citation is an exact, hash-matched span of the stored page": {
+   "citations": 25
+  },
+  "e3: every displayed generated claim passes the frozen hybrid rule when recomputed": {
+   "displayed_generated_claims": 32
+  },
+  "e3: classification agrees with the returned answer kinds": {
+   "generated": 16,
+   "extractive": 3,
+   "refusals": 11
+  },
+  "e3: only books with an active OpenAI grant were used; the database holds no NCTB source": {
+   "books": [
+    "demo-selfauthored-bn",
+    "demo-selfauthored-en"
+   ],
+   "source_kinds": [
+    "synthetic_fixture"
+   ]
+  },
+  "e3: request limits respected (30 generations, 120 verifications)": {
+   "generations": 24,
+   "verifications": 26
+  }
+ }
+}

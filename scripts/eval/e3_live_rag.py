@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--blobs", required=True, help="the disposable stack's PDF blob directory")
-    ap.add_argument("--cap", type=Decimal, default=Decimal("0.35"))
+    ap.add_argument("--cap", type=Decimal, required=True, help="the owner-approved cap")
     ap.add_argument(
         "--mock", action="store_true", help="local mock transport: no request leaves the machine"
     )
@@ -139,7 +139,8 @@ def main():
             answer = await original_generate(question, language, evidence)
         finally:
             trace["generation_ms"] = round((time.perf_counter() - t) * 1000)
-            trace["generation_usage"] = provider.last_usage  # generation is sequential here
+        # This answer's own usage: None when no call was made (provider.last_usage would be stale).
+        trace["generation_usage"] = answer.usage.model_dump() if answer.usage else None
         trace["candidate"] = {
             "status": answer.answer_status,
             "claims": [{"text": c.text, "cites": c.citation_ids} for c in answer.claims],
