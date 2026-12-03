@@ -141,3 +141,75 @@ def test_every_database_entry_point_goes_through_the_guard():
     assert readers == []
     for module in ("test_slice.py", "test_live.py"):
         assert "URL = disposable_url()" in (here / module).read_text()
+
+
+# QA-01-R2 finding R2-01: libpq honours connection options in the query string and in PG*
+# environment variables, and these override the URL's path and host. The guard must judge the
+# database actually reached, not the one the URL appears to name.
+@pytest.mark.parametrize(
+    "query",
+    [
+        "dbname=adhyay_instructor_ui06r3",
+        "database=adhyay_dev",
+        "host=192.0.2.1",
+        "hostaddr=192.0.2.1",
+        "port=6543",
+        "service=adhyay",
+        "servicefile=/tmp/pg_service.conf",
+        "host=localhost&host=192.0.2.1",  # repeated parameter
+        "db%6Eame=adhyay_dev",  # percent-encoded key
+    ],
+)
+def test_query_options_that_redirect_the_connection_are_refused(query):
+    raw = f"postgresql+psycopg://nobody@localhost/adhyay_guard_test?{query}"
+    with pytest.raises(UnsafeTestDatabase, match="connection option"):
+        check_target(raw, {})
+
+
+@pytest.mark.parametrize(
+    "variable",
+    [
+        {"PGHOST": "192.0.2.1"},
+        {"PGHOSTADDR": "192.0.2.1"},
+        {"PGSERVICE": "adhyay"},
+        {"PGSERVICEFILE": "/tmp/pg_service.conf"},
+    ],
+)
+def test_libpq_environment_redirects_are_refused(variable):
+    with pytest.raises(UnsafeTestDatabase, match="environment"):
+        check_target("postgresql+psycopg:///adhyay_guard_test", variable)
+
+
+def test_local_libpq_environment_is_allowed():
+    assert check_target("postgresql+psycopg:///adhyay_guard_test", {"PGHOST": "/tmp"})
+    assert check_target("postgresql+psycopg:///adhyay_guard_test", {"PGHOST": "localhost"})
+
+
+def test_the_database_actually_reached_must_be_the_one_named():
+    """R2-01 reproduction: `?dbname=` used to send the claim to an empty, wrongly named
+    database. Even if a redirect slipped past the URL checks, the effective destination is
+    compared after connecting, and nothing is written."""
+    from db_safety import _claim
+
+    victim = f"adhyay_victim_{uuid.uuid4().hex[:8]}"  # not a test name
+    sentinel(victim, data=False)
+    fresh = f"adhyay_named_test_{uuid.uuid4().hex[:8]}"
+    named = sentinel(fresh, data=False)
+    redirected = make_url(named).update_query_dict({"dbname": victim})
+    with pytest.raises(UnsafeTestDatabase, match="reached"):
+        _claim(redirected)
+    with pytest.raises(UnsafeTestDatabase):
+        disposable_url(env(redirected.render_as_string(hide_password=False)))
+    for name in (victim, fresh):  # neither database was marked or written
+        e = create_engine(url_for(name))
+        with e.connect() as c:
+            assert (
+                c.scalar(
+                    text(
+                        "SELECT shobj_description(oid, 'pg_database') FROM pg_database "
+                        "WHERE datname = current_database()"
+                    )
+                )
+                is None
+            )
+        e.dispose()
