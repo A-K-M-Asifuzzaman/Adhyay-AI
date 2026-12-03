@@ -159,7 +159,7 @@ def main():
 
     retriever.retrieve, provider.generate, verifier.judge = retrieve, generate, judge
     questions = [json.loads(line) for line in open(QUESTIONS)]
-    out = []
+    out, run = [], f"{'mock' if args.mock else 'live'}{int(time.time())}"
     with TestClient(app, raise_server_exceptions=False) as c:
         for q in questions:
             trace.clear()
@@ -167,15 +167,15 @@ def main():
             scope = {"revision_id": revision, "grade": 6, "medium": medium, "track": "general_secondary",
                      "edition_id": "demo-original-2026", "book_id": book,
                      "chapter_ids": [f"{revision}-science", f"{revision}-maths"]}  # fmt: skip
-            h = {"Authorization": f"Bearer e3-{q['id']}"}
+            h = {"Authorization": f"Bearer e3-{run}-{q['id']}"}
             t = time.perf_counter()
             s = c.post("/v1/tutor/sessions", json={"scope": scope, "mode": "explain"},
-                       headers={**h, "Idempotency-Key": f"e3-session-{q['id']}"})  # fmt: skip
+                       headers={**h, "Idempotency-Key": f"e3-session-{run}-{q['id']}"})  # fmt: skip
             final, status = None, s.status_code
             if s.status_code == 201:
                 r = c.post(f"/v1/tutor/sessions/{s.json()['data']['id']}/turns",
                            json={"question": q["question"], "language": q["lang"]},
-                           headers={**h, "Idempotency-Key": f"e3-turn-{q['id']}"})  # fmt: skip
+                           headers={**h, "Idempotency-Key": f"e3-turn-{run}-{q['id']}"})  # fmt: skip
                 status = r.status_code
                 if r.status_code == 202:
                     ev = c.get(r.json()["data"]["events_path"], headers=h)
