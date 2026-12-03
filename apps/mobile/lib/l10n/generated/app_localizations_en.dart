@@ -1121,4 +1121,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourcePdfNotPermitted =>
       'The original page image isn\'t part of this book\'s permission.';
+
+  @override
+  String get teacherKindChecked =>
+      'AI explanation, checked against the cited pages';
+
+  @override
+  String get teacherKindCheckedDetail =>
+      'Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.';
+
+  @override
+  String get teacherKindTextbook => 'The textbook\'s own words';
+
+  @override
+  String get teacherKindTextbookDetail =>
+      'Quoted directly from the pages below.';
+
+  @override
+  String get teacherKindUnavailable => 'AI explanation unavailable right now';
+
+  @override
+  String get teacherKindUnavailableDetail =>
+      'Textbook mode still works: the book\'s own words are shown instead.';
+
+  @override
+  String get teacherKindLimit => 'AI explanation limit reached';
+
+  @override
+  String get teacherKindLimitDetail =>
+      'Textbook mode is still available. You can ask for an AI explanation again later.';
 }

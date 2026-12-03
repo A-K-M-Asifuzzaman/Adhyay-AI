@@ -575,7 +575,8 @@ class _Answer extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _QuestionHeading(question),
-        if (isMock)
+        // A notice means the server chose the textbook instead of AI: it is not a demo answer.
+        if (isMock && answer.notice == null)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
             // Wrap, not Row: at large text the label flows under the badge.
@@ -593,6 +594,10 @@ class _Answer extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!isMock || answer.notice != null) ...[
+                AnswerKindNote(kind: answer.kind),
+                const SizedBox(height: Space.sm),
+              ],
               Text(
                 pages == 1
                     ? l10n.teacherAnswerFromOne
@@ -647,6 +652,79 @@ class _Answer extends ConsumerWidget {
         ),
         const SizedBox(height: Space.md),
       ],
+    );
+  }
+}
+
+/// What kind of answer this is (Phase E-02): an AI explanation that passed the checks, the
+/// textbook's own words, or textbook mode because AI is unavailable or the limit is reached.
+/// Icon and colour repeat the text; they never carry meaning alone.
+class AnswerKindNote extends StatelessWidget {
+  const AnswerKindNote({super.key, required this.kind});
+
+  final AnswerKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    final text = Theme.of(context).textTheme;
+    final (icon, title, detail) = switch (kind) {
+      AnswerKind.checkedExplanation => (
+        Icons.fact_check_outlined,
+        l10n.teacherKindChecked,
+        l10n.teacherKindCheckedDetail,
+      ),
+      AnswerKind.textbookExcerpt => (
+        Icons.menu_book_outlined,
+        l10n.teacherKindTextbook,
+        l10n.teacherKindTextbookDetail,
+      ),
+      AnswerKind.explanationUnavailable => (
+        Icons.cloud_off_outlined,
+        l10n.teacherKindUnavailable,
+        l10n.teacherKindUnavailableDetail,
+      ),
+      AnswerKind.usageLimitReached => (
+        Icons.hourglass_bottom_outlined,
+        l10n.teacherKindLimit,
+        l10n.teacherKindLimitDetail,
+      ),
+      AnswerKind.insufficientEvidence => (
+        Icons.search_off,
+        l10n.teacherAbstainTitle,
+        null,
+      ),
+    };
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: detail == null ? title : '$title. $detail',
+      child: ExcludeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: p.actionInk),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: text.labelLarge!.copyWith(color: p.actionInk),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      style: text.bodySmall!.copyWith(color: p.textSecondary),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -723,6 +801,10 @@ class _Abstained extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _QuestionHeading(question),
+          if (answer.notice != null) ...[
+            AnswerKindNote(kind: answer.kind),
+            const SizedBox(height: Space.md),
+          ],
           Icon(Icons.search_off, size: 32, color: context.palette.textPrimary),
           const SizedBox(height: Space.sm),
           Text(l10n.teacherAbstainTitle, style: text.titleLarge),

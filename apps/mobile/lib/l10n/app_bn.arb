@@ -323,5 +323,13 @@
   "sourceCreditSemantics": "উৎসের স্বীকৃতি: {credit}",
   "sourceUnavailableTitle": "এই উৎসটি দেখানো যাচ্ছে না",
   "sourceUnavailableBody": "এর অনুমতিতে এখানে দেখানোর সুযোগ নেই, অথবা এর সঙ্গে যে স্বীকৃতি দিতে হয় তা নেই। তাই এর কোনো অংশ দেখানো হচ্ছে না।",
-  "sourcePdfNotPermitted": "এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।"
+  "sourcePdfNotPermitted": "এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।",
+  "teacherKindChecked": "এআই ব্যাখ্যা, উদ্ধৃত পৃষ্ঠার সাথে মিলিয়ে দেখা",
+  "teacherKindCheckedDetail": "প্রতিটি বাক্য নিচের বইয়ের পৃষ্ঠার সাথে মেলানো হয়েছে। মেলানোর পরও ভুল থেকে যেতে পারে, তাই সন্দেহ হলে পৃষ্ঠাটি খুলে দেখো।",
+  "teacherKindTextbook": "বইয়ের নিজের কথা",
+  "teacherKindTextbookDetail": "নিচের পৃষ্ঠাগুলো থেকে হুবহু নেওয়া।",
+  "teacherKindUnavailable": "এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না",
+  "teacherKindUnavailableDetail": "বই-মোড চালু আছে: তাই বইয়ের নিজের কথা দেখানো হচ্ছে।",
+  "teacherKindLimit": "এআই ব্যাখ্যার সীমা শেষ",
+  "teacherKindLimitDetail": "বই-মোড এখনও চালু আছে। পরে আবার এআই ব্যাখ্যা চাইতে পারো।"
 }

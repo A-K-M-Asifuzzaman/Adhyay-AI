@@ -1111,4 +1111,33 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get sourcePdfNotPermitted =>
       'এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।';
+
+  @override
+  String get teacherKindChecked =>
+      'এআই ব্যাখ্যা, উদ্ধৃত পৃষ্ঠার সাথে মিলিয়ে দেখা';
+
+  @override
+  String get teacherKindCheckedDetail =>
+      'প্রতিটি বাক্য নিচের বইয়ের পৃষ্ঠার সাথে মেলানো হয়েছে। মেলানোর পরও ভুল থেকে যেতে পারে, তাই সন্দেহ হলে পৃষ্ঠাটি খুলে দেখো।';
+
+  @override
+  String get teacherKindTextbook => 'বইয়ের নিজের কথা';
+
+  @override
+  String get teacherKindTextbookDetail => 'নিচের পৃষ্ঠাগুলো থেকে হুবহু নেওয়া।';
+
+  @override
+  String get teacherKindUnavailable =>
+      'এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না';
+
+  @override
+  String get teacherKindUnavailableDetail =>
+      'বই-মোড চালু আছে: তাই বইয়ের নিজের কথা দেখানো হচ্ছে।';
+
+  @override
+  String get teacherKindLimit => 'এআই ব্যাখ্যার সীমা শেষ';
+
+  @override
+  String get teacherKindLimitDetail =>
+      'বই-মোড এখনও চালু আছে। পরে আবার এআই ব্যাখ্যা চাইতে পারো।';
 }

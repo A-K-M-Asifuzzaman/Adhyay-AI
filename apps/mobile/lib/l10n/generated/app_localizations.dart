@@ -2041,6 +2041,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The original page image isn\'t part of this book\'s permission.'**
   String get sourcePdfNotPermitted;
+
+  /// No description provided for @teacherKindChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation, checked against the cited pages'**
+  String get teacherKindChecked;
+
+  /// No description provided for @teacherKindCheckedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.'**
+  String get teacherKindCheckedDetail;
+
+  /// No description provided for @teacherKindTextbook.
+  ///
+  /// In en, this message translates to:
+  /// **'The textbook\'s own words'**
+  String get teacherKindTextbook;
+
+  /// No description provided for @teacherKindTextbookDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted directly from the pages below.'**
+  String get teacherKindTextbookDetail;
+
+  /// No description provided for @teacherKindUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation unavailable right now'**
+  String get teacherKindUnavailable;
+
+  /// No description provided for @teacherKindUnavailableDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbook mode still works: the book\'s own words are shown instead.'**
+  String get teacherKindUnavailableDetail;
+
+  /// No description provided for @teacherKindLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation limit reached'**
+  String get teacherKindLimit;
+
+  /// No description provided for @teacherKindLimitDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbook mode is still available. You can ask for an AI explanation again later.'**
+  String get teacherKindLimitDetail;
 }
 
 class _AppLocalizationsDelegate

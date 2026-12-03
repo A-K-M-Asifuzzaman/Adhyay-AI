@@ -599,5 +599,13 @@
   },
   "sourceUnavailableTitle": "This source can't be shown",
   "sourceUnavailableBody": "Its permission doesn't allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.",
-  "sourcePdfNotPermitted": "The original page image isn't part of this book's permission."
+  "sourcePdfNotPermitted": "The original page image isn't part of this book's permission.",
+  "teacherKindChecked": "AI explanation, checked against the cited pages",
+  "teacherKindCheckedDetail": "Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.",
+  "teacherKindTextbook": "The textbook's own words",
+  "teacherKindTextbookDetail": "Quoted directly from the pages below.",
+  "teacherKindUnavailable": "AI explanation unavailable right now",
+  "teacherKindUnavailableDetail": "Textbook mode still works: the book's own words are shown instead.",
+  "teacherKindLimit": "AI explanation limit reached",
+  "teacherKindLimitDetail": "Textbook mode is still available. You can ask for an AI explanation again later."
 }

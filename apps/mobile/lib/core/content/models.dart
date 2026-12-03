@@ -369,17 +369,45 @@ class Citation {
 
 @immutable
 class Claim {
-  const Claim({required this.text, required this.citationIds});
+  const Claim({
+    required this.text,
+    required this.citationIds,
+    this.supportStatus = 'excerpt_only',
+  });
 
   factory Claim.fromJson(Map<String, Object?> json) => Claim(
     text: _req(json, 'text'),
     citationIds: [
       for (final id in _req<List>(json, 'citation_ids')) id as String,
     ],
+    supportStatus: json['support_status'] as String? ?? 'excerpt_only',
   );
 
   final String text;
   final List<String> citationIds;
+
+  /// `model_cited`: AI wording that passed the server's checks against its cited excerpts.
+  /// Anything else is the book's own text (or a prepared sample).
+  final String supportStatus;
+}
+
+/// What kind of answer the learner is looking at (Phase E-02). Labels never promise more
+/// than the server checked.
+enum AnswerKind {
+  /// A: an AI explanation whose sentences passed the checks against the cited pages.
+  checkedExplanation,
+
+  /// B: the textbook's own words.
+  textbookExcerpt,
+
+  /// C: the selected chapters do not answer the question.
+  insufficientEvidence,
+
+  /// D: an AI explanation could not be produced right now; textbook mode instead.
+  explanationUnavailable,
+
+  /// E: the learner's AI explanation limit is reached; textbook mode instead.
+  usageLimitReached,
 }
 
 /// Contract `Answer`: the terminal payload of a tutor turn.
@@ -391,6 +419,7 @@ class TutorAnswer {
     required this.claims,
     required this.citations,
     required this.limitations,
+    this.notice,
   });
 
   factory TutorAnswer.fromJson(Map<String, Object?> json) => TutorAnswer(
@@ -401,6 +430,7 @@ class TutorAnswer {
     limitations: [
       for (final l in (json['limitations'] as List? ?? [])) l as String,
     ],
+    notice: json['notice'] as String?,
   );
 
   final String status;
@@ -409,9 +439,22 @@ class TutorAnswer {
   final List<Citation> citations;
   final List<String> limitations;
 
+  /// `ai_unavailable` or `usage_limit` when the server showed the textbook instead of an AI
+  /// explanation; null otherwise.
+  final String? notice;
+
   /// Grounded or partial answers carry claims; anything else is an abstention.
   bool get hasClaims =>
       (status == 'grounded' || status == 'partial') && claims.isNotEmpty;
+
+  AnswerKind get kind => switch (notice) {
+    'usage_limit' => AnswerKind.usageLimitReached,
+    'ai_unavailable' => AnswerKind.explanationUnavailable,
+    _ when !hasClaims => AnswerKind.insufficientEvidence,
+    _ when claims.any((c) => c.supportStatus == 'model_cited') =>
+      AnswerKind.checkedExplanation,
+    _ => AnswerKind.textbookExcerpt,
+  };
 
   TutorAnswer withCitations(List<Citation> next) => TutorAnswer(
     status: status,
@@ -419,6 +462,7 @@ class TutorAnswer {
     claims: claims,
     citations: next,
     limitations: limitations,
+    notice: notice,
   );
 }
 
