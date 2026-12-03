@@ -213,3 +213,17 @@ def test_the_database_actually_reached_must_be_the_one_named():
                 is None
             )
         e.dispose()
+
+
+@pytest.mark.parametrize("comment", [f"{MARKER} ", f"{MARKER}-not", f" {MARKER}", MARKER.upper()])
+def test_only_the_exact_marker_counts(comment):
+    """QA-01-R2 mutant R2-05 (prefix match) survived: a near-miss comment must not mark a
+    database that holds data as disposable."""
+    name = f"adhyay_nearmiss_test_{uuid.uuid4().hex[:8]}"
+    url = sentinel(name, data=True)
+    with ADMIN.connect() as c:
+        c.execute(text(f"COMMENT ON DATABASE \"{name}\" IS '{comment}'"))
+    before = contents(url)
+    with pytest.raises(UnsafeTestDatabase, match="no disposable-test marker"):
+        disposable_url(env(url))
+    assert contents(url) == before
