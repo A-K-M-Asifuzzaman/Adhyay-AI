@@ -146,3 +146,25 @@ def test_every_learning_operation_is_in_the_contract():
 def test_development_learning_routes_need_identity_outside_tests():
     with pytest.raises(ValidationError):
         Settings(env="development", database_url=URL, learning_routes=True)
+
+
+@pytest.mark.parametrize(
+    ("token", "status"),
+    [
+        ("forged", 401),  # not a JWT at all: refused locally, before the Firebase SDK
+        ("a.b", 401),
+        ("aaaa.bbbb.cccc", 503),  # JWT-shaped, but identity cannot be checked without credentials
+    ],
+)
+def test_production_without_firebase_credentials_fails_closed_without_500(
+    monkeypatch, token, status
+):
+    """QA-01-R2: with no Google credentials available, a forged token produced HTTP 500
+    (DefaultCredentialsError escaped the verifier). It must be a controlled 401 or 503."""
+    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.setenv("NO_GCE_CHECK", "True")  # no metadata-server probe from the test
+    app = create_app(Settings(**PROD, learning_routes=True))
+    with TestClient(app, raise_server_exceptions=False) as c:  # the lifespan closes Firebase
+        r = c.get("/v1/learning/progress", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == status, r.text
+    assert r.json()["error"]["code"] in {"unauthenticated", "dependency_unavailable"}

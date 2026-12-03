@@ -7,6 +7,7 @@ from uuid import uuid4
 import firebase_admin
 from firebase_admin import auth
 from firebase_admin.exceptions import FirebaseError
+from google.auth.exceptions import GoogleAuthError
 
 from services.api.identity import InvalidToken, Principal
 from services.api.responses import ApiError
@@ -37,6 +38,10 @@ class FirebaseVerifier:
             self._check_environment()
         except ValueError:
             raise ApiError(503, ErrorCode.dependency_unavailable, "Identity unavailable.") from None
+        # A Firebase ID token is a three-part JWT. Anything else is refused here, without the
+        # SDK (which needs credentials before it even parses the token).
+        if token.count(".") != 2:
+            raise InvalidToken
         try:
             claims = auth.verify_id_token(token, app=self.app, check_revoked=True)
             # Firebase Admin skips time validation for unsigned emulator JWTs.
@@ -59,5 +64,7 @@ class FirebaseVerifier:
             TypeError,
         ):
             raise InvalidToken from None
-        except FirebaseError:
+        except (FirebaseError, GoogleAuthError):
+            # GoogleAuthError: no usable service credentials (DefaultCredentialsError) or the
+            # identity service unreachable. Fail closed with a controlled error, never a 500.
             raise ApiError(503, ErrorCode.dependency_unavailable, "Identity unavailable.") from None

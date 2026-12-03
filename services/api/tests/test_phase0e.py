@@ -191,7 +191,7 @@ def test_official_sdk_verification_enables_revocation_check(sdk_verifier, monkey
         return claims()
 
     monkeypatch.setattr(auth, "verify_id_token", verify)
-    assert sdk_verifier("runtime-token").uid == "stable-user"
+    assert sdk_verifier("runtime.token.jwt").uid == "stable-user"  # JWT-shaped (three parts)
     assert seen == {"app": sdk_verifier.app, "check_revoked": True}
 
 
@@ -210,7 +210,7 @@ def test_official_sdk_verification_enables_revocation_check(sdk_verifier, monkey
 def test_emulator_temporal_claims_are_checked(sdk_verifier, monkeypatch, change):
     monkeypatch.setattr(auth, "verify_id_token", lambda *a, **k: {**claims(), **change})
     with pytest.raises(InvalidToken):
-        sdk_verifier("runtime-token")
+        sdk_verifier("runtime.token.jwt")
 
 
 def test_sdk_invalid_token_and_outage_are_not_logged(sdk_verifier, monkeypatch):
@@ -219,11 +219,11 @@ def test_sdk_invalid_token_and_outage_are_not_logged(sdk_verifier, monkeypatch):
 
     monkeypatch.setattr(auth, "verify_id_token", invalid)
     with pytest.raises(InvalidToken) as exc:
-        sdk_verifier("secret")
+        sdk_verifier("secret.secret.secret")
     assert "secret" not in str(exc.value)
     monkeypatch.setenv("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9999")
     with pytest.raises(ApiError) as exc:
-        sdk_verifier("secret")
+        sdk_verifier("secret.secret.secret")
     assert exc.value.status == 503 and "secret" not in str(exc.value)
 
 
