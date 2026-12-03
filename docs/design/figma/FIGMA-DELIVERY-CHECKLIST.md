@@ -1,5 +1,7 @@
 # Figma delivery checklist (CSE 464 §7.2)
 
+> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (diamond knot, woven band, diamond tally, marigold/indigo), follow the specification instead: those motifs are no longer drawn by the app.
+
 **Figma file status: NOT CREATED.** A team member creates the file in their own Figma account with this checklist, the [transfer guide](MANUAL-TRANSFER-GUIDE.md) and the [specification](README.md).
 
 > **Final Figma View link:** `______________________________________________` *(paste here, in the README and in the report)*
@@ -8,7 +10,7 @@
 
 - **Tokens** are generated from `apps/mobile/lib/app/theme/palette.dart` and `theme.dart` by `apps/mobile/tool/figma/export_design_package.py`. They cannot drift from the app unless someone edits them by hand.
 - **Screens** are copies of the reviewed golden images rendered from the real widgets. The 5 Home renders were regenerated in, and the whole suite matches its goldens (`flutter test`: 338 passed).
-- **Coverage:** 66 renders across 10 flows: phone Day and Night, 320 dp at 200% text, 700×450 at 200%, tablet, and landscape tablet. The Home, Learn, Reader and Teacher flows also have landscape variants.
+- **Coverage:** 74 renders across 10 flows, including the four AI Teacher response states in Day and Night: phone Day and Night, 320 dp at 200% text, 700×450 at 200%, tablet, and landscape tablet. The Home, Learn, Reader and Teacher flows also have landscape variants.
 
 ## 1. File structure and screen order
 
@@ -38,7 +40,7 @@ Pages, in order: `00 Cover` · `01 Foundations` · `02 Components` · `03 Phone 
 
 ## 2. Variables and styles (Foundations)
 
-- [ ] Variable collection **Jamdani** with modes **Day** and **Night**, holding all 28 colours from `tokens/jamdani.{day,night}.tokens.json`. Names match the code: `canvas`, `surface`, `surfaceMuted`, `border`, `outlineStrong`, `textPrimary`, `textSecondary`, `action`, `onAction`, `actionSoft`, `actionInk`, `science`, `signal`, `onSignal`, `highlight`, `danger`, `success`, `ink`, `accent`, `onAccent`, `hero`, `onHero`, `region1`–`region6`.
+- [ ] Variable collection **Aurora Forest** with modes **Day** and **Night**, holding every colour from `tokens/aurora-forest.tokens.json` (previously `tokens/jamdani.{day,night}.tokens.json`). Names match the code: `canvas`, `surface`, `surfaceMuted`, `border`, `outlineStrong`, `textPrimary`, `textSecondary`, `action`, `onAction`, `actionSoft`, `actionInk`, `science`, `signal`, `onSignal`, `highlight`, `danger`, `success`, `ink`, `accent`, `onAccent`, `hero`, `onHero`, `region1`–`region6`.
 - [ ] Number variables: `space/xs 4`, `sm 8`, `md 12`, `lg 16`, `xl 24`, `xxl 32`, `gutter 20`, `maxContentWidth 720`; `radius/card 22`, `radius/control 16`.
 - [ ] 13 text styles with the same names as Flutter's `TextTheme`:
   - `displaySmall`, `headlineMedium`, `headlineSmall`, `titleLarge` (Anek Bangla);
@@ -55,7 +57,7 @@ Pages, in order: `00 Cover` · `01 Foundations` · `02 Components` · `03 Phone 
 | `AdhyayTextField` | `adhyay_text_field.dart` | Padding 16 / 14; radius 16; fill `surface`; stroke `outlineStrong` | Default, Focused, Error (with helper text), Disabled; password with visibility toggle |
 | `Chip` | Material `ChoiceChip`, themed | Padding 12 / 10; radius 8; stroke 1.5 | Selected (fill `action`), Unselected |
 | `AdhyayCard` | `adhyay_card.dart` | Padding 24; radius 22; fill `surface` | Plain, Signature (stroke 1.5 `ink` plus `ink-shadow`) |
-| `HeroPanel` | `jamdani.dart` | Padding 24; radius 22; fill `hero`; `vectors/hero-diamond-field.svg` anchored bottom-right | With primary and secondary buttons |
+| `HeroPanel` | `jamdani.dart` | Padding 24; radius 22; fill `hero`; gradient (no motif) anchored bottom-right | With primary and secondary buttons |
 | `JamdaniBand` | `jamdani.dart` | Default 132 × 12 (code default); under every page title | — |
 | `DiamondKnot` | (part of the atlas and band) | 24 × 24 | Filled (current), Open |
 | `DiamondTally` | `jamdani.dart` | Wrap; diamond size 18, gap 0.35 × size (about 6) | Correct (marigold), Incorrect (open) |
@@ -118,7 +120,7 @@ Use instant transitions: the app honours reduced motion.
 - [ ] Fonts installed (Anek Bangla, Inter, Noto Sans Bengali, Tiro Bangla).
 - [ ] Tokens imported (Tokens Studio), giving a Day and Night variable collection.
 - [ ] 13 text styles and the `ink-shadow` effect created.
-- [ ] 4 SVG vectors placed and converted to components (`DiamondKnot`, `JamdaniBand`, hero field).
+- [ ] The `AnswerKindNote` component with its four variants (see `DESIGN-SPECIFICATION.md §6`).
 - [ ] Components in §3 built with variants and auto layout.
 - [ ] 14 phone frames in Day; the same 14 in Night (switch the variable mode, then fix anything that does not follow).
 - [ ] Tablet frames (at least Teacher and Source page in landscape).
