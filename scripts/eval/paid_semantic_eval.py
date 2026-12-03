@@ -34,6 +34,20 @@ from services.api.openai_tutor import PRICING, BudgetExceeded, cost
 from services.api.semantic_verifier import PROMPT_VERSION, Judgment, decide, digest
 
 LABELS = ("supported", "contradicted", "insufficient")
+# Retry only transport-level, transient failures. A completed response (even malformed or cut
+# off) is the model's answer and is never regenerated; permanent errors abort the run.
+TRANSIENT_ERRORS = {"ReadTimeout", "ConnectTimeout", "WriteTimeout", "PoolTimeout", "ConnectError",
+                    "ReadError", "RemoteProtocolError", "TimeoutException"}  # fmt: skip
+TRANSIENT_STATUS = {408, 409, 429, 500, 502, 503, 504}
+PERMANENT_STATUS = {400, 401, 403, 404, 422}
+
+
+class PermanentError(Exception):
+    pass
+
+
+def transient(last: dict) -> bool:
+    return last.get("error") in TRANSIENT_ERRORS or last.get("http_status") in TRANSIENT_STATUS
 
 
 class RunBudget:
@@ -79,9 +93,17 @@ async def evaluate(
             judgment = await verifier.judge(r["claim"], r["evidence"])
             last = dict(getattr(verifier, "last", {}) or {})
             attempts.append(last)
-            if judgment is not None or last.get("error") == "BudgetExceeded":
-                break
-            await sleep(5)
+            if last.get("http_status") in PERMANENT_STATUS:
+                records[key] = {
+                    "id": r["id"],
+                    "verdict": None,
+                    "evidence": "",
+                    "attempts": attempts,
+                }
+                raise PermanentError(f"HTTP {last['http_status']}: stopping the run")
+            if judgment is not None or not transient(last):
+                break  # success, budget refusal, or a completed (if unusable) reply: no retry
+            await sleep(20 if last.get("http_status") == 429 else 5)  # bounded backoff
         records[key] = {
             "id": r["id"],
             "verdict": judgment.verdict.value if judgment else None,
@@ -239,9 +261,13 @@ async def main():
     budget = RunBudget(args.cap)
     verifier = OpenAIClaimVerifier(key, args.model, budget)
     records = json.load(open(args.out)) if os.path.exists(args.out) else {}
-    requests, complete = await evaluate(
-        rows, verifier, budget, args.max_requests, records, args.model
-    )
+    try:
+        requests, complete = await evaluate(
+            rows, verifier, budget, args.max_requests, records, args.model
+        )
+    except PermanentError as exc:
+        json.dump(records, open(args.out, "w"), ensure_ascii=False, indent=0)
+        sys.exit(f"STOPPED: {exc}; spend {budget.spent:.6f}")
     json.dump(records, open(args.out, "w"), ensure_ascii=False, indent=0)
     print(f"model {args.model}; prompt {PROMPT_VERSION}; requests this run {requests}; "
           f"complete {complete}")  # fmt: skip

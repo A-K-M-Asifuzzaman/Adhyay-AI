@@ -18,8 +18,9 @@ def row(i, claim, label="supported", lang="en"):
 
 
 class Fake:
-    def __init__(self, outcomes, budget=None):
+    def __init__(self, outcomes, budget=None, failure=None):
         self.outcomes, self.calls, self.budget = list(outcomes), 0, budget
+        self.failure = failure or {"error": "ReadTimeout"}  # transient by default
 
     async def judge(self, claim, quotes):
         self.calls += 1
@@ -32,7 +33,7 @@ class Fake:
                 return None
         out = self.outcomes.pop(0) if self.outcomes else None
         self.last = {"sent": True, "model": "gpt-5.4-mini-test", "input_tokens": 380, "output_tokens": 30,
-                     "latency_ms": 900, **({"raw": {"verdict": "SUPPORTED", "evidence": EVAP}} if out else {"error": "ValueError"})}  # fmt: skip
+                     "latency_ms": 900, **({"raw": {"verdict": "SUPPORTED", "evidence": EVAP}} if out else self.failure)}  # fmt: skip
         return out
 
 
@@ -115,3 +116,22 @@ def test_both_approved_models_have_a_verified_price(model):
     from services.api.openai_tutor import PRICING
 
     assert model in PRICING
+
+
+def test_a_completed_but_unusable_reply_is_not_regenerated():
+    fake = Fake([None, OK], failure={"error": "ValueError", "http_status": 200})
+    used, complete, _ = run(ROWS[:1], fake, 10)
+    assert used == 1 and complete is False  # malformed model output counts; no second request
+
+
+def test_a_permanent_error_stops_the_run():
+    from scripts.eval.paid_semantic_eval import PermanentError
+
+    with pytest.raises(PermanentError):
+        run(ROWS, Fake([None], failure={"error": "HTTPStatusError", "http_status": 401}), 10)
+
+
+def test_a_rate_limit_is_retried_once():
+    fake = Fake([None, OK], failure={"error": "HTTPStatusError", "http_status": 429})
+    used, complete, _ = run(ROWS[:1], fake, 10)
+    assert used == 2 and complete is True
