@@ -125,7 +125,7 @@ def main():
     original_retrieve, original_generate, original_judge = (
         retriever.retrieve,
         provider.generate,
-        verifier.judge,
+        verifier.judge_traced,
     )
 
     async def retrieve(question, evidence):
@@ -139,7 +139,7 @@ def main():
             answer = await original_generate(question, language, evidence)
         finally:
             trace["generation_ms"] = round((time.perf_counter() - t) * 1000)
-            trace["generation_usage"] = provider.last_usage
+            trace["generation_usage"] = provider.last_usage  # generation is sequential here
         trace["candidate"] = {
             "status": answer.answer_status,
             "claims": [{"text": c.text, "cites": c.citation_ids} for c in answer.claims],
@@ -150,10 +150,14 @@ def main():
         return answer
 
     async def judge(claim, quotes):
-        j = await original_judge(claim, quotes)
+        # judge_traced returns this call's own record: safe under judge_claims' concurrency.
+        j, call = await original_judge(claim, quotes)
+        cites = (trace.get("candidate") or {}).get("citations", {})
         trace.setdefault("judgments", []).append(
-            {"claim": claim, "verdict": j.verdict.value if j else None, "evidence": j.evidence if j else "",
-             "call": dict(getattr(verifier, "last", {}) or {})}
+            {"question_id": trace.get("question_id"), "claim_digest": call["claim_digest"],
+             "evidence_ids": sorted(k for k, c in cites.items() if c["quote"] in quotes),
+             "claim": claim, "verdict": j.verdict.value if j else None,
+             "evidence": j.evidence if j else "", "call": call}
         )  # fmt: skip
         return j
 
@@ -163,6 +167,7 @@ def main():
     with TestClient(app, raise_server_exceptions=False) as c:
         for q in questions:
             trace.clear()
+            trace["question_id"] = q["id"]
             book, revision, medium = BOOKS[q["lang"]]
             scope = {"revision_id": revision, "grade": 6, "medium": medium, "track": "general_secondary",
                      "edition_id": "demo-original-2026", "book_id": book,
@@ -178,6 +183,7 @@ def main():
                            headers={**h, "Idempotency-Key": f"e3-turn-{run}-{q['id']}"})  # fmt: skip
                 status = r.status_code
                 if r.status_code == 202:
+                    trace["turn_id"] = r.json()["data"]["id"]
                     ev = c.get(r.json()["data"]["events_path"], headers=h)
                     data = [
                         json.loads(x[5:]) for x in ev.text.splitlines() if x.startswith("data:")

@@ -146,26 +146,35 @@ class OpenAIClaimVerifier:
         }
 
     async def judge(self, claim: str, quotes: Sequence[str]) -> Judgment | None:
+        judgment, self.last = await self.judge_traced(claim, quotes)
+        # `last` suits sequential callers only; concurrent callers use judge_traced.
+        return judgment
+
+    async def judge_traced(self, claim: str, quotes: Sequence[str]) -> tuple[Judgment | None, dict]:
+        """The judgment and this call's own record (never the key or headers). The record is
+        built per call, so concurrent judgments cannot swap records (Phase E-01)."""
         from services.api.openai_tutor import BudgetExceeded, output_text
 
         import time
+        import uuid
 
         request = self.request(claim, quotes)
         estimate = len(json.dumps(request, ensure_ascii=False).encode("utf-8")) + 4096
-        # Evaluation record of the last call (never contains the key or headers).
-        self.last = {"sent": False}
+        rec: dict = {"request_id": uuid.uuid4().hex, "claim_digest": digest(claim, quotes),
+                     "sent": False}  # fmt: skip
         start = time.perf_counter()
         try:
             with self.budget.charge(self.model, estimate, self.max_output_tokens) as settle:
-                self.last["sent"] = True
+                rec["sent"] = True
                 r = await self.client.post(
                     self.URL, headers={"Authorization": f"Bearer {self.key}"}, json=request
                 )
-                self.last["http_status"] = r.status_code
+                rec["http_status"] = r.status_code
                 r.raise_for_status()
                 body = r.json()
                 used = body["usage"]
-                self.last.update(
+                rec.update(
+                    response_id=body.get("id"),
                     model=body.get("model"),
                     status=body.get("status"),
                     input_tokens=used["input_tokens"],
@@ -176,15 +185,15 @@ class OpenAIClaimVerifier:
                 )
                 settle(used["input_tokens"], used["output_tokens"])
             raw = json.loads(output_text(body))
-            self.last["raw"] = raw
-            return checked(raw, quotes)
+            rec["raw"] = raw
+            return checked(raw, quotes), rec
         except (BudgetExceeded, httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
-            self.last["error"] = type(exc).__name__
+            rec["error"] = type(exc).__name__
             # No judgment is never support: the rule-based verdict stands (and the learner gets
             # a verified extractive answer instead of an error when that rejects the claim).
-            return None
+            return None, rec
         finally:
-            self.last["latency_ms"] = round((time.perf_counter() - start) * 1000)
+            rec["latency_ms"] = round((time.perf_counter() - start) * 1000)
 
 
 async def judge_claims(verifier, answer) -> dict[str, "Judgment | None"]:
