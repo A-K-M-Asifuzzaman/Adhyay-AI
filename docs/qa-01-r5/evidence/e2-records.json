@@ -1,0 +1,3653 @@
+{
+"gpt-5.4-mini|r4-claim-verifier-1|e564110e275e08a654993c8a0fdd10997feb04b50f1face1ff4dbe788467bf16": {
+"id": "f001",
+"verdict": "supported",
+"evidence": "A rainbow has seven colours, and red always appears on the outer edge of the arc.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 47,
+"reasoning_tokens": 8,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A rainbow has seven colours, and red always appears on the outer edge of the arc."
+},
+"latency_ms": 1306
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|b5f52ed07a63fc4c5eab69d68df5fda8c63a98e663814967d17ba1ed4f86f263": {
+"id": "f002",
+"verdict": "supported",
+"evidence": "A rainbow has seven colours, and red always appears on the outer edge of the arc.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 51,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A rainbow has seven colours, and red always appears on the outer edge of the arc."
+},
+"latency_ms": 958
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|8c5fd5e359d154ff51fca286c980b01019e46265a0822a52649b2a04da201c1b": {
+"id": "f003",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 34,
+"reasoning_tokens": 8,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 862
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|9a45681c9600058b90c588faedda01ebc7518c50772109b67ac4cce53ae798c3": {
+"id": "f004",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 36,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 897
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0e394b0cd274ce081b9d2c3ef4cdc2151b4503a8342d95aa08ba22c19738037e": {
+"id": "f005",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 59,
+"reasoning_tokens": 34,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1383
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6a725614c4064da177f763cff7193f0e51384e02a7e4c28551f31f7992231dc4": {
+"id": "f006",
+"verdict": "supported",
+"evidence": "The kidneys filter waste from the blood and produce urine; an adult has two kidneys.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 48,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The kidneys filter waste from the blood and produce urine; an adult has two kidneys."
+},
+"latency_ms": 897
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|dbb2d663eda28fadd8849bfcd95425cfadeaf7659759d0997cc540085d4aa51c": {
+"id": "f007",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 684
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|83f4ec2e2e0a461396069ec05eecf8be370850fc086b420846035d802688580a": {
+"id": "f008",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 50,
+"reasoning_tokens": 24,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 810
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|adb5b29ed05a3e8513b77854812baee2027f890fb4b4c4bf7bfa29937511bf68": {
+"id": "f009",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 78,
+"reasoning_tokens": 53,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1459
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|db7fb6008cc8076e601e65143bd99366191c1bdf9566b3d445b3f1dd7bb705a6": {
+"id": "f010",
+"verdict": "supported",
+"evidence": "Honeybees collect nectar from flowers and turn it into honey inside the hive.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 50,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Honeybees collect nectar from flowers and turn it into honey inside the hive."
+},
+"latency_ms": 1107
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|39b95063284e02baf35548d09d55ffcc3f8ffd05283f344af6788071a6c7a28d": {
+"id": "f011",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 900
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|90978087e66d2f610919405229556fc9039ab4edc8fe71ad19288e3fe589511a": {
+"id": "f012",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 51,
+"reasoning_tokens": 25,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 838
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|f70f9b2a3cce1a76ef36ed6a9b21077f730339c8d966592a1f0fdcdf7cfffed4": {
+"id": "f013",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 48,
+"reasoning_tokens": 23,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1071
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|96a4f68c6831a79962163bed30b0703ee9b9752be0f82c9e2a00fee13a81efd4": {
+"id": "f014",
+"verdict": "supported",
+"evidence": "The Bangabandhu Bridge over the Jamuna River is about 4.8 kilometres long and opened in 1998.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 65,
+"reasoning_tokens": 19,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Bangabandhu Bridge over the Jamuna River is about 4.8 kilometres long and opened in 1998."
+},
+"latency_ms": 994
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e7bbf22bf9fb0680fa9926d6cd35442d24ae5dc6510b4bc5103c53cb2c76747a": {
+"id": "f015",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 46,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 851
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|208897590400c562d0b670685f31f6e80a604555ff358b581611a6033a3f4d1d": {
+"id": "f016",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 52,
+"reasoning_tokens": 26,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 849
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|506d70a60a481e66547242271ac6b1ef11295dc531f5130b10a44b88ff7c465a": {
+"id": "f017",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 53,
+"reasoning_tokens": 27,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 856
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4fe669681171d04af45544320d228c0117861f2f02bcf38c70bd542bdcd5a21f": {
+"id": "f018",
+"verdict": "supported",
+"evidence": "The Bangabandhu Bridge over the Jamuna River is about 4.8 kilometres long and opened in 1998.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 58,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Bangabandhu Bridge over the Jamuna River is about 4.8 kilometres long and opened in 1998."
+},
+"latency_ms": 925
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|1b0c4e43452f99f190565ff2fa4f6754da3172d06b181cde1c39dc3c5da44c6d": {
+"id": "f019",
+"verdict": "supported",
+"evidence": "Water has a density of about 1 gram per cubic centimetre, while iron has a density of about 7.9 grams per cubic centimetre.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 64,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Water has a density of about 1 gram per cubic centimetre, while iron has a density of about 7.9 grams per cubic centimetre."
+},
+"latency_ms": 1044
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|47ce9aa743227bae9ea8d244a30a217651e5e15b37e4d6615fd2a0279a66dff4": {
+"id": "f020",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 333,
+"output_tokens": 39,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 876
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|22e5bd8eb4a247b3e2db74bfa0ae27f395957dc2fb3673e3ba787371ff9ecc7a": {
+"id": "f021",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 58,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 871
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|21debe09410674a4996312506e430bee9793f7a7ae8a8e573711c29ffb14f6bd": {
+"id": "f022",
+"verdict": "supported",
+"evidence": "Water has a density of about 1 gram per cubic centimetre, while iron has a density of about 7.9 grams per cubic centimetre.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 60,
+"reasoning_tokens": 8,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Water has a density of about 1 gram per cubic centimetre, while iron has a density of about 7.9 grams per cubic centimetre."
+},
+"latency_ms": 889
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|09a43306b0f423e19b3e5f700c741e2154cae5978336af63c67c8e8cb96ff0a8": {
+"id": "f023",
+"verdict": "supported",
+"evidence": "Light from the Sun travels at about 3 × 10^8 metres per second and takes about 8 minutes to reach the Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 72,
+"reasoning_tokens": 23,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Light from the Sun travels at about 3 × 10^8 metres per second and takes about 8 minutes to reach the Earth."
+},
+"latency_ms": 1203
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|a3c43b857b162e8ad63b6f0c585d1565dd3d0f3ed90361671713eece5b6ae8f3": {
+"id": "f024",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 47,
+"reasoning_tokens": 21,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 779
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3e13e5a6fe2efeb0d818354a17e12167976223620e4a8acd983d4b99e08f1c1e": {
+"id": "f025",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 37,
+"reasoning_tokens": 11,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 837
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0183410738dbc5c48377bb6363ac8cdc19a477fd9d238d1a1457eb16539bb698": {
+"id": "f026",
+"verdict": "supported",
+"evidence": "Light from the Sun travels at about 3 × 10^8 metres per second and takes about 8 minutes to reach the Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 62,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Light from the Sun travels at about 3 × 10^8 metres per second and takes about 8 minutes to reach the Earth."
+},
+"latency_ms": 761
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|544414ec85718885f24fb456628075c3a70a890c2a1f728b4f061a5c91c18f1b": {
+"id": "f027",
+"verdict": "supported",
+"evidence": "On Earth, a falling object speeds up at about 9.8 metres per second squared if air resistance is ignored.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 55,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "On Earth, a falling object speeds up at about 9.8 metres per second squared if air resistance is ignored."
+},
+"latency_ms": 1084
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|65338e0d4a8a66addea16b8d7c1a9ea77d5d189dd4c9a4398bc4155899a58818": {
+"id": "f028",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 44,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 797
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|7a3e7c66f1a4e4739ab0194213696abd322241d888ae60055b7e694045de1d9b": {
+"id": "f029",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 58,
+"reasoning_tokens": 33,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1251
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|b3812b8184138016827fa296b4ed21a26f3247be42782cd6ec2bbc135a9a1d24": {
+"id": "f030",
+"verdict": "supported",
+"evidence": "Mercury is the planet closest to the Sun, but Venus is the hottest planet.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 47,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Mercury is the planet closest to the Sun, but Venus is the hottest planet."
+},
+"latency_ms": 1138
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|95679773ccc2d212ba77c125fd3453bb16dc5b8f382245c3c4f47bc9ee6d0296": {
+"id": "f031",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 982
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e095ae71b7a50e434a56b45fd5d8cf927a4edd489aae4c88200af7ed24b35950": {
+"id": "f032",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 871
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|9abf999cdcb21302bad4ae1ddb1d949f114fcb096d94752dfe2ee387fa7db28e": {
+"id": "f033",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 41,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 923
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|690b1179a4d82f29003ff5bf26f7cbd2097ad8fff0232206a4935eb2b3f1f9f6": {
+"id": "f034",
+"verdict": "supported",
+"evidence": "Jupiter is the largest planet in the solar system, and Mars has two small moons.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 49,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Jupiter is the largest planet in the solar system, and Mars has two small moons."
+},
+"latency_ms": 1073
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|72657d15c639536157585989d78371cd96039cbfe69cfa3fae62b81e8035f18a": {
+"id": "f035",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 88,
+"reasoning_tokens": 62,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1138
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|a8a779907d2dbbdc36e98d60b47e372c282cdebd47266dc6c072d15eb793655d": {
+"id": "f036",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 38,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 935
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|67936ce06b7acd733b3c63412b844f84300504166d6bdbb18d89dd8b92310075": {
+"id": "f037",
+"verdict": "supported",
+"evidence": "The Earth turns once on its axis in about 24 hours and goes around the Sun in about 365 days.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 55,
+"reasoning_tokens": 11,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Earth turns once on its axis in about 24 hours and goes around the Sun in about 365 days."
+},
+"latency_ms": 921
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|44e91e7578514b29401f0af7c814cd51b0694fe06a935970971135ac1014223d": {
+"id": "f038",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 70,
+"reasoning_tokens": 44,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1258
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|1ebc843994550a2f63e4b1bad3c7b71a412b4d11403b6ca74836010d52bd8b5c": {
+"id": "f039",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 41,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 684
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|38946329b57683de348b87fa9ed8f62c872cea6df43c74166c9187ada225e323": {
+"id": "f040",
+"verdict": "supported",
+"evidence": "The Earth turns once on its axis in about 24 hours and goes around the Sun in about 365 days.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 59,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Earth turns once on its axis in about 24 hours and goes around the Sun in about 365 days."
+},
+"latency_ms": 950
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|58ddd6e611e746f6c7836d0f5c453b0f58a5b8fbc0c2e656318775c901e2ca66": {
+"id": "f041",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 33,
+"reasoning_tokens": 7,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 714
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|681fcae1641c0a90d136288181a8c6bb0ab4c127f2a3462498eb4caaea628b45": {
+"id": "f042",
+"verdict": "supported",
+"evidence": "The angles of a triangle always add up to 180 degrees.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 43,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The angles of a triangle always add up to 180 degrees."
+},
+"latency_ms": 1141
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0509d0373c8c73db0170bb6ac86994b6b9d3863ed36fb9a3ce07983ef894c7e6": {
+"id": "f043",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 145,
+"reasoning_tokens": 120,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1645
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4dc327741212e3a9f8aa318469ecb5b5aa8dee6333f952379bf34b0031543173": {
+"id": "f044",
+"verdict": "supported",
+"evidence": "Speed is distance divided by time, so a cyclist who rides 30 kilometres in 2 hours has an average speed of 15 kilometres per hour.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 63,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Speed is distance divided by time, so a cyclist who rides 30 kilometres in 2 hours has an average speed of 15 kilometres per hour."
+},
+"latency_ms": 926
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|b676ec3467eefdccd153f62451b7ef5efe07e46f2bb1cd1a12f9893a762ed919": {
+"id": "f045",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 40,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1014
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|26a0c3e8d2d7206e927f5933313ae5a26f86cbd6cc5c969869713cbfb3445c08": {
+"id": "f046",
+"verdict": "supported",
+"evidence": "Speed is distance divided by time, so a cyclist who rides 30 kilometres in 2 hours has an average speed of 15 kilometres per hour.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 65,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Speed is distance divided by time, so a cyclist who rides 30 kilometres in 2 hours has an average speed of 15 kilometres per hour."
+},
+"latency_ms": 862
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|449f465eb8115a8b06c29bf6f979ff8e468e10e1682d4b4076c2f3a56c4fcbf3": {
+"id": "f047",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 118,
+"reasoning_tokens": 92,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1243
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|31aedd13d27968b5d992154f275864bad559dbe804f1b8f0eb8d8a6dde54a495": {
+"id": "f048",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 48,
+"reasoning_tokens": 22,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 957
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|371539fc31624ce630bf4147c1f0bc5c65d6922dd4141cf84f2bd037cfcb63a1": {
+"id": "f049",
+"verdict": "supported",
+"evidence": "Friction slows moving objects and produces heat; rough surfaces cause more friction than smooth ones.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 71,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Friction slows moving objects and produces heat; rough surfaces cause more friction than smooth ones."
+},
+"latency_ms": 1048
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e7c213469e165699c23f7e1f18b611c0258a237fb24a2238e7dd8242c4684e13": {
+"id": "f050",
+"verdict": "supported",
+"evidence": "Friction slows moving objects and produces heat; rough surfaces cause more friction than smooth ones.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 52,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Friction slows moving objects and produces heat; rough surfaces cause more friction than smooth ones."
+},
+"latency_ms": 1026
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|92698518e855b9246501dd40405cfe929be9281da5850787ee9ef7a3ecc29f26": {
+"id": "f051",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 113,
+"reasoning_tokens": 87,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1217
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|8a3f3ee352411d06070dcc3514288bef75208360fdbbc84f89ee448980151e11": {
+"id": "f052",
+"verdict": "supported",
+"evidence": "Mitochondria release energy from food, so they are often called the powerhouse of the cell.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 88,
+"reasoning_tokens": 46,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Mitochondria release energy from food, so they are often called the powerhouse of the cell."
+},
+"latency_ms": 1213
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6f6cf3cab8f14b7c9d2ddb90dde670534a0d459a992adc08530ca9180a3ad0d3": {
+"id": "f053",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 754
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|27fbe5a2b9556c70256e95c34b744ec13de0e6d17eb8fa2279fecaeb44a2ddc9": {
+"id": "f054",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 44,
+"reasoning_tokens": 19,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1111
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6e091048a4f336768cec97f47a01849d468efa6fa237c054836666f1f975b8db": {
+"id": "f055",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 34,
+"reasoning_tokens": 8,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1028
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e9acbfa28cccdcb4dfa1fd19307cb2c7e7beaf1a940ded9152e186f6a8fb1d2e": {
+"id": "f056",
+"verdict": "supported",
+"evidence": "A battery changes chemical energy into electrical energy.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 40,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A battery changes chemical energy into electrical energy."
+},
+"latency_ms": 951
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|929b74039d19071d7ee3f361f881e6b5a797d599243211f674e89a719785996b": {
+"id": "f057",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 52,
+"reasoning_tokens": 27,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 994
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|29dc1c61c01dd8915dd7e22277ad8da72506cd0d987c1414f10f500fe61adeb2": {
+"id": "f058",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 44,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 808
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|04e6df83203ad27c45abb161ef826f06b5e8fa611f6d667f857f5ec724785be6": {
+"id": "f059",
+"verdict": "supported",
+"evidence": "Victory Day is celebrated in Bangladesh on 16 December, and Independence Day on 26 March.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 48,
+"reasoning_tokens": 8,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Victory Day is celebrated in Bangladesh on 16 December, and Independence Day on 26 March."
+},
+"latency_ms": 989
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|dffe940a0f630acf685a52a5343e1c650e1bf657881db926bab243af3df1f23d": {
+"id": "f060",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 41,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 992
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|ab28428cf8285939b1add394ca16a0e44fc9d04658ce4e934e852ff294edf153": {
+"id": "f061",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 58,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 738
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0432bfb638cb486456db0f78a6e2916e35c1bf1f3716ede2c52796462fdc0240": {
+"id": "f062",
+"verdict": "supported",
+"evidence": "Kazi Nazrul Islam is the national poet of Bangladesh.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 44,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Kazi Nazrul Islam is the national poet of Bangladesh."
+},
+"latency_ms": 1127
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|fea31084ec49f653f7476c405c89de44cf97cda13b40643d3aac7582b7134caa": {
+"id": "f063",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 46,
+"reasoning_tokens": 21,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 772
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3358057c32014bebb6c2d51c9bd54ae49f868f36e2f87f1e7c80d08a79c0675f": {
+"id": "f064",
+"verdict": "supported",
+"evidence": "Hilsa is the national fish of Bangladesh.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 185,
+"reasoning_tokens": 155,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Hilsa is the national fish of Bangladesh."
+},
+"latency_ms": 2230
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|cce3e3af7994d8b242ba380a8d7f708df029b85a10bbcacbae7c44157ab2230f": {
+"id": "f065",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 55,
+"reasoning_tokens": 29,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 988
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|d5568bd09a9070bad7ea59cd419acd23b5364fa296aaa8eb51183caa05b07d3b": {
+"id": "f066",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 50,
+"reasoning_tokens": 25,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1256
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|8b2e1a761e6315980b45c5b93597b68260fb863312d502aca3ec94906b13381c": {
+"id": "f067",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 43,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1160
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|832fa548eaeb57bcfacea8e7ce4b8c89f64915bf6ca95f6049e30eabea6fba82": {
+"id": "f068",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 42,
+"reasoning_tokens": 16,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 681
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|87501bfbb209b2f54e40cb35d9b63f5fd001807a4db5719e9f483f033961f63c": {
+"id": "f069",
+"verdict": "supported",
+"evidence": "Most adults have 32 permanent teeth, while children usually have 20 milk teeth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 47,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Most adults have 32 permanent teeth, while children usually have 20 milk teeth."
+},
+"latency_ms": 1010
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5c9ee0d2606fea9cd2c8fb0523011d295ed82f24e2a66bd9e7b3011de63605b0": {
+"id": "f070",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 63,
+"reasoning_tokens": 37,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 765
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|397220edb05dcd8c23f43514c9ff15ec76882582673d35b1500d5563e259606d": {
+"id": "f071",
+"verdict": "supported",
+"evidence": "Plastic takes hundreds of years to break down, but paper usually breaks down within a few months.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 50,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Plastic takes hundreds of years to break down, but paper usually breaks down within a few months."
+},
+"latency_ms": 1193
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|11160ea4834812f5f1747745ba4b3eb0828bacbdd6a89010a39108e1a3dcf733": {
+"id": "f072",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 61,
+"reasoning_tokens": 35,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 671
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4a082a8ffe157decbccb4706447480d980931f30ce87ca2ffb41234fc1eaeaa0": {
+"id": "f073",
+"verdict": "supported",
+"evidence": "A compass needle points north because it lines up with the Earth's magnetic field.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 51,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A compass needle points north because it lines up with the Earth's magnetic field."
+},
+"latency_ms": 1133
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|abe56c1ad72de9cd0980288ebec7370baf58e497628f3e24f890f475311763c0": {
+"id": "f074",
+"verdict": "supported",
+"evidence": "A compass needle points north because it lines up with the Earth's magnetic field.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 147,
+"reasoning_tokens": 111,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A compass needle points north because it lines up with the Earth's magnetic field."
+},
+"latency_ms": 1425
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|d8050eb39e7ae2726e9ae02ebea09259663d40fab1460bf8f2362ed305b85143": {
+"id": "f075",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 33,
+"reasoning_tokens": 7,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 712
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c855407ec9095451e2f4dacde0745a7d6a198330180488a7fae51995ea59697e": {
+"id": "f076",
+"verdict": "supported",
+"evidence": "রংধনুতে সাতটি রং থাকে, আর লাল রং সবসময় ধনুকের বাইরের দিকে থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 66,
+"reasoning_tokens": 16,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "রংধনুতে সাতটি রং থাকে, আর লাল রং সবসময় ধনুকের বাইরের দিকে থাকে।"
+},
+"latency_ms": 984
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3e33ebf876e09a0b4e5431556751923fbb2b3b4c693d2beb7a81eb304a3fe2cc": {
+"id": "f077",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 40,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1092
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|7ff0130af1c21da38241cd1087d89384b1fc7c3ed75931533f6d762467eb41f2": {
+"id": "f078",
+"verdict": "supported",
+"evidence": "রংধনুতে সাতটি রং থাকে, আর লাল রং সবসময় ধনুকের বাইরের দিকে থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 64,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "রংধনুতে সাতটি রং থাকে, আর লাল রং সবসময় ধনুকের বাইরের দিকে থাকে।"
+},
+"latency_ms": 979
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|f94f1af65fecf353a33ccbca88d137b9ad91446b2ae7bfea15c7e1fd561a983b": {
+"id": "f079",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 333,
+"output_tokens": 57,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 991
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4b218460bd32d42797d27af531f36a78bdedb44f5a5094104671833d1d0bd431": {
+"id": "f080",
+"verdict": "supported",
+"evidence": "বৃক্ক রক্ত থেকে বর্জ্য পদার্থ ছেঁকে নেয় এবং মূত্র তৈরি করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 81,
+"reasoning_tokens": 36,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বৃক্ক রক্ত থেকে বর্জ্য পদার্থ ছেঁকে নেয় এবং মূত্র তৈরি করে।"
+},
+"latency_ms": 1303
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|ed6b578111ab44c804017c4e3edceb476f6aaeace36efe7260a81da5d71155c7": {
+"id": "f081",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 55,
+"reasoning_tokens": 29,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 820
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|817b236a28f55e1be5eed6788cc9b5021e43094e6b6998cc012ea6013362a781": {
+"id": "f082",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 81,
+"reasoning_tokens": 56,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1376
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|7e2a3e6f921892e7b260fdb9f9de1be9deb9e11c245797aae255cb60ece36442": {
+"id": "f083",
+"verdict": "supported",
+"evidence": "মৌমাছি ফুল থেকে মধুরস সংগ্রহ করে মৌচাকে মধু তৈরি করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 85,
+"reasoning_tokens": 41,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "মৌমাছি ফুল থেকে মধুরস সংগ্রহ করে মৌচাকে মধু তৈরি করে।"
+},
+"latency_ms": 1350
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|bf900e108742d4362464511c668f5a9304de1c1091f49318142901761fe799fd": {
+"id": "f084",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 44,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1168
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c80b728c202196307ae33bb9fff8e9e6d63a7f1538544cafd5f83148a913034a": {
+"id": "f085",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 48,
+"reasoning_tokens": 23,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1141
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|763cf74c23ff5fe0ff1f03720bf57dae787771910bad2ccc76a1834298d76065": {
+"id": "f086",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 343,
+"output_tokens": 45,
+"reasoning_tokens": 19,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 701
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|fa17f79e7ea1ee7246ccf26c7eaa46b8c00964d87005595d336b70fe9134d4df": {
+"id": "f087",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 339,
+"output_tokens": 50,
+"reasoning_tokens": 24,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 958
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|2b2fb26fcaa9c46f823099878511affbc7ad6ca952a2742753cd0ae84cd9f073": {
+"id": "f088",
+"verdict": "supported",
+"evidence": "যমুনা নদীর উপর বঙ্গবন্ধু সেতু প্রায় ৪.৮ কিলোমিটার লম্বা এবং ১৯৯৮ সালে চালু হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 344,
+"output_tokens": 77,
+"reasoning_tokens": 21,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "যমুনা নদীর উপর বঙ্গবন্ধু সেতু প্রায় ৪.৮ কিলোমিটার লম্বা এবং ১৯৯৮ সালে চালু হয়।"
+},
+"latency_ms": 1365
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|185f2b8f301a35d9c1c890290c2e79982be19e0bb0d13c6228ecd01e09a0c072": {
+"id": "f089",
+"verdict": "supported",
+"evidence": "যমুনা নদীর উপর বঙ্গবন্ধু সেতু প্রায় ৪.৮ কিলোমিটার লম্বা এবং ১৯৯৮ সালে চালু হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 343,
+"output_tokens": 74,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "যমুনা নদীর উপর বঙ্গবন্ধু সেতু প্রায় ৪.৮ কিলোমিটার লম্বা এবং ১৯৯৮ সালে চালু হয়।"
+},
+"latency_ms": 938
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|998335c4f3c174e34c8ff87c13207c92d943b3db07ff2e7e8edc3bb79fb5b7af": {
+"id": "f090",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 340,
+"output_tokens": 64,
+"reasoning_tokens": 38,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 790
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5b39805bc2a07ad7211d8bcc66f8df36995f1b405c002ff43f836b075b46220c": {
+"id": "f091",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 348,
+"output_tokens": 65,
+"reasoning_tokens": 39,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 817
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|af1fc7331b4d0af7ae48c283c90c089a984abdd5c4a5516bb1e81eeed3831582": {
+"id": "f092",
+"verdict": "supported",
+"evidence": "পানির ঘনত্ব প্রতি ঘন সেন্টিমিটারে প্রায় ১ গ্রাম, কিন্তু লোহার ঘনত্ব প্রায় ৭.৯ গ্রাম।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 347,
+"output_tokens": 75,
+"reasoning_tokens": 17,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "পানির ঘনত্ব প্রতি ঘন সেন্টিমিটারে প্রায় ১ গ্রাম, কিন্তু লোহার ঘনত্ব প্রায় ৭.৯ গ্রাম।"
+},
+"latency_ms": 1221
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|80755c624c6dccf20333b97a59d12f951bdd429ad23aff9a11b8e47cddfa1b66": {
+"id": "f093",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 338,
+"output_tokens": 65,
+"reasoning_tokens": 39,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1029
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|624c960149a21f189aad2db6c659973b3a959f78e47a77ddf1d2679d8580c591": {
+"id": "f094",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 41,
+"reasoning_tokens": 15,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 775
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6cb48ddb1f981080a56720d3c4cacc9b22a3e53f99bc6c382edf851aed6333a5": {
+"id": "f095",
+"verdict": "supported",
+"evidence": "সূর্যের আলো পৃথিবীতে পৌঁছাতে প্রায় ৮ মিনিট সময় নেয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 59,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "সূর্যের আলো পৃথিবীতে পৌঁছাতে প্রায় ৮ মিনিট সময় নেয়।"
+},
+"latency_ms": 958
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e6b5f29460076f149b142a71fbc300643be5d72f8ac89fa286f5a7a411d49631": {
+"id": "f096",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 39,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 805
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|d9390552b14d3fb76eb37c746aa85475a19dba5deb78f120483f39dcfccc1529": {
+"id": "f097",
+"verdict": "supported",
+"evidence": "বুধ সূর্যের সবচেয়ে কাছের গ্রহ, কিন্তু শুক্র সবচেয়ে উষ্ণ গ্রহ।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 57,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বুধ সূর্যের সবচেয়ে কাছের গ্রহ, কিন্তু শুক্র সবচেয়ে উষ্ণ গ্রহ।"
+},
+"latency_ms": 1229
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|bbbe6868ce0a042b9b22d369f13b3b3b6be5de1f51a2dc4062500c0f5f0c1ea0": {
+"id": "f098",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 44,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1073
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|b49c14582500b8383f2ea82fda4da8594179625b12d4ef626be66ec4d2f246d6": {
+"id": "f099",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 53,
+"reasoning_tokens": 27,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 870
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|54bbabd1b31fd7c22eb0e86336a23097f77ec2312a9269d3959219dcfca2543f": {
+"id": "f100",
+"verdict": "supported",
+"evidence": "বৃহস্পতি সৌরজগতের সবচেয়ে বড় গ্রহ, আর মঙ্গলের দুটি ছোট উপগ্রহ আছে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 61,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বৃহস্পতি সৌরজগতের সবচেয়ে বড় গ্রহ, আর মঙ্গলের দুটি ছোট উপগ্রহ আছে।"
+},
+"latency_ms": 1043
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|8fdaae735019fdf1c1697137cf5c686203a43e8529935731e84ed80857df14dd": {
+"id": "f101",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 46,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 855
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|791dbb4b7d47fe0675321a7f125ec9aff1969b15cc017977da9c97f8cd70f024": {
+"id": "f102",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 67,
+"reasoning_tokens": 41,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 996
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c62c9914d784b0f6d492415d1a06f373e82fd8c747b60d7aaf1943049cdb9ba7": {
+"id": "f103",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 342,
+"output_tokens": 66,
+"reasoning_tokens": 40,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1225
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|012be94d411d944b2c4377d2523058bc452c0e808211c49a03c13e84e9fde5ea": {
+"id": "f104",
+"verdict": "supported",
+"evidence": "পৃথিবী প্রায় ২৪ ঘণ্টায় নিজ অক্ষে একবার ঘোরে এবং প্রায় ৩৬৫ দিনে সূর্যকে প্রদক্ষিণ করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 341,
+"output_tokens": 85,
+"reasoning_tokens": 29,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "পৃথিবী প্রায় ২৪ ঘণ্টায় নিজ অক্ষে একবার ঘোরে এবং প্রায় ৩৬৫ দিনে সূর্যকে প্রদক্ষিণ করে।"
+},
+"latency_ms": 1110
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|032cfeee31e3461c3ca92d43f98ea4157e4475dfd3d84c347a5657326df184a9": {
+"id": "f105",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 341,
+"output_tokens": 51,
+"reasoning_tokens": 25,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 753
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e62252ce7451fcafa5c7988059cf09402397279a5fd530cf4d6dc60d5097c4f4": {
+"id": "f106",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1075
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|2ffc859fecf97566d286a5c3e68129e98b4607480c89fd526475c76ec50fcac4": {
+"id": "f107",
+"verdict": "supported",
+"evidence": "ত্রিভুজের তিন কোণের সমষ্টি সবসময় ১৮০ ডিগ্রি।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 54,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ত্রিভুজের তিন কোণের সমষ্টি সবসময় ১৮০ ডিগ্রি।"
+},
+"latency_ms": 1066
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|eafe30a0056788285df8b3d6b446b869b7a5ab99adbef24a82643bd60446dfca": {
+"id": "f108",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 119,
+"reasoning_tokens": 94,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1255
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|7f16f2311b68d5c07b5da4b37ba821063474ab060dd6245919b81e90f14d9db0": {
+"id": "f109",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 351,
+"output_tokens": 46,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1262
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6d8188728601706937db5e4971f46c12119f443dd45ba14295bb1d03958cbfc8": {
+"id": "f110",
+"verdict": "supported",
+"evidence": "গতিবেগ হলো দূরত্বকে সময় দিয়ে ভাগ করা; ২ ঘণ্টায় ৩০ কিলোমিটার গেলে গড় গতিবেগ ঘণ্টায় ১৫ কিলোমিটার।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 350,
+"output_tokens": 69,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "গতিবেগ হলো দূরত্বকে সময় দিয়ে ভাগ করা; ২ ঘণ্টায় ৩০ কিলোমিটার গেলে গড় গতিবেগ ঘণ্টায় ১৫ কিলোমিটার।"
+},
+"latency_ms": 1192
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|d367cc6d913dbe39fa9a167ca7200edb47662146cadde3e7d1f5e11f86a5f9b5": {
+"id": "f111",
+"verdict": "supported",
+"evidence": "গতিবেগ হলো দূরত্বকে সময় দিয়ে ভাগ করা; ২ ঘণ্টায় ৩০ কিলোমিটার গেলে গড় গতিবেগ ঘণ্টায় ১৫ কিলোমিটার।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 351,
+"output_tokens": 82,
+"reasoning_tokens": 23,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "গতিবেগ হলো দূরত্বকে সময় দিয়ে ভাগ করা; ২ ঘণ্টায় ৩০ কিলোমিটার গেলে গড় গতিবেগ ঘণ্টায় ১৫ কিলোমিটার।"
+},
+"latency_ms": 1145
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0e6eb11ee291f15f9399b675791415a6845c0dcfcbdc7b45c631a6f1acdc6e4f": {
+"id": "f112",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 348,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 835
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|00fa1b95ca8ea5aa1e305bf173761cce3761cb8a47a035a075ddaba9d0131b8b": {
+"id": "f113",
+"verdict": "supported",
+"evidence": "ঘর্ষণ চলমান বস্তুকে ধীর করে এবং তাপ উৎপন্ন করে; মসৃণ তলের চেয়ে অমসৃণ তলে ঘর্ষণ বেশি হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 348,
+"output_tokens": 97,
+"reasoning_tokens": 37,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ঘর্ষণ চলমান বস্তুকে ধীর করে এবং তাপ উৎপন্ন করে; মসৃণ তলের চেয়ে অমসৃণ তলে ঘর্ষণ বেশি হয়।"
+},
+"latency_ms": 1255
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|cfc53b0597295f9fc4cdcf16fb5198fc6d6fa8b7760f9899a6c9f74a236613a3": {
+"id": "f114",
+"verdict": "supported",
+"evidence": "ঘর্ষণ চলমান বস্তুকে ধীর করে এবং তাপ উৎপন্ন করে; মসৃণ তলের চেয়ে অমসৃণ তলে ঘর্ষণ বেশি হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 336,
+"output_tokens": 76,
+"reasoning_tokens": 16,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ঘর্ষণ চলমান বস্তুকে ধীর করে এবং তাপ উৎপন্ন করে; মসৃণ তলের চেয়ে অমসৃণ তলে ঘর্ষণ বেশি হয়।"
+},
+"latency_ms": 926
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|bcfc9248fdf5c7552f211e617daec4b5a1951f368e4a4915ff2a161f29300820": {
+"id": "f115",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 346,
+"output_tokens": 125,
+"reasoning_tokens": 100,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1452
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c687f5418fe28d7d18673bd6a0342a27c5279c13236a4fed6e6cb69729303202": {
+"id": "f116",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 52,
+"reasoning_tokens": 26,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 852
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|d62cb573a9bbf3e08132791a77ecc7e3fc1020f1e160d8dfa4c16cfc612eb63c": {
+"id": "f117",
+"verdict": "supported",
+"evidence": "মাইটোকন্ড্রিয়া খাদ্য থেকে শক্তি মুক্ত করে, তাই একে কোষের শক্তিঘর বলা হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 61,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "মাইটোকন্ড্রিয়া খাদ্য থেকে শক্তি মুক্ত করে, তাই একে কোষের শক্তিঘর বলা হয়।"
+},
+"latency_ms": 1371
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|9ee924ab47ab513591de4c5a6d16792b367d88af79d7ce6aafc3221142c98f96": {
+"id": "f118",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 43,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1039
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0336e04865fa7c7a1f910ff204829ddea400b80d07f35a78cd55362507dd7aff": {
+"id": "f119",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 51,
+"reasoning_tokens": 25,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 862
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|582924f8bf1b2011d4004fbe976a60a77128ec3805064cbb20f89f89907e0bf0": {
+"id": "f120",
+"verdict": "supported",
+"evidence": "ব্যাটারি রাসায়নিক শক্তিকে বৈদ্যুতিক শক্তিতে রূপান্তর করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 52,
+"reasoning_tokens": 10,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ব্যাটারি রাসায়নিক শক্তিকে বৈদ্যুতিক শক্তিতে রূপান্তর করে।"
+},
+"latency_ms": 1307
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|ca2da3a81ec643f8d910a330ee405030934d826a94ebfce10c7f456c6c6d5936": {
+"id": "f121",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 55,
+"reasoning_tokens": 30,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 957
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5264602a6bc4e3552ac7824f04555e0f7e086d0e968985b7cb604877fc281290": {
+"id": "f122",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 60,
+"reasoning_tokens": 34,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 769
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c3678580234ee804cf4ea0fe4f0499d8100fd76c8eb511dad053308325f07066": {
+"id": "f123",
+"verdict": "supported",
+"evidence": "বাংলাদেশে ১৬ ডিসেম্বর বিজয় দিবস এবং ২৬ মার্চ স্বাধীনতা দিবস পালিত হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 52,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বাংলাদেশে ১৬ ডিসেম্বর বিজয় দিবস এবং ২৬ মার্চ স্বাধীনতা দিবস পালিত হয়।"
+},
+"latency_ms": 1084
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|9a3a7488152d3602e33af9ce9815d907e5f7219e931902893e75cd3e3a4bdc24": {
+"id": "f124",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 62,
+"reasoning_tokens": 36,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 898
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3dbe2969b7c76aafe73d04288bb85824dfe02cb70da1ce1bfb2576eb56555103": {
+"id": "f125",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 66,
+"reasoning_tokens": 40,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1016
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e86f5d1ba65f8357ae44ec3feefffbc9e816e6b9cd271d922e66b8854c125c3d": {
+"id": "f126",
+"verdict": "supported",
+"evidence": "কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 45,
+"reasoning_tokens": 11,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।"
+},
+"latency_ms": 1190
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|943463ade710d4fadfa2c1d0750ba267d57885456b5087af096c170a4c0ce783": {
+"id": "f127",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 48,
+"reasoning_tokens": 22,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 765
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|43be16b3c759daf2706b29e4a2b6561c750ce168a9ead2afd5efb6d9b319c3ac": {
+"id": "f128",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 60,
+"reasoning_tokens": 34,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 996
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5939b7e52fe78202c31ab134304e8598bcac0df87cef8738e75cdbdf75fdcd94": {
+"id": "f129",
+"verdict": "supported",
+"evidence": "ইলিশ বাংলাদেশের জাতীয় মাছ, আর শাপলা জাতীয় ফুল।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 55,
+"reasoning_tokens": 18,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ইলিশ বাংলাদেশের জাতীয় মাছ, আর শাপলা জাতীয় ফুল।"
+},
+"latency_ms": 1153
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|30bcdf5df3ef37bda7871a565f8992c8a0414e6a8e9f059f73fab3d790264af5": {
+"id": "f130",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 69,
+"reasoning_tokens": 44,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1315
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3693320c1236f67359811c9b306ad91d186f61e2a6a86679cb54683bc99bd32e": {
+"id": "f131",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 343,
+"output_tokens": 153,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1848
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|944d5e6e3e9a7ec114485a5e3712622ba905668d1190eb1f972749d1c94e840c": {
+"id": "f132",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 342,
+"output_tokens": 55,
+"reasoning_tokens": 29,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 898
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|76f4feac573b4c50d2aba1de16f93e957388c132db3b80c0fb2aeb26597a86f4": {
+"id": "f133",
+"verdict": "supported",
+"evidence": "বেশিরভাগ প্রাপ্তবয়স্কের ৩২টি স্থায়ী দাঁত থাকে, কিন্তু শিশুদের সাধারণত ২০টি দুধদাঁত থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 340,
+"output_tokens": 70,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বেশিরভাগ প্রাপ্তবয়স্কের ৩২টি স্থায়ী দাঁত থাকে, কিন্তু শিশুদের সাধারণত ২০টি দুধদাঁত থাকে।"
+},
+"latency_ms": 1469
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|1fec3efdc90ed12c4971cc712b027ce5cc3d2cd7b4594f8232fb27bda2cfe456": {
+"id": "f134",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 62,
+"reasoning_tokens": 36,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 856
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|cacbc1a58b52466b8303a80554b8479d7c40d47fa1e44de72a8951abf2d2329b": {
+"id": "f135",
+"verdict": "supported",
+"evidence": "প্লাস্টিক পচতে শত শত বছর লাগে, কিন্তু কাগজ সাধারণত কয়েক মাসের মধ্যে পচে যায়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 58,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "প্লাস্টিক পচতে শত শত বছর লাগে, কিন্তু কাগজ সাধারণত কয়েক মাসের মধ্যে পচে যায়।"
+},
+"latency_ms": 1101
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e2a1c04d33cd04694548d693821bf4f5e30e9072d5821faaee1957839d7ce02e": {
+"id": "f136",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 46,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 954
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|ad8717d22b235595398294c743612ad32fa622bbdf162a06941609f4e4b01ec8": {
+"id": "f137",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 35,
+"reasoning_tokens": 9,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 833
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|321e61460ee07780ed6c517eb9c994996774b8076d564a85b989e2eefb1e4455": {
+"id": "f138",
+"verdict": "supported",
+"evidence": "কম্পাসের কাঁটা উত্তর দিকে নির্দেশ করে কারণ এটি পৃথিবীর চৌম্বক ক্ষেত্রের সাথে সারিবদ্ধ হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 339,
+"output_tokens": 90,
+"reasoning_tokens": 41,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "কম্পাসের কাঁটা উত্তর দিকে নির্দেশ করে কারণ এটি পৃথিবীর চৌম্বক ক্ষেত্রের সাথে সারিবদ্ধ হয়।"
+},
+"latency_ms": 1419
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|53fecece09b64b89431a8888925c182b2cc837d4fd05e5618bec0a7d891081fa": {
+"id": "f139",
+"verdict": "supported",
+"evidence": "কম্পাসের কাঁটা উত্তর দিকে নির্দেশ করে কারণ এটি পৃথিবীর চৌম্বক ক্ষেত্রের সাথে সারিবদ্ধ হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 85,
+"reasoning_tokens": 36,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "কম্পাসের কাঁটা উত্তর দিকে নির্দেশ করে কারণ এটি পৃথিবীর চৌম্বক ক্ষেত্রের সাথে সারিবদ্ধ হয়।"
+},
+"latency_ms": 1193
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|20e040f2c55c20bfc389b7c43911aa6e560803d8067cd80abaa1ba187fc29a42": {
+"id": "f140",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 343,
+"output_tokens": 56,
+"reasoning_tokens": 30,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 987
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4f2f93ff5857ac6923eee47091133774b065e38ec2a65b6a170c70028aaf29ee": {
+"id": "f141",
+"verdict": "supported",
+"evidence": "বৃক্ষ কার্বন ডাইঅক্সাইড শোষণ করে, আর প্রাণী শ্বাসের সাথে কার্বন ডাইঅক্সাইড ত্যাগ করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 336,
+"output_tokens": 80,
+"reasoning_tokens": 21,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বৃক্ষ কার্বন ডাইঅক্সাইড শোষণ করে, আর প্রাণী শ্বাসের সাথে কার্বন ডাইঅক্সাইড ত্যাগ করে।"
+},
+"latency_ms": 997
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|443c024d142bb8967b680d92b0128a48bd874e987c4388b2a9a07a2f3a0eac82": {
+"id": "f142",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 352,
+"output_tokens": 64,
+"reasoning_tokens": 39,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1150
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c1b2c5a789d29deffc3abaf21a4658c0b781671ff549d2ff04f7faf1d9628d68": {
+"id": "f143",
+"verdict": "supported",
+"evidence": "শব্দ বাতাসে প্রতি সেকেন্ডে প্রায় ৩৪৩ মিটার বেগে চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 335,
+"output_tokens": 77,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "শব্দ বাতাসে প্রতি সেকেন্ডে প্রায় ৩৪৩ মিটার বেগে চলে।"
+},
+"latency_ms": 1740
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|183aeec3af509d39d6f03500b428cff2a3fa6c5245feed090f579a46b1e4243d": {
+"id": "f144",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 336,
+"output_tokens": 39,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 689
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c9b106da119ef95263b7ab828952755060c1991bc8e4a6db62631a84d00df068": {
+"id": "f145",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 338,
+"output_tokens": 40,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 812
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|c66a30f32fd8638b165f730b4559950a39203436b9558fae7c0bf060c642ae99": {
+"id": "f146",
+"verdict": "supported",
+"evidence": "শব্দ বাতাসে প্রতি সেকেন্ডে প্রায় ৩৪৩ মিটার বেগে চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 62,
+"reasoning_tokens": 17,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "শব্দ বাতাসে প্রতি সেকেন্ডে প্রায় ৩৪৩ মিটার বেগে চলে।"
+},
+"latency_ms": 938
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|66a41314b771b22dcd4deca99641e48d41c7ca51b3754a43face5e4071673211": {
+"id": "f147",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 55,
+"reasoning_tokens": 29,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1042
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|dc783a169d6bae0c39d686f6c5a2d125a0e5b36820be909f53d9e1d0a712dbc4": {
+"id": "f148",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 61,
+"reasoning_tokens": 35,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1002
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|b45820a6b57ea86ed9ff0a6a1fec990c9edff0b553dce55e134f1f0f3642f2e4": {
+"id": "f149",
+"verdict": "supported",
+"evidence": "rongdhonute shatti rong thake, ar lal rong shobshomoy baire thake.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 78,
+"reasoning_tokens": 34,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "rongdhonute shatti rong thake, ar lal rong shobshomoy baire thake."
+},
+"latency_ms": 1130
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|40ef253ccc80f68c9a85d06d7baf364d69fb648077a7aaf0eda2d9af52abc700": {
+"id": "f150",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 46,
+"reasoning_tokens": 20,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 789
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5dcfcc8c53d6eb72215838a489e3e4fbd01227ff79392bf95822a85ce24d19b2": {
+"id": "f151",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 56,
+"reasoning_tokens": 30,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 828
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|5e110f86f88462f34614a6f07db28cdd12dfda6968306fa3dc20cdf339e4f0f7": {
+"id": "f152",
+"verdict": "supported",
+"evidence": "bangabandhu setu prai 4.8 kilometer lomba ebong 1998 sale chalu hoy.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 101,
+"reasoning_tokens": 56,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "bangabandhu setu prai 4.8 kilometer lomba ebong 1998 sale chalu hoy."
+},
+"latency_ms": 1063
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e240fa45fb797d4186d8e7edcefcdab9ea2907bbc867272c311a22b40cf004d0": {
+"id": "f153",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 51,
+"reasoning_tokens": 25,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 783
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|034debb6e8b5ec74be0918006bc8e3405f2eeae9ed8f039816b17979023e9078": {
+"id": "f154",
+"verdict": "supported",
+"evidence": "budh shurjer shobcheye kacher groho, kintu shukro shobcheye ushno groho.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 99,
+"reasoning_tokens": 50,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "budh shurjer shobcheye kacher groho, kintu shukro shobcheye ushno groho."
+},
+"latency_ms": 1451
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|32ad2a75f3782a1030891488fd4c7503e40774b9442015329083cf09e9ce1a9a": {
+"id": "f155",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 53,
+"reasoning_tokens": 27,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 838
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|60a6faad325f16d72b49d950f970706f4d8b656054bc9f7127a84695c4487738": {
+"id": "f156",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 58,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1240
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|3a9b8c9a26d02f1b753e29a4cd38654f90bed0957945007565ae323fe818204a": {
+"id": "f158",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 66,
+"reasoning_tokens": 41,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1133
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|9aa5fc8ba6be31c27cde82dfa77fda3bbc4ee5145ab8dc6071fc78300a94b59a": {
+"id": "f159",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 69,
+"reasoning_tokens": 43,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1085
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|e6965f1da0b88009bb0e7bdc1f27f7b4eed9851cd19dc91df67face7651da9e3": {
+"id": "f160",
+"verdict": "supported",
+"evidence": "16 december bijoy dibosh ebong 26 march shadhinota dibosh palito hoy.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 104,
+"reasoning_tokens": 62,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "16 december bijoy dibosh ebong 26 march shadhinota dibosh palito hoy."
+},
+"latency_ms": 1212
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0056e97ec52132d3a30e472c7d8fc408073ecd75b1cc191429d83309842b7418": {
+"id": "f161",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 85,
+"reasoning_tokens": 59,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1476
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|46aeace1a05f439ad7a9d19adf45e56fa90c0193976a6932beb6b4d4bcba2530": {
+"id": "f162",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 64,
+"reasoning_tokens": 38,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1065
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|4bc3e13e10ce6572d5cbd2d2c59fce7cc15f35f620ff5350f435ed1a760005b6": {
+"id": "f163",
+"verdict": "supported",
+"evidence": "kazi nazrul islam bangladesher jatiyo kobi.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 49,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "kazi nazrul islam bangladesher jatiyo kobi."
+},
+"latency_ms": 1091
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|49a7ba2adc2436ced5d241c96c117b59ac5b5fcaad6cd002091fdeefe584a387": {
+"id": "f164",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "incomplete",
+"input_tokens": 339,
+"output_tokens": 200,
+"reasoning_tokens": 200,
+"error": "ValueError",
+"latency_ms": 2149
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|f9f18672e094d1a1fcc87599860a07586db7c7381c3a21676d7ec85fff2ae61b": {
+"id": "f165",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 338,
+"output_tokens": 53,
+"reasoning_tokens": 27,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 791
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|a6eb6a75674277c62162465a2ef7bd2e683d928984c90056e4d8b708db64919b": {
+"id": "f166",
+"verdict": "supported",
+"evidence": "beshirbhag prapto boyoskoder 32ti sthayi dat thake, kintu shishuder shadharonoto 20ti dudh dat thake.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 338,
+"output_tokens": 72,
+"reasoning_tokens": 14,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "beshirbhag prapto boyoskoder 32ti sthayi dat thake, kintu shishuder shadharonoto 20ti dudh dat thake."
+},
+"latency_ms": 1289
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|dc9820f758bc4134a08a7b9c915858152d73e5edb7010e8f20d166209dac9bac": {
+"id": "f167",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 58,
+"reasoning_tokens": 32,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1075
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|11fb8f2afafce463cd97ed62e55b1752c8f0339ddca698334a41b8756695df79": {
+"id": "f168",
+"verdict": "supported",
+"evidence": "ghorshon cholonto bostuke dhir kore ebong tap utpanno kore.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 70,
+"reasoning_tokens": 31,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ghorshon cholonto bostuke dhir kore ebong tap utpanno kore."
+},
+"latency_ms": 1367
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6f943312a37b8fdb593f847ce747df17a3acc3679b92e671aad2e20edaf5632b": {
+"id": "f169",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 94,
+"reasoning_tokens": 68,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1081
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|f378089eb86d737af05c0f177f37652fb1c7c5aec577f7496ca7e5dc9136ce14": {
+"id": "f170",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 43,
+"reasoning_tokens": 17,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 714
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|ec5e4f870ea1faaa1befccc77a67b9e129d3d0334e5e2c04e2979bc285bca6a8": {
+"id": "f171",
+"verdict": "supported",
+"evidence": "shobdo batashe prati second e prai 343 meter bege chole.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 79,
+"reasoning_tokens": 41,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "shobdo batashe prati second e prai 343 meter bege chole."
+},
+"latency_ms": 1444
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|6a37392e978f636f9eea1404a1861598d5143f849235d735ebdddffe69b10021": {
+"id": "f172",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 39,
+"reasoning_tokens": 13,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 825
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|f0953f6026eec71e4178747fdd5cc97332cf4017ffe5ef5063264530c41f4d55": {
+"id": "f173",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 57,
+"reasoning_tokens": 31,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 839
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|1c7cee2d354aa53ad78d9af325ce1b9a2270beffaf23a4069bf8313fc435f830": {
+"id": "f174",
+"verdict": "supported",
+"evidence": "ilish bangladesher jatiyo mach, ar shapla jatiyo phul.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 52,
+"reasoning_tokens": 12,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ilish bangladesher jatiyo mach, ar shapla jatiyo phul."
+},
+"latency_ms": 1097
+}
+]
+},
+"gpt-5.4-mini|r4-claim-verifier-1|0890b55cd20398cf1669923e05a5c7f831bf57a5af9ceb1baa1d70774c4d44ba": {
+"id": "f175",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5.4-mini-2026-03-17",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 61,
+"reasoning_tokens": 36,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1027
+}
+]
+}
+}
