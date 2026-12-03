@@ -55,6 +55,32 @@ Each answer points to the evidence. "We" means the team. Every member should be 
    - numbers must come from the page or be recomputed correctly;
    - otherwise the answer is rejected.
 
+**How is a generated sentence checked before it is shown? (QA-01-R4/R5)**
+
+- Four layers:
+  - A: rights, citation and revision checks;
+  - B: deterministic rules for numbers, units, negation, opposites, order and roles;
+  - C: a sentence copied whole from the cited excerpt is accepted at once;
+  - D: a semantic check by `gpt-5.4-mini` with a strict schema. It must quote the supporting excerpt sentence verbatim, or it counts as no support.
+- The hybrid rule is asymmetric:
+  - a rule contradiction is final;
+  - the semantic check can veto a rule acceptance;
+  - the semantic check can rescue only a wording mismatch, never a structural overreach such as an added cause, condition or "all".
+- If any generated sentence fails, the learner sees the textbook's own excerpts instead, or an honest "not found".
+
+**How do you know it works? What are the limits?**
+
+- Development data was used for calibration. The configuration was then frozen and hashed, and a separate 175-case set was run exactly once:
+  - 0/83 contradictions and 0/25 unsupported claims accepted;
+  - 58/67 correct claims accepted.
+- Live end-to-end on 30 questions:
+  - 0 unsupported sentences shown and 0 fabricated citations;
+  - 19 of 22 answerable questions got a useful answer.
+- Limits:
+  - small, self-authored test sets written by the project;
+  - the rules wrongly reject some Bangla number words and synonyms;
+  - the evaluation was not independently reviewed at the time of writing.
+
 **Why hybrid retrieval?**
 
 - BM25 catches exact terms, including Bangla stems and Banglish spelling expansion. Dense vectors catch paraphrase.

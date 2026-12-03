@@ -6,7 +6,8 @@
 
 - All book content shown is **self-authored demonstration material, not NCTB**.
 - Answers in the live demo are **prepared excerpts from the deterministic tutor**, labelled in the app. They are not new AI generation.
-- The only real OpenAI generation is the **recorded live evaluation of 2026-11-28** (30 calls).
+- Real OpenAI calls happened only in **recorded, capped evaluations**: 28 Nov 2026 (30 calls), and QA-01-R5 on 4 Dec 2026 (verifier benchmark plus 30 live end-to-end questions). Live generation is **off** in the demo unless it has been independently reviewed and explicitly activated.
+- The QA-01-R5 results were produced and checked by the same AI-assisted engineering process that built the system. They are **not** an independent verification.
 
 Figures: [evaluation](../evaluation/README.md) and [testing](../testing.md).
 
@@ -98,6 +99,9 @@ Question → scope (class, book, chapters) → hybrid retrieval → evidence gat
 - BM25 (with Bangla stems) plus dense vectors (Qdrant), fused by reciprocal rank (RRF).
 - **Evidence gate:** at least 75% of the question's topics must appear in **one** passage; comparisons need both items in one sentence.
 - **Verifier:** each cited span must match the page text exactly, and arithmetic is recomputed, so an invented number or a wrong sum is rejected.
+- **Semantic check (QA-01-R4/R5):** after the rules, `gpt-5.4-mini` judges each generated sentence against its cited excerpt and must quote the supporting sentence word for word. A rule contradiction is final; a failed or missing check never counts as support.
+- **Frozen benchmark (175 self-authored claims, run once):** 0/83 contradictions and 0/25 unsupported claims accepted; 58/67 correct claims accepted.
+- **Live end-to-end (30 questions):** 16 AI answers and 3 textbook-excerpt answers, all correct; 8 correct refusals; 3 unnecessary refusals; 0 unsupported sentences shown; 0 fabricated citations.
 
 ### 11. Banglish evaluation (honest numbers)
 
