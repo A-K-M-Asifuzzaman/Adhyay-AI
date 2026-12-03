@@ -5,7 +5,7 @@ from services.api import live_preflight
 from live_helpers import LIVE_FIELDS
 from test_slice import URL, engine  # noqa: F401  (migrated, seeded database)
 
-SECRET = "sk-test-never-printed-0123456789"
+SECRET = "test-secret-never-printed-0123456789"
 
 
 def env(**changes):
