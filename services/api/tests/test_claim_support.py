@@ -109,3 +109,51 @@ def test_the_r2_independent_set_stays_at_its_measured_level():
 )  # fmt: skip
 def test_r3_rule_corrections(evidence, claim, verdict):
     assert assess(claim, [evidence]).verdict.value == verdict
+
+
+@pytest.mark.parametrize(
+    ("name", "allowed_wrong", "min_supported"),
+    [
+        # R3's final set, consumed on 3 Dec 2026 and now development data. Known misses: Bangla
+        # "নয়" (nine / not) and an adjacent Bangla role swap, left to a semantic layer.
+        ("r3_consumed.jsonl", {"u082", "u088"}, 22),
+        # R4 development set: the remaining misses are Bangla and Banglish role swaps.
+        ("r4_dev.jsonl", {"r4d031", "r4d040"}, 13),
+    ],
+)
+def test_development_sets_stay_at_their_measured_level(name, allowed_wrong, min_supported):
+    rows = load(name)
+    wrong = {
+        r["id"]
+        for r in rows
+        if r["label"] != "supported" and supported_by(r["claim"], r["evidence"])
+    }
+    assert wrong <= allowed_wrong, wrong
+    assert (
+        sum(supported_by(r["claim"], r["evidence"]) for r in rows if r["label"] == "supported")
+        >= min_supported
+    )
+
+
+@pytest.mark.parametrize(
+    ("evidence", "claim", "verdict"),
+    [
+        # Layer B: a number belongs to its predicate and its clause.
+        ("Pure water freezes at 0 °C and boils at 100 °C at sea level.", "Pure water freezes at 100 °C.", "contradicted"),
+        ("The Language Movement took place in 1952, and independence came in 1971.", "The Language Movement took place in 1971.", "contradicted"),
+        ("Seven is a prime number, but nine is not prime.", "Nine is a prime number.", "contradicted"),
+        ("The bridge is about 4.8 kilometres long.", "The bridge is about 4,800 metres long.", "supported"),
+        ("The bridge is about 4.8 kilometres long.", "The bridge is about 48 kilometres long.", "contradicted"),
+        ("A rectangle 5 cm long and 3 cm wide has an area of 15 square centimetres.", "The area is 15 square metres.", "contradicted"),
+        # Role: the claim's subject is only an object in the evidence.
+        ("Green plants are producers; tigers are carnivores that eat deer.", "Deer are carnivores.", "insufficient"),
+        ("The human heart has four chambers: two atria and two ventricles.", "The heart has two ventricles.", "supported"),
+        # A subject-less coordinated clause keeps its subject (R3 mutant R3-C11 survived).
+        ("Copper conducts electricity well and does not rust easily.", "Copper does not rust easily.", "supported"),
+        ("Copper conducts electricity well and does not rust easily.", "Copper rusts easily.", "contradicted"),
+        # Layer C: whole cited sentences, never fragments.
+        ("Copper conducts electricity. It does not rust easily.", "It does not rust easily.", "supported"),
+    ],
+)  # fmt: skip
+def test_r4_deterministic_layer(evidence, claim, verdict):
+    assert assess(claim, [evidence]).verdict.value == verdict

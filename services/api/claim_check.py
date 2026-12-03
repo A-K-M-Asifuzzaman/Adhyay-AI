@@ -164,7 +164,7 @@ def _tokens(text: str) -> list[str]:
 def _stems(text: str) -> list[str]:
     out = []
     for t in _tokens(text):
-        if t in STOP or t.isdigit():
+        if t in STOP:
             continue
         s = stem(t)
         out.append(SYNONYMS.get(s, s))
@@ -203,45 +203,18 @@ def _block_swapped(e: list[str], c: list[str]) -> bool:
 # --- QA-01-R3: clause-level checking and normalisation -------------------------------------
 # Number words become digits (so "four", "চারটি", "charti" and "4" agree). Bare নয় / noy are
 # negations, never "nine"; "one" is a pronoun too often to map.
-_NUM_WORDS = {
-    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "eleven": 11, "twelve": 12, "twenty": 20, "hundred": 100,
-    "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "ছয়": 6, "সাত": 7, "আট": 8, "দশ": 10,
-    "dui": 2, "tin": 3, "char": 4, "pach": 5, "chhoy": 6, "choy": 6, "shat": 7,
-    "sat": 7, "at": 8, "dosh": 10,
-}  # fmt: skip
-_COUNT_SUFFIX = ("টি", "টা", "ti", "ta")
-_NUM_EXTRA = {"নয়টি": 9, "নয়টা": 9, "noyti": 9, "noyta": 9}
-
-
-def _number_words(text: str) -> str:
-    def swap(m: re.Match) -> str:
-        w = m.group(0)
-        low = _nfc(w.casefold())
-        if low in _NUM_EXTRA:
-            return str(_NUM_EXTRA[low])
-        if low in _NUM_WORDS and low not in {"at", "sat", "tin", "char"}:  # English homographs
-            return str(_NUM_WORDS[low])
-        for suf in _COUNT_SUFFIX:
-            stem_ = low[: -len(suf)]
-            if low.endswith(suf) and stem_ in _NUM_WORDS:
-                return f"{_NUM_WORDS[stem_]}{suf}"
-        return w
-
-    return WORD.sub(swap, text)
-
-
 def prepare(text: str) -> str:
-    """Spelling and notation normalisation applied to claim and evidence alike."""
-    text = _nfc(text).replace("ৎ", "ত").replace("℃", "°C")  # বিদ্যুৎ = বিদ্যুত
-    text = re.sub(r"\s*°\s*C\b", " degrees celsius", text)
-    text = re.sub(r"(\d)\s*%", r"\1 percent", text)
-    return _number_words(text)
+    """Spelling, number and unit normalisation applied to claim and evidence alike (R4: the
+    canonical quantities of `quantities.normalise`)."""
+    from services.api.quantities import normalise
+
+    return normalise(_nfc(text).replace("ৎ", "ত"))  # বিদ্যুৎ = বিদ্যুত
 
 
 # Clause boundaries: contrast, ", and", ";" (English, Bangla, Banglish).
 CLAUSE = re.compile(
     r",?\s+(?:but|while|whereas|although|though|however|yet)\s+|;\s+|,\s+and\s+"
+    r"|\s+and\s+(?=(?:does|do|did|is|are|was|were|can|cannot|could|has|have|had|will|would|not|never)\b)"
     r"|\s*,?\s*(?:কিন্তু|অথচ|তবে)\s+|,\s*(?:আর|এবং)\s+|,?\s+kintu\s+|,\s+(?:ar|ebong)\s+"
 )
 _AUX = {
@@ -262,9 +235,49 @@ def _marked(text: str) -> set[str]:
         tokens = _tokens(phrase)
         for i, t in enumerate(tokens):
             if t in ORDER_MARKERS:
-                span = tokens[max(0, i - 2) : i] if t in POSTPOSITIONS else tokens[i + 1 : i + 6]
+                span = tokens[max(0, i - 1) : i] if t in POSTPOSITIONS else tokens[i + 1 : i + 6]
                 return {stem(x) for x in span if x not in STOP and x not in ORDER_MARKERS}
     return set()
+
+
+_UNIT_TOKENS = {"metre", "gram", "second", "degreescelsius", "metrepersecond",
+                "metrepersecondsquared", "grampercubiccentimetre", "squaremetre",
+                "squarecentimetre", "cubicmetre", "cubiccentimetre", "percent"}  # fmt: skip
+
+
+def _sov(text: str) -> bool:
+    """Bangla or Banglish word order (verb after its objects)."""
+    from services.api.banglish import is_banglish
+
+    return bool(re.search(r"[ঀ-৿]", text)) or is_banglish(text)
+
+
+def _bindings(text: str) -> list[tuple[str, str | None]]:
+    """(number, the word it belongs to): the counted thing right after it ("two ventricles");
+    otherwise, when a unit or nothing follows, its predicate: the nearest content word before it
+    in English, after the unit in Bangla and Banglish ("100 °C-এ জমে")."""
+    tokens = [t.casefold() for t in re.findall(r"\d+(?:\.\d+)?|[\wঀ-৿]+", _nfc(text))]
+
+    def content(t: str) -> str | None:
+        number = bool(re.fullmatch(r"\d+(?:\.\d+)?", t))
+        skip = t in STOP or number or t in _UNIT_TOKENS or _is_negation(t)
+        return None if skip else stem(t)
+
+    sov, out = _sov(text), []
+    for i, t in enumerate(tokens):
+        if not re.fullmatch(r"\d+(?:\.\d+)?", t):
+            continue
+        following = [x for x in tokens[i + 1 :] if x not in STOP and not _is_negation(x)]
+        if following and content(following[0]):
+            out.append((t, content(following[0])))
+            continue
+        span = tokens[i + 1 :] if sov else reversed(tokens[:i])
+        out.append((t, next((c for c in map(content, span) if c), None)))
+    return out
+
+
+def _norm_sentence(text: str) -> str:
+    return " ".join(_nfc(text).casefold().split()).rstrip(".!?।").strip()
 
 
 def _is_negation(token: str) -> bool:
@@ -319,6 +332,13 @@ def assess(claim: str, quotes: Sequence[str]) -> Assessment:
 
     if not quotes or not claim.strip():
         return Assessment(Verdict.INSUFFICIENT, "no cited evidence")
+    # Layer C (R4): a claim that is exactly one whole sentence of its cited excerpt is supported
+    # by that excerpt. Which excerpt may be cited, and whether it is authorised, are checked
+    # elsewhere (verify_citation, rights); a fragment of a sentence never takes this path.
+    cited = {_norm_sentence(s) for q in quotes for s in SENTENCE.split(q) if s.strip()}
+    said = [_norm_sentence(s) for s in SENTENCE.split(claim) if s.strip()]
+    if said and all(s in cited for s in said):
+        return Assessment(Verdict.SUPPORTED, "exact whole sentences of the cited excerpt")
     claim_p, quotes_p = prepare(claim), [prepare(q) for q in quotes]
     # "It is not true that X" and "It is false that X" both mean "not X".
     claim_p = re.sub(r"(?i)\bit is (?:not true|false) that\b", "not", claim_p)
@@ -326,7 +346,8 @@ def assess(claim: str, quotes: Sequence[str]) -> Assessment:
         return Assessment(Verdict.CONTRADICTED, "a number, formula or unit is not attested")
     sentences = [s for q in quotes_p for s in SENTENCE.split(normalize(q)) if s.strip()]
     claim_norm = normalize(claim_p)
-    if not _stems(claim_norm):
+    words = {x for x in _stems(claim_norm) if not re.fullmatch(r"\d+", x)}
+    if not words:
         return (
             Assessment(Verdict.SUPPORTED, "numbers only, all attested")
             if numbers(claim_norm)
@@ -334,7 +355,7 @@ def assess(claim: str, quotes: Sequence[str]) -> Assessment:
         )
     # A worked example with at most one word ("So, 1/5 + 2/5 = 3/5") is judged by its numbers,
     # which numeric.check has already verified (the Phase A false-rejection fix).
-    if numbers(claim_norm) and len(set(_stems(claim_norm))) <= 1:
+    if numbers(claim_norm) and len(words) <= 1:
         return Assessment(Verdict.SUPPORTED, "worked example; numbers verified")
     evidence = _clauses(sentences)
     worst = None
@@ -365,6 +386,20 @@ def _assess_clause(claim: str, evidence: list[_Clause], sentences: list[str]) ->
 
     if _negated(claim) != best.negated:
         return Assessment(Verdict.CONTRADICTED, "negation differs from the evidence")
+    # R4: a number belongs to its predicate. "freezes at 100" contradicts "freezes at 0 ... and
+    # boils at 100" even though 100 appears in the sentence.
+    evidence_numbers = _bindings(sentences[best.sentence])
+    claim_words = set(_stems(claim))
+    claim_numbers = _bindings(claim)
+    # Only single-quantity claims: word-order binding is not reliable enough for several.
+    for number, word in claim_numbers if len(claim_numbers) == 1 else []:
+        tied = {n for n, w in evidence_numbers if w == word}
+        if tied & {n for n, w in claim_numbers if w == word}:
+            continue  # the claim also states the evidence's value for this word
+        # ... and in the evidence this number belongs only to words the claim does not use.
+        elsewhere = {w for n, w in evidence_numbers if n == number}
+        if word and tied and number not in tied and not elsewhere & claim_words:
+            return Assessment(Verdict.CONTRADICTED, f"{number} is tied to another quantity")
 
     claim_tokens = set(_tokens(claim))
     best_tokens = set(_tokens(best.text)) | set(best.stems)
@@ -403,6 +438,16 @@ def _assess_clause(claim: str, evidence: list[_Clause], sentences: list[str]) ->
         cond = set(_stems(condition.group(1)))
         if {s for s in c_set if not _is_negation(s)} <= cond:
             return Assessment(Verdict.INSUFFICIENT, "states the evidence's condition as a fact")
+    # R4 (English word order only): a claim whose subject is only an object in the matched
+    # clause ("Deer are carnivores" from "tigers are carnivores that eat deer") is not supported.
+    if not _sov(claim) and not passive and c_stems and e_stems:
+        lead = {stem(w) for w in CONDITION_EVIDENCE | UNIVERSAL} | {"not", "no"}
+        c0 = next((x for x in c_stems if x not in lead), "")
+        e0 = next((x for x in e_stems if x not in lead), "")
+        others = [e_stems.index(x) for x in (c_set & e_set) - {c0} - lead]
+        late = c0 in e_set and others and all(k < e_stems.index(c0) for k in others)
+        if c0 != e0 and late and e0 not in c_set:
+            return Assessment(Verdict.INSUFFICIENT, "the subject has another role in the evidence")
     if (claim_tokens & UNIVERSAL) - best_tokens:
         return Assessment(Verdict.INSUFFICIENT, "adds a universal claim the evidence does not make")
     evidence_tokens = {t for s in sentences for t in _tokens(s)}
