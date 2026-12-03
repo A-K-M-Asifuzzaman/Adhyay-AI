@@ -372,7 +372,11 @@ async def hybrid_rank(
         return [docs[i].id for i in order[:depth]]
 
     lexical = BM25([tokens(d.text) for d in docs])
-    rankings = [ranked(lexical.scores(query))]
+    # Function words carry no topic. Scoring them let "the"/"of" outrank the only passages
+    # that share a content word with the question (QA-01-R3: "Describe the two changes of
+    # state" retrieved an unrelated sentence first). Short Bangla words are content.
+    topical = [t for t in query if t not in STOP and (len(t) >= 3 or not t.isascii())]
+    rankings = [ranked(lexical.scores(topical or query))]
     dense = await index.search(question, docs, depth)
     if extra:
         # A Banglish question is ranked by two lexical views: its words expanded to the scope's

@@ -505,3 +505,19 @@ def test_numbers_in_claims_must_come_from_the_excerpts():
         "The Earth takes 400 days to orbit the Sun.",
         ["The Earth takes about 365 days to go once around the Sun."],
     )
+
+
+def test_function_words_do_not_outrank_shared_content_words():
+    """QA-01-R3: BM25 scored "the"/"of", so for "Describe the two changes of state." the
+    instructor configuration (hybrid, hash embedder, k=2) answered from an unrelated sentence
+    and one page instead of the evaporation and condensation pages."""
+    docs = [
+        Doc("surface", "Some of the water can evaporate from the exposed surface."),
+        Doc("evaporation", "Evaporation changes liquid water into water vapour."),
+        Doc("condensation", "Condensation changes water vapour into liquid water."),
+        Doc("tray", "In this demonstration, a shallow tray holds liquid water."),
+    ]
+    ranked = run(
+        hybrid_rank("Describe the two changes of state.", docs, VectorIndex(HashEmbedder()), k=2)
+    )
+    assert set(ranked.ids[:2]) == {"evaporation", "condensation"}
