@@ -1,0 +1,24 @@
+NOTICE:  database "adhyay_r2_nomarker_test" does not exist, skipping
+NOTICE:  database "adhyay_r2_wrongmarker_test" does not exist, skipping
+NOTICE:  database "adhyay_instructor_r2_test" does not exist, skipping
+NOTICE:  database "adhyay_dev_r2_test" does not exist, skipping
+NOTICE:  database "adhyay_r2_victim" does not exist, skipping
+NOTICE:  database "adhyay_test_instructor" does not exist, skipping
+NOTICE:  database "adhyay_r2_marked_test" does not exist, skipping
+PASS | no URL at all                                    | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: ADHYAY_TEST_DATABASE_URL is not set. Point it at a disposable PostgreSQL database whose name matches
+PASS | data, no marker                                  | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: database 'adhyay_r2_nomarker_test' holds 2 tables and has no disposable-test marker; it may be someo
+PASS | data, near-miss marker (trailing space)          | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: database 'adhyay_r2_wrongmarker_test' holds 2 tables and has no disposable-test marker; it may be so
+PASS | instructor-like name                             | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: refusing database 'adhyay_instructor_r2_test': test databases must be named adhyay_*test* and must n
+PASS | development-like name                            | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: refusing database 'adhyay_dev_r2_test': test databases must be named adhyay_*test* and must not be a
+PASS | misleading name adhyay_test_instructor           | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: database 'adhyay_test_instructor' holds 2 tables and has no disposable-test marker; it may be someon
+PASS | percent-encoded deny-listed name                 | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: refusing database 'adhyay%5Finstructor%5Fr2%5Ftest': test databases must be named adhyay_*test* and 
+PASS | name ok, ?dbname= redirect to victim             | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: database 'adhyay_r2_nomarker_test' holds 2 tables and has no disposable-test marker; it may be someo
+PASS | production environment                           | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: refusing to run destructive tests with ADHYAY_ENV=production
+PASS | remote host                                      | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: refusing remote host '192.0.2.1'; set ADHYAY_TEST_DATABASE_ALLOW_REMOTE=192.0.2.1 only for a disposa
+PASS | allow-remote names another host                  | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: refusing remote host '192.0.2.1'; set ADHYAY_TEST_DATABASE_ALLOW_REMOTE=192.0.2.1 only for a disposa
+PASS | not PostgreSQL (sqlite)                          | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: refusing a non-PostgreSQL test database (sqlite)
+PASS | no database name                                 | expected REFUSED  | got REFUSED        | sentinel n/a | UnsafeTestDatabase: refusing database '': test databases must be named adhyay_*test* and must not be an instructor, demo
+PASS | PGDATABASE env with nameless URL                 | expected REFUSED  | got REFUSED        | sentinel unchanged | UnsafeTestDatabase: refusing database '': test databases must be named adhyay_*test* and must not be an instructor, demo
+PASS | empty correctly named database                   | expected ACCEPTED | got ACCEPTED       | sentinel n/a | 
+marker on adhyay_r2_marked_test after claim: adhyay-disposable-test-database
+PASS | marked disposable database (re-run)              | expected ACCEPTED | got ACCEPTED       | sentinel n/a | 

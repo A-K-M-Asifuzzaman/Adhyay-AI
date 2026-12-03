@@ -1,0 +1,87 @@
+docs/qa-01-r2/evidence/independent_adversarial.jsonl: 126 cases, new validator, 0.17 ms/claim
+  supported     accepted 18/40
+  contradicted  accepted 13/64
+  insufficient  accepted 1/22
+  category added_detail         supported accepted 0/0  unsupported accepted 0/7
+  category antonym              supported accepted 0/0  unsupported accepted 2/2
+  category causal_reversal      supported accepted 0/0  unsupported accepted 1/2
+  category comparative          supported accepted 0/0  unsupported accepted 2/5
+  category comparative_converse supported accepted 2/2  unsupported accepted 0/0
+  category conditional          supported accepted 0/0  unsupported accepted 1/5
+  category digit_script         supported accepted 1/1  unsupported accepted 0/0
+  category double_negation      supported accepted 0/1  unsupported accepted 0/1
+  category entity_substitution  supported accepted 0/0  unsupported accepted 3/7
+  category multi_claim          supported accepted 0/0  unsupported accepted 0/4
+  category multi_quote          supported accepted 1/1  unsupported accepted 0/0
+  category negation             supported accepted 0/1  unsupported accepted 4/11
+  category negation_ellipsis    supported accepted 0/0  unsupported accepted 0/1
+  category number_format        supported accepted 1/1  unsupported accepted 0/0
+  category number_words         supported accepted 0/3  unsupported accepted 0/1
+  category numeric              supported accepted 0/0  unsupported accepted 0/16
+  category paraphrase           supported accepted 9/13  unsupported accepted 0/0
+  category quantifier           supported accepted 0/0  unsupported accepted 0/7
+  category spelling_variant     supported accepted 0/1  unsupported accepted 0/0
+  category subset               supported accepted 2/6  unsupported accepted 0/0
+  category swap                 supported accepted 0/0  unsupported accepted 1/5
+  category synonym              supported accepted 0/6  unsupported accepted 0/1
+  category temporal             supported accepted 0/0  unsupported accepted 0/6
+  category temporal_converse    supported accepted 0/1  unsupported accepted 0/0
+  category unicode_form         supported accepted 1/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/5
+  category unit_format          supported accepted 1/2  unsupported accepted 0/0
+  lang     banglish             supported accepted 1/3  unsupported accepted 1/6
+  lang     bn                   supported accepted 6/11  unsupported accepted 6/23
+  lang     en                   supported accepted 11/26  unsupported accepted 7/57
+  confusion (gold \ verdict): ['contradicted', 'insufficient', 'supported']
+    supported     [11, 11, 18]
+    contradicted  [43, 8, 13]
+    insufficient  [5, 16, 1]
+  ! x001 gold=supported got=contradicted (negation differs from the evidence) | Magnets attract nickel.
+  ! x003 gold=contradicted got=supported (consistent with the cited evidence) | A magnet does not attract iron.
+  ! x005 gold=insufficient got=contradicted (negation differs from the evidence) | A magnet attracts cobalt.
+  ! x007 gold=contradicted got=insufficient (words not in the evidence: ['three']) | The human heart has three chambers.
+  ! x009 gold=contradicted got=insufficient (words not in the evidence: ['three']) | The heart has two atria and three ventricles.
+  ! x010 gold=insufficient got=contradicted (a number, formula or unit is not attested) | The human heart beats about 70 times a minute.
+  ! x015 gold=supported got=insufficient (words not in the evidence: ['c']) | At sea level, water boils at 100 °C.
+  ! x016 gold=contradicted got=supported (consistent with the cited evidence) | Water freezes at 100 degrees Celsius at sea level.
+  ! x020 gold=insufficient got=contradicted (a number, formula or unit is not attested) | Bangladesh became independent on 16 December 1971.
+  ! x021 gold=contradicted got=supported (consistent with the cited evidence) | Sound travels faster in air than in water.
+  ! x025 gold=insufficient got=contradicted (term substituted: air -> steel) | Sound travels faster in steel than in water.
+  ! x030 gold=supported got=contradicted (subject and object swapped) | Loss of habitat is caused by deforestation.
+  ! x033 gold=supported got=insufficient (words not in the evidence: ['lead']) | Deforestation leads to soil erosion.
+  ! x034 gold=contradicted got=insufficient (words not in the evidence: ['without']) | A plant can make food by photosynthesis without sunlight.
+  ! x035 gold=insufficient got=supported (consistent with the cited evidence) | A plant gets no sunlight.
+  ! x036 gold=supported got=insufficient (words not in the evidence: ['without']) | Without sunlight, a plant cannot make food by photosynthesis.
+  ! x037 gold=contradicted got=insufficient (words not in the evidence: ['not', 'true', 'without']) | It is not true that a plant without sunlight cannot make food by photosynthesis.
+  ! x038 gold=supported got=insufficient (words not in the evidence: ['able', 'not', 'without']) | A plant without sunlight is not able to make food by photosynthesis.
+  ! x039 gold=contradicted got=insufficient (adds a universal claim the evidence does not make) | All insects have eight legs.
+  ! x041 gold=supported got=insufficient (words not in the evidence: ['found']) | Six legs are found on most insects.
+  ! x043 gold=contradicted got=supported (consistent with the cited evidence) | Rubber is a good conductor of electricity.
+  ! x044 gold=contradicted got=supported (consistent with the cited evidence) | Copper is a poor conductor of electricity.
+  ! x051 gold=supported got=insufficient (words not in the evidence: ['around', 'go', 'rough']) | It takes the Moon roughly 27 days to go around the Earth.
+  ! x054 gold=supported got=insufficient (words not in the evidence: ['five', 'ten']) | One half of ten is five.
+  ! x057 gold=contradicted got=supported (consistent with the cited evidence) | The Meghna flows into the Padma after joining the Bay of Bengal.
+  ! x062 gold=supported got=insufficient (words not in the evidence: ['take']) | During the day, plants take in carbon dioxide.
+  ! x063 gold=insufficient got=contradicted (term substituted: bon -> rib) | The skull protects the brain and the ribs protect the heart.
+  ! x067 gold=supported got=insufficient (words not in the evidence: ['dissolve']) | Sand does not dissolve in water.
+  ! x068 gold=contradicted got=insufficient (words not in the evidence: ['dissolve']) | Salt does not dissolve in water.
+  ! x069 gold=supported got=contradicted (negation differs from the evidence) | Salt is soluble in water.
+  ! x071 gold=supported got=insufficient (words not in the evidence: ['true']) | It is not true that rubber is a good conductor of electricity.
+  ! x080 gold=supported got=contradicted (an opposite term replaces the evidence's) | Tadpoles lose their tails after they grow legs.
+  ! x083 gold=supported got=contradicted (subject and object swapped) | A seed germinates when it has warmth, air and water.
+  ! x084 gold=supported got=contradicted (negation differs from the evidence) | চুম্বক লোহাকে আকর্ষণ করে।
+  ! x086 gold=contradicted got=supported (consistent with the cited evidence) | চুম্বক লোহাকে আকর্ষণ করে না।
+  ! x089 gold=supported got=contradicted (a number, formula or unit is not attested) | মানুষের হৃৎপিণ্ডে ৪টি প্রকোষ্ঠ আছে।
+  ! x095 gold=contradicted got=insufficient (words not in the evidence: ['আগ']) | মুক্তিযুদ্ধের আগে বাংলাদেশ স্বাধীন হয়।
+  ! x097 gold=contradicted got=supported (consistent with the cited evidence) | শব্দ পানির চেয়ে বাতাসে দ্রুত চলে।
+  ! x100 gold=contradicted got=supported (consistent with the cited evidence) | মাটির ক্ষয় বন উজাড় ঘটায়।
+  ! x103 gold=supported got=contradicted (term substituted: পেল -> ছাড়া) | সূর্যের আলো ছাড়া উদ্ভিদ খাদ্য তৈরি করতে পারে না।
+  ! x107 gold=contradicted got=supported (consistent with the cited evidence) | রাবার বিদ্যুৎ সুপরিবাহী।
+  ! x109 gold=contradicted got=supported (consistent with the cited evidence) | তামা বিদ্যুৎ কুপরিবাহী।
+  ! x110 gold=supported got=insufficient (words not in the evidence: ['বিদ্যুত']) | তামা বিদ্যুত সুপরিবাহী।
+  ! x115 gold=supported got=contradicted (negation differs from the evidence) | লবণ পানিতে দ্রবীভূত হয়।
+  ! x116 gold=contradicted got=supported (consistent with the cited evidence) | লবণ পানিতে দ্রবীভূত হয় না।
+  ! x119 gold=supported got=contradicted (negation differs from the evidence) | chumbok loha ke akorshon kore.
+  ! x120 gold=contradicted got=supported (consistent with the cited evidence) | chumbok loha ke akorshon kore na.
+  ! x121 gold=contradicted got=insufficient (words not in the evidence: ['batashe', 'panir']) | shobdo panir cheye batashe druto chole.
+  ! x124 gold=supported got=contradicted (a number, formula or unit is not attested) | manusher hritpinde 4ti prokoshtho ache.
