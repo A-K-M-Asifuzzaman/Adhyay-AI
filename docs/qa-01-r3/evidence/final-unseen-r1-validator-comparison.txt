@@ -1,0 +1,35 @@
+../Adhyay-AI-qa01-r3/docs/qa-01-r3/evidence/final_unseen.jsonl: 102 cases, new validator, 0.30 ms/claim
+  supported     accepted 18/40
+  contradicted  accepted 14/46
+  insufficient  accepted 1/16
+  category added_detail         supported accepted 0/0  unsupported accepted 0/10
+  category antonym              supported accepted 0/0  unsupported accepted 0/2
+  category causal_reversal      supported accepted 0/0  unsupported accepted 0/1
+  category comparative          supported accepted 0/0  unsupported accepted 0/3
+  category comparative_converse supported accepted 1/2  unsupported accepted 0/0
+  category conditional          supported accepted 0/0  unsupported accepted 1/4
+  category digit_script         supported accepted 1/1  unsupported accepted 0/0
+  category double_negation      supported accepted 0/1  unsupported accepted 0/0
+  category entity_substitution  supported accepted 0/0  unsupported accepted 1/4
+  category multi_claim          supported accepted 0/0  unsupported accepted 0/2
+  category multi_quote          supported accepted 1/1  unsupported accepted 0/0
+  category negation             supported accepted 0/1  unsupported accepted 5/9
+  category number_format        supported accepted 0/2  unsupported accepted 0/0
+  category number_words         supported accepted 0/1  unsupported accepted 0/0
+  category numeric              supported accepted 0/0  unsupported accepted 1/11
+  category paraphrase           supported accepted 3/12  unsupported accepted 0/0
+  category quantifier           supported accepted 0/0  unsupported accepted 0/2
+  category subset               supported accepted 12/17  unsupported accepted 0/0
+  category superlative          supported accepted 0/0  unsupported accepted 0/1
+  category swap                 supported accepted 0/0  unsupported accepted 6/8
+  category synonym              supported accepted 0/1  unsupported accepted 0/0
+  category temporal             supported accepted 0/0  unsupported accepted 1/2
+  category temporal_converse    supported accepted 0/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/3
+  lang     banglish             supported accepted 3/4  unsupported accepted 2/5
+  lang     bn                   supported accepted 7/12  unsupported accepted 5/20
+  lang     en                   supported accepted 8/24  unsupported accepted 8/37
+  confusion (gold \ verdict): ['contradicted', 'insufficient', 'supported']
+    supported     [13, 9, 18]
+    contradicted  [23, 9, 14]
+    insufficient  [1, 14, 1]

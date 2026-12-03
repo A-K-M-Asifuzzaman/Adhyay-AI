@@ -1,0 +1,14 @@
+R3-C01 negation parity removed KILLED FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]
+R3-C02 opposite flips ignored KILLED FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]
+R3-C03 order reversal accepted KILLED FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]
+R3-C04 subject-object swap ignored KILLED FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]
+R3-C05 new vocabulary allowed KILLED FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]
+R3-C06 no clause splitting KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
+R3-C07 sibling-clause words count KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
+R3-C08 number words not normalised KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
+R3-C09 condition-as-fact rule removed KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
+R3-C10 ellipsis inheritance removed KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
+R3-C11 subject inheritance removed SURVIVED 117 passed, 2 warnings in 2.16s
+R3-C12 opposite words exempt from novelty again ANCHOR 0
+killed 10 of 12
+R3-C12 opposite words exempt from novelty again (rerun with formatted anchor) KILLED FAILED services/api/tests/test_claim_support.py::test_the_r2_independent_set_stays_at_its_measured_level
