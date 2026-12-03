@@ -196,3 +196,19 @@ def test_model_replies_are_validated_not_trusted():
     )
     assert checked({"verdict": "yes"}, quotes).verdict is Verdict.INSUFFICIENT
     assert checked({}, quotes).verdict is Verdict.INSUFFICIENT
+
+
+@pytest.mark.parametrize(
+    ("evidence", "claim"),
+    [
+        ("The road was wet in the morning.", "The road was wet because it had rained at night."),
+        ("If the circuit is broken, the bulb goes out.", "The circuit is broken."),
+        ("Most insects have six legs.", "All insects have six legs."),
+    ],
+)
+def test_structural_overreach_is_never_rescued(evidence, claim):
+    """QA-01-R5 E1: the semantic check wrongly 'supported' an added cause and a condition stated
+    as a fact; rescue is now limited to unfamiliar wording."""
+    rule = assess(claim, [evidence])
+    assert rule.verdict is Verdict.INSUFFICIENT
+    assert not decide(rule, Judgment(Verdict.SUPPORTED, evidence))
