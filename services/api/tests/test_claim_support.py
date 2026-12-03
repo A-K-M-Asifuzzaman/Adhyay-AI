@@ -66,3 +66,46 @@ def test_the_qa01_reproduction_is_rejected():
 )
 def test_verdict_classes(claim, evidence, verdict):
     assert assess(claim, evidence).verdict is verdict
+
+
+def test_the_r2_independent_set_stays_at_its_measured_level():
+    """QA-01-R2's 126-case set (written before R2 evaluated anything; used to design the R3
+    clause-level rules, so no longer an unbiased measure; see docs/qa-01-r3). Pinned so the
+    eight defects it exposed cannot return: one known miss, a Bangla reversal of two adjacent
+    noun phrases (x100), is left to a future semantic layer."""
+    rows = load("r2_independent.jsonl")
+    wrong = [
+        r["id"]
+        for r in rows
+        if r["label"] != "supported" and supported_by(r["claim"], r["evidence"])
+    ]
+    assert set(wrong) <= {"x100"}, wrong
+    kept = sum(supported_by(r["claim"], r["evidence"]) for r in rows if r["label"] == "supported")
+    assert kept >= 30  # 30/40 at R3; R1's validator kept 18/40
+
+
+@pytest.mark.parametrize(
+    ("evidence", "claim", "verdict"),
+    [
+        # D1: a contrastive clause decides only claims about itself.
+        ("A magnet attracts iron but does not attract copper.", "Magnets attract iron.", "supported"),
+        ("A magnet attracts iron but does not attract copper.", "A magnet attracts copper.", "contradicted"),
+        ("Salt dissolves in water but sand does not.", "Sand dissolves in water.", "contradicted"),
+        ("Salt dissolves in water but sand does not.", "Sand does not dissolve in water.", "supported"),
+        # D2: an opposite-list word without its partner is new vocabulary.
+        ("Water boils at 100 degrees Celsius.", "Water freezes at 100 degrees Celsius.", "contradicted"),
+        # D3/D5: comparisons and order in time, however the sentence is arranged.
+        ("Sound travels faster in water than in air.", "Sound travels faster in air than in water.", "contradicted"),
+        ("Tadpoles grow legs before they lose their tails.", "Tadpoles lose their tails after they grow legs.", "supported"),
+        ("Bangladesh became independent after the war.", "After the war, Bangladesh became independent.", "supported"),
+        # D4: a reordered list is not a swap.
+        ("A seed needs water, air and warmth.", "A seed needs warmth, air and water.", "supported"),
+        # D6/D7: number words and spelling variants.
+        ("মানুষের হৃৎপিণ্ডে চারটি প্রকোষ্ঠ আছে।", "মানুষের হৃৎপিণ্ডে ৪টি প্রকোষ্ঠ আছে।", "supported"),
+        ("তামা বিদ্যুৎ সুপরিবাহী।", "তামা বিদ্যুত সুপরিবাহী।", "supported"),
+        # A condition restated as a fact overreaches.
+        ("If a plant gets no sunlight, it cannot make food.", "A plant gets no sunlight.", "insufficient"),
+    ],
+)  # fmt: skip
+def test_r3_rule_corrections(evidence, claim, verdict):
+    assert assess(claim, [evidence]).verdict.value == verdict
