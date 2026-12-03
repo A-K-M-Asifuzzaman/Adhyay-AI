@@ -5,7 +5,7 @@ Committed **before** the evaluation is run. After the run, nothing in the valida
 | Item | Frozen value |
 |---|---|
 | Dataset | `docs/qa-01-r3/evidence/final_unseen.jsonl`: 102 cases (40 supported, 46 contradicted, 16 insufficient; English 61, Bangla 32, Banglish 9). SHA-256 `44bf44c19463adc95d5ba16dfd67ed8f42a33f229bf9d3c3aabf77c3ec112891`. Committed in `7d6fa5b` before any R3 validator change. |
-| Validator code (git blob hashes at `e169e3e`) | `services/api/claim_check.py` 4f3d6390041986475b934f51dada55036c58eb59
+| Validator code (git blob hashes, unchanged from `b6ac261`) | `services/api/claim_check.py` 4f3d63900419; `services/api/numeric.py` c6895134ab55; `services/api/grounding.py` 050f56f2fe2e |
 |; `services/api/numeric.py` c6895134ab551fadf10b8df2a756d1ecc58c79a1
 |; `services/api/grounding.py` 050f56f2fe2e0c288f4383a340008122e1ad06bb
 | |
