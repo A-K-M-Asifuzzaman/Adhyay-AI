@@ -32,6 +32,10 @@ class Settings(BaseModel):
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-5.4-mini"
     openai_embedding_model: str = "text-embedding-3-small"
+    # Claim verification for generated answers (QA-01-R4): "rules" is free and offline; "hybrid"
+    # adds a paid semantic check of each generated claim (OpenAI), under the same monthly cap.
+    claim_verifier: Literal["rules", "hybrid"] = "rules"
+    openai_verifier_model: str = "gpt-5.4-mini"
     openai_monthly_cap_usd: Decimal | None = None
     qdrant_path: str | None = None
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
@@ -46,17 +50,26 @@ class Settings(BaseModel):
     def paid_calls_are_capped(self):
         from services.api.openai_tutor import PRICING
 
-        paid = self.tutor == "openai" or self.embedder == "openai"
+        paid = (
+            self.tutor == "openai" or self.embedder == "openai" or self.claim_verifier == "hybrid"
+        )
         if paid:
             if self.openai_api_key is None or not self.openai_api_key.get_secret_value():
                 raise ValueError("OpenAI requires ADHYAY_OPENAI_API_KEY")
             if self.openai_monthly_cap_usd is None or self.openai_monthly_cap_usd <= 0:
                 raise ValueError("OpenAI requires a positive ADHYAY_OPENAI_MONTHLY_CAP_USD")
-            for model in (self.openai_model, self.openai_embedding_model):
+            models = [self.openai_model, self.openai_embedding_model]
+            if self.claim_verifier == "hybrid":
+                models.append(self.openai_verifier_model)
+            for model in models:
                 if model not in PRICING:
                     raise ValueError(f"No verified price for {model}")
         elif self.openai_api_key is not None:
             raise ValueError("OpenAI key set but no OpenAI feature enabled")
+        if self.claim_verifier == "hybrid" and self.tutor != "openai":
+            raise ValueError(
+                "The hybrid claim verifier checks generated answers: it needs ADHYAY_TUTOR=openai"
+            )
         if self.tutor == "openai" and self.retrieval != "hybrid":
             raise ValueError("The OpenAI tutor needs hybrid retrieval")
         return self

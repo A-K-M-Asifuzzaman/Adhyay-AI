@@ -105,17 +105,17 @@ def verify_citation(candidate: Citation, records: Sequence[Evidence], scope: Sco
 MIN_SUPPORT = 0.5
 
 
-def supported_by(claim: str, quotes: Sequence[str]) -> bool:
-    """A generated claim is backed by its cited excerpts (QA-01-R1, M02).
+def supported_by(claim: str, quotes: Sequence[str], semantic=None) -> bool:
+    """Whether a generated claim is supported by its cited excerpts (QA-01-R4 hybrid).
 
-    Delegates to `claim_check.assess`. A conservative rule-based check of numbers and units,
-    negation, opposite terms, reversed comparisons, swapped subject and object, added
-    universals or causes, and words absent from the evidence; it is not semantic entailment.
-    Only a `supported` verdict passes. Unknown or ambiguous wording fails safe.
+    Layers B and C (`claim_check.assess`) decide alone unless a semantic judgment is supplied;
+    with one, `semantic_verifier.decide` applies the hybrid rule. Not semantic entailment by
+    itself: see docs/qa-01-r4/SEMANTIC-VERIFICATION-ARCHITECTURE.md.
     """
-    from services.api.claim_check import Verdict, assess
+    from services.api.claim_check import assess
+    from services.api.semantic_verifier import decide
 
-    return assess(claim, quotes).verdict is Verdict.SUPPORTED
+    return decide(assess(claim, quotes), semantic)
 
 
 def _legacy_supported_by(claim: str, quotes: Sequence[str]) -> bool:
@@ -202,7 +202,49 @@ def uncertain_answer(evidence: Sequence[Evidence], language: str) -> Answer:
     )
 
 
-def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
+def extractive_answer(evidence: Sequence[Evidence], language: str) -> Answer:
+    """The textbook's own words for the retrieved evidence: shown instead of a generated
+    explanation that could not be verified (QA-01-R4). Abstains when nothing was retrieved."""
+    if not evidence:
+        return Answer(
+            answer_status="not_found",
+            text=(
+                "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।"
+                if language == "bn"
+                else "The selected chapters do not answer this question."
+            ),
+            claims=[],
+            citations=[],
+            limitations=[],
+        )
+    citations = [make_citation(e) for e in evidence]
+    return Answer(
+        answer_status="grounded",
+        text="\n\n".join(c.quote for c in citations),
+        claims=[
+            {"text": c.quote, "citation_ids": [c.id], "support_status": "excerpt_only"}
+            for c in citations
+        ],
+        citations=citations,
+        limitations=[
+            "তৈরি করা ব্যাখ্যাটি বইয়ের অংশের সাথে মেলানো যায়নি, তাই বইয়ের নিজের কথা দেখানো হলো।"
+            if language == "bn"
+            else "The generated explanation could not be verified against the textbook, so the "
+            "textbook's own words are shown instead."
+        ],
+    )
+
+
+def verify_answer(
+    answer: Answer,
+    records: Sequence[Evidence],
+    scope: Scope,
+    judgments: dict | None = None,
+    accepted: frozenset[str] | set[str] = frozenset(),
+) -> Answer:
+    """`judgments`: semantic judgments by claim digest (QA-01-R4), made before this call.
+    `accepted`: digests a semantic verifier accepted when the turn was created; a replay accepts
+    the same claim text over the same excerpts without a new model call."""
     answer = Answer.model_validate(answer.model_dump())
     if answer.answer_status in {"not_found", "unsupported"}:
         if answer.claims or answer.citations:
@@ -221,7 +263,13 @@ def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> 
             content = claim_content(
                 claim.text, [by_id[i].printed_page_label for i in claim.citation_ids]
             )
-            if not supported_by(content, [by_id[i].quote for i in claim.citation_ids]):
+            quotes = [by_id[i].quote for i in claim.citation_ids]
+            from services.api.semantic_verifier import digest
+
+            key = digest(content, quotes)
+            if key not in accepted and not supported_by(
+                content, quotes, (judgments or {}).get(key)
+            ):
                 raise ValueError("generated claim not supported by its excerpts")
         elif (
             len(claim.citation_ids) != 1

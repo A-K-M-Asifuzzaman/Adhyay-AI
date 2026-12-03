@@ -12,7 +12,14 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
-from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
+from services.api.semantic_verifier import judge_claims
+from services.api.grounding import (
+    UncertainEvidence,
+    extractive_answer,
+    uncertain,
+    uncertain_answer,
+    verify_answer,
+)
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
 from services.api.rights import (
@@ -149,11 +156,12 @@ async def create_turn(
     provider = request.app.state.tutor_provider
     retriever = request.app.state.retriever
     embedder = getattr(getattr(retriever, "index", None), "embedder", None)
+    verifier = getattr(request.app.state, "claim_verifier", None)
     # Both the answering model and the embedder may send the book's text to a third party;
     # each needs a current grant naming it.
     processors = {
         getattr(x, "processor", "openai")
-        for x in (provider, embedder)
+        for x in (provider, embedder, verifier)
         if getattr(x, "external", False)
     }
 
@@ -178,10 +186,20 @@ async def create_turn(
                 candidate = uncertain_answer(retrieved, body.language)
             else:
                 candidate = await provider.generate(body.question, body.language, trusted)
+            judgments = await judge_claims(verifier, candidate) if verifier else {}
         try:
-            answer = verify_answer(candidate, retrieved, scope)
+            answer = verify_answer(candidate, retrieved, scope, judgments)
         except UncertainEvidence:
             answer = verify_answer(uncertain_answer(retrieved, body.language), retrieved, scope)
+        except ValueError:
+            # A generated explanation that cannot be verified is never shown (QA-01-R4): the
+            # learner gets the retrieved textbook excerpts, or an abstention if there are none.
+            if not any(c.support_status == "model_cited" for c in candidate.claims):
+                raise
+            answer = verify_answer(extractive_answer(trusted, body.language), retrieved, scope)
+        accepted = sorted(
+            d for d, j in judgments.items() if j is not None and j.verdict.value == "supported"
+        )
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "Tutor timed out; retry safely.") from None
     except ApiError:
@@ -236,7 +254,8 @@ async def create_turn(
             fingerprint=fp,
             response=result,
             events=events,
-            usage=usage.model_dump(),
+            # Digests of claims the semantic verifier accepted, for a replay without a new call.
+            usage=usage.model_dump() | ({"semantic_verified": accepted} if accepted else {}),
         )
     )
     db.flush()
@@ -329,7 +348,10 @@ def read_events(
             or any(e["event"] == "complete" for e in values[:-1])
         ):
             raise ValueError("Invalid persisted event log")
-        answer = verify_answer(Answer.model_validate(values[-1]["data"]), records, scope)
+        accepted = (row.usage or {}).get("semantic_verified", [])
+        answer = verify_answer(
+            Answer.model_validate(values[-1]["data"]), records, scope, accepted=frozenset(accepted)
+        )
         if [(e["event"], e["data"]) for e in values] != event_data(answer, turn_id):
             raise ValueError("Event transcript differs from verified answer")
     except (ValueError, KeyError, IndexError, TypeError):

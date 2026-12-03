@@ -102,6 +102,10 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         client = QdrantClient(path=settings.qdrant_path)
     app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
+    if settings.claim_verifier == "hybrid":
+        from services.api.semantic_verifier import OpenAIClaimVerifier
+
+        app.state.claim_verifier = OpenAIClaimVerifier(key, settings.openai_verifier_model, budget)
     if settings.tutor == "openai" and provider is None:
         # Only demonstration content is approved today (the water fixture and the
         # self-authored demo books); NCTB books stay unapproved.
@@ -160,6 +164,7 @@ def create_app(
     # disabled (generative tutoring is a separate, unapproved gate; QA-01 M02).
     app.state.tutor_provider = None
     app.state.retriever = None
+    app.state.claim_verifier = None
     serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
