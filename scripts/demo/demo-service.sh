@@ -236,6 +236,12 @@ supervise() {
   say "supervisor started for API $PORT"
   while [ ! -f "$RUN/stopping" ]; do
     sleep 5
+    # STOP leaves "stopped" until the next START. A launchd-run supervisor (restarted by
+    # KeepAlive if it exits) idles; a shell supervisor ends (QA-01-R2 R2-04).
+    if [ -f "$RUN/stopped" ]; then
+      [ "${ADHYAY_DEMO_SUPERVISOR_EXTERNAL:-0}" = 1 ] && continue
+      break
+    fi
     # Under launchd (ADHYAY_DEMO_SUPERVISOR_EXTERNAL=1) launchd owns the process and restarts it.
     [ "${ADHYAY_DEMO_SUPERVISOR_EXTERNAL:-0}" = 1 ] || is_owned supervisor $$ || { say "superseded; exiting"; exit 0; }
     [ -f "$RUN/stopping" ] && break
@@ -280,13 +286,14 @@ stop() {
   if [ -n "$pid" ] && api_is_ours "$pid"; then stop_pid "$pid" && say "stopped API process $pid (this package's, started elsewhere)"; fi
   pid="$(listener "$AUTH_PORT")"
   [ -n "$pid" ] && say "Auth Emulator PID $pid was left running (not started by this manager)."
+  touch "$RUN/stopped"
   rm -f "$RUN/stopping"
 }
 
 case "$CMD" in
   start)
-    take_lock; check_postgres; prepare_database; check_blobs; ensure_emulator; ensure_api; ensure_supervisor; status ;;
-  ensure-api) take_lock; check_postgres; ensure_api ;;
+    rm -f "$RUN/stopped"; take_lock; check_postgres; prepare_database; check_blobs; ensure_emulator; ensure_api; ensure_supervisor; status ;;
+  ensure-api) [ -f "$RUN/stopped" ] && { say "stopped by STOP; not recovering the API"; exit 0; }; take_lock; check_postgres; ensure_api ;;
   supervise) supervise ;;
   status) status ;;
   stop) stop ;;

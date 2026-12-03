@@ -1,0 +1,35 @@
+== 1. all services stopped -> start
+PASS cold start reaches ready
+PASS learner account created (60Akysm2QI14HegTDK3VNLKoRbby)
+== 2. all running and healthy -> start again (repeated request)
+PASS repeated start reuses both PIDs
+== 3. concurrent start attempts
+PASS two concurrent starts: both 0, nothing duplicated
+== 4. unexpected API termination (kill -9) -> supervisor recovers the API only
+PASS supervisor restored the API as a new process (60364 -> 60991)
+PASS emulator untouched (PID 60218)
+PASS same account signs in (no re-creation)
+PASS authenticated request succeeds after recovery
+PASS database rows and PDF hashes unchanged
+== 5. API running but unhealthy (SIGSTOP) -> restarted after 3 failed checks
+PASS hung API replaced
+== 6. emulator running, API stopped -> start recovers the API only
+PASS API recovered, emulator kept (PID 62253)
+PASS account still valid
+== 7. stale PID records
+PASS stale and mismatched records pruned, no wrong PID signalled
+== 8. ports held by unrelated applications
+PASS API port held by another app: exit 4, other app left running
+PASS Auth port held by another app: exit 4, nothing started, other app left running
+== 9. missing or altered demo PDF
+PASS missing PDF: exit 5 before any service starts
+== 10. PostgreSQL unavailable (unreachable socket; the shared server is never stopped)
+PASS PostgreSQL unavailable: exit 3, nothing started
+== 11. stop then start: accounts survive an emulator restart (export/import)
+PASS accounts exported on graceful stop
+PASS same account after emulator restart
+PASS data unchanged after full restart
+== 12. closing the launching terminal (SIGHUP to the starter's session)
+PASS API ignores SIGHUP (nohup)
+RESULT pass=21 fail=0
+exit=0

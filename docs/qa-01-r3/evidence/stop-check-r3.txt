@@ -1,0 +1,25 @@
+== A. progress written through the API survives API loss
+  recordLearningEvent chapter_opened -> 201
+  recordLearningEvent chapter_completed -> 201
+  progress before: {"completed_chapters": [{"book_id": "demo-water", "chapter_id": "demo-r1-changes", "chapter_title": "DEMONSTRATION CONTENT - Changes of state", "id": "r2-ev-cha
+  API 64269 -> 64464
+PASS progress identical after recovery (same account, same token)
+== B. launchd mode: STOP while an external supervisor is alive
+  external supervisor PID 64519; API 64464
+  stop: 19:58:56 stopped api process 64457
+  stop: 19:58:56 stopped api process 64464
+  stop: 19:58:57 stopped emulator process 64125
+  immediately after stop: API listener ''
+PASS API stayed stopped
+  external supervisor alive: yes
+  log: 19:58:53 supervisor started for API 8036
+== C. START after STOP clears it; the still-running external supervisor recovers a killed API
+  start: 19:59:28 API: started on 8036 (PID 65147)
+  start: 19:59:28 Supervisor: watching the API (PID 65203)
+  start: 19:59:28 API: ready on 8036 (PID 65147, source /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3)
+  start: 19:59:28 Supervisor: running (PID 65203)
+PASS START after STOP brings the stack back
+PASS API recovered after START (65147 -> 65312)
+docs/qa-01-r3/evidence/r3_demo_stop_check.sh: line 59: 64519 Terminated: 15          ADHYAY_DEMO_SUPERVISOR_EXTERNAL=1 nohup "$SVC" supervise >> "$ADHYAY_DEMO_RUN/supervisor-r2-external.log" 2>&1 < /dev/null
+  cleanup: API '' emulator ''
+exit=0
