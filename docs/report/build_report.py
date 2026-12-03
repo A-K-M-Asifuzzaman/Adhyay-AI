@@ -45,7 +45,11 @@ def er_diagram():
         ["practice_questions", "practice_assessments", "practice_attempts", "practice_answers"],
     ]
     placed = {n for c in columns for n in c}
-    columns[1] += [n for n in entities if n not in placed]
+    columns.append([])
+    rows = lambda col: sum(len(entities[n]) + 3 for n in col)  # noqa: E731
+    # Tables outside the three groups go, largest first, to whichever column is shortest.
+    for n in sorted((n for n in entities if n not in placed), key=lambda n: -len(entities[n])):
+        min(columns, key=rows).append(n)
     title, body, small = font(26, 700), font(19), font(16)
     box_w, row_h, gap_x, gap_y, pad = 520, 26, 160, 50, 14
     boxes, x = {}, 40
