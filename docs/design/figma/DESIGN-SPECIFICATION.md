@@ -143,3 +143,48 @@ Each state is a single label above the answer, with an icon, a title and one lin
 | E. Limit reached | hourglass_bottom_outlined | AI explanation limit reached | এআই ব্যাখ্যার সীমা শেষ | Excerpts, or C when there are none |
 
 Prepared demo answers keep their existing "Prepared demonstration answer" badge and show no state label.
+
+## 7. Navigation flows (prototype links), from `lib/app/router.dart`
+
+Four tabs share one bottom navigation bar on phones and a rail at ≥ 840 pt: Home, Learn, AI Teacher, Practice. Profile opens from the avatar button on every tab. Signing out returns to Sign in.
+
+| From | Action | To (route) |
+|---|---|---|
+| Sign in (`/sign-in`) | Sign in or create account | Home (`/home`) |
+| Home | "Ask your AI teacher" card / "Browse the catalogue" | AI Teacher (`/teacher`) / Learn (`/learn`) |
+| Learn: library (`/learn`) | "Choose class and subject" | Class, medium and subject (`/learn/choose`), then back to the library with the book |
+| Learn: book | "Open chapter", or a section in the chapter list | Reader (`/learn/chapter/:chapterId/section/:sectionId`) |
+| Reader | "Original page N" | Original page (`/learn/page/:pageId`) |
+| Reader | Teacher icon / "Ask about this section" | AI Teacher with that chapter as context |
+| AI Teacher | Send question | Answer in one of the states in §6 |
+| AI Teacher answer | "Open page N" on a source | Cited page (`/teacher/source/:citationId`) |
+| AI Teacher | Camera icon | Photo question (`/teacher/photo`) |
+| Practice (`/practice`) | "Start practice" | Question (`/practice/set/:assessmentId/attempt/:attemptId`), then "Review answers", then "Submit answers" (confirmation dialog) |
+| Practice: submitted | — | Result (`/practice/set/:assessmentId/result/:attemptId`); explanations link to the cited page (`/practice/source/:citationId`) |
+| Practice | "Your progress" | Progress (`/practice/progress`) |
+| Any tab | Avatar | Profile and settings (`/profile`): theme (System, Light, Dark), lightweight appearance, reduce motion, language (Device, English, বাংলা), sign out |
+
+## 8. Component states to build
+
+| Component | States (each in Day and Night) |
+|---|---|
+| Button | default, pressed, disabled, loading |
+| Text field | empty, focused, filled, error ("Something went wrong."), password visibility toggle |
+| Choice chips (class, medium, theme, language) | unselected, selected (check mark) |
+| Practice option | unselected, selected; after submission: correct, incorrect |
+| AI Teacher answer | demo (badge "Demonstration"), A–E (§6), loading stages (sending, searching, checking, writing), offline ("You seem to be offline", Try again / Edit question) |
+| Library | loading (spinner), empty ("Choose your class"), book card |
+| Practice chapter card | ready ("Start practice"), no questions ("No practice questions for this chapter yet.", Try again) |
+| Sign in | normal, test-authentication notice (academic-demo build only), "Sign-in isn't set up in this build" |
+
+Captured references for most of these states are in `docs/screenshots/e03-android-academic-demo/`; frame them beside the golden renders.
+
+## 9. Assembly order for the team (about one working day)
+
+1. Create the file "Adhyay AI – Aurora Forest (CSE 464)". Import `tokens/aurora-forest.tokens.json` with Tokens Studio, or create the variable collection by hand from §2, with modes Day and Night.
+2. Create text styles from §3, and number variables for spacing and radius from §4.
+3. Build the components in §5 and §8, with variants, in a "Components" page. Import `vectors/diamond-knot-*.svg` for the markers.
+4. Pages 01–11 from §1: place each render in `screens/` as a locked reference layer, and rebuild the frame on top of it with the components.
+5. Wire the prototype links in §7, starting at Sign in.
+6. Add at least 5 annotations (for example: the citation check, the answer states, the refusal, server grading, offline reading).
+7. Share as "Anyone with the link can view". Put the **real** View link in `README.md` and the report, then tick `FIGMA-DELIVERY-CHECKLIST.md`.
