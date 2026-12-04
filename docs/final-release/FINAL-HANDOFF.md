@@ -9,16 +9,16 @@ The application, the signed academic-demo APK, the stabilised instructor demo an
 | Artefact | Location | Notes |
 |---|---|---|
 | Delivery folder (outside Git) | `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-Final-Delivery/` | Index in its `README.md` |
-| Signed academic-demo APK | `…Final-Delivery/apk/adhyay-v1.0.0-2-academic-demo-api8016-signed.apk` | SHA-256 `8d2a0ebc9b418c01d5e118239de85f4e8392636405e0ab260fc997d58202f426`; team-signed; install steps in `apk/INSTALL.md` |
-| Final report | `docs/report/Adhyay-CSE464-Final-Report.pdf` and `.docx` (copied to `…/report/`) | 16 pages: title page plus 15. 13 placeholder lines remain for team, instructor and links |
+| Signed academic-demo APK | `…Final-Delivery/apk/adhyay-v1.0.0-2-academic-demo-api8016-signed.apk` (also in `~/Adhyay-AI-Instructor-Demo/builds/`) | SHA-256 `8d2a0ebc9b418c01d5e118239de85f4e8392636405e0ab260fc997d58202f426`; team-signed; install steps in `apk/INSTALL.md` |
+| Final report | `docs/report/Adhyay-CSE464-Final-Report.pdf` and `.docx` (16 pages: title page plus 15) **and** `Adhyay-CSE464-Final-Report-15pp.pdf` and `.docx` (**15 physical pages including the title**; same content, title sharing page 1). Both copied to `…/report/` | 13 placeholder lines remain for team, instructor and links |
 | Screenshots | `docs/screenshots/e03-android-academic-demo/` (22), `…/evidence/signed-apk-journey/` (13, the exact signed APK), `…/evidence/ios-simulator/` (8 iPhone simulator screens, Bangla, bundled demo book) | Aurora Forest, current build |
 | Architecture and database diagrams | `docs/report/figures/architecture.png`, `er-diagram.png`; Mermaid in `docs/data-model.md` | Generated from the code |
 | Figma assembly package | `docs/design/figma/` (copied to `…/design/figma/`) | `DESIGN-SPECIFICATION.md` §9 gives the assembly order. **No Figma file or link exists yet** |
 | Seven-minute demo script | `docs/course/demo-script-7min.md` | |
 | Viva: 33 questions and answers | `docs/course/viva-qa.md` | |
 | Team tasks and contribution checklist | `docs/course/TEAM-TASKS.md` | Acceptance criteria per kind of work |
-| Demo launcher | `Adhyay-AI-Instructor-Demo/START_ADHYAY_DEMO.command` (STOP and CHECK beside it) | Runtime note: `FINAL-RELEASE-RUNTIME-NOTE.md` |
-| Independent review entry point | `docs/phase-e-03/INDEPENDENT-REVIEW-HANDOFF.md` | Release candidate: tag `academic-release-rc1`; sanitised snapshot in `…/review/` |
+| Demo launcher | **`~/Adhyay-AI-Instructor-Demo/START_ADHYAY_DEMO.command`** on the internal disk (STOP and CHECK beside it) | `INTERNAL-DISK-MOVE.md`; the SSD copy is kept for rollback |
+| Independent review entry point | `docs/final-release/REVIEWER-HANDOFF.md` | Release candidate: tag `academic-release-rc2` (RC1 unchanged); sanitised snapshot in `…/review/` |
 | Live activation procedure | `docs/phase-e-03/LIVE-ACTIVATION-PREFLIGHT.md` | Gated; off |
 
 ## Test results
@@ -39,14 +39,13 @@ The application, the signed academic-demo APK, the stabilised instructor demo an
 - NCTB permission is pending.
 - The evaluation sets are small and self-authored, with no independent or teacher review yet.
 - No physical-phone test.
-- One integration-test step is stale: the iOS reader journey still taps the old "Night Sky" theme, so it fails at its last step (the app is fine; the test needs updating).
-- The external SSD disconnects intermittently. The demo's API survives, but its supervisor does not: double-click STOP, then START.
+- The external SSD disconnects intermittently. The instructor demo no longer depends on it (moved to the internal disk and verified). The delivery folder and repository are still on the SSD.
 
 ## Remaining human actions
 
 1. **Team:** names, roles and IDs; individual contributions with links to their own pull requests; reviewed pull requests; peer evaluation (`TEAM-TASKS.md`).
 2. **Team:** build the Figma file from the package and share the real View link.
-3. **Team:** physical-phone run with `apk/INSTALL.md` §3b, recorded in the checklist.
+3. **Team:** physical-phone run on the Nothing Phone (3a) Pro with `docs/demo/PHYSICAL-TEST-NOTHING-PHONE-3A-PRO.md`, recorded in the checklist.
 4. **Owner or instructor:** instructor name, submission date and the three instructor confirmations in the report; then rebuild the PDF.
 5. **Owner:** publish the APK (for example, a GitHub Release, once the history question is decided) and put the link in the report.
 6. **Owner:** the history decision before any push (`docs/phase-e-02/REPOSITORY-PRIVACY-REPORT.md`).

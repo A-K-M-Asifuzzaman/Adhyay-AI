@@ -1,5 +1,7 @@
 # Independent review handoff (single entry point)
 
+> **Superseded for review by [`docs/final-release/REVIEWER-HANDOFF.md`](../final-release/REVIEWER-HANDOFF.md)** (release candidate 2). This file is kept as the Phase E-03 record.
+
 **Approval: PENDING.** The academic release is otherwise complete; independent approval is still required before any live AI activation. Everything listed here was built and self-checked by Claude, an AI coding assistant. None of it is independent. The reviewer must have had no part in the implementation.
 
 | Item | Value |

@@ -8,6 +8,7 @@ Outputs (next to this script): figures/*.png, Adhyay-CSE464-Final-Report.docx, .
 Needs: pandoc, WeasyPrint, Pillow with libraqm. Fonts come from apps/mobile/assets/fonts.
 """
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -246,11 +247,21 @@ def screenshots_strip(names, out, height=1100):
     strip.save(FIG / out)
 
 
+# ADHYAY_REPORT_COMPACT_TITLE=1: the title block shares page 1 with the abstract, for a limit
+# that counts the title page (written as ...-15pp). The content is identical.
+COMPACT = os.environ.get("ADHYAY_REPORT_COMPACT_TITLE") == "1"
+title_css = (
+    ".title-page {{ text-align: center; padding-top: 0; margin-bottom: 6mm; }}"
+    if COMPACT
+    else ".title-page {{ text-align: center; page-break-after: always; padding-top: 30mm; }}"
+).replace("{{", "{").replace("}}", "}")
+page_margin = "19mm 18mm" if COMPACT else "22mm 20mm"
+
 CSS = f"""
 @font-face {{ font-family: Inter; src: url('file://{FONTS}/Inter.ttf'); }}
 @font-face {{ font-family: 'Noto Sans Bengali'; src: url('file://{FONTS}/NotoSansBengali.ttf'); }}
 @font-face {{ font-family: 'Anek Bangla'; src: url('file://{FONTS}/AnekBangla.ttf'); }}
-@page {{ size: A4; margin: 22mm 20mm; @bottom-center {{ content: counter(page); font: 9pt Inter; }} }}
+@page {{ size: A4; margin: {page_margin}; @bottom-center {{ content: counter(page); font: 9pt Inter; }} }}
 body {{ font: 10pt/1.45 Inter, 'Noto Sans Bengali', sans-serif; color: #16113A; }}
 h1, h2, h3 {{ font-family: 'Anek Bangla', Inter, sans-serif; color: #1E1758; }}
 h1 {{ font-size: 20pt; }} h2 {{ font-size: 15pt; margin-top: 1.4em; }} h3 {{ font-size: 12pt; }}
@@ -262,7 +273,7 @@ img.wide {{ max-height: 200mm; }}
 figure {{ margin: .8em 0; text-align: center; }} figcaption {{ font-size: 9pt; color: #4A4364; }}
 code {{ font-size: 9pt; }} pre {{ font-size: 8.5pt; background: #F6F1E6; padding: 6px; white-space: pre-wrap; }}
 .placeholder, mark {{ background: #FFE4AE; }}
-.title-page {{ text-align: center; page-break-after: always; padding-top: 30mm; }}\n.title-page table {{ text-align: left; }}
+{title_css}\n.title-page table {{ text-align: left; }}
 """
 
 
@@ -283,7 +294,7 @@ def main():
         "features-android.png",
     )  # fmt: skip
     md = HERE / "REPORT.md"
-    out = HERE / "Adhyay-CSE464-Final-Report"
+    out = HERE / ("Adhyay-CSE464-Final-Report" + ("-15pp" if COMPACT else ""))
     subprocess.run(
         [
             "pandoc",

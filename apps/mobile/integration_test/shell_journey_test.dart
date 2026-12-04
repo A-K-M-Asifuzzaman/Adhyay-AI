@@ -5,7 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// On-device journey through the shell: every tab in Daylight, Profile from the profile
-/// button, a theme switch, then every tab in Night Sky.
+/// button, a theme switch, then every tab in the Dark theme.
 ///
 /// At each screen it prints `ADHYAY_SHOT:<name>` and holds briefly so a host script can
 /// capture a real simulator frame (`xcrun simctl io booted screenshot`), see
@@ -52,7 +52,8 @@ void main() {
     debugPrint('ADHYAY_SHOT:light-profile');
     await Future<void>.delayed(const Duration(milliseconds: 2500));
 
-    await tester.tap(find.text('Night Sky'));
+    // Aurora's Appearance setting: System / Light / Dark (the old Night Sky theme was removed).
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

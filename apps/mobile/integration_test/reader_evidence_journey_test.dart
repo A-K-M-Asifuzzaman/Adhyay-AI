@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// book from the asset bundle, original pages rendered by the platform PDF engine.
 ///
 /// Home → section → reader (with an original-page slot) → ask → grounded answer →
-/// source 1 (page ২) → back → source 2 (page ৩) → back → abstention → Night Sky.
+/// source 1 (page ২) → back → source 2 (page ৩) → back → abstention → Dark theme.
 /// Prints `ADHYAY_SHOT:<name>` for tool/capture_screenshots.sh.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -115,7 +115,8 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('প্রোফাইল ও সেটিংস').hitTestable().first);
     await settle(tester);
-    await tester.tap(find.text('রাতের আকাশ'));
+    // Aurora's Appearance setting: সিস্টেম / আলো / অন্ধকার (the old Night Sky theme was removed).
+    await tester.tap(find.text('অন্ধকার'));
     await settle(tester);
     await tester.tap(find.byType(BackButton));
     await settle(tester);

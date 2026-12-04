@@ -18,7 +18,7 @@ CSE 464 Mobile App Development · Department of Computer Science and Engineering
 | Submission date | <mark>[Date]</mark> |
 | Repository | https://github.com/A-K-M-Asifuzzaman/Adhyay-AI |
 | Figma design file | <mark>[Figma View link: to be added after the team builds the file]</mark> |
-| Release APK | <mark>[Signed APK link: to be added after signing with the team's key]</mark> |
+| Release APK | Team-signed academic-demo APK built and verified on 4 Dec 2026 (SHA-256 `8d2a0ebc…f426`). <mark>[Download link: to be added when published]</mark> |
 
 *Draft status:* this report was drafted from the repository's verified evidence. Highlighted fields need human input or confirmation. No team contribution or instructor approval is asserted in this draft.
 
@@ -39,9 +39,9 @@ The system has two parts:
 
 **Results:**
 
-- 460 backend tests and 338 Flutter tests pass.
-- The main journeys pass on an Android 16 emulator and on iPhone and iPad simulators.
-- A recorded live evaluation with an OpenAI model met 25/25 expected behaviours on the demonstration script.
+- 840 backend tests and 703 Flutter tests pass (4 opt-in live tests skipped).
+- The main journeys pass on an Android 16 emulator, including the team-signed academic-demo APK, and on iPhone simulators.
+- A frozen, once-run claim-verification benchmark (175 self-authored claims) accepted 0/83 contradicted, 0/25 unsupported and 58/67 supported claims; it is not yet independently reviewed.
 
 **Limitations:**
 
