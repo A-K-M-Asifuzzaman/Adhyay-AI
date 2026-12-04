@@ -432,11 +432,13 @@ As of 4 December 2026 the GitHub repository (private) has `main` and `dev` branc
 
 ## 14. Known limitations
 
-- **Content:** all books, questions and evaluations are self-authored demonstrations, not NCTB material.
-- **Live AI:** the demonstration build shows prepared answers. Live generation is implemented, evaluated (§8.3) and spending-limited, but stays off until an independent review approves it.
-- **Banglish:** many valid questions are still refused, and single-concept Banglish questions are refused by design.
-- **Photos and infrastructure:** no AI understanding of photos; no production Firebase project or HTTPS deployment; the release APK awaits the team's signing key.
-- **Devices:** testing used emulators and simulators only.
+- **Content and NCTB:** all books, questions and evaluations are self-authored demonstrations; NCTB permission is still pending, so NCTB books stay hidden.
+- **Evaluation coverage:** the verification sets (175 claims) and the live run (30 questions) are small and project-written; no teacher or independent review yet.
+- **Retrieval:** an out-of-scope question can still surface an unrelated passage through shared words (for example, "Why is the sky blue?" shows the water-cycle page); it is labelled as the book's words, not an answer.
+- **Verification:** the rules still reject some correct sentences (Bangla number words, synonyms); these fall back to textbook excerpts. Many valid Banglish questions are refused.
+- **Practice:** questions exist only for the Water changes demonstration book.
+- **Live AI:** implemented, evaluated (§8.3) and spending-limited, but off until an independent review approves it.
+- **Infrastructure and devices:** no AI for photos; no production Firebase or HTTPS deployment; the team-signed academic-demo APK is tested on an emulator only, not yet on a physical phone.
 
 ## 15. Future work
 
