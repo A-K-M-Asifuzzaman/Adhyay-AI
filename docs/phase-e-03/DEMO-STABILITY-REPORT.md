@@ -75,3 +75,39 @@ All steps are reversible. Accounts, progress, the database and the PDFs do not m
    The old `runtime/.venv` is never deleted.
 
 **During the demonstration**, keep the lid open and power connected. Keep-awake prevents idle sleep only.
+
+## Final release: migration done, and new evidence (4 Dec 2026)
+
+**Migration (approved).** Done as a smaller variant of the procedure above.
+
+- **Change:** only `START_ADHYAY_DEMO.command` changed. It now sets `UV_PROJECT_ENVIRONMENT` to the internal disk and starts `caffeinate -i -w <supervisor>`. The pinned launcher is **unchanged**.
+- **Rehearsal first:** done on a copy of the pinned runtime with a fresh database and separate ports:
+  - start;
+  - 0 native libraries from the SSD;
+  - `kill -9` recovery in 7 s;
+  - keep-awake ends at stop;
+  - account kept across stop and start.
+- **Rollback checkpoint:** a private, owner-only folder under `~/Library/Application Support/Adhyay/checkpoints/` holding the previous command files, a `pg_dump` of the instructor database, row counts, the account count and the APK checksum. The instructor Auth Emulator held **0** accounts and the database had no learner rows at that time.
+- **Verified on the instructor demo:**
+  - API ready with 0 native libraries from the SSD and 82 from the internal environment;
+  - database row counts identical to the checkpoint;
+  - APK checksum unchanged;
+  - `kill -9` on the API recovered in 6 s, still from the internal disk.
+- **Note beside the demo:** `Adhyay-AI-Instructor-Demo/FINAL-RELEASE-RUNTIME-NOTE.md` records the change and the rollback.
+
+**New evidence: the external SSD disconnects.** At about 12:00 the supervisor died again, silently, with the Mac awake. Afterwards:
+
+- the running API's working directory (on the SSD) no longer resolved (`cwd|rtd info error: No such file or directory`);
+- its log file stopped receiving lines;
+- the SSD's `.fseventsd` history had been recreated from scratch at 12:02:29, which happens on mounting after an unclean disconnect.
+
+The API itself kept serving, because its native code now comes from the internal disk. Its launcher, source tree, logs and PDFs still live on the SSD, and the supervisor (a bash script read from the SSD) did not survive. This strongly suggests the external USB SSD disconnects intermittently. That would also plausibly explain the earlier SIGBUS crashes and the 02:50 supervisor death. **It is still circumstantial, not proven**: kernel logs were not readable.
+
+**Also observed.** Both supervisors that died were started from the assistant's own command shell, not from Terminal. The demo was therefore restarted through Terminal (`open -a Terminal START_ADHYAY_DEMO.command`), which is how you start it anyway.
+
+**Recommendations for the demonstration (owner decisions):**
+
+1. Start the demo by double-clicking `START_ADHYAY_DEMO.command`.
+2. Keep the SSD cable firmly connected, directly to the Mac (no hub), with power connected.
+3. If the API stops, double-click STOP, then START.
+4. *(Not authorised; for your decision)* Copy the whole pinned runtime and its PDFs to the internal disk, for a demo that does not depend on the SSD at all. Space is sufficient (about 280 MB). This would need its own rehearsal and approval.

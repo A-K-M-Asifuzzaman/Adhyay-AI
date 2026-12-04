@@ -81,3 +81,40 @@ Both APKs were built in release mode and signed with the **debug key** through t
 6. Publish the APK with its `.sha256` line and certificate fingerprint. Never describe a `CN=Android Debug` build as team-signed.
 
 The pinned instructor APK (`Adhyay-AI-Instructor-Demo/builds/Adhyay-demo-debug.apk`) is unchanged and remains the fallback.
+
+## Final release: the team-signed artefact (4 Dec 2026)
+
+**Key creation.** The owner created the key in their own Terminal with `scripts/release/create-academic-signing-key.sh` (commit `16ad602`):
+
+- keystore at `~/Library/Application Support/Adhyay/signing/adhyay-academic-upload.p12`, owner-only;
+- password in the macOS Keychain;
+- `key.properties` holding only the path and alias (git-ignored).
+
+**A disclosed exposure.** The password itself was afterwards typed into the assistant chat by mistake. The owner chose to keep the key; it had signed nothing yet. The password is not written anywhere in the repository or its documents. Treat the transcript as sensitive, and keep the keystore file private.
+
+| Item | Value |
+|---|---|
+| Built with | `scripts/release/build-academic-demo.sh` (password from the Keychain for one build; Gradle daemons stopped afterwards and checked) |
+| File | `Adhyay-AI-Final-Delivery/apk/adhyay-v1.0.0-2-academic-demo-api8016-signed.apk` (outside the repository) |
+| SHA-256 | `8d2a0ebc9b418c01d5e118239de85f4e8392636405e0ab260fc997d58202f426` |
+| Identity | `bd.adhyay.adhyay.academicdemo`, "Adhyay Academic Demo", `1.0.0-academic-demo`, network policy `network_academic_demo` |
+| Signer | `CN=Asif Zaman, O=East Delta University, C=BD` (team key; not the debug key) |
+| Secrets | No API key strings (`verify-apk.sh`) |
+| Targets | API `127.0.0.1:8016` and Auth Emulator `127.0.0.1:9199` (project `demo-adhyay-instructor`) through `adb reverse` |
+
+**Device verification of the exact artefact.** The APK pulled back from the Android 16 emulator matched the file byte for byte.
+
+- **Backend.** To avoid writing test data into the instructor demo, the device's ports 8016 and 9199 were tunnelled to a disposable rehearsal stack running under the same Firebase project name.
+- **Verified:**
+  - sign-in (test-auth notice shown);
+  - library and class selection;
+  - book and reader;
+  - original PDF page;
+  - AI Teacher answer (labelled as a prepared demonstration answer);
+  - practice on the Water changes book;
+  - server grading (`/v1/attempts/{id}/submit` returned 200; result 2 of 6);
+  - profile;
+  - sign-out, which returned to Sign in.
+- **Screens:** `Adhyay-AI-Final-Delivery/evidence/signed-apk-journey/`.
+
+During the run, the external SSD disconnected (see `DEMO-STABILITY-REPORT.md`, final section). The rehearsal stack was restarted and the practice and grading steps were repeated; a stale sign-in token was correctly rejected with 401 until the account signed out and back in.
