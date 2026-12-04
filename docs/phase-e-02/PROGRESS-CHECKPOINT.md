@@ -12,3 +12,9 @@
 | Independent review, activation, team items | **Pending: not Claude's to complete** | |
 
 Never: paid calls, live activation, NCTB processing, pushes, merges, history rewrite, money values in the repository.
+
+## Instructor demo incident (4 Dec 2026)
+
+- **What happened.** At the end of the phase, the instructor API on 8016 was found stopped, together with its supervisor. The last log entry was a healthy `/ready` at about 02:50; no shutdown message or memory-pressure event was found, so the cause is unknown. The Auth Emulator on 9199 was still running.
+- **Recovery.** At 09:55 the demo's own `START_ADHYAY_DEMO.command` was run. It reused the running emulator (accounts kept) and started only the API and its supervisor, from the pinned source `0af21ce`.
+- **Checks.** `/ready` reports ready (database ok, migrations current). The instructor database stays at its own head `0012`; this phase's migration was never applied to it. The pinned APK checksum is unchanged.
