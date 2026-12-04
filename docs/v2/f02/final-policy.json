@@ -1,0 +1,13 @@
+{
+  "benchmark_sha256": "562d14041d8c1cdb28eb2d2f59f11bb15a2805bc2a7513fd4b41910ea1260536",
+  "acceptance_sha256": "0fc88f5a87a08d485003c94d3093231c8d4d51e02b8db9b968b626cc358c0913",
+  "model": "Qwen/Qwen3-Embedding-0.6B",
+  "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "dimensions": 1024,
+  "input_policy": "last-token-512-edu-v1",
+  "dense_floor": 0.58,
+  "dense_margin": 0.035,
+  "lexical_coverage": 0.55,
+  "comparators": ["F-01 hash hybrid", "BM25 only", "F-02 hash control", "F-02 Qwen"],
+  "selection": "Balanced policy had the highest extractive coverage at the same negative rejection as selective. Strict only modestly improved rejection and discarded most positives. Final release thresholds are unchanged."
+}

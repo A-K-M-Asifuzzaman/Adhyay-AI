@@ -631,5 +631,7 @@
   },
   "libraryPreviousMatches": "Previous matches",
   "libraryMoreMatches": "More matches",
-  "teacherPageScope": "This question uses the selected page."
+  "teacherPageScope": "This question uses the selected page.",
+  "teacherFollowUpComposer": "Follow-up question",
+  "teacherNewQuestion": "Start a new question"
 }

@@ -77,6 +77,8 @@ async def lifespan(app: FastAPI):
     app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
     if app.state.firebase_verifier is not None:
         app.state.firebase_verifier.close()
+    if getattr(app.state, "turn_admission", None) is not None:
+        app.state.retriever.index.client.close()
 
 
 def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
@@ -100,7 +102,27 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from qdrant_client import QdrantClient
 
         client = QdrantClient(path=settings.qdrant_path)
-    app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
+    if settings.retrieval == "multilingual":
+        from pathlib import Path
+        from services.api.multilingual_index import EmbeddingSpec, LocalQwenEmbedder, VersionedIndex
+        from services.api.multilingual_rag import MultilingualRetriever, Relevance
+        from services.api.turn_admission import TurnAdmission
+
+        embedder = (
+            LocalQwenEmbedder(Path(settings.local_embedding_snapshot))
+            if settings.local_embedding_snapshot
+            else HashEmbedder()
+        )
+        spec = (
+            embedder.spec
+            if isinstance(embedder, LocalQwenEmbedder)
+            else EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
+        )
+        gate = Relevance() if settings.local_embedding_snapshot else Relevance(dense_floor=1.0)
+        app.state.retriever = MultilingualRetriever(VersionedIndex(embedder, spec, client), gate)
+        app.state.turn_admission = TurnAdmission()
+    else:
+        app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
     app.state.ai_ledger = None
     if settings.tutor == "openai":
@@ -221,6 +243,13 @@ def create_app(
                     "duration_ms": round((time.perf_counter() - start) * 1000, 1),
                 },
             )
+        timing = []
+        if hasattr(request.state, "turn_queue_ms"):
+            timing.append(f"tutor-queue;dur={request.state.turn_queue_ms:.2f}")
+        if hasattr(request.state, "retrieval_ms"):
+            timing.append(f"retrieval;dur={request.state.retrieval_ms:.2f}")
+        if timing:
+            response.headers["Server-Timing"] = ", ".join(timing)
         response.headers.setdefault("X-Request-ID", request.state.request_id)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"

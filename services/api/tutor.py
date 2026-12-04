@@ -3,12 +3,13 @@
 import asyncio
 import inspect
 import json
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import uuid4
 
 import httpx
-from fastapi import Header, Request
+from fastapi import Depends, Header, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
@@ -45,6 +46,7 @@ from services.api.sources import (
     TutorTurnRow,
     checked_pdf,
 )
+from services.api.turn_admission import admit_turn
 from pydantic import TypeAdapter
 
 MAX_TURNS_PER_MINUTE = 30
@@ -160,8 +162,53 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
     return result
 
 
+def prior_evidence(db, session, turn_id, records, scope):
+    """A follow-up may reference only a verified, replayable answer in this same session."""
+    from services.api.schemas import Answer
+
+    prior = db.scalar(
+        select(TutorTurnRow).where(
+            TutorTurnRow.id == turn_id, TutorTurnRow.session_id == session.id
+        )
+    )
+    if prior is None:
+        missing()
+    try:
+        event = EVENT.validate_python(prior.events[-1])
+        if event.event != "complete" or event.turn_id != prior.id:
+            missing()
+        answer = verify_answer(
+            Answer.model_validate(event.data),
+            records,
+            scope,
+            accepted=frozenset((prior.usage or {}).get("semantic_verified", [])),
+        )
+    except (ValueError, IndexError, KeyError, TypeError):
+        missing()
+    issued = set(
+        db.scalars(
+            select(IssuedCitationRow.citation_id).where(
+                IssuedCitationRow.turn_id == prior.id,
+                IssuedCitationRow.owner_uid == session.owner_uid,
+                IssuedCitationRow.revision_id == scope.revision_id,
+            )
+        )
+    )
+    shown = issuable(db, session.owner_uid, records[0].revision, answer) if records else None
+    cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
+    if not cited:
+        missing()
+    return [e for e in records if e.block.id in cited]
+
+
 async def create_turn(
-    request: Request, user: User, db: DB, session_id: Id, body: TurnCreate, idempotency_key: Key
+    request: Request,
+    user: User,
+    admitted: Annotated[None, Depends(admit_turn, scope="function")],
+    db: DB,
+    session_id: Id,
+    body: TurnCreate,
+    idempotency_key: Key,
 ):
     if request.app.state.tutor_provider is None:
         raise ApiError(
@@ -220,13 +267,31 @@ async def create_turn(
     if not authorised():
         # Fail closed before any processing: this source is not licensed for it.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
+    previous_evidence = (
+        prior_evidence(db, session, body.follow_up_to, records, scope) if body.follow_up_to else ()
+    )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
     try:
-        async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
-            retrieved = retriever.retrieve(body.question, records)
-            if inspect.isawaitable(retrieved):
-                retrieved = await retrieved
+        from services.api.multilingual_rag import MultilingualRetriever
+
+        timeout = 15.0 if isinstance(retriever, MultilingualRetriever) else PROVIDER_TIMEOUT_SECONDS
+        async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
+            if isinstance(retriever, MultilingualRetriever):
+                plan = await retriever.plan(body.question, records, previous_evidence)
+                logging.getLogger("adhyay.retrieval").info(
+                    "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
+                    ",".join(plan.stages),
+                    plan.attempts,
+                    plan.context.bytes_used,
+                    plan.duration_ms,
+                )
+                request.state.retrieval_ms = plan.duration_ms
+                retrieved = plan.context.evidence
+            else:
+                retrieved = retriever.retrieve(body.question, records)
+                if inspect.isawaitable(retrieved):
+                    retrieved = await retrieved
             # Generate only from evidence the OCR quality gate trusts; if nothing trusted
             # matched, say the page could not be read instead of answering from it.
             trusted = [e for e in retrieved if not uncertain(e)]

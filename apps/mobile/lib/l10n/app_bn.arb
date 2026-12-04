@@ -348,5 +348,7 @@
   "readerExplainSelection": "এই অংশটি বুঝিয়ে দিন: “{excerpt}”",
   "libraryPreviousMatches": "আগের ফলাফল",
   "libraryMoreMatches": "আরও ফলাফল",
-  "teacherPageScope": "এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।"
+  "teacherPageScope": "এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।",
+  "teacherFollowUpComposer": "আগের উত্তরের পরের প্রশ্ন",
+  "teacherNewQuestion": "নতুন প্রশ্ন করুন"
 }

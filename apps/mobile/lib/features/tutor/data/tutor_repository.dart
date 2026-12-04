@@ -14,12 +14,18 @@ import '../../../core/content/text_spans.dart';
 /// One logical question. Its key and its place in the answer stream survive retries, so a
 /// repeated request is recognised by the server instead of saving a second turn.
 class TutorAttempt {
-  TutorAttempt({required this.question, required this.scope, String? turnKey})
-    : turnKey = turnKey ?? newIdempotencyKey('turn');
+  TutorAttempt({
+    required this.question,
+    required this.scope,
+    String? turnKey,
+    this.followUpTo,
+    this.sessionId,
+  }) : turnKey = turnKey ?? newIdempotencyKey('turn');
 
   final String question;
   final TutorScope scope;
   final String turnKey;
+  final String? followUpTo;
 
   /// Set once the server accepted the turn; from then on only the stream is retried.
   String? sessionId;
@@ -221,6 +227,7 @@ class ApiTutorRepository implements TutorRepository {
           'question': a.question,
           'language': a.scope.language,
           'allow_broader_scope': false,
+          'follow_up_to': ?a.followUpTo,
         },
         (data) => asJson(data),
         headers: {'Idempotency-Key': a.turnKey},
@@ -228,7 +235,7 @@ class ApiTutorRepository implements TutorRepository {
       );
     } on ApiException catch (e) {
       // The session is gone (for example a reset server): start a new one on retry.
-      if (e.code == ApiErrorCode.notFound) {
+      if (e.code == ApiErrorCode.notFound && a.followUpTo == null) {
         _sessions.remove(a.scope);
         a.sessionId = null;
       }

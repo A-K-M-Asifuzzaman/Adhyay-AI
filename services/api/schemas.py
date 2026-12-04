@@ -264,6 +264,7 @@ class TurnCreate(Wire):
     question: Text
     language: Literal["bn", "en"]
     allow_broader_scope: bool = False
+    follow_up_to: Id | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TurnAccepted(Wire):

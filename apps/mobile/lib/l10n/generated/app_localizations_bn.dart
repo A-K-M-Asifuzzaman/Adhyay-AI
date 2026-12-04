@@ -1193,4 +1193,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get teacherPageScope =>
       'এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।';
+
+  @override
+  String get teacherFollowUpComposer => 'আগের উত্তরের পরের প্রশ্ন';
+
+  @override
+  String get teacherNewQuestion => 'নতুন প্রশ্ন করুন';
 }

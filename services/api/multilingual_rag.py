@@ -1,0 +1,374 @@
+"""Bounded multilingual retrieval for the offline educational tutor."""
+
+import json
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+from time import perf_counter
+
+from services.api.banglish import (
+    QUESTION_WORDS,
+    en_lemma,
+    is_banglish,
+    recovery_match,
+    recovery_terms,
+    source_stems,
+)
+from services.api.claim_check import Verdict, assess
+from services.api.grounding import Evidence, make_citation, uncertain
+from services.api.multilingual_index import SourceDocument, VersionedIndex
+from services.api.retrieval import (
+    BM25,
+    ITEM_REFS,
+    PAGE_REFS,
+    STOP,
+    conflicting_quantities,
+    item_marker,
+    label_number,
+    page_reference,
+    retrieval_documents,
+    rrf,
+    tokens,
+)
+from services.api.rights import may_retrieve
+from services.api.schemas import Citation
+
+MAX_PASSAGES = 4
+MAX_CONTEXT_BYTES = 12_000
+DENSE_DEPTH = 20
+PARTS = re.compile(
+    r";|\?(?=\s*\S)|,\s*(?:and\s+(?=(?:what|which|where|how|why)\b)|আর\s+)",
+    re.I,
+)
+FOLLOW_UP = re.compile(r"\b(?:it|this|that|they|these|eta|eita|oita|seta|এটি|এটা|সেটা|এগুলো)\b", re.I)
+EXTRA_STOP = {
+    "it",
+    "eta",
+    "eita",
+    "এটা",
+    "এটি",
+    "name",
+    "called",
+    "makes",
+    "make",
+    "using",
+    "uses",
+    "gets",
+    "happen",
+    "happens",
+    "boi",
+    "bole",
+    "nam",
+    "korle",
+    "hoy",
+    "koyta",
+    "koto",
+    "kivabe",
+    "ki",
+    "er",
+    "ar",
+    "কত",
+    "কয়টি",
+    "কীভাবে",
+    "কিভাবে",
+    "কেন",
+    "কোথা",
+    "থেকে",
+    "দিয়ে",
+    "নাম",
+    "বই",
+    "হলে",
+}
+PREMISE = re.compile(r"^(?:why\s+(?:does|do|is|are)|how\s+(?:does|do))\s+", re.I)
+MEASUREMENT = (
+    re.compile(r"\b(?:kilometres?|kilometers?|kilometer|km|কিলোমিটার)\b", re.I),
+    re.compile(r"\b(?:litres?|liters?|লিটার)\b", re.I),
+    re.compile(r"\b(?:degrees?|celsius|ডিগ্রি|সেলসিয়াস)\b", re.I),
+    re.compile(r"\b(?:ph|পিএইচ)\b", re.I),
+    re.compile(r"\b(?:dosage|dose|মাত্রা|matra)\b", re.I),
+)
+
+DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 3)
+
+
+def normalize_query(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", text).translate(DIGITS).split())
+
+
+def topical(text: str):
+    return tuple(
+        dict.fromkeys(
+            t
+            for t in tokens(normalize_query(text))
+            if t not in STOP and t not in QUESTION_WORDS and t not in EXTRA_STOP and len(t) >= 2
+        )
+    )
+
+
+def term_hits(query, passage: str) -> int:
+    words = set(tokens(normalize_query(passage)))
+    english = {en_lemma(w) for w in words if w.isascii()}
+    bangla = {w for w in words if not w.isascii()}
+    stems = {s for word in bangla for s in source_stems(word)}
+    return sum(
+        w in words
+        or en_lemma(w) in english
+        or (not w.isascii() and bool(source_stems(w) & stems))
+        or (w.isascii() and any(recovery_match(w, b) for b in bangla))
+        for w in query
+    )
+
+
+def transformed(question: str, words: set[str]) -> str:
+    """Replace only uniquely recoverable Banglish words in the alternate retrieval query."""
+    query = normalize_query(question)
+    if not is_banglish(query) and not any(not w.isascii() for w in tokens(query)):
+        return query
+    terms, _ = recovery_terms(query)
+    substitutions = {}
+    for term in terms:
+        if not term.isascii() or len(term) < 3 or "_" in term:
+            continue
+        matches = {word for word in words if recovery_match(term, word)}
+        if len(matches) == 1:
+            substitutions[term] = next(iter(matches))
+    return re.sub(r"[a-zA-Z]+", lambda m: substitutions.get(m[0].lower(), m[0]), query)
+
+
+@dataclass(frozen=True)
+class Context:
+    question: str
+    excerpts: tuple[Citation, ...]
+    evidence: tuple[Evidence, ...]
+    wire_json: str
+
+    @property
+    def bytes_used(self) -> int:
+        return len(self.wire_json.encode())
+
+
+def build_context(
+    question: str, ranked: Sequence[Evidence], *, max_bytes=MAX_CONTEXT_BYTES
+) -> Context:
+    selection, citations, passages = [], [], []
+    seen_pages = set()
+    seen_text = set()
+
+    def encode():
+        return json.dumps(
+            {"question": question, "source_data": passages},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+
+    wire = encode()
+    if len(wire.encode()) > max_bytes:
+        return Context(question, (), (), "")
+    for e in ranked:
+        if len(selection) >= MAX_PASSAGES or uncertain(e) or e.page.id in seen_pages:
+            continue
+        c = make_citation(e)
+        key = " ".join(tokens(c.quote))
+        if not key or key in seen_text:
+            continue
+        passages.append(
+            {
+                "grade": e.revision.grade_id,
+                "subject": e.revision.subject_title,
+                "chapter": e.chapter.title,
+                "locator": c.model_dump(mode="json"),
+            }
+        )
+        trial = encode()
+        if len(trial.encode()) > max_bytes:
+            passages.pop()
+            continue
+        wire = trial
+        selection.append(e)
+        citations.append(c)
+        seen_pages.add(e.page.id)
+        seen_text.add(key)
+    return Context(question, tuple(citations), tuple(selection), wire)
+
+
+@dataclass(frozen=True)
+class Relevance:
+    dense_floor: float = 0.58
+    dense_margin: float = 0.035
+    coverage: float = 0.55
+
+
+@dataclass(frozen=True)
+class RetrievalResult:
+    ranked: tuple[str, ...]
+    context: Context
+    stages: tuple[str, ...]
+    attempts: int
+    duration_ms: float
+
+
+def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
+    by_block = {e.block.id: e for e in records}
+    revisions = {e.revision.id: e.revision for e in records}
+    if any(not may_retrieve(r, fresh=True) for r in revisions.values()):
+        raise ValueError("The source revision is not authorized for this retrieval")
+    return [
+        SourceDocument(
+            d,
+            {
+                "source_sha256": e.revision.source_sha256,
+                "page_sha256": e.page.text_sha256,
+                "page_id": e.page.id,
+                "pdf_page_index": e.page.pdf_page_index,
+                "printed_page_label": e.page.printed_page_label,
+                "chapter_id": e.chapter.id,
+                "language": e.revision.medium,
+                "academic_year": e.revision.edition_year,
+                "grade_id": e.revision.grade_id,
+                "subject_id": e.revision.subject_id,
+            },
+        )
+        for d in retrieval_documents(records)
+        if not uncertain(e := by_block[d.id])
+    ]
+
+
+def explicit_premise(question: str) -> str | None:
+    # Causal questions may contain a checkable premise. Keep free-standing "how" questions
+    # with an interrogative object (e.g. "how does the book add...") outside this shortcut.
+    if question.casefold().startswith(("why does ", "why do ", "why is ", "why are ")):
+        return PREMISE.sub("", question).rstrip(" ?")
+    return None
+
+
+class MultilingualRetriever:
+    def __init__(self, index: VersionedIndex, gate=Relevance()):
+        self.index, self.gate = index, gate
+
+    async def rank(self, original: str, query: str, docs, lexical):
+        words = topical(original)
+        by_id = {d.doc.id: d.doc.text for d in docs}
+        scores = lexical.scores(tokens(query))
+        lexical_ids = [
+            docs[i].doc.id
+            for i in sorted(range(len(scores)), key=lambda i: (-scores[i], i))[:DENSE_DEPTH]
+            if scores[i] > 0
+        ]
+        dense = dict(await self.index.search(query, docs, DENSE_DEPTH))
+        fused = rrf([lexical_ids, list(dense)])
+        counts = {key: term_hits(words, by_id[key]) for key in fused}
+        coverage = {key: counts[key] / max(len(words), 1) for key in fused}
+        # A continuous, multilingual rerank over the fused shortlist. Keep rank ties stable.
+        ranked = sorted(
+            fused,
+            key=lambda key: -(
+                dense.get(key, 0) + 0.20 * coverage[key] + 0.025 * (key in lexical_ids)
+            ),
+        )
+        if not ranked or not words:
+            return ranked, None
+        best = ranked[0]
+        score = dense.get(best, 0.0)
+        rival = max((dense.get(key, 0.0) for key in ranked[1:]), default=0.0)
+        grounded = counts[best] >= min(2, len(words)) and coverage[best] >= self.gate.coverage
+        distinct = score >= self.gate.dense_floor and score - rival >= self.gate.dense_margin
+        if len(words) == 2 and counts[best] < 2:
+            return ranked, None
+        if not grounded and not distinct:
+            return ranked, None
+        # A requested quantity must be present when the question supplies operands, units or
+        # numeric premises. Never silently borrow numbers from another page.
+        operands = set(re.findall(r"\d+", normalize_query(original)))
+        if not operands <= set(re.findall(r"\d+", normalize_query(by_id[best]))):
+            return ranked, None
+        if any(unit.search(original) and not unit.search(by_id[best]) for unit in MEASUREMENT):
+            return ranked, None
+        premise = explicit_premise(original)
+        if premise and assess(premise, [by_id[best]]).verdict == Verdict.CONTRADICTED:
+            return ranked, None
+        return ranked, best
+
+    async def plan(
+        self,
+        question: str,
+        records: Sequence[Evidence],
+        prior: Sequence[Evidence] = (),
+    ) -> RetrievalResult:
+        start = perf_counter()
+        stages = ["normalize", "authorize_scope"]
+        query = normalize_query(question)
+        if prior and FOLLOW_UP.search(query):
+            prior_ids = {e.page.id for e in prior}
+            records = [e for e in records if e.page.id in prior_ids]
+            stages.append("bind_follow_up")
+        docs = licensed_documents(records)
+        by_block = {e.block.id: e for e in records}
+        ranked, picks, attempts = [], [], 0
+        explicit_page, problem = page_reference(query)
+        if explicit_page is not None:
+            docs = [
+                d for d in docs if label_number(d.metadata["printed_page_label"]) == explicit_page
+            ]
+            for pattern in PAGE_REFS:
+                query = pattern.sub("", query, count=1)
+            if problem is not None:
+                docs = [d for d in docs if item_marker(problem).search(d.doc.text)]
+                for pattern in ITEM_REFS:
+                    query = pattern.sub("", query, count=1)
+        parts = [q.strip(" ,?") for q in PARTS.split(query) if q.strip(" ,?")]
+        if (
+            docs
+            and not topical(query)
+            and (explicit_page is not None or "bind_follow_up" in stages)
+        ):
+            context = build_context(question, [by_block[d.doc.id] for d in docs])
+            stages += ["verified_locator", "context", "excerpt" if context.evidence else "abstain"]
+            return RetrievalResult(
+                tuple(d.doc.id for d in docs),
+                context,
+                tuple(stages),
+                0,
+                (perf_counter() - start) * 1000,
+            )
+        if docs and len(question.encode()) <= MAX_CONTEXT_BYTES and 1 <= len(parts) <= 2:
+            await self.index.ensure(docs)
+            lexical = BM25([tokens(normalize_query(d.doc.text)) for d in docs])
+            vocab = {w for d in docs for w in tokens(d.doc.text) if not w.isascii()}
+            stages += ["retrieve", "fuse", "rerank", "assess"]
+            retry_available = True
+            for part in parts:
+                attempts += 1
+                alt = transformed(part, vocab)
+                search = alt if alt != part else part
+                # A pronoun uses a source title as supplemental search context, never a
+                # previous student's prose. The candidate scope is already pinned above.
+                if prior and "bind_follow_up" in stages:
+                    search = f"{prior[0].page.section_title} {search}"
+                ranking, picked = await self.rank(part, search, docs, lexical)
+                if picked is None and retry_available and (alt != part or len(topical(part)) >= 3):
+                    retry_available = False
+                    alternate = part if search != part else " ".join(topical(part))
+                    if alternate != search:
+                        stages.append("retry")
+                        attempts += 1
+                        retry_rank, picked = await self.rank(part, alternate, docs, lexical)
+                        ranking = rrf([ranking, retry_rank])
+                ranked = rrf([ranked, ranking])
+                if picked is None:
+                    picks.clear()
+                    break
+                picks.append(by_block[picked])
+        # Multi-part requests require each part's evidence within the same bounded context.
+        context = build_context(question, picks)
+        if len(context.evidence) < len({e.page.id for e in picks}) or conflicting_quantities(
+            [c.quote for c in context.excerpts]
+        ):
+            context = build_context(question, ())
+        stages += ["context", "excerpt" if context.evidence else "abstain"]
+        return RetrievalResult(
+            tuple(ranked), context, tuple(stages), attempts, (perf_counter() - start) * 1000
+        )
+
+    async def retrieve(self, question, records):
+        return (await self.plan(question, records)).context.evidence

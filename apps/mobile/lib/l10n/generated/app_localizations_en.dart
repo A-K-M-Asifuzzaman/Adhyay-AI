@@ -1202,4 +1202,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherPageScope => 'This question uses the selected page.';
+
+  @override
+  String get teacherFollowUpComposer => 'Follow-up question';
+
+  @override
+  String get teacherNewQuestion => 'Start a new question';
 }

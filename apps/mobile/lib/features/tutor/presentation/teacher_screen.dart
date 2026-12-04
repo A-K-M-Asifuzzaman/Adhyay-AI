@@ -162,7 +162,12 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
               answer: answer,
               isMock: isMock,
               book: book,
-              onFollowUp: scope == null ? null : _composerFocus.requestFocus,
+              onFollowUp: scope == null
+                  ? null
+                  : () {
+                      ref.read(teacherProvider.notifier).prepareFollowUp(scope);
+                      _composerFocus.requestFocus();
+                    },
             ),
           TurnAnswered(:final question, :final answer, :final attempt) =>
             _Abstained(
@@ -973,6 +978,15 @@ class _ComposerState extends ConsumerState<_Composer> {
         (s) => s.draft.trim().isNotEmpty && s.turn is! TurnSending,
       ),
     );
+    final following = ref.watch(
+      teacherProvider.select(
+        (s) =>
+            s.followUp != null &&
+            s.followUp!.scope == widget.scope &&
+            s.turn is TurnAnswered &&
+            !s.checkingAnswer,
+      ),
+    );
     final canSend = ready && widget.scope != null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1002,7 +1016,18 @@ class _ComposerState extends ConsumerState<_Composer> {
                     textInputAction: TextInputAction.newline,
                     onChanged: ref.read(teacherProvider.notifier).setDraft,
                     decoration: InputDecoration(
-                      labelText: l10n.teacherComposerLabel,
+                      labelText: following
+                          ? l10n.teacherFollowUpComposer
+                          : l10n.teacherComposerLabel,
+                      suffixIcon: following
+                          ? IconButton(
+                              onPressed: ref
+                                  .read(teacherProvider.notifier)
+                                  .clearFollowUp,
+                              tooltip: l10n.teacherNewQuestion,
+                              icon: const Icon(Icons.close),
+                            )
+                          : null,
                       hintText: l10n.teacherComposerHint,
                       hintMaxLines: 2,
                     ),

@@ -13,3 +13,13 @@ The learner should be able to read an authorized book, ask for a grounded explan
 | F-07 learning analytics | Summarize coverage, evidence of mastery, study-plan adherence and revision outcomes. Report uncertainty and collect only the data needed for supported educational use. |
 
 Each slice requires a versioned contract where applicable, migration/rollback evidence where data changes, QA with self-authored or specifically authorized content, and Flutter tests covering accessibility, loading, error, rights withdrawal and applicable offline states. Simulation and tutor claims require subject-matter review. Keep purchased APIs disabled outside explicitly capped experiments.
+
+## Initial multi-user capacity
+
+Adhyay AI is a multi-user platform. The instructor evaluates the application first on a real phone, followed by a first cohort of 10–20 concurrently active learners with independent authenticated accounts. An active learner may read, practice, navigate, ask a question or check progress. This target does not require 20 simultaneous model calls.
+
+Retain the asynchronous FastAPI modular monolith with PostgreSQL for private learner state and shared authorized curriculum data. Keep the identity and library, processing/indexing, tutor, multimodal solver, assessment, adaptation and knowledge tracing, planner, revision, and analytics boundaries explicit. Reuse the corpus, embeddings, Qdrant indexes, validated question bank and knowledge graph across learners. Future extraction of CPU/GPU-heavy code may use the same provider and storage contracts if measured load justifies it.
+
+Tutor sessions, reading progress, attempts, mastery, plans, notes and flashcard reviews belong to the authenticated UID. The server determines ownership from the verified principal. Services should never accept an owner ID from the client as authorization. Keep local bookmarks and highlights scoped to the current learner and immutable revision. For later sync, use an owned record ID, revision/page anchor, content-only payload, a version and deletion timestamp, with idempotent offline reconciliation and account-scoped reads. Leave owned application state and shared immutable source assets in separate caches.
+
+For initial capacity, bound compute concurrency and queue wait, reserve paid capacity atomically, and retain per-learner submission quotas. Pool PostgreSQL connections and reuse HTTP clients. Paginate catalogue and activity reads, lazy-load PDF and chapter content, and retain cancel-safe mobile requests. Use private pilot infrastructure until measured capacity, authentication, permission and device deployment gates pass. [F-02 performance protocol](f02/PERFORMANCE-EVALUATION-PROTOCOL.md)

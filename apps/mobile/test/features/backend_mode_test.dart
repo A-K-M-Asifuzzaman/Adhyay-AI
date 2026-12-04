@@ -384,6 +384,32 @@ void main() {
   );
 
   testWidgets(
+    'explicit follow-up reuses only the current accepted turn and scope',
+    (tester) async {
+      final backend = WidgetBackend();
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'AI Teacher');
+      await ask(tester, question);
+      final first = backend.requests.singleWhere(
+        (request) =>
+            request.method == 'POST' && request.uri.path.endsWith('/turns'),
+      );
+      expect((first.data as Map).containsKey('follow_up_to'), isFalse);
+      await tapVisible(tester, find.text('Ask a follow-up'));
+      expect(find.text('Follow-up question'), findsOneWidget);
+      expect(backend.turnKeys, hasLength(1));
+      await ask(tester, question);
+      final latest = backend.requests.lastWhere(
+        (request) =>
+            request.method == 'POST' && request.uri.path.endsWith('/turns'),
+      );
+      expect(latest.uri.path, first.uri.path);
+      expect((latest.data as Map)['follow_up_to'], data('turn-grounded')['id']);
+      expect(backend.turnKeys.toSet(), hasLength(2));
+    },
+  );
+
+  testWidgets(
     'read → ask → server-verified evidence → exact PDF page → back to the answer',
     (tester) async {
       final backend = WidgetBackend();

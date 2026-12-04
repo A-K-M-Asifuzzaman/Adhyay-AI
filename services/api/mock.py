@@ -194,6 +194,10 @@ def create_app():
                 save(uid, "session" if name == "createSession" else "assessment", data)
             elif name == "createTurn":
                 owned(uid, "session", pp["session_id"])
+                if follow_up := body.get("follow_up_to"):
+                    prior = owned(uid, "turn", follow_up)
+                    if prior["session_id"] != pp["session_id"] or prior["state"] != "completed":
+                        raise MockError(404, "not_found", "Prior answer not found in this session.")
                 data.update(id="mock-" + str(uuid4()), session_id=pp["session_id"])
                 data["events_path"] = f"/v1/tutor/turns/{data['id']}/events"
                 data["state"] = "failed" if scenario == "error" else "completed"

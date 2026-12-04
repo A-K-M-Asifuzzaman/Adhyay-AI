@@ -2191,6 +2191,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This question uses the selected page.'**
   String get teacherPageScope;
+
+  /// No description provided for @teacherFollowUpComposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up question'**
+  String get teacherFollowUpComposer;
+
+  /// No description provided for @teacherNewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new question'**
+  String get teacherNewQuestion;
 }
 
 class _AppLocalizationsDelegate

@@ -27,7 +27,7 @@ class Settings(BaseModel):
 
     # AI Teacher. Defaults are free and offline; OpenAI needs a key AND a monthly cap.
     tutor: Literal["demo", "openai"] = "demo"
-    retrieval: Literal["demo", "hybrid"] = "demo"
+    retrieval: Literal["demo", "hybrid", "multilingual"] = "demo"
     embedder: Literal["hash", "openai"] = "hash"
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-5.4-mini"
@@ -49,6 +49,7 @@ class Settings(BaseModel):
     ai_concurrent_answers: int | None = None
     openai_max_input_tokens: int | None = None
     qdrant_path: str | None = None
+    local_embedding_snapshot: str | None = None
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.

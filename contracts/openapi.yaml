@@ -8556,6 +8556,21 @@
             "default": false,
             "title": "Allow Broader Scope",
             "type": "boolean"
+          },
+          "follow_up_to": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Follow Up To"
           }
         },
         "required": [
