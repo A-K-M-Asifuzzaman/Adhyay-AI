@@ -1,0 +1,11 @@
+{
+  "unit": "unique printed page within the authorized book revision",
+  "frozen_queries": 60,
+  "minimum_recall_at_5": 0.90,
+  "minimum_useful_answerable": 0.90,
+  "minimum_negative_rejection": 0.95,
+  "minimum_citation_validity": 1.0,
+  "maximum_contradiction_acceptance": 0.05,
+  "useful_extractive_proxy": "all required answer pages, no off-target citations, exact excerpts",
+  "rule": "An independently reviewed end-to-end answer assessment is still required for live activation."
+}
