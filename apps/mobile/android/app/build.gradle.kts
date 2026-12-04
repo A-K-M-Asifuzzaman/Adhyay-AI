@@ -57,9 +57,11 @@ android {
         if (keyProps.isNotEmpty()) {
             create("release") {
                 keyAlias = keyProps.getProperty("keyAlias")
-                keyPassword = keyProps.getProperty("keyPassword")
+                // The password may be left out of key.properties: scripts/release/build-academic-demo.sh
+                // supplies it from the macOS Keychain for one build (ADHYAY_SIGNING_PASSWORD).
+                keyPassword = keyProps.getProperty("keyPassword") ?: System.getenv("ADHYAY_SIGNING_PASSWORD")
                 storeFile = file(keyProps.getProperty("storeFile"))
-                storePassword = keyProps.getProperty("storePassword")
+                storePassword = keyProps.getProperty("storePassword") ?: System.getenv("ADHYAY_SIGNING_PASSWORD")
             }
         }
     }
