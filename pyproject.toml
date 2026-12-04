@@ -24,6 +24,11 @@ dev = [
   "ruff==0.13.3",
   "pillow==13.0.0",
 ]
+# Opt-in local models for offline retrieval evaluation and serving (F-02); not needed for tests.
+ml = [
+  "torch==2.14.0",
+  "transformers==5.17.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["services/api/tests"]

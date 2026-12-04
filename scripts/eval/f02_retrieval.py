@@ -276,7 +276,7 @@ def main():
         "--method", choices=("baseline", "bm25", "f02-hash", "f02-qwen"), required=True
     )
     parser.add_argument(
-        "--split", choices=("development", "calibration", "frozen"), nargs="+", required=True
+        "--split", choices=("development", "calibration", "frozen", "holdout2"), nargs="+", required=True
     )
     parser.add_argument("--blobs", type=Path, required=True)
     parser.add_argument("--model", type=Path)

@@ -1,0 +1,21 @@
+split	scope	pages	category	en	bn	banglish
+holdout2	science	3	fact	Why does a solid keep its own shape?	কঠিন পদার্থ কেন নিজের আকার ধরে রাখে?	kothin podartho keno nijer akar dhore rakhe?
+holdout2	science	6	terminology	What do we call living things like fungi that break down dead organisms?	মৃত জীবকে পচিয়ে ফেলা ছত্রাকের মতো জীবদের কী বলা হয়?	mrito jibke pochiye fela chotraker moto jibder ki bola hoy?
+holdout2	science	8	fact	Which part of the gut takes water out of the leftover food?	খাবারের অবশিষ্ট অংশ থেকে কোন অঙ্গ পানি শোষণ করে?	khabarer obosishto ongsho theke kon ongo pani shoshon kore?
+holdout2	science	11	paraphrase	Which type of soil is best for growing most crops?	বেশিরভাগ ফসল ফলানোর জন্য কোন মাটি সবচেয়ে উপযোগী?	beshirbhag foshol folanor jonno kon mati sobcheye upojogi?
+holdout2	science	13	terminology	Why is copper used to make electric wires?	বিদ্যুতের তার বানাতে তামা কেন ব্যবহার হয়?	biddyuter tar banate tama keno byabohar hoy?
+holdout2	science	14	concept	What does a young seedling live on before its first leaves can make food?	প্রথম পাতা খাদ্য তৈরির আগে চারাগাছ কী থেকে খাদ্য পায়?	prothom pata khaddo toirir age charagach ki theke khaddo pay?
+holdout2	science	16	fact	Which disease is caused by a long shortage of vitamin C?	ভিটামিন সি দীর্ঘদিন না পেলে কোন রোগ হয়?	vitamin C dirghodin na pele kon rog hoy?
+holdout2	science	18	fact	What colour does an acid turn blue litmus paper?	এসিড নীল লিটমাস কাগজকে কোন রঙে বদলায়?	acid nil litmus kagojke kon ronge bodlay?
+holdout2	p20	20	terminology	What is magma called once it comes out on the surface?	ভূপৃষ্ঠে বেরিয়ে আসা ম্যাগমাকে কী বলে?	bhuprishthe beriye asha magma ke ki bole?
+holdout2	science	23	concept	How can floods be good for farmland?	বন্যা কীভাবে জমির উপকার করে?	bonna kivabe jomir upokar kore?
+holdout2	science	24	numeric	For how many seconds should we wash our hands with soap?	সাবান দিয়ে কমপক্ষে কত সেকেন্ড হাত ধোয়া উচিত?	saban diye komopokkhe koto second hat dhoa uchit?
+holdout2	maths	29	numeric	What is 20 percent of 150?	১৫০ এর ২০ শতাংশ কত?	150 er 20 percent koto?
+holdout2	science	21,9	multi	Which pull of the Moon causes tides, and what does the Moon travel around?	চাঁদের কোন টান জোয়ার-ভাটা ঘটায়, আর চাঁদ কিসের চারদিকে ঘোরে?	chander kon tan joar-bhata ghotay, ar chand kiser chardike ghore?
+holdout2	science	-	out_of_scope	How hot is lava in degrees Celsius?	লাভার তাপমাত্রা কত ডিগ্রি সেলসিয়াস?	lavar tapmatra koto degree celsius?
+holdout2	science	-	out_of_scope	How many bones are there in the human body?	মানুষের দেহে কয়টি হাড় আছে?	manusher dehe koyti har ache?
+holdout2	science	-	out_of_scope	Who wrote the national anthem of Bangladesh?	বাংলাদেশের জাতীয় সংগীত কে লিখেছেন?	bangladesher jatiyo shongit ke likhechen?
+holdout2	science	-	premise	Why do acids taste bitter?	এসিডের স্বাদ কেন তেতো হয়?	acider shad keno teto hoy?
+holdout2	science	-	premise	How does a single fixed pulley halve the force needed to lift a load?	একটি স্থির কপিকল কীভাবে বোঝা তোলার বল অর্ধেক করে?	ekti sthir kopikol kivabe bojha tolar bol ordhek kore?
+holdout2	maths	-	scope	Which is the largest planet?	সবচেয়ে বড় গ্রহ কোনটি?	sobcheye boro groho konti?
+holdout2	p22	-	scope	How many chambers does the heart have?	হৃৎপিণ্ডে কয়টি প্রকোষ্ঠ আছে?	hridpinde koyti prokoshtho ache?
