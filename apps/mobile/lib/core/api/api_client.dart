@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth.dart';
+import '../config/build_profile.dart';
 
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
@@ -433,16 +434,15 @@ const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
 
 /// API origin. Debug builds default to the local dev server on loopback; Android emulators
 /// reach it through `adb reverse tcp:8000 tcp:8000`, because the development backend only
-/// accepts loopback peers. Release builds require an explicit HTTPS origin.
-final apiBaseUrlProvider = Provider<String?>((ref) {
-  if (_configuredBaseUrl.isNotEmpty) {
-    return kReleaseMode && !_configuredBaseUrl.startsWith('https://')
-        ? null
-        : _configuredBaseUrl;
-  }
-  if (kReleaseMode) return null;
-  return 'http://127.0.0.1:8000';
-});
+/// accepts loopback peers. Normal release builds require an explicit HTTPS origin; only the
+/// academic-demo build may use plain HTTP, and only to loopback (build_profile.dart).
+final apiBaseUrlProvider = Provider<String?>(
+  (ref) => resolveApiBaseUrl(
+    _configuredBaseUrl,
+    release: kReleaseMode,
+    academicDemo: academicDemoBuild,
+  ),
+);
 
 /// The HTTP transport; null uses Dio's platform adapter. Tests substitute an in-process one.
 final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);

@@ -4,13 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../config/build_profile.dart';
 import '../content/content_repository.dart';
 import '../content/offline_library.dart';
 import '../photo/photo_questions.dart';
 import '../settings/settings.dart';
 
 /// `--dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099` signs in against the local Firebase
-/// Auth Emulator. Release builds ignore it, so an emulator identity can never reach
+/// Auth Emulator. Normal release builds ignore it, so an emulator identity can never reach
 /// production. No production Firebase project is provisioned yet: without the emulator,
 /// sign-in reports that it is not configured.
 const _emulator = String.fromEnvironment('ADHYAY_AUTH_EMULATOR');
@@ -20,16 +21,14 @@ const _projectId = String.fromEnvironment(
 );
 
 /// The emulator address in use, or null. Only loopback hosts and `demo-` projects qualify,
-/// matching the backend's own emulator rules.
-final ({String host, int port})? authEmulator = () {
-  if (kReleaseMode || !_projectId.startsWith('demo-')) return null;
-  final parts = _emulator.split(':');
-  final port = parts.length == 2 ? int.tryParse(parts[1]) : null;
-  if (port == null || !{'127.0.0.1', 'localhost'}.contains(parts[0])) {
-    return null;
-  }
-  return (host: parts[0], port: port);
-}();
+/// matching the backend's own emulator rules. Release builds ignore it unless they are the
+/// explicitly separate academic-demo build (see core/config/build_profile.dart).
+final ({String host, int port})? authEmulator = resolveAuthEmulator(
+  _emulator,
+  _projectId,
+  release: kReleaseMode,
+  academicDemo: academicDemoBuild,
+);
 
 /// Not a credential. Firebase Installations aborts the app unless the key has the shape of
 /// a Google API key (`A` + 38 word characters); the emulator ignores its value.
@@ -106,7 +105,14 @@ class FirebaseAuthGateway implements AuthGateway {
       ),
     );
     final auth = FirebaseAuth.instanceFor(app: app);
-    await auth.useAuthEmulator(emulator.host, emulator.port);
+    // FlutterFire maps loopback to 10.0.2.2 on Android. The academic-demo build keeps the
+    // literal loopback host: it reaches the emulator through `adb reverse`, which is all its
+    // network policy permits (cleartext to 127.0.0.1/localhost only), on emulators and phones.
+    await auth.useAuthEmulator(
+      emulator.host,
+      emulator.port,
+      automaticHostMapping: !academicDemoBuild,
+    );
     return FirebaseAuthGateway(auth);
   }
 

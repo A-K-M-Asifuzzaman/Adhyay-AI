@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Release builds call the Adhyay API (HTTPS only; cleartext is allowed in debug only). -->
+    <!-- Release builds call the Adhyay API over HTTPS only (res/xml/network_production.xml).
+         The academic-demo build may also use cleartext to the device's own loopback only
+         (network_academic_demo.xml); debug builds keep cleartext for local development. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Adhyay"
+        android:label="${appLabel}"
+        android:networkSecurityConfig="${networkSecurityConfig}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:fullBackupContent="@xml/backup_rules"
