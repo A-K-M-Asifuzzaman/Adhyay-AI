@@ -41,8 +41,8 @@ export ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_review_test
 
 | Field | Entry |
 |---|---|
-| Name, role, independence statement | |
-| Date | |
-| Checks re-run (numbers) | |
-| Findings | |
-| Verdict: approve, approve with conditions, or reject | |
+| Name, role, independence statement | Codex reviewed independently of Claude’s implementation |
+| Date | 4 December 2026 |
+| Checks re-run (numbers) | 100 focused backend tests, 920 saved verifier decisions, 61/61 offline checks and 200 SHA-256 checks. Instructor application pin, health and readiness confirmed. |
+| Findings | [RC3 independent review](../v2/RC3-INDEPENDENT-REVIEW.md) |
+| Verdict: approve, approve with conditions, or reject | Approved for the self-authored extractive academic demo. Live activation still requires a separate owner and quality decision. |
