@@ -1,4 +1,65 @@
 {
+ "current": {
+  "selected_on": "calibration split (development used for diagnosis); holdout2 frozen before any change and run once afterwards",
+  "selection_rule": "highest calibration negative rejection with calibration useful >= 0.90; ties: higher useful, then lower p95 (fixed before the remaining sweep results were read)",
+  "embedder": {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+   "dimensions": 1024,
+   "input_policy": "last-token-512-edu-v1",
+   "device": "cpu"
+  },
+  "reranker": {
+   "model": "BAAI/bge-reranker-v2-m3",
+   "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+   "max_length": 384,
+   "device": "mps when available (float32; scores identical to cpu)",
+   "depth": 6
+  },
+  "gate": {
+   "dense_floor": 0.58,
+   "dense_margin": 0.035,
+   "coverage": 0.55,
+   "rerank_floor": 0.3,
+   "rerank_fallback": 0.05
+  },
+  "banglish": "scored once in a Bangla-script pivot built from the authorized source vocabulary",
+  "premise": "why/how (does|do|did|is|are|was|were) and Bangla কেন/কীভাবে statements checked by claim_check; modal questions excluded; only a rule contradiction blocks",
+  "candidates": {
+   "s2-rerank-f0.3-b0.05": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.97436,
+    "devcal_p95_ms": 861.41
+   },
+   "s2-rerank-f0.5-b0.05": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.94872,
+    "devcal_p95_ms": 720.26
+   },
+   "s2-rerank-f0.5-b0.02": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.94872,
+    "devcal_p95_ms": 764.15
+   },
+   "s2-rerank-f0.7-b0.05": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.92308,
+    "devcal_p95_ms": 792.04
+   },
+   "s2-rerank-f0.5-b0.2": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.89744,
+    "devcal_p95_ms": 1827.54
+   },
+   "s2-rerank-f0.5-b1.0 (no fallback)": {
+    "calibration_rejection": 0.85714,
+    "calibration_useful": 0.89744,
+    "devcal_p95_ms": 3769.17
+   }
+  },
+  "selected": "s2-rerank-f0.3-b0.05"
+ },
+ "codex_e1e674c": {
   "benchmark_sha256": "562d14041d8c1cdb28eb2d2f59f11bb15a2805bc2a7513fd4b41910ea1260536",
   "acceptance_sha256": "0fc88f5a87a08d485003c94d3093231c8d4d51e02b8db9b968b626cc358c0913",
   "model": "Qwen/Qwen3-Embedding-0.6B",
@@ -8,6 +69,12 @@
   "dense_floor": 0.58,
   "dense_margin": 0.035,
   "lexical_coverage": 0.55,
-  "comparators": ["F-01 hash hybrid", "BM25 only", "F-02 hash control", "F-02 Qwen"],
+  "comparators": [
+   "F-01 hash hybrid",
+   "BM25 only",
+   "F-02 hash control",
+   "F-02 Qwen"
+  ],
   "selection": "Balanced policy had the highest extractive coverage at the same negative rejection as selective. Strict only modestly improved rejection and discarded most positives. Final release thresholds are unchanged."
+ }
 }

@@ -155,15 +155,22 @@ async def run(args, db):
             licensed_documents,
         )
 
-        if args.method == "f02-qwen":
+        if args.method in ("f02-qwen", "f02-qwen-rerank"):
             embedder = LocalQwenEmbedder(args.model)
             spec = embedder.spec
         else:
             embedder = HashEmbedder()
             spec = EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
-        gate = Relevance(args.dense_floor, args.margin, args.coverage)
+        gate = Relevance(
+            args.dense_floor, args.margin, args.coverage, args.rerank_floor, args.rerank_fallback
+        )
+        reranker = None
+        if args.method == "f02-qwen-rerank":
+            from services.api.cross_encoder import LocalCrossEncoder
+
+            reranker = LocalCrossEncoder(args.reranker)
         client = QdrantClient(path=str(args.vector_dir)) if args.vector_dir else None
-        candidate = MultilingualRetriever(VersionedIndex(embedder, spec, client), gate)
+        candidate = MultilingualRetriever(VersionedIndex(embedder, spec, client), gate, reranker)
         build_start = perf_counter()
         for _, _, records in library.values():
             await candidate.index.ensure(licensed_documents(records))
@@ -257,6 +264,9 @@ async def run(args, db):
             "dense_floor": args.dense_floor,
             "margin": args.margin,
             "coverage": args.coverage,
+            "rerank_floor": args.rerank_floor if reranker else None,
+            "rerank_fallback": args.rerank_fallback if reranker else None,
+            "reranker": f"{reranker.spec.model}@{reranker.spec.revision}" if reranker else None,
         }
         result["build_seconds"] = round(build_seconds, 2)
         result["index_bytes"] = (
@@ -273,10 +283,15 @@ async def run(args, db):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--method", choices=("baseline", "bm25", "f02-hash", "f02-qwen"), required=True
+        "--method",
+        choices=("baseline", "bm25", "f02-hash", "f02-qwen", "f02-qwen-rerank"),
+        required=True,
     )
     parser.add_argument(
-        "--split", choices=("development", "calibration", "frozen", "holdout2"), nargs="+", required=True
+        "--split",
+        choices=("development", "calibration", "frozen", "holdout2"),
+        nargs="+",
+        required=True,
     )
     parser.add_argument("--blobs", type=Path, required=True)
     parser.add_argument("--model", type=Path)
@@ -284,11 +299,16 @@ def main():
     parser.add_argument("--dense-floor", type=float, default=0.58)
     parser.add_argument("--margin", type=float, default=0.035)
     parser.add_argument("--coverage", type=float, default=0.55)
+    parser.add_argument("--reranker", type=Path)
+    parser.add_argument("--rerank-floor", type=float, default=0.3)
+    parser.add_argument("--rerank-fallback", type=float, default=0.05)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--suite", type=Path, default=SUITE)
     args = parser.parse_args()
-    if args.method == "f02-qwen" and args.model is None:
+    if args.method.startswith("f02-qwen") and args.model is None:
         parser.error("f02-qwen needs a pinned local --model snapshot")
+    if args.method == "f02-qwen-rerank" and args.reranker is None:
+        parser.error("f02-qwen-rerank needs a pinned local --reranker snapshot")
     sources.BLOB_DIR = args.blobs
     with make_sessions(os.environ["ADHYAY_DATABASE_URL"])() as db:
         asyncio.run(run(args, db))

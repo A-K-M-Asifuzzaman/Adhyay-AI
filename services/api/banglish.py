@@ -17,7 +17,8 @@ import os
 import re
 import unicodedata
 from collections import Counter
-from difflib import SequenceMatcher
+from collections.abc import Sequence
+from difflib import SequenceMatcher, get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
@@ -195,6 +196,61 @@ def spelling_score(latin: str, bangla: str) -> float:
 
 LATIN_WORD = re.compile(r"[A-Za-z]+")
 BANGLA_WORD = re.compile(r"[ঀ-৿]+")
+
+# Common Banglish structure words with one standard Bangla spelling. Content words are never
+# listed here: they are matched against the authorized source's own vocabulary instead.
+PIVOT_FUNCTION_WORDS = {
+    "ki": "কী",
+    "kii": "কী",
+    "keno": "কেন",
+    "kivabe": "কীভাবে",
+    "kibhabe": "কীভাবে",
+    "koto": "কত",
+    "koyta": "কয়টি",
+    "koita": "কয়টি",
+    "koyti": "কয়টি",
+    "kon": "কোন",
+    "kothay": "কোথায়",
+    "ar": "আর",
+    "theke": "থেকে",
+    "hoy": "হয়",
+    "na": "না",
+}
+PIVOT_MATCH = 0.75
+
+
+@lru_cache(maxsize=65536)
+def _bangla_phonetic(word: str) -> str:
+    return phonetic(romanize(word))
+
+
+def bangla_pivot(question: str, vocabulary: Sequence[str]) -> str:
+    """A Bangla-script reading of a Banglish question for cross-lingual scoring.
+
+    Each Latin word becomes the closest Bangla word of the authorized source when the spelling
+    match is close enough; otherwise it stays as written. Used only to score candidate passages,
+    never shown to the learner or treated as the learner's words.
+    """
+    index = _phonetic_index(tuple(sorted(set(vocabulary))))
+
+    def substitute(match):
+        word = match[0].lower()
+        if word in PIVOT_FUNCTION_WORDS:
+            return PIVOT_FUNCTION_WORDS[word]
+        if len(word) < 3 or not index:
+            return match[0]
+        close = get_close_matches(phonetic(word), index, n=1, cutoff=PIVOT_MATCH)
+        return index[close[0]] if close else match[0]
+
+    return LATIN_WORD.sub(substitute, question)
+
+
+@lru_cache(maxsize=32)
+def _phonetic_index(words: tuple[str, ...]) -> dict[str, str]:
+    index: dict[str, str] = {}
+    for word in words:  # sorted, so ties resolve the same way every time
+        index.setdefault(_bangla_phonetic(word), word)
+    return index
 
 
 ENGLISH_WORDS = set(

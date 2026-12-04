@@ -203,7 +203,8 @@ async def run(args):
     url = os.environ["ADHYAY_DATABASE_URL"]
     # Separate load DB plus supplied self-authored blobs; the URL must be explicit and local.
     if url != "postgresql+psycopg:///adhyay_f02_load" or not re.fullmatch(
-        r"/(?:private/)?tmp/adhyay-f02\.[A-Za-z0-9]+", os.environ.get("PGHOST", "")
+        r"/(?:private/)?tmp/adhyay-f02\.[A-Za-z0-9]+|.+/Application Support/Adhyay/v2-f02",
+        os.environ.get("PGHOST", ""),
     ):
         raise SystemExit("Refusing to write load data outside the disposable F-02 local database")
     app = create_app(
@@ -214,6 +215,8 @@ async def run(args):
             database_url=url,
             blob_dir=str(args.blobs),
             log_level="ERROR",
+            local_embedding_snapshot=args.embedding_snapshot,
+            local_reranker_snapshot=args.reranker_snapshot,
         ),
         verify_identity,
         MockTutor(),
@@ -268,6 +271,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blobs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    # Optional real local models; without them the hash embedder keeps the run model-free.
+    parser.add_argument("--embedding-snapshot")
+    parser.add_argument("--reranker-snapshot")
     asyncio.run(run(parser.parse_args()))
 
 

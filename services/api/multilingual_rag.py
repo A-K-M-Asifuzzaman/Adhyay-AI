@@ -9,6 +9,7 @@ from time import perf_counter
 
 from services.api.banglish import (
     QUESTION_WORDS,
+    bangla_pivot,
     en_lemma,
     is_banglish,
     recovery_match,
@@ -35,6 +36,7 @@ from services.api.rights import may_retrieve
 from services.api.schemas import Citation
 
 MAX_PASSAGES = 4
+RERANK_DEPTH = 6
 MAX_CONTEXT_BYTES = 12_000
 DENSE_DEPTH = 20
 PARTS = re.compile(
@@ -80,7 +82,10 @@ EXTRA_STOP = {
     "বই",
     "হলে",
 }
-PREMISE = re.compile(r"^(?:why\s+(?:does|do|is|are)|how\s+(?:does|do))\s+", re.I)
+PREMISE = re.compile(r"^(?:why|how)\s+(?:does|do|did|is|are|was|were)\s+", re.I)
+BN_PREMISE_ASK = re.compile(r"\s*(?:কেন|কীভাবে|কিভাবে)(?=\s|$)")
+# Possibility is asked, not asserted: "why can X ...", "X ... পারে, কেন?" state no checkable fact.
+MODAL = re.compile(r"\b(?:can|could|may|might)\b|পার(?:ে|ি|বে|তে)", re.I)
 MEASUREMENT = (
     re.compile(r"\b(?:kilometres?|kilometers?|kilometer|km|কিলোমিটার)\b", re.I),
     re.compile(r"\b(?:litres?|liters?|লিটার)\b", re.I),
@@ -197,6 +202,10 @@ class Relevance:
     dense_floor: float = 0.58
     dense_margin: float = 0.035
     coverage: float = 0.55
+    # With a cross-encoder: the passage must reach `rerank_floor`, or be the legacy gate's own
+    # choice and still reach `rerank_fallback` (romanized questions score low even when right).
+    rerank_floor: float = 0.3  # selected on calibration data (docs/v2/f02/final-policy.json)
+    rerank_fallback: float = 0.05
 
 
 @dataclass(frozen=True)
@@ -235,18 +244,67 @@ def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
 
 
 def explicit_premise(question: str) -> str | None:
-    # Causal questions may contain a checkable premise. Keep free-standing "how" questions
-    # with an interrogative object (e.g. "how does the book add...") outside this shortcut.
-    if question.casefold().startswith(("why does ", "why do ", "why is ", "why are ")):
-        return PREMISE.sub("", question).rstrip(" ?")
+    """The statement a causal or manner question takes for granted, if it states one.
+
+    "Why does X happen?" and "How does X do Y?" presuppose "X happens" / "X does Y"; the Bangla
+    কেন/কীভাবে forms work the same way inside the clause. Only a rule-level contradiction of
+    that statement by the chosen passage blocks it; an unsupported paraphrase never does.
+    """
+    text = normalize_query(question).rstrip(" ?।")
+    if MODAL.search(text):
+        return None
+    if PREMISE.match(text):
+        return PREMISE.sub("", text)
+    if BN_PREMISE_ASK.search(text):
+        statement = BN_PREMISE_ASK.sub("", text).strip()
+        return statement or None
     return None
 
 
-class MultilingualRetriever:
-    def __init__(self, index: VersionedIndex, gate=Relevance()):
-        self.index, self.gate = index, gate
+def admissible(original: str, passage: str, premise_source: str) -> bool:
+    """Checks every answer passage must pass, whichever relevance signal chose it."""
+    # A requested quantity must be present when the question supplies operands, units or
+    # numeric premises. Never silently borrow numbers from another page.
+    operands = set(re.findall(r"\d+", normalize_query(original)))
+    if not operands <= set(re.findall(r"\d+", normalize_query(passage))):
+        return False
+    if any(unit.search(original) and not unit.search(passage) for unit in MEASUREMENT):
+        return False
+    premise = explicit_premise(premise_source)
+    return not (premise and assess(premise, [passage]).verdict == Verdict.CONTRADICTED)
 
-    async def rank(self, original: str, query: str, docs, lexical):
+
+class MultilingualRetriever:
+    def __init__(self, index: VersionedIndex, gate=Relevance(), reranker=None):
+        self.index, self.gate, self.reranker = index, gate, reranker
+
+    async def rank(self, original: str, query: str, docs, lexical, pivot: str | None = None):
+        ranked, legacy = await self._legacy_rank(original, query, docs, lexical)
+        by_id = {d.doc.id: d.doc.text for d in docs}
+        if self.reranker is None or not ranked or not topical(original):
+            if legacy is not None and not admissible(original, by_id[legacy], original):
+                legacy = None
+            return ranked, legacy
+        top = ranked[:RERANK_DEPTH]
+        texts = [by_id[key] for key in top]
+        # Romanized Bangla is scored in its Bangla-script reading: the cross-encoder barely
+        # recognizes the romanized form, and unmatched Latin words stay in the pivot anyway.
+        scores = await self.reranker.score(pivot or original, texts)
+        relevance = dict(zip(top, scores))
+        reranked = sorted(top, key=lambda key: (-relevance[key], top.index(key)))
+        reranked += ranked[RERANK_DEPTH:]
+        best = reranked[0]
+        if relevance[best] >= self.gate.rerank_floor:
+            pick = best
+        elif legacy is not None and relevance.get(legacy, 0.0) >= self.gate.rerank_fallback:
+            pick = legacy
+        else:
+            return reranked, None
+        if not admissible(original, by_id[pick], pivot or original):
+            return reranked, None
+        return reranked, pick
+
+    async def _legacy_rank(self, original: str, query: str, docs, lexical):
         words = topical(original)
         by_id = {d.doc.id: d.doc.text for d in docs}
         scores = lexical.scores(tokens(query))
@@ -276,16 +334,6 @@ class MultilingualRetriever:
         if len(words) == 2 and counts[best] < 2:
             return ranked, None
         if not grounded and not distinct:
-            return ranked, None
-        # A requested quantity must be present when the question supplies operands, units or
-        # numeric premises. Never silently borrow numbers from another page.
-        operands = set(re.findall(r"\d+", normalize_query(original)))
-        if not operands <= set(re.findall(r"\d+", normalize_query(by_id[best]))):
-            return ranked, None
-        if any(unit.search(original) and not unit.search(by_id[best]) for unit in MEASUREMENT):
-            return ranked, None
-        premise = explicit_premise(original)
-        if premise and assess(premise, [by_id[best]]).verdict == Verdict.CONTRADICTED:
             return ranked, None
         return ranked, best
 
@@ -345,14 +393,15 @@ class MultilingualRetriever:
                 # previous student's prose. The candidate scope is already pinned above.
                 if prior and "bind_follow_up" in stages:
                     search = f"{prior[0].page.section_title} {search}"
-                ranking, picked = await self.rank(part, search, docs, lexical)
+                pivot = bangla_pivot(part, vocab) if self.reranker and is_banglish(part) else None
+                ranking, picked = await self.rank(part, search, docs, lexical, pivot)
                 if picked is None and retry_available and (alt != part or len(topical(part)) >= 3):
                     retry_available = False
                     alternate = part if search != part else " ".join(topical(part))
                     if alternate != search:
                         stages.append("retry")
                         attempts += 1
-                        retry_rank, picked = await self.rank(part, alternate, docs, lexical)
+                        retry_rank, picked = await self.rank(part, alternate, docs, lexical, pivot)
                         ranking = rrf([ranking, retry_rank])
                 ranked = rrf([ranked, ranking])
                 if picked is None:

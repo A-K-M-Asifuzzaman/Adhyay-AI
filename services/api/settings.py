@@ -50,6 +50,9 @@ class Settings(BaseModel):
     openai_max_input_tokens: int | None = None
     qdrant_path: str | None = None
     local_embedding_snapshot: str | None = None
+    # Optional pinned local cross-encoder (BAAI/bge-reranker-v2-m3) for reranking and
+    # answerability in the multilingual pipeline; it needs the local embedding snapshot too.
+    local_reranker_snapshot: str | None = None
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.

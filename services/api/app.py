@@ -119,7 +119,16 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
             else EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
         )
         gate = Relevance() if settings.local_embedding_snapshot else Relevance(dense_floor=1.0)
-        app.state.retriever = MultilingualRetriever(VersionedIndex(embedder, spec, client), gate)
+        reranker = None
+        if settings.local_reranker_snapshot:
+            if not settings.local_embedding_snapshot:
+                raise ValueError("The local reranker needs the local embedding snapshot")
+            from services.api.cross_encoder import LocalCrossEncoder
+
+            reranker = LocalCrossEncoder(Path(settings.local_reranker_snapshot))
+        app.state.retriever = MultilingualRetriever(
+            VersionedIndex(embedder, spec, client), gate, reranker
+        )
         app.state.turn_admission = TurnAdmission()
     else:
         app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)

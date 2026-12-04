@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 
@@ -18,6 +19,8 @@ BATCH = 64
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blobs", type=Path, required=True)
+    parser.add_argument("--suite", type=Path, default=SUITE)
+    parser.add_argument("--split", nargs="+", default=["calibration"])
     args = parser.parse_args()
     sources.BLOB_DIR = args.blobs
     with make_sessions(os.environ["ADHYAY_DATABASE_URL"])() as db:
@@ -26,10 +29,8 @@ def main():
             d.doc.text for _, _, evidence in library.values() for d in licensed_documents(evidence)
         ]
     queries = [
-        normalize_query(q["question"]) for q in questions(SUITE) if q["split"] == "calibration"
+        normalize_query(q["question"]) for q in questions(args.suite) if q["split"] in args.split
     ]
-    if len(passages) > BATCH or len(queries) > BATCH:
-        raise SystemExit("The benchmark snapshot no longer fits the approved preflight layout")
     out = {}
     for model in MODELS:
         p, q = (sum(count_tokens(item, model) for item in batch) for batch in (passages, queries))
@@ -38,10 +39,10 @@ def main():
             "queries": len(queries),
             "document_tokens": p,
             "query_tokens": q,
-            "requests": 2,
+            "requests": math.ceil(len(passages) / BATCH) + math.ceil(len(queries) / BATCH),
             "cold_cost_usd_at_catalogue_price": str(cost(model, p + q, 0)),
         }
-    print(json.dumps(out, indent=2))
+    print(json.dumps({"split": args.split, "suite": str(args.suite)} | out, indent=2))
 
 
 if __name__ == "__main__":
