@@ -1,12 +1,13 @@
 # Independent review handoff (single entry point)
 
-**Approval: PENDING.** Everything listed here was built and self-checked by Claude, an AI coding assistant. None of it is independent. The reviewer must have had no part in the implementation.
+**Approval: PENDING.** The academic release is otherwise complete; independent approval is still required before any live AI activation. Everything listed here was built and self-checked by Claude, an AI coding assistant. None of it is independent. The reviewer must have had no part in the implementation.
 
 | Item | Value |
 |---|---|
 | Repository | Private GitHub repository; local clone `Adhyay-AI-publish` |
 | Branch to review | `feature/phase-e-03-academic-release` (built on E-02, E-01 and QA-01-R5) |
-| Final implementation commit | `f1d588c7af898288a0d2d491dff4dc40a681c737`; later commits are documentation only |
+| **Release candidate** | Local tag `academic-release-rc1` (not pushed) on branch `feature/phase-e-03-academic-release`. Its last code-changing commit is `16ad602` (signing tooling for the academic-demo APK). The previous code commit, `f1d588c7af898288a0d2d491dff4dc40a681c737`, is what the E-03 suites ran against; `16ad602` changes only the Gradle signing-password source and adds two release scripts |
+| Shareable copy | Sanitised snapshot `Adhyay-AI-Final-Delivery/review/adhyay-academic-release-rc1.tar.gz` (made with `scripts/privacy/release-snapshot.sh`; its scan passes) |
 | Frozen evaluation | Final set `docs/qa-01-r4/evidence/r4_final_eval.jsonl` (SHA-256 `8f3499d6…d8a4`), freeze `4a2e3b1`, run once at `9e785e1`. **Consumed: do not re-run with paid calls** |
 
 ## Reproduce (no paid calls)

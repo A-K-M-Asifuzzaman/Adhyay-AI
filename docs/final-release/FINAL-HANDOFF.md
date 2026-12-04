@@ -1,0 +1,54 @@
+# Final academic release handoff (4 Dec 2026)
+
+**Status: `ACADEMIC_RELEASE_READY_PENDING_TEAM_ACTIONS`**
+
+The application, the signed academic-demo APK, the stabilised instructor demo and the academic materials are complete. What remains needs real people: team information and contributions, the Figma file and its link, a physical-phone run, instructor confirmations and the independent review. Live AI stays **off**.
+
+## Where everything is
+
+| Artefact | Location | Notes |
+|---|---|---|
+| Delivery folder (outside Git) | `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-Final-Delivery/` | Index in its `README.md` |
+| Signed academic-demo APK | `…Final-Delivery/apk/adhyay-v1.0.0-2-academic-demo-api8016-signed.apk` | SHA-256 `8d2a0ebc9b418c01d5e118239de85f4e8392636405e0ab260fc997d58202f426`; team-signed; install steps in `apk/INSTALL.md` |
+| Final report | `docs/report/Adhyay-CSE464-Final-Report.pdf` and `.docx` (copied to `…/report/`) | 16 pages: title page plus 15. 13 placeholder lines remain for team, instructor and links |
+| Screenshots | `docs/screenshots/e03-android-academic-demo/` (22), `…/evidence/signed-apk-journey/` (13, the exact signed APK), `…/evidence/ios-simulator/` (8 iPhone simulator screens, Bangla, bundled demo book) | Aurora Forest, current build |
+| Architecture and database diagrams | `docs/report/figures/architecture.png`, `er-diagram.png`; Mermaid in `docs/data-model.md` | Generated from the code |
+| Figma assembly package | `docs/design/figma/` (copied to `…/design/figma/`) | `DESIGN-SPECIFICATION.md` §9 gives the assembly order. **No Figma file or link exists yet** |
+| Seven-minute demo script | `docs/course/demo-script-7min.md` | |
+| Viva: 33 questions and answers | `docs/course/viva-qa.md` | |
+| Team tasks and contribution checklist | `docs/course/TEAM-TASKS.md` | Acceptance criteria per kind of work |
+| Demo launcher | `Adhyay-AI-Instructor-Demo/START_ADHYAY_DEMO.command` (STOP and CHECK beside it) | Runtime note: `FINAL-RELEASE-RUNTIME-NOTE.md` |
+| Independent review entry point | `docs/phase-e-03/INDEPENDENT-REVIEW-HANDOFF.md` | Release candidate: tag `academic-release-rc1`; sanitised snapshot in `…/review/` |
+| Live activation procedure | `docs/phase-e-03/LIVE-ACTIVATION-PREFLIGHT.md` | Gated; off |
+
+## Test results
+
+| Check | Result |
+|---|---|
+| Backend (at `f1d588c`; `16ad602` touched only Android signing and scripts) | 840 passed |
+| Flutter (same) | 703 passed, 4 opt-in live tests skipped |
+| Offline R5 evidence checker | 61/61 |
+| Signed APK | Signature, identity, network policy and no-secrets checks pass; device journey passes (sign-in, library, reader, PDF page, AI Teacher, practice, server grading, profile, sign-out) on the Android 16 emulator |
+| Instructor demo after migration | Ready; 0 native libraries from the external SSD; `kill -9` recovered in 6 s; data and APK checksum unchanged |
+
+## Known limitations (also in the report, §14)
+
+- Retrieval can surface an unrelated passage for some out-of-scope questions ("Why is the sky blue?").
+- Practice questions exist only for Water changes.
+- Rule-layer false rejections remain (Bangla number words, synonyms).
+- NCTB permission is pending.
+- The evaluation sets are small and self-authored, with no independent or teacher review yet.
+- No physical-phone test.
+- One integration-test step is stale: the iOS reader journey still taps the old "Night Sky" theme, so it fails at its last step (the app is fine; the test needs updating).
+- The external SSD disconnects intermittently. The demo's API survives, but its supervisor does not: double-click STOP, then START.
+
+## Remaining human actions
+
+1. **Team:** names, roles and IDs; individual contributions with links to their own pull requests; reviewed pull requests; peer evaluation (`TEAM-TASKS.md`).
+2. **Team:** build the Figma file from the package and share the real View link.
+3. **Team:** physical-phone run with `apk/INSTALL.md` §3b, recorded in the checklist.
+4. **Owner or instructor:** instructor name, submission date and the three instructor confirmations in the report; then rebuild the PDF.
+5. **Owner:** publish the APK (for example, a GitHub Release, once the history question is decided) and put the link in the report.
+6. **Owner:** the history decision before any push (`docs/phase-e-02/REPOSITORY-PRIVACY-REPORT.md`).
+7. **Independent reviewer:** `INDEPENDENT-REVIEW-HANDOFF.md`. Required before live AI.
+8. *(Optional, after 7)* Live AI smoke test with its own spending approval.
