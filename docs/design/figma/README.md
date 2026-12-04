@@ -11,4 +11,4 @@
 | `screens/<flow>/<screen>__<variant>.png`, `screens/index.json` | 74 reviewed golden renders: phone Day and Night, 320 pt at 200% text, landscape at 200% text, tablet | `python3 apps/mobile/tool/figma/export_design_package.py` |
 | [FIGMA-DELIVERY-CHECKLIST.md](FIGMA-DELIVERY-CHECKLIST.md) | What the finished file must contain for §7.2 | — |
 
-The earlier Jamdani tokens and motif vectors (`tokens/jamdani.*`, `vectors/`) were removed in Phase E-02: the app no longer draws those motifs. They remain in Git history.
+The old Jamdani token files and the woven-band and hero-field vectors were removed in Phase E-02, because the app no longer draws them (they remain in Git history). **Correction (Phase E-03):** the diamond knot *is* still drawn, as the section markers in the chapter list and the stops on the Home map. Its current vectors, in Aurora colours, are `vectors/diamond-knot-{current,other}-{day,night}.svg`.

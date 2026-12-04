@@ -123,6 +123,7 @@ Inter is used for Latin text, with Noto Sans Bengali as its fallback for Bangla;
 | Demo notice and badge | `shared/widgets/notices.dart` | Collapsed and expanded |
 | Section header and tile | `shared/widgets/section_header.dart`, `section_tile.dart` | — |
 | Hero panel | `shared/widgets/jamdani.dart` (`HeroPanel`) | Sign-in and result heroes |
+| Diamond-knot marker | `shared/widgets/section_tile.dart`, `features/home/presentation/atlas_map.dart` | Current (`accent` fill) and other (`surface` fill), `textPrimary` outline 1.6; vectors in `vectors/diamond-knot-*.svg` |
 | Navigation | `design/aurora/aurora_navigation.dart` | Bar (phone), rail (wide) |
 | Glass panel, glass button, icon button, pressable | `design/aurora/aurora_glass.dart` | Default, raised |
 | Subject card, book card, stat card, chart card, progress ring | `design/aurora/aurora_content.dart`, `aurora_data.dart` | — |

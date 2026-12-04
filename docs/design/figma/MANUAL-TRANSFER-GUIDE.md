@@ -1,6 +1,6 @@
 # Building the Adhyay Figma file (manual steps for the team)
 
-> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (diamond knot, woven band, diamond tally, marigold/indigo), follow the specification instead: those motifs are no longer drawn by the app.
+> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (woven band, diamond tally, hero diamond field, marigold/indigo colours), follow the specification instead: the app no longer draws those. The diamond knot is still used for section and map markers (`vectors/diamond-knot-*`, Aurora colours).
 
 CSE 464 §7.2 requires a **real Figma file with a shareable View link**, containing:
 

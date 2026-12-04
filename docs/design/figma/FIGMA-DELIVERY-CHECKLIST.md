@@ -1,6 +1,6 @@
 # Figma delivery checklist (CSE 464 §7.2)
 
-> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (diamond knot, woven band, diamond tally, marigold/indigo), follow the specification instead: those motifs are no longer drawn by the app.
+> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (woven band, diamond tally, hero diamond field, marigold/indigo colours), follow the specification instead: the app no longer draws those. The diamond knot is still used for section and map markers (`vectors/diamond-knot-*`, Aurora colours).
 
 **Figma file status: NOT CREATED.** A team member creates the file in their own Figma account with this checklist, the [transfer guide](MANUAL-TRANSFER-GUIDE.md) and the [specification](README.md).
 
@@ -121,6 +121,7 @@ Use instant transitions: the app honours reduced motion.
 - [ ] Tokens imported (Tokens Studio), giving a Day and Night variable collection.
 - [ ] 13 text styles and the `ink-shadow` effect created.
 - [ ] The `AnswerKindNote` component with its four variants (see `DESIGN-SPECIFICATION.md §6`).
+- [ ] The diamond-knot marker component (current and other, Day and Night) from `vectors/diamond-knot-*.svg`.
 - [ ] Components in §3 built with variants and auto layout.
 - [ ] 14 phone frames in Day; the same 14 in Night (switch the variable mode, then fix anything that does not follow).
 - [ ] Tablet frames (at least Teacher and Source page in landscape).
