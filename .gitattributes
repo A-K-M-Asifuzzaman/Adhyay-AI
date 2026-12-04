@@ -2,3 +2,6 @@
 apps/mobile/assets/fonts/*-OFL.txt -whitespace
 # Source checksums identify exact original PDF bytes on every platform.
 services/api/fixtures/*.pdf binary
+# Release snapshots (git archive) carry the sanitised R5 live-run records only; the original,
+# with per-answer amounts, stays in history and in the owner's private evidence store.
+docs/qa-01-r5/evidence/e3-records.json export-ignore
