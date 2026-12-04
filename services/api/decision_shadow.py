@@ -15,12 +15,18 @@ from pydantic import SecretStr
 from services.api.ai_ledger import Ledger
 from services.api.openai_tutor import BudgetExceeded
 
+# Verified against docs.typesafe.ai (models, api/system-one, api/errors) on 4 Dec 2026:
+# POST /v1/systemone with a bearer key; jev-1.14.0 is the current release (alias jev-latest);
+# input is billed at USD 0.042 per million tokens, output is free; default context 64k tokens.
+PROCESSOR = "typesafe"  # the processor a third_party_ai grant must name before excerpts are sent
 JEV_ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 JEV_MODELS_URL = "https://api.typesafe.ai/v1/models"
 JEV_MODEL = "jev-1.14.0"
 JEV_MAX_BILLABLE_INPUT = 65_536  # use the published default-context bound, not an OpenAI tokenizer
 JEV_STANDARD_INPUT_MTOKEN_USD = Decimal("0.042")
 MAX_PAYLOAD_BYTES = 12_000
+RETRYABLE = {429, 529}  # documented as not processed: retry once after a short, bounded delay
+MAX_RETRY_DELAY_S = 2.0
 
 
 def jev_price(model, input_tokens, _output_tokens):
@@ -79,6 +85,14 @@ class Observation:
 
 class DecisionProvider(Protocol):
     async def observe(self, case: DecisionCase) -> Observation: ...
+
+
+def retry_delay(response: httpx.Response) -> float:
+    """The server's retry-after, bounded; a short default when absent or unreadable."""
+    try:
+        return min(max(float(response.headers.get("retry-after", "1")), 0.0), MAX_RETRY_DELAY_S)
+    except ValueError:
+        return 1.0
 
 
 def probability(value) -> bool:
@@ -141,16 +155,21 @@ class JevShadowProvider:
                 once=True,
             )
             with allowance.charge(JEV_MODEL, JEV_MAX_BILLABLE_INPUT, 0) as settle:
-                async with asyncio.timeout(5):
-                    response = await self.client.post(
-                        JEV_ENDPOINT,
-                        content=payload,
-                        follow_redirects=False,
-                        headers={
-                            "Authorization": f"Bearer {self.key.get_secret_value()}",
-                            "Content-Type": "application/json",
-                        },
-                    )
+                async with asyncio.timeout(5 + MAX_RETRY_DELAY_S + 5):
+                    for attempt in (1, 2):
+                        response = await self.client.post(
+                            JEV_ENDPOINT,
+                            content=payload,
+                            follow_redirects=False,
+                            headers={
+                                "Authorization": f"Bearer {self.key.get_secret_value()}",
+                                "Content-Type": "application/json",
+                            },
+                            timeout=5,
+                        )
+                        if response.status_code not in RETRYABLE or attempt == 2:
+                            break
+                        await asyncio.sleep(retry_delay(response))
                     response.raise_for_status()
                     if len(response.content) > 128_000:
                         raise ValueError("Oversized decision response")
