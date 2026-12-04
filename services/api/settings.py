@@ -33,7 +33,7 @@ class Settings(BaseModel):
     openai_model: str = "gpt-5.4-mini"
     openai_embedding_model: str = "text-embedding-3-small"
     # Claim verification for generated answers (QA-01-R4): "rules" is free and offline; "hybrid"
-    # adds a paid semantic check of each generated claim (OpenAI), under the same monthly cap.
+    # adds a paid semantic check of each generated claim (OpenAI), only inside live answers.
     claim_verifier: Literal["rules", "hybrid"] = "rules"
     openai_verifier_model: str = "gpt-5.4-mini"
     openai_monthly_cap_usd: Decimal | None = None
@@ -42,7 +42,8 @@ class Settings(BaseModel):
     live_activation: Literal["off", "approved"] = "off"
     independent_review_ref: str | None = None
     openai_total_cap_usd: Decimal | None = None
-    # Per learner session: the learner's spend over the last 24 h (server-defined; see ai_ledger).
+    # Per-learner rolling 24-hour limit (historically named "session"): the learner's spend over
+    # the last 24 hours, whatever their client sessions (server-defined; see ai_ledger).
     openai_session_cap_usd: Decimal | None = None
     ai_answers_per_learner_per_day: int | None = None
     ai_concurrent_answers: int | None = None
@@ -82,8 +83,11 @@ class Settings(BaseModel):
             )
         if self.tutor == "openai" and self.retrieval != "hybrid":
             raise ValueError("The OpenAI tutor needs hybrid retrieval")
-        if self.tutor == "openai":
-            self.live_limits()  # every live answer must be bounded before the app starts
+        if paid:
+            # RC3: every paid path (generation, claim verification, embeddings) needs the full
+            # live gate: activation, an independent review reference and every limit. Embeddings
+            # never pass it (live answers use the evaluated hash embedder).
+            self.live_limits()
         return self
 
     def live_limits(self):

@@ -95,7 +95,7 @@ Students cite the page number printed on the page, as in "10 no page 2 no math" 
   - A failed call keeps its reservation.
   - An exhausted usage cap returns `429 quota_exceeded`.
 - **Settings:**
-  - `ADHYAY_TUTOR=openai` and `ADHYAY_EMBEDDER=openai` both require `ADHYAY_OPENAI_API_KEY` and a positive `ADHYAY_OPENAI_MONTHLY_CAP_USD`.
+  - Every paid path (`ADHYAY_TUTOR=openai`, `ADHYAY_CLAIM_VERIFIER=hybrid`, `ADHYAY_EMBEDDER=openai`) requires `ADHYAY_OPENAI_API_KEY` and the full live gate (`Settings.live_limits`: activation, an independent review reference and every spending limit). Since RC3 the paid embedder is refused in the app: live answers use the evaluated hash embedder.
   - Models without verified usage metering are refused.
   - A key set without an OpenAI feature is refused.
 
@@ -107,7 +107,7 @@ Students cite the page number printed on the page, as in "10 no page 2 no math" 
 - **Retrieval metrics:** recall@1/4/10 and MRR for BM25, dense and hybrid.
 - **Gate:** abstention on the off-topic questions.
 - **Answers:** the share answered, the verifier pass rate, the share of citations on gold pages, and abstention on negatives.
-- **Modes:** paid modes refuse to start without a key and `--cap-usd`.
+- **Modes:** free and offline only. The tool reads NCTB books without a rights check, so since RC3 it has no paid mode.
 
 ## Consequences
 

@@ -1,24 +1,20 @@
 """Reproducible retrieval and answer-quality evaluation on OCR'd NCTB books.
 
-    python -m services.ingestion.evaluate --data DIR [--gold FILE] [--tutor extractive|openai]
+    python -m services.ingestion.evaluate --data DIR [--gold FILE]
 
-Retrieval (free, deterministic): BM25, dense (HashEmbedder unless --embedder openai), and the
+Retrieval (free, deterministic): BM25, dense (HashEmbedder), and the
 hybrid RRF ranker, scored by recall@k and MRR against gold pages; plus the abstention gate on
 off-topic questions. Scope is one whole book, as a learner's scope would be.
 
-Answer quality: each question's top-k passages go to a tutor. `extractive` (default, free) is a
-deterministic stand-in that quotes the top passage, so its numbers measure the pipeline, not a
-model. `openai` makes paid calls and refuses to start without --cap-usd; it uses an in-process
-budget for that run only.
+Answer quality: each question's top-k passages go to a deterministic stand-in tutor that quotes
+the top passage, so its numbers measure the pipeline, not a model. The tool is free and offline:
+it has no rights check, so it never sends book text to a paid provider (RC3).
 """
 
 import argparse
 import asyncio
 import json
-import os
 import re
-from contextlib import contextmanager
-from decimal import Decimal
 from pathlib import Path
 
 from services.api.grounding import supported_by
@@ -35,26 +31,6 @@ from services.api.retrieval import (
 from services.ingestion.nctb import chunks
 
 GOLD = Path(__file__).parent / "eval" / "c6-science.json"
-
-
-class RunBudget:
-    """Cap for one evaluation run (the app uses the PostgreSQL ledger instead)."""
-
-    def __init__(self, cap: Decimal):
-        self.cap, self.spent = cap, Decimal(0)
-
-    @contextmanager
-    def charge(self, model, input_tokens, max_output_tokens):
-        from services.api.openai_tutor import BudgetExceeded, cost
-
-        reserved = cost(model, input_tokens, max_output_tokens)
-        if self.spent + reserved > self.cap:
-            raise BudgetExceeded(model)
-        self.spent += reserved
-        actual = []
-        yield lambda i, o: actual.append(cost(model, i, o))
-        if actual:
-            self.spent += actual[-1] - reserved
 
 
 class Extractive:
@@ -229,35 +205,12 @@ def main(argv=None) -> None:
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--gold", type=Path, default=GOLD)
     p.add_argument("--k", type=int, default=4)
-    p.add_argument("--tutor", choices=["extractive", "openai"], default="extractive")
-    p.add_argument("--embedder", choices=["hash", "openai"], default="hash")
-    p.add_argument("--model", default="gpt-5.4-mini")
-    p.add_argument("--embedding-model", default="text-embedding-3-small")
-    p.add_argument("--cap-usd", type=Decimal)
     p.add_argument("--out", type=Path)
     p.add_argument("--overlap", type=int, default=0)
     a = p.parse_args(argv)
-    paid = a.tutor == "openai" or a.embedder == "openai"
-    if paid and (
-        a.cap_usd is None or a.cap_usd <= 0 or not os.environ.get("ADHYAY_OPENAI_API_KEY")
-    ):
-        raise SystemExit("paid evaluation needs ADHYAY_OPENAI_API_KEY and a positive --cap-usd")
-    budget = RunBudget(a.cap_usd or Decimal(0))
-    key = os.environ.get("ADHYAY_OPENAI_API_KEY", "")
-    if a.embedder == "openai":
-        from services.api.retrieval import OpenAIEmbedder
-
-        embedder = OpenAIEmbedder(key, a.embedding_model, budget)
-    else:
-        embedder = HashEmbedder()
-    if a.tutor == "openai":
-        from services.api.openai_tutor import OpenAITutor
-
-        tutor = OpenAITutor(key, a.model, budget)
-    else:
-        tutor = Extractive()
-    report = asyncio.run(evaluate(a.data, a.gold, tutor, embedder, a.k, a.overlap))
-    report["spent_usd"] = str(budget.spent)
+    # Free only: this tool reads OCR'd NCTB books and has no rights check, so it never sends
+    # their text to a paid provider (paid evaluation runs through rights-checked tools only).
+    report = asyncio.run(evaluate(a.data, a.gold, Extractive(), HashEmbedder(), a.k, a.overlap))
     text = json.dumps(report, ensure_ascii=False, indent=1)
     if a.out:
         a.out.write_text(text + "\n")

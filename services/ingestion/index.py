@@ -24,6 +24,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -272,8 +273,12 @@ def main(argv=None) -> None:
     if a.embedder == "hash":
         embedder, dim = HashEmbedder(), HashEmbedder().dim
     else:
-        if not a.ledger_url or not a.cap_usd or a.cap_usd <= 0:
+        if not a.ledger_url:
             raise SystemExit("paid indexing needs --ledger-url and a positive --cap-usd")
+        from services.ingestion.spending import authorized_cap
+
+        # Explicit owner activation, as for every other paid tool: no ceiling, no paid call.
+        a.cap_usd = authorized_cap(a.cap_usd, "ADHYAY_INDEX_APPROVED_CAP_USD", os.environ)
         if not a.database_url:
             raise SystemExit("sending text to an external embedder needs --database-url")
         from services.api.db import make_sessions
