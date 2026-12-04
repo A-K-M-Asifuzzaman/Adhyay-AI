@@ -54,7 +54,7 @@ def statistics(values):
     )
 
 
-async def load_stage(client, count, tag, scope):
+async def load_stage(client, count, tag, scope, expected_page):
     ready = asyncio.Event()
     requests, turn_ms, queue_ms, rag_ms = [], [], [], []
 
@@ -119,7 +119,7 @@ async def load_stage(client, count, tag, scope):
             identity,
             path,
             [row["id"] for row in history] == [event_id],
-            bool(citations) and all(c["source_page_id"] == scope["page_id"] for c in citations),
+            bool(citations) and all(c["source_page_id"] == expected_page for c in citations),
         )
 
     start = perf_counter()
@@ -224,7 +224,10 @@ async def run(args):
     with make_sessions(url)() as db:
         r, chapters, records = authorized_books(db)["en"]
         page = next(e.page.id for e in records if e.page.printed_page_label == "2")
-        scope = scope_for(r, [chapters[0].id]).model_copy(update={"page_id": page}).model_dump()
+        scope = scope_for(r, [chapters[0].id])
+        if not args.chapter_scope:  # page scope: one passage to score; chapter: the full shortlist
+            scope = scope.model_copy(update={"page_id": page})
+        scope = scope.model_dump()
     active = peak = 0
     lock = Lock()
     pool = app.state.sessions.kw["bind"].pool
@@ -249,7 +252,7 @@ async def run(args):
         ) as cli:
             for count in SIZES:
                 peak = active
-                results = await load_stage(cli, count, uuid4().hex[:8], scope)
+                results = await load_stage(cli, count, uuid4().hex[:8], scope, page)
                 out.append(results | {"peak_db_connections_in_use": peak})
         ledger = await test_ledger(app.state.sessions)
     result = {"workload": out, "ledger": ledger}
@@ -274,6 +277,7 @@ def main():
     # Optional real local models; without them the hash embedder keeps the run model-free.
     parser.add_argument("--embedding-snapshot")
     parser.add_argument("--reranker-snapshot")
+    parser.add_argument("--chapter-scope", action="store_true")
     asyncio.run(run(parser.parse_args()))
 
 

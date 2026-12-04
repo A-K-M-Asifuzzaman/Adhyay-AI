@@ -13,12 +13,8 @@
   "bn": false
  },
  "estimated_input_tokens_sendable": 7523,
- "expected_cost_usd": "0.000316",
- "maximum_cost_usd": "0.214696",
  "with_typesafe_grant": {
-  "cases": 318,
-  "expected_cost_usd": "0.002368",
-  "maximum_cost_usd": "0.875299"
+  "cases": 318
  },
  "manifest": [
   {

@@ -73,6 +73,9 @@ def disabled(_: Annotated[Principal, Depends(current_principal)]):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    warm = getattr(getattr(app.state, "retriever", None), "warm", None)
+    if warm is not None:
+        await warm()  # load local models before the first learner asks (cold start ~10 s)
     yield
     app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
     if app.state.firebase_verifier is not None:

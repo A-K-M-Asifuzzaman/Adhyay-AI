@@ -17,7 +17,7 @@ from services.api.openai_tutor import BudgetExceeded
 
 # Verified against docs.typesafe.ai (models, api/system-one, api/errors) on 4 Dec 2026:
 # POST /v1/systemone with a bearer key; jev-1.14.0 is the current release (alias jev-latest);
-# input is billed at USD 0.042 per million tokens, output is free; default context 64k tokens.
+# input tokens are billed (output is free; rate below); default context 64k tokens.
 PROCESSOR = "typesafe"  # the processor a third_party_ai grant must name before excerpts are sent
 JEV_ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 JEV_MODELS_URL = "https://api.typesafe.ai/v1/models"

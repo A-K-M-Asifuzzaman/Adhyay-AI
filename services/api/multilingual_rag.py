@@ -278,6 +278,14 @@ class MultilingualRetriever:
     def __init__(self, index: VersionedIndex, gate=Relevance(), reranker=None):
         self.index, self.gate, self.reranker = index, gate, reranker
 
+    async def warm(self) -> None:
+        """Load the local models with a fixed, content-free input."""
+        embed = getattr(self.index.embedder, "embed_queries", None)
+        if embed is not None:
+            await embed(["warm-up"])
+        if self.reranker is not None:
+            await self.reranker.score("warm-up", ["warm-up"])
+
     async def rank(self, original: str, query: str, docs, lexical, pivot: str | None = None):
         ranked, legacy = await self._legacy_rank(original, query, docs, lexical)
         by_id = {d.doc.id: d.doc.text for d in docs}

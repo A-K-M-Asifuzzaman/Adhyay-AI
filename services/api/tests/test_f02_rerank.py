@@ -123,3 +123,22 @@ def test_the_cross_encoder_requires_a_pinned_local_snapshot(tmp_path):
     pinned.mkdir()
     (pinned / "model.safetensors").write_bytes(b"")
     assert LocalCrossEncoder(pinned).spec.revision == "a" * 40
+
+
+def test_one_learner_cannot_hold_two_tutor_slots():
+    from services.api.responses import ApiError
+    from services.api.turn_admission import TurnAdmission
+
+    async def run():
+        gate = TurnAdmission(active=2, queued=2, wait_seconds=1)
+        async with gate.slot("learner-a"):
+            with pytest.raises(ApiError, match="previous question"):
+                async with gate.slot("learner-a"):
+                    pytest.fail("a second concurrent turn for the same learner")
+            async with gate.slot("learner-b"):
+                assert gate.by_learner == {"learner-a": 1, "learner-b": 1}
+        assert gate.by_learner == {} and gate.pending == 0
+        async with gate.slot("learner-a"):
+            pass
+
+    asyncio.run(run())

@@ -4,7 +4,7 @@ Default is a dry run: it builds the decision cases, checks source rights, and wr
 manifest with each case's fingerprint, size and cost bound. Nothing is sent.
 
     python -m scripts.eval.f02_jev_shadow --rule-run A.json --local-run B.json \\
-        --out manifest.json [--mock | --run --cap USD --max-requests N --key-file F \\
+        --out manifest.json [--mock | --run --cap AMOUNT --max-requests N --key-file F \\
         --approved manifest.json]
 
 A (`--rule-run`) and B (`--local-run`) are f02_retrieval outputs over the same questions.
@@ -244,13 +244,7 @@ def main():
         "excerpt_cases_blocked_by_rights": len(blocked),
         "excerpt_processor_granted": allowed,
         "estimated_input_tokens_sendable": sum(r["estimated_tokens"] for r in rows),
-        "expected_cost_usd": str(expected.quantize(Decimal("0.000001"))),
-        "maximum_cost_usd": str(maximum.quantize(Decimal("0.000001"))),
-        "with_typesafe_grant": {
-            "cases": len(cases),
-            "expected_cost_usd": str(expected_all.quantize(Decimal("0.000001"))),
-            "maximum_cost_usd": str(maximum_all.quantize(Decimal("0.000001"))),
-        },
+        "with_typesafe_grant": {"cases": len(cases)},
         "manifest": rows,
     }
     observed = {}
@@ -266,6 +260,20 @@ def main():
     if observed:
         latencies = [o["latency_ms"] for o in observed.values()]
         result["latency_ms_median"] = round(statistics.median(latencies), 2)
+    # Amounts never go into files (project rule): print them for the owner only.
+    print(
+        "costs (console only): expected",
+        expected.quantize(Decimal("0.000001")),
+        "worst case",
+        maximum.quantize(Decimal("0.000001")),
+        "| with typesafe grant: expected",
+        expected_all.quantize(Decimal("0.000001")),
+        "worst case",
+        maximum_all.quantize(Decimal("0.000001")),
+        file=sys.stderr,
+    )
+    for row in observed.values():
+        row.pop("cost_usd", None)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "manifest"}, indent=1))
 
