@@ -16,8 +16,8 @@ Every step below is a step of `docs/demo/runbook.md` that was verified on the em
 | 1:30 | Reader: section text beside the original page; pinch to zoom (5) | "Printed page numbers differ from PDF pages; we map them, so a citation opens the page the student sees in class." |
 | 2:15 | AI Teacher: "Describe the two changes of state." (6–7) | "Retrieval finds the passages; each sentence carries a numbered citation. This build shows prepared textbook answers, labelled as such." |
 | 3:00 | Tap a source: printed page label, "quote matches this page exactly", highlighted span (8) | "The quote is checked character for character against the stored page before it is shown." |
-| 3:30 | Ask "Why is the sky blue?" (9–10) | "Not in the book, so it refuses instead of guessing; no model is called." |
-| 4:00 | Practice: start, answer, submit, result (11–12) | "Graded on the server; the answer key never reaches the phone." |
+| 3:30 | Ask "Who won the last cricket world cup?" (9–10) | "Not in the book, so it refuses instead of guessing; no model is called." Do **not** use "Why is the sky blue?" on the Science and Maths book: in extractive mode, the word "sky" pulls up the water-cycle page (seen on 4 Dec 2026). |
+| 4:00 | Practice on the **Water changes** book (only that book has practice questions): start, answer, review, submit, result (11–12) | "Graded on the server; the answer key never reaches the phone." |
 | 5:00 | Progress (13) | "Counts of what was read and practised: not a claim of mastery." |
 | 5:30 | Download, stop the API, reopen the page offline (14–15) | "Offline reading is our local-storage native feature; the camera is the second one." |
 | 6:15 | Close: architecture in one breath, then the limits | "Flutter, FastAPI, PostgreSQL, hybrid retrieval and a checked live mode that is built but off pending independent review. Content is self-authored; NCTB books wait for permission." |
