@@ -13,8 +13,10 @@ git archive --worktree-attributes --format=tar.gz -o "$OUT" "$REF" || exit 2
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 tar -xzf "$OUT" -C "$TMP"
 fail=0
-check() { # label, grep -E pattern
-  local hits; hits="$(grep -rIlE "$2" "$TMP" 2>/dev/null | sed "s|$TMP/||" | grep -v '^scripts/privacy/' | head -5)"
+ALLOW="$(dirname "$0")/snapshot-allowlist.txt"
+check() { # label, grep -E pattern; reviewed fragments in snapshot-allowlist.txt are not findings
+  local hits; hits="$(grep -rInE "$2" "$TMP" 2>/dev/null | grep -v -F -f <(grep -v '^#' "$ALLOW") |
+    sed "s|$TMP/||" | grep -v '^scripts/privacy/' | cut -d: -f1 | sort -u | head -5)"
   if [ -n "$hits" ]; then echo "FAIL $1:"; echo "$hits" | sed 's/^/  /'; fail=1; else echo "PASS $1"; fi
 }
 [ -e "$TMP/docs/qa-01-r5/evidence/e3-records.json" ] && { echo "FAIL unsanitised R5 records included"; fail=1; } \
