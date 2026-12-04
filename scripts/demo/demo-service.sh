@@ -16,6 +16,14 @@
 # - One start at a time (lock directory with holder PID; stale locks are cleared).
 # - Never re-import content into an existing database; a missing or altered PDF is reported.
 #
+# Phase E-03 (opt-in, nothing persistent is installed):
+# - ADHYAY_DEMO_VENV=<dir on the internal disk>: the Python environment lives there instead of
+#   in the repository (`uv` UV_PROJECT_ENVIRONMENT). Native libraries are memory-mapped from
+#   it; the API crashed twice with SIGBUS on a file-backed code page while the repository's
+#   environment was on an external USB disk (docs/phase-e-03/DEMO-STABILITY-REPORT.md).
+# - ADHYAY_DEMO_KEEP_AWAKE=1: `caffeinate -i -w <supervisor>` prevents idle sleep only while
+#   the supervisor runs; it ends with the supervisor (STOP).
+#
 # Exit codes: 0 ok, 2 usage, 3 PostgreSQL unavailable, 4 port held by an unrelated process,
 # 5 demo PDF storage missing or inconsistent, 6 component failed to become healthy,
 # 7 another start is still running, 8 API port served by a different source tree.
@@ -27,6 +35,14 @@ cd "$REPO" || exit 2
 PROFILE_ARGS=()
 if [ "${1:-}" = --instructor ]; then PROFILE_ARGS=(--instructor); shift; fi
 CMD="${1:-status}"
+if [ -n "${ADHYAY_DEMO_VENV:-}" ]; then
+  export UV_PROJECT_ENVIRONMENT="$ADHYAY_DEMO_VENV"
+  if [ ! -x "$ADHYAY_DEMO_VENV/bin/python" ] && [ "$CMD" = start ]; then
+    mkdir -p "$(dirname "$ADHYAY_DEMO_VENV")"
+    out="$(uv sync --frozen 2>&1)" ||
+      { echo "Could not create the Python environment at $ADHYAY_DEMO_VENV: $(printf '%s' "$out" | tail -2)"; exit 6; }
+  fi
+fi
 
 RUN="$REPO/.demo-run"
 DB=adhyay_demo PORT=8000 AUTH_PORT=9099 AUTH_PROJECT=demo-adhyay-local
@@ -229,6 +245,10 @@ ensure_supervisor() {
   nohup "$SELF" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} supervise >> "$RUN/supervisor.log" 2>&1 < /dev/null &
   remember supervisor $!
   say "Supervisor: watching the API (PID $!)"
+  if [ "${ADHYAY_DEMO_KEEP_AWAKE:-0}" = 1 ]; then
+    nohup caffeinate -i -w "$!" >/dev/null 2>&1 < /dev/null &
+    say "Keep-awake: idle sleep prevented while the supervisor runs (caffeinate PID $!)"
+  fi
 }
 
 supervise() {
@@ -261,6 +281,7 @@ supervise() {
 status() {
   local rc=0 pid
   for n in api emulator supervisor; do prune "$n"; done
+  say "Python environment: ${UV_PROJECT_ENVIRONMENT:-$REPO/.venv}"
   if pg_isready -q 2>/dev/null; then say "PostgreSQL: accepting connections"; else say "PostgreSQL: NOT available"; rc=1; fi
   pid="$(listener "$AUTH_PORT")"
   if [ -z "$pid" ]; then say "Auth Emulator: stopped"; rc=1
