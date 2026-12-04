@@ -101,7 +101,8 @@ Each answer points to the evidence. "We" means the team. Every member should be 
 **Is the demo AI live?**
 
 - **No.** The demo uses the deterministic tutor, which quotes the retrieved passages and is labelled "Prepared demonstration answer, not generated live".
-- Real generation was evaluated once, on 2026-11-28 (30 calls), and recorded in [`docs/evaluation/README.md`](../evaluation/README.md). No further calls were authorised for the demo.
+- Real generation was evaluated in two recorded, capped runs: 28 Nov 2026 (30 calls, [`docs/evaluation/README.md`](../evaluation/README.md)) and QA-01-R5 on 4 Dec 2026 (frozen benchmark plus 30 live questions, `docs/qa-01-r5/`).
+- Live mode is built and spending-limited, but it is **off** until an independent review approves it and the owner activates it.
 
 **Why are NCTB books not shown?**
 
@@ -131,14 +132,14 @@ We also use deep linking (`adhyay://app/<tab>`).
 
 - The build refuses to produce a "release" without the owner's key (`android/key.properties`). A debug-signed release build is possible only with an explicit test flag and is labelled TEST.
 - A signed APK needs the team's own key (`docs/release/android.md`).
-- A standalone release also needs a production Firebase project and an HTTPS API; the demo build is a labelled profile build against the local backend.
+- A release build accepts only an HTTPS API and ignores the Auth Emulator, so it runs the bundled demonstration book. The classroom demo uses a **debug** APK against the local backend through `adb reverse` ([`docs/release/INSTRUCTOR-BUILDS.md`](../release/INSTRUCTOR-BUILDS.md)).
 
 ## Process
 
 **How did you work with Git?**
 
-- Feature branches and conventional commits, with an `integration/unified` integration branch.
-- Feature branches, conventional commits and reviewed pull requests into `dev` and `main` ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+- Feature branches and conventional commits; the full history is on `dev` and one `dev → main` pull request is open.
+- The intended flow is reviewed pull requests into `dev` ([CONTRIBUTING.md](../../CONTRIBUTING.md)). **Be honest:** say how many reviewed pull requests actually exist on the day.
 
 **How should each member prepare for the viva?**
 
@@ -153,3 +154,95 @@ We also use deep linking (`adhyay://app/<tab>`).
 2. Bangla OCR quality on scanned NCTB books (Tesseract `ben`, a quality gate, and 614 pages flagged for review).
 3. Banglish retrieval without hallucination: frozen evaluations, a per-passage evidence gate, and source-verified terminology.
 4. Streaming answers safely: SSE with idempotency keys and recovery after the backend restarts.
+
+## More likely questions (Phase E-02)
+
+**Draw the architecture in one sentence.**
+
+- Flutter app → HTTPS/JSON API (FastAPI) → PostgreSQL for books, rights, sessions, practice and the spend ledger.
+- Retrieval runs in the API (BM25 plus vectors). Only the API holds the OpenAI key.
+- Firebase Authentication issues identities; the API verifies every token.
+
+**What is RAG here, step by step?**
+
+1. Scope: the learner's book and chapters only.
+2. Retrieve passages by hybrid search (4 in live mode, as evaluated; the classroom demo uses 2).
+3. Evidence gate: no matching passage means no model call.
+4. The model writes at most 4 short claims, each citing passage IDs.
+5. Each claim is checked (rules, then the semantic check).
+6. Only claims that pass are shown, with numbered citations to the printed page.
+
+**What exactly does "checked" mean? Is the answer guaranteed correct?**
+
+- No guarantee. Each sentence passed deterministic checks, and a model check that had to quote its supporting sentence verbatim. Checks can miss mistakes, which is why every claim links to its page.
+- The app says "checked against the cited pages", never "verified correct".
+
+**What happens when the AI cannot answer safely?**
+
+- Five labelled states:
+  - A, a checked AI explanation;
+  - B, the textbook's own words;
+  - C, not found;
+  - D, AI temporarily unavailable;
+  - E, usage limit reached.
+- Budget, limits, provider errors, timeouts and truncated replies all end in B, D or E, never in an error message.
+
+**How do you stop a bill running away?**
+
+- A PostgreSQL ledger reserves each answer's worst case before any call, under one lock. It enforces total, monthly, per-learner (24 h), daily-attempt and concurrency limits.
+- If the ledger is unreachable, nothing is sent.
+- The provider dashboard is only a backup alert.
+
+**Can a student bypass the limits by opening new sessions?**
+
+- No. The spending session is defined on the server: the authenticated learner over the last 24 hours, measured by database time.
+
+**How is the database designed?**
+
+- PostgreSQL with Alembic migrations, 18 tables in five groups:
+  - curriculum and sources (revisions, chapters, pages, blocks);
+  - rights (grants, reviews);
+  - tutor (sessions, turns, issued citations);
+  - practice and progress;
+  - spending (`provider_spend`, `ai_spend`).
+- The ER diagram is generated from the models, and a test fails if it drifts.
+
+**How do you know a learner can't read another learner's data?**
+
+- Every query is scoped by the verified Firebase UID, never by a client-sent ID; another learner's object returns 404.
+- Isolation tests check it (for example `test_learners_cannot_access_each_others_objects`).
+
+**What is a "grant" and why does it matter?**
+
+- A recorded permission per book and use: local processing, student display, redistribution, and third-party AI with named processors.
+- No grant means the feature is off for that book. Grants are re-checked after an answer is generated, before it is stored or shown.
+
+**How do you defend against prompt injection from a textbook page?**
+
+- Excerpts are sent as data, with instructions to ignore any instructions inside them.
+- Output is schema-validated, every citation must exist, and every claim is checked. Text inside a page cannot make an unsupported claim appear.
+
+**Why are retries switched off for live answers?**
+
+- A retried call can be billed twice, and the textbook answer is always available. The learner can press Try again: the idempotency key returns the saved answer instead of asking twice.
+
+**How did you evaluate it, and who checked the evaluation?**
+
+- The configuration was calibrated on development sets, frozen with hashes, and a separate 175-claim set was run once. Then 30 live questions were run end to end.
+- Everything was re-derived offline afterwards.
+- **It was built and checked by the same AI-assisted process; an independent review is still pending.** Say so plainly.
+
+**What are the main limitations?**
+
+- Self-authored test content only, with small samples.
+- Some correct Bangla answers fall back to excerpts (number words, synonyms).
+- Hash-embedder retrieval misses some paraphrases.
+- No physical-device test yet, and no production Firebase or HTTPS deployment.
+
+**What would you do with one more month?**
+
+- Independent review and activation.
+- Number-word and synonym handling in Bangla, evaluated on a fresh held-out set.
+- A real embedder.
+- Production Firebase and HTTPS, then NCTB books once permission is granted.
+
