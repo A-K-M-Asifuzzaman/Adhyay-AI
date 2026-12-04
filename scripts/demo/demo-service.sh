@@ -21,12 +21,18 @@
 #   in the repository (`uv` UV_PROJECT_ENVIRONMENT). Native libraries are memory-mapped from
 #   it; the API crashed twice with SIGBUS on a file-backed code page while the repository's
 #   environment was on an external USB disk (docs/phase-e-03/DEMO-STABILITY-REPORT.md).
+# - ADHYAY_DEMO_LIVE_ENV=<private file, mode 600, outside the repository>: a controlled LIVE stack.
+#   The file sets the live configuration (ADHYAY_TUTOR=openai, activation, review reference and
+#   every spending limit); the key comes from the launching shell's ADHYAY_OPENAI_API_KEY.
+#   The offline preflight must pass before every API start; never with --instructor. Rollback:
+#   stop, then start again without ADHYAY_DEMO_LIVE_ENV (extractive-only, the default).
 # - ADHYAY_DEMO_KEEP_AWAKE=1: `caffeinate -i -w <supervisor>` prevents idle sleep only while
 #   the supervisor runs; it ends with the supervisor (STOP).
 #
 # Exit codes: 0 ok, 2 usage, 3 PostgreSQL unavailable, 4 port held by an unrelated process,
 # 5 demo PDF storage missing or inconsistent, 6 component failed to become healthy,
-# 7 another start is still running, 8 API port served by a different source tree.
+# 7 another start is still running, 8 API port served by a different source tree,
+# 9 live preflight failed (API not started).
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" UV_OFFLINE=1
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -42,6 +48,20 @@ if [ -n "${ADHYAY_DEMO_VENV:-}" ]; then
     out="$(uv sync --frozen 2>&1)" ||
       { echo "Could not create the Python environment at $ADHYAY_DEMO_VENV: $(printf '%s' "$out" | tail -2)"; exit 6; }
   fi
+fi
+
+LIVE_ENV="${ADHYAY_DEMO_LIVE_ENV:-}"
+# The key never reaches migrations, seeding or any other command: only the live API process
+# gets it back (live_env). Without a live configuration it is dropped altogether.
+if [ -n "$LIVE_ENV" ] && [ -n "${ADHYAY_OPENAI_API_KEY:-}" ]; then
+  export DEMO_LIVE_OPENAI_KEY="$ADHYAY_OPENAI_API_KEY"
+fi
+unset ADHYAY_OPENAI_API_KEY OPENAI_API_KEY
+if [ -n "$LIVE_ENV" ]; then
+  [ "${#PROFILE_ARGS[@]}" -eq 0 ] || { echo "Live mode is never used on the instructor demo."; exit 2; }
+  case "$(cd "$(dirname "$LIVE_ENV")" 2>/dev/null && pwd)/" in "$REPO"/*) echo "The live configuration must live outside the repository."; exit 2;; esac
+  [ -f "$LIVE_ENV" ] && [ "$(stat -f %Lp "$LIVE_ENV")" = 600 ] && [ -O "$LIVE_ENV" ] ||
+    { echo "The live configuration must be a file you own with mode 600: $LIVE_ENV"; exit 2; }
 fi
 
 RUN="$REPO/.demo-run"
@@ -188,7 +208,23 @@ ensure_emulator() {
   say "Auth Emulator: started on $AUTH_PORT (PID $pid)$([ "${#import[@]}" -gt 0 ] && echo ", accounts imported")"
 }
 
+live_env() { # the API's environment in live mode: shared settings, then the private file
+  env -u OPENAI_API_KEY ADHYAY_OPENAI_API_KEY="${DEMO_LIVE_OPENAI_KEY:-}" \
+    ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_AUTH_MODE=firebase_emulator \
+    ADHYAY_FIREBASE_PROJECT_ID="$AUTH_PROJECT" FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:$AUTH_PORT" \
+    ADHYAY_DATABASE_URL="$URL" ADHYAY_BLOB_DIR="$BLOBS" ADHYAY_RETRIEVAL=hybrid ADHYAY_EMBEDDER=hash \
+    ADHYAY_RETRIEVAL_K=4 bash -c 'set -a; . "$0"; set +a; exec "$@"' "$LIVE_ENV" "$@"
+}
+
 start_api_process() {
+  if [ -n "$LIVE_ENV" ]; then
+    if ! live_env uv run python -m services.api.live_preflight >> "$RUN/live-preflight.log" 2>&1; then
+      say "LIVE preflight failed; the API was not started (see $RUN/live-preflight.log). Start without ADHYAY_DEMO_LIVE_ENV for extractive-only."
+      exit 9
+    fi
+    nohup bash -c "$(declare -f live_env); LIVE_ENV='$LIVE_ENV' AUTH_PROJECT='$AUTH_PROJECT' AUTH_PORT='$AUTH_PORT' URL='$URL' BLOBS='$BLOBS' live_env uv run uvicorn services.api.app:create_app --factory --host 127.0.0.1 --port '$PORT'" \
+      >> "$RUN/api.log" 2>&1 < /dev/null &
+  else
   nohup env -u OPENAI_API_KEY -u ADHYAY_OPENAI_API_KEY \
     ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_AUTH_MODE=firebase_emulator \
     ADHYAY_FIREBASE_PROJECT_ID="$AUTH_PROJECT" FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:$AUTH_PORT" \
@@ -196,6 +232,7 @@ start_api_process() {
     ADHYAY_RETRIEVAL=hybrid ADHYAY_EMBEDDER=hash ADHYAY_TUTOR=demo ADHYAY_RETRIEVAL_K=2 \
     uv run uvicorn services.api.app:create_app --factory --host 127.0.0.1 --port "$PORT" \
     >> "$RUN/api.log" 2>&1 < /dev/null &
+  fi
   remember api $!
   local pid deadline=$((SECONDS + 60))
   while [ "$SECONDS" -lt "$deadline" ]; do api_ready && break; sleep 1; done
@@ -282,6 +319,7 @@ status() {
   local rc=0 pid
   for n in api emulator supervisor; do prune "$n"; done
   say "Python environment: ${UV_PROJECT_ENVIRONMENT:-$REPO/.venv}"
+  if [ -n "$LIVE_ENV" ]; then say "Mode: LIVE requested (preflight-gated; $LIVE_ENV)"; else say "Mode: extractive-only"; fi
   if pg_isready -q 2>/dev/null; then say "PostgreSQL: accepting connections"; else say "PostgreSQL: NOT available"; rc=1; fi
   pid="$(listener "$AUTH_PORT")"
   if [ -z "$pid" ]; then say "Auth Emulator: stopped"; rc=1
