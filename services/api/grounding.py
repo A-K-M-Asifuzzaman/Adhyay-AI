@@ -36,6 +36,7 @@ def in_scope(e: Evidence, scope: Scope) -> bool:
         and scope.track == "general_secondary"
         and c.id in scope.chapter_ids
         and c.revision_id == r.id
+        and (scope.page_id is None or p.id == scope.page_id)
         and p.chapter_id == c.id
         and p.revision_id == r.id
         and b.page_id == p.id

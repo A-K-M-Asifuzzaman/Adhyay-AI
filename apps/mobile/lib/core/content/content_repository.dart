@@ -39,8 +39,7 @@ const dataSource = String.fromEnvironment(
 /// True when content and the teacher come from the backend (overridable in tests).
 final usesApiProvider = Provider<bool>((ref) => dataSource == 'api');
 
-/// The textbook edition this build serves. The contract has no edition discovery, so the
-/// edition is deployment configuration (`--dart-define=ADHYAY_EDITION_ID=…`).
+/// Default for existing saved choices that predate edition discovery.
 const catalogueEditionId = String.fromEnvironment('ADHYAY_EDITION_ID');
 
 final catalogueEditionProvider = Provider<String>((ref) => catalogueEditionId);
@@ -53,6 +52,9 @@ class CatalogueSelection {
     required this.grade,
     required this.medium,
     this.subjectId,
+    this.editionId,
+    this.bookId,
+    this.revisionId,
   });
 
   final int grade;
@@ -60,11 +62,17 @@ class CatalogueSelection {
   /// `bangla` or `english`.
   final String medium;
   final String? subjectId;
+  final String? editionId;
+  final String? bookId;
+  final String? revisionId;
 
   Map<String, Object?> toJson() => {
     'grade': grade,
     'medium': medium,
     'subject': subjectId,
+    'edition': ?editionId,
+    'book': ?bookId,
+    'revision': ?revisionId,
   };
 
   static CatalogueSelection? fromJson(Object? json) {
@@ -76,6 +84,9 @@ class CatalogueSelection {
       grade: grade,
       medium: medium,
       subjectId: json['subject'] as String?,
+      editionId: json['edition'] as String?,
+      bookId: json['book'] as String?,
+      revisionId: json['revision'] as String?,
     );
   }
 }
@@ -359,13 +370,65 @@ class ApiContentRepository implements ContentRepository {
   Future<List<int>> grades() =>
       _all('/v1/catalog/grades', const {}, (json) => json['grade']! as int);
 
+  Future<List<({String id, int year})>> editions() => _all(
+    '/v1/catalog/editions',
+    const {},
+    (json) => (id: json['id']! as String, year: json['year']! as int),
+  );
+
+  Future<List<Book>> booksFor(int grade, String medium, String edition) async {
+    final books = await _all('/v1/catalog/books', {
+      'grade': grade,
+      'medium': medium,
+      'edition_id': edition,
+    }, Book.fromJson);
+    return [
+      for (final b in books)
+        if (b.editionId == edition &&
+            b.medium == medium &&
+            b.grades.contains(grade) &&
+            b.revisionId != null)
+          b,
+    ];
+  }
+
+  Future<PageSearchResults> searchPages(
+    Book book,
+    String query,
+    String? cursor,
+  ) => _checked(book.revisionId, () async {
+    if (book.revisionId == null) {
+      throw const ApiException(ApiErrorCode.badResponse);
+    }
+    final response = await _api.get(
+      _q('/v1/catalog/books/${Uri.encodeComponent(book.id)}/page-search', {
+        'revision_id': book.revisionId,
+        'q': query,
+        'cursor': ?cursor,
+      }),
+      asJson,
+    );
+    return (
+      items: [
+        for (final row in (response.data['items']! as List).map(asJson))
+          (
+            chapter: row['chapter_id']! as String,
+            section: row['section_id']! as String,
+            pageLabel: row['printed_page_label']! as String,
+          ),
+      ],
+      next: response.data['next_cursor'] as String?,
+    );
+  });
+
   /// Subjects for a grade and medium in this build's edition.
   Future<List<({String id, String title})>> subjects(
     int grade,
     String medium,
+    String edition,
   ) => _all(
     '/v1/catalog/subjects',
-    {'grade': grade, 'medium': medium, 'edition_id': editionId},
+    {'grade': grade, 'medium': medium, 'edition_id': edition},
     (json) => (id: json['id']! as String, title: json['title']! as String),
   );
 
@@ -380,21 +443,15 @@ class ApiContentRepository implements ContentRepository {
     if (choice == null || choice.subjectId == null) {
       throw const ApiException(ApiErrorCode.noSelection);
     }
-    final books = await _all('/v1/catalog/books', {
-      'grade': choice.grade,
-      'medium': choice.medium,
-      'edition_id': editionId,
-    }, Book.fromJson);
+    final books = await booksFor(choice.grade, choice.medium, editionId);
     for (final b in books) {
       _remember(b.id, b.revisionId, b.sourceSha256);
     }
     // The server already filters; re-check so a different edition is never shown in its place.
     for (final b in books) {
       if (b.subjectId == choice.subjectId &&
-          b.editionId == editionId &&
-          b.medium == choice.medium &&
-          b.grades.contains(choice.grade) &&
-          b.revisionId != null) {
+          (choice.bookId == null || b.id == choice.bookId) &&
+          (choice.revisionId == null || b.revisionId == choice.revisionId)) {
         return b;
       }
     }
@@ -539,10 +596,11 @@ final contentRepositoryProvider = Provider<ContentRepository>((ref) {
         ref.read(catalogueEpochProvider.notifier).bump();
       }
     });
+    final choice = ref.watch(catalogueSelectionProvider);
     final api = ApiContentRepository(
       ref.watch(apiClientProvider),
-      selection: ref.watch(catalogueSelectionProvider),
-      editionId: ref.watch(catalogueEditionProvider),
+      selection: choice,
+      editionId: choice?.editionId ?? ref.watch(catalogueEditionProvider),
       library: library,
       onRefused: refused,
     );
@@ -567,20 +625,55 @@ ApiContentRepository? _apiRepository(Ref ref) =>
       _ => null,
     };
 
+typedef PageSearchHit = ({String chapter, String section, String pageLabel});
+
+typedef PageSearchResults = ({List<PageSearchHit> items, String? next});
+
+final editionsProvider =
+    FutureProvider.autoDispose<List<({String id, int year})>>((ref) async {
+      ref.watch(catalogueEpochProvider);
+      return await _apiRepository(ref)?.editions() ?? const [];
+    });
+
+final catalogueBooksProvider = FutureProvider.autoDispose
+    .family<List<Book>, ({int grade, String medium, String edition})>((
+      ref,
+      filter,
+    ) async {
+      ref.watch(catalogueEpochProvider);
+      return await _apiRepository(
+            ref,
+          )?.booksFor(filter.grade, filter.medium, filter.edition) ??
+          const [];
+    });
+
+final editionSubjectsProvider = FutureProvider.autoDispose
+    .family<
+      List<({String id, String title})>,
+      ({int grade, String medium, String edition})
+    >((ref, filter) async {
+      ref.watch(catalogueEpochProvider);
+      return await _apiRepository(
+            ref,
+          )?.subjects(filter.grade, filter.medium, filter.edition) ??
+          const [];
+    });
+
+final pageSearchProvider = FutureProvider.autoDispose
+    .family<PageSearchResults, ({Book book, String query, String? cursor})>((
+      ref,
+      key,
+    ) async {
+      ref.watch(catalogueEpochProvider);
+      final api = _apiRepository(ref);
+      if (api == null) throw const ApiException(ApiErrorCode.notConfigured);
+      return api.searchPages(key.book, key.query, key.cursor);
+    });
+
 final gradesProvider = FutureProvider<List<int>>((ref) async {
   ref.watch(catalogueEpochProvider);
   return await _apiRepository(ref)?.grades() ?? const [];
 });
-
-final subjectsProvider =
-    FutureProvider.family<
-      List<({String id, String title})>,
-      ({int grade, String medium})
-    >((ref, key) async {
-      ref.watch(catalogueEpochProvider);
-      return await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
-          const [];
-    });
 
 final activeBookProvider = FutureProvider<Book>((ref) {
   ref.watch(catalogueEpochProvider);

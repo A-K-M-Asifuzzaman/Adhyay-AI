@@ -153,7 +153,11 @@ void main() {
         await tester.pumpAndSettle();
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile('goldens/b2_${name}_${c.name}.png'),
+          matchesGoldenFile(
+            name == 'choose'
+                ? 'goldens/f01_choose_${c.name}.png'
+                : 'goldens/b2_${name}_${c.name}.png',
+          ),
         );
       });
     }

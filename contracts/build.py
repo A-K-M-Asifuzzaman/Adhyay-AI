@@ -41,6 +41,22 @@ OPERATIONS = [
     ),
     Operation(
         "get",
+        "/v1/catalog/editions",
+        "listEditions",
+        s.Envelope[s.Page[s.CatalogueEdition]],
+        "editions",
+        paginated=True,
+    ),
+    Operation(
+        "get",
+        "/v1/catalog/books/{book_id}/page-search",
+        "searchBookPages",
+        s.Envelope[s.Page[s.PageSearchHit]],
+        "page-search",
+        paginated=True,
+    ),
+    Operation(
+        "get",
         "/v1/catalog/subjects",
         "listSubjects",
         s.Envelope[s.Page[s.Subject]],
@@ -279,6 +295,28 @@ def document():
                         "in": "query",
                         "required": True,
                         "schema": {"type": "string", "minLength": 1, "maxLength": 128},
+                    },
+                ]
+            )
+        if op.name == "searchBookPages":
+            parameters.extend(
+                [
+                    {
+                        "name": "revision_id",
+                        "in": "query",
+                        "required": True,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9_.:-]+$",
+                        },
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "string", "minLength": 2, "maxLength": 120},
                     },
                 ]
             )

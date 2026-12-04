@@ -971,6 +971,9 @@ class OfflineAwareRepository implements ContentRepository {
       for (final b in await _all()) {
         final book = b.book;
         if (book.subjectId == choice.subjectId &&
+            (choice.bookId == null || book.id == choice.bookId) &&
+            (choice.revisionId == null ||
+                book.revisionId == choice.revisionId) &&
             book.medium == choice.medium &&
             book.editionId == api.editionId &&
             book.grades.contains(choice.grade)) {

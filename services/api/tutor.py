@@ -199,7 +199,7 @@ async def create_turn(
     )
     if count >= MAX_TURNS_PER_MINUTE:
         raise ApiError(429, ErrorCode.quota_exceeded, "Demo tutor rate limit reached.")
-    records = evidence(db, r, scope.chapter_ids)
+    records = evidence(db, r, scope.chapter_ids, scope.page_id)
     provider = request.app.state.tutor_provider
     retriever = request.app.state.retriever
     embedder = getattr(getattr(retriever, "index", None), "embedder", None)
@@ -386,7 +386,7 @@ def read_events(
     from services.api.schemas import Answer, Scope
 
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
-    records = evidence(db, r, scope.chapter_ids)
+    records = evidence(db, r, scope.chapter_ids, scope.page_id)
     try:
         values = [EVENT.validate_python(e).model_dump(mode="json") for e in row.events]
         if (

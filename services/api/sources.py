@@ -53,6 +53,7 @@ class RevisionRow(Base):
             " OR (pdf_store = 'blob' AND pdf_bytes IS NULL)",
             name="pdf_storage",
         ),
+        CheckConstraint("edition_year BETWEEN 2000 AND 2100", name="edition_year"),
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
         CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
         CheckConstraint(
@@ -73,6 +74,7 @@ class RevisionRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     book_id: Mapped[str] = mapped_column(String(128), index=True)
     edition_id: Mapped[str] = mapped_column(String(128))
+    edition_year: Mapped[int] = mapped_column(Integer, default=2026, server_default="2026")
     grade_id: Mapped[str] = mapped_column(ForeignKey("grades.id"))
     subject_id: Mapped[str] = mapped_column(String(128))
     subject_title: Mapped[str] = mapped_column(String(200))

@@ -194,7 +194,9 @@ TutorScope? _scopeIn(
       chosen.book.id == book.id &&
       chosen.book.revisionId == book.revisionId) {
     for (final (chapter, _) in outline.chapters) {
-      if (chapter.id == chosen.chapter.id) return scopeFor(ref, book, chapter);
+      if (chapter.id == chosen.chapter.id) {
+        return scopeFor(ref, book, chapter, pageId: chosen.pageId);
+      }
     }
   }
   if (outline.chapters.isEmpty) return null;
@@ -237,7 +239,12 @@ class _LearningContext extends ConsumerWidget {
           ? null
           : Icon(Icons.menu_book_outlined, color: p.actionInk),
       title: Text(l10n.teacherContext, style: text.labelLarge),
-      subtitle: Text(_scopeName(scope), style: text.bodySmall),
+      subtitle: Text(
+        scope.pageId == null
+            ? _scopeName(scope)
+            : '${_scopeName(scope)}\n${l10n.teacherPageScope}',
+        style: text.bodySmall,
+      ),
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),

@@ -96,6 +96,18 @@ class GradeItem(Wire):
     grade: Grade
 
 
+class CatalogueEdition(Wire):
+    id: Id
+    year: Annotated[int, Field(ge=2000, le=2100)]
+
+
+class PageSearchHit(Wire):
+    page_id: Id
+    chapter_id: Id
+    section_id: Id
+    printed_page_label: str
+
+
 class Subject(Wire):
     id: Id
     title: Text
@@ -225,6 +237,8 @@ class Scope(Wire):
     edition_id: Id
     book_id: Id
     chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)]
+    # Existing session idempotency fingerprints must survive this additive field.
+    page_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SessionCreate(Wire):

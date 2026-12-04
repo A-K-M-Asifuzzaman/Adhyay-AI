@@ -1235,13 +1235,13 @@ abstract class AppLocalizations {
   /// No description provided for @chooseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your class and subject'**
+  /// **'Choose a book'**
   String get chooseTitle;
 
   /// No description provided for @chooseBody.
   ///
   /// In en, this message translates to:
-  /// **'Books are shown only for exactly this choice and edition. If a book isn\'t available, nothing else is put in its place.'**
+  /// **'Available classes will appear here.'**
   String get chooseBody;
 
   /// No description provided for @chooseClass.
@@ -2089,6 +2089,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Textbook mode is still available. You can ask for an AI explanation again later.'**
   String get teacherKindLimitDetail;
+
+  /// No description provided for @libraryAcademicYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year'**
+  String get libraryAcademicYear;
+
+  /// No description provided for @libraryAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All subjects'**
+  String get libraryAllSubjects;
+
+  /// No description provided for @libraryBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbooks'**
+  String get libraryBooks;
+
+  /// No description provided for @librarySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this book'**
+  String get librarySearch;
+
+  /// No description provided for @librarySearchWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words or phrase'**
+  String get librarySearchWords;
+
+  /// No description provided for @libraryNoSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages match those words.'**
+  String get libraryNoSearchResults;
+
+  /// No description provided for @libraryBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get libraryBookmarks;
+
+  /// No description provided for @readerAddBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get readerAddBookmark;
+
+  /// No description provided for @readerRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get readerRemoveBookmark;
+
+  /// No description provided for @readerAskPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this page'**
+  String get readerAskPage;
+
+  /// No description provided for @readerHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get readerHighlight;
+
+  /// No description provided for @readerRemoveHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get readerRemoveHighlight;
+
+  /// No description provided for @readerAskSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI Teacher'**
+  String get readerAskSelection;
+
+  /// No description provided for @readerExplainSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this passage: “{excerpt}”'**
+  String readerExplainSelection(String excerpt);
+
+  /// No description provided for @libraryPreviousMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous matches'**
+  String get libraryPreviousMatches;
+
+  /// No description provided for @libraryMoreMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'More matches'**
+  String get libraryMoreMatches;
+
+  /// No description provided for @teacherPageScope.
+  ///
+  /// In en, this message translates to:
+  /// **'This question uses the selected page.'**
+  String get teacherPageScope;
 }
 
 class _AppLocalizationsDelegate

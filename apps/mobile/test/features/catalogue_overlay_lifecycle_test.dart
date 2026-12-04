@@ -13,7 +13,7 @@ import 'backend_mode_test.dart' show WidgetBackend;
 import 'reader_journey_test.dart' show tapNav, tapVisible;
 
 void main() {
-  testWidgets('choosing a subject resumes the covered Learn route', (
+  testWidgets('choosing an exact book resumes the covered Learn route', (
     tester,
   ) async {
     final storage = Directory.systemTemp.createTempSync('catalogue-overlay-');
@@ -39,7 +39,13 @@ void main() {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(ListTile));
+    final book = find.widgetWithText(
+      ListTile,
+      'DEMONSTRATION CONTENT - Water changes (not NCTB)',
+    );
+    await tester.ensureVisible(book);
+    await tester.pump();
+    await tester.tap(book);
     await tester.pump();
     // Complete the picker transition as a single frame to exercise the resume flush.
     await tester.pump(const Duration(milliseconds: 350));

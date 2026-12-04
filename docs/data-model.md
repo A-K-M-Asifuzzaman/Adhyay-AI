@@ -170,6 +170,7 @@ erDiagram
         string id PK
         string book_id
         string edition_id
+        integer edition_year
         string grade_id FK
         string subject_id
         string subject_title

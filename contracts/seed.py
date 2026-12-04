@@ -83,6 +83,16 @@ DATA = {
         "jev_mode": "off",
         "curriculum_status": "mock",
     },
+    "availability": {"revision_id": "demo-water-r1", "available": True, "offline_copy": True},
+    "editions": page({"id": SCOPE["edition_id"], "year": 2026}),
+    "page-search": page(
+        {
+            "page_id": "mock-page",
+            "chapter_id": "mock-chapter",
+            "section_id": "mock-section",
+            "printed_page_label": "1",
+        }
+    ),
     "grades": page(*[{"id": f"grade-{n}", "grade": n} for n in range(6, 11)]),
     "subjects": page(
         {

@@ -23,6 +23,16 @@
       "status": "mock"
     },
     {
+      "fixture": "editions.json",
+      "operation": "listEditions",
+      "status": "mock"
+    },
+    {
+      "fixture": "page-search.json",
+      "operation": "searchBookPages",
+      "status": "mock"
+    },
+    {
       "fixture": "subjects.json",
       "operation": "listSubjects",
       "status": "mock"
@@ -55,6 +65,11 @@
     {
       "fixture": "citation.json",
       "operation": "getCitation",
+      "status": "mock"
+    },
+    {
+      "fixture": "availability.json",
+      "operation": "getRevisionAvailability",
       "status": "mock"
     },
     {

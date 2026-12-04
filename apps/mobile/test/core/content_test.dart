@@ -166,6 +166,19 @@ void main() {
     });
   });
 
+  test('unverified OCR is not labelled as a demonstration book', () {
+    const book = Book(
+      id: 'authorized-fixture',
+      title: 'Authorization test book',
+      editionId: '2026',
+      editionYear: 2026,
+      grades: [6],
+      provenanceStatus: 'unverified',
+      rightsStatus: 'unknown',
+    );
+    expect(book.isDemonstration, isFalse);
+  });
+
   group('bundled demonstration book', () {
     test('every block and citation quote is exactly its page span', () {
       final citations = demoBundle.citations.values.toList();

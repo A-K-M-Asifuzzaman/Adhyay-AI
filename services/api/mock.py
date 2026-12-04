@@ -154,6 +154,17 @@ def create_app():
                 data = profiles.setdefault(uid, {**copy.deepcopy(DATA["profile"]), "uid": uid})
                 if body:
                     data.update({k: v for k, v in body.items() if v is not None})
+            elif name == "searchBookPages":
+                term = params.get("q", "").strip()
+                if not 2 <= len(term) <= 120 or not params.get("revision_id"):
+                    raise MockError(422, "validation_error", "Invalid book search parameters.")
+                if (
+                    pp.get("book_id") != DATA["books"]["items"][0]["id"]
+                    or params["revision_id"] != SCOPE["revision_id"]
+                ):
+                    raise MockError(404, "not_found", "Object not found.")
+                if term.casefold() not in DATA["page"]["original_text"].casefold():
+                    data["items"] = []
             elif name in {"listSubjects", "listBooks"}:
                 if (grade, params["medium"], params["edition_id"]) != (
                     6,

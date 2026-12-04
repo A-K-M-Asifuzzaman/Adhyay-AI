@@ -141,8 +141,11 @@ class TeacherController extends Notifier<TeacherState> {
     // screen is confirmed with the server, updated to today's terms, or taken down.
     ref.listen(catalogueEpochProvider, (_, _) => unawaited(reverify()));
     // Asked about from Home or the reader: that chapter becomes the scope.
-    ref.listen(askAboutProvider, (_, scope) {
-      if (scope != null) setScope(scope);
+    ref.listen(askAboutProvider, (_, selected) {
+      if (selected != null) {
+        setScope(selected.scope);
+        if (selected.draft case final question?) setDraft(question);
+      }
     });
     // The current answer's citations, for the source page. Only real turn changes (from
     // streams and taps, never during a build); a new controller starts with none.
@@ -156,7 +159,8 @@ class TeacherController extends Notifier<TeacherState> {
           citedSources.show(null, null);
       }
     });
-    return TeacherState(scope: ref.read(askAboutProvider));
+    final selected = ref.read(askAboutProvider);
+    return TeacherState(scope: selected?.scope, draft: selected?.draft ?? '');
   }
 
   void setDraft(String text) {

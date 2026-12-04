@@ -13,11 +13,13 @@ class TutorScope {
     required this.book,
     required this.chapter,
     required this.grade,
+    this.pageId,
   });
 
   final Book book;
   final Chapter chapter;
   final int grade;
+  final String? pageId;
 
   /// Answers are asked for in the book's own language, not the interface language.
   String get language => book.medium == 'english' ? 'en' : 'bn';
@@ -30,6 +32,7 @@ class TutorScope {
     'book_id': book.id,
     'revision_id': ?book.revisionId,
     'chapter_ids': [chapter.id],
+    'page_id': ?pageId,
   };
 
   List<Object?> get _identity => [
@@ -40,6 +43,7 @@ class TutorScope {
     book.id,
     book.revisionId,
     chapter.id,
+    pageId,
   ];
 
   @override
@@ -51,7 +55,13 @@ class TutorScope {
 }
 
 /// The scope for a chapter of the active book, in the learner's chosen class.
-TutorScope scopeFor(WidgetRef ref, Book book, Chapter chapter) => TutorScope(
+TutorScope scopeFor(
+  WidgetRef ref,
+  Book book,
+  Chapter chapter, {
+  String? pageId,
+}) => TutorScope(
+  pageId: pageId,
   book: book,
   chapter: chapter,
   grade: ref.read(catalogueSelectionProvider)?.grade ?? book.grades.first,
@@ -59,14 +69,20 @@ TutorScope scopeFor(WidgetRef ref, Book book, Chapter chapter) => TutorScope(
 
 /// The chapter the learner last chose to ask about from outside the AI Teacher (Home,
 /// the reader). The teacher starts from it and follows later changes.
-class AskAbout extends Notifier<TutorScope?> {
+typedef ReaderQuestion = ({TutorScope scope, String? draft});
+
+class AskAbout extends Notifier<ReaderQuestion?> {
   @override
-  TutorScope? build() {
+  ReaderQuestion? build() {
     ref.watch(sessionOwnerProvider);
     return null;
   }
 
-  void ask(TutorScope scope) => state = scope;
+  /// Held in memory only. A selected passage does not send a tutor turn.
+  void ask(TutorScope scope, {String? question}) =>
+      state = (scope: scope, draft: question);
 }
 
-final askAboutProvider = NotifierProvider<AskAbout, TutorScope?>(AskAbout.new);
+final askAboutProvider = NotifierProvider<AskAbout, ReaderQuestion?>(
+  AskAbout.new,
+);

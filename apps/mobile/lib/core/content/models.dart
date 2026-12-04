@@ -91,9 +91,9 @@ class Book {
     offlineSince: downloadedAt,
   );
 
-  /// Anything not verified as an official source is presented as demonstration content.
+  /// An official source can have unverified OCR without being a demonstration book.
   bool get isDemonstration =>
-      provenanceStatus != 'verified' || rightsStatus == 'synthetic';
+      provenanceStatus == 'mock' || rightsStatus == 'synthetic';
 }
 
 @immutable

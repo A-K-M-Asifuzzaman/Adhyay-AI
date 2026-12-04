@@ -301,8 +301,8 @@
   "profileSignedInTitle": "Signed in",
   "profileSignOut": "Sign out",
   "profileSignOutNote": "Signing out removes your questions, reading place and class choice from this device.",
-  "chooseTitle": "Your class and subject",
-  "chooseBody": "Books are shown only for exactly this choice and edition. If a book isn't available, nothing else is put in its place.",
+  "chooseTitle": "Choose a book",
+  "chooseBody": "Available classes will appear here.",
   "chooseClass": "Class",
   "chooseClassValue": "Class {grade}",
   "@chooseClassValue": {
@@ -607,5 +607,29 @@
   "teacherKindUnavailable": "AI explanation unavailable right now",
   "teacherKindUnavailableDetail": "Textbook mode still works: the book's own words are shown instead.",
   "teacherKindLimit": "AI explanation limit reached",
-  "teacherKindLimitDetail": "Textbook mode is still available. You can ask for an AI explanation again later."
+  "teacherKindLimitDetail": "Textbook mode is still available. You can ask for an AI explanation again later.",
+  "libraryAcademicYear": "Academic year",
+  "libraryAllSubjects": "All subjects",
+  "libraryBooks": "Textbooks",
+  "librarySearch": "Search this book",
+  "librarySearchWords": "Words or phrase",
+  "libraryNoSearchResults": "No pages match those words.",
+  "libraryBookmarks": "Bookmarks",
+  "readerAddBookmark": "Bookmark this page",
+  "readerRemoveBookmark": "Remove bookmark",
+  "readerAskPage": "Ask about this page",
+  "readerHighlight": "Highlight",
+  "readerRemoveHighlight": "Remove highlight",
+  "readerAskSelection": "Ask AI Teacher",
+  "readerExplainSelection": "Explain this passage: “{excerpt}”",
+  "@readerExplainSelection": {
+    "placeholders": {
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPreviousMatches": "Previous matches",
+  "libraryMoreMatches": "More matches",
+  "teacherPageScope": "This question uses the selected page."
 }

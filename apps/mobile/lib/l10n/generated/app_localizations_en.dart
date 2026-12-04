@@ -646,11 +646,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signing out removes your questions, reading place and class choice from this device.';
 
   @override
-  String get chooseTitle => 'Your class and subject';
+  String get chooseTitle => 'Choose a book';
 
   @override
-  String get chooseBody =>
-      'Books are shown only for exactly this choice and edition. If a book isn\'t available, nothing else is put in its place.';
+  String get chooseBody => 'Available classes will appear here.';
 
   @override
   String get chooseClass => 'Class';
@@ -1150,4 +1149,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teacherKindLimitDetail =>
       'Textbook mode is still available. You can ask for an AI explanation again later.';
+
+  @override
+  String get libraryAcademicYear => 'Academic year';
+
+  @override
+  String get libraryAllSubjects => 'All subjects';
+
+  @override
+  String get libraryBooks => 'Textbooks';
+
+  @override
+  String get librarySearch => 'Search this book';
+
+  @override
+  String get librarySearchWords => 'Words or phrase';
+
+  @override
+  String get libraryNoSearchResults => 'No pages match those words.';
+
+  @override
+  String get libraryBookmarks => 'Bookmarks';
+
+  @override
+  String get readerAddBookmark => 'Bookmark this page';
+
+  @override
+  String get readerRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String get readerAskPage => 'Ask about this page';
+
+  @override
+  String get readerHighlight => 'Highlight';
+
+  @override
+  String get readerRemoveHighlight => 'Remove highlight';
+
+  @override
+  String get readerAskSelection => 'Ask AI Teacher';
+
+  @override
+  String readerExplainSelection(String excerpt) {
+    return 'Explain this passage: “$excerpt”';
+  }
+
+  @override
+  String get libraryPreviousMatches => 'Previous matches';
+
+  @override
+  String get libraryMoreMatches => 'More matches';
+
+  @override
+  String get teacherPageScope => 'This question uses the selected page.';
 }

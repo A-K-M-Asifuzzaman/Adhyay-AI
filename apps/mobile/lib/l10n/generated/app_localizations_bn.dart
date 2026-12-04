@@ -640,11 +640,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'সাইন আউট করলে এই ডিভাইস থেকে তোমার প্রশ্ন, পড়ার জায়গা আর শ্রেণি বাছাই মুছে যাবে।';
 
   @override
-  String get chooseTitle => 'তোমার শ্রেণি ও বিষয়';
+  String get chooseTitle => 'বই বাছাই';
 
   @override
-  String get chooseBody =>
-      'ঠিক এই বাছাই আর সংস্করণের বই-ই দেখানো হয়। বই না থাকলে তার জায়গায় অন্য কিছু দেখানো হয় না।';
+  String get chooseBody => 'উপলভ্য শ্রেণিগুলো এখানে দেখা যাবে।';
 
   @override
   String get chooseClass => 'শ্রেণি';
@@ -1140,4 +1139,58 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get teacherKindLimitDetail =>
       'বই-মোড এখনও চালু আছে। পরে আবার এআই ব্যাখ্যা চাইতে পারো।';
+
+  @override
+  String get libraryAcademicYear => 'শিক্ষাবর্ষ';
+
+  @override
+  String get libraryAllSubjects => 'সব বিষয়';
+
+  @override
+  String get libraryBooks => 'পাঠ্যবই';
+
+  @override
+  String get librarySearch => 'এই বইয়ে খুঁজুন';
+
+  @override
+  String get librarySearchWords => 'শব্দ বা বাক্যাংশ';
+
+  @override
+  String get libraryNoSearchResults => 'এই শব্দগুলোর সঙ্গে কোনো পৃষ্ঠা মেলেনি।';
+
+  @override
+  String get libraryBookmarks => 'বুকমার্ক';
+
+  @override
+  String get readerAddBookmark => 'এই পৃষ্ঠায় বুকমার্ক দিন';
+
+  @override
+  String get readerRemoveBookmark => 'বুকমার্ক সরান';
+
+  @override
+  String get readerAskPage => 'এই পৃষ্ঠা নিয়ে জিজ্ঞাসা করুন';
+
+  @override
+  String get readerHighlight => 'চিহ্নিত করুন';
+
+  @override
+  String get readerRemoveHighlight => 'চিহ্ন সরান';
+
+  @override
+  String get readerAskSelection => 'এআই শিক্ষককে জিজ্ঞাসা করুন';
+
+  @override
+  String readerExplainSelection(String excerpt) {
+    return 'এই অংশটি বুঝিয়ে দিন: “$excerpt”';
+  }
+
+  @override
+  String get libraryPreviousMatches => 'আগের ফলাফল';
+
+  @override
+  String get libraryMoreMatches => 'আরও ফলাফল';
+
+  @override
+  String get teacherPageScope =>
+      'এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।';
 }

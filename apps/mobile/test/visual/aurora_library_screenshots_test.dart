@@ -172,12 +172,13 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile(
-          '../../../../docs/ui-03/screenshots/widget/$name.png',
-        ),
-      );
+      final baseline = switch (page) {
+        'choose' ||
+        'empty' ||
+        'download' => 'goldens/f01_${name.replaceAll('-', '_')}.png',
+        _ => '../../../../docs/ui-03/screenshots/widget/$name.png',
+      };
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile(baseline));
     });
   }
 }

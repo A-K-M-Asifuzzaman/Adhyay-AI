@@ -9,6 +9,7 @@ import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/settings/settings.dart';
+import 'package:adhyay/core/progress/reader_marks.dart';
 import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:adhyay/features/reader/presentation/reader_screen.dart';
 import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
@@ -59,6 +60,33 @@ class WidgetBackend {
         'data': {
           'items': [
             {'id': 'grade-6', 'grade': 6},
+          ],
+          'next_cursor': null,
+        },
+      });
+    }
+    if (path == '/v1/catalog/editions') {
+      return json({
+        ...raw('books'),
+        'data': {
+          'items': [
+            {'id': 'demo-original-2026', 'year': 2026},
+          ],
+          'next_cursor': null,
+        },
+      });
+    }
+    if (path.endsWith('/page-search')) {
+      return json({
+        ...raw('books'),
+        'data': {
+          'items': [
+            {
+              'page_id': 'demo-r1-page-1',
+              'chapter_id': 'demo-r1-changes',
+              'section_id': 'demo-r1-section-1',
+              'printed_page_label': 'D-8',
+            },
           ],
           'next_cursor': null,
         },
@@ -225,7 +253,7 @@ void main() {
     expect(find.text('Choose your class'), findsOneWidget);
   });
 
-  testWidgets('class, medium and subject come from the catalogue', (
+  testWidgets('class, medium, year and exact book come from the catalogue', (
     tester,
   ) async {
     final backend = WidgetBackend();
@@ -235,7 +263,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('DEMONSTRATION CONTENT - Science'));
+    expect(find.text('2026'), findsOneWidget);
+    await tapVisible(tester, find.text(firstItem('books')['title']! as String));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Water changes (not NCTB)'),
@@ -251,6 +280,108 @@ void main() {
       'edition_id': 'demo-original-2026',
     });
   });
+
+  testWidgets(
+    'search opens the exact reader section and page Ask stays scoped',
+    (tester) async {
+      final backend = WidgetBackend();
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'Learn');
+      await tapVisible(tester, find.text('Search this book'));
+      await tester.enterText(find.byType(TextField), 'condensation');
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.widgetWithText(FilledButton, 'Search this book'),
+      );
+      await tapVisible(tester, find.textContaining('D-8').last);
+      expect(find.byType(ReaderScreen), findsOneWidget);
+      final search = backend.requests.singleWhere(
+        (o) => o.uri.path.endsWith('/page-search'),
+      );
+      expect(search.uri.queryParameters['revision_id'], 'demo-water-r1');
+      expect(search.uri.queryParameters['q'], 'condensation');
+
+      await tester.tap(find.byTooltip('Bookmark this page'));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AdhyayApp)),
+      );
+      expect(
+        container.read(readerMarksProvider)[bookmarkKey(
+          'demo-water-r1',
+          'demo-r1-section-1',
+        )],
+        true,
+      );
+      expect(find.byTooltip('Remove bookmark'), findsOneWidget);
+      await tapVisible(tester, find.text('Ask about this page'));
+      expect(find.byType(TeacherScreen), findsOneWidget);
+      expect(
+        backend.turnKeys,
+        isEmpty,
+        reason: 'opening the composer must never submit',
+      );
+      await ask(tester, question);
+      final request = backend.requests.lastWhere(
+        (o) => o.method == 'POST' && o.uri.path.endsWith('/sessions'),
+      );
+      expect((request.data as Map)['scope']['page_id'], 'demo-r1-page-1');
+    },
+  );
+
+  testWidgets(
+    'selected text can be highlighted and sent to an editable page-scoped draft',
+    (tester) async {
+      final backend = WidgetBackend();
+      await pumpBackend(tester, backend);
+      await tapNav(tester, 'Learn');
+      await tapVisible(tester, find.text('Evaporation').first);
+      final first = find.byType(SelectableText).first;
+      Future<void> selectFirstWord() async {
+        final editable = tester.state<EditableTextState>(
+          find.descendant(of: first, matching: find.byType(EditableText)),
+        );
+        await tester.ensureVisible(first);
+        editable.widget.focusNode.requestFocus();
+        await tester.pumpAndSettle();
+        editable.userUpdateTextEditingValue(
+          editable.textEditingValue.copyWith(
+            selection: const TextSelection(baseOffset: 0, extentOffset: 11),
+          ),
+          SelectionChangedCause.longPress,
+        );
+        await tester.pumpAndSettle();
+        expect(editable.textEditingValue.selection.isCollapsed, isFalse);
+        editable.showToolbar();
+        await tester.pumpAndSettle();
+        expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+      }
+
+      Future<void> selectAction(String label) async {
+        if (find.text(label).evaluate().isEmpty) {
+          await tapVisible(tester, find.byTooltip('More'));
+        }
+        await tapVisible(tester, find.text(label).last);
+      }
+
+      await selectFirstWord();
+      await selectAction('Highlight');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AdhyayApp)),
+      );
+      final mark = container.read(
+        readerMarksProvider,
+      )[highlightKey('demo-water-r1', 'demo-r1-p1-evaporation')];
+      expect(mark, isA<List<int>>());
+      await selectFirstWord();
+      await selectAction('Ask AI Teacher');
+      expect(find.byType(TeacherScreen), findsOneWidget);
+      final composer = tester.widget<TextField>(find.byType(TextField));
+      expect(composer.controller!.text, startsWith('Explain this passage'));
+      expect(backend.turnKeys, isEmpty);
+    },
+  );
 
   testWidgets(
     'read → ask → server-verified evidence → exact PDF page → back to the answer',

@@ -115,6 +115,7 @@ def import_book(
         id=revision_id,
         book_id=book_id,
         edition_id=f"nctb-{EDITION}",
+        edition_year=int(EDITION),
         grade_id=f"grade-{grade}",
         subject_id=f"nctb-{meta['token']}",
         subject_title=meta["title"][:200],
