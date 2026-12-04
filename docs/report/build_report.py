@@ -18,7 +18,8 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 FONTS = ROOT / "apps/mobile/assets/fonts"
 FIG = HERE / "figures"
-INK, HERO, CANVAS, MARIGOLD, LINE = "#16113A", "#1E1758", "#F6F1E6", "#FFB81C", "#7A6C55"
+# Aurora Forest (docs/design/figma/tokens/aurora-forest.tokens.json, Day).
+INK, HERO, CANVAS, MARIGOLD, LINE = "#0D241B", "#0B3A2C", "#E7F0EA", "#E2B45C", "#5B7869"
 
 
 def font(size, weight=400, face="Inter"):
@@ -127,7 +128,7 @@ def architecture():
         580,
         130,
         "Presentation",
-        ["features/*/presentation · Jamdani theme", "go_router navigation, l10n (English, Bangla)"],
+        ["features/*/presentation · Aurora Forest theme", "go_router navigation, l10n (English, Bangla)"],
     )
     box(
         40,
@@ -175,10 +176,10 @@ def architecture():
         190,
         "AI Teacher pipeline",
         [
-            "scope → hybrid retrieval",
-            "(BM25 + Bangla stems + dense, RRF)",
-            "→ evidence gate → tutor",
-            "→ citation and number verifier",
+            "scope → hybrid retrieval (BM25 + dense, RRF)",
+            "→ evidence gate → tutor → rules check",
+            "→ semantic claim check (gpt-5.4-mini)",
+            "→ shown, or textbook excerpts instead",
         ],
     )
     box(
@@ -204,9 +205,9 @@ def architecture():
         160,
         "Tutor",
         [
-            "demo: deterministic excerpts",
-            "OpenAI Responses (server key,",
-            "store:false, capped spend ledger)",
+            "default: extractive (book excerpts)",
+            "live (off): OpenAI, server key, store:false,",
+            "per-answer spend ledger + preflight",
         ],
     )
     box(
@@ -269,24 +270,18 @@ def main():
     FIG.mkdir(exist_ok=True)
     er_diagram()
     architecture()
+    # Phase E-03: current Aurora Forest screens, from the academic-demo release artefact.
+    e03 = "e03-android-academic-demo/"
     screenshots_strip(
-        [
-            "android/journey/05-answer.png",
-            "android/journey/06-verified-source-pdf.png",
-            "android/journey/08-unsupported.png",
-        ],
+        [e03 + "10-teacher-demo-answer.png", e03 + "12-cited-page-highlight.png",
+         e03 + "13-teacher-abstains.png"],
         "teacher-android.png",
-    )
+    )  # fmt: skip
     screenshots_strip(
-        [
-            "ios/features/07-result.png",
-            "ios/features/08-progress.png",
-            "ios/features/12-offline-reader.png",
-            "ios/features/09-photo.png",
-        ],
-        "features-ios.png",
-    )
-    screenshots_strip(["ipad/tablet-02-answer-beside-sources.png"], "ipad.png", 900)
+        [e03 + "08-reader.png", e03 + "16-practice-result.png", e03 + "17-progress.png",
+         e03 + "19-home-dark.png"],
+        "features-android.png",
+    )  # fmt: skip
     md = HERE / "REPORT.md"
     out = HERE / "Adhyay-CSE464-Final-Report"
     subprocess.run(

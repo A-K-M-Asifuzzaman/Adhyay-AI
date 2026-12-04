@@ -224,7 +224,6 @@ The visual identity, Aurora Forest, pairs a forest-green ground and a soft auror
 
 **Responsive layout:** one column on phones, and a navigation rail with two columns at 840 dp and wider. On a tablet, for example, the AI Teacher shows the answer beside its sources.
 
-![iPad Pro 13" simulator: the AI Teacher answer beside its verified sources (labelled as a prepared demonstration answer).](figures/ipad.png)
 
 **Design file.** The Figma file is built by the team from the Figma-ready package in `docs/design/figma/`: tokens exported from the running theme, a design specification, 74 reviewed screen renders and seven annotated design decisions. Link: <mark>[Figma View link]</mark>
 
@@ -265,7 +264,7 @@ A learner can download a book revision whose rights allow it. One request return
    - The **demonstration tutor** quotes the retrieved passages word for word and is labelled "Prepared demonstration answer, not generated live".
    - The **OpenAI tutor** runs only on the server, with the key in a git-ignored environment file, strict JSON output and `store: false`. A spend ledger reserves the worst-case cost before each call and halts on unknown usage.
 
-![Android 16 emulator: a grounded answer with citation marks and the "prepared demonstration" label; the cited original page (printed label D-8, PDF page 2) with the exact-quote check; an honest refusal for an off-book question.](figures/teacher-android.png)
+![Academic-demo release build on the Android 16 emulator (4 Dec 2026): an answer labelled as a prepared demonstration answer, with numbered sources; the cited page with its highlighted passage and the exact-quote check; an honest refusal for an off-book question.](figures/teacher-android.png)
 
 ### 6.4 Citation verification
 
@@ -302,7 +301,7 @@ The AI Teacher's camera button opens the native camera or photo library through 
 
 **Verified on simulators:** the permission prompt, and the explanation shown when camera access is denied. **A real camera capture has not been verified on a physical phone.**
 
-![iPhone 17 simulator: server-graded result, learning progress, offline reader, photo question.](figures/features-ios.png)
+![Academic-demo release build on the Android 16 emulator: reader, server-graded result, learning progress and the Home screen in dark mode.](figures/features-android.png)
 
 ## 7. Native device features (outline §2.5)
 
@@ -375,6 +374,9 @@ Development proceeded in phases:
 |---|---|
 | 0 | Contract-first API (OpenAPI), the reader, and the authentication foundation |
 | A–B | Ingestion, the OCR quality gate and the hybrid retrieval pipeline. Then a capped live evaluation (B2), Banglish remediation with frozen evaluations (B3), and submission preparation (B4) |
+| UI | The Aurora Forest redesign, with golden tests |
+| QA-01, R1–R5 | Engineering and security audit, remediation, hybrid claim verification and the frozen evaluation (§8.3) |
+| E-01–E-03 | Review package and trace fixes; runtime spending ledger and labelled answer states; academic-demo release build, demo stability and release material |
 
 Practices throughout:
 
@@ -384,16 +386,20 @@ Practices throughout:
 - evaluation datasets frozen before changes;
 - a separate spending ledger for any paid call.
 
+**Review history.** The QA-01 to R5 audits and Phases E-01 to E-03 were carried out with an AI coding assistant (Claude). They are recorded self-checks, **not independent reviews**; an independent review of the evaluation and the runtime controls is pending.
+
 As of 4 December 2026 the GitHub repository (private) has `main` and `dev` branches; the full history is on `dev`, and one pull request (`dev` → `main`) is open without a review. Later quality and evaluation work is on local feature branches that have not been pushed, and no pull request has yet been reviewed by a teammate. <mark>[Team: add your task-tracking practice and any reviews completed since.]</mark>
 
 ## 11. Testing
 
-| Suite | Scope | Result (2026-11-28) |
+| Suite | Scope | Result (4 Dec 2026, commit `f1d588c`) |
 |---|---|---|
-| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, numeric checks, practice grading, progress, retrieval, Banglish, terminology, spending ledger | **460 passed** |
-| Flutter unit, widget and golden tests (`flutter test`) | Repositories, controllers, layering rule, contrast, accessibility guidelines, large text, offline reading, practice, photo, source-claim wording, 62 golden images | **338 passed**, 3 opt-in live tests skipped |
+| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, claim verification, practice, progress, retrieval, Banglish, the runtime spending ledger and fallback, trace integrity | **840 passed** |
+| Flutter (`flutter test`) | Repositories, controllers, layering, contrast, accessibility, large text, offline reading, practice, photo, answer states in English and Bangla, build isolation, 75 golden images | **703 passed**, 4 opt-in live tests skipped |
 | Static analysis (`flutter analyze`, ruff) | Whole code base | No issues |
-| Integration tests on emulator and simulators | Sign-in → class → reader → grounded answer → cited page → refusal → offline and retry → second-learner isolation → password reset; download, practice, result, progress, photo; offline reading with the API stopped; tablet teacher | **All passed**: Android 16 emulator, iPhone 17 and iPad Pro 13" simulators (iOS 26.5) |
+| Offline evaluation evidence check | Every saved R5 count recomputed; 920 stored verifier replies replayed | **61/61**, 920/920 |
+| Release artefact on the Android 16 emulator | Academic-demo build (release mode, debug-signed TEST build): test sign-in, catalogue, reader, original page, AI Teacher answer and refusal, cited page, practice, result, progress, profile, dark mode, offline error | **Passed**; the normal release build refused the test sign-in |
+| Earlier integration runs (28 Nov) | Sign-in to password reset, download, offline reading, tablet teacher | Passed on the Android 16 emulator and iPhone 17 and iPad Pro 13" simulators |
 
 **Single-command runs:** `flutter test` (app) and `uv run pytest` (backend). The testing report and evidence are in `docs/testing.md`.
 
