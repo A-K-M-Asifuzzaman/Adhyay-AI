@@ -479,15 +479,6 @@
     "reducedMotion": "0ms (OS setting or in-app \"Reduce motion\")"
   },
   "typography": {
-    "displayLarge": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "Inter",
-        "fontSize": "nullpx",
-        "lineHeight": 1.0,
-        "fontWeight": 400
-      }
-    },
     "headlineMedium": {
       "$type": "typography",
       "$value": {

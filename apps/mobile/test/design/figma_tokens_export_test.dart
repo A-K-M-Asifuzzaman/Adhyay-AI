@@ -127,7 +127,6 @@ Map<String, Object> tokens() {
       'reducedMotion': '0ms (OS setting or in-app "Reduce motion")',
     },
     'typography': {
-      'displayLarge': text(theme.displayLarge!),
       'headlineMedium': text(theme.headlineMedium!),
       'titleLarge': text(theme.titleLarge!),
       'titleMedium': text(theme.titleMedium!),

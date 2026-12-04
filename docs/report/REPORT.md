@@ -191,42 +191,42 @@ A single `sessionOwnerProvider` (the signed-in UID) is watched by every learner-
 
 Alembic migrations (`0001`–`0006`) build the schema. A test fails if the diagram drifts from the models.
 
-## 5. UI/UX: the Jamdani design system
+## 5. UI/UX: the Aurora Forest design system
 
-The visual identity is named after Jamdani, Bangladesh's hand-woven muslin, listed as UNESCO Intangible Cultural Heritage. It uses an indigo ground, marigold accents, and diamond motifs that double as progress markers.
+The visual identity, Aurora Forest, pairs a forest-green ground and a soft aurora backdrop with frosted-glass panels, so the textbook page stays the focus. Every value is exported from the running theme (`docs/design/figma/tokens/aurora-forest.tokens.json`).
 
 **Colour:**
 
 | Token | Day | Night | Use |
 |---|---|---|---|
-| canvas / surface | `#F6F1E6` / `#FFFCF5` | `#0E0B22` / `#18143A` | Backgrounds |
-| action | `#3522C7` | `#FFC23A` | Primary actions, selected navigation |
-| accent | `#FFB81C` | `#FFC23A` | Marigold fills, knots, tallies |
-| hero | `#1E1758` | `#2A2170` | Indigo hero panels |
-| signal | `#B23A0E` | `#FF8F63` | Citation marks [n] |
+| canvas / surface | `#E7F0EA` / `#F7FBF8` | `#06120E` / `#0D2219` | Backgrounds |
+| textPrimary | `#0D241B` | `#EEF6F0` | Body text |
+| action | `#0A5A40` | `#86E3BE` | Primary actions, selected navigation |
+| accent | `#E2B45C` | `#E9C57E` | Highlights and progress |
+| signal | `#8A4B00` | `#E9C57E` | Citation marks [n] |
 
 **Typography:**
 
-- Anek Bangla for headings, at weight 800;
+- Anek Bangla for headings;
 - Inter with Noto Sans Bengali for the interface;
-- Tiro Bangla at 19/1.75 for textbook passages, so a book still reads like a book.
+- Tiro Bangla for textbook passages, so a book still reads like a book.
 
 **Form:**
 
-- The "signature surface" (a 1.5 px ink outline with a hard 4 px shadow) marks only what a screen is about.
+- Glass panels with a thin rim group related content; the original page and the answer stay opaque for reading.
 - Buttons are at least 52 px tall; tap targets are at least 48 px.
 
 **Accessibility:**
 
 - Every text and boundary colour pair is tested: 4.5:1 for text and 3:1 for edges.
-- All motifs are decorative, hidden from screen readers, and repeated as text.
+- Icons and colour repeat text; they never carry meaning alone.
 - Reduced-motion settings remove animation.
 
 **Responsive layout:** one column on phones, and a navigation rail with two columns at 840 dp and wider. On a tablet, for example, the AI Teacher shows the answer beside its sources.
 
 ![iPad Pro 13" simulator: the AI Teacher answer beside its verified sources (labelled as a prepared demonstration answer).](figures/ipad.png)
 
-**Design file.** The Figma file is built by the team from the Figma-ready package in `docs/design/figma/`: tokens generated from the theme code, motif vectors, 66 reviewed screen renders and seven annotated design decisions. Link: <mark>[Figma View link]</mark>
+**Design file.** The Figma file is built by the team from the Figma-ready package in `docs/design/figma/`: tokens exported from the running theme, a design specification, 74 reviewed screen renders and seven annotated design decisions. Link: <mark>[Figma View link]</mark>
 
 ## 6. Feature implementation
 

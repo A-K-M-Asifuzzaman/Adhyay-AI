@@ -94,7 +94,6 @@ Inter is used for Latin text, with Noto Sans Bengali as its fallback for Bangla;
 
 | Style | Family | Size / line height | Weight |
 |---|---|---|---|
-| `displayLarge` | Inter | nullpx / 1.0 | 400 |
 | `headlineMedium` | AnekBangla | 30.0px / 1.2 | 600 |
 | `titleLarge` | AnekBangla | 21.0px / 1.3 | 700 |
 | `titleMedium` | Inter | 16.0px / 1.5 | 600 |
