@@ -120,9 +120,14 @@ def test_excerpts_are_withheld_without_a_typesafe_grant():
     cases, labels, baseline, blocked = build_cases(
         [row], [row], {("en", "1"): "page text"}, {"en": False, "bn": False}
     )
-    assert blocked == 2
-    assert all("passage" not in json.dumps(c.state) for c in cases)
-    cases, *_ = build_cases([row], [row], {("en", "1"): "page text"}, {"en": True, "bn": True})
+    assert blocked == {"answerable:001-en", "relevant:001-en"}
+    sendable = [c for c in cases if c.identifier not in blocked]
+    assert all("passage" not in json.dumps(c.state) for c in sendable)
+    assert baseline["answerable:001-en"] == {"A": True, "B": True}  # local metrics regardless
+    cases, _, _, blocked = build_cases(
+        [row], [row], {("en", "1"): "page text"}, {"en": True, "bn": True}
+    )
+    assert not blocked
     assert {c.identifier.split(":")[0] for c in cases} == {"intent", "answerable", "relevant"}
 
 

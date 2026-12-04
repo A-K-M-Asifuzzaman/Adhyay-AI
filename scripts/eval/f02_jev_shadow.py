@@ -72,7 +72,10 @@ def pages(db):
 
 
 def build_cases(rule_rows, local_rows, texts, excerpt_allowed):
-    cases, labels, baseline, blocked = [], {}, {}, 0
+    """All decision cases, with labels and the local decisions for each. A case carrying a
+    textbook excerpt is marked `blocked` unless its book's grant names the Jev processor; it
+    is still built (for cost estimates and A/B metrics) but never sent."""
+    cases, labels, baseline, blocked = [], {}, {}, set()
     local = {r["id"]: r for r in local_rows}
     for a in rule_rows:
         b = local[a["id"]]
@@ -81,23 +84,30 @@ def build_cases(rule_rows, local_rows, texts, excerpt_allowed):
         if label is not None:
             key = f"intent:{a['id']}"
             cases.append(DecisionCase(key, lang, {"question": q}, {"intent": INTENT}))
-            labels[key] = label == "other" and "other" or label
+            labels[key] = label
             baseline[key] = {}
         top = (b["ranking"] or [None])[0]
         if top is None:
             continue
-        if not excerpt_allowed[book]:
-            blocked += 2
-            continue
         state = {"question": q, "passage": texts[(book, top)]}
-        key = f"answerable:{a['id']}"
-        cases.append(DecisionCase(key, lang, state, {"answerable": ANSWERABLE}))
-        labels[key] = "answers" if top in a["expected"] else "no"
-        baseline[key] = {"A": bool(a["served"]), "B": bool(b["served"])}
-        key = f"relevant:{a['id']}"
-        cases.append(DecisionCase(key, lang, state, {"relevant": RELEVANT}))
-        labels[key] = "relevant" if top in a["expected"] else "irrelevant"
-        baseline[key] = {"A": top in a["served"], "B": top in b["served"]}
+        for task, choice, positive in (
+            ("answerable", ANSWERABLE, top in a["expected"]),
+            ("relevant", RELEVANT, top in a["expected"]),
+        ):
+            key = f"{task}:{a['id']}"
+            cases.append(DecisionCase(key, lang, state, {task: choice}))
+            labels[key] = (
+                ("answers" if positive else "no")
+                if task == "answerable"
+                else ("relevant" if positive else "irrelevant")
+            )
+            baseline[key] = (
+                {"A": bool(a["served"]), "B": bool(b["served"])}
+                if task == "answerable"
+                else {"A": top in a["served"], "B": top in b["served"]}
+            )
+            if not excerpt_allowed[book]:
+                blocked.add(key)
     return cases, labels, baseline, blocked
 
 
@@ -222,25 +232,33 @@ def main():
             for book, r in revisions.items()
         }
     cases, labels, baseline, blocked = build_cases(rule["rows"], local["rows"], texts, allowed)
-    rows, expected, maximum = manifest(cases)
+    sendable = [c for c in cases if c.identifier not in blocked]
+    rows, expected, maximum = manifest(sendable)
+    _, expected_all, maximum_all = manifest(cases)
     result = {
         "suite_sha256": rule["suite_sha256"],
         "split": rule["split"],
         "model": JEV_MODEL,
         "cases": len(cases),
-        "excerpt_cases_blocked_by_rights": blocked,
+        "sendable_cases": len(sendable),
+        "excerpt_cases_blocked_by_rights": len(blocked),
         "excerpt_processor_granted": allowed,
-        "estimated_input_tokens": sum(r["estimated_tokens"] for r in rows),
+        "estimated_input_tokens_sendable": sum(r["estimated_tokens"] for r in rows),
         "expected_cost_usd": str(expected.quantize(Decimal("0.000001"))),
         "maximum_cost_usd": str(maximum.quantize(Decimal("0.000001"))),
+        "with_typesafe_grant": {
+            "cases": len(cases),
+            "expected_cost_usd": str(expected_all.quantize(Decimal("0.000001"))),
+            "maximum_cost_usd": str(maximum_all.quantize(Decimal("0.000001"))),
+        },
         "manifest": rows,
     }
     observed = {}
     if args.mock:
-        observed = asyncio.run(observe_all(MockProvider(), cases, len(cases)))
+        observed = asyncio.run(observe_all(MockProvider(), sendable, len(sendable)))
         result["mode"] = "mock (pipeline check; C metrics are not Jev's)"
     elif args.run:
-        observed = asyncio.run(run_paid(args, cases))
+        observed = asyncio.run(run_paid(args, sendable))
         result["mode"] = "paid shadow run (approved)"
     else:
         result["mode"] = "dry run: nothing sent"
