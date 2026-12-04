@@ -1,8 +1,8 @@
 # Phase E-02 independent review checklist
 
-**Approval: PENDING.** Everything in QA-01-R1 to Phase E-02 was built and checked by Claude, so none of it is independent. A reviewer who took no part must work through this list and sign the table at the end. Every step runs offline: no paid call, and no change to the instructor demo.
+**Approval: PENDING (4 Dec 2026).** Everything in QA-01-R1 to release candidate 3 was built and checked by Claude, so none of it is independent; the RC2 adversarial self-review ended `RC2_INDEPENDENT_REVIEW_BLOCKED` for that reason. **Review release candidate 3** (local tag `academic-release-rc3`; entry point `docs/final-release/REVIEWER-HANDOFF.md`) and use this checklist for the runtime controls. A reviewer who took no part must work through this list and sign the table at the end. Every step runs offline: no paid call, and no change to the instructor demo.
 
-**Code to review:** branch `feature/phase-e-02-runtime-integration`. The final commit is recorded in `FINAL-ACTIVATION-CHECKLIST.md`. Earlier packages: `docs/phase-e-01/INDEPENDENT-REVIEW-PACKAGE.md` (R5 and E-01).
+**Code to review:** tag `academic-release-rc3` on branch `feature/phase-e-03-academic-release` (it contains all of Phase E-02). Earlier packages: `docs/phase-e-01/INDEPENDENT-REVIEW-PACKAGE.md` (R5 and E-01).
 
 ## Setup (once)
 
@@ -18,7 +18,7 @@ export ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_review_test
 |---|---|---|---|
 | 1 | R5 evaluation evidence | `PYTHONPATH=. uv run python scripts/eval/verify_r5_evidence.py --out /tmp/r5.json`; sample 10 E2 cases by hand against `docs/qa-01-r5/evidence/e2-records.json` | 61/61; your samples agree |
 | 2 | Trace attribution fixes | `uv run pytest services/api/tests/test_trace_integrity.py`; read `docs/phase-e-01/TRACE-INTEGRITY-REPORT.md` | 12 passed, including the replay of all 920 stored replies |
-| 3 | Runtime budget enforcement | `uv run pytest services/api/tests/test_runtime_budget.py`; read `services/api/ai_ledger.py` (about 180 lines) | 46 passed; every limit is checked before the insert, under the lock |
+| 3 | Runtime budget enforcement | `uv run pytest services/api/tests/test_runtime_budget.py`; read `services/api/ai_ledger.py` (about 180 lines). The setting `ADHYAY_OPENAI_SESSION_CAP_USD` is a rolling 24-hour limit per learner, not per client session | 46 passed; every limit is checked before the insert, under the lock |
 | 4 | Concurrent reservation safety | Read `Ledger.reserve`; re-run `test_concurrent_reservations_never_pass_the_total` several times | Never more than the cap; exactly 3 of 12 succeed |
 | 5 | Fallback behaviour | Read `tutor.live_answer`; run the `test_live_failures_fall_back_*` and `test_a_refused_reservation_*` cases | Textbook words with a notice; nothing sent when accounting is unavailable; no generated text leaks |
 | 6 | Source authorisation | `test_fallback_never_bypasses_authorisation`; check that `authorised()` runs before `live_answer`, and again after it, in `tutor.create_turn` | 403 and no ledger row when the grant is missing; 401 without identity |
@@ -27,7 +27,8 @@ export ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_review_test
 | 9 | Live activation safeguards | `uv run pytest services/api/tests/test_live_preflight.py`; run `python -m services.api.live_preflight` with no live variables | 4 passed; the preflight fails in extractive mode and never prints a key or amount |
 | 10 | No amounts reach learners | `test_a_live_answer_is_reserved_settled_and_no_amount_reaches_the_learner` | `cost_usd` is null in every event |
 | 11 | No money or secrets in the tree | `git grep -nE '\$ ?[0-9]+\.[0-9]'` and the credential patterns in `REPOSITORY-PRIVACY-REPORT.md` §2 | Only the documented R5 original |
-| 12 | Full suites | `uv run pytest -q`; `flutter analyze && flutter test` | Pass |
+| 12 | Paid-path activation gate (RC3) | `uv run pytest services/api/tests/test_paid_activation_gate.py`; read `Settings.paid_calls_are_capped` and `docs/phase-e-03/LIVE-ACTIVATION-PREFLIGHT.md` (scope table) | 42 passed; no paid path (generation, claim checks, embeddings, owner tools) runs without its activation, limits, key and grant |
+| 13 | Full suites | `uv run pytest -q`; `flutter analyze && flutter test` | 882 passed; 703 passed, 4 skipped |
 
 ## What to look for in particular
 

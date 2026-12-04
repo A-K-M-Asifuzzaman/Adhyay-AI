@@ -1,6 +1,6 @@
 # Independent review handoff (single entry point)
 
-> **Superseded for review by [`docs/final-release/REVIEWER-HANDOFF.md`](../final-release/REVIEWER-HANDOFF.md)** (release candidate 2). This file is kept as the Phase E-03 record.
+> **SUPERSEDED. Do not review from this file.** Use [`docs/final-release/REVIEWER-HANDOFF.md`](../final-release/REVIEWER-HANDOFF.md) (release candidate 3). This is the Phase E-03 record as of RC1; several statements below are out of date: a team-signed APK now exists, the instructor demo runs the RC3 backend, and the paid-path gate was widened in RC3.
 
 **Approval: PENDING.** The academic release is otherwise complete; independent approval is still required before any live AI activation. Everything listed here was built and self-checked by Claude, an AI coding assistant. None of it is independent. The reviewer must have had no part in the implementation.
 

@@ -1,5 +1,7 @@
 # Phase E-02 budget enforcement report
 
+> **Terminology (RC3).** "Session" limit in this report means a **rolling 24-hour limit per learner**, measured in server time across all of that learner's client sessions (`ai_ledger.Ledger.reserve`). Since RC3 the same activation gate also covers claim checks and embeddings (`docs/phase-e-03/LIVE-ACTIVATION-PREFLIGHT.md`).
+
 **Values:** the owner approved the ceilings and limits. They are supplied only through the private runtime environment. **No amount is written in this repository**, in code, tests, reports or commit messages. Tests use synthetic values expressed in multiples of one answer's worst case.
 
 ## Controls, as implemented

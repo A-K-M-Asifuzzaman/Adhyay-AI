@@ -39,7 +39,7 @@ The system has two parts:
 
 **Results:**
 
-- 840 backend tests and 703 Flutter tests pass (4 opt-in live tests skipped).
+- 882 backend tests and 703 Flutter tests pass (4 opt-in live tests skipped).
 - The main journeys pass on an Android 16 emulator, including the team-signed academic-demo APK, and on iPhone simulators.
 - A frozen, once-run claim-verification benchmark (175 self-authored claims) accepted 0/83 contradicted, 0/25 unsupported and 58/67 supported claims; it is not yet independently reviewed.
 
@@ -386,19 +386,19 @@ Practices throughout:
 - evaluation datasets frozen before changes;
 - a separate spending ledger for any paid call.
 
-**Review history.** The QA-01 to R5 audits and Phases E-01 to E-03 were carried out with an AI coding assistant (Claude). They are recorded self-checks, **not independent reviews**; an independent review of the evaluation and the runtime controls is pending.
+**Review history.** The QA-01 to R5 audits and Phases E-01 to E-03 were carried out with an AI coding assistant (Claude). They are recorded self-checks, **not independent reviews**; an independent review of release candidate 3 is pending.
 
 As of 4 December 2026 the GitHub repository (private) has `main` and `dev` branches; the full history is on `dev`, and one pull request (`dev` → `main`) is open without a review. Later quality and evaluation work is on local feature branches that have not been pushed, and no pull request has yet been reviewed by a teammate. <mark>[Team: add your task-tracking practice and any reviews completed since.]</mark>
 
 ## 11. Testing
 
-| Suite | Scope | Result (4 Dec 2026, commit `f1d588c`) |
+| Suite | Scope | Result (4 Dec 2026, RC3 `0772315`) |
 |---|---|---|
-| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, claim verification, practice, progress, retrieval, Banglish, the runtime spending ledger and fallback, trace integrity | **840 passed** |
+| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, claim verification, practice, progress, retrieval, Banglish, the spending ledger, fallback and paid-AI gate, trace integrity | **882 passed** |
 | Flutter (`flutter test`) | Repositories, controllers, layering, contrast, accessibility, large text, offline reading, practice, photo, answer states in English and Bangla, build isolation, 75 golden images | **703 passed**, 4 opt-in live tests skipped |
 | Static analysis (`flutter analyze`, ruff) | Whole code base | No issues |
 | Offline evaluation evidence check | Every saved R5 count recomputed; 920 stored verifier replies replayed | **61/61**, 920/920 |
-| Release artefact on the Android 16 emulator | Academic-demo build (release mode, debug-signed TEST build): test sign-in, catalogue, reader, original page, AI Teacher answer and refusal, cited page, practice, result, progress, profile, dark mode, offline error | **Passed**; the normal release build refused the test sign-in |
+| Release artefact on the Android 16 emulator | Team-signed academic-demo APK on the RC3 demo backend: test sign-in, catalogue, reader, original page, AI Teacher answer and refusal, cited page, practice, result, progress, profile, dark mode, offline error | **Passed**; the normal release build refused the test sign-in |
 | Earlier integration runs (28 Nov) | Sign-in to password reset, download, offline reading, tablet teacher | Passed on the Android 16 emulator and iPhone 17 and iPad Pro 13" simulators |
 
 **Single-command runs:** `flutter test` (app) and `uv run pytest` (backend). The testing report and evidence are in `docs/testing.md`.
@@ -448,7 +448,7 @@ NCTB books after written permission; teacher-reviewed evaluation sets; productio
 
 Adhyay AI shows that a mobile tutor can be useful without guessing: answers stay inside the student's book, cite the printed page, and are verified before display. When evidence is missing, the honest answer is "your book doesn't answer this".
 
-On emulators and simulators the app meets the course's engineering requirements (authentication, Riverpod, two native features, tests, accessible layouts, a documented data model); the Figma file, signed APK, contributions and a physical-device demonstration depend on the team.
+On emulators and simulators the app meets the course's engineering requirements (authentication, Riverpod, two native features, tests, accessible layouts, a documented data model); the Figma file, contributions and a physical-device demonstration depend on the team.
 
 ## References
 

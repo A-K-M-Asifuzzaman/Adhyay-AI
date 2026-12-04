@@ -1,6 +1,8 @@
 # Instructor demo
 
-The permanent local package is at `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-Instructor-Demo`, outside the development checkout. It contains the three executable Finder launchers, app builds for iOS Simulator and the Android emulator, the locked Python runtime, and its own copy of the two verified self-authored PDF blobs. The source is pinned to the R3 demo commit `0af21ce5eb7e30caba31091b7b1da902c093a0ff`, which is the version already running in the instructor session. The package uses the same `adhyay_instructor_ui06r3` database and its matched file hashes.
+> **Current state (release candidate 3, 4 Dec 2026).** The package is at `~/Adhyay-AI-Instructor-Demo` on the Mac's internal disk (the copy on the external SSD is kept only for rollback). Its backend runs the RC3 application commit `0772315` (`runtime/`, `source-commit`), extractive-only (`ADHYAY_TUTOR=demo`, hash embedder, no OpenAI key), on API port 8016 and Auth Emulator port 9199, with the database `adhyay_instructor_ui06r3` migrated to `0013`. The record, checks and rollback are in `docs/final-release/RC3-CLOSURE.md` and the package's `RC3-BACKEND-UPGRADE.md`. The paragraph below describes the original UI-07 package.
+
+The permanent local package was at `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-Instructor-Demo`, outside the development checkout. It contained the three executable Finder launchers, app builds for iOS Simulator and the Android emulator, the locked Python runtime, and its own copy of the two verified self-authored PDF blobs. The source was pinned to the R3 demo commit `0af21ce5eb7e30caba31091b7b1da902c093a0ff`. The package uses the same `adhyay_instructor_ui06r3` database and its matched file hashes.
 
 | File | Behavior |
 | --- | --- |
