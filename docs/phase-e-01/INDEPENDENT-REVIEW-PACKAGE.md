@@ -17,6 +17,7 @@ The claim that the live generative AI Teacher, run on the self-authored books wi
 | E2 record (run once) | `9e785e1` |
 | E3 record | `15663f3` |
 | Phase E-01 commits | `75b662b` (trace fix), `458c9e3` (usage fix and offline evidence verifier), `ef847d8` (course notes), plus the documentation commit |
+| Phase E-02 (added later) | Branch `feature/phase-e-02-runtime-integration`; final implementation commit `4227902` (runtime ledger and fallback `c828381`, mobile response states `f184c90`, live preflight `2343e26`). Review it with `docs/phase-e-02/INDEPENDENT-REVIEW-CHECKLIST.md` |
 
 ## 3. Claims to check, with where the evidence is
 

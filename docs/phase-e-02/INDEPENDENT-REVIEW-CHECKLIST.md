@@ -1,0 +1,47 @@
+# Phase E-02 independent review checklist
+
+**Approval: PENDING.** Everything in QA-01-R1 to Phase E-02 was built and checked by Claude, so none of it is independent. A reviewer who took no part must work through this list and sign the table at the end. Every step runs offline: no paid call, and no change to the instructor demo.
+
+**Code to review:** branch `feature/phase-e-02-runtime-integration`. The final commit is recorded in `FINAL-ACTIVATION-CHECKLIST.md`. Earlier packages: `docs/phase-e-01/INDEPENDENT-REVIEW-PACKAGE.md` (R5 and E-01).
+
+## Setup (once)
+
+```sh
+cd <worktree> && uv sync --frozen
+createdb adhyay_review_test          # name must match adhyay_*test*
+export ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_review_test
+```
+
+## Checks
+
+| # | Area | Do | Expect |
+|---|---|---|---|
+| 1 | R5 evaluation evidence | `PYTHONPATH=. uv run python scripts/eval/verify_r5_evidence.py --out /tmp/r5.json`; sample 10 E2 cases by hand against `docs/qa-01-r5/evidence/e2-records.json` | 61/61; your samples agree |
+| 2 | Trace attribution fixes | `uv run pytest services/api/tests/test_trace_integrity.py`; read `docs/phase-e-01/TRACE-INTEGRITY-REPORT.md` | 12 passed, including the replay of all 920 stored replies |
+| 3 | Runtime budget enforcement | `uv run pytest services/api/tests/test_runtime_budget.py`; read `services/api/ai_ledger.py` (about 180 lines) | 46 passed; every limit is checked before the insert, under the lock |
+| 4 | Concurrent reservation safety | Read `Ledger.reserve`; re-run `test_concurrent_reservations_never_pass_the_total` several times | Never more than the cap; exactly 3 of 12 succeed |
+| 5 | Fallback behaviour | Read `tutor.live_answer`; run the `test_live_failures_fall_back_*` and `test_a_refused_reservation_*` cases | Textbook words with a notice; nothing sent when accounting is unavailable; no generated text leaks |
+| 6 | Source authorisation | `test_fallback_never_bypasses_authorisation`; check that `authorised()` runs before `live_answer`, and again after it, in `tutor.create_turn` | 403 and no ledger row when the grant is missing; 401 without identity |
+| 7 | Model configuration integrity | Compare `docs/phase-e-02/evidence/decision-hashes-e01.json` with `-e02.json`, and `verifier-hashes-e02.json` with the R5 freeze record | Identical; only `extractive_answer` and `NOTICES` changed in `grounding.py` (`git diff a59ec9a -- services/api/grounding.py`) |
+| 8 | Mobile response labelling | `cd apps/mobile && flutter test test/features/answer_kind_test.dart test/visual/answer_kind_goldens_test.dart`; view the 8 `teacher-*-state_*.png` goldens | 15 and 8 passed; labels never claim correctness |
+| 9 | Live activation safeguards | `uv run pytest services/api/tests/test_live_preflight.py`; run `python -m services.api.live_preflight` with no live variables | 4 passed; the preflight fails in extractive mode and never prints a key or amount |
+| 10 | No amounts reach learners | `test_a_live_answer_is_reserved_settled_and_no_amount_reaches_the_learner` | `cost_usd` is null in every event |
+| 11 | No money or secrets in the tree | `git grep -nE '\$ ?[0-9]+\.[0-9]'` and the credential patterns in `REPOSITORY-PRIVACY-REPORT.md` §2 | Only the documented R5 original |
+| 12 | Full suites | `uv run pytest -q`; `flutter analyze && flutter test` | Pass |
+
+## What to look for in particular
+
+- Can any path reach `provider.generate` for an external provider without `CURRENT` holding an allowance? It should not, because `LedgerBudget` refuses.
+- Can a failure after a successful generation display generated text that was not checked? It should not: unverifiable claims are replaced by excerpts.
+- Is any reservation released below its worst case without measured usage? It should not be.
+- Do the label texts ever say "verified" or "correct"? They should not.
+
+## Reviewer sign-off
+
+| Field | Entry |
+|---|---|
+| Name, role, independence statement | |
+| Date | |
+| Checks re-run (numbers) | |
+| Findings | |
+| Verdict: approve, approve with conditions, or reject | |
