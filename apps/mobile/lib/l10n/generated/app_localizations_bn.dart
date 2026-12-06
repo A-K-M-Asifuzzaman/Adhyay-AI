@@ -1199,4 +1199,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get teacherNewQuestion => 'নতুন প্রশ্ন করুন';
+
+  @override
+  String get teacherKindCorrection => 'বইয়ে অন্যভাবে বলা আছে';
+
+  @override
+  String get teacherKindCorrectionDetail =>
+      'তোমার প্রশ্নে যা ধরে নেওয়া হয়েছে, বই তা অন্যভাবে বলে। উদ্ধৃত পৃষ্ঠাটি পড়ো।';
 }

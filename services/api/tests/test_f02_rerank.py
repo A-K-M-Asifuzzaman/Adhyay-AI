@@ -14,13 +14,14 @@ from services.api.multilingual_rag import (
     Relevance,
     admissible,
     explicit_premise,
+    rule_contradicts,
 )
 from services.api.reader import evidence
 from services.api.retrieval import HashEmbedder
 from services.api.seed_demo import CHAPTER, REVISION
 from services.api.sources import RevisionRow
 
-from test_slice import connection, edit, engine  # noqa: F401
+from test_slice import client, connection, create_session, create_turn, edit, engine, events  # noqa: F401
 
 SPEC = EmbeddingSpec("hash-v1", "fixture-1", 64, "fixture")
 
@@ -106,14 +107,14 @@ def test_explicit_premises_in_english_and_bangla(question, premise):
     assert explicit_premise(question) == premise
 
 
-def test_admissibility_blocks_borrowed_numbers_units_and_contradicted_premises():
+def test_admissibility_blocks_borrowed_numbers_and_units_and_rules_flag_premises():
     page = "When the switch is closed the bulb lights. When the switch is open no current flows."
-    assert admissible("What happens when the switch is closed?", page, "x")
-    assert not admissible("What happens to 40 bulbs?", page, "x")
-    assert not admissible("How many litres flow?", page, "x")
-    assert not admissible(
-        "q", "সুইচ খোলা থাকলে পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না।", "সুইচ খোলা থাকলে বিদ্যুৎ প্রবাহিত হয় কেন?"
-    )
+    assert admissible("What happens when the switch is closed?", page)
+    assert not admissible("What happens to 40 bulbs?", page)
+    assert not admissible("How many litres flow?", page)
+    bn = "সুইচ খোলা থাকলে পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না।"
+    assert rule_contradicts(bn, "সুইচ খোলা থাকলে বিদ্যুৎ প্রবাহিত হয় কেন?")
+    assert not rule_contradicts(bn, "সুইচ খোলা থাকলে কী হয়?")
 
 
 def test_the_cross_encoder_requires_a_pinned_local_snapshot(tmp_path):
@@ -142,3 +143,57 @@ def test_one_learner_cannot_hold_two_tutor_slots():
             pass
 
     asyncio.run(run())
+
+
+class FixedEntailment:
+    def __init__(self, contradiction):
+        self.contradiction, self.calls = contradiction, []
+
+    async def judge(self, passage, statement):
+        from services.api.entailment import Judgement
+
+        self.calls.append(statement)
+        return Judgement(1 - self.contradiction, 0.0, self.contradiction)
+
+
+def test_a_contradicted_premise_becomes_an_evidence_grounded_correction(connection):  # noqa: F811
+    async def work(rows):
+        nli = FixedEntailment(0.9)
+        found = await MultilingualRetriever(
+            VersionedIndex(HashEmbedder(64), SPEC),
+            Relevance(dense_floor=1),
+            FixedReranker("evaporat"),
+            nli,
+        ).plan("Why does evaporation turn water vapour into ice?", rows)
+        assert found.misconception and found.context.evidence and "misconception" in found.stages
+        assert nli.calls == ["evaporation turn water vapour into ice"]
+        true_premise = await MultilingualRetriever(
+            VersionedIndex(HashEmbedder(64), SPEC),
+            Relevance(dense_floor=1),
+            FixedReranker("evaporat"),
+            FixedEntailment(0.1),
+        ).plan("Why does evaporation happen?", rows)
+        assert true_premise.context.evidence and not true_premise.misconception
+
+    run_in_session(connection, work)
+
+
+def test_the_tutor_answers_a_false_premise_with_the_correcting_page(client):  # noqa: F811
+    client.app.state.retriever = MultilingualRetriever(
+        VersionedIndex(HashEmbedder(64), SPEC),
+        Relevance(dense_floor=1),
+        FixedReranker("evaporat"),
+        FixedEntailment(0.95),
+    )
+    session = create_session(client).json()["data"]["id"]
+    turn = create_turn(
+        client,
+        session,
+        question="Why does evaporation turn water vapour into ice?",
+        key="f02-premise-01",
+    )
+    assert turn.status_code == 202, turn.text
+    answer = events(client, turn.json()["data"]["events_path"])[-1]["data"]
+    assert answer["notice"] == "misconception"
+    assert answer["citations"] and answer["claims"]
+    assert all(c["support_status"] == "excerpt_only" for c in answer["claims"])

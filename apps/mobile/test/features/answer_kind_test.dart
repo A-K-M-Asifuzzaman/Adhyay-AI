@@ -115,6 +115,7 @@ void main() {
     AnswerKind.textbookExcerpt: "The textbook's own words",
     AnswerKind.explanationUnavailable: 'AI explanation unavailable right now',
     AnswerKind.usageLimitReached: 'AI explanation limit reached',
+    AnswerKind.misconceptionCorrected: 'Your book says otherwise',
   };
   const bn = {
     AnswerKind.checkedExplanation:
@@ -123,12 +124,14 @@ void main() {
     AnswerKind.explanationUnavailable:
         'এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না',
     AnswerKind.usageLimitReached: 'এআই ব্যাখ্যার সীমা শেষ',
+    AnswerKind.misconceptionCorrected: 'বইয়ে অন্যভাবে বলা আছে',
   };
   final cases = {
     AnswerKind.checkedExplanation: (as(support: 'model_cited'), false),
     AnswerKind.textbookExcerpt: (as(), false),
     AnswerKind.explanationUnavailable: (as(notice: 'ai_unavailable'), true),
     AnswerKind.usageLimitReached: (as(notice: 'usage_limit'), true),
+    AnswerKind.misconceptionCorrected: (as(notice: 'misconception'), true),
   };
 
   for (final locale in ['en', 'bn']) {

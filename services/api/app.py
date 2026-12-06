@@ -20,7 +20,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog, practice, progress, reader, tutor
+from services.api import catalog, practice, progress, reader, study_tools, tutor
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -129,8 +129,13 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
             from services.api.cross_encoder import LocalCrossEncoder
 
             reranker = LocalCrossEncoder(Path(settings.local_reranker_snapshot))
+        entailment = None
+        if settings.local_entailment_snapshot:
+            from services.api.entailment import LocalEntailment
+
+            entailment = LocalEntailment(Path(settings.local_entailment_snapshot))
         app.state.retriever = MultilingualRetriever(
-            VersionedIndex(embedder, spec, client), gate, reranker
+            VersionedIndex(embedder, spec, client), gate, reranker, entailment
         )
         app.state.turn_admission = TurnAdmission()
     else:
@@ -346,6 +351,7 @@ def create_app(
                 **tutor.HANDLERS,
                 **practice.HANDLERS,
                 **progress.HANDLERS,
+                **study_tools.HANDLERS,
             }
             if serve_learning
             else IMPLEMENTED

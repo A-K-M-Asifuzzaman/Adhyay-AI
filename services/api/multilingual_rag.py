@@ -206,6 +206,9 @@ class Relevance:
     # choice and still reach `rerank_fallback` (romanized questions score low even when right).
     rerank_floor: float = 0.3  # selected on calibration data (docs/v2/f02/final-policy.json)
     rerank_fallback: float = 0.05
+    # With an entailment model: a passage contradicting the question's premise at or above
+    # this probability turns the answer into an evidence-grounded correction.
+    contradiction: float = 0.7  # selected on calibration data (tie with 0.5: the stricter one)
 
 
 @dataclass(frozen=True)
@@ -215,6 +218,8 @@ class RetrievalResult:
     stages: tuple[str, ...]
     attempts: int
     duration_ms: float
+    # The question assumes something its own evidence contradicts: answer with a correction.
+    misconception: bool = False
 
 
 def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
@@ -261,17 +266,19 @@ def explicit_premise(question: str) -> str | None:
     return None
 
 
-def admissible(original: str, passage: str, premise_source: str) -> bool:
+def admissible(original: str, passage: str, premise_source: str = "") -> bool:
     """Checks every answer passage must pass, whichever relevance signal chose it."""
     # A requested quantity must be present when the question supplies operands, units or
     # numeric premises. Never silently borrow numbers from another page.
     operands = set(re.findall(r"\d+", normalize_query(original)))
     if not operands <= set(re.findall(r"\d+", normalize_query(passage))):
         return False
-    if any(unit.search(original) and not unit.search(passage) for unit in MEASUREMENT):
-        return False
+    return not any(unit.search(original) and not unit.search(passage) for unit in MEASUREMENT)
+
+
+def rule_contradicts(passage: str, premise_source: str) -> bool:
     premise = explicit_premise(premise_source)
-    return not (premise and assess(premise, [passage]).verdict == Verdict.CONTRADICTED)
+    return bool(premise) and assess(premise, [passage]).verdict == Verdict.CONTRADICTED
 
 
 def candidate_queries(question: str, vocab: set[str]) -> set[str]:
@@ -289,8 +296,19 @@ def candidate_queries(question: str, vocab: set[str]) -> set[str]:
 
 
 class MultilingualRetriever:
-    def __init__(self, index: VersionedIndex, gate=Relevance(), reranker=None):
-        self.index, self.gate, self.reranker = index, gate, reranker
+    def __init__(self, index: VersionedIndex, gate=Relevance(), reranker=None, entailment=None):
+        self.index, self.gate = index, gate
+        self.reranker, self.entailment = reranker, entailment
+
+    async def misconception(self, passage: str, premise_source: str) -> bool:
+        """Does the chosen passage contradict what the question takes for granted?"""
+        if rule_contradicts(passage, premise_source):
+            return True
+        premise = explicit_premise(premise_source)
+        if premise is None or self.entailment is None:
+            return False
+        judged = await self.entailment.judge(passage, premise)
+        return judged.contradiction >= self.gate.contradiction
 
     async def warm(self) -> None:
         """Load the local models with a fixed, content-free input."""
@@ -299,14 +317,17 @@ class MultilingualRetriever:
             await embed(["warm-up"])
         if self.reranker is not None:
             await self.reranker.score("warm-up", ["warm-up"])
+        if self.entailment is not None:
+            await self.entailment.judge("warm-up", "warm-up")
 
     async def rank(self, original: str, query: str, docs, lexical, pivot: str | None = None):
         ranked, legacy = await self._legacy_rank(original, query, docs, lexical)
         by_id = {d.doc.id: d.doc.text for d in docs}
         if self.reranker is None or not ranked or not topical(original):
-            if legacy is not None and not admissible(original, by_id[legacy], original):
+            if legacy is not None and not admissible(original, by_id[legacy]):
                 legacy = None
-            return ranked, legacy
+            flagged = legacy is not None and await self.misconception(by_id[legacy], original)
+            return ranked, legacy, flagged
         top = ranked[:RERANK_DEPTH]
         texts = [by_id[key] for key in top]
         # Romanized Bangla is scored in its Bangla-script reading: the cross-encoder barely
@@ -321,10 +342,10 @@ class MultilingualRetriever:
         elif legacy is not None and relevance.get(legacy, 0.0) >= self.gate.rerank_fallback:
             pick = legacy
         else:
-            return reranked, None
-        if not admissible(original, by_id[pick], pivot or original):
-            return reranked, None
-        return reranked, pick
+            return reranked, None, False
+        if not admissible(original, by_id[pick]):
+            return reranked, None, False
+        return reranked, pick, await self.misconception(by_id[pick], pivot or original)
 
     async def _legacy_rank(self, original: str, query: str, docs, lexical):
         words = topical(original)
@@ -374,7 +395,7 @@ class MultilingualRetriever:
             stages.append("bind_follow_up")
         docs = licensed_documents(records)
         by_block = {e.block.id: e for e in records}
-        ranked, picks, attempts = [], [], 0
+        ranked, picks, attempts, corrected = [], [], 0, False
         explicit_page, problem = page_reference(query)
         if explicit_page is not None:
             docs = [
@@ -416,16 +437,19 @@ class MultilingualRetriever:
                 if prior and "bind_follow_up" in stages:
                     search = f"{prior[0].page.section_title} {search}"
                 pivot = bangla_pivot(part, vocab) if self.reranker and is_banglish(part) else None
-                ranking, picked = await self.rank(part, search, docs, lexical, pivot)
+                ranking, picked, flagged = await self.rank(part, search, docs, lexical, pivot)
                 if picked is None and retry_available and (alt != part or len(topical(part)) >= 3):
                     retry_available = False
                     alternate = part if search != part else " ".join(topical(part))
                     if alternate != search:
                         stages.append("retry")
                         attempts += 1
-                        retry_rank, picked = await self.rank(part, alternate, docs, lexical, pivot)
+                        retry_rank, picked, flagged = await self.rank(
+                            part, alternate, docs, lexical, pivot
+                        )
                         ranking = rrf([ranking, retry_rank])
                 ranked = rrf([ranked, ranking])
+                corrected = corrected or (picked is not None and flagged)
                 if picked is None:
                     picks.clear()
                     break
@@ -437,8 +461,15 @@ class MultilingualRetriever:
         ):
             context = build_context(question, ())
         stages += ["context", "excerpt" if context.evidence else "abstain"]
+        if corrected and context.evidence:
+            stages.append("misconception")
         return RetrievalResult(
-            tuple(ranked), context, tuple(stages), attempts, (perf_counter() - start) * 1000
+            tuple(ranked),
+            context,
+            tuple(stages),
+            attempts,
+            (perf_counter() - start) * 1000,
+            misconception=corrected and bool(context.evidence),
         )
 
     async def retrieve(self, question, records):

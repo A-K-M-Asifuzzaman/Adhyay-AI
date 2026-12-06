@@ -243,6 +243,23 @@ DATA = {
     "feedback": {"id": "mock-feedback", "accepted": True},
 }
 # One complete synthetic revision, assembled from the single-record examples above.
+DATA["math-solution"] = {
+    "kind": "linear_equation",
+    "problem": "2x + 3 = 11",
+    "steps": [
+        "Bring every term to one side: 2x - 8 = 0",
+        "2x = 8 (move the constant to the right)",
+        "Divide both sides by 2: x = 4",
+        "Check: both sides are equal",
+    ],
+    "answer": "x = 4",
+}
+DATA["photo-text"] = {
+    "text": "2x + 3 = 11",
+    "lines": ["2x + 3 = 11"],
+    "languages": "bn+en",
+    "mean_confidence": 91.0,
+}
 DATA["offline-pack"] = {
     "book": DATA["books"]["items"][0],
     "chapters": DATA["chapters"]["items"],
@@ -275,6 +292,13 @@ REQUESTS = {
         "consent": True,
     },
     "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
+    "solveMath": {"problem": "2x + 3 = 11", "language": "en"},
+    "readPhotoText": {
+        "image_base64": "iVBORw0KGgo=",
+        "content_type": "image/png",
+        "languages": "bn+en",
+        "consent": True,
+    },
 }
 
 

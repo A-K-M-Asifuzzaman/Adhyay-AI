@@ -408,6 +408,9 @@ enum AnswerKind {
 
   /// E: the learner's AI explanation limit is reached; textbook mode instead.
   usageLimitReached,
+
+  /// F: the question assumes something the book contradicts; the book's words correct it.
+  misconceptionCorrected,
 }
 
 /// Contract `Answer`: the terminal payload of a tutor turn.
@@ -440,7 +443,8 @@ class TutorAnswer {
   final List<String> limitations;
 
   /// `ai_unavailable` or `usage_limit` when the server showed the textbook instead of an AI
-  /// explanation; null otherwise.
+  /// explanation, `misconception` when the book's words correct the question's premise;
+  /// null otherwise.
   final String? notice;
 
   /// Grounded or partial answers carry claims; anything else is an abstention.
@@ -449,6 +453,7 @@ class TutorAnswer {
 
   AnswerKind get kind => switch (notice) {
     'usage_limit' => AnswerKind.usageLimitReached,
+    'misconception' => AnswerKind.misconceptionCorrected,
     'ai_unavailable' => AnswerKind.explanationUnavailable,
     _ when !hasClaims => AnswerKind.insufficientEvidence,
     _ when claims.any((c) => c.supportStatus == 'model_cited') =>

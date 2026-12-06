@@ -350,5 +350,7 @@
   "libraryMoreMatches": "আরও ফলাফল",
   "teacherPageScope": "এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।",
   "teacherFollowUpComposer": "আগের উত্তরের পরের প্রশ্ন",
-  "teacherNewQuestion": "নতুন প্রশ্ন করুন"
+  "teacherNewQuestion": "নতুন প্রশ্ন করুন",
+  "teacherKindCorrection": "বইয়ে অন্যভাবে বলা আছে",
+  "teacherKindCorrectionDetail": "তোমার প্রশ্নে যা ধরে নেওয়া হয়েছে, বই তা অন্যভাবে বলে। উদ্ধৃত পৃষ্ঠাটি পড়ো।"
 }

@@ -227,6 +227,22 @@ OPERATIONS = [
         201,
         idempotent=True,
     ),
+    Operation(
+        "post",
+        "/v1/math/solve",
+        "solveMath",
+        s.Envelope[s.MathSolution],
+        "math-solution",
+        s.MathSolveRequest,
+    ),
+    Operation(
+        "post",
+        "/v1/photo/text",
+        "readPhotoText",
+        s.Envelope[s.PhotoText],
+        "photo-text",
+        s.PhotoTextRequest,
+    ),
 ]
 
 

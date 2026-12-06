@@ -64,7 +64,13 @@
   "practiceReviewAction": "Review result",
   "practiceOutcomeSummary": "Question outcomes",
   "practiceQuestionCount": "{count} questions",
-  "@practiceQuestionCount": {"placeholders": {"count": {"type": "String"}}},
+  "@practiceQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "practiceEvidenceTitle": "Source evidence",
   "practiceEvidenceRead": "Read the excerpt",
   "progressWorkspace": "Academic Intelligence",
@@ -633,5 +639,13 @@
   "libraryMoreMatches": "More matches",
   "teacherPageScope": "This question uses the selected page.",
   "teacherFollowUpComposer": "Follow-up question",
-  "teacherNewQuestion": "Start a new question"
+  "teacherNewQuestion": "Start a new question",
+  "teacherKindCorrection": "Your book says otherwise",
+  "teacherKindCorrectionDetail": "Your question assumes something the book says differently. Read the cited page.",
+  "@teacherKindCorrection": {
+    "description": "Answer label when the book's own words correct a false assumption in the question"
+  },
+  "@teacherKindCorrectionDetail": {
+    "description": "Explains the misconception-correction label"
+  }
 }

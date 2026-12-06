@@ -4318,6 +4318,264 @@
         }
       }
     },
+    "/v1/math/solve": {
+      "post": {
+        "operationId": "solveMath",
+        "summary": "solveMath",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_MathSolution_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MathSolveRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photo/text": {
+      "post": {
+        "operationId": "readPhotoText",
+        "summary": "readPhotoText",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PhotoText_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoTextRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/catalog/books/{book_id}/source.pdf": {
       "get": {
         "operationId": "getSourcePdf",
@@ -4451,7 +4709,8 @@
               {
                 "enum": [
                   "ai_unavailable",
-                  "usage_limit"
+                  "usage_limit",
+                  "misconception"
                 ],
                 "type": "string"
               },
@@ -5758,6 +6017,40 @@
         "title": "Envelope[LearningEvent]",
         "type": "object"
       },
+      "Envelope_MathSolution_": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MathSolution"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[MathSolution]",
+        "type": "object"
+      },
       "Envelope_OfflinePack_": {
         "additionalProperties": false,
         "properties": {
@@ -6130,6 +6423,40 @@
           "data"
         ],
         "title": "Envelope[Page[Subject]]",
+        "type": "object"
+      },
+      "Envelope_PhotoText_": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhotoText"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[PhotoText]",
         "type": "object"
       },
       "Envelope_Profile_": {
@@ -6852,6 +7179,69 @@
         "title": "MasteryItem",
         "type": "object"
       },
+      "MathSolution": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "arithmetic",
+              "linear_equation",
+              "quadratic_equation",
+              "simplify"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "problem",
+          "steps",
+          "answer"
+        ],
+        "title": "MathSolution",
+        "type": "object"
+      },
+      "MathSolveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "problem": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Problem",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "problem"
+        ],
+        "title": "MathSolveRequest",
+        "type": "object"
+      },
       "OfflinePack": {
         "additionalProperties": false,
         "description": "One exact revision, complete, for reading without a connection.",
@@ -7251,6 +7641,94 @@
           "items"
         ],
         "title": "Page[Subject]",
+        "type": "object"
+      },
+      "PhotoText": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "languages": {
+            "enum": [
+              "bn+en",
+              "bn",
+              "en"
+            ],
+            "title": "Languages",
+            "type": "string"
+          },
+          "mean_confidence": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Confidence"
+          }
+        },
+        "required": [
+          "text",
+          "lines",
+          "languages",
+          "mean_confidence"
+        ],
+        "title": "PhotoText",
+        "type": "object"
+      },
+      "PhotoTextRequest": {
+        "additionalProperties": false,
+        "description": "A photo the learner chose to have read on the Adhyay server (not stored).",
+        "properties": {
+          "image_base64": {
+            "maxLength": 7000000,
+            "minLength": 8,
+            "title": "Image Base64",
+            "type": "string"
+          },
+          "content_type": {
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "languages": {
+            "default": "bn+en",
+            "enum": [
+              "bn+en",
+              "bn",
+              "en"
+            ],
+            "title": "Languages",
+            "type": "string"
+          },
+          "consent": {
+            "const": true,
+            "title": "Consent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "image_base64",
+          "content_type",
+          "consent"
+        ],
+        "title": "PhotoTextRequest",
         "type": "object"
       },
       "Profile": {

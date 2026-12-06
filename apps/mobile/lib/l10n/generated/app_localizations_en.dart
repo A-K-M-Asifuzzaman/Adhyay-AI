@@ -1208,4 +1208,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherNewQuestion => 'Start a new question';
+
+  @override
+  String get teacherKindCorrection => 'Your book says otherwise';
+
+  @override
+  String get teacherKindCorrectionDetail =>
+      'Your question assumes something the book says differently. Read the cited page.';
 }

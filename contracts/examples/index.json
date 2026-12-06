@@ -146,6 +146,16 @@
       "fixture": "feedback.json",
       "operation": "createFeedback",
       "status": "mock"
+    },
+    {
+      "fixture": "math-solution.json",
+      "operation": "solveMath",
+      "status": "mock"
+    },
+    {
+      "fixture": "photo-text.json",
+      "operation": "readPhotoText",
+      "status": "mock"
     }
   ]
 }

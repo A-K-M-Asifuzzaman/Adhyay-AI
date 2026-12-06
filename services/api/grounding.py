@@ -213,6 +213,11 @@ NOTICES = {
         "You have reached your AI explanation limit for now. Textbook mode is still available.",
         "এখনকার মতো তোমার এআই ব্যাখ্যার সীমা শেষ হয়েছে। বইয়ের অংশ দেখা এখনও যাবে।",
     ),
+    # F-02: the question takes for granted something its own textbook evidence contradicts.
+    "misconception": (
+        "Your question assumes something your book says differently. Here is what the book says.",
+        "তোমার প্রশ্নে এমন কিছু ধরে নেওয়া হয়েছে যা বইয়ে অন্যভাবে বলা আছে। বই যা বলে তা নিচে দেওয়া হলো।",
+    ),
 }
 
 

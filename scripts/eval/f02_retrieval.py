@@ -131,6 +131,10 @@ def measure(rows):
             ]
         ),
         "negative_rejection": avg([not r["served"] for r in negative]),
+        # A flagged, evidence-grounded correction is not a plain answer to a false premise.
+        "negative_handled": avg([not r["served"] or r.get("misconception") for r in negative]),
+        "premise_corrected": avg([bool(r["served"]) and r.get("misconception") for r in premise]),
+        "false_correction": avg([bool(r.get("misconception")) for r in relevant]),
         "incorrect_premise_excerpt_rate": avg([bool(r["served"]) for r in premise]),
         "useful_extractive_proxy": avg([r["useful"] for r in relevant]),
         "false_refusal": avg([not r["served"] for r in relevant]),
@@ -178,7 +182,12 @@ async def run(args, db):
             embedder = HashEmbedder()
             spec = EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
         gate = Relevance(
-            args.dense_floor, args.margin, args.coverage, args.rerank_floor, args.rerank_fallback
+            dense_floor=args.dense_floor,
+            dense_margin=args.margin,
+            coverage=args.coverage,
+            rerank_floor=args.rerank_floor,
+            rerank_fallback=args.rerank_fallback,
+            contradiction=args.contradiction,
         )
         reranker = None
         if args.method == "f02-qwen-rerank" or (args.method == "f02-openai" and args.reranker):
@@ -186,7 +195,14 @@ async def run(args, db):
 
             reranker = LocalCrossEncoder(args.reranker)
         client = QdrantClient(path=str(args.vector_dir)) if args.vector_dir else None
-        candidate = MultilingualRetriever(VersionedIndex(embedder, spec, client), gate, reranker)
+        entailment = None
+        if args.entailment:
+            from services.api.entailment import LocalEntailment
+
+            entailment = LocalEntailment(args.entailment)
+        candidate = MultilingualRetriever(
+            VersionedIndex(embedder, spec, client), gate, reranker, entailment
+        )
         build_start = perf_counter()
         for _, _, records in library.values():
             await candidate.index.ensure(licensed_documents(records))
@@ -212,12 +228,12 @@ async def run(args, db):
         docs = retrieval_documents(selected)
         by_block = {e.block.id: e for e in selected}
         start = perf_counter()
-        attempts, stages = 0, []
+        attempts, stages, corrected = 0, [], False
         if candidate:
             plan = await candidate.plan(row["question"], selected)
             retrieval_ms = plan.duration_ms
             picked, ranking = plan.context.evidence, plan.ranked
-            attempts, stages = plan.attempts, plan.stages
+            attempts, stages, corrected = plan.attempts, plan.stages, plan.misconception
         elif args.method == "baseline":
             picked = await retriever.retrieve(row["question"], selected)
             retrieval_ms = (perf_counter() - start) * 1000
@@ -241,6 +257,7 @@ async def run(args, db):
             bool(row["expected"])
             and set(served) == set(row["expected"])
             and valid == len(answer.citations)
+            and not corrected
         )
         rows.append(
             row
@@ -248,6 +265,7 @@ async def run(args, db):
                 "ranking": ranked_pages,
                 "served": served,
                 "useful": useful,
+                "misconception": corrected,
                 "valid": valid,
                 "verbatim": verbatim,
                 "citations": len(answer.citations),
@@ -282,6 +300,8 @@ async def run(args, db):
             "coverage": args.coverage,
             "rerank_floor": args.rerank_floor if reranker else None,
             "rerank_fallback": args.rerank_fallback if reranker else None,
+            "entailment": str(args.entailment.name) if args.entailment else None,
+            "contradiction": args.contradiction if args.entailment else None,
             "reranker": f"{reranker.spec.model}@{reranker.spec.revision}" if reranker else None,
         }
         result["build_seconds"] = round(build_seconds, 2)
@@ -322,6 +342,8 @@ def main():
     )
     parser.add_argument("--rerank-floor", type=float, default=0.3)
     parser.add_argument("--rerank-fallback", type=float, default=0.05)
+    parser.add_argument("--entailment", type=Path, help="pinned local NLI snapshot")
+    parser.add_argument("--contradiction", type=float, default=0.7)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--suite", type=Path, default=SUITE)
     args = parser.parse_args()

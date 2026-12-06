@@ -307,7 +307,7 @@ class Answer(Wire):
     usage: Usage | None = None
     # Phase E-02: set when a live AI explanation was not attempted or not completed and the
     # textbook's own words (or an abstention) are shown instead.
-    notice: Literal["ai_unavailable", "usage_limit"] | None = None
+    notice: Literal["ai_unavailable", "usage_limit", "misconception"] | None = None
     answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
     text: str
     claims: list[Claim]
@@ -593,6 +593,34 @@ class UploadGrant(Wire):
     required_headers: dict[str, str]
     expires_in_seconds: Annotated[int, Field(ge=1, le=300)]
     max_size_bytes: Annotated[int, Field(ge=1, le=5242880)]
+
+
+class MathSolveRequest(Wire):
+    problem: Annotated[str, Field(min_length=1, max_length=200)]
+    language: Literal["bn", "en"] = "en"
+
+
+class MathSolution(Wire):
+    kind: Literal["arithmetic", "linear_equation", "quadratic_equation", "simplify"]
+    problem: str
+    steps: list[str]
+    answer: str
+
+
+class PhotoTextRequest(Wire):
+    """A photo the learner chose to have read on the Adhyay server (not stored)."""
+
+    image_base64: Annotated[str, Field(min_length=8, max_length=7_000_000)]
+    content_type: Literal["image/jpeg", "image/png"]
+    languages: Literal["bn+en", "bn", "en"] = "bn+en"
+    consent: Literal[True]
+
+
+class PhotoText(Wire):
+    text: str
+    lines: list[str]
+    languages: Literal["bn+en", "bn", "en"]
+    mean_confidence: Annotated[float, Field(ge=0, le=100)] | None
 
 
 class FeedbackCreate(Wire):

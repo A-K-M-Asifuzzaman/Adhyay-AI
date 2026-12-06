@@ -2203,6 +2203,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start a new question'**
   String get teacherNewQuestion;
+
+  /// Answer label when the book's own words correct a false assumption in the question
+  ///
+  /// In en, this message translates to:
+  /// **'Your book says otherwise'**
+  String get teacherKindCorrection;
+
+  /// Explains the misconception-correction label
+  ///
+  /// In en, this message translates to:
+  /// **'Your question assumes something the book says differently. Read the cited page.'**
+  String get teacherKindCorrectionDetail;
 }
 
 class _AppLocalizationsDelegate

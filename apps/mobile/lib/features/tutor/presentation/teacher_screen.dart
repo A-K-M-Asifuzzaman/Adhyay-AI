@@ -702,6 +702,11 @@ class AnswerKindNote extends StatelessWidget {
         l10n.teacherKindLimit,
         l10n.teacherKindLimitDetail,
       ),
+      AnswerKind.misconceptionCorrected => (
+        Icons.lightbulb_outline,
+        l10n.teacherKindCorrection,
+        l10n.teacherKindCorrectionDetail,
+      ),
       AnswerKind.insufficientEvidence => (
         Icons.search_off,
         l10n.teacherAbstainTitle,

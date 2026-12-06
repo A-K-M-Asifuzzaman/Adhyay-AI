@@ -272,6 +272,7 @@ async def create_turn(
     )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
+    correction = False  # the question's premise is contradicted by its own evidence
     try:
         from services.api.multilingual_rag import MultilingualRetriever
 
@@ -288,6 +289,7 @@ async def create_turn(
                 )
                 request.state.retrieval_ms = plan.duration_ms
                 retrieved = plan.context.evidence
+                correction = plan.misconception
             else:
                 retrieved = retriever.retrieve(body.question, records)
                 if inspect.isawaitable(retrieved):
@@ -298,10 +300,14 @@ async def create_turn(
             judgments = {}
             if retrieved and not trusted:
                 candidate = uncertain_answer(retrieved, body.language)
+            elif correction:
+                # Answer from the contradicting page itself, labelled as a correction: never
+                # generate an explanation that builds on the false premise.
+                candidate = extractive_answer(trusted, body.language, notice="misconception")
             elif not live:
                 candidate = await provider.generate(body.question, body.language, trusted)
                 judgments = await judge_claims(verifier, candidate) if verifier else {}
-        if live and not (retrieved and not trusted):
+        if live and not correction and not (retrieved and not trusted):
             candidate, judgments = await live_answer(
                 request, user.uid, session.id, idempotency_key, body, trusted
             )
