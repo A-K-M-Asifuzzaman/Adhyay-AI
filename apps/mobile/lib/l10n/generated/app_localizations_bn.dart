@@ -1206,4 +1206,51 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get teacherKindCorrectionDetail =>
       'তোমার প্রশ্নে যা ধরে নেওয়া হয়েছে, বই তা অন্যভাবে বলে। উদ্ধৃত পৃষ্ঠাটি পড়ো।';
+
+  @override
+  String get mathTitle => 'গণিতের সমস্যা সমাধান';
+
+  @override
+  String get mathIntro =>
+      'যোগ-বিয়োগ, ভগ্নাংশ বা শতকরার অঙ্ক, অথবা এক অজানা রাশির সমীকরণ লেখো। প্রতিটি ধাপ নির্ভুলভাবে করা হবে।';
+
+  @override
+  String get mathProblemLabel => 'গণিতের সমস্যা';
+
+  @override
+  String get mathSolve => 'ধাপে ধাপে সমাধান';
+
+  @override
+  String get mathSteps => 'ধাপ';
+
+  @override
+  String get mathAnswer => 'উত্তর';
+
+  @override
+  String get mathUnsupported =>
+      'এটি এখানে সমাধান করা যাচ্ছে না। পাটিগণিত, ভগ্নাংশ, শতকরা বা এক অজানা রাশির সমীকরণ দাও (যেমন 2x + 3 = 11)।';
+
+  @override
+  String get mathNeedsServer =>
+      'ধাপে ধাপে সমাধানের জন্য অধ্যায় সেবার সাথে সংযোগ লাগবে।';
+
+  @override
+  String get photoRead => 'প্রশ্নটি পড়ো';
+
+  @override
+  String get photoReadNotice =>
+      'লেখা পড়ার জন্য ছবিটি একবার অধ্যায় সার্ভারে পাঠানো হয়; সেখানে রাখা হয় না।';
+
+  @override
+  String get photoReadFailed =>
+      'ছবিটি পড়া যায়নি। আরও পরিষ্কার ছবি নাও, অথবা প্রশ্নটি লেখো।';
+
+  @override
+  String get photoReadLabel => 'ছবি থেকে পাওয়া প্রশ্ন';
+
+  @override
+  String get photoReadHelper => 'ব্যবহারের আগে লেখাটি দেখে ঠিক করে নাও।';
+
+  @override
+  String get photoAskTeacher => 'এআই শিক্ষককে জিজ্ঞেস করো';
 }

@@ -1215,4 +1215,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teacherKindCorrectionDetail =>
       'Your question assumes something the book says differently. Read the cited page.';
+
+  @override
+  String get mathTitle => 'Solve a maths problem';
+
+  @override
+  String get mathIntro =>
+      'Type a sum, a fraction or percentage problem, or an equation with one unknown. Each step is worked out exactly.';
+
+  @override
+  String get mathProblemLabel => 'Maths problem';
+
+  @override
+  String get mathSolve => 'Solve step by step';
+
+  @override
+  String get mathSteps => 'Steps';
+
+  @override
+  String get mathAnswer => 'Answer';
+
+  @override
+  String get mathUnsupported =>
+      'This can\'t be solved here. Try arithmetic, fractions, percentages, or an equation with one unknown (for example 2x + 3 = 11).';
+
+  @override
+  String get mathNeedsServer =>
+      'Step-by-step solving needs a connection to the Adhyay service.';
+
+  @override
+  String get photoRead => 'Read the question';
+
+  @override
+  String get photoReadNotice =>
+      'The photo is sent once to the Adhyay server to read its text, and is not stored there.';
+
+  @override
+  String get photoReadFailed =>
+      'The photo couldn\'t be read. Try a sharper photo, or type the question.';
+
+  @override
+  String get photoReadLabel => 'Question from the photo';
+
+  @override
+  String get photoReadHelper => 'Check and correct the text before using it.';
+
+  @override
+  String get photoAskTeacher => 'Ask the AI Teacher';
 }

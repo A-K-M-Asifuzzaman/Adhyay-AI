@@ -647,5 +647,19 @@
   },
   "@teacherKindCorrectionDetail": {
     "description": "Explains the misconception-correction label"
-  }
+  },
+  "mathTitle": "Solve a maths problem",
+  "mathIntro": "Type a sum, a fraction or percentage problem, or an equation with one unknown. Each step is worked out exactly.",
+  "mathProblemLabel": "Maths problem",
+  "mathSolve": "Solve step by step",
+  "mathSteps": "Steps",
+  "mathAnswer": "Answer",
+  "mathUnsupported": "This can't be solved here. Try arithmetic, fractions, percentages, or an equation with one unknown (for example 2x + 3 = 11).",
+  "mathNeedsServer": "Step-by-step solving needs a connection to the Adhyay service.",
+  "photoRead": "Read the question",
+  "photoReadNotice": "The photo is sent once to the Adhyay server to read its text, and is not stored there.",
+  "photoReadFailed": "The photo couldn't be read. Try a sharper photo, or type the question.",
+  "photoReadLabel": "Question from the photo",
+  "photoReadHelper": "Check and correct the text before using it.",
+  "photoAskTeacher": "Ask the AI Teacher"
 }

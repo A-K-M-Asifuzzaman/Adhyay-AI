@@ -15,6 +15,7 @@ import '../features/practice/presentation/progress_screen.dart';
 import '../features/practice/presentation/result_screen.dart';
 import '../features/reader/presentation/reader_screen.dart';
 import '../features/reader/presentation/source_page_screen.dart';
+import '../features/tutor/presentation/math_solver_screen.dart';
 import '../features/tutor/presentation/photo_question_screen.dart';
 import '../features/tutor/presentation/teacher_screen.dart';
 import 'shell.dart';
@@ -116,6 +117,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     pageBuilder: (_, state) => NoTransitionPage<void>(
                       key: state.pageKey,
                       child: const PhotoQuestionScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'math',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: MathSolverScreen(initial: state.extra as String?),
                     ),
                   ),
                 ],

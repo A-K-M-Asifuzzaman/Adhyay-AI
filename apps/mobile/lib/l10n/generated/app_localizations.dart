@@ -2215,6 +2215,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your question assumes something the book says differently. Read the cited page.'**
   String get teacherKindCorrectionDetail;
+
+  /// No description provided for @mathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve a maths problem'**
+  String get mathTitle;
+
+  /// No description provided for @mathIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a sum, a fraction or percentage problem, or an equation with one unknown. Each step is worked out exactly.'**
+  String get mathIntro;
+
+  /// No description provided for @mathProblemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maths problem'**
+  String get mathProblemLabel;
+
+  /// No description provided for @mathSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve step by step'**
+  String get mathSolve;
+
+  /// No description provided for @mathSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get mathSteps;
+
+  /// No description provided for @mathAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get mathAnswer;
+
+  /// No description provided for @mathUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be solved here. Try arithmetic, fractions, percentages, or an equation with one unknown (for example 2x + 3 = 11).'**
+  String get mathUnsupported;
+
+  /// No description provided for @mathNeedsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Step-by-step solving needs a connection to the Adhyay service.'**
+  String get mathNeedsServer;
+
+  /// No description provided for @photoRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the question'**
+  String get photoRead;
+
+  /// No description provided for @photoReadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is sent once to the Adhyay server to read its text, and is not stored there.'**
+  String get photoReadNotice;
+
+  /// No description provided for @photoReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be read. Try a sharper photo, or type the question.'**
+  String get photoReadFailed;
+
+  /// No description provided for @photoReadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question from the photo'**
+  String get photoReadLabel;
+
+  /// No description provided for @photoReadHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and correct the text before using it.'**
+  String get photoReadHelper;
+
+  /// No description provided for @photoAskTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI Teacher'**
+  String get photoAskTeacher;
 }
 
 class _AppLocalizationsDelegate

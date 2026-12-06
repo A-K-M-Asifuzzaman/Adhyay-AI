@@ -9,6 +9,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/photo/photo_questions.dart';
+import '../../../core/study/study_tools.dart';
 import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -1038,6 +1039,17 @@ class _ComposerState extends ConsumerState<_Composer> {
                     ),
                   ),
                 ),
+                if (ref.watch(studyToolsProvider) != null) ...[
+                  const SizedBox(width: Space.xs),
+                  IconButton(
+                    tooltip: l10n.mathTitle,
+                    onPressed: () => context.push(Routes.math),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 52),
+                    ),
+                    icon: const Icon(Icons.calculate_outlined),
+                  ),
+                ],
                 if (ref.watch(photoStoreProvider) != null) ...[
                   const SizedBox(width: Space.xs),
                   IconButton(

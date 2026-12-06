@@ -31,6 +31,7 @@ abstract final class Routes {
 
   /// Photograph a question; kept on the device only.
   static const photo = '$teacher/photo';
+  static const math = '$teacher/math';
 
   /// The page a practice question's explanation cites.
   static String practiceSource(String citationId, {String? attemptId}) =>
