@@ -283,6 +283,9 @@ class _Item extends StatelessWidget {
     final p = context.palette;
     String option(String? id) =>
         question.options.where((o) => o.id == id).firstOrNull?.text ?? '';
+    final answered = item.kind == 'mcq'
+        ? (item.selected == null ? null : option(item.selected))
+        : item.given;
     final showEvidence = item.citations.every(
       (citation) =>
           evidenceCredit(citation, null) != Credit.unavailable &&
@@ -319,14 +322,18 @@ class _Item extends StatelessWidget {
           Text(question.prompt, style: text.titleMedium),
           const SizedBox(height: Space.sm),
           Text(
-            item.selected == null
+            answered == null
                 ? l10n.practiceNotAnswered
-                : l10n.practiceYourAnswer(option(item.selected)),
+                : l10n.practiceYourAnswer(answered),
             style: text.bodyMedium,
           ),
           if (!item.correct)
             Text(
-              l10n.practiceCorrectAnswer(option(item.correctOption)),
+              l10n.practiceCorrectAnswer(
+                item.kind == 'mcq'
+                    ? option(item.correctOption)
+                    : item.expected ?? '',
+              ),
               style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
             ),
           const SizedBox(height: Space.sm),

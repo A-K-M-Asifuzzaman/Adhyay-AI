@@ -1262,4 +1262,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoAskTeacher => 'Ask the AI Teacher';
+
+  @override
+  String get practiceTypeNumber => 'Your answer (a number)';
+
+  @override
+  String get practiceTypeAnswer => 'Your answer';
+
+  @override
+  String practiceTimeLeft(String clock) {
+    return 'Time left: $clock';
+  }
+
+  @override
+  String practiceStartExam(String minutes) {
+    return 'Timed test ($minutes minutes)';
+  }
 }

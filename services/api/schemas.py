@@ -408,7 +408,16 @@ class StreamFixture(Wire):
 class AssessmentCreate(Wire):
     scope: Scope
     item_count: Annotated[int, Field(ge=1, le=20)] = 5
-    difficulty: Literal["easy", "medium", "hard"] = "easy"
+    difficulty: Literal["easy", "medium", "hard", "any"] = "easy"
+    # F-04: a timed exam is graded like practice, but the server refuses a late submission.
+    mode: Literal["practice", "exam"] = "practice"
+    time_limit_minutes: Annotated[int, Field(ge=1, le=120)] | None = None
+
+    @model_validator(mode="after")
+    def exam_has_a_time_limit(self):
+        if (self.mode == "exam") != (self.time_limit_minutes is not None):
+            raise ValueError("an exam needs a time limit, and only an exam has one")
+        return self
 
 
 class Option(Wire):
@@ -420,14 +429,23 @@ class Question(Wire):
     id: Id
     concept_id: Id
     prompt: Text
-    options: Annotated[list[Option], Field(min_length=4, max_length=4)]
+    # F-04: "numeric" and "short_answer" questions are answered by typing; no options.
+    kind: Literal["mcq", "numeric", "short_answer"] = "mcq"
+    options: Annotated[list[Option], Field(max_length=4)]
+    unit: Annotated[str, Field(max_length=40)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
     provenance_status: Literal["mock", "human_reviewed"]
 
     @model_validator(mode="after")
-    def unique_options(self):
+    def options_match_kind(self):
         if len({x.id for x in self.options}) != len(self.options):
             raise ValueError("option IDs must be unique")
+        if (self.kind == "mcq") != (len(self.options) == 4) or (
+            self.kind != "mcq" and self.options
+        ):
+            raise ValueError("a multiple-choice question has four options; others have none")
         return self
 
 
@@ -435,7 +453,10 @@ class Assessment(Wire):
     id: Id
     scope: Scope
     questions: Annotated[list[Question], Field(min_length=1, max_length=20)]
-    use: Literal["formative"]
+    use: Literal["formative", "timed_exam"]
+    time_limit_seconds: Annotated[int, Field(ge=60, le=7200)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class AttemptCreate(Wire):
@@ -450,7 +471,15 @@ class Attempt(Wire):
 
 class Selection(Wire):
     question_id: Id
-    option_id: Id
+    option_id: Id | None = None
+    value: Annotated[str, Field(min_length=1, max_length=40)] | None = None
+    text: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_answer(self):
+        if sum(x is not None for x in (self.option_id, self.value, self.text)) != 1:
+            raise ValueError("answer with exactly one of option_id, value or text")
+        return self
 
 
 class Submission(Wire):
@@ -467,7 +496,10 @@ class Submission(Wire):
 class ItemResult(Wire):
     question_id: Id
     selected_option_id: Id | None
-    correct_option_id: Id
+    correct_option_id: Id | None
+    kind: Literal["mcq", "numeric", "short_answer"] = "mcq"
+    given: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    expected: str | None = Field(default=None, exclude_if=lambda value: value is None)
     correct: bool
     rationale: Text
     citations: Annotated[list[Citation], Field(min_length=1)]

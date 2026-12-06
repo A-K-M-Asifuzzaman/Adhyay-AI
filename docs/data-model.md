@@ -43,6 +43,7 @@ erDiagram
         string question_id PK,FK
         string selected_option_id
         boolean correct
+        text given
     }
     practice_assessments {
         string id PK
@@ -54,6 +55,8 @@ erDiagram
         string fingerprint
         json response
         datetime created_at
+        string mode
+        integer time_limit_seconds
     }
     practice_attempts {
         string id PK
@@ -82,6 +85,8 @@ erDiagram
         text prompt
         json options
         string correct_option_id
+        string kind
+        json answer
         text rationale
         string authorship
     }

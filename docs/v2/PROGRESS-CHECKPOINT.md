@@ -33,6 +33,37 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 
 **Paid experiments.** None authorized. See the [paid-experiment preflight](f02/PAID-EXPERIMENT-PREFLIGHT.md), which has token and request counts. By project rule, no money figures go in the repository.
 
+## Session of 6 Dec 2026 (approved experiments, F-02 targets, F-03, F-04)
+
+**Approved paid experiments, done:**
+- **OpenAI embeddings:** 4 requests, within the approved ceiling; vectors cached privately in `v2-f02/openai-cache`. With the cross-encoder, neither model beats local Qwen on useful answers (development and calibration: 92.3% vs 94.9%). Serving stays local. Results: `f02/runs/emb-*.json`.
+- **Jev:** 78 question-only cases. No excerpt was sent, because the self-authored books' grants do not name `typesafe`. Intent accuracy 74.4%, median 256 ms, 31,143 metered input tokens (about 300 tokens of overhead per case beyond the estimate). Jev stays shadow-only. Results: `f02/runs/jev-shadow-intent-devcal.json`.
+
+**Entailment model:** `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`, MIT licence, pinned at `b5113eb`, safetensors only, at `~/Library/Application Support/Adhyay/models/…`. Enable it with `ADHYAY_LOCAL_ENTAILMENT_SNAPSHOT`.
+
+**F-02 false premises.** A contradicted premise now yields an evidence-grounded correction (notice `misconception`) instead of an answer.
+- **Holdout3** (12 new concept groups, frozen in `2a1903c`, run once):
+  - false premises handled: 38.9% with rules only, **88.9%** with the entailment model;
+  - true why/how questions: 100% useful, 0 false corrections.
+- **Holdout2** (consumed): 3 Bangla or Banglish false corrections. Known limitation.
+
+**F-03:**
+- `POST /v1/math/solve`: a safe parser with no eval; exact steps for arithmetic, fractions, percentages, linear and quadratic equations and simplification; Bangla or English.
+- `POST /v1/photo/text`: Bangla+English Tesseract on the server; consent required; not stored.
+- In the app:
+  - a maths solver screen;
+  - the photo screen reads the question into editable text, then solves it or sends it to the AI Teacher;
+  - a misconception label.
+- Live generation and vision are prepared but not run: `f03/LIVE-GENERATION-VISION-PREFLIGHT.md`.
+- Voice input and text-to-speech are **not implemented yet**: they need new native plugins and device testing.
+
+**F-04:**
+- Migration `0015` adds numeric and short-answer kinds and timed exams.
+- Question bank: 40 items × 2 editions = 80 questions for the self-authored books, each checked against its page (`services/ingestion/question_bank.py`; loaded by `demo_books`).
+- Server grading of typed answers: Bangla or English digits, fractions, percentages, tolerance; normalised short answers.
+- Exams are refused after the deadline plus 30 s.
+- App: typed answers, a countdown with automatic submission, and a timed-test button.
+
 ## How to run things (disposable, never the instructor stack)
 
 | Thing | How |

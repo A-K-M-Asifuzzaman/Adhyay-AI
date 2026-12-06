@@ -1253,4 +1253,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get photoAskTeacher => 'এআই শিক্ষককে জিজ্ঞেস করো';
+
+  @override
+  String get practiceTypeNumber => 'তোমার উত্তর (সংখ্যা)';
+
+  @override
+  String get practiceTypeAnswer => 'তোমার উত্তর';
+
+  @override
+  String practiceTimeLeft(String clock) {
+    return 'বাকি সময়: $clock';
+  }
+
+  @override
+  String practiceStartExam(String minutes) {
+    return 'সময়ভিত্তিক পরীক্ষা ($minutes মিনিট)';
+  }
 }

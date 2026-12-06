@@ -366,5 +366,9 @@
   "photoReadFailed": "ছবিটি পড়া যায়নি। আরও পরিষ্কার ছবি নাও, অথবা প্রশ্নটি লেখো।",
   "photoReadLabel": "ছবি থেকে পাওয়া প্রশ্ন",
   "photoReadHelper": "ব্যবহারের আগে লেখাটি দেখে ঠিক করে নাও।",
-  "photoAskTeacher": "এআই শিক্ষককে জিজ্ঞেস করো"
+  "photoAskTeacher": "এআই শিক্ষককে জিজ্ঞেস করো",
+  "practiceTypeNumber": "তোমার উত্তর (সংখ্যা)",
+  "practiceTypeAnswer": "তোমার উত্তর",
+  "practiceTimeLeft": "বাকি সময়: {clock}",
+  "practiceStartExam": "সময়ভিত্তিক পরীক্ষা ({minutes} মিনিট)"
 }

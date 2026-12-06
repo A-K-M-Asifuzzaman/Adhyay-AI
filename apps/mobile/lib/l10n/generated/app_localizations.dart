@@ -2299,6 +2299,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the AI Teacher'**
   String get photoAskTeacher;
+
+  /// No description provided for @practiceTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer (a number)'**
+  String get practiceTypeNumber;
+
+  /// No description provided for @practiceTypeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get practiceTypeAnswer;
+
+  /// No description provided for @practiceTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {clock}'**
+  String practiceTimeLeft(String clock);
+
+  /// No description provided for @practiceStartExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed test ({minutes} minutes)'**
+  String practiceStartExam(String minutes);
 }
 
 class _AppLocalizationsDelegate

@@ -661,5 +661,23 @@
   "photoReadFailed": "The photo couldn't be read. Try a sharper photo, or type the question.",
   "photoReadLabel": "Question from the photo",
   "photoReadHelper": "Check and correct the text before using it.",
-  "photoAskTeacher": "Ask the AI Teacher"
+  "photoAskTeacher": "Ask the AI Teacher",
+  "practiceTypeNumber": "Your answer (a number)",
+  "practiceTypeAnswer": "Your answer",
+  "practiceTimeLeft": "Time left: {clock}",
+  "practiceStartExam": "Timed test ({minutes} minutes)",
+  "@practiceTimeLeft": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "@practiceStartExam": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

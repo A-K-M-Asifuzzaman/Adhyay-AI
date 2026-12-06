@@ -13,17 +13,38 @@ import 'reading_recorder.dart';
 /// A practice question as the server sends it before grading: no answer key.
 @immutable
 class PracticeQuestion {
-  const PracticeQuestion(this.id, this.prompt, this.options);
+  const PracticeQuestion(
+    this.id,
+    this.prompt,
+    this.options, {
+    this.kind = 'mcq',
+    this.unit,
+  });
 
   factory PracticeQuestion.fromJson(Map<String, Object?> json) =>
-      PracticeQuestion(json['id']! as String, json['prompt']! as String, [
-        for (final o in json['options']! as List)
-          (id: asJson(o)['id']! as String, text: asJson(o)['text']! as String),
-      ]);
+      PracticeQuestion(
+        json['id']! as String,
+        json['prompt']! as String,
+        [
+          for (final o in json['options']! as List)
+            (
+              id: asJson(o)['id']! as String,
+              text: asJson(o)['text']! as String,
+            ),
+        ],
+        kind: json['kind'] as String? ?? 'mcq',
+        unit: json['unit'] as String?,
+      );
 
   final String id;
   final String prompt;
   final List<({String id, String text})> options;
+
+  /// F-04: "mcq", or typed: "numeric" (a number, optional [unit]) or "short_answer".
+  final String kind;
+  final String? unit;
+
+  bool get typed => kind != 'mcq';
 }
 
 @immutable
@@ -34,6 +55,7 @@ class PracticeSet {
     this.questions, {
     this.bookId,
     this.revisionId,
+    this.timeLimitSeconds,
   });
 
   factory PracticeSet.fromJson(Map<String, Object?> json) => PracticeSet(
@@ -45,8 +67,11 @@ class PracticeSet {
     ],
     bookId: asJson(json['scope'])['book_id'] as String?,
     revisionId: asJson(json['scope'])['revision_id'] as String?,
+    timeLimitSeconds: json['time_limit_seconds'] as int?,
   );
 
+  /// Set for a timed exam: the server refuses a submission after this time.
+  final int? timeLimitSeconds;
   final String id;
   final List<String> chapterIds;
   final List<PracticeQuestion> questions;
@@ -62,12 +87,18 @@ class GradedItem {
     required this.correct,
     required this.rationale,
     required this.citations,
+    this.kind = 'mcq',
+    this.given,
+    this.expected,
   });
 
   factory GradedItem.fromJson(Map<String, Object?> json) => GradedItem(
     questionId: json['question_id']! as String,
     selected: json['selected_option_id'] as String?,
-    correctOption: json['correct_option_id']! as String,
+    correctOption: json['correct_option_id'] as String?,
+    kind: json['kind'] as String? ?? 'mcq',
+    given: json['given'] as String?,
+    expected: json['expected'] as String?,
     correct: json['correct']! as bool,
     rationale: json['rationale']! as String,
     citations: [
@@ -79,7 +110,12 @@ class GradedItem {
 
   /// Null: left unanswered.
   final String? selected;
-  final String correctOption;
+
+  /// Null for typed questions, which show [given] and [expected] instead.
+  final String? correctOption;
+  final String kind;
+  final String? given;
+  final String? expected;
   final bool correct;
   final String rationale;
   final List<Citation> citations;
@@ -267,13 +303,24 @@ class PracticeRepository {
 
   static String _id(String id) => Uri.encodeComponent(id);
 
-  Future<PracticeSet> createSet(TutorScope scope, String key) async =>
-      (await _api.post(
-        '/v1/assessments',
-        {'scope': scope.toJson(), 'item_count': 20, 'difficulty': 'easy'},
-        (d) => PracticeSet.fromJson(asJson(d)),
-        headers: {'Idempotency-Key': key},
-      )).data;
+  Future<PracticeSet> createSet(
+    TutorScope scope,
+    String key, {
+    bool exam = false,
+  }) async => (await _api.post(
+    '/v1/assessments',
+    exam
+        ? {
+            'scope': scope.toJson(),
+            'item_count': 10,
+            'difficulty': 'any',
+            'mode': 'exam',
+            'time_limit_minutes': examMinutes,
+          }
+        : {'scope': scope.toJson(), 'item_count': 20, 'difficulty': 'easy'},
+    (d) => PracticeSet.fromJson(asJson(d)),
+    headers: {'Idempotency-Key': key},
+  )).data;
 
   Future<PracticeSet> set(String assessmentId) async => (await _api.get(
     '/v1/assessments/${_id(assessmentId)}',
@@ -302,16 +349,25 @@ class PracticeRepository {
         headers: {'Idempotency-Key': key},
       )).data;
 
+  static const examMinutes = 10;
+
+  /// [kinds] maps typed questions to "numeric" or "short_answer"; others are options.
   Future<PracticeResult> submit(
     String attemptId,
     Map<String, String> answers,
-    String key,
-  ) async => (await _api.post(
+    String key, {
+    Map<String, String> kinds = const {},
+  }) async => (await _api.post(
     '/v1/attempts/${_id(attemptId)}/submit',
     {
       'answers': [
         for (final MapEntry(:key, :value) in answers.entries)
-          {'question_id': key, 'option_id': value},
+          if (value.trim().isNotEmpty)
+            switch (kinds[key]) {
+              'numeric' => {'question_id': key, 'value': value.trim()},
+              'short_answer' => {'question_id': key, 'text': value.trim()},
+              _ => {'question_id': key, 'option_id': value},
+            },
       ],
     },
     (d) => PracticeResult.fromJson(asJson(d)),
@@ -461,7 +517,7 @@ class AttemptController extends Notifier<AttemptState> {
 
   void review() => state = state.copyWith(reviewing: true);
 
-  Future<void> submit() async {
+  Future<void> submit({Map<String, String> kinds = const {}}) async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || state.submitting || state.result != null) return;
     final epoch = _ownerEpoch;
@@ -472,6 +528,7 @@ class AttemptController extends Notifier<AttemptState> {
         attemptId,
         state.answers,
         _submitKey,
+        kinds: kinds,
       );
       if (current()) {
         state = state.copyWith(submitting: false, result: result);

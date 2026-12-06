@@ -2,7 +2,11 @@
 clients only ever see questions before submission and their own records after it."""
 
 import random
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
+from fractions import Fraction
 from uuid import uuid4
 
 from fastapi import Request
@@ -57,6 +61,11 @@ class QuestionRow(Base):
         CheckConstraint("authorship = 'self_authored_demo'", name="authorship"),
         CheckConstraint("difficulty IN ('easy', 'medium', 'hard')", name="difficulty"),
         CheckConstraint("version >= 1", name="version"),
+        CheckConstraint(
+            "(kind = 'mcq' AND correct_option_id IS NOT NULL) "
+            "OR (kind IN ('numeric', 'short_answer') AND answer IS NOT NULL)",
+            name="kind",
+        ),
     )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     version: Mapped[int] = mapped_column(Integer)
@@ -67,14 +76,24 @@ class QuestionRow(Base):
     difficulty: Mapped[str] = mapped_column(String(16))
     prompt: Mapped[str] = mapped_column(Text)
     options: Mapped[list] = mapped_column(JSON)
-    correct_option_id: Mapped[str] = mapped_column(String(128))
+    correct_option_id: Mapped[str | None] = mapped_column(String(128))
+    # F-04: "mcq", "numeric" ({"value", "tolerance", "unit"}) or "short_answer" ({"accepted"}).
+    kind: Mapped[str] = mapped_column(String(16), server_default="mcq")
+    answer: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     rationale: Mapped[str] = mapped_column(Text)
     authorship: Mapped[str] = mapped_column(String(32))
 
 
 class AssessmentRow(Base):
     __tablename__ = "practice_assessments"
-    __table_args__ = (UniqueConstraint("owner_uid", "idempotency_key"),)
+    __table_args__ = (
+        UniqueConstraint("owner_uid", "idempotency_key"),
+        CheckConstraint(
+            "(mode = 'practice' AND time_limit_seconds IS NULL) "
+            "OR (mode = 'exam' AND time_limit_seconds BETWEEN 60 AND 7200)",
+            name="mode",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     owner_uid: Mapped[str] = mapped_column(String(128), index=True)
     revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"))
@@ -84,6 +103,8 @@ class AssessmentRow(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     response: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    mode: Mapped[str] = mapped_column(String(16), server_default="practice")
+    time_limit_seconds: Mapped[int | None] = mapped_column(Integer)
 
 
 class AttemptRow(Base):
@@ -119,6 +140,7 @@ class AnswerRow(Base):
     question_id: Mapped[str] = mapped_column(ForeignKey("practice_questions.id"), primary_key=True)
     selected_option_id: Mapped[str | None] = mapped_column(String(128))
     correct: Mapped[bool] = mapped_column(Boolean)
+    given: Mapped[str | None] = mapped_column(Text)  # a typed numeric or short answer
 
 
 def now() -> datetime:
@@ -186,7 +208,7 @@ def create_assessment(
         .where(
             QuestionRow.revision_id == r.id,
             QuestionRow.chapter_id.in_(scope.chapter_ids),
-            QuestionRow.difficulty == body.difficulty,
+            *([] if body.difficulty == "any" else [QuestionRow.difficulty == body.difficulty]),
         )
         .order_by(QuestionRow.id)
     ).all()
@@ -203,14 +225,23 @@ def create_assessment(
                 "id": q.id,
                 "concept_id": q.concept_id,
                 "prompt": q.prompt,
-                "options": q.options,
+                "kind": q.kind,
+                "options": q.options if q.kind == "mcq" else [],
+                **(
+                    {"unit": q.answer["unit"]}
+                    if q.kind == "numeric" and q.answer.get("unit")
+                    else {}
+                ),
                 "time_limit_seconds": 120,
                 "provenance_status": "mock",
             }
             for q in chosen
         ],
-        "use": "formative",
+        "use": "timed_exam" if body.mode == "exam" else "formative",
     }
+    limit = body.time_limit_minutes * 60 if body.mode == "exam" else None
+    if limit is not None:
+        data["time_limit_seconds"] = limit
     result = envelope(request, data)
     db.add(
         AssessmentRow(
@@ -223,6 +254,8 @@ def create_assessment(
             fingerprint=fp,
             response=result,
             created_at=now(),
+            mode=body.mode,
+            time_limit_seconds=limit,
         )
     )
     db.flush()
@@ -273,6 +306,52 @@ def get_attempt(request: Request, user: User, db: DB, attempt_id: Id):
     return envelope(request, attempt_payload(owned(db, AttemptRow, user.uid, attempt_id)))
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+EXAM_GRACE = timedelta(seconds=30)  # network and clock slack after the countdown ends
+
+
+def number(text: str) -> Fraction | None:
+    """A typed number: digits in Bangla or English, a decimal, a fraction or a percentage;
+    trailing units are ignored ("40 square metres", "২৫%")."""
+    raw = unicodedata.normalize("NFC", text).translate(BN_DIGITS).replace(",", "").strip()
+    match = re.match(r"^\s*(-?\d+(?:\.\d+)?)(?:\s*/\s*(\d+))?", raw)
+    if not match:
+        return None
+    value = Fraction(match[1])
+    if match[2]:
+        if int(match[2]) == 0:
+            return None
+        value /= int(match[2])
+    return value
+
+
+def phrase(text: str) -> str:
+    text = unicodedata.normalize("NFC", text).casefold().translate(BN_DIGITS)
+    # Keep the whole Bengali block: vowel signs and the virama are not \w in Python.
+    return " ".join(re.sub(r"[^\w\s\u0980-\u09ff]", " ", text).split())
+
+
+def typed_correct(q, given: str) -> bool:
+    if q.kind == "numeric":
+        value, expected = number(given), number(q.answer["value"])
+        return value is not None and abs(value - expected) <= Fraction(q.answer["tolerance"])
+    answer = phrase(given)
+    accepted = [phrase(a) for a in q.answer["accepted"]]
+    # Exact after normalization, or one small slip in a longer word (spelling, not meaning).
+    return answer in accepted or any(
+        len(a) >= 5 and SequenceMatcher(None, answer, a).ratio() >= 0.85 for a in accepted
+    )
+
+
+def expected_text(q) -> str | None:
+    if q.kind == "numeric":
+        unit = q.answer.get("unit")
+        return f"{q.answer['value']} {unit}".strip() if unit else q.answer["value"]
+    if q.kind == "short_answer":
+        return q.answer["accepted"][0]
+    return None
+
+
 def grade(db, attempt: AttemptRow, body: Submission) -> dict:
     """Grades a submission against the server-held key, saves one answer row per
     question, and returns the result with each answer's verified citation. No HTTP."""
@@ -281,14 +360,22 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
         q.id: q
         for q in db.scalars(select(QuestionRow).where(QuestionRow.id.in_(assessment.question_ids)))
     }
-    chosen = {}
+    chosen, typed = {}, {}
     for selection in body.answers:
         q = questions.get(selection.question_id)
-        if q is None or selection.option_id not in {o["id"] for o in q.options}:
+        fits = q is not None and (
+            selection.option_id in {o["id"] for o in q.options}
+            if q.kind == "mcq"
+            else (selection.value if q.kind == "numeric" else selection.text) is not None
+        )
+        if not fits:
             raise ApiError(
                 422, ErrorCode.validation_error, "Answer does not belong to this attempt."
             )
-        chosen[q.id] = selection.option_id
+        if q.kind == "mcq":
+            chosen[q.id] = selection.option_id
+        else:
+            typed[q.id] = selection.value if q.kind == "numeric" else selection.text
     r = db.get(RevisionRow, assessment.revision_id)
     scope = Scope.model_validate(assessment.scope)
     items = []
@@ -303,21 +390,32 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
             raise ApiError(
                 503, ErrorCode.dependency_unavailable, "Question evidence could not be verified."
             ) from None
-        selected = chosen.get(qid)
-        correct = selected == q.correct_option_id
-        items.append(
-            {
-                "question_id": qid,
-                "selected_option_id": selected,
-                "correct_option_id": q.correct_option_id,
-                "correct": correct,
-                "rationale": q.rationale,
-                "citations": [citation.model_dump(mode="json")],
-            }
-        )
+        selected, given = chosen.get(qid), typed.get(qid)
+        if q.kind == "mcq":
+            correct = selected == q.correct_option_id
+        else:
+            correct = given is not None and typed_correct(q, given)
+        item = {
+            "question_id": qid,
+            "selected_option_id": selected,
+            "correct_option_id": q.correct_option_id,
+            "kind": q.kind,
+            "correct": correct,
+            "rationale": q.rationale,
+            "citations": [citation.model_dump(mode="json")],
+        }
+        if q.kind != "mcq":
+            item |= {"given": given, "expected": expected_text(q)}
+            if given is None:
+                del item["given"]
+        items.append(item)
         db.add(
             AnswerRow(
-                attempt_id=attempt.id, question_id=qid, selected_option_id=selected, correct=correct
+                attempt_id=attempt.id,
+                question_id=qid,
+                selected_option_id=selected,
+                correct=correct,
+                given=given,
             )
         )
     return {
@@ -346,6 +444,11 @@ def submit_attempt(
                 shown_result(db, attempt), headers={"X-Request-ID": attempt.result["request_id"]}
             )
         raise ApiError(409, ErrorCode.conflict, "This attempt was already submitted.")
+    assessment = db.get(AssessmentRow, attempt.assessment_id)
+    if assessment.mode == "exam":
+        deadline = attempt.created_at + timedelta(seconds=assessment.time_limit_seconds)
+        if now() > deadline + EXAM_GRACE:
+            raise ApiError(409, ErrorCode.conflict, "The exam time is over.")
     result = envelope(request, grade(db, attempt, body))
     attempt.state = "submitted"
     attempt.result = result

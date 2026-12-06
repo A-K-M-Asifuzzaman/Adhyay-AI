@@ -4790,9 +4790,26 @@
             "type": "array"
           },
           "use": {
-            "const": "formative",
+            "enum": [
+              "formative",
+              "timed_exam"
+            ],
             "title": "Use",
             "type": "string"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "maximum": 7200,
+                "minimum": 60,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Limit Seconds"
           }
         },
         "required": [
@@ -4822,10 +4839,34 @@
             "enum": [
               "easy",
               "medium",
-              "hard"
+              "hard",
+              "any"
             ],
             "title": "Difficulty",
             "type": "string"
+          },
+          "mode": {
+            "default": "practice",
+            "enum": [
+              "practice",
+              "exam"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "time_limit_minutes": {
+            "anyOf": [
+              {
+                "maximum": 120,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Limit Minutes"
           }
         },
         "required": [
@@ -6971,11 +7012,52 @@
             "title": "Selected Option Id"
           },
           "correct_option_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Correct Option Id",
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Option Id"
+          },
+          "kind": {
+            "default": "mcq",
+            "enum": [
+              "mcq",
+              "numeric",
+              "short_answer"
+            ],
+            "title": "Kind",
             "type": "string"
+          },
+          "given": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Given"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected"
           },
           "correct": {
             "title": "Correct",
@@ -7952,14 +8034,36 @@
             "title": "Prompt",
             "type": "string"
           },
+          "kind": {
+            "default": "mcq",
+            "enum": [
+              "mcq",
+              "numeric",
+              "short_answer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/Option"
             },
             "maxItems": 4,
-            "minItems": 4,
             "title": "Options",
             "type": "array"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
           },
           "time_limit_seconds": {
             "maximum": 3600,
@@ -8375,16 +8479,51 @@
             "type": "string"
           },
           "option_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Option Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Option Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Value"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
           }
         },
         "required": [
-          "question_id",
-          "option_id"
+          "question_id"
         ],
         "title": "Selection",
         "type": "object"

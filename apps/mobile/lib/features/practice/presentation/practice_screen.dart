@@ -350,10 +350,13 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
 
   // One key per tap, kept across a retry of that tap's request.
   String? _setKey, _attemptKey;
+  bool _exam = false;
 
-  Future<void> _start() async {
+  Future<void> _start({bool exam = false}) async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || _busy) return;
+    if (exam != _exam) _setKey = _attemptKey = null; // a different kind of set
+    _exam = exam;
     _setKey ??= newIdempotencyKey('set');
     _attemptKey ??= newIdempotencyKey('attempt');
     setState(() {
@@ -364,6 +367,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
       final set = await repository.createSet(
         scopeFor(ref, widget.book, widget.chapter),
         _setKey!,
+        exam: exam,
       );
       if (!mounted) return;
       final current = ref.read(currentOutlineProvider).asData?.value.book;
@@ -429,6 +433,16 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
                   )
                 : const Icon(Icons.play_arrow),
             label: Text(error == null ? l10n.practiceStart : l10n.retry),
+          ),
+          const SizedBox(height: Space.sm),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => _start(exam: true),
+            icon: const Icon(Icons.timer_outlined),
+            label: Text(
+              l10n.practiceStartExam(
+                localDigits(context, PracticeRepository.examMinutes),
+              ),
+            ),
           ),
         ],
       ),

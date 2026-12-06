@@ -11,7 +11,7 @@ from sqlalchemy.engine import make_url
 
 from test_slice import ROOT, URL
 
-HEAD = "0014"
+HEAD = "0015"
 
 GRANT = (
     "INSERT INTO source_grants (book_id, source_sha256, use, rights_holder, evidence_reference,"
