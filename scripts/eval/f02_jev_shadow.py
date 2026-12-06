@@ -274,6 +274,11 @@ def main():
     )
     for row in observed.values():
         row.pop("cost_usd", None)
+    # Keep each case's decision for later analysis (labels, latency, metered tokens).
+    result["observations"] = {
+        key: row | {"label": labels[key], "language": key.rsplit("-", 1)[-1]}
+        for key, row in observed.items()
+    }
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "manifest"}, indent=1))
 

@@ -274,6 +274,20 @@ def admissible(original: str, passage: str, premise_source: str) -> bool:
     return not (premise and assess(premise, [passage]).verdict == Verdict.CONTRADICTED)
 
 
+def candidate_queries(question: str, vocab: set[str]) -> set[str]:
+    """Every string `plan` may send to the dense index for this question (no follow-up),
+    so an external embedder can be asked once, in bulk, and cached."""
+    query = normalize_query(question)
+    if page_reference(query)[0] is not None:
+        for pattern in (*PAGE_REFS, *ITEM_REFS):
+            query = pattern.sub("", query, count=1)
+    out = set()
+    for part in (q.strip(" ,?") for q in PARTS.split(query) if q.strip(" ,?")):
+        alt = transformed(part, vocab)
+        out |= {part, alt, " ".join(topical(part))}
+    return {q for q in out if q}
+
+
 class MultilingualRetriever:
     def __init__(self, index: VersionedIndex, gate=Relevance(), reranker=None):
         self.index, self.gate, self.reranker = index, gate, reranker

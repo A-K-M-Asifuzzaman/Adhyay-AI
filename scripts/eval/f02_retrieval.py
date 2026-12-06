@@ -37,6 +37,19 @@ BOOKS = {"en": "demo-selfauthored-en", "bn": "demo-selfauthored-bn"}
 LANGUAGES = ("en", "bn", "banglish")
 
 
+class CachedVectors:
+    """OpenAI vectors from the approved run's private cache. Never calls the network: a
+    missing text is an error, so the evaluation cannot spend."""
+
+    def __init__(self, cache_dir: Path, model: str):
+        self.model = model
+        self.vectors = json.loads((cache_dir / f"{model}.json").read_text())
+        self.dim = len(next(iter(self.vectors.values())))
+
+    async def embed(self, texts):
+        return [self.vectors[hashlib.sha256(t.encode()).hexdigest()] for t in texts]
+
+
 def questions(path: Path):
     with path.open() as stream:
         for i, group in enumerate(csv.DictReader(stream, delimiter="\t"), 1):
@@ -158,6 +171,9 @@ async def run(args, db):
         if args.method in ("f02-qwen", "f02-qwen-rerank"):
             embedder = LocalQwenEmbedder(args.model)
             spec = embedder.spec
+        elif args.method == "f02-openai":
+            embedder = CachedVectors(args.openai_cache, args.openai_model)
+            spec = EmbeddingSpec(embedder.model, "cache-2026-12-06", embedder.dim, "raw-text-v1")
         else:
             embedder = HashEmbedder()
             spec = EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
@@ -165,7 +181,7 @@ async def run(args, db):
             args.dense_floor, args.margin, args.coverage, args.rerank_floor, args.rerank_fallback
         )
         reranker = None
-        if args.method == "f02-qwen-rerank":
+        if args.method == "f02-qwen-rerank" or (args.method == "f02-openai" and args.reranker):
             from services.api.cross_encoder import LocalCrossEncoder
 
             reranker = LocalCrossEncoder(args.reranker)
@@ -284,12 +300,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--method",
-        choices=("baseline", "bm25", "f02-hash", "f02-qwen", "f02-qwen-rerank"),
+        choices=("baseline", "bm25", "f02-hash", "f02-qwen", "f02-qwen-rerank", "f02-openai"),
         required=True,
     )
     parser.add_argument(
         "--split",
-        choices=("development", "calibration", "frozen", "holdout2"),
+        choices=("development", "calibration", "frozen", "holdout2", "holdout3"),
         nargs="+",
         required=True,
     )
@@ -300,6 +316,10 @@ def main():
     parser.add_argument("--margin", type=float, default=0.035)
     parser.add_argument("--coverage", type=float, default=0.55)
     parser.add_argument("--reranker", type=Path)
+    parser.add_argument("--openai-cache", type=Path, help="private vector cache (no network)")
+    parser.add_argument(
+        "--openai-model", choices=("text-embedding-3-small", "text-embedding-3-large")
+    )
     parser.add_argument("--rerank-floor", type=float, default=0.3)
     parser.add_argument("--rerank-fallback", type=float, default=0.05)
     parser.add_argument("--out", type=Path, required=True)
