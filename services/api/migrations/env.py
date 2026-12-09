@@ -6,6 +6,7 @@ from sqlalchemy import create_engine
 # Importing the modules registers their tables on Base.metadata.
 from services.api import ai_ledger, catalog, learning, openai_tutor, practice  # noqa: F401
 from services.api import progress, revision, rights, sources  # noqa: F401
+from services.api.applink import channel  # noqa: F401
 from services.api.db import Base
 from services.api.settings import Settings
 

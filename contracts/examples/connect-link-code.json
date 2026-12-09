@@ -1,0 +1,11 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "code": "123456",
+    "expires_in_seconds": 600,
+    "sms_text": "LINK 123456",
+    "short_code": null
+  }
+}

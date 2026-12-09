@@ -58,6 +58,21 @@ class Settings(BaseModel):
     # F-03: OpenAI vision for a photo the learner chooses to send after weak local OCR. Off by
     # default; "approved" needs the full live AI gate (activation, review, every limit).
     photo_vision: Literal["off", "approved"] = "off"
+    # H-01 AppLink (Banglalink telecom APIs). Credentials come from the private environment
+    # only. Callbacks are served only when a callback token is set (an unguessable path
+    # segment registered in the AppLink portal); outbound SMS/USSD is sent only when
+    # applink_send is "on" AND credentials are present - otherwise replies are recorded as
+    # not sent, never faked as delivered.
+    applink_application_id: str | None = None
+    applink_password: SecretStr | None = None
+    applink_api_base: str = "https://api.applink.com.bd"
+    applink_callback_token: SecretStr | None = None
+    applink_allowed_ips: str | None = None  # comma-separated IPs/CIDRs of AppLink egress
+    applink_send: Literal["off", "on"] = "off"
+    applink_short_code: str | None = None  # as assigned in the portal (display only)
+    applink_sms_keyword: str | None = None
+    applink_ussd_code: str | None = None
+    applink_daily_mt_limit: int = Field(default=300, ge=0, le=100_000)
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
@@ -130,6 +145,27 @@ class Settings(BaseModel):
         if limits.answer_worst_case() > session:
             raise ValueError("The session limit cannot cover one answer's worst case")
         return limits
+
+    @model_validator(mode="after")
+    def applink_is_configured_together(self):
+        import re
+
+        if self.applink_send == "on" and not (
+            self.applink_application_id and self.applink_password
+        ):
+            raise ValueError("AppLink sending needs ADHYAY_APPLINK_APPLICATION_ID and _PASSWORD")
+        if self.applink_application_id and not re.fullmatch(
+            r"APP_[0-9]{6}", self.applink_application_id
+        ):
+            raise ValueError("AppLink application ids look like APP_000001")
+        token = self.applink_callback_token
+        if token is not None and not re.fullmatch(
+            r"[A-Za-z0-9_-]{24,128}", token.get_secret_value()
+        ):
+            raise ValueError("The AppLink callback token must be 24-128 URL-safe characters")
+        if not self.applink_api_base.startswith("https://"):
+            raise ValueError("AppLink must be called over HTTPS")
+        return self
 
     @model_validator(mode="after")
     def identity_environment(self):

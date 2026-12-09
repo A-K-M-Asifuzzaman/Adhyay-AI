@@ -828,6 +828,50 @@ class OfficialBook(Wire):
     official_page: HttpUrl
 
 
+class ConnectPhone(Wire):
+    phone: str  # masked: last three digits only
+    linked_at: str
+    opted_in: bool
+    daily_quiz: bool
+
+
+class ConnectStatus(Wire):
+    """Adhyay Connect (SMS/USSD via AppLink) as this server actually is: configuration and the
+    last provider acceptance / inbound message recorded. Nothing here is assumed."""
+
+    receiving_configured: bool
+    sending_enabled: bool
+    short_code: str | None
+    keyword: str | None
+    ussd_code: str | None
+    last_provider_acceptance: str | None
+    last_inbound_message: str | None
+    commands: list[str]
+    phones: list[ConnectPhone]
+
+
+class ConnectLinkCode(Wire):
+    code: Annotated[str, Field(pattern=r"^[0-9]{6}$")]
+    expires_in_seconds: int
+    sms_text: str
+    short_code: str | None
+
+
+class ConnectEvent(Wire):
+    channel: Literal["sms", "ussd"]
+    direction: Literal["in", "out"]
+    command: str | None
+    outcome: str
+    delivery_status: str | None
+    at: str
+
+
+class ConnectPreferences(Wire):
+    daily_quiz: bool | None = None
+    opted_in: Literal[False] | None = None
+    unlink: bool = False
+
+
 class UploadRequest(Wire):
     content_type: Literal["image/jpeg", "image/png"]
     size_bytes: Annotated[int, Field(ge=1, le=5242880)]

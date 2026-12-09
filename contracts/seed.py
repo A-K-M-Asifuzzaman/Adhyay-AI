@@ -342,6 +342,33 @@ DATA["analytics"] = {
     "next_activity": None,
     "reading_time_measured": False,
 }
+DATA["connect-status"] = {
+    "receiving_configured": False,
+    "sending_enabled": False,
+    "short_code": None,
+    "keyword": None,
+    "ussd_code": None,
+    "last_provider_acceptance": None,
+    "last_inbound_message": None,
+    "commands": ["HELP", "QUIZ", "STOP"],
+    "phones": [],
+}
+DATA["connect-link-code"] = {
+    "code": "123456",
+    "expires_in_seconds": 600,
+    "sms_text": "LINK 123456",
+    "short_code": None,
+}
+DATA["connect-history"] = page(
+    {
+        "channel": "sms",
+        "direction": "in",
+        "command": "QUIZ",
+        "outcome": "processed",
+        "delivery_status": None,
+        "at": "2026-01-01T00:00:00+00:00",
+    }
+)
 DATA["official-books"] = page(
     {
         "academic_year": 2026,
@@ -411,6 +438,7 @@ REQUESTS = {
     },
     "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
     "solveMath": {"problem": "2x + 3 = 11", "language": "en"},
+    "updateConnectPreferences": {"daily_quiz": True},
     "createStudyPlan": {
         "revision_id": "mock-revision",
         "chapter_ids": ["mock-chapter"],

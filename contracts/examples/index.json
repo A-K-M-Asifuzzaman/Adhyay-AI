@@ -243,6 +243,26 @@
       "status": "mock"
     },
     {
+      "fixture": "connect-status.json",
+      "operation": "getConnectStatus",
+      "status": "mock"
+    },
+    {
+      "fixture": "connect-link-code.json",
+      "operation": "createConnectLinkCode",
+      "status": "mock"
+    },
+    {
+      "fixture": "connect-history.json",
+      "operation": "listConnectHistory",
+      "status": "mock"
+    },
+    {
+      "fixture": "connect-status.json",
+      "operation": "updateConnectPreferences",
+      "status": "mock"
+    },
+    {
       "fixture": "official-books.json",
       "operation": "listOfficialBooks",
       "status": "mock"

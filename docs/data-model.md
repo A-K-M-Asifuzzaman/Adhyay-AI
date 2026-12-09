@@ -17,6 +17,43 @@ erDiagram
         numeric charged_usd
         string state
     }
+    channel_events {
+        integer id PK
+        string kind
+        string provider_request_id
+        string provider_message_id
+        string subscriber_id
+        string command
+        string outcome
+        string status_code
+        string delivery_status
+        integer segments
+        datetime created_at
+        datetime updated_at
+    }
+    channel_link_codes {
+        string code_hash PK
+        string uid
+        datetime expires_at
+        datetime used_at
+    }
+    channel_subscribers {
+        string id PK
+        string address
+        boolean opted_in
+        datetime opted_out_at
+        string language
+        integer grade
+        string revision_id
+        string chapter_id
+        string pending_question_id
+        string pending_attempt_id
+        string linked_uid
+        datetime linked_at
+        boolean daily_quiz
+        datetime created_at
+        datetime last_seen_at
+    }
     flashcard_decks {
         string id PK
         string owner_uid
@@ -314,6 +351,13 @@ erDiagram
         json events
         json usage
         datetime created_at
+    }
+    ussd_sessions {
+        string session_id PK
+        string subscriber_id
+        json state
+        boolean closed
+        datetime updated_at
     }
     source_revisions ||--o{ flashcard_decks : "revision_id"
     flashcards ||--o{ flashcard_reviews : "card_id"

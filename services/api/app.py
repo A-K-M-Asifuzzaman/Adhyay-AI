@@ -31,6 +31,7 @@ from services.api import (
     study_tools,
     tutor,
 )
+from services.api.applink import channel
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -231,6 +232,9 @@ def create_app(
     app.state.claim_verifier = None
     app.state.ai_ledger = None
     app.state.photo_vision = None
+    from services.api.applink.channel import AppLinkConfig
+
+    app.state.applink = AppLinkConfig.from_settings(settings)
     serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
@@ -381,6 +385,7 @@ def create_app(
                 **learning.HANDLERS,
                 **revision.HANDLERS,
                 **nctb_links.HANDLERS,
+                **channel.HANDLERS,
             }
             if serve_learning
             else IMPLEMENTED
@@ -393,6 +398,16 @@ def create_app(
             name=op.name,
             status_code=op.code,
             response_model=None if handler is disabled else op.response,
+        )
+    # AppLink callbacks (H-01): machine-to-machine, outside the app contract. They answer 404
+    # unless this server has a callback token and the path carries it.
+    for path, handler in (
+        ("sms/receive", channel.sms_receive),
+        ("sms/report", channel.sms_report),
+        ("ussd/receive", channel.ussd_receive),
+    ):
+        app.add_api_route(
+            f"/applink/{{token}}/{path}", handler, methods=["POST"], include_in_schema=False
         )
     app.add_api_route(
         "/v1/catalog/books/{book_id}/source.pdf",
