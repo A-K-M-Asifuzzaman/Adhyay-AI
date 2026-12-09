@@ -197,3 +197,18 @@ def test_the_tutor_answers_a_false_premise_with_the_correcting_page(client):  # 
     assert answer["notice"] == "misconception"
     assert answer["citations"] and answer["claims"]
     assert all(c["support_status"] == "excerpt_only" for c in answer["claims"])
+
+
+def test_only_a_stated_clause_is_a_premise():
+    from services.api.multilingual_rag import PARTS, explicit_premise
+
+    assert explicit_premise("Why does clay soil drain water so quickly?") == (
+        "clay soil drain water so quickly"
+    )
+    # Still asking something, or saying nothing checkable: no premise to correct.
+    assert explicit_premise("আকাশের উঁচুতে জলীয় বাষ্পের কী হয় এবং কেন?") is None
+    assert explicit_premise("What happens to water vapour high in the sky, and why?") is None
+    assert explicit_premise("how does it help") is None
+    # ", and why?" closes the clause; ", and how does it help?" is a second question.
+    assert len(PARTS.split("Which soil holds water for a long time, and why")) == 1
+    assert len(PARTS.split("Which machine changes force, and how does it help")) == 2

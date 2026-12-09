@@ -40,7 +40,8 @@ RERANK_DEPTH = 6
 MAX_CONTEXT_BYTES = 12_000
 DENSE_DEPTH = 20
 PARTS = re.compile(
-    r";|\?(?=\s*\S)|,\s*(?:and\s+(?=(?:what|which|where|how|why)\b)|আর\s+)",
+    # ", and why?" closing a clause is part of it, not a second question (dev4).
+    r";|\?(?=\s*\S)|,\s*(?:and\s+(?=(?:what|which|where|how|why)\b\s+\w)|আর\s+)",
     re.I,
 )
 FOLLOW_UP = re.compile(r"\b(?:it|this|that|they|these|eta|eita|oita|seta|এটি|এটা|সেটা|এগুলো)\b", re.I)
@@ -84,6 +85,12 @@ EXTRA_STOP = {
 }
 PREMISE = re.compile(r"^(?:why|how)\s+(?:does|do|did|is|are|was|were)\s+", re.I)
 BN_PREMISE_ASK = re.compile(r"\s*(?:কেন|কীভাবে|কিভাবে)(?=\s|$)")
+# A clause that still asks something ("what happens ... and why?") states no premise.
+INTERROGATIVE = re.compile(
+    r"\b(?:what|who|whom|whose|how\s+(?:many|much))\b"  # not when/which: also conjunctions
+    r"|(?:^|\s)(?:কী|কি|কোন|কোনটি|কে|কারা|কাকে|কোথায়|কখন|কত|কয়টি)(?=\s|$)",
+    re.I,
+)
 # Possibility is asked, not asserted: "why can X ...", "X ... পারে, কেন?" state no checkable fact.
 MODAL = re.compile(r"\b(?:can|could|may|might)\b|পার(?:ে|ি|বে|তে)", re.I)
 MEASUREMENT = (
@@ -258,12 +265,15 @@ def explicit_premise(question: str) -> str | None:
     text = normalize_query(question).rstrip(" ?।")
     if MODAL.search(text):
         return None
+    statement = None
     if PREMISE.match(text):
-        return PREMISE.sub("", text)
-    if BN_PREMISE_ASK.search(text):
+        statement = PREMISE.sub("", text)
+    elif BN_PREMISE_ASK.search(text):
         statement = BN_PREMISE_ASK.sub("", text).strip()
-        return statement or None
-    return None
+    # A premise must say something: "how does it help?" presupposes nothing checkable.
+    if not statement or INTERROGATIVE.search(statement) or len(topical(statement)) < 2:
+        return None
+    return statement
 
 
 def admissible(original: str, passage: str, premise_source: str = "") -> bool:
@@ -307,6 +317,8 @@ class MultilingualRetriever:
         premise = explicit_premise(premise_source)
         if premise is None or self.entailment is None:
             return False
+        # Whole passage only: a sentence-by-sentence check with an entailment veto helped the
+        # development set (dev4) but lost on the fresh holdout4 (9 Dec), so it was not kept.
         judged = await self.entailment.judge(passage, premise)
         return judged.contradiction >= self.gate.contradiction
 
