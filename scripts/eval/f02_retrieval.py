@@ -325,7 +325,15 @@ def main():
     )
     parser.add_argument(
         "--split",
-        choices=("development", "calibration", "frozen", "holdout2", "holdout3", "dev4", "holdout4"),
+        choices=(
+            "development",
+            "calibration",
+            "frozen",
+            "holdout2",
+            "holdout3",
+            "dev4",
+            "holdout4",
+        ),
         nargs="+",
         required=True,
     )
