@@ -39,6 +39,9 @@ These are listed as questions for support in the [provisioning guide](PROVISIONI
 - **USSD: not included.** Service code 213 was offered, but the portal refused every 3-digit keyword tried ("not available for the shortcode"). Ask AppLink support to allocate one.
 - **Advertisements:** the switch could not be turned off (fixed at YES by the platform).
 - **Submission:** "Send for approval" was **not pressed** by the agent; the permission system reserves that irreversible step for the owner. The form was left open, fully filled.
+- **Submitted:** the owner added a Banglalink test number to the whitelist and pressed **Send for approval** (10 Dec 2026, owner's report).
+  - The portal logged the session out on reload, so the status (expected: Pending Approval) has not been read back yet.
+  - No AppLink callback has arrived yet; only the agent's own reachability check is logged.
 
 ## 3. Local verification (no network)
 
