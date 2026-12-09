@@ -283,7 +283,7 @@ class _Item extends StatelessWidget {
     final p = context.palette;
     String option(String? id) =>
         question.options.where((o) => o.id == id).firstOrNull?.text ?? '';
-    final answered = item.kind == 'mcq'
+    final answered = const {'mcq', 'true_false'}.contains(item.kind)
         ? (item.selected == null ? null : option(item.selected))
         : item.given;
     final showEvidence = item.citations.every(
@@ -330,7 +330,7 @@ class _Item extends StatelessWidget {
           if (!item.correct)
             Text(
               l10n.practiceCorrectAnswer(
-                item.kind == 'mcq'
+                const {'mcq', 'true_false'}.contains(item.kind)
                     ? option(item.correctOption)
                     : item.expected ?? '',
               ),

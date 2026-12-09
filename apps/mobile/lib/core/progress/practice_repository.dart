@@ -19,6 +19,7 @@ class PracticeQuestion {
     this.options, {
     this.kind = 'mcq',
     this.unit,
+    this.reasons = const [],
   });
 
   factory PracticeQuestion.fromJson(Map<String, Object?> json) =>
@@ -34,17 +35,22 @@ class PracticeQuestion {
         ],
         kind: json['kind'] as String? ?? 'mcq',
         unit: json['unit'] as String?,
+        reasons: (json['reasons'] as List? ?? const []).cast<String>(),
       );
 
   final String id;
   final String prompt;
   final List<({String id, String text})> options;
 
-  /// F-04: "mcq", or typed: "numeric" (a number, optional [unit]) or "short_answer".
+  /// F-04: "mcq" or "true_false" (options), or typed: "numeric" (a number, optional
+  /// [unit]), "short_answer" or "fill_blank".
   final String kind;
   final String? unit;
 
-  bool get typed => kind != 'mcq';
+  /// Why an adaptive selection chose this question (stable server codes, F-05).
+  final List<String> reasons;
+
+  bool get typed => kind != 'mcq' && kind != 'true_false';
 }
 
 @immutable
@@ -307,6 +313,7 @@ class PracticeRepository {
     TutorScope scope,
     String key, {
     bool exam = false,
+    String selection = 'random',
   }) async => (await _api.post(
     '/v1/assessments',
     exam
@@ -317,7 +324,14 @@ class PracticeRepository {
             'mode': 'exam',
             'time_limit_minutes': examMinutes,
           }
-        : {'scope': scope.toJson(), 'item_count': 20, 'difficulty': 'easy'},
+        : selection == 'random'
+        ? {'scope': scope.toJson(), 'item_count': 20, 'difficulty': 'easy'}
+        : {
+            'scope': scope.toJson(),
+            'item_count': 8,
+            'difficulty': 'any',
+            'selection': selection,
+          },
     (d) => PracticeSet.fromJson(asJson(d)),
     headers: {'Idempotency-Key': key},
   )).data;
@@ -365,7 +379,8 @@ class PracticeRepository {
           if (value.trim().isNotEmpty)
             switch (kinds[key]) {
               'numeric' => {'question_id': key, 'value': value.trim()},
-              'short_answer' => {'question_id': key, 'text': value.trim()},
+              'short_answer' ||
+              'fill_blank' => {'question_id': key, 'text': value.trim()},
               _ => {'question_id': key, 'option_id': value},
             },
       ],

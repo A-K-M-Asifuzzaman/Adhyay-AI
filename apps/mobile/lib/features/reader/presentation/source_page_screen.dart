@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/api/idempotency.dart';
+import '../../../core/study/learning_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/palette.dart';
@@ -133,8 +136,21 @@ class SourcePageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final key = (pageId, citationId, practice, practiceAttemptId);
+    final loaded = ref.watch(_sourceProvider(key)).asData?.value.page;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.sourceTitle)),
+      appBar: AppBar(
+        title: Text(l10n.sourceTitle),
+        actions: [
+          if (loaded != null &&
+              loaded.revisionId != null &&
+              ref.watch(learningRepositoryProvider) != null)
+            IconButton(
+              tooltip: l10n.notesSaveFromPage,
+              icon: const Icon(Icons.bookmark_add_outlined),
+              onPressed: () => savePageNote(context, ref, loaded),
+            ),
+        ],
+      ),
       body: switch (ref.watch(_sourceProvider(key)).withoutRetainedData) {
         AsyncData(:final value) => _SourceLayout(
           source: value,
@@ -553,5 +569,74 @@ class _PageText extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Save a note on this page, optionally with a passage copied from it. The server keeps a
+/// passage only if it is the page's own words, within the book's excerpt allowance.
+Future<void> savePageNote(
+  BuildContext context,
+  WidgetRef ref,
+  SourcePage page,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final quote = TextEditingController(), body = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.notesSaveFromPage),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: quote,
+            maxLines: 3,
+            decoration: InputDecoration(labelText: l10n.notesPassage),
+          ),
+          TextField(
+            controller: body,
+            maxLines: 4,
+            decoration: InputDecoration(labelText: l10n.notesBody),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.voiceCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.cardsSave),
+        ),
+      ],
+    ),
+  );
+  final repo = ref.read(learningRepositoryProvider);
+  if (ok != true ||
+      repo == null ||
+      (quote.text.trim().isEmpty && body.text.trim().isEmpty)) {
+    return;
+  }
+  try {
+    await repo.addNote(
+      id: newIdempotencyKey('note'),
+      revisionId: page.revisionId!,
+      pageId: page.id,
+      quote: quote.text.trim().isEmpty ? null : quote.text.trim(),
+      body: body.text.trim(),
+    );
+    ref.invalidate(notesProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.notesSaved)));
+    }
+  } on ApiException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    }
   }
 }

@@ -15,6 +15,7 @@ import '../../../design/aurora/aurora_glass.dart';
 import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/next_activity.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/notices.dart';
@@ -127,6 +128,7 @@ class HomeScreen extends ConsumerWidget {
           error: catalogueProblem,
           data: (outline) => _BookJourney(outline: outline),
         ),
+        if (api) const NextActivityCard(gap: Space.md),
         const SizedBox(height: Space.lg),
         AuroraReveal(
           child: AuroraGlassPanel(

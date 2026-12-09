@@ -29,6 +29,12 @@ abstract final class Routes {
 
   static const progress = '$practice/progress';
 
+  /// F-05/F-06: the learning loop after practice.
+  static const insights = '$practice/insights';
+  static const plan = '$practice/plan';
+  static const cards = '$practice/cards';
+  static const notes = '$practice/notes';
+
   /// Photograph a question; kept on the device only.
   static const photo = '$teacher/photo';
   static const math = '$teacher/math';

@@ -679,5 +679,330 @@
         "type": "String"
       }
     }
-  }
+  },
+  "voiceTitle": "Ask by voice",
+  "voiceBangla": "বাংলা",
+  "voiceEnglish": "English",
+  "voiceListening": "Listening… say your question.",
+  "voiceEditHint": "Check the words and correct them before you use them.",
+  "voiceTranscript": "Your question",
+  "voiceUnavailable": "Voice input isn't available for this language on this phone, or the microphone is off. You can still type.",
+  "voicePermissionDenied": "The microphone is off for Adhyay. Turn it on in the phone's Settings.",
+  "voiceNeedsOnline": "This phone can't recognise this language without the internet. If you allow it, the phone's online speech service (Google or Apple) will hear your voice; Adhyay never receives the audio.",
+  "voiceAllowOnline": "Allow online recognition",
+  "voiceFailed": "Didn't catch that. Try again.",
+  "voiceCancel": "Cancel",
+  "voiceStop": "Stop",
+  "voiceRetry": "Say it again",
+  "voiceUse": "Use this question",
+  "voiceNoTtsVoice": "No voice for this language is installed on this phone.",
+  "voiceReadAloud": "Read aloud",
+  "voiceStopReading": "Stop reading",
+  "voiceSlow": "Slower",
+  "recTitle": "Next for you",
+  "recWeak": "Practise {concept}: {correct} of your {answers} answers were right.",
+  "@recWeak": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "recInsufficient": "Answer a few more questions on {concept} ({answers} of {needed} so far) so Adhyay can estimate it.",
+  "@recInsufficient": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "recMistakes": "Review your {wrong} wrong answers from this week.",
+  "@recMistakes": {
+    "placeholders": {
+      "wrong": {
+        "type": "String"
+      }
+    }
+  },
+  "recCards": "{due} flashcards are due today.",
+  "@recCards": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "recRead": "Finish the chapter you were reading.",
+  "recPlanned": "Today's plan: {minutes} minutes. {days} days to your exam.",
+  "@recPlanned": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "recSecure": "Every topic you've practised looks secure. Try a timed test.",
+  "recExamSoon": "Your exam is close: take a timed test.",
+  "insightsTitle": "My learning",
+  "insightsLink": "Mastery, accuracy and trends from your answers",
+  "planTitle": "Study plan",
+  "planLink": "A day-by-day plan up to your exam",
+  "cardsTitle": "Flashcards",
+  "cardsLink": "Review at the right time, so you remember",
+  "notesTitle": "My notes",
+  "notesLink": "Your notes, linked to the book",
+  "insightsBasis": "Worked out only from your own graded answers. Mastery is an estimate from a standard model (Bayesian Knowledge Tracing) whose settings are not yet tuned on real learners.",
+  "insightsEmptyTitle": "Nothing to show yet",
+  "insightsEmptyBody": "Answer some practice questions and your progress will appear here.",
+  "insightsAccuracy": "Accuracy",
+  "insightsAnswered": "{correct} of {answered} answers right",
+  "@insightsAnswered": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTime": "Study time",
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTimeBasis": "Practice and flashcards; reading time isn't measured",
+  "insightsChapters": "Chapters completed",
+  "insightsChaptersBasis": "Marked complete in the reader",
+  "insightsTrend": "Last 8 weeks",
+  "insightsMastery": "Mastery by topic",
+  "insightsMasteryBasis": "Each bar is the estimated chance that you know the topic.",
+  "insightsNotEnough": "Not enough answers yet",
+  "insightsNotEnoughItem": "{concept}: {answers} answered, at least 3 needed",
+  "@insightsNotEnoughItem": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsByKind": "By question type (right / answered)",
+  "insightsHistory": "Recent attempts",
+  "insightsExam": "Timed test",
+  "insightsPractice": "Practice",
+  "kindMcq": "Multiple choice",
+  "kindTrueFalse": "True or false",
+  "kindNumeric": "Number answers",
+  "kindFill": "Fill in the blank",
+  "kindShort": "Short answer",
+  "masterySecure": "Secure",
+  "masteryDeveloping": "Developing",
+  "masteryNeedsPractice": "Needs practice",
+  "masteryRow": "{concept}: {label}, estimate {estimate}, {correct} of {answers} right",
+  "@masteryRow": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "estimate": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSummary": "Week of {week}: {correct} of {answered} right",
+  "@weekSummary": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "planBasis": "A day-by-day plan from the time you have and what your answers show. It changes when you skip or move something.",
+  "planExamDate": "Exam date",
+  "planPickDate": "Choose a date",
+  "planDailyMinutes": "Study time each day: {minutes} minutes",
+  "@planDailyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "planChapters": "Chapters to cover",
+  "planCreate": "Make my plan",
+  "planSummary": "Exam on {date}, {days} days left",
+  "@planSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "planUnscheduled": "{minutes} minutes of work didn't fit before the exam. Add study time, or start with the top of the list.",
+  "@planUnscheduled": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "planRecalculate": "Update plan",
+  "planToday": "Today",
+  "planLearn": "Read: {concept}",
+  "@planLearn": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planPractice": "Practise: {concept}",
+  "@planPractice": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planRevise": "Revise: {concept}",
+  "@planRevise": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planMock": "Timed mock test",
+  "reasonNotRead": "not read yet",
+  "reasonLowMastery": "low estimate",
+  "reasonInsufficient": "needs more answers",
+  "reasonSpaced": "spaced review",
+  "reasonRescheduled": "moved by you",
+  "reasonRehearsal": "exam rehearsal",
+  "planActions": "Change",
+  "planDone": "Mark as done",
+  "planSkip": "Skip",
+  "planTomorrow": "Move to tomorrow",
+  "cardsBasis": "Cards come back just before you're likely to forget them (FSRS-4.5 with standard settings).",
+  "cardsReview": "Review due cards",
+  "cardsFromMistakes": "Make cards from my mistakes",
+  "cardsNew": "New card",
+  "cardsFront": "Question",
+  "cardsBack": "Answer",
+  "cardsSave": "Save",
+  "cardsMyDeck": "My cards",
+  "cardsNoneDue": "No cards are due now.",
+  "cardsSessionDone": "Done: {count} cards reviewed.",
+  "@cardsSessionDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsMade": "{count} new cards from your mistakes.",
+  "@cardsMade": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsProgress": "Card {index} of {total}",
+  "@cardsProgress": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsWeak": "From a topic that needs practice",
+  "cardsShow": "Show answer",
+  "cardsAgain": "Again",
+  "cardsHard": "Hard",
+  "cardsGood": "Good",
+  "cardsEasy": "Easy",
+  "cardsStopSession": "Stop for now",
+  "cardsEmptyTitle": "No cards yet",
+  "cardsEmptyBody": "Add your own, or turn practice mistakes into cards.",
+  "cardsMistakesDeck": "My mistakes",
+  "cardsDeckCounts": "{cards} cards · {due} due",
+  "@cardsDeckCounts": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "notesNew": "New note",
+  "notesEdit": "Edit note",
+  "notesBody": "Note",
+  "notesSearch": "Search my notes",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptyBody": "Write notes for a chapter, or save a passage from a page.",
+  "notesWhere": "{chapter} · page {page}",
+  "@notesWhere": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDelete": "Delete note",
+  "notesSaveFromPage": "Save to my notes",
+  "notesSaved": "Saved to your notes.",
+  "practiceAdaptive": "For me",
+  "practiceWeak": "Weak topics",
+  "practiceMistakes": "My mistakes",
+  "practiceNothingToReview": "Nothing to review here yet. Practise first.",
+  "notesPassage": "Passage from this page (optional; copy its exact words)"
 }

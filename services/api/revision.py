@@ -176,14 +176,17 @@ def create_note(request: Request, user: User, db: DB, body: NoteCreate):
             raise ApiError(409, ErrorCode.conflict, "Choose another note id.")
         return JSONResponse(envelope(request, note_payload(db, previous)), 201)
     r = db.get(RevisionRow, body.revision_id)
-    chapter = db.get(ChapterRow, body.chapter_id)
-    if r is None or not student_visible(r) or chapter is None or chapter.revision_id != r.id:
+    if r is None or not student_visible(r):
         missing()
     page = None
     if body.page_id:
         page = db.get(PageRow, body.page_id)
-        if page is None or page.revision_id != r.id or page.chapter_id != chapter.id:
+        if page is None or page.revision_id != r.id:
             missing()
+    chapter_id = body.chapter_id or (page.chapter_id if page else None)
+    chapter = db.get(ChapterRow, chapter_id) if chapter_id else None
+    if chapter is None or chapter.revision_id != r.id or (page and page.chapter_id != chapter.id):
+        missing()
     if body.quote is not None:
         # A saved highlight must be the book's own words, within this book's excerpt allowance.
         limit = display_terms(r).max_excerpt_chars

@@ -130,6 +130,13 @@ class WidgetBackend {
         },
       });
     }
+    if (path.startsWith('/v1/learning/recommendations')) {
+      // F-05: a new learner has no recommendations yet.
+      return json({
+        ...raw('books'),
+        'data': {'items': [], 'next_cursor': null},
+      });
+    }
     if (path.endsWith('/sections')) return json(raw('sections'));
     if (path.contains('/pages/')) {
       return json(raw(path.endsWith('page-1') ? 'page-1' : 'page-0'));

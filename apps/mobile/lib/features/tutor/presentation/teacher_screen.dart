@@ -22,6 +22,7 @@ import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../application/teacher_controller.dart';
+import 'voice_widgets.dart';
 import '../data/tutor_repository.dart';
 
 export '../../../shared/widgets/evidence_plate.dart' show EvidencePlate;
@@ -661,6 +662,7 @@ class _Answer extends ConsumerWidget {
               icon: const Icon(Icons.edit_outlined),
               label: Text(l10n.teacherEditQuestion),
             ),
+            ListenBar(text: answer.claims.map((c) => c.text).join('\n')),
           ],
         ),
         const SizedBox(height: Space.md),
@@ -842,6 +844,17 @@ class _Abstained extends ConsumerWidget {
             onPressed: () =>
                 ref.read(teacherProvider.notifier).editLastQuestion(),
           ),
+          // A sum with new numbers is not in the book: the safe solver can still work it out.
+          if (RegExp(r'[0-9০-৯]').hasMatch(question) &&
+              RegExp(r'[-+×÷*/=%]').hasMatch(question)) ...[
+            const SizedBox(height: Space.sm),
+            AdhyayButton(
+              label: l10n.mathSolve,
+              icon: Icons.calculate_outlined,
+              variant: AdhyayButtonVariant.secondary,
+              onPressed: () => context.push(Routes.math, extra: question),
+            ),
+          ],
           const SizedBox(height: Space.lg),
           if (scope case final current?)
             _Suggestions(chapterId: current.chapter.id),
@@ -1038,6 +1051,25 @@ class _ComposerState extends ConsumerState<_Composer> {
                       hintMaxLines: 2,
                     ),
                   ),
+                ),
+                const SizedBox(width: Space.xs),
+                IconButton(
+                  key: const ValueKey('teacher-voice'),
+                  tooltip: l10n.voiceTitle,
+                  onPressed: () async {
+                    final words = await showVoiceInput(
+                      context,
+                      Localizations.localeOf(context).languageCode == 'bn'
+                          ? 'bn'
+                          : 'en',
+                    );
+                    if (words != null && mounted) {
+                      ref.read(teacherProvider.notifier).setDraft(words);
+                      widget.focusNode.requestFocus();
+                    }
+                  },
+                  style: IconButton.styleFrom(minimumSize: const Size(48, 52)),
+                  icon: const Icon(Icons.mic_none),
                 ),
                 if (ref.watch(studyToolsProvider) != null) ...[
                   const SizedBox(width: Space.xs),

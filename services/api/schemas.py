@@ -717,7 +717,8 @@ class Analytics(Wire):
 class NoteCreate(Wire):
     id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
     revision_id: Id
-    chapter_id: Id
+    # A note belongs to a chapter, or to a page (whose chapter it then takes).
+    chapter_id: Id | None = None
     page_id: Id | None = None
     quote: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
     body: Annotated[str, Field(max_length=4000)] = ""

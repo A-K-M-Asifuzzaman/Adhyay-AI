@@ -1269,4 +1269,447 @@ class AppLocalizationsBn extends AppLocalizations {
   String practiceStartExam(String minutes) {
     return 'সময়ভিত্তিক পরীক্ষা ($minutes মিনিট)';
   }
+
+  @override
+  String get voiceTitle => 'কণ্ঠে প্রশ্ন করো';
+
+  @override
+  String get voiceBangla => 'বাংলা';
+
+  @override
+  String get voiceEnglish => 'English';
+
+  @override
+  String get voiceListening => 'শুনছি… তোমার প্রশ্নটি বলো।';
+
+  @override
+  String get voiceEditHint => 'ব্যবহার করার আগে লেখাটি দেখে ঠিক করে নাও।';
+
+  @override
+  String get voiceTranscript => 'তোমার প্রশ্ন';
+
+  @override
+  String get voiceUnavailable =>
+      'এই ফোনে এই ভাষায় কণ্ঠে লেখা যায় না, অথবা মাইক্রোফোন বন্ধ। তুমি টাইপ করতে পারো।';
+
+  @override
+  String get voicePermissionDenied =>
+      'অধ্যায়ের জন্য মাইক্রোফোন বন্ধ। ফোনের সেটিংসে গিয়ে চালু করো।';
+
+  @override
+  String get voiceNeedsOnline =>
+      'এই ফোন ইন্টারনেট ছাড়া এই ভাষা বুঝতে পারে না। তুমি অনুমতি দিলে ফোনের অনলাইন কণ্ঠ-সেবা (Google বা Apple) তোমার কণ্ঠ শুনবে; অধ্যায় কখনো অডিও পায় না।';
+
+  @override
+  String get voiceAllowOnline => 'অনলাইন শনাক্তকরণের অনুমতি দাও';
+
+  @override
+  String get voiceFailed => 'বুঝতে পারিনি। আবার বলো।';
+
+  @override
+  String get voiceCancel => 'বাতিল';
+
+  @override
+  String get voiceStop => 'থামাও';
+
+  @override
+  String get voiceRetry => 'আবার বলো';
+
+  @override
+  String get voiceUse => 'এই প্রশ্নটি নাও';
+
+  @override
+  String get voiceNoTtsVoice => 'এই ফোনে এই ভাষার কোনো কণ্ঠ নেই।';
+
+  @override
+  String get voiceReadAloud => 'পড়ে শোনাও';
+
+  @override
+  String get voiceStopReading => 'পড়া থামাও';
+
+  @override
+  String get voiceSlow => 'ধীরে';
+
+  @override
+  String get recTitle => 'তোমার পরের কাজ';
+
+  @override
+  String recWeak(String concept, String correct, String answers) {
+    return '$concept অনুশীলন করো: তোমার $answersটি উত্তরের $correctটি সঠিক ছিল।';
+  }
+
+  @override
+  String recInsufficient(String concept, String answers, String needed) {
+    return '$concept নিয়ে আরও কয়েকটি প্রশ্নের উত্তর দাও ($neededটির মধ্যে এখন $answersটি), তাহলে অধ্যায় তোমার অবস্থা বুঝবে।';
+  }
+
+  @override
+  String recMistakes(String wrong) {
+    return 'এই সপ্তাহের $wrongটি ভুল উত্তর আবার দেখো।';
+  }
+
+  @override
+  String recCards(String due) {
+    return 'আজ $dueটি ফ্ল্যাশকার্ড দেখার সময়।';
+  }
+
+  @override
+  String get recRead => 'যে অধ্যায় পড়ছিলে, সেটি শেষ করো।';
+
+  @override
+  String recPlanned(String minutes, String days) {
+    return 'আজকের পরিকল্পনা: $minutes মিনিট। পরীক্ষার আর $days দিন।';
+  }
+
+  @override
+  String get recSecure =>
+      'যেসব বিষয় অনুশীলন করেছ সবই আয়ত্তে আছে মনে হচ্ছে। একটি সময় ধরে পরীক্ষা দাও।';
+
+  @override
+  String get recExamSoon => 'পরীক্ষা কাছে: একটি সময় ধরে পরীক্ষা দাও।';
+
+  @override
+  String get insightsTitle => 'আমার শেখা';
+
+  @override
+  String get insightsLink => 'তোমার উত্তর থেকে দক্ষতা, নির্ভুলতা ও অগ্রগতি';
+
+  @override
+  String get planTitle => 'পড়ার পরিকল্পনা';
+
+  @override
+  String get planLink => 'পরীক্ষা পর্যন্ত দিনভিত্তিক পরিকল্পনা';
+
+  @override
+  String get cardsTitle => 'ফ্ল্যাশকার্ড';
+
+  @override
+  String get cardsLink => 'সঠিক সময়ে পুনরাবৃত্তি, যাতে মনে থাকে';
+
+  @override
+  String get notesTitle => 'আমার নোট';
+
+  @override
+  String get notesLink => 'বইয়ের সঙ্গে যুক্ত তোমার নোট';
+
+  @override
+  String get insightsBasis =>
+      'শুধু তোমার নিজের মূল্যায়িত উত্তর থেকে হিসাব করা। দক্ষতা একটি প্রচলিত মডেলের (বেইজিয়ান নলেজ ট্রেসিং) অনুমান; এর মানগুলো এখনো আসল শিক্ষার্থীদের তথ্যে ঠিক করা হয়নি।';
+
+  @override
+  String get insightsEmptyTitle => 'এখনো দেখানোর কিছু নেই';
+
+  @override
+  String get insightsEmptyBody =>
+      'কিছু অনুশীলনের প্রশ্নের উত্তর দাও, তোমার অগ্রগতি এখানে দেখা যাবে।';
+
+  @override
+  String get insightsAccuracy => 'নির্ভুলতা';
+
+  @override
+  String insightsAnswered(String correct, String answered) {
+    return '$answeredটি উত্তরের $correctটি সঠিক';
+  }
+
+  @override
+  String get insightsTime => 'পড়ার সময়';
+
+  @override
+  String minutes(String count) {
+    return '$count মিনিট';
+  }
+
+  @override
+  String get insightsTimeBasis =>
+      'অনুশীলন ও ফ্ল্যাশকার্ড; পড়ার সময় মাপা হয় না';
+
+  @override
+  String get insightsChapters => 'শেষ করা অধ্যায়';
+
+  @override
+  String get insightsChaptersBasis => 'রিডারে শেষ হিসেবে চিহ্নিত';
+
+  @override
+  String get insightsTrend => 'গত ৮ সপ্তাহ';
+
+  @override
+  String get insightsMastery => 'বিষয়ভিত্তিক দক্ষতা';
+
+  @override
+  String get insightsMasteryBasis =>
+      'প্রতিটি দাগ দেখায় বিষয়টি তুমি জানো, তার আনুমানিক সম্ভাবনা।';
+
+  @override
+  String get insightsNotEnough => 'এখনো যথেষ্ট উত্তর নেই';
+
+  @override
+  String insightsNotEnoughItem(String concept, String answers) {
+    return '$concept: $answersটি উত্তর, অন্তত ৩টি দরকার';
+  }
+
+  @override
+  String get insightsByKind => 'প্রশ্নের ধরন অনুযায়ী (সঠিক / মোট)';
+
+  @override
+  String get insightsHistory => 'সাম্প্রতিক চেষ্টা';
+
+  @override
+  String get insightsExam => 'সময় ধরে পরীক্ষা';
+
+  @override
+  String get insightsPractice => 'অনুশীলন';
+
+  @override
+  String get kindMcq => 'বহুনির্বাচনি';
+
+  @override
+  String get kindTrueFalse => 'সত্য-মিথ্যা';
+
+  @override
+  String get kindNumeric => 'সংখ্যায় উত্তর';
+
+  @override
+  String get kindFill => 'শূন্যস্থান পূরণ';
+
+  @override
+  String get kindShort => 'সংক্ষিপ্ত উত্তর';
+
+  @override
+  String get masterySecure => 'আয়ত্তে';
+
+  @override
+  String get masteryDeveloping => 'উন্নতি হচ্ছে';
+
+  @override
+  String get masteryNeedsPractice => 'অনুশীলন দরকার';
+
+  @override
+  String masteryRow(
+    String concept,
+    String label,
+    String estimate,
+    String correct,
+    String answers,
+  ) {
+    return '$concept: $label, আনুমানিক $estimate, $answersটির মধ্যে $correctটি সঠিক';
+  }
+
+  @override
+  String weekSummary(String week, String correct, String answered) {
+    return '$week সপ্তাহ: $answeredটির মধ্যে $correctটি সঠিক';
+  }
+
+  @override
+  String get planBasis =>
+      'তোমার হাতের সময় আর তোমার উত্তর থেকে তৈরি দিনভিত্তিক পরিকল্পনা। কিছু বাদ দিলে বা সরালে এটি বদলে যায়।';
+
+  @override
+  String get planExamDate => 'পরীক্ষার তারিখ';
+
+  @override
+  String get planPickDate => 'তারিখ বেছে নাও';
+
+  @override
+  String planDailyMinutes(String minutes) {
+    return 'প্রতিদিন পড়ার সময়: $minutes মিনিট';
+  }
+
+  @override
+  String get planChapters => 'যে অধ্যায়গুলো পড়বে';
+
+  @override
+  String get planCreate => 'পরিকল্পনা তৈরি করো';
+
+  @override
+  String planSummary(String date, String days) {
+    return 'পরীক্ষা $date, আর $days দিন';
+  }
+
+  @override
+  String planUnscheduled(String minutes) {
+    return '$minutes মিনিটের কাজ পরীক্ষার আগে আঁটেনি। পড়ার সময় বাড়াও, অথবা তালিকার উপরের কাজগুলো আগে করো।';
+  }
+
+  @override
+  String get planRecalculate => 'পরিকল্পনা হালনাগাদ করো';
+
+  @override
+  String get planToday => 'আজ';
+
+  @override
+  String planLearn(String concept) {
+    return 'পড়ো: $concept';
+  }
+
+  @override
+  String planPractice(String concept) {
+    return 'অনুশীলন: $concept';
+  }
+
+  @override
+  String planRevise(String concept) {
+    return 'পুনরাবৃত্তি: $concept';
+  }
+
+  @override
+  String get planMock => 'সময় ধরে মডেল টেস্ট';
+
+  @override
+  String get reasonNotRead => 'এখনো পড়া হয়নি';
+
+  @override
+  String get reasonLowMastery => 'দক্ষতা কম';
+
+  @override
+  String get reasonInsufficient => 'আরও উত্তর দরকার';
+
+  @override
+  String get reasonSpaced => 'বিরতি দিয়ে পুনরাবৃত্তি';
+
+  @override
+  String get reasonRescheduled => 'তুমি সরিয়েছ';
+
+  @override
+  String get reasonRehearsal => 'পরীক্ষার প্রস্তুতি';
+
+  @override
+  String get planActions => 'পরিবর্তন';
+
+  @override
+  String get planDone => 'শেষ হয়েছে';
+
+  @override
+  String get planSkip => 'বাদ দাও';
+
+  @override
+  String get planTomorrow => 'আগামীকাল করো';
+
+  @override
+  String get cardsBasis =>
+      'ভুলে যাওয়ার ঠিক আগে কার্ডগুলো আবার আসে (প্রচলিত মানে FSRS-4.5)।';
+
+  @override
+  String get cardsReview => 'নির্ধারিত কার্ড দেখো';
+
+  @override
+  String get cardsFromMistakes => 'ভুলগুলো থেকে কার্ড বানাও';
+
+  @override
+  String get cardsNew => 'নতুন কার্ড';
+
+  @override
+  String get cardsFront => 'প্রশ্ন';
+
+  @override
+  String get cardsBack => 'উত্তর';
+
+  @override
+  String get cardsSave => 'সংরক্ষণ করো';
+
+  @override
+  String get cardsMyDeck => 'আমার কার্ড';
+
+  @override
+  String get cardsNoneDue => 'এখন কোনো কার্ড দেখার সময় হয়নি।';
+
+  @override
+  String cardsSessionDone(String count) {
+    return 'শেষ: $countটি কার্ড দেখা হয়েছে।';
+  }
+
+  @override
+  String cardsMade(String count) {
+    return 'তোমার ভুল থেকে $countটি নতুন কার্ড।';
+  }
+
+  @override
+  String cardsProgress(String index, String total) {
+    return '$totalটির মধ্যে $index নম্বর কার্ড';
+  }
+
+  @override
+  String get cardsWeak => 'অনুশীলন দরকার এমন বিষয় থেকে';
+
+  @override
+  String get cardsShow => 'উত্তর দেখাও';
+
+  @override
+  String get cardsAgain => 'আবার';
+
+  @override
+  String get cardsHard => 'কঠিন';
+
+  @override
+  String get cardsGood => 'ভালো';
+
+  @override
+  String get cardsEasy => 'সহজ';
+
+  @override
+  String get cardsStopSession => 'এখন থামো';
+
+  @override
+  String get cardsEmptyTitle => 'এখনো কোনো কার্ড নেই';
+
+  @override
+  String get cardsEmptyBody =>
+      'নিজে কার্ড বানাও, অথবা অনুশীলনের ভুল থেকে কার্ড বানাও।';
+
+  @override
+  String get cardsMistakesDeck => 'আমার ভুলগুলো';
+
+  @override
+  String cardsDeckCounts(String cards, String due) {
+    return '$cardsটি কার্ড · $dueটি দেখার সময়';
+  }
+
+  @override
+  String get notesNew => 'নতুন নোট';
+
+  @override
+  String get notesEdit => 'নোট সম্পাদনা';
+
+  @override
+  String get notesBody => 'নোট';
+
+  @override
+  String get notesSearch => 'আমার নোট খুঁজো';
+
+  @override
+  String get notesEmptyTitle => 'এখনো কোনো নোট নেই';
+
+  @override
+  String get notesEmptyBody =>
+      'অধ্যায়ের জন্য নোট লেখো, অথবা পৃষ্ঠা থেকে কোনো অংশ সংরক্ষণ করো।';
+
+  @override
+  String notesWhere(String chapter, String page) {
+    return '$chapter · পৃষ্ঠা $page';
+  }
+
+  @override
+  String get notesDelete => 'নোট মুছে দাও';
+
+  @override
+  String get notesSaveFromPage => 'আমার নোটে রাখো';
+
+  @override
+  String get notesSaved => 'তোমার নোটে রাখা হয়েছে।';
+
+  @override
+  String get practiceAdaptive => 'আমার জন্য';
+
+  @override
+  String get practiceWeak => 'দুর্বল বিষয়';
+
+  @override
+  String get practiceMistakes => 'আমার ভুল';
+
+  @override
+  String get practiceNothingToReview =>
+      'এখানে এখনো দেখার কিছু নেই। আগে অনুশীলন করো।';
+
+  @override
+  String get notesPassage =>
+      'এই পৃষ্ঠার অংশ (ইচ্ছা হলে; হুবহু শব্দগুলো কপি করো)';
 }

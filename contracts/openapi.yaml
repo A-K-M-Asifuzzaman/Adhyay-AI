@@ -10750,11 +10750,19 @@
             "type": "string"
           },
           "chapter_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Chapter Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chapter Id"
           },
           "page_id": {
             "anyOf": [
@@ -10794,8 +10802,7 @@
         },
         "required": [
           "id",
-          "revision_id",
-          "chapter_id"
+          "revision_id"
         ],
         "title": "NoteCreate",
         "type": "object"

@@ -3,6 +3,9 @@
          The academic-demo build may also use cleartext to the device's own loopback only
          (network_academic_demo.xml); debug builds keep cleartext for local development. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- F-03 voice input: the phone's speech recogniser; recording only while the learner
+         holds the dictation sheet open. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="${appLabel}"
         android:networkSecurityConfig="${networkSecurityConfig}"
@@ -52,6 +55,12 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

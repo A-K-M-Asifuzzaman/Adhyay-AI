@@ -193,6 +193,31 @@ class ApiClient {
     }
   }
 
+  Future<ApiEnvelope<T>> patch<T>(
+    String path,
+    Object body,
+    T Function(Object? data) parseData,
+  ) async {
+    try {
+      final response = await _dio.patch<Object?>(path, data: body);
+      return ApiEnvelope.parse(response.data, parseData);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<ApiEnvelope<T>> delete<T>(
+    String path,
+    T Function(Object? data) parseData,
+  ) async {
+    try {
+      final response = await _dio.delete<Object?>(path);
+      return ApiEnvelope.parse(response.data, parseData);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// Raw bytes, e.g. a book's source PDF.
   Future<Uint8List> getBytes(
     String path, {

@@ -1278,4 +1278,449 @@ class AppLocalizationsEn extends AppLocalizations {
   String practiceStartExam(String minutes) {
     return 'Timed test ($minutes minutes)';
   }
+
+  @override
+  String get voiceTitle => 'Ask by voice';
+
+  @override
+  String get voiceBangla => 'বাংলা';
+
+  @override
+  String get voiceEnglish => 'English';
+
+  @override
+  String get voiceListening => 'Listening… say your question.';
+
+  @override
+  String get voiceEditHint =>
+      'Check the words and correct them before you use them.';
+
+  @override
+  String get voiceTranscript => 'Your question';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice input isn\'t available for this language on this phone, or the microphone is off. You can still type.';
+
+  @override
+  String get voicePermissionDenied =>
+      'The microphone is off for Adhyay. Turn it on in the phone\'s Settings.';
+
+  @override
+  String get voiceNeedsOnline =>
+      'This phone can\'t recognise this language without the internet. If you allow it, the phone\'s online speech service (Google or Apple) will hear your voice; Adhyay never receives the audio.';
+
+  @override
+  String get voiceAllowOnline => 'Allow online recognition';
+
+  @override
+  String get voiceFailed => 'Didn\'t catch that. Try again.';
+
+  @override
+  String get voiceCancel => 'Cancel';
+
+  @override
+  String get voiceStop => 'Stop';
+
+  @override
+  String get voiceRetry => 'Say it again';
+
+  @override
+  String get voiceUse => 'Use this question';
+
+  @override
+  String get voiceNoTtsVoice =>
+      'No voice for this language is installed on this phone.';
+
+  @override
+  String get voiceReadAloud => 'Read aloud';
+
+  @override
+  String get voiceStopReading => 'Stop reading';
+
+  @override
+  String get voiceSlow => 'Slower';
+
+  @override
+  String get recTitle => 'Next for you';
+
+  @override
+  String recWeak(String concept, String correct, String answers) {
+    return 'Practise $concept: $correct of your $answers answers were right.';
+  }
+
+  @override
+  String recInsufficient(String concept, String answers, String needed) {
+    return 'Answer a few more questions on $concept ($answers of $needed so far) so Adhyay can estimate it.';
+  }
+
+  @override
+  String recMistakes(String wrong) {
+    return 'Review your $wrong wrong answers from this week.';
+  }
+
+  @override
+  String recCards(String due) {
+    return '$due flashcards are due today.';
+  }
+
+  @override
+  String get recRead => 'Finish the chapter you were reading.';
+
+  @override
+  String recPlanned(String minutes, String days) {
+    return 'Today\'s plan: $minutes minutes. $days days to your exam.';
+  }
+
+  @override
+  String get recSecure =>
+      'Every topic you\'ve practised looks secure. Try a timed test.';
+
+  @override
+  String get recExamSoon => 'Your exam is close: take a timed test.';
+
+  @override
+  String get insightsTitle => 'My learning';
+
+  @override
+  String get insightsLink => 'Mastery, accuracy and trends from your answers';
+
+  @override
+  String get planTitle => 'Study plan';
+
+  @override
+  String get planLink => 'A day-by-day plan up to your exam';
+
+  @override
+  String get cardsTitle => 'Flashcards';
+
+  @override
+  String get cardsLink => 'Review at the right time, so you remember';
+
+  @override
+  String get notesTitle => 'My notes';
+
+  @override
+  String get notesLink => 'Your notes, linked to the book';
+
+  @override
+  String get insightsBasis =>
+      'Worked out only from your own graded answers. Mastery is an estimate from a standard model (Bayesian Knowledge Tracing) whose settings are not yet tuned on real learners.';
+
+  @override
+  String get insightsEmptyTitle => 'Nothing to show yet';
+
+  @override
+  String get insightsEmptyBody =>
+      'Answer some practice questions and your progress will appear here.';
+
+  @override
+  String get insightsAccuracy => 'Accuracy';
+
+  @override
+  String insightsAnswered(String correct, String answered) {
+    return '$correct of $answered answers right';
+  }
+
+  @override
+  String get insightsTime => 'Study time';
+
+  @override
+  String minutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String get insightsTimeBasis =>
+      'Practice and flashcards; reading time isn\'t measured';
+
+  @override
+  String get insightsChapters => 'Chapters completed';
+
+  @override
+  String get insightsChaptersBasis => 'Marked complete in the reader';
+
+  @override
+  String get insightsTrend => 'Last 8 weeks';
+
+  @override
+  String get insightsMastery => 'Mastery by topic';
+
+  @override
+  String get insightsMasteryBasis =>
+      'Each bar is the estimated chance that you know the topic.';
+
+  @override
+  String get insightsNotEnough => 'Not enough answers yet';
+
+  @override
+  String insightsNotEnoughItem(String concept, String answers) {
+    return '$concept: $answers answered, at least 3 needed';
+  }
+
+  @override
+  String get insightsByKind => 'By question type (right / answered)';
+
+  @override
+  String get insightsHistory => 'Recent attempts';
+
+  @override
+  String get insightsExam => 'Timed test';
+
+  @override
+  String get insightsPractice => 'Practice';
+
+  @override
+  String get kindMcq => 'Multiple choice';
+
+  @override
+  String get kindTrueFalse => 'True or false';
+
+  @override
+  String get kindNumeric => 'Number answers';
+
+  @override
+  String get kindFill => 'Fill in the blank';
+
+  @override
+  String get kindShort => 'Short answer';
+
+  @override
+  String get masterySecure => 'Secure';
+
+  @override
+  String get masteryDeveloping => 'Developing';
+
+  @override
+  String get masteryNeedsPractice => 'Needs practice';
+
+  @override
+  String masteryRow(
+    String concept,
+    String label,
+    String estimate,
+    String correct,
+    String answers,
+  ) {
+    return '$concept: $label, estimate $estimate, $correct of $answers right';
+  }
+
+  @override
+  String weekSummary(String week, String correct, String answered) {
+    return 'Week of $week: $correct of $answered right';
+  }
+
+  @override
+  String get planBasis =>
+      'A day-by-day plan from the time you have and what your answers show. It changes when you skip or move something.';
+
+  @override
+  String get planExamDate => 'Exam date';
+
+  @override
+  String get planPickDate => 'Choose a date';
+
+  @override
+  String planDailyMinutes(String minutes) {
+    return 'Study time each day: $minutes minutes';
+  }
+
+  @override
+  String get planChapters => 'Chapters to cover';
+
+  @override
+  String get planCreate => 'Make my plan';
+
+  @override
+  String planSummary(String date, String days) {
+    return 'Exam on $date, $days days left';
+  }
+
+  @override
+  String planUnscheduled(String minutes) {
+    return '$minutes minutes of work didn\'t fit before the exam. Add study time, or start with the top of the list.';
+  }
+
+  @override
+  String get planRecalculate => 'Update plan';
+
+  @override
+  String get planToday => 'Today';
+
+  @override
+  String planLearn(String concept) {
+    return 'Read: $concept';
+  }
+
+  @override
+  String planPractice(String concept) {
+    return 'Practise: $concept';
+  }
+
+  @override
+  String planRevise(String concept) {
+    return 'Revise: $concept';
+  }
+
+  @override
+  String get planMock => 'Timed mock test';
+
+  @override
+  String get reasonNotRead => 'not read yet';
+
+  @override
+  String get reasonLowMastery => 'low estimate';
+
+  @override
+  String get reasonInsufficient => 'needs more answers';
+
+  @override
+  String get reasonSpaced => 'spaced review';
+
+  @override
+  String get reasonRescheduled => 'moved by you';
+
+  @override
+  String get reasonRehearsal => 'exam rehearsal';
+
+  @override
+  String get planActions => 'Change';
+
+  @override
+  String get planDone => 'Mark as done';
+
+  @override
+  String get planSkip => 'Skip';
+
+  @override
+  String get planTomorrow => 'Move to tomorrow';
+
+  @override
+  String get cardsBasis =>
+      'Cards come back just before you\'re likely to forget them (FSRS-4.5 with standard settings).';
+
+  @override
+  String get cardsReview => 'Review due cards';
+
+  @override
+  String get cardsFromMistakes => 'Make cards from my mistakes';
+
+  @override
+  String get cardsNew => 'New card';
+
+  @override
+  String get cardsFront => 'Question';
+
+  @override
+  String get cardsBack => 'Answer';
+
+  @override
+  String get cardsSave => 'Save';
+
+  @override
+  String get cardsMyDeck => 'My cards';
+
+  @override
+  String get cardsNoneDue => 'No cards are due now.';
+
+  @override
+  String cardsSessionDone(String count) {
+    return 'Done: $count cards reviewed.';
+  }
+
+  @override
+  String cardsMade(String count) {
+    return '$count new cards from your mistakes.';
+  }
+
+  @override
+  String cardsProgress(String index, String total) {
+    return 'Card $index of $total';
+  }
+
+  @override
+  String get cardsWeak => 'From a topic that needs practice';
+
+  @override
+  String get cardsShow => 'Show answer';
+
+  @override
+  String get cardsAgain => 'Again';
+
+  @override
+  String get cardsHard => 'Hard';
+
+  @override
+  String get cardsGood => 'Good';
+
+  @override
+  String get cardsEasy => 'Easy';
+
+  @override
+  String get cardsStopSession => 'Stop for now';
+
+  @override
+  String get cardsEmptyTitle => 'No cards yet';
+
+  @override
+  String get cardsEmptyBody =>
+      'Add your own, or turn practice mistakes into cards.';
+
+  @override
+  String get cardsMistakesDeck => 'My mistakes';
+
+  @override
+  String cardsDeckCounts(String cards, String due) {
+    return '$cards cards · $due due';
+  }
+
+  @override
+  String get notesNew => 'New note';
+
+  @override
+  String get notesEdit => 'Edit note';
+
+  @override
+  String get notesBody => 'Note';
+
+  @override
+  String get notesSearch => 'Search my notes';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptyBody =>
+      'Write notes for a chapter, or save a passage from a page.';
+
+  @override
+  String notesWhere(String chapter, String page) {
+    return '$chapter · page $page';
+  }
+
+  @override
+  String get notesDelete => 'Delete note';
+
+  @override
+  String get notesSaveFromPage => 'Save to my notes';
+
+  @override
+  String get notesSaved => 'Saved to your notes.';
+
+  @override
+  String get practiceAdaptive => 'For me';
+
+  @override
+  String get practiceWeak => 'Weak topics';
+
+  @override
+  String get practiceMistakes => 'My mistakes';
+
+  @override
+  String get practiceNothingToReview =>
+      'Nothing to review here yet. Practise first.';
+
+  @override
+  String get notesPassage =>
+      'Passage from this page (optional; copy its exact words)';
 }
