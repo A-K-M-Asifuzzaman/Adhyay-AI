@@ -1,0 +1,362 @@
+[
+ {
+  "id": "printed_bn-1",
+  "text": "পাতার কোন রঞ্জক সূর্যের আলো থেকে শক্তি গ্রহণ করে?",
+  "confidence": 93.1,
+  "latency_ms": 374
+ },
+ {
+  "id": "printed_bn-2",
+  "text": "হৃৎপিণ্ডের কয়টি APY আছে? নামগুলো লেখো।",
+  "confidence": 81.0,
+  "latency_ms": 228
+ },
+ {
+  "id": "printed_bn-3",
+  "text": "বেলে মাটি ও প্রটেল মাটির মধ্যে পার্থক্য কী?",
+  "confidence": 89.4,
+  "latency_ms": 274
+ },
+ {
+  "id": "printed_bn-4",
+  "text": "চুম্বক কোন কোন ধাতুকে আকর্ষণ করে?",
+  "confidence": 90.0,
+  "latency_ms": 249
+ },
+ {
+  "id": "printed_bn-5",
+  "text": "ভুমিকম্পের উপকেন্দ্র কাকে বলে?",
+  "confidence": 93.7,
+  "latency_ms": 198
+ },
+ {
+  "id": "printed_bn-6",
+  "text": "জীবাণু কীভাবে ছড়ায়? ছুটি উপায় লেখো।",
+  "confidence": 94.6,
+  "latency_ms": 363
+ },
+ {
+  "id": "printed_en-1",
+  "text": "What is the job of chlorophyll in a leaf?",
+  "confidence": 96.6,
+  "latency_ms": 226
+ },
+ {
+  "id": "printed_en-2",
+  "text": "Name the three states of matter and give\none example of each.",
+  "confidence": 96.5,
+  "latency_ms": 264
+ },
+ {
+  "id": "printed_en-3",
+  "text": "Why does a ball rolling on grass slow down?",
+  "confidence": 96.1,
+  "latency_ms": 235
+ },
+ {
+  "id": "printed_en-4",
+  "text": "Which planet is the largest in the solar system?",
+  "confidence": 96.6,
+  "latency_ms": 232
+ },
+ {
+  "id": "printed_en-5",
+  "text": "What causes high tide and low tide?",
+  "confidence": 96.2,
+  "latency_ms": 257
+ },
+ {
+  "id": "printed_en-6",
+  "text": "How does washing hands with soap stop germs\nfrom spreading?",
+  "confidence": 96.3,
+  "latency_ms": 257
+ },
+ {
+  "id": "mixed-1",
+  "text": "নিচের প্রশ্নের উত্তর দাও:\nWhat is photosynthesis?",
+  "confidence": 95.3,
+  "latency_ms": 223
+ },
+ {
+  "id": "mixed-2",
+  "text": "Copper কেন বৈদ্যুতিক তারে ব্যবহার করা হয়?",
+  "confidence": 93.4,
+  "latency_ms": 207
+ },
+ {
+  "id": "mixed-3",
+  "text": "3x + 5 = 20",
+  "confidence": 91.4,
+  "latency_ms": 184
+ },
+ {
+  "id": "mixed-4",
+  "text": "Litmus paper দিয়ে এসিড ও ক্ষার কীভাবে চেনা যায়?",
+  "confidence": 95.6,
+  "latency_ms": 210
+ },
+ {
+  "id": "mixed-5",
+  "text": "1/2 + 1/4",
+  "confidence": 93.9,
+  "latency_ms": 165
+ },
+ {
+  "id": "mixed-6",
+  "text": "Food chain-4 producer কে?",
+  "confidence": 92.7,
+  "latency_ms": 190
+ },
+ {
+  "id": "maths-1",
+  "text": "2Xx+3= 11\n-\n;\n7",
+  "confidence": 24.6,
+  "latency_ms": 178
+ },
+ {
+  "id": "maths-2",
+  "text": "||\n7\n7",
+  "confidence": 56.9,
+  "latency_ms": 199
+ },
+ {
+  "id": "maths-3",
+  "text": "|\n“a আআ",
+  "confidence": 45.6,
+  "latency_ms": 211
+ },
+ {
+  "id": "maths-4",
+  "text": "200 এর ১৫% Po?",
+  "confidence": 90.3,
+  "latency_ms": 188
+ },
+ {
+  "id": "maths-5",
+  "text": "ঘা আআ",
+  "confidence": 27.7,
+  "latency_ms": 220
+ },
+ {
+  "id": "maths-6",
+  "text": "48+6-3 |\nৰ",
+  "confidence": 41.9,
+  "latency_ms": 206
+ },
+ {
+  "id": "handwritten-1",
+  "text": "What 65 evaporation?",
+  "confidence": 79.0,
+  "latency_ms": 235
+ },
+ {
+  "id": "handwritten-2",
+  "text": "Qolve: 5x - 7 =18",
+  "confidence": 72.5,
+  "latency_ms": 274
+ },
+ {
+  "id": "handwritten-3",
+  "text": "Why do We need to save electricity?",
+  "confidence": 90.9,
+  "latency_ms": 400
+ },
+ {
+  "id": "handwritten-4",
+  "text": "বাষ্পীভবন কাকে বলে?",
+  "confidence": 80.1,
+  "latency_ms": 278
+ },
+ {
+  "id": "handwritten-5",
+  "text": "What is 20% of 1507",
+  "confidence": 93.4,
+  "latency_ms": 218
+ },
+ {
+  "id": "handwritten-6",
+  "text": "ঘর্ষণ কীভাবে উপকারী?",
+  "confidence": 95.4,
+  "latency_ms": 217
+ },
+ {
+  "id": "rotated-1",
+  "text": "| What is 4 Jever? Give two examples. |",
+  "confidence": 81.6,
+  "latency_ms": 415
+ },
+ {
+  "id": "rotated-2",
+  "text": "| কীভাবে উপর হয =",
+  "confidence": 55.1,
+  "latency_ms": 402
+ },
+ {
+  "id": "rotated-3",
+  "text": "wt\nx\n(a0)\n+\n1\n42\nবুক\n£\n৫৪",
+  "confidence": 69.1,
+  "latency_ms": 384
+ },
+ {
+  "id": "rotated-4",
+  "text": "\\\n\\",
+  "confidence": 93.3,
+  "latency_ms": 267
+ },
+ {
+  "id": "rotated-5",
+  "text": "éOp Siasoduiosap op weyM",
+  "confidence": 45.4,
+  "latency_ms": 384
+ },
+ {
+  "id": "rotated-6",
+  "text": "১/৫ + ২/৫ 352",
+  "confidence": 76.6,
+  "latency_ms": 342
+ },
+ {
+  "id": "low_light-1",
+  "text": "What is condensation?",
+  "confidence": 96.5,
+  "latency_ms": 349
+ },
+ {
+  "id": "low_light-2",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 204
+ },
+ {
+  "id": "low_light-3",
+  "text": "Find the area of a rectangle 9 m long and 4 m wide.",
+  "confidence": 94.4,
+  "latency_ms": 289
+ },
+ {
+  "id": "low_light-4",
+  "text": "Why is loamy soil good for crops?",
+  "confidence": 96.2,
+  "latency_ms": 346
+ },
+ {
+  "id": "low_light-5",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 191
+ },
+ {
+  "id": "low_light-6",
+  "text": "Where is most food digested?",
+  "confidence": 96.4,
+  "latency_ms": 201
+ },
+ {
+  "id": "blurred-1",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 187
+ },
+ {
+  "id": "blurred-2",
+  "text": "স্পা",
+  "confidence": 28.1,
+  "latency_ms": 247
+ },
+ {
+  "id": "blurred-3",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 159
+ },
+ {
+  "id": "blurred-4",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 156
+ },
+ {
+  "id": "blurred-5",
+  "text": "eeu থেকে বের হওয়া ম্যাপমাকে কী বলে?",
+  "confidence": 79.1,
+  "latency_ms": 262
+ },
+ {
+  "id": "blurred-6",
+  "text": "",
+  "confidence": null,
+  "latency_ms": 167
+ },
+ {
+  "id": "cropped-1",
+  "text": "২/১১ ২৬ উপ 3১১ উপ Sm ৬ ৬৪ বর রি টিন 83১৮ 883 Uiivy Paw ew ee ০ পর\nWhat does a compass show?\n7০৬ 322 কহ বক কক",
+  "confidence": 49.9,
+  "latency_ms": 600
+ },
+ {
+  "id": "cropped-2",
+  "text": "RYAWIWIOW Sm RO NAR ORE ২ NE SiWiti Uliv. 7৯৭ aN | ented cx el\nবন্যার দুটি ক্ষতিকর প্রভাব লেখো।\n14 4177 47২০৬ 2 লি",
+  "confidence": 60.0,
+  "latency_ms": 622
+ },
+ {
+  "id": "cropped-3",
+  "text": "44৯১ ৯৩ উপ ১ উপ Sm ১ ৮০৮১৮১১৭ 8 ৯০48৬ ৬৮৪৩ || ০১০৮০০১৮১৮৯ ৫৮9৮/\n৮+9 7515\nA 77৮4০ 47 লস লস রর",
+  "confidence": 46.1,
+  "latency_ms": 646
+ },
+ {
+  "id": "cropped-4",
+  "text": "844 ১১ ৯৮১ ৬৫ ১১ উপ YS QM RA SAU i111 ULI prev Sew 8৫৮,\nHow do arteries and veins differ?\nA 7০4০ 3 contannos রা",
+  "confidence": 58.2,
+  "latency_ms": 582
+ },
+ {
+  "id": "cropped-5",
+  "text": "4৯১ ৯৮ ৯৮৫ 4১ ৯ Sm 1১০০৫০৮৯৮১৮ SiViil ULI ৮৮ 862১৮,\nভিটামিন সি-র অভাবে কোন রোগ হয়?\nA A lng le er a 4 es be tA",
+  "confidence": 50.8,
+  "latency_ms": 650
+ },
+ {
+  "id": "cropped-6",
+  "text": "২/৯১ ৯৮ ৬৫১১ উপ Ym ২১৫১০০০১০১১ 43১৪১ liv fo ae PYor;\nWhat is 25% of 80?\nA” হানি এ Abas oho trams AR A",
+  "confidence": 49.2,
+  "latency_ms": 706
+ },
+ {
+  "id": "table-1",
+  "text": "Rectangle Length Breadth\nরা\nFind the area of rectangle A.",
+  "confidence": 64.4,
+  "latency_ms": 329
+ },
+ {
+  "id": "table-2",
+  "text": "কে প্রথম স্তরের খাদক?",
+  "confidence": 72.2,
+  "latency_ms": 236
+ },
+ {
+  "id": "table-3",
+  "text": "What percentage is absent?",
+  "confidence": 96.6,
+  "latency_ms": 283
+ },
+ {
+  "id": "diagram-1",
+  "text": "৮৯4০],\nWhat happens when the switch is open?",
+  "confidence": 73.1,
+  "latency_ms": 292
+ },
+ {
+  "id": "diagram-2",
+  "text": "[et] + [aot] > [wrx] (8)\nএই চক্রের নাম কী?",
+  "confidence": 67.8,
+  "latency_ms": 258
+ },
+ {
+  "id": "diagram-3",
+  "text": "Which is the tertiary consumer?",
+  "confidence": 96.2,
+  "latency_ms": 268
+ }
+]

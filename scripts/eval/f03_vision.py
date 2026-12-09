@@ -276,8 +276,8 @@ def run_downstream(args):
                  blob_dir=args.blobs, log_level="WARNING"),
         lambda token: Principal(token),
     )  # fmt: skip
-    with make_sessions(os.environ["ADHYAY_DATABASE_URL"])() as db:
-        books = {k: v[2] for k, v in authorized_books(db).items()}
+    db = make_sessions(os.environ["ADHYAY_DATABASE_URL"])()  # open while retrieval checks rights
+    books = {k: v[2] for k, v in authorized_books(db).items()}
     local = {r["id"]: r for r in json.loads(Path(args.local).read_text())}
     vision = {r["id"]: r for r in json.loads(Path(args.vision).read_text())}
     texts = {"reference": {}, "local": {}, "vision": {}, "hybrid": {}}
