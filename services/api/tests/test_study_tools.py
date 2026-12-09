@@ -113,3 +113,25 @@ def test_a_photo_must_be_a_real_png_or_jpeg_with_consent(client):  # noqa: F811
     no_consent = fake | {"consent": False}
     assert client.post("/v1/photo/text", json=no_consent, headers=headers()).status_code == 422
     assert client.post("/v1/photo/text", json=fake).status_code == 401
+
+
+def test_a_phone_sized_photo_fits_but_other_bodies_stay_small(client):  # noqa: F811
+    """A downscaled phone photo is hundreds of kilobytes once base64-encoded; it must reach
+    the OCR handler (the 16 KiB body limit once rejected every real photo)."""
+    import random
+
+    noise = bytes(random.Random(1).getrandbits(8) for _ in range(300_000))
+    body = {
+        "image_base64": base64.b64encode(b"\xff\xd8\xff" + noise).decode(),
+        "content_type": "image/jpeg",
+        "languages": "bn+en",
+        "consent": True,
+    }
+    r = client.post("/v1/photo/text", json=body, headers=headers())
+    # Past the body limit: the handler itself answers (OCR of noise, or not installed here).
+    assert r.status_code in {200, 503}, r.text
+    too_big = {"image_base64": "A" * 7_200_000, "content_type": "image/jpeg", "consent": True}
+    r = client.post("/v1/photo/text", json=too_big, headers=headers())
+    assert r.status_code == 422 and "too large" in r.json()["error"]["message"]
+    r = client.post("/v1/math/solve", json={"problem": "1" * 20000}, headers=headers())
+    assert r.status_code == 422 and "16 KiB" in r.json()["error"]["message"]

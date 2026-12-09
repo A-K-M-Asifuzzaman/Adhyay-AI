@@ -63,6 +63,10 @@ def configure_logging(settings: Settings) -> None:
     log.propagate = False
 
 
+PHOTO_ROUTES = {"/v1/photo/text", "/v1/photo/vision"}
+PHOTO_BODY_BYTES = 7_100_000  # PhotoTextRequest allows 7,000,000 base64 characters
+
+
 def migration_head() -> str | None:
     return ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
 
@@ -236,14 +240,21 @@ def create_app(
             # Every configuration bounds request bodies (QA-01 M01/L07), not only demo mode.
             if request.method in {"POST", "PATCH", "PUT"}:
                 raw = bytearray()
+                # A photographed question (base64, up to 5 MB decoded) is the one large body;
+                # everything else stays at 16 KiB.
+                photo = request.url.path in PHOTO_ROUTES
+                limit, seconds = (PHOTO_BODY_BYTES, 30) if photo else (16384, 2)
                 try:
-                    async with asyncio.timeout(2):
+                    async with asyncio.timeout(seconds):
                         async for chunk in request.stream():
                             raw.extend(chunk)
-                            if len(raw) > 16384:
-                                raise ApiError(
-                                    422, ErrorCode.validation_error, "Request body exceeds 16 KiB."
+                            if len(raw) > limit:
+                                message = (
+                                    "The photo is too large."
+                                    if photo
+                                    else "Request body exceeds 16 KiB."
                                 )
+                                raise ApiError(422, ErrorCode.validation_error, message)
                     request._body = bytes(raw)
                 except TimeoutError:
                     raise ApiError(504, ErrorCode.timeout, "Request body timed out.") from None
