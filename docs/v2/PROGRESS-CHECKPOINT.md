@@ -1,12 +1,12 @@
 # Adhyay AI v2 progress checkpoint
 
-Updated 10 December 2026, after the live-AI validation and the F-03 to F-06 build. Start here when resuming, whether you are Claude or Codex.
+Updated 10 December 2026, after H-01 (AppLink SMS/USSD) on `feature/appquest-omnichannel-learning`. Start here when resuming, whether you are Claude or Codex.
 
 ## Where things are
 
 - **Worktree:** `/Volumes/ssd(mac)2/Adhaya AI/Adhyay-AI-v2`, branch `feature/adhyay-ai-v2-nctb-learning-platform` (local; not pushed). The Git store is shared with `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-publish`.
 - **RC3 instructor demo:** `~/Adhyay-AI-Instructor-Demo` stays pinned to `0772315` (ports 8016/9199). Never start, stop, migrate or repoint it for v2 work.
-- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0016`.
+- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0017`.
 - **NCTB:** default-deny. Zero NCTB revisions have serving, indexing or AI permission. The coverage registry is metadata, not a grant. Nothing has been imported, indexed or sent.
 
 ## F-02 state
@@ -98,6 +98,30 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - Flutter 724 passed, 4 skipped;
 - iOS simulator and Android emulator learning-loop journeys ([device package](device/V2-DEVICE-TEST-PACKAGE.md));
 - 20 simultaneous learners with no errors ([load](f05/v2-load-20-learners.json)).
+
+## H-01 AppLink (10 Dec 2026, branch `feature/appquest-omnichannel-learning`)
+
+**Verdict: H01_IMPLEMENTED_AWAITING_PROVISIONING.**
+
+**Built:**
+- two-way SMS learning (quiz, answer, feedback, score, ask, link, stop) and USSD menus over the real question bank, grader and learner model;
+- token-guarded callbacks;
+- phone linking with one-time codes;
+- the app screen "Learn without internet".
+
+**Docs:** [report](applink/H01-IMPLEMENTATION-REPORT.md).
+
+**Account:** the owner's AppLink account has **no application**: no `applicationId`, key or codes.
+
+**Next owner steps:**
+1. Approve a VPS with a static IP and an HTTPS edge ([deployment guide](applink/CALLBACK-DEPLOYMENT-GUIDE.md)).
+2. Create the app ([provisioning guide](applink/PROVISIONING-GUIDE.md)).
+3. Run the bounded test ([evidence](applink/PROVIDER-TEST-EVIDENCE.md)).
+4. Confirm the [hackathon disclosure](applink/HACKATHON-DISCLOSURE.md).
+
+**Deadline:** 14 Dec 2026, 11:59 PM BST (the page defines BST as UTC+6).
+
+**Verified:** backend 1,035 passed; Flutter 729 passed, 4 skipped.
 
 ## How to run things (disposable, never the instructor stack)
 
