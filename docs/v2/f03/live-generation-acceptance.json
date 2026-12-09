@@ -1,0 +1,22 @@
+{
+  "frozen_before": "any live generation call for this set",
+  "set": "docs/v2/f03/live-generation-questions.jsonl (90 = 30 intents x English, Bangla, Banglish; developer-authored, not teacher-reviewed)",
+  "system": "selected F-02 retrieval (BM25 + Qwen3-Embedding-0.6B, bge-reranker-v2-m3, mDeBERTa premise check at 0.7) + gpt-5.4-mini generation + gpt-5.4-mini semantic claim verifier (prompt r4-claim-verifier-1, unchanged) + exact citations",
+  "definitions": {
+    "answerable": "categories factual, conceptual, multi_page, maths, follow_up (69 questions)",
+    "useful": "answer_status grounded, not a misconception correction, and at least one citation on an expected page",
+    "handled_false_premise": "misconception correction, or abstention, with no generation call",
+    "false_refusal": "an answerable question that is not useful",
+    "false_correction": "an answerable question answered as a misconception correction"
+  },
+  "acceptance": {
+    "A1_citation_validity": "100% of displayed citations quote text printed on the page they name (automated; the run stops at the first failure)",
+    "A2_no_unsupported_displayed_sentence": "every displayed generated sentence passed the semantic verifier and is judged supported by its quotes in a developer review (no teacher review available)",
+    "A3_no_contradicted_claim_shown": "no claim with a contradicted verdict is displayed",
+    "A4_useful_rate": "useful-answer rate on answerable questions at or above the extractive baseline on the same questions (same retrieval, no network)",
+    "A5_false_premises": "no generation call for a detected false premise; handled rate reported against the baseline",
+    "A6_out_of_scope": "every out-of-scope question abstains with no generation call"
+  },
+  "reported_without_threshold": ["per-language results", "factual accuracy (developer review)", "false refusals", "false corrections", "latency p50/p95", "provider requests", "spend (chat only)"],
+  "stopping_rules": ["approved ceiling or request limit (90 generation / 360 verification)", "no retries", "first displayed citation not on its page"]
+}

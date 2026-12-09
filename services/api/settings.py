@@ -87,8 +87,8 @@ class Settings(BaseModel):
             raise ValueError(
                 "The hybrid claim verifier checks generated answers: it needs ADHYAY_TUTOR=openai"
             )
-        if self.tutor == "openai" and self.retrieval != "hybrid":
-            raise ValueError("The OpenAI tutor needs hybrid retrieval")
+        if self.tutor == "openai" and self.retrieval not in ("hybrid", "multilingual"):
+            raise ValueError("The OpenAI tutor needs hybrid or multilingual retrieval")
         if paid:
             # RC3: every paid path (generation, claim verification, embeddings) needs the full
             # live gate: activation, an independent review reference and every limit. Embeddings
