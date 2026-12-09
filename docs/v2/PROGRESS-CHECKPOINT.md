@@ -1,12 +1,12 @@
 # Adhyay AI v2 progress checkpoint
 
-Updated 4 December 2026, after Phase F-02 (Codex started it; Claude finished it after a takeover). Start here when resuming, whether you are Claude or Codex.
+Updated 10 December 2026, after the live-AI validation and the F-03 to F-06 build. Start here when resuming, whether you are Claude or Codex.
 
 ## Where things are
 
 - **Worktree:** `/Volumes/ssd(mac)2/Adhaya AI/Adhyay-AI-v2`, branch `feature/adhyay-ai-v2-nctb-learning-platform` (local; not pushed). The Git store is shared with `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-publish`.
 - **RC3 instructor demo:** `~/Adhyay-AI-Instructor-Demo` stays pinned to `0772315` (ports 8016/9199). Never start, stop, migrate or repoint it for v2 work.
-- **F-01:** `6640350` (database head `0014`). **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md).
+- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0016`.
 - **NCTB:** default-deny. Zero NCTB revisions have serving, indexing or AI permission. The coverage registry is metadata, not a grant. Nothing has been imported, indexed or sent.
 
 ## F-02 state
@@ -64,6 +64,41 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - Exams are refused after the deadline plus 30 s.
 - App: typed answers, a countdown with automatic submission, and a timed-test button.
 
+## Session of 9–10 Dec 2026 (live AI validation, F-03 to F-06, NCTB readiness)
+
+**Approved paid experiments, done** (spend in chat only):
+- **Live generation:** 90 frozen questions (`ef445af`). Citations 100% valid; no unsupported or contradicted sentence shown; out-of-scope questions abstain. Useful answers **37/69 vs 41/69 for the extractive baseline (A4 failed)**: multi-page retrieval supplies only one of the needed pages. See [results](f03/LIVE-AI-AND-VISION-RESULTS.md).
+- **Vision:** 60 synthetic photos (`6815fe2`). Character error rate: local OCR 73.4%, vision 3.1%, hybrid 9.4%. The hybrid fallback was adopted as a design (`POST /v1/photo/vision`, consent required, **disabled** unless `ADHYAY_PHOTO_VISION=approved` with the live gate).
+
+**F-02 misconception integration** ([report](f02/MISCONCEPTION-INTEGRATION.md)):
+- Compound questions and content-free premises are no longer "corrected".
+- Sentence-level NLI was rejected on the fresh holdout4, which is now consumed.
+- Bangla premise detection is still weak.
+
+**F-03** ([report](f03/PHASE-F03-REPORT.md)):
+- Voice dictation (on-device first; online only with permission), editable transcript, read-aloud.
+- The solver is offered when the AI Teacher abstains on maths.
+- Phone-sized photos are accepted (fixed in `b334373`).
+
+**F-04** ([report](f04/PHASE-F04-REPORT.md)):
+- True/false and fill-in-the-blank questions; review status; 140 checked questions.
+- Adaptive, weak-topic and mistakes selection.
+- Grading agreement measured per answer type; short answers are not semantic.
+
+**F-05** ([report](f05/PHASE-F05-REPORT.md)): uncalibrated BKT per concept, recommendations, deterministic planner, analytics.
+
+**F-06** ([report](f05/PHASE-F06-REPORT.md)): notes with page-checked passages, FSRS-4.5 flashcards, cards from mistakes.
+
+**NCTB** ([readiness](NCTB-ACTIVATION-READINESS.md)): official textbooks by link are live. The ingestion, grant, review, indexing and serving workflow is ready. No grant exists.
+
+**Jev:** no new requests. [Passage proposal](f02/JEV-PASSAGE-PROPOSAL.md) only.
+
+**Verified:**
+- backend 1,014 passed;
+- Flutter 724 passed, 4 skipped;
+- iOS simulator and Android emulator learning-loop journeys ([device package](device/V2-DEVICE-TEST-PACKAGE.md));
+- 20 simultaneous learners with no errors ([load](f05/v2-load-20-learners.json)).
+
 ## How to run things (disposable, never the instructor stack)
 
 | Thing | How |
@@ -76,12 +111,13 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 
 Keep emulators and the local models from running at the same time on the 18 GB Mac, and expect Spotlight indexing to slow things after large copies.
 
-## Next (F-03)
+## Next
 
-1. False-premise rejection:
-   - a local multilingual NLI check (download needs approval);
-   - or a Jev shadow test (paid approval plus grant).
-2. Banglish lexicon reviewed by teachers.
-3. AI Teacher generation over the new context, with teacher-labelled evaluation.
-4. NCTB pilot once a written grant exists.
-5. Physical-phone and remaining native journeys.
+1. **Owner:**
+   - send the NCTB permission request;
+   - restart the RC3 demo if needed (`START_ADHYAY_DEMO.command`);
+   - run the [phone checklist](device/V2-DEVICE-TEST-PACKAGE.md), especially voice in Bangla and real photos.
+2. Multi-page retrieval: question decomposition so each part retrieves its own page. Then repeat the live-generation comparison on a fresh set.
+3. A teacher-written Bangla premise set (large enough to calibrate per language) and teacher review of the question bank.
+4. Learner-facing live AI: needs the independent review and the owner's activation decision.
+5. NCTB pilot once a written grant exists (workflow in the readiness report).
