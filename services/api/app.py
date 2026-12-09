@@ -20,7 +20,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog, practice, progress, reader, study_tools, tutor
+from services.api import catalog, learning, practice, progress, reader, revision, study_tools, tutor
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -152,6 +152,10 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from services.api.semantic_verifier import OpenAIClaimVerifier
 
         app.state.claim_verifier = OpenAIClaimVerifier(key, settings.openai_verifier_model, budget)
+    if settings.photo_vision == "approved":
+        from services.api.study_tools import PhotoVision
+
+        app.state.photo_vision = PhotoVision(key, settings.openai_model, app.state.budget)
     if settings.tutor == "openai" and provider is None:
         # Only demonstration content is approved today (the water fixture and the
         # self-authored demo books); NCTB books stay unapproved.
@@ -212,6 +216,7 @@ def create_app(
     app.state.retriever = None
     app.state.claim_verifier = None
     app.state.ai_ledger = None
+    app.state.photo_vision = None
     serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
@@ -352,6 +357,8 @@ def create_app(
                 **practice.HANDLERS,
                 **progress.HANDLERS,
                 **study_tools.HANDLERS,
+                **learning.HANDLERS,
+                **revision.HANDLERS,
             }
             if serve_learning
             else IMPLEMENTED

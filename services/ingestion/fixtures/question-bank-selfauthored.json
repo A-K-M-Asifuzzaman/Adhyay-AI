@@ -1,136 +1,1656 @@
 {
  "about": "Practice question bank for the two self-authored demonstration books (English and Bangla editions). Written for Adhyay AI from the books' own pages; not NCTB questions. Each item names the printed page whose text supports its answer.",
  "items": [
-  {"page": "1", "chapter": "science", "concept": "water-cycle", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What is the change of water vapour into tiny drops of water called?", "options": ["Evaporation", "Condensation", "Precipitation", "Freezing"], "correct": 1, "rationale": "The page says the cooling vapour turns back into tiny drops of water; this change is condensation."},
-   "bn": {"prompt": "জলীয় বাষ্প থেকে ছোট ছোট পানির কণায় পরিণত হওয়াকে কী বলে?", "options": ["বাষ্পীভবন", "ঘনীভবন", "বৃষ্টিপাত", "জমে যাওয়া"], "correct": 1, "rationale": "পৃষ্ঠায় বলা আছে, ঠান্ডা হয়ে জলীয় বাষ্প আবার পানির কণায় পরিণত হয়; এই পরিবর্তনকে ঘনীভবন বলে।"}},
-  {"page": "1", "chapter": "science", "concept": "water-cycle", "difficulty": "easy", "kind": "short_answer",
-   "en": {"prompt": "Name the process in which drops of water fall from clouds as rain.", "accepted": ["precipitation"], "rationale": "When the drops grow heavy they fall as rain, a process called precipitation."},
-   "bn": {"prompt": "মেঘ থেকে পানির কণা বৃষ্টি হয়ে নিচে নামার প্রক্রিয়ার নাম লেখো।", "accepted": ["বৃষ্টিপাত"], "rationale": "কণাগুলো ভারী হলে বৃষ্টি হয়ে নিচে নামে, একে বৃষ্টিপাত বলে।"}},
-  {"page": "2", "chapter": "science", "concept": "photosynthesis", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Which gas is released into the air during photosynthesis?", "options": ["Carbon dioxide", "Nitrogen", "Oxygen", "Water vapour"], "correct": 2, "rationale": "Oxygen is released into the air as a by-product of photosynthesis."},
-   "bn": {"prompt": "সালোকসংশ্লেষণের সময় কোন গ্যাস বাতাসে মুক্ত হয়?", "options": ["কার্বন ডাইঅক্সাইড", "নাইট্রোজেন", "অক্সিজেন", "জলীয় বাষ্প"], "correct": 2, "rationale": "সালোকসংশ্লেষণের সময় অক্সিজেন বাতাসে মুক্ত হয়।"}},
-  {"page": "2", "chapter": "science", "concept": "photosynthesis", "difficulty": "easy", "kind": "short_answer",
-   "en": {"prompt": "Which green pigment captures energy from sunlight?", "accepted": ["chlorophyll"], "rationale": "The green pigment chlorophyll captures energy from sunlight."},
-   "bn": {"prompt": "কোন সবুজ রঞ্জক সূর্যের আলো থেকে শক্তি গ্রহণ করে?", "accepted": ["ক্লোরোফিল"], "rationale": "পাতার সবুজ রঞ্জক ক্লোরোফিল সূর্যের আলো থেকে শক্তি গ্রহণ করে।"}},
-  {"page": "3", "chapter": "science", "concept": "states-of-matter", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Which state of matter has neither a fixed shape nor a fixed volume?", "options": ["Solid", "Liquid", "Gas", "Ice"], "correct": 2, "rationale": "A gas, such as steam, has neither a fixed shape nor a fixed volume."},
-   "bn": {"prompt": "পদার্থের কোন অবস্থার নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই?", "options": ["কঠিন", "তরল", "বায়বীয়", "বরফ"], "correct": 2, "rationale": "বাষ্পের মতো বায়বীয় পদার্থের নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই।"}},
-  {"page": "4", "chapter": "science", "concept": "lever", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What is the fixed point about which a lever turns called?", "options": ["Load", "Effort", "Fulcrum", "Pulley"], "correct": 2, "rationale": "A lever turns about a fixed point called the fulcrum."},
-   "bn": {"prompt": "লিভার যে স্থির বিন্দুর চারদিকে ঘোরে তাকে কী বলে?", "options": ["বোঝা", "বল", "আলম্ব", "কপিকল"], "correct": 2, "rationale": "লিভার একটি স্থির বিন্দুর চারদিকে ঘোরে; এই বিন্দুকে আলম্ব বলে।"}},
-  {"page": "5", "chapter": "science", "concept": "magnets", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What happens when two like poles of magnets are brought together?", "options": ["They pull towards each other", "They push each other away", "Nothing happens", "They lose their magnetism"], "correct": 1, "rationale": "Like poles push each other away, while unlike poles pull towards each other."},
-   "bn": {"prompt": "দুটি চুম্বকের সমমেরু কাছে আনলে কী হয়?", "options": ["পরস্পরকে আকর্ষণ করে", "পরস্পরকে বিকর্ষণ করে", "কিছুই হয় না", "চুম্বকত্ব হারায়"], "correct": 1, "rationale": "সমমেরু পরস্পরকে বিকর্ষণ করে, আর বিপরীত মেরু পরস্পরকে আকর্ষণ করে।"}},
-  {"page": "5", "chapter": "science", "concept": "magnets", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "2", "tolerance": "0", "unit_en": "poles", "unit_bn": "টি মেরু"},
-   "en": {"prompt": "How many poles does every magnet have?", "rationale": "Every magnet has two poles, a north pole and a south pole."},
-   "bn": {"prompt": "প্রতিটি চুম্বকের কয়টি মেরু থাকে?", "rationale": "প্রতিটি চুম্বকের দুটি মেরু থাকে: উত্তর মেরু ও দক্ষিণ মেরু।"}},
-  {"page": "6", "chapter": "science", "concept": "food-chains", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "In the food chain on the page, what kind of consumer is the snake that eats the frog?", "options": ["Producer", "Primary consumer", "Secondary consumer", "Tertiary consumer"], "correct": 3, "rationale": "A snake that eats the frog is a tertiary consumer."},
-   "bn": {"prompt": "পৃষ্ঠার খাদ্যশৃঙ্খলে যে সাপ ব্যাঙ খায় সে কোন স্তরের খাদক?", "options": ["উৎপাদক", "প্রথম স্তরের খাদক", "দ্বিতীয় স্তরের খাদক", "তৃতীয় স্তরের খাদক"], "correct": 3, "rationale": "যে সাপ ব্যাঙ খায় সে তৃতীয় স্তরের খাদক।"}},
-  {"page": "7", "chapter": "science", "concept": "heart", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "4", "tolerance": "0", "unit_en": "chambers", "unit_bn": "টি প্রকোষ্ঠ"},
-   "en": {"prompt": "How many chambers does the human heart have?", "rationale": "The heart has four chambers: two atria and two ventricles."},
-   "bn": {"prompt": "মানুষের হৃৎপিণ্ডে কয়টি প্রকোষ্ঠ আছে?", "rationale": "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে: উপরের দুটি অলিন্দ এবং নিচের দুটি নিলয়।"}},
-  {"page": "7", "chapter": "science", "concept": "heart", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "Which blood vessels carry blood away from the heart?", "options": ["Veins", "Arteries", "Air sacs", "Roots"], "correct": 1, "rationale": "Arteries carry blood away from the heart, and veins bring it back."},
-   "bn": {"prompt": "কোন রক্তনালি হৃৎপিণ্ড থেকে রক্ত বাইরে নিয়ে যায়?", "options": ["শিরা", "ধমনি", "বায়ুথলি", "মূল"], "correct": 1, "rationale": "ধমনি হৃৎপিণ্ড থেকে রক্ত বাইরে নিয়ে যায়, আর শিরা রক্ত ফিরিয়ে আনে।"}},
-  {"page": "8", "chapter": "science", "concept": "digestion", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Where does most digestion and absorption happen?", "options": ["Mouth", "Stomach", "Small intestine", "Large intestine"], "correct": 2, "rationale": "Most digestion and absorption happens in the small intestine."},
-   "bn": {"prompt": "বেশিরভাগ পরিপাক ও শোষণ কোথায় ঘটে?", "options": ["মুখ", "পাকস্থলী", "ক্ষুদ্রান্ত্র", "বৃহদন্ত্র"], "correct": 2, "rationale": "বেশিরভাগ পরিপাক ও শোষণ ঘটে ক্ষুদ্রান্ত্রে।"}},
-  {"page": "9", "chapter": "science", "concept": "solar-system", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Which planet is the largest?", "options": ["Earth", "Jupiter", "Neptune", "Mercury"], "correct": 1, "rationale": "Jupiter is the largest planet."},
-   "bn": {"prompt": "সবচেয়ে বড় গ্রহ কোনটি?", "options": ["পৃথিবী", "বৃহস্পতি", "নেপচুন", "বুধ"], "correct": 1, "rationale": "বৃহস্পতি সবচেয়ে বড় গ্রহ।"}},
-  {"page": "9", "chapter": "science", "concept": "solar-system", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "8", "tolerance": "0", "unit_en": "planets", "unit_bn": "টি গ্রহ"},
-   "en": {"prompt": "How many planets orbit the Sun?", "rationale": "Eight planets orbit the Sun."},
-   "bn": {"prompt": "কয়টি গ্রহ সূর্যকে প্রদক্ষিণ করে?", "rationale": "আটটি গ্রহ সূর্যকে প্রদক্ষিণ করে।"}},
-  {"page": "10", "chapter": "science", "concept": "friction", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Which surfaces produce more friction?", "options": ["Smooth surfaces", "Rough surfaces", "Wet glass", "Oiled surfaces"], "correct": 1, "rationale": "Rough surfaces produce more friction than smooth ones."},
-   "bn": {"prompt": "কোন ধরনের তলে ঘর্ষণ বেশি হয়?", "options": ["মসৃণ তলে", "খসখসে তলে", "ভেজা কাচে", "তেল দেওয়া তলে"], "correct": 1, "rationale": "মসৃণ তলের চেয়ে খসখসে তলে ঘর্ষণ বেশি হয়।"}},
-  {"page": "11", "chapter": "science", "concept": "soil", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "Which soil is the best for most crops?", "options": ["Sandy soil", "Clay soil", "Loamy soil", "Rocky soil"], "correct": 2, "rationale": "Loamy soil holds enough water and air and is the best soil for most crops."},
-   "bn": {"prompt": "বেশিরভাগ ফসলের জন্য সবচেয়ে ভালো মাটি কোনটি?", "options": ["বেলে মাটি", "এঁটেল মাটি", "দোআঁশ মাটি", "পাথুরে মাটি"], "correct": 2, "rationale": "দোআঁশ মাটি যথেষ্ট পানি ও বাতাস ধরে রাখে এবং বেশিরভাগ ফসলের জন্য সবচেয়ে ভালো।"}},
-  {"page": "12", "chapter": "science", "concept": "rainbows", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "7", "tolerance": "0", "unit_en": "colours", "unit_bn": "টি রং"},
-   "en": {"prompt": "How many colours does a rainbow have?", "rationale": "The seven colours, from outside to inside, are red, orange, yellow, green, blue, indigo and violet."},
-   "bn": {"prompt": "রংধনুতে কয়টি রং থাকে?", "rationale": "রংধনুর সাতটি রং হলো লাল, কমলা, হলুদ, সবুজ, নীল, আসমানি ও বেগুনি।"}},
-  {"page": "12", "chapter": "science", "concept": "rainbows", "difficulty": "medium", "kind": "short_answer",
-   "en": {"prompt": "What is the spreading of white light into its colours called?", "accepted": ["dispersion"], "rationale": "This spreading of light into a band of colours is called dispersion."},
-   "bn": {"prompt": "সাদা আলোর বিভিন্ন রঙে ছড়িয়ে পড়াকে কী বলে?", "accepted": ["আলোর বিচ্ছুরণ", "বিচ্ছুরণ"], "rationale": "এই ছড়িয়ে পড়াকে আলোর বিচ্ছুরণ বলে।"}},
-  {"page": "13", "chapter": "science", "concept": "circuits", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What happens when the switch in a simple circuit is open?", "options": ["The bulb glows brighter", "The path is broken and no current flows", "The battery charges", "The wires melt"], "correct": 1, "rationale": "When the switch is open the path is broken and no current flows."},
-   "bn": {"prompt": "সাধারণ বর্তনীর সুইচ খোলা থাকলে কী হয়?", "options": ["বাল্ব আরও উজ্জ্বল হয়", "পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না", "ব্যাটারি চার্জ হয়", "তার গলে যায়"], "correct": 1, "rationale": "সুইচ খোলা থাকলে পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না।"}},
-  {"page": "13", "chapter": "science", "concept": "circuits", "difficulty": "medium", "kind": "short_answer",
-   "en": {"prompt": "Which metal is used for wires because it is a good conductor?", "accepted": ["copper"], "rationale": "Copper is used for wires because it is a good conductor."},
-   "bn": {"prompt": "ভালো পরিবাহী বলে তার তৈরিতে কোন ধাতু ব্যবহার করা হয়?", "accepted": ["তামা"], "rationale": "তামা ভালো পরিবাহী বলে তার তৈরিতে তামা ব্যবহার করা হয়।"}},
-  {"page": "14", "chapter": "science", "concept": "germination", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What does a young plant live on before its first leaves can make food?", "options": ["Food stored in the seed", "Rainwater only", "Sunlight only", "Soil bacteria"], "correct": 0, "rationale": "Until its first leaves can make food, the young plant lives on the food stored in the seed."},
-   "bn": {"prompt": "প্রথম পাতা খাদ্য তৈরির আগে চারাগাছ কী থেকে বেঁচে থাকে?", "options": ["বীজে সঞ্চিত খাদ্য", "শুধু বৃষ্টির পানি", "শুধু সূর্যের আলো", "মাটির ব্যাকটেরিয়া"], "correct": 0, "rationale": "প্রথম পাতাগুলো খাদ্য তৈরি করতে না পারা পর্যন্ত চারাগাছটি বীজে সঞ্চিত খাদ্য থেকে বেঁচে থাকে।"}},
-  {"page": "15", "chapter": "science", "concept": "sound", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Through which does sound travel fastest, according to the page?", "options": ["Air", "Empty space", "Solids", "It travels equally fast in all"], "correct": 2, "rationale": "Sound travels faster in solids than in air, and it cannot travel through empty space."},
-   "bn": {"prompt": "পৃষ্ঠা অনুযায়ী শব্দ কিসের মধ্য দিয়ে দ্রুত চলে?", "options": ["বাতাস", "শূন্যস্থান", "কঠিন পদার্থ", "সবকিছুতে সমান"], "correct": 2, "rationale": "বাতাসের চেয়ে কঠিন পদার্থে শব্দ দ্রুত চলে, আর শূন্যস্থানে চলতে পারে না।"}},
-  {"page": "16", "chapter": "science", "concept": "vitamin-c", "difficulty": "easy", "kind": "short_answer",
-   "en": {"prompt": "Which disease is caused by a long lack of vitamin C?", "accepted": ["scurvy"], "rationale": "A long lack of vitamin C causes a disease called scurvy."},
-   "bn": {"prompt": "দীর্ঘদিন ভিটামিন সি-র অভাবে কোন রোগ হয়?", "accepted": ["স্কার্ভি"], "rationale": "দীর্ঘদিন ভিটামিন সি-র অভাবে স্কার্ভি রোগ হয়।"}},
-  {"page": "17", "chapter": "science", "concept": "earthquakes", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "What is the point on the surface directly above where the rocks break called?", "options": ["Fault", "Epicentre", "Crust", "Lava"], "correct": 1, "rationale": "The point on the surface directly above where the rocks break is called the epicentre."},
-   "bn": {"prompt": "যেখানে শিলা ভাঙে তার ঠিক উপরে ভূপৃষ্ঠের বিন্দুকে কী বলে?", "options": ["চ্যুতি", "উপকেন্দ্র", "ভূত্বক", "লাভা"], "correct": 1, "rationale": "যেখানে শিলা ভাঙে তার ঠিক উপরে ভূপৃষ্ঠের বিন্দুকে উপকেন্দ্র বলে।"}},
-  {"page": "18", "chapter": "science", "concept": "acids-bases", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What colour does an acid turn blue litmus paper?", "options": ["Green", "Red", "Yellow", "It stays blue"], "correct": 1, "rationale": "An acid turns blue litmus red."},
-   "bn": {"prompt": "এসিড নীল লিটমাস কাগজকে কোন রঙে বদলায়?", "options": ["সবুজ", "লাল", "হলুদ", "নীলই থাকে"], "correct": 1, "rationale": "এসিড নীল লিটমাসকে লাল করে।"}},
-  {"page": "19", "chapter": "science", "concept": "forests", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Which is the largest mangrove forest in the world?", "options": ["The Amazon", "The Sundarbans", "The Black Forest", "The Congo"], "correct": 1, "rationale": "The Sundarbans in Bangladesh is the largest mangrove forest in the world."},
-   "bn": {"prompt": "পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন কোনটি?", "options": ["আমাজন", "সুন্দরবন", "ব্ল্যাক ফরেস্ট", "কঙ্গো"], "correct": 1, "rationale": "বাংলাদেশের সুন্দরবন পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন।"}},
-  {"page": "20", "chapter": "science", "concept": "volcanoes", "difficulty": "easy", "kind": "short_answer",
-   "en": {"prompt": "What is magma called when it reaches the surface?", "accepted": ["lava"], "rationale": "Magma that reaches the surface is called lava."},
-   "bn": {"prompt": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে কী বলে?", "accepted": ["লাভা"], "rationale": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে লাভা বলে।"}},
-  {"page": "21", "chapter": "science", "concept": "tides", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "2", "tolerance": "0", "unit_en": "times a day", "unit_bn": "বার"},
-   "en": {"prompt": "About how many times a day does the sea level rise and fall?", "rationale": "The sea level rises and falls about twice a day."},
-   "bn": {"prompt": "দিনে প্রায় কতবার সমুদ্রের পানি বাড়ে ও কমে?", "rationale": "দিনে প্রায় দুবার সমুদ্রের পানি বাড়ে ও কমে।"}},
-  {"page": "21", "chapter": "science", "concept": "tides", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "What pulls on the Earth's oceans and makes the water bulge?", "options": ["The Sun's heat", "The Moon's gravity", "The wind", "Earthquakes"], "correct": 1, "rationale": "The Moon's gravity pulls on the Earth's oceans and makes the water bulge."},
-   "bn": {"prompt": "কী পৃথিবীর সমুদ্রের পানিকে টেনে ফুলিয়ে তোলে?", "options": ["সূর্যের তাপ", "চাঁদের মহাকর্ষ", "বাতাস", "ভূমিকম্প"], "correct": 1, "rationale": "চাঁদের মহাকর্ষ পৃথিবীর সমুদ্রের পানিকে টানে এবং পানি ফুলে ওঠে।"}},
-  {"page": "22", "chapter": "science", "concept": "lungs", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "Where does oxygen pass into the blood?", "options": ["In the nose", "In the tiny air sacs of the lungs", "In the stomach", "In the heart"], "correct": 1, "rationale": "Inside the lungs, oxygen passes from tiny air sacs into the blood."},
-   "bn": {"prompt": "অক্সিজেন কোথা থেকে রক্তে যায়?", "options": ["নাক থেকে", "ফুসফুসের ছোট ছোট বায়ুথলি থেকে", "পাকস্থলী থেকে", "হৃৎপিণ্ড থেকে"], "correct": 1, "rationale": "ফুসফুসের ভেতরে ছোট ছোট বায়ুথলি থেকে অক্সিজেন রক্তে যায়।"}},
-  {"page": "23", "chapter": "science", "concept": "floods", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "How can floods help the land?", "options": ["They remove all soil", "They leave fresh silt that makes the land fertile", "They make the land salty", "They stop the rain"], "correct": 1, "rationale": "Floods also leave fresh silt that makes the land fertile."},
-   "bn": {"prompt": "বন্যা কীভাবে জমির উপকার করে?", "options": ["সব মাটি সরিয়ে দেয়", "নতুন পলি জমিয়ে জমি উর্বর করে", "জমি লবণাক্ত করে", "বৃষ্টি থামায়"], "correct": 1, "rationale": "বন্যায় নতুন পলি জমে জমি উর্বর হয়।"}},
-  {"page": "24", "chapter": "science", "concept": "germs", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "20", "tolerance": "0", "unit_en": "seconds", "unit_bn": "সেকেন্ড"},
-   "en": {"prompt": "For at least how many seconds should we wash our hands with soap?", "rationale": "Washing hands with soap for at least twenty seconds helps stop germs from spreading."},
-   "bn": {"prompt": "অন্তত কত সেকেন্ড সাবান দিয়ে হাত ধোয়া উচিত?", "rationale": "অন্তত বিশ সেকেন্ড সাবান দিয়ে হাত ধুলে জীবাণু ছড়ানো বন্ধ হয়।"}},
-  {"page": "25", "chapter": "science", "concept": "pulley", "difficulty": "medium", "kind": "mcq",
-   "en": {"prompt": "What does a single fixed pulley do?", "options": ["It halves the force needed", "It changes the direction of the force", "It stores electricity", "It removes friction completely"], "correct": 1, "rationale": "A single fixed pulley does not reduce the force needed, but it changes the direction of the force."},
-   "bn": {"prompt": "একটি স্থির কপিকল কী করে?", "options": ["প্রয়োজনীয় বল অর্ধেক করে", "বলের দিক পরিবর্তন করে", "বিদ্যুৎ জমা রাখে", "ঘর্ষণ পুরোপুরি দূর করে"], "correct": 1, "rationale": "একটি স্থির কপিকল প্রয়োজনীয় বল কমায় না, তবে বলের দিক পরিবর্তন করে।"}},
-  {"page": "26", "chapter": "science", "concept": "saving-electricity", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "What do solar panels do?", "options": ["Burn gas to make heat", "Turn sunlight directly into electricity", "Store rainwater", "Cool the air"], "correct": 1, "rationale": "Solar panels turn sunlight directly into electricity."},
-   "bn": {"prompt": "সৌর প্যানেল কী করে?", "options": ["গ্যাস পুড়িয়ে তাপ তৈরি করে", "সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে", "বৃষ্টির পানি জমা রাখে", "বাতাস ঠান্ডা করে"], "correct": 1, "rationale": "সৌর প্যানেল সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে।"}},
-  {"page": "27", "chapter": "maths", "concept": "fractions", "difficulty": "easy", "kind": "mcq",
-   "en": {"prompt": "In the fraction 3/4, what is 4 called?", "options": ["The numerator", "The denominator", "The whole", "The percentage"], "correct": 1, "rationale": "In 3/4, the bottom number 4 is the denominator."},
-   "bn": {"prompt": "৩/৪ ভগ্নাংশে ৪ কে কী বলে?", "options": ["লব", "হর", "পূর্ণ সংখ্যা", "শতকরা"], "correct": 1, "rationale": "৩/৪ ভগ্নাংশে নিচের সংখ্যা ৪ হলো হর।"}},
-  {"page": "27", "chapter": "maths", "concept": "fractions", "difficulty": "medium", "kind": "numeric",
-   "answer": {"value": "3/5", "tolerance": "0", "unit_en": "", "unit_bn": ""},
-   "en": {"prompt": "Work out 1/5 + 2/5. Write the answer as a fraction.", "rationale": "With the same denominator, add the numerators and keep the denominator: 1/5 + 2/5 = 3/5."},
-   "bn": {"prompt": "১/৫ + ২/৫ এর মান বের করো। উত্তর ভগ্নাংশে লেখো।", "rationale": "হর একই থাকলে লব দুটি যোগ করতে হয়: ১/৫ + ২/৫ = ৩/৫।"}},
-  {"page": "28", "chapter": "maths", "concept": "area-perimeter", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "40", "tolerance": "0", "unit_en": "square metres", "unit_bn": "বর্গমিটার"},
-   "en": {"prompt": "What is the area of a rectangle 8 metres long and 5 metres wide?", "rationale": "Area = length × breadth = 8 × 5 = 40 square metres."},
-   "bn": {"prompt": "৮ মিটার দৈর্ঘ্য ও ৫ মিটার প্রস্থের আয়তক্ষেত্রের ক্ষেত্রফল কত?", "rationale": "ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ = ৮ × ৫ = ৪০ বর্গমিটার।"}},
-  {"page": "28", "chapter": "maths", "concept": "area-perimeter", "difficulty": "medium", "kind": "numeric",
-   "answer": {"value": "26", "tolerance": "0", "unit_en": "metres", "unit_bn": "মিটার"},
-   "en": {"prompt": "What is the perimeter of a rectangle 8 metres long and 5 metres wide?", "rationale": "Perimeter = 2 × (8 + 5) = 26 metres."},
-   "bn": {"prompt": "৮ মিটার দৈর্ঘ্য ও ৫ মিটার প্রস্থের আয়তক্ষেত্রের পরিসীমা কত?", "rationale": "পরিসীমা = ২ × (৮ + ৫) = ২৬ মিটার।"}},
-  {"page": "29", "chapter": "maths", "concept": "percentages", "difficulty": "easy", "kind": "numeric",
-   "answer": {"value": "30", "tolerance": "0", "unit_en": "", "unit_bn": ""},
-   "en": {"prompt": "What is 20% of 150?", "rationale": "20% of 150 is 150 × 20 ÷ 100 = 30."},
-   "bn": {"prompt": "১৫০ এর ২০% কত?", "rationale": "১৫০ এর ২০% = ১৫০ × ২০ ÷ ১০০ = ৩০।"}},
-  {"page": "29", "chapter": "maths", "concept": "percentages", "difficulty": "medium", "kind": "numeric",
-   "answer": {"value": "25", "tolerance": "0", "unit_en": "%", "unit_bn": "%"},
-   "en": {"prompt": "In a class of 40 students, 10 are absent. What percentage is absent?", "rationale": "10 ÷ 40 × 100 = 25%."},
-   "bn": {"prompt": "৪০ জন শিক্ষার্থীর একটি শ্রেণিতে ১০ জন অনুপস্থিত। অনুপস্থিতের হার শতকরা কত?", "rationale": "১০ ÷ ৪০ × ১০০ = ২৫%।"}}
- ]
+  {
+   "page": "1",
+   "chapter": "science",
+   "concept": "water-cycle",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What is the change of water vapour into tiny drops of water called?",
+    "options": [
+     "Evaporation",
+     "Condensation",
+     "Precipitation",
+     "Freezing"
+    ],
+    "correct": 1,
+    "rationale": "The page says the cooling vapour turns back into tiny drops of water; this change is condensation."
+   },
+   "bn": {
+    "prompt": "জলীয় বাষ্প থেকে ছোট ছোট পানির কণায় পরিণত হওয়াকে কী বলে?",
+    "options": [
+     "বাষ্পীভবন",
+     "ঘনীভবন",
+     "বৃষ্টিপাত",
+     "জমে যাওয়া"
+    ],
+    "correct": 1,
+    "rationale": "পৃষ্ঠায় বলা আছে, ঠান্ডা হয়ে জলীয় বাষ্প আবার পানির কণায় পরিণত হয়; এই পরিবর্তনকে ঘনীভবন বলে।"
+   }
+  },
+  {
+   "page": "1",
+   "chapter": "science",
+   "concept": "water-cycle",
+   "difficulty": "easy",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "Name the process in which drops of water fall from clouds as rain.",
+    "accepted": [
+     "precipitation"
+    ],
+    "rationale": "When the drops grow heavy they fall as rain, a process called precipitation."
+   },
+   "bn": {
+    "prompt": "মেঘ থেকে পানির কণা বৃষ্টি হয়ে নিচে নামার প্রক্রিয়ার নাম লেখো।",
+    "accepted": [
+     "বৃষ্টিপাত"
+    ],
+    "rationale": "কণাগুলো ভারী হলে বৃষ্টি হয়ে নিচে নামে, একে বৃষ্টিপাত বলে।"
+   }
+  },
+  {
+   "page": "2",
+   "chapter": "science",
+   "concept": "photosynthesis",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which gas is released into the air during photosynthesis?",
+    "options": [
+     "Carbon dioxide",
+     "Nitrogen",
+     "Oxygen",
+     "Water vapour"
+    ],
+    "correct": 2,
+    "rationale": "Oxygen is released into the air as a by-product of photosynthesis."
+   },
+   "bn": {
+    "prompt": "সালোকসংশ্লেষণের সময় কোন গ্যাস বাতাসে মুক্ত হয়?",
+    "options": [
+     "কার্বন ডাইঅক্সাইড",
+     "নাইট্রোজেন",
+     "অক্সিজেন",
+     "জলীয় বাষ্প"
+    ],
+    "correct": 2,
+    "rationale": "সালোকসংশ্লেষণের সময় অক্সিজেন বাতাসে মুক্ত হয়।"
+   }
+  },
+  {
+   "page": "2",
+   "chapter": "science",
+   "concept": "photosynthesis",
+   "difficulty": "easy",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "Which green pigment captures energy from sunlight?",
+    "accepted": [
+     "chlorophyll"
+    ],
+    "rationale": "The green pigment chlorophyll captures energy from sunlight."
+   },
+   "bn": {
+    "prompt": "কোন সবুজ রঞ্জক সূর্যের আলো থেকে শক্তি গ্রহণ করে?",
+    "accepted": [
+     "ক্লোরোফিল"
+    ],
+    "rationale": "পাতার সবুজ রঞ্জক ক্লোরোফিল সূর্যের আলো থেকে শক্তি গ্রহণ করে।"
+   }
+  },
+  {
+   "page": "3",
+   "chapter": "science",
+   "concept": "states-of-matter",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which state of matter has neither a fixed shape nor a fixed volume?",
+    "options": [
+     "Solid",
+     "Liquid",
+     "Gas",
+     "Ice"
+    ],
+    "correct": 2,
+    "rationale": "A gas, such as steam, has neither a fixed shape nor a fixed volume."
+   },
+   "bn": {
+    "prompt": "পদার্থের কোন অবস্থার নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই?",
+    "options": [
+     "কঠিন",
+     "তরল",
+     "বায়বীয়",
+     "বরফ"
+    ],
+    "correct": 2,
+    "rationale": "বাষ্পের মতো বায়বীয় পদার্থের নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই।"
+   }
+  },
+  {
+   "page": "4",
+   "chapter": "science",
+   "concept": "lever",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What is the fixed point about which a lever turns called?",
+    "options": [
+     "Load",
+     "Effort",
+     "Fulcrum",
+     "Pulley"
+    ],
+    "correct": 2,
+    "rationale": "A lever turns about a fixed point called the fulcrum."
+   },
+   "bn": {
+    "prompt": "লিভার যে স্থির বিন্দুর চারদিকে ঘোরে তাকে কী বলে?",
+    "options": [
+     "বোঝা",
+     "বল",
+     "আলম্ব",
+     "কপিকল"
+    ],
+    "correct": 2,
+    "rationale": "লিভার একটি স্থির বিন্দুর চারদিকে ঘোরে; এই বিন্দুকে আলম্ব বলে।"
+   }
+  },
+  {
+   "page": "5",
+   "chapter": "science",
+   "concept": "magnets",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What happens when two like poles of magnets are brought together?",
+    "options": [
+     "They pull towards each other",
+     "They push each other away",
+     "Nothing happens",
+     "They lose their magnetism"
+    ],
+    "correct": 1,
+    "rationale": "Like poles push each other away, while unlike poles pull towards each other."
+   },
+   "bn": {
+    "prompt": "দুটি চুম্বকের সমমেরু কাছে আনলে কী হয়?",
+    "options": [
+     "পরস্পরকে আকর্ষণ করে",
+     "পরস্পরকে বিকর্ষণ করে",
+     "কিছুই হয় না",
+     "চুম্বকত্ব হারায়"
+    ],
+    "correct": 1,
+    "rationale": "সমমেরু পরস্পরকে বিকর্ষণ করে, আর বিপরীত মেরু পরস্পরকে আকর্ষণ করে।"
+   }
+  },
+  {
+   "page": "5",
+   "chapter": "science",
+   "concept": "magnets",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "2",
+    "tolerance": "0",
+    "unit_en": "poles",
+    "unit_bn": "টি মেরু"
+   },
+   "en": {
+    "prompt": "How many poles does every magnet have?",
+    "rationale": "Every magnet has two poles, a north pole and a south pole."
+   },
+   "bn": {
+    "prompt": "প্রতিটি চুম্বকের কয়টি মেরু থাকে?",
+    "rationale": "প্রতিটি চুম্বকের দুটি মেরু থাকে: উত্তর মেরু ও দক্ষিণ মেরু।"
+   }
+  },
+  {
+   "page": "6",
+   "chapter": "science",
+   "concept": "food-chains",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "In the food chain on the page, what kind of consumer is the snake that eats the frog?",
+    "options": [
+     "Producer",
+     "Primary consumer",
+     "Secondary consumer",
+     "Tertiary consumer"
+    ],
+    "correct": 3,
+    "rationale": "A snake that eats the frog is a tertiary consumer."
+   },
+   "bn": {
+    "prompt": "পৃষ্ঠার খাদ্যশৃঙ্খলে যে সাপ ব্যাঙ খায় সে কোন স্তরের খাদক?",
+    "options": [
+     "উৎপাদক",
+     "প্রথম স্তরের খাদক",
+     "দ্বিতীয় স্তরের খাদক",
+     "তৃতীয় স্তরের খাদক"
+    ],
+    "correct": 3,
+    "rationale": "যে সাপ ব্যাঙ খায় সে তৃতীয় স্তরের খাদক।"
+   }
+  },
+  {
+   "page": "7",
+   "chapter": "science",
+   "concept": "heart",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "4",
+    "tolerance": "0",
+    "unit_en": "chambers",
+    "unit_bn": "টি প্রকোষ্ঠ"
+   },
+   "en": {
+    "prompt": "How many chambers does the human heart have?",
+    "rationale": "The heart has four chambers: two atria and two ventricles."
+   },
+   "bn": {
+    "prompt": "মানুষের হৃৎপিণ্ডে কয়টি প্রকোষ্ঠ আছে?",
+    "rationale": "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে: উপরের দুটি অলিন্দ এবং নিচের দুটি নিলয়।"
+   }
+  },
+  {
+   "page": "7",
+   "chapter": "science",
+   "concept": "heart",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which blood vessels carry blood away from the heart?",
+    "options": [
+     "Veins",
+     "Arteries",
+     "Air sacs",
+     "Roots"
+    ],
+    "correct": 1,
+    "rationale": "Arteries carry blood away from the heart, and veins bring it back."
+   },
+   "bn": {
+    "prompt": "কোন রক্তনালি হৃৎপিণ্ড থেকে রক্ত বাইরে নিয়ে যায়?",
+    "options": [
+     "শিরা",
+     "ধমনি",
+     "বায়ুথলি",
+     "মূল"
+    ],
+    "correct": 1,
+    "rationale": "ধমনি হৃৎপিণ্ড থেকে রক্ত বাইরে নিয়ে যায়, আর শিরা রক্ত ফিরিয়ে আনে।"
+   }
+  },
+  {
+   "page": "8",
+   "chapter": "science",
+   "concept": "digestion",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Where does most digestion and absorption happen?",
+    "options": [
+     "Mouth",
+     "Stomach",
+     "Small intestine",
+     "Large intestine"
+    ],
+    "correct": 2,
+    "rationale": "Most digestion and absorption happens in the small intestine."
+   },
+   "bn": {
+    "prompt": "বেশিরভাগ পরিপাক ও শোষণ কোথায় ঘটে?",
+    "options": [
+     "মুখ",
+     "পাকস্থলী",
+     "ক্ষুদ্রান্ত্র",
+     "বৃহদন্ত্র"
+    ],
+    "correct": 2,
+    "rationale": "বেশিরভাগ পরিপাক ও শোষণ ঘটে ক্ষুদ্রান্ত্রে।"
+   }
+  },
+  {
+   "page": "9",
+   "chapter": "science",
+   "concept": "solar-system",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which planet is the largest?",
+    "options": [
+     "Earth",
+     "Jupiter",
+     "Neptune",
+     "Mercury"
+    ],
+    "correct": 1,
+    "rationale": "Jupiter is the largest planet."
+   },
+   "bn": {
+    "prompt": "সবচেয়ে বড় গ্রহ কোনটি?",
+    "options": [
+     "পৃথিবী",
+     "বৃহস্পতি",
+     "নেপচুন",
+     "বুধ"
+    ],
+    "correct": 1,
+    "rationale": "বৃহস্পতি সবচেয়ে বড় গ্রহ।"
+   }
+  },
+  {
+   "page": "9",
+   "chapter": "science",
+   "concept": "solar-system",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "8",
+    "tolerance": "0",
+    "unit_en": "planets",
+    "unit_bn": "টি গ্রহ"
+   },
+   "en": {
+    "prompt": "How many planets orbit the Sun?",
+    "rationale": "Eight planets orbit the Sun."
+   },
+   "bn": {
+    "prompt": "কয়টি গ্রহ সূর্যকে প্রদক্ষিণ করে?",
+    "rationale": "আটটি গ্রহ সূর্যকে প্রদক্ষিণ করে।"
+   }
+  },
+  {
+   "page": "10",
+   "chapter": "science",
+   "concept": "friction",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which surfaces produce more friction?",
+    "options": [
+     "Smooth surfaces",
+     "Rough surfaces",
+     "Wet glass",
+     "Oiled surfaces"
+    ],
+    "correct": 1,
+    "rationale": "Rough surfaces produce more friction than smooth ones."
+   },
+   "bn": {
+    "prompt": "কোন ধরনের তলে ঘর্ষণ বেশি হয়?",
+    "options": [
+     "মসৃণ তলে",
+     "খসখসে তলে",
+     "ভেজা কাচে",
+     "তেল দেওয়া তলে"
+    ],
+    "correct": 1,
+    "rationale": "মসৃণ তলের চেয়ে খসখসে তলে ঘর্ষণ বেশি হয়।"
+   }
+  },
+  {
+   "page": "11",
+   "chapter": "science",
+   "concept": "soil",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which soil is the best for most crops?",
+    "options": [
+     "Sandy soil",
+     "Clay soil",
+     "Loamy soil",
+     "Rocky soil"
+    ],
+    "correct": 2,
+    "rationale": "Loamy soil holds enough water and air and is the best soil for most crops."
+   },
+   "bn": {
+    "prompt": "বেশিরভাগ ফসলের জন্য সবচেয়ে ভালো মাটি কোনটি?",
+    "options": [
+     "বেলে মাটি",
+     "এঁটেল মাটি",
+     "দোআঁশ মাটি",
+     "পাথুরে মাটি"
+    ],
+    "correct": 2,
+    "rationale": "দোআঁশ মাটি যথেষ্ট পানি ও বাতাস ধরে রাখে এবং বেশিরভাগ ফসলের জন্য সবচেয়ে ভালো।"
+   }
+  },
+  {
+   "page": "12",
+   "chapter": "science",
+   "concept": "rainbows",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "7",
+    "tolerance": "0",
+    "unit_en": "colours",
+    "unit_bn": "টি রং"
+   },
+   "en": {
+    "prompt": "How many colours does a rainbow have?",
+    "rationale": "The seven colours, from outside to inside, are red, orange, yellow, green, blue, indigo and violet."
+   },
+   "bn": {
+    "prompt": "রংধনুতে কয়টি রং থাকে?",
+    "rationale": "রংধনুর সাতটি রং হলো লাল, কমলা, হলুদ, সবুজ, নীল, আসমানি ও বেগুনি।"
+   }
+  },
+  {
+   "page": "12",
+   "chapter": "science",
+   "concept": "rainbows",
+   "difficulty": "medium",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "What is the spreading of white light into its colours called?",
+    "accepted": [
+     "dispersion"
+    ],
+    "rationale": "This spreading of light into a band of colours is called dispersion."
+   },
+   "bn": {
+    "prompt": "সাদা আলোর বিভিন্ন রঙে ছড়িয়ে পড়াকে কী বলে?",
+    "accepted": [
+     "আলোর বিচ্ছুরণ",
+     "বিচ্ছুরণ"
+    ],
+    "rationale": "এই ছড়িয়ে পড়াকে আলোর বিচ্ছুরণ বলে।"
+   }
+  },
+  {
+   "page": "13",
+   "chapter": "science",
+   "concept": "circuits",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What happens when the switch in a simple circuit is open?",
+    "options": [
+     "The bulb glows brighter",
+     "The path is broken and no current flows",
+     "The battery charges",
+     "The wires melt"
+    ],
+    "correct": 1,
+    "rationale": "When the switch is open the path is broken and no current flows."
+   },
+   "bn": {
+    "prompt": "সাধারণ বর্তনীর সুইচ খোলা থাকলে কী হয়?",
+    "options": [
+     "বাল্ব আরও উজ্জ্বল হয়",
+     "পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না",
+     "ব্যাটারি চার্জ হয়",
+     "তার গলে যায়"
+    ],
+    "correct": 1,
+    "rationale": "সুইচ খোলা থাকলে পথটি ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না।"
+   }
+  },
+  {
+   "page": "13",
+   "chapter": "science",
+   "concept": "circuits",
+   "difficulty": "medium",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "Which metal is used for wires because it is a good conductor?",
+    "accepted": [
+     "copper"
+    ],
+    "rationale": "Copper is used for wires because it is a good conductor."
+   },
+   "bn": {
+    "prompt": "ভালো পরিবাহী বলে তার তৈরিতে কোন ধাতু ব্যবহার করা হয়?",
+    "accepted": [
+     "তামা"
+    ],
+    "rationale": "তামা ভালো পরিবাহী বলে তার তৈরিতে তামা ব্যবহার করা হয়।"
+   }
+  },
+  {
+   "page": "14",
+   "chapter": "science",
+   "concept": "germination",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What does a young plant live on before its first leaves can make food?",
+    "options": [
+     "Food stored in the seed",
+     "Rainwater only",
+     "Sunlight only",
+     "Soil bacteria"
+    ],
+    "correct": 0,
+    "rationale": "Until its first leaves can make food, the young plant lives on the food stored in the seed."
+   },
+   "bn": {
+    "prompt": "প্রথম পাতা খাদ্য তৈরির আগে চারাগাছ কী থেকে বেঁচে থাকে?",
+    "options": [
+     "বীজে সঞ্চিত খাদ্য",
+     "শুধু বৃষ্টির পানি",
+     "শুধু সূর্যের আলো",
+     "মাটির ব্যাকটেরিয়া"
+    ],
+    "correct": 0,
+    "rationale": "প্রথম পাতাগুলো খাদ্য তৈরি করতে না পারা পর্যন্ত চারাগাছটি বীজে সঞ্চিত খাদ্য থেকে বেঁচে থাকে।"
+   }
+  },
+  {
+   "page": "15",
+   "chapter": "science",
+   "concept": "sound",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Through which does sound travel fastest, according to the page?",
+    "options": [
+     "Air",
+     "Empty space",
+     "Solids",
+     "It travels equally fast in all"
+    ],
+    "correct": 2,
+    "rationale": "Sound travels faster in solids than in air, and it cannot travel through empty space."
+   },
+   "bn": {
+    "prompt": "পৃষ্ঠা অনুযায়ী শব্দ কিসের মধ্য দিয়ে দ্রুত চলে?",
+    "options": [
+     "বাতাস",
+     "শূন্যস্থান",
+     "কঠিন পদার্থ",
+     "সবকিছুতে সমান"
+    ],
+    "correct": 2,
+    "rationale": "বাতাসের চেয়ে কঠিন পদার্থে শব্দ দ্রুত চলে, আর শূন্যস্থানে চলতে পারে না।"
+   }
+  },
+  {
+   "page": "16",
+   "chapter": "science",
+   "concept": "vitamin-c",
+   "difficulty": "easy",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "Which disease is caused by a long lack of vitamin C?",
+    "accepted": [
+     "scurvy"
+    ],
+    "rationale": "A long lack of vitamin C causes a disease called scurvy."
+   },
+   "bn": {
+    "prompt": "দীর্ঘদিন ভিটামিন সি-র অভাবে কোন রোগ হয়?",
+    "accepted": [
+     "স্কার্ভি"
+    ],
+    "rationale": "দীর্ঘদিন ভিটামিন সি-র অভাবে স্কার্ভি রোগ হয়।"
+   }
+  },
+  {
+   "page": "17",
+   "chapter": "science",
+   "concept": "earthquakes",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What is the point on the surface directly above where the rocks break called?",
+    "options": [
+     "Fault",
+     "Epicentre",
+     "Crust",
+     "Lava"
+    ],
+    "correct": 1,
+    "rationale": "The point on the surface directly above where the rocks break is called the epicentre."
+   },
+   "bn": {
+    "prompt": "যেখানে শিলা ভাঙে তার ঠিক উপরে ভূপৃষ্ঠের বিন্দুকে কী বলে?",
+    "options": [
+     "চ্যুতি",
+     "উপকেন্দ্র",
+     "ভূত্বক",
+     "লাভা"
+    ],
+    "correct": 1,
+    "rationale": "যেখানে শিলা ভাঙে তার ঠিক উপরে ভূপৃষ্ঠের বিন্দুকে উপকেন্দ্র বলে।"
+   }
+  },
+  {
+   "page": "18",
+   "chapter": "science",
+   "concept": "acids-bases",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What colour does an acid turn blue litmus paper?",
+    "options": [
+     "Green",
+     "Red",
+     "Yellow",
+     "It stays blue"
+    ],
+    "correct": 1,
+    "rationale": "An acid turns blue litmus red."
+   },
+   "bn": {
+    "prompt": "এসিড নীল লিটমাস কাগজকে কোন রঙে বদলায়?",
+    "options": [
+     "সবুজ",
+     "লাল",
+     "হলুদ",
+     "নীলই থাকে"
+    ],
+    "correct": 1,
+    "rationale": "এসিড নীল লিটমাসকে লাল করে।"
+   }
+  },
+  {
+   "page": "19",
+   "chapter": "science",
+   "concept": "forests",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Which is the largest mangrove forest in the world?",
+    "options": [
+     "The Amazon",
+     "The Sundarbans",
+     "The Black Forest",
+     "The Congo"
+    ],
+    "correct": 1,
+    "rationale": "The Sundarbans in Bangladesh is the largest mangrove forest in the world."
+   },
+   "bn": {
+    "prompt": "পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন কোনটি?",
+    "options": [
+     "আমাজন",
+     "সুন্দরবন",
+     "ব্ল্যাক ফরেস্ট",
+     "কঙ্গো"
+    ],
+    "correct": 1,
+    "rationale": "বাংলাদেশের সুন্দরবন পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন।"
+   }
+  },
+  {
+   "page": "20",
+   "chapter": "science",
+   "concept": "volcanoes",
+   "difficulty": "easy",
+   "kind": "short_answer",
+   "en": {
+    "prompt": "What is magma called when it reaches the surface?",
+    "accepted": [
+     "lava"
+    ],
+    "rationale": "Magma that reaches the surface is called lava."
+   },
+   "bn": {
+    "prompt": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে কী বলে?",
+    "accepted": [
+     "লাভা"
+    ],
+    "rationale": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে লাভা বলে।"
+   }
+  },
+  {
+   "page": "21",
+   "chapter": "science",
+   "concept": "tides",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "2",
+    "tolerance": "0",
+    "unit_en": "times a day",
+    "unit_bn": "বার"
+   },
+   "en": {
+    "prompt": "About how many times a day does the sea level rise and fall?",
+    "rationale": "The sea level rises and falls about twice a day."
+   },
+   "bn": {
+    "prompt": "দিনে প্রায় কতবার সমুদ্রের পানি বাড়ে ও কমে?",
+    "rationale": "দিনে প্রায় দুবার সমুদ্রের পানি বাড়ে ও কমে।"
+   }
+  },
+  {
+   "page": "21",
+   "chapter": "science",
+   "concept": "tides",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What pulls on the Earth's oceans and makes the water bulge?",
+    "options": [
+     "The Sun's heat",
+     "The Moon's gravity",
+     "The wind",
+     "Earthquakes"
+    ],
+    "correct": 1,
+    "rationale": "The Moon's gravity pulls on the Earth's oceans and makes the water bulge."
+   },
+   "bn": {
+    "prompt": "কী পৃথিবীর সমুদ্রের পানিকে টেনে ফুলিয়ে তোলে?",
+    "options": [
+     "সূর্যের তাপ",
+     "চাঁদের মহাকর্ষ",
+     "বাতাস",
+     "ভূমিকম্প"
+    ],
+    "correct": 1,
+    "rationale": "চাঁদের মহাকর্ষ পৃথিবীর সমুদ্রের পানিকে টানে এবং পানি ফুলে ওঠে।"
+   }
+  },
+  {
+   "page": "22",
+   "chapter": "science",
+   "concept": "lungs",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "Where does oxygen pass into the blood?",
+    "options": [
+     "In the nose",
+     "In the tiny air sacs of the lungs",
+     "In the stomach",
+     "In the heart"
+    ],
+    "correct": 1,
+    "rationale": "Inside the lungs, oxygen passes from tiny air sacs into the blood."
+   },
+   "bn": {
+    "prompt": "অক্সিজেন কোথা থেকে রক্তে যায়?",
+    "options": [
+     "নাক থেকে",
+     "ফুসফুসের ছোট ছোট বায়ুথলি থেকে",
+     "পাকস্থলী থেকে",
+     "হৃৎপিণ্ড থেকে"
+    ],
+    "correct": 1,
+    "rationale": "ফুসফুসের ভেতরে ছোট ছোট বায়ুথলি থেকে অক্সিজেন রক্তে যায়।"
+   }
+  },
+  {
+   "page": "23",
+   "chapter": "science",
+   "concept": "floods",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "How can floods help the land?",
+    "options": [
+     "They remove all soil",
+     "They leave fresh silt that makes the land fertile",
+     "They make the land salty",
+     "They stop the rain"
+    ],
+    "correct": 1,
+    "rationale": "Floods also leave fresh silt that makes the land fertile."
+   },
+   "bn": {
+    "prompt": "বন্যা কীভাবে জমির উপকার করে?",
+    "options": [
+     "সব মাটি সরিয়ে দেয়",
+     "নতুন পলি জমিয়ে জমি উর্বর করে",
+     "জমি লবণাক্ত করে",
+     "বৃষ্টি থামায়"
+    ],
+    "correct": 1,
+    "rationale": "বন্যায় নতুন পলি জমে জমি উর্বর হয়।"
+   }
+  },
+  {
+   "page": "24",
+   "chapter": "science",
+   "concept": "germs",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "20",
+    "tolerance": "0",
+    "unit_en": "seconds",
+    "unit_bn": "সেকেন্ড"
+   },
+   "en": {
+    "prompt": "For at least how many seconds should we wash our hands with soap?",
+    "rationale": "Washing hands with soap for at least twenty seconds helps stop germs from spreading."
+   },
+   "bn": {
+    "prompt": "অন্তত কত সেকেন্ড সাবান দিয়ে হাত ধোয়া উচিত?",
+    "rationale": "অন্তত বিশ সেকেন্ড সাবান দিয়ে হাত ধুলে জীবাণু ছড়ানো বন্ধ হয়।"
+   }
+  },
+  {
+   "page": "25",
+   "chapter": "science",
+   "concept": "pulley",
+   "difficulty": "medium",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What does a single fixed pulley do?",
+    "options": [
+     "It halves the force needed",
+     "It changes the direction of the force",
+     "It stores electricity",
+     "It removes friction completely"
+    ],
+    "correct": 1,
+    "rationale": "A single fixed pulley does not reduce the force needed, but it changes the direction of the force."
+   },
+   "bn": {
+    "prompt": "একটি স্থির কপিকল কী করে?",
+    "options": [
+     "প্রয়োজনীয় বল অর্ধেক করে",
+     "বলের দিক পরিবর্তন করে",
+     "বিদ্যুৎ জমা রাখে",
+     "ঘর্ষণ পুরোপুরি দূর করে"
+    ],
+    "correct": 1,
+    "rationale": "একটি স্থির কপিকল প্রয়োজনীয় বল কমায় না, তবে বলের দিক পরিবর্তন করে।"
+   }
+  },
+  {
+   "page": "26",
+   "chapter": "science",
+   "concept": "saving-electricity",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "What do solar panels do?",
+    "options": [
+     "Burn gas to make heat",
+     "Turn sunlight directly into electricity",
+     "Store rainwater",
+     "Cool the air"
+    ],
+    "correct": 1,
+    "rationale": "Solar panels turn sunlight directly into electricity."
+   },
+   "bn": {
+    "prompt": "সৌর প্যানেল কী করে?",
+    "options": [
+     "গ্যাস পুড়িয়ে তাপ তৈরি করে",
+     "সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে",
+     "বৃষ্টির পানি জমা রাখে",
+     "বাতাস ঠান্ডা করে"
+    ],
+    "correct": 1,
+    "rationale": "সৌর প্যানেল সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে।"
+   }
+  },
+  {
+   "page": "27",
+   "chapter": "maths",
+   "concept": "fractions",
+   "difficulty": "easy",
+   "kind": "mcq",
+   "en": {
+    "prompt": "In the fraction 3/4, what is 4 called?",
+    "options": [
+     "The numerator",
+     "The denominator",
+     "The whole",
+     "The percentage"
+    ],
+    "correct": 1,
+    "rationale": "In 3/4, the bottom number 4 is the denominator."
+   },
+   "bn": {
+    "prompt": "৩/৪ ভগ্নাংশে ৪ কে কী বলে?",
+    "options": [
+     "লব",
+     "হর",
+     "পূর্ণ সংখ্যা",
+     "শতকরা"
+    ],
+    "correct": 1,
+    "rationale": "৩/৪ ভগ্নাংশে নিচের সংখ্যা ৪ হলো হর।"
+   }
+  },
+  {
+   "page": "27",
+   "chapter": "maths",
+   "concept": "fractions",
+   "difficulty": "medium",
+   "kind": "numeric",
+   "answer": {
+    "value": "3/5",
+    "tolerance": "0",
+    "unit_en": "",
+    "unit_bn": ""
+   },
+   "en": {
+    "prompt": "Work out 1/5 + 2/5. Write the answer as a fraction.",
+    "rationale": "With the same denominator, add the numerators and keep the denominator: 1/5 + 2/5 = 3/5."
+   },
+   "bn": {
+    "prompt": "১/৫ + ২/৫ এর মান বের করো। উত্তর ভগ্নাংশে লেখো।",
+    "rationale": "হর একই থাকলে লব দুটি যোগ করতে হয়: ১/৫ + ২/৫ = ৩/৫।"
+   }
+  },
+  {
+   "page": "28",
+   "chapter": "maths",
+   "concept": "area-perimeter",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "40",
+    "tolerance": "0",
+    "unit_en": "square metres",
+    "unit_bn": "বর্গমিটার"
+   },
+   "en": {
+    "prompt": "What is the area of a rectangle 8 metres long and 5 metres wide?",
+    "rationale": "Area = length × breadth = 8 × 5 = 40 square metres."
+   },
+   "bn": {
+    "prompt": "৮ মিটার দৈর্ঘ্য ও ৫ মিটার প্রস্থের আয়তক্ষেত্রের ক্ষেত্রফল কত?",
+    "rationale": "ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ = ৮ × ৫ = ৪০ বর্গমিটার।"
+   }
+  },
+  {
+   "page": "28",
+   "chapter": "maths",
+   "concept": "area-perimeter",
+   "difficulty": "medium",
+   "kind": "numeric",
+   "answer": {
+    "value": "26",
+    "tolerance": "0",
+    "unit_en": "metres",
+    "unit_bn": "মিটার"
+   },
+   "en": {
+    "prompt": "What is the perimeter of a rectangle 8 metres long and 5 metres wide?",
+    "rationale": "Perimeter = 2 × (8 + 5) = 26 metres."
+   },
+   "bn": {
+    "prompt": "৮ মিটার দৈর্ঘ্য ও ৫ মিটার প্রস্থের আয়তক্ষেত্রের পরিসীমা কত?",
+    "rationale": "পরিসীমা = ২ × (৮ + ৫) = ২৬ মিটার।"
+   }
+  },
+  {
+   "page": "29",
+   "chapter": "maths",
+   "concept": "percentages",
+   "difficulty": "easy",
+   "kind": "numeric",
+   "answer": {
+    "value": "30",
+    "tolerance": "0",
+    "unit_en": "",
+    "unit_bn": ""
+   },
+   "en": {
+    "prompt": "What is 20% of 150?",
+    "rationale": "20% of 150 is 150 × 20 ÷ 100 = 30."
+   },
+   "bn": {
+    "prompt": "১৫০ এর ২০% কত?",
+    "rationale": "১৫০ এর ২০% = ১৫০ × ২০ ÷ ১০০ = ৩০।"
+   }
+  },
+  {
+   "page": "29",
+   "chapter": "maths",
+   "concept": "percentages",
+   "difficulty": "medium",
+   "kind": "numeric",
+   "answer": {
+    "value": "25",
+    "tolerance": "0",
+    "unit_en": "%",
+    "unit_bn": "%"
+   },
+   "en": {
+    "prompt": "In a class of 40 students, 10 are absent. What percentage is absent?",
+    "rationale": "10 ÷ 40 × 100 = 25%."
+   },
+   "bn": {
+    "prompt": "৪০ জন শিক্ষার্থীর একটি শ্রেণিতে ১০ জন অনুপস্থিত। অনুপস্থিতের হার শতকরা কত?",
+    "rationale": "১০ ÷ ৪০ × ১০০ = ২৫%।"
+   }
+  },
+  {
+   "page": "3",
+   "chapter": "science",
+   "concept": "states-of-matter",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "A gas has a fixed shape and a fixed volume.",
+    "evidence": "neither a fixed shape nor a fixed volume",
+    "rationale": "A gas has neither a fixed shape nor a fixed volume."
+   },
+   "bn": {
+    "prompt": "গ্যাসের নির্দিষ্ট আকার ও আয়তন আছে।",
+    "evidence": "নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই",
+    "rationale": "বায়বীয় পদার্থের নির্দিষ্ট আকার বা আয়তন কোনোটিই নেই।"
+   }
+  },
+  {
+   "page": "5",
+   "chapter": "science",
+   "concept": "magnets",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "Like poles of magnets push each other away.",
+    "evidence": "Like poles push each other away",
+    "rationale": "Like poles push each other away; unlike poles pull towards each other."
+   },
+   "bn": {
+    "prompt": "চুম্বকের সমমেরু পরস্পরকে বিকর্ষণ করে।",
+    "evidence": "সমমেরু পরস্পরকে বিকর্ষণ করে",
+    "rationale": "সমমেরু পরস্পরকে বিকর্ষণ করে, আর বিপরীত মেরু আকর্ষণ করে।"
+   }
+  },
+  {
+   "page": "6",
+   "chapter": "science",
+   "concept": "food-chains",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "A frog that eats a grasshopper is a primary consumer.",
+    "evidence": "secondary consumer",
+    "rationale": "A frog that eats the grasshopper is a secondary consumer."
+   },
+   "bn": {
+    "prompt": "ঘাসফড়িং খাওয়া ব্যাঙ প্রথম স্তরের খাদক।",
+    "evidence": "দ্বিতীয় স্তরের খাদক",
+    "rationale": "যে ব্যাঙ ঘাসফড়িং খায় সে দ্বিতীয় স্তরের খাদক।"
+   }
+  },
+  {
+   "page": "7",
+   "chapter": "science",
+   "concept": "heart",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "Veins bring blood back to the heart.",
+    "evidence": "veins bring blood back to it",
+    "rationale": "Arteries carry blood away from the heart and veins bring it back."
+   },
+   "bn": {
+    "prompt": "শিরা রক্তকে হৃৎপিণ্ডে ফিরিয়ে আনে।",
+    "evidence": "শিরা রক্তকে হৃৎপিণ্ডে ফিরিয়ে আনে",
+    "rationale": "ধমনি রক্ত বাইরে নিয়ে যায়, আর শিরা রক্ত ফিরিয়ে আনে।"
+   }
+  },
+  {
+   "page": "8",
+   "chapter": "science",
+   "concept": "digestion",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "Most digestion happens in the large intestine.",
+    "evidence": "Most digestion and absorption happens in the small intestine",
+    "rationale": "Most digestion happens in the small intestine; the large intestine absorbs water."
+   },
+   "bn": {
+    "prompt": "বেশিরভাগ পরিপাক বৃহদন্ত্রে ঘটে।",
+    "evidence": "বেশিরভাগ পরিপাক ও শোষণ ঘটে ক্ষুদ্রান্ত্রে",
+    "rationale": "বেশিরভাগ পরিপাক ক্ষুদ্রান্ত্রে ঘটে; বৃহদন্ত্র পানি শোষণ করে।"
+   }
+  },
+  {
+   "page": "9",
+   "chapter": "science",
+   "concept": "solar-system",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "Mercury is the planet closest to the Sun.",
+    "evidence": "Mercury is closest to the Sun",
+    "rationale": "Mercury is closest to the Sun and Neptune is farthest."
+   },
+   "bn": {
+    "prompt": "বুধ সূর্যের সবচেয়ে কাছের গ্রহ।",
+    "evidence": "বুধ সূর্যের সবচেয়ে কাছে",
+    "rationale": "বুধ সূর্যের সবচেয়ে কাছে এবং নেপচুন সবচেয়ে দূরে।"
+   }
+  },
+  {
+   "page": "10",
+   "chapter": "science",
+   "concept": "friction",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "Smooth surfaces produce more friction than rough ones.",
+    "evidence": "Rough surfaces produce more friction than smooth ones",
+    "rationale": "Rough surfaces produce more friction than smooth ones."
+   },
+   "bn": {
+    "prompt": "খসখসে তলের চেয়ে মসৃণ তলে ঘর্ষণ বেশি হয়।",
+    "evidence": "মসৃণ তলের চেয়ে খসখসে তলে ঘর্ষণ বেশি হয়",
+    "rationale": "মসৃণ তলের চেয়ে খসখসে তলে ঘর্ষণ বেশি হয়।"
+   }
+  },
+  {
+   "page": "13",
+   "chapter": "science",
+   "concept": "circuits",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "When the switch is open, no current flows.",
+    "evidence": "no current flows",
+    "rationale": "An open switch breaks the path, so no current flows."
+   },
+   "bn": {
+    "prompt": "সুইচ খোলা থাকলে বিদ্যুৎ প্রবাহিত হয় না।",
+    "evidence": "বিদ্যুৎ প্রবাহিত হয় না",
+    "rationale": "সুইচ খোলা থাকলে পথ ভেঙে যায় এবং বিদ্যুৎ প্রবাহিত হয় না।"
+   }
+  },
+  {
+   "page": "15",
+   "chapter": "science",
+   "concept": "sound",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "Sound travels faster in air than in solids.",
+    "evidence": "Sound travels faster in solids than in air",
+    "rationale": "Sound travels faster in solids than in air."
+   },
+   "bn": {
+    "prompt": "বাতাসে শব্দ কঠিন পদার্থের চেয়ে দ্রুত চলে।",
+    "evidence": "বাতাসের চেয়ে কঠিন পদার্থে শব্দ দ্রুত চলে",
+    "rationale": "বাতাসের চেয়ে কঠিন পদার্থে শব্দ দ্রুত চলে।"
+   }
+  },
+  {
+   "page": "16",
+   "chapter": "science",
+   "concept": "vitamin-c",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "Heat destroys vitamin C.",
+    "evidence": "heat destroys vitamin C",
+    "rationale": "Heat destroys vitamin C, so raw fruit keeps more of it."
+   },
+   "bn": {
+    "prompt": "তাপে ভিটামিন সি নষ্ট হয়।",
+    "evidence": "তাপে ভিটামিন সি নষ্ট হয়",
+    "rationale": "তাপে ভিটামিন সি নষ্ট হয়, তাই কাঁচা ফলে বেশি থাকে।"
+   }
+  },
+  {
+   "page": "18",
+   "chapter": "science",
+   "concept": "acids-bases",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "A base turns blue litmus red.",
+    "evidence": "a base turns red litmus blue",
+    "rationale": "An acid turns blue litmus red; a base turns red litmus blue."
+   },
+   "bn": {
+    "prompt": "ক্ষার নীল লিটমাসকে লাল করে।",
+    "evidence": "ক্ষার লাল লিটমাসকে নীল করে",
+    "rationale": "এসিড নীল লিটমাসকে লাল করে, আর ক্ষার লাল লিটমাসকে নীল করে।"
+   }
+  },
+  {
+   "page": "21",
+   "chapter": "science",
+   "concept": "tides",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "The sea level rises and falls about twice a day.",
+    "evidence": "about twice a day",
+    "rationale": "The sea rises and falls about twice a day as a coast passes through the bulges."
+   },
+   "bn": {
+    "prompt": "দিনে প্রায় দুবার সমুদ্রের পানি বাড়ে ও কমে।",
+    "evidence": "দিনে প্রায় দুবার সমুদ্রের পানি বাড়ে ও কমে",
+    "rationale": "উপকূল ফুলে ওঠা অংশের মধ্য দিয়ে যায় বলে দিনে প্রায় দুবার পানি বাড়ে ও কমে।"
+   }
+  },
+  {
+   "page": "25",
+   "chapter": "science",
+   "concept": "pulley",
+   "difficulty": "hard",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "A single fixed pulley reduces the force needed to lift a load.",
+    "evidence": "does not reduce the force needed",
+    "rationale": "A single fixed pulley does not reduce the force; it changes its direction."
+   },
+   "bn": {
+    "prompt": "একটি স্থির কপিকল বোঝা তুলতে প্রয়োজনীয় বল কমায়।",
+    "evidence": "প্রয়োজনীয় বল কমায় না",
+    "rationale": "স্থির কপিকল প্রয়োজনীয় বল কমায় না, তবে বলের দিক পরিবর্তন করে।"
+   }
+  },
+  {
+   "page": "27",
+   "chapter": "maths",
+   "concept": "fractions",
+   "difficulty": "easy",
+   "kind": "true_false",
+   "answer_true": true,
+   "en": {
+    "prompt": "In the fraction 3/4, the number 4 is the denominator.",
+    "evidence": "the bottom number 4 is the denominator",
+    "rationale": "The bottom number of a fraction is the denominator."
+   },
+   "bn": {
+    "prompt": "৩/৪ ভগ্নাংশে ৪ হলো হর।",
+    "evidence": "৪ হলো হর",
+    "rationale": "ভগ্নাংশের নিচের সংখ্যাটি হর।"
+   }
+  },
+  {
+   "page": "28",
+   "chapter": "maths",
+   "concept": "area-perimeter",
+   "difficulty": "medium",
+   "kind": "true_false",
+   "answer_true": false,
+   "en": {
+    "prompt": "Perimeter is measured in square units.",
+    "evidence": "perimeter is measured in ordinary units of length",
+    "rationale": "Area is measured in square units; perimeter in ordinary units of length."
+   },
+   "bn": {
+    "prompt": "পরিসীমা বর্গ এককে মাপা হয়।",
+    "evidence": "ক্ষেত্রফল বর্গ",
+    "rationale": "ক্ষেত্রফল বর্গ এককে মাপা হয়, পরিসীমা সাধারণ দৈর্ঘ্যের এককে।"
+   }
+  },
+  {
+   "page": "2",
+   "chapter": "science",
+   "concept": "photosynthesis",
+   "difficulty": "easy",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "The green pigment in leaves that captures energy from sunlight is ____.",
+    "accepted": [
+     "chlorophyll"
+    ],
+    "rationale": "The green pigment chlorophyll captures energy from sunlight."
+   },
+   "bn": {
+    "prompt": "পাতার যে সবুজ রঞ্জক সূর্যের আলো থেকে শক্তি গ্রহণ করে তা হলো ____।",
+    "accepted": [
+     "ক্লোরোফিল"
+    ],
+    "rationale": "সবুজ রঞ্জক ক্লোরোফিল সূর্যের আলো থেকে শক্তি গ্রহণ করে।"
+   }
+  },
+  {
+   "page": "4",
+   "chapter": "science",
+   "concept": "lever",
+   "difficulty": "easy",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "The fixed point about which a lever turns is called the ____.",
+    "accepted": [
+     "fulcrum"
+    ],
+    "rationale": "A lever turns about a fixed point called the fulcrum."
+   },
+   "bn": {
+    "prompt": "লিভার যে স্থির বিন্দুর চারদিকে ঘোরে তাকে ____ বলে।",
+    "accepted": [
+     "আলম্ব"
+    ],
+    "rationale": "লিভার যে স্থির বিন্দুর চারদিকে ঘোরে তাকে আলম্ব বলে।"
+   }
+  },
+  {
+   "page": "6",
+   "chapter": "science",
+   "concept": "food-chains",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Bacteria and fungi that break down dead things are called ____.",
+    "accepted": [
+     "decomposers",
+     "decomposer"
+    ],
+    "rationale": "Decomposers such as bacteria and fungi break dead things down."
+   },
+   "bn": {
+    "prompt": "মৃত জীব পচিয়ে দেয় এমন ব্যাকটেরিয়া ও ছত্রাককে ____ বলে।",
+    "accepted": [
+     "বিয়োজক"
+    ],
+    "rationale": "ব্যাকটেরিয়া ও ছত্রাকের মতো বিয়োজক মৃত জীব পচিয়ে দেয়।"
+   }
+  },
+  {
+   "page": "7",
+   "chapter": "science",
+   "concept": "heart",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "The two upper chambers of the heart are called ____.",
+    "accepted": [
+     "atria"
+    ],
+    "rationale": "The two upper chambers are called atria."
+   },
+   "bn": {
+    "prompt": "হৃৎপিণ্ডের উপরের দুটি প্রকোষ্ঠকে ____ বলে।",
+    "accepted": [
+     "অলিন্দ"
+    ],
+    "rationale": "উপরের দুটি প্রকোষ্ঠকে অলিন্দ বলে।"
+   }
+  },
+  {
+   "page": "9",
+   "chapter": "science",
+   "concept": "solar-system",
+   "difficulty": "easy",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "The largest planet in the solar system is ____.",
+    "accepted": [
+     "Jupiter"
+    ],
+    "rationale": "Jupiter is the largest planet."
+   },
+   "bn": {
+    "prompt": "সৌরজগতের সবচেয়ে বড় গ্রহ ____।",
+    "accepted": [
+     "বৃহস্পতি"
+    ],
+    "rationale": "বৃহস্পতি সবচেয়ে বড় গ্রহ।"
+   }
+  },
+  {
+   "page": "13",
+   "chapter": "science",
+   "concept": "circuits",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Rubber and plastic do not conduct electricity; they are ____.",
+    "accepted": [
+     "insulators",
+     "insulator"
+    ],
+    "rationale": "Rubber and plastic are insulators."
+   },
+   "bn": {
+    "prompt": "রাবার ও প্লাস্টিক বিদ্যুৎ পরিবহন করে না; এরা ____।",
+    "accepted": [
+     "অপরিবাহী"
+    ],
+    "rationale": "রাবার ও প্লাস্টিক অপরিবাহী।"
+   }
+  },
+  {
+   "page": "14",
+   "chapter": "science",
+   "concept": "germination",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "When a seed begins to grow, the process is called ____.",
+    "accepted": [
+     "germination"
+    ],
+    "rationale": "A seed beginning to grow is germination."
+   },
+   "bn": {
+    "prompt": "বীজ বাড়তে শুরু করার প্রক্রিয়াকে ____ বলে।",
+    "accepted": [
+     "অঙ্কুরোদ্গম"
+    ],
+    "rationale": "বীজ বাড়তে শুরু করলে একে অঙ্কুরোদ্গম বলে।"
+   }
+  },
+  {
+   "page": "16",
+   "chapter": "science",
+   "concept": "vitamin-c",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "A long lack of vitamin C causes a disease called ____.",
+    "accepted": [
+     "scurvy"
+    ],
+    "rationale": "A long lack of vitamin C causes scurvy."
+   },
+   "bn": {
+    "prompt": "দীর্ঘদিন ভিটামিন সি-র অভাবে ____ রোগ হয়।",
+    "accepted": [
+     "স্কার্ভি"
+    ],
+    "rationale": "দীর্ঘদিন ভিটামিন সি-র অভাবে স্কার্ভি রোগ হয়।"
+   }
+  },
+  {
+   "page": "17",
+   "chapter": "science",
+   "concept": "earthquakes",
+   "difficulty": "hard",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "The huge moving pieces of the Earth's outer layer are called tectonic ____.",
+    "accepted": [
+     "plates"
+    ],
+    "rationale": "The outer layer is broken into tectonic plates."
+   },
+   "bn": {
+    "prompt": "পৃথিবীর বাইরের স্তরের বিশাল চলমান খণ্ডগুলোকে টেকটোনিক ____ বলে।",
+    "accepted": [
+     "প্লেট"
+    ],
+    "rationale": "বাইরের স্তরের খণ্ডগুলোকে টেকটোনিক প্লেট বলে।"
+   }
+  },
+  {
+   "page": "20",
+   "chapter": "science",
+   "concept": "volcanoes",
+   "difficulty": "easy",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Magma that reaches the surface is called ____.",
+    "accepted": [
+     "lava"
+    ],
+    "rationale": "Magma that reaches the surface is called lava."
+   },
+   "bn": {
+    "prompt": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে ____ বলে।",
+    "accepted": [
+     "লাভা"
+    ],
+    "rationale": "ভূপৃষ্ঠে পৌঁছানো ম্যাগমাকে লাভা বলে।"
+   }
+  },
+  {
+   "page": "22",
+   "chapter": "science",
+   "concept": "lungs",
+   "difficulty": "easy",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Oxygen passes into the blood from tiny ____ in the lungs.",
+    "accepted": [
+     "air sacs",
+     "air sac"
+    ],
+    "rationale": "Oxygen passes from tiny air sacs into the blood."
+   },
+   "bn": {
+    "prompt": "ফুসফুসের ছোট ছোট ____ থেকে অক্সিজেন রক্তে যায়।",
+    "accepted": [
+     "বায়ুথলি"
+    ],
+    "rationale": "ছোট ছোট বায়ুথলি থেকে অক্সিজেন রক্তে যায়।"
+   }
+  },
+  {
+   "page": "24",
+   "chapter": "science",
+   "concept": "germs",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Wash hands with soap for at least ____ seconds to stop germs spreading.",
+    "accepted": [
+     "twenty",
+     "20"
+    ],
+    "rationale": "Wash hands with soap for at least twenty seconds."
+   },
+   "bn": {
+    "prompt": "জীবাণু ছড়ানো বন্ধ করতে অন্তত ____ সেকেন্ড সাবান দিয়ে হাত ধুতে হয়।",
+    "accepted": [
+     "বিশ",
+     "20"
+    ],
+    "rationale": "অন্তত বিশ সেকেন্ড সাবান দিয়ে হাত ধুতে হয়।"
+   }
+  },
+  {
+   "page": "26",
+   "chapter": "science",
+   "concept": "saving-electricity",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "____ panels turn sunlight directly into electricity.",
+    "accepted": [
+     "solar"
+    ],
+    "rationale": "Solar panels turn sunlight directly into electricity."
+   },
+   "bn": {
+    "prompt": "____ প্যানেল সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে।",
+    "accepted": [
+     "সৌর"
+    ],
+    "rationale": "সৌর প্যানেল সূর্যের আলো থেকে সরাসরি বিদ্যুৎ তৈরি করে।"
+   }
+  },
+  {
+   "page": "27",
+   "chapter": "maths",
+   "concept": "fractions",
+   "difficulty": "medium",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "1/5 + 2/5 = ____",
+    "accepted": [
+     "3/5"
+    ],
+    "rationale": "Same denominator: add the numerators and keep the denominator."
+   },
+   "bn": {
+    "prompt": "১/৫ + ২/৫ = ____",
+    "accepted": [
+     "3/5",
+     "৩/৫"
+    ],
+    "rationale": "হর একই হলে লব যোগ করতে হয়, হর একই থাকে।"
+   }
+  },
+  {
+   "page": "29",
+   "chapter": "maths",
+   "concept": "percentages",
+   "difficulty": "hard",
+   "kind": "fill_blank",
+   "en": {
+    "prompt": "Per cent means out of one ____.",
+    "accepted": [
+     "hundred",
+     "100"
+    ],
+    "rationale": "Per cent means out of one hundred."
+   },
+   "bn": {
+    "prompt": "শতকরা মানে প্রতি ____।",
+    "accepted": [
+     "একশতে",
+     "একশত",
+     "100"
+    ],
+    "rationale": "শতকরা মানে প্রতি একশতে।"
+   }
+  }
+ ],
+ "prerequisites": {
+  "percentages": [
+   "fractions"
+  ],
+  "area-perimeter": [
+   "fractions"
+  ],
+  "food-chains": [
+   "photosynthesis"
+  ],
+  "germination": [
+   "photosynthesis"
+  ],
+  "tides": [
+   "solar-system"
+  ],
+  "floods": [
+   "water-cycle"
+  ],
+  "pulley": [
+   "lever"
+  ],
+  "saving-electricity": [
+   "circuits"
+  ],
+  "volcanoes": [
+   "earthquakes"
+  ],
+  "lungs": [
+   "heart"
+  ]
+ }
 }

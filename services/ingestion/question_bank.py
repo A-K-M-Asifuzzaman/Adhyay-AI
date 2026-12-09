@@ -23,6 +23,8 @@ from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow
 BANK = Path(__file__).parent / "fixtures" / "question-bank-selfauthored.json"
 BOOKS = {"en": "demo-selfauthored-en", "bn": "demo-selfauthored-bn"}
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+TRUE = {"en": "True", "bn": "সত্য"}
+FALSE = {"en": "False", "bn": "মিথ্যা"}
 # Small numbers the pages write as words (English and Bangla), for the support check only.
 WORDS = {
     "2": ["two", "twice", "দুটি", "দুবার", "দুই"],
@@ -46,10 +48,33 @@ def supported(item: dict, lang: str, page_text: str) -> bool:
         option = norm(side["options"][side["correct"]])
         words = [w for w in option.split() if len(w) > 2] or option.split()
         return bool(words) and sum(w in page for w in words) / len(words) >= 0.5
-    if item["kind"] == "short_answer":
+    if item["kind"] in ("short_answer", "fill_blank"):
         return any(norm(a) in page for a in side["accepted"])
+    if item["kind"] == "true_false":  # the page states the fact that decides the statement
+        return norm(side["evidence"]) in page
     value = item["answer"]["value"]
     return norm(value) in page or any(w in page for w in WORDS.get(value, []))
+
+
+def candidate_problems(item: dict, lang: str, page_text: str, existing: list[str]) -> list[str]:
+    """Checks for a generated (or newly written) question before it may become a draft:
+    its answer must be on its cited page, and it must not repeat an existing question.
+    Passing makes it a "draft"; only a reviewer moves it to "developer_checked" or
+    "teacher_reviewed", and only those reach learners. No generation happens here."""
+    problems = []
+    if not supported(item, lang, page_text):
+        problems.append("answer_not_on_page")
+
+    def words(text: str) -> set[str]:
+        return set(re.findall(r"[\w\u0980-\u09ff]+", norm(text)))
+
+    mine = words(item[lang]["prompt"])
+    for other in existing:
+        theirs = words(other)
+        if len(mine & theirs) / max(1, len(mine | theirs)) >= 0.8:
+            problems.append("duplicate")
+            break
+    return problems
 
 
 def load(db: Session, bank: dict | None = None) -> dict:
@@ -93,6 +118,9 @@ def load(db: Session, bank: dict | None = None) -> dict:
             if kind == "mcq":
                 options = [{"id": "abcd"[i], "text": t} for i, t in enumerate(side["options"])]
                 correct = "abcd"[side["correct"]]
+            elif kind == "true_false":
+                options = [{"id": "true", "text": TRUE[lang]}, {"id": "false", "text": FALSE[lang]}]
+                correct = "true" if item["answer_true"] else "false"
             elif kind == "numeric":
                 spec = item["answer"]
                 answer = {
@@ -118,6 +146,7 @@ def load(db: Session, bank: dict | None = None) -> dict:
                     answer=answer,
                     rationale=side["rationale"],
                     authorship="self_authored_demo",
+                    review_status="developer_checked",
                 )
             )
             added += 1

@@ -62,9 +62,13 @@ class QuestionRow(Base):
         CheckConstraint("difficulty IN ('easy', 'medium', 'hard')", name="difficulty"),
         CheckConstraint("version >= 1", name="version"),
         CheckConstraint(
-            "(kind = 'mcq' AND correct_option_id IS NOT NULL) "
-            "OR (kind IN ('numeric', 'short_answer') AND answer IS NOT NULL)",
+            "(kind IN ('mcq', 'true_false') AND correct_option_id IS NOT NULL) "
+            "OR (kind IN ('numeric', 'short_answer', 'fill_blank') AND answer IS NOT NULL)",
             name="kind",
+        ),
+        CheckConstraint(
+            "review_status IN ('draft', 'developer_checked', 'teacher_reviewed', 'rejected')",
+            name="review_status",
         ),
     )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
@@ -77,8 +81,11 @@ class QuestionRow(Base):
     prompt: Mapped[str] = mapped_column(Text)
     options: Mapped[list] = mapped_column(JSON)
     correct_option_id: Mapped[str | None] = mapped_column(String(128))
-    # F-04: "mcq", "numeric" ({"value", "tolerance", "unit"}) or "short_answer" ({"accepted"}).
+    # F-04: "mcq", "true_false" (options), "numeric" ({"value", "tolerance", "unit"}),
+    # "short_answer" or "fill_blank" ({"accepted"}).
     kind: Mapped[str] = mapped_column(String(16), server_default="mcq")
+    # Only checked questions reach learners; drafts (e.g. generated) wait for review.
+    review_status: Mapped[str] = mapped_column(String(24), server_default="developer_checked")
     answer: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     rationale: Mapped[str] = mapped_column(Text)
     authorship: Mapped[str] = mapped_column(String(32))
@@ -105,6 +112,7 @@ class AssessmentRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     mode: Mapped[str] = mapped_column(String(16), server_default="practice")
     time_limit_seconds: Mapped[int | None] = mapped_column(Integer)
+    selection: Mapped[str] = mapped_column(String(16), server_default="random")
 
 
 class AttemptRow(Base):
@@ -208,13 +216,23 @@ def create_assessment(
         .where(
             QuestionRow.revision_id == r.id,
             QuestionRow.chapter_id.in_(scope.chapter_ids),
+            QuestionRow.review_status.in_(LEARNER_READY),
             *([] if body.difficulty == "any" else [QuestionRow.difficulty == body.difficulty]),
         )
         .order_by(QuestionRow.id)
     ).all()
     if not bank:
         raise ApiError(404, ErrorCode.not_found, "No practice questions for this scope yet.")
-    chosen = random.SystemRandom().sample(bank, min(body.item_count, len(bank)))
+    if body.selection == "random":
+        chosen = random.SystemRandom().sample(bank, min(body.item_count, len(bank)))
+        reasons = {q.id: [] for q in chosen}
+    else:
+        from services.api.learning import choose
+
+        picked = choose(db, user.uid, bank, body.item_count, body.selection)
+        if not picked:
+            raise ApiError(404, ErrorCode.not_found, "Nothing to review in this scope yet.")
+        chosen, reasons = [q for q, _ in picked], {q.id: why for q, why in picked}
     aid = str(uuid4())
     # Questions only: the answer key and rationale stay in the database until grading.
     data = {
@@ -226,7 +244,11 @@ def create_assessment(
                 "concept_id": q.concept_id,
                 "prompt": q.prompt,
                 "kind": q.kind,
-                "options": q.options if q.kind == "mcq" else [],
+                "options": q.options if q.kind in OPTION_KINDS else [],
+                "difficulty": q.difficulty,
+                # Omitted when empty, exactly as the response model serialises it, so a
+                # replay of the stored response is byte-identical.
+                **({"reasons": reasons[q.id]} if reasons[q.id] else {}),
                 **(
                     {"unit": q.answer["unit"]}
                     if q.kind == "numeric" and q.answer.get("unit")
@@ -238,6 +260,7 @@ def create_assessment(
             for q in chosen
         ],
         "use": "timed_exam" if body.mode == "exam" else "formative",
+        "selection": body.selection,
     }
     limit = body.time_limit_minutes * 60 if body.mode == "exam" else None
     if limit is not None:
@@ -256,6 +279,7 @@ def create_assessment(
             created_at=now(),
             mode=body.mode,
             time_limit_seconds=limit,
+            selection=body.selection,
         )
     )
     db.flush()
@@ -307,6 +331,8 @@ def get_attempt(request: Request, user: User, db: DB, attempt_id: Id):
 
 
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+OPTION_KINDS = ("mcq", "true_false")
+LEARNER_READY = ("developer_checked", "teacher_reviewed")
 EXAM_GRACE = timedelta(seconds=30)  # network and clock slack after the countdown ends
 
 
@@ -337,7 +363,10 @@ def typed_correct(q, given: str) -> bool:
         return value is not None and abs(value - expected) <= Fraction(q.answer["tolerance"])
     answer = phrase(given)
     accepted = [phrase(a) for a in q.answer["accepted"]]
+    if q.kind == "fill_blank":  # exact after normalization: the blank has one textbook term
+        return answer in accepted
     # Exact after normalization, or one small slip in a longer word (spelling, not meaning).
+    # This is typo tolerance, not semantic grading: a correct paraphrase is marked wrong.
     return answer in accepted or any(
         len(a) >= 5 and SequenceMatcher(None, answer, a).ratio() >= 0.85 for a in accepted
     )
@@ -347,7 +376,7 @@ def expected_text(q) -> str | None:
     if q.kind == "numeric":
         unit = q.answer.get("unit")
         return f"{q.answer['value']} {unit}".strip() if unit else q.answer["value"]
-    if q.kind == "short_answer":
+    if q.kind in ("short_answer", "fill_blank"):
         return q.answer["accepted"][0]
     return None
 
@@ -365,14 +394,14 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
         q = questions.get(selection.question_id)
         fits = q is not None and (
             selection.option_id in {o["id"] for o in q.options}
-            if q.kind == "mcq"
+            if q.kind in OPTION_KINDS
             else (selection.value if q.kind == "numeric" else selection.text) is not None
         )
         if not fits:
             raise ApiError(
                 422, ErrorCode.validation_error, "Answer does not belong to this attempt."
             )
-        if q.kind == "mcq":
+        if q.kind in OPTION_KINDS:
             chosen[q.id] = selection.option_id
         else:
             typed[q.id] = selection.value if q.kind == "numeric" else selection.text
@@ -391,7 +420,7 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
                 503, ErrorCode.dependency_unavailable, "Question evidence could not be verified."
             ) from None
         selected, given = chosen.get(qid), typed.get(qid)
-        if q.kind == "mcq":
+        if q.kind in OPTION_KINDS:
             correct = selected == q.correct_option_id
         else:
             correct = given is not None and typed_correct(q, given)
@@ -400,11 +429,12 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
             "selected_option_id": selected,
             "correct_option_id": q.correct_option_id,
             "kind": q.kind,
+            "concept_id": q.concept_id,
             "correct": correct,
             "rationale": q.rationale,
             "citations": [citation.model_dump(mode="json")],
         }
-        if q.kind != "mcq":
+        if q.kind not in OPTION_KINDS:
             item |= {"given": given, "expected": expected_text(q)}
             if given is None:
                 del item["given"]
@@ -450,6 +480,9 @@ def submit_attempt(
         if now() > deadline + EXAM_GRACE:
             raise ApiError(409, ErrorCode.conflict, "The exam time is over.")
     result = envelope(request, grade(db, attempt, body))
+    from services.api.learning import observe
+
+    observe(db, user.uid, attempt, assessment, result["data"]["items"])  # BKT update (F-05)
     attempt.state = "submitted"
     attempt.result = result
     attempt.correct_count = result["data"]["correct_count"]
@@ -515,6 +548,8 @@ def summaries(db, rows: list[tuple[AttemptRow, AssessmentRow]]) -> list[dict]:
             "total_count": a.total_count,
             "created_at": stamp(a.created_at),
             "submitted_at": stamp(a.submitted_at),
+            "use": "timed_exam" if s.mode == "exam" else "formative",
+            "selection": s.selection,
         }
         for a, s in rows
     ]

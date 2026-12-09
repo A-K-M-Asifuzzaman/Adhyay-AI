@@ -201,11 +201,91 @@ OPERATIONS = [
     ),
     Operation(
         "get",
-        "/v1/learning/study-plan",
-        "getStudyPlan",
-        s.Envelope[s.Page[s.StudyPlanItem]],
-        "study-plan",
+        "/v1/learning/recommendations",
+        "getRecommendations",
+        s.Envelope[s.Page[s.Recommendation]],
+        "recommendations",
         paginated=True,
+    ),
+    Operation(
+        "get", "/v1/learning/analytics", "getAnalytics", s.Envelope[s.Analytics], "analytics"
+    ),
+    Operation(
+        "get", "/v1/learning/study-plan", "getStudyPlan", s.Envelope[s.StudyPlan], "study-plan"
+    ),
+    Operation(
+        "post",
+        "/v1/learning/study-plan",
+        "createStudyPlan",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+        s.StudyPlanCreate,
+        201,
+    ),
+    Operation(
+        "post",
+        "/v1/learning/study-plan/recalculate",
+        "recalculateStudyPlan",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+    ),
+    Operation(
+        "patch",
+        "/v1/learning/study-plan/activities/{activity_id}",
+        "updateStudyActivity",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+        s.StudyActivityPatch,
+    ),
+    Operation("get", "/v1/notes", "listNotes", s.Envelope[s.Page[s.Note]], "notes", paginated=True),
+    Operation("post", "/v1/notes", "createNote", s.Envelope[s.Note], "note", s.NoteCreate, 201),
+    Operation(
+        "patch", "/v1/notes/{note_id}", "updateNote", s.Envelope[s.Note], "note", s.NotePatch
+    ),
+    Operation("delete", "/v1/notes/{note_id}", "deleteNote", s.Envelope[s.Deleted], "deleted"),
+    Operation(
+        "get",
+        "/v1/flashcards/decks",
+        "listDecks",
+        s.Envelope[s.Page[s.Deck]],
+        "decks",
+        paginated=True,
+    ),
+    Operation(
+        "post", "/v1/flashcards/decks", "createDeck", s.Envelope[s.Deck], "deck", s.DeckCreate, 201
+    ),
+    Operation(
+        "post", "/v1/flashcards/cards", "createCard", s.Envelope[s.Card], "card", s.CardCreate, 201
+    ),
+    Operation(
+        "patch",
+        "/v1/flashcards/cards/{card_id}",
+        "updateCard",
+        s.Envelope[s.Card],
+        "card",
+        s.CardPatch,
+    ),
+    Operation(
+        "delete", "/v1/flashcards/cards/{card_id}", "deleteCard", s.Envelope[s.Deleted], "deleted"
+    ),
+    Operation(
+        "get", "/v1/flashcards/queue", "getReviewQueue", s.Envelope[s.ReviewQueue], "review-queue"
+    ),
+    Operation(
+        "post",
+        "/v1/flashcards/cards/{card_id}/reviews",
+        "reviewCard",
+        s.Envelope[s.Card],
+        "card",
+        s.ReviewCreate,
+    ),
+    Operation(
+        "post",
+        "/v1/flashcards/from-mistakes",
+        "cardsFromMistakes",
+        s.Envelope[s.MistakeCards],
+        "mistake-cards",
+        s.MistakeCardsRequest,
     ),
     Operation(
         "post",
@@ -242,6 +322,14 @@ OPERATIONS = [
         s.Envelope[s.PhotoText],
         "photo-text",
         s.PhotoTextRequest,
+    ),
+    Operation(
+        "post",
+        "/v1/photo/vision",
+        "readPhotoVision",
+        s.Envelope[s.PhotoText],
+        "photo-vision",
+        s.PhotoVisionRequest,
     ),
 ]
 
@@ -333,6 +421,23 @@ def document():
                         "in": "query",
                         "required": True,
                         "schema": {"type": "string", "minLength": 2, "maxLength": 120},
+                    },
+                ]
+            )
+        if op.name == "listNotes":
+            parameters.extend(
+                [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "string", "maxLength": 100},
+                    },
+                    {
+                        "name": "chapter_id",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "string", "maxLength": 128},
                     },
                 ]
             )

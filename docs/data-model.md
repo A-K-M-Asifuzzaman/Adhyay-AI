@@ -17,6 +17,44 @@ erDiagram
         numeric charged_usd
         string state
     }
+    flashcard_decks {
+        string id PK
+        string owner_uid
+        string title
+        string revision_id FK
+        string chapter_id
+        datetime created_at
+    }
+    flashcard_reviews {
+        integer id PK
+        string card_id FK
+        string owner_uid
+        integer rating
+        datetime reviewed_at
+        float elapsed_days
+        float scheduled_days
+        float stability
+        float difficulty
+        integer duration_ms
+    }
+    flashcards {
+        string id PK
+        string deck_id FK
+        string owner_uid
+        text front
+        text back
+        string concept_id
+        string page_id FK
+        string source
+        string state
+        float stability
+        float difficulty
+        integer reps
+        integer lapses
+        datetime due
+        datetime last_review
+        datetime created_at
+    }
     grades {
         string id PK
         smallinteger numeric_grade
@@ -29,6 +67,31 @@ erDiagram
         integer quote_chars
         datetime issued_at
     }
+    knowledge_events {
+        integer id PK
+        string owner_uid
+        string attempt_id FK
+        string question_id FK
+        string revision_id
+        string chapter_id
+        string concept_id
+        string kind
+        string difficulty
+        boolean correct
+        float p_before
+        float p_after
+        datetime created_at
+    }
+    knowledge_states {
+        string owner_uid PK
+        string revision_id PK,FK
+        string concept_id PK
+        string chapter_id
+        float p_mastery
+        integer answers
+        integer correct
+        datetime updated_at
+    }
     learning_events {
         string owner_uid PK
         string event_id PK
@@ -37,6 +100,17 @@ erDiagram
         string revision_id FK
         string chapter_id FK
         datetime created_at
+    }
+    notes {
+        string id PK
+        string owner_uid
+        string revision_id FK
+        string chapter_id
+        string page_id FK
+        text quote
+        text body
+        datetime created_at
+        datetime updated_at
     }
     practice_answers {
         string attempt_id PK,FK
@@ -57,6 +131,7 @@ erDiagram
         datetime created_at
         string mode
         integer time_limit_seconds
+        string selection
     }
     practice_attempts {
         string id PK
@@ -86,6 +161,7 @@ erDiagram
         json options
         string correct_option_id
         string kind
+        string review_status
         json answer
         text rationale
         string authorship
@@ -191,6 +267,33 @@ erDiagram
         boolean approved
         string technical_status
     }
+    study_activities {
+        string id PK
+        string plan_id FK
+        string owner_uid
+        date day
+        integer position
+        string kind
+        string chapter_id
+        string concept_id
+        integer minutes
+        string status
+        string reason_code
+        datetime updated_at
+        text note
+    }
+    study_plans {
+        string id PK
+        string owner_uid
+        string revision_id FK
+        json chapter_ids
+        date exam_date
+        integer daily_minutes
+        json weekday_minutes
+        integer unscheduled_minutes
+        datetime generated_at
+        boolean active
+    }
     tutor_sessions {
         string id PK
         string owner_uid
@@ -212,8 +315,17 @@ erDiagram
         json usage
         datetime created_at
     }
+    source_revisions ||--o{ flashcard_decks : "revision_id"
+    flashcards ||--o{ flashcard_reviews : "card_id"
+    flashcard_decks ||--o{ flashcards : "deck_id"
+    source_pages ||--o{ flashcards : "page_id"
     tutor_turns ||--o{ issued_citations : "turn_id"
+    practice_attempts ||--o{ knowledge_events : "attempt_id"
+    practice_questions ||--o{ knowledge_events : "question_id"
+    source_revisions ||--o{ knowledge_states : "revision_id"
     source_chapters ||--o{ learning_events : "chapter_id, revision_id"
+    source_pages ||--o{ notes : "page_id"
+    source_revisions ||--o{ notes : "revision_id"
     practice_attempts ||--o{ practice_answers : "attempt_id"
     practice_questions ||--o{ practice_answers : "question_id"
     source_revisions ||--o{ practice_assessments : "revision_id"
@@ -228,6 +340,8 @@ erDiagram
     source_revisions ||--o{ source_pages : "revision_id"
     source_revisions ||--o{ source_reviews : "revision_id"
     grades ||--o{ source_revisions : "grade_id"
+    study_plans ||--o{ study_activities : "plan_id"
+    source_revisions ||--o{ study_plans : "revision_id"
     source_revisions ||--o{ tutor_sessions : "revision_id"
     tutor_sessions ||--o{ tutor_turns : "session_id"
 ```

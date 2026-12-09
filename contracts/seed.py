@@ -224,14 +224,50 @@ DATA = {
     "mastery": page(
         {
             "concept_id": "mock-concept",
-            "evidence_status": "no_evidence",
-            "observed_attempts": 0,
-            "estimate": None,
-            "evidence_attempt_ids": [],
-            "policy_version": "beta-binomial-v1",
+            "revision_id": "mock-revision",
+            "chapter_id": "mock-chapter",
+            "estimate": 0.25,
+            "observed_answers": 0,
+            "correct_answers": 0,
+            "label": "insufficient_data",
+            "last_practised_at": None,
+            "policy_version": "bkt-uncalibrated-v1",
         }
     ),
-    "study-plan": page(),
+    "recommendations": page(
+        {
+            "kind": "practice",
+            "reason_code": "insufficient_data",
+            "concept_id": "mock-concept",
+            "revision_id": "mock-revision",
+            "chapter_id": "mock-chapter",
+            "estimate": None,
+            "evidence": {"answers": 0, "needed": 3},
+        }
+    ),
+    "study-plan": {
+        "id": "mock-plan",
+        "revision_id": "mock-revision",
+        "chapter_ids": ["mock-chapter"],
+        "exam_date": "2026-02-01",
+        "daily_minutes": 60,
+        "weekday_minutes": None,
+        "activities": [
+            {
+                "id": "mock-activity",
+                "day": "2026-01-02",
+                "kind": "learn",
+                "chapter_id": "mock-chapter",
+                "concept_id": "mock-concept",
+                "minutes": 15,
+                "status": "planned",
+                "reason_code": "not_read_yet",
+            }
+        ],
+        "unscheduled_minutes": 0,
+        "generated_at": "2026-01-01T00:00:00+00:00",
+        "policy_version": "greedy-constrained-v1",
+    },
     "upload": {
         "upload_id": "mock-upload",
         "upload_url": "https://example.invalid/mock-upload-disabled",
@@ -243,6 +279,77 @@ DATA = {
     "feedback": {"id": "mock-feedback", "accepted": True},
 }
 # One complete synthetic revision, assembled from the single-record examples above.
+NOTE = {
+    "id": "mock-note-0001",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "chapter_title": "Synthetic chapter",
+    "page_id": "mock-page",
+    "printed_page_label": None,
+    "quote": QUOTE,
+    "body": "Remember the marker.",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+}
+CARD = {
+    "id": "mock-card-0001",
+    "deck_id": "mock-deck-0001",
+    "front": "What is the fixture marker?",
+    "back": "BLUE",
+    "concept_id": "mock-concept",
+    "page_id": "mock-page",
+    "source": "learner",
+    "state": "new",
+    "due": "2026-01-01T00:00:00+00:00",
+    "stability": None,
+    "difficulty": None,
+    "reps": 0,
+    "lapses": 0,
+    "weak_concept": False,
+}
+DECK = {
+    "id": "mock-deck-0001",
+    "title": "Synthetic deck",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "card_count": 1,
+    "due_count": 1,
+}
+DATA["note"] = NOTE
+DATA["notes"] = page(NOTE)
+DATA["deleted"] = {"id": "mock-note-0001", "deleted": True}
+DATA["deck"] = DECK
+DATA["decks"] = page(DECK)
+DATA["card"] = CARD
+DATA["review-queue"] = {
+    "cards": [CARD],
+    "due_count": 1,
+    "new_count": 1,
+    "reviewed_today": 0,
+    "policy_version": "fsrs-4.5-default",
+}
+DATA["mistake-cards"] = {"deck_id": "mistakes-mock", "created": 1, "existing": 0}
+DATA["analytics"] = {
+    "practice_minutes": 0,
+    "review_minutes": 0,
+    "chapters_completed": 0,
+    "answered": 0,
+    "correct": 0,
+    "by_kind": {},
+    "attempts": [],
+    "mastery": [],
+    "weekly": [{"week_start": "2026-01-05", "answered": 0, "correct": 0}],
+    "next_activity": None,
+    "reading_time_measured": False,
+}
+DATA["photo-vision"] = {
+    "text": "2x + 3 = 11",
+    "lines": ["2x + 3 = 11"],
+    "languages": "bn+en",
+    "mean_confidence": None,
+    "engine": "openai_vision",
+    "low_confidence": False,
+}
 DATA["math-solution"] = {
     "kind": "linear_equation",
     "problem": "2x + 3 = 11",
@@ -293,6 +400,37 @@ REQUESTS = {
     },
     "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
     "solveMath": {"problem": "2x + 3 = 11", "language": "en"},
+    "createStudyPlan": {
+        "revision_id": "mock-revision",
+        "chapter_ids": ["mock-chapter"],
+        "exam_date": "2026-02-01",
+        "daily_minutes": 60,
+    },
+    "updateStudyActivity": {"status": "done"},
+    "createNote": {
+        "id": "mock-note-0001",
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+        "page_id": "mock-page",
+        "quote": QUOTE,
+        "body": "Remember the marker.",
+    },
+    "updateNote": {"body": "Remember the marker is BLUE."},
+    "createDeck": {"id": "mock-deck-0001", "title": "Synthetic deck"},
+    "createCard": {
+        "id": "mock-card-0001",
+        "deck_id": "mock-deck-0001",
+        "front": "What is the fixture marker?",
+        "back": "BLUE",
+    },
+    "updateCard": {"back": "BLUE (synthetic)"},
+    "reviewCard": {"rating": 3, "duration_ms": 4000},
+    "cardsFromMistakes": {"revision_id": "mock-revision"},
+    "readPhotoVision": {
+        "image_base64": "iVBORw0KGgo=",
+        "content_type": "image/png",
+        "consent_external_processing": True,
+    },
     "readPhotoText": {
         "image_base64": "iVBORw0KGgo=",
         "content_type": "image/png",

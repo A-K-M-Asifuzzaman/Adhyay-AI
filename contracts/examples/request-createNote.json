@@ -1,0 +1,8 @@
+{
+  "id": "mock-note-0001",
+  "revision_id": "mock-revision",
+  "chapter_id": "mock-chapter",
+  "page_id": "mock-page",
+  "quote": "The fixture marker is BLUE.",
+  "body": "Remember the marker."
+}

@@ -133,8 +133,93 @@
       "status": "mock"
     },
     {
+      "fixture": "recommendations.json",
+      "operation": "getRecommendations",
+      "status": "mock"
+    },
+    {
+      "fixture": "analytics.json",
+      "operation": "getAnalytics",
+      "status": "mock"
+    },
+    {
       "fixture": "study-plan.json",
       "operation": "getStudyPlan",
+      "status": "mock"
+    },
+    {
+      "fixture": "study-plan.json",
+      "operation": "createStudyPlan",
+      "status": "mock"
+    },
+    {
+      "fixture": "study-plan.json",
+      "operation": "recalculateStudyPlan",
+      "status": "mock"
+    },
+    {
+      "fixture": "study-plan.json",
+      "operation": "updateStudyActivity",
+      "status": "mock"
+    },
+    {
+      "fixture": "notes.json",
+      "operation": "listNotes",
+      "status": "mock"
+    },
+    {
+      "fixture": "note.json",
+      "operation": "createNote",
+      "status": "mock"
+    },
+    {
+      "fixture": "note.json",
+      "operation": "updateNote",
+      "status": "mock"
+    },
+    {
+      "fixture": "deleted.json",
+      "operation": "deleteNote",
+      "status": "mock"
+    },
+    {
+      "fixture": "decks.json",
+      "operation": "listDecks",
+      "status": "mock"
+    },
+    {
+      "fixture": "deck.json",
+      "operation": "createDeck",
+      "status": "mock"
+    },
+    {
+      "fixture": "card.json",
+      "operation": "createCard",
+      "status": "mock"
+    },
+    {
+      "fixture": "card.json",
+      "operation": "updateCard",
+      "status": "mock"
+    },
+    {
+      "fixture": "deleted.json",
+      "operation": "deleteCard",
+      "status": "mock"
+    },
+    {
+      "fixture": "review-queue.json",
+      "operation": "getReviewQueue",
+      "status": "mock"
+    },
+    {
+      "fixture": "card.json",
+      "operation": "reviewCard",
+      "status": "mock"
+    },
+    {
+      "fixture": "mistake-cards.json",
+      "operation": "cardsFromMistakes",
       "status": "mock"
     },
     {
@@ -155,6 +240,11 @@
     {
       "fixture": "photo-text.json",
       "operation": "readPhotoText",
+      "status": "mock"
+    },
+    {
+      "fixture": "photo-vision.json",
+      "operation": "readPhotoVision",
       "status": "mock"
     }
   ]

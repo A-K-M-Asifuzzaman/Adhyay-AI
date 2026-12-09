@@ -20,7 +20,7 @@ from fastapi.concurrency import run_in_threadpool
 from services.api.math_solver import MathInputError, solve
 from services.api.requests import User
 from services.api.responses import ApiError, envelope
-from services.api.schemas import ErrorCode, MathSolveRequest, PhotoTextRequest
+from services.api.schemas import ErrorCode, MathSolveRequest, PhotoTextRequest, PhotoVisionRequest
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 OCR_LANGUAGES = {"bn+en": "ben+eng", "bn": "ben", "en": "eng"}
@@ -131,8 +131,98 @@ async def read_photo_text(request: Request, user: User, body: PhotoTextRequest):
             "lines": lines,
             "languages": body.languages,
             "mean_confidence": confidence,
+            "engine": "local_ocr",
+            # The F-03 vision study's frozen fallback rule (docs/v2/f03/vision-acceptance.json).
+            "low_confidence": confidence is None or confidence < 80 or not lines,
         },
     )
 
 
-HANDLERS = dict(solveMath=solve_math, readPhotoText=read_photo_text)
+VISION_PROMPT = (
+    "Transcribe the question in this photo exactly as written: keep Bangla and English "
+    "script, digits, mathematical symbols and line breaks. Include table cells row by row, "
+    "separated by ' | '. Ignore partly cut-off lines at the edges. Do not answer, solve or "
+    "explain. Output only the transcription."
+)
+VISION_PER_LEARNER_PER_DAY = 10
+
+
+class PhotoVision:
+    """OpenAI vision transcription of one learner photo, only after weak local OCR and only
+    with the learner's consent (route below). Disabled unless the deployment activates it.
+    The study's settings (reasoning "low"), with more output room: in the F-03 study 2 of 60
+    replies were cut off at 400 output tokens by reasoning."""
+
+    URL = "https://api.openai.com/v1/responses"
+
+    def __init__(self, key: str, model: str, budget, client=None):
+        import httpx
+
+        self.key, self.model, self.budget = key, model, budget
+        self.client = client or httpx.AsyncClient(timeout=30)
+        self.used: dict[tuple[str, str], int] = {}  # ponytail: per process; shared store at scale
+
+    async def transcribe(self, uid: str, image: bytes, content_type: str) -> str:
+        from datetime import date
+
+        from services.api.openai_tutor import output_text
+
+        key = (uid, date.today().isoformat())
+        if self.used.get(key, 0) >= VISION_PER_LEARNER_PER_DAY:
+            raise ApiError(429, ErrorCode.quota_exceeded, "Daily photo limit reached.")
+        self.used[key] = self.used.get(key, 0) + 1
+        data = base64.b64encode(image).decode()
+        request = {
+            "model": self.model, "store": False, "max_output_tokens": 1000,
+            "reasoning": {"effort": "low"},
+            "input": [{"role": "user", "content": [
+                {"type": "input_text", "text": VISION_PROMPT},
+                {"type": "input_image", "image_url": f"data:{content_type};base64,{data}",
+                 "detail": "high"}]}],
+        }  # fmt: skip
+        # Worst case for a 2048 px photo at detail=high: 2,500 patches x 1.2, plus the prompt.
+        with self.budget.charge(self.model, 3000 + 400, 1000) as settle:
+            r = await self.client.post(
+                self.URL, headers={"Authorization": f"Bearer {self.key}"}, json=request
+            )
+            r.raise_for_status()
+            body = r.json()
+            settle(body["usage"]["input_tokens"], body["usage"]["output_tokens"])
+        return output_text(body).strip()
+
+
+async def read_photo_vision(request: Request, user: User, body: PhotoVisionRequest):
+    vision = getattr(request.app.state, "photo_vision", None)
+    if vision is None:
+        raise ApiError(
+            503, ErrorCode.capability_disabled, "Sending photos to an AI service is not enabled."
+        )
+    try:
+        image = base64.b64decode(body.image_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise ApiError(422, ErrorCode.validation_error, "The photo could not be read.") from None
+    if not image.startswith(MAGIC[body.content_type]) or len(image) > MAX_IMAGE_BYTES:
+        raise ApiError(422, ErrorCode.validation_error, "Send a PNG or JPEG photo up to 5 MB.")
+    import httpx
+
+    from services.api.openai_tutor import BudgetExceeded
+
+    try:
+        text = await vision.transcribe(user.uid, image, body.content_type)
+    except BudgetExceeded:
+        raise ApiError(429, ErrorCode.quota_exceeded, "Photo reading budget reached.") from None
+    except (httpx.HTTPError, KeyError, ValueError):
+        raise ApiError(
+            503, ErrorCode.dependency_unavailable, "The photo could not be read."
+        ) from None
+    lines = [x for x in text.splitlines() if x.strip()]
+    return envelope(
+        request,
+        {"text": "\n".join(lines), "lines": lines, "languages": "bn+en", "mean_confidence": None,
+         "engine": "openai_vision", "low_confidence": not lines},
+    )  # fmt: skip
+
+
+HANDLERS = dict(
+    solveMath=solve_math, readPhotoText=read_photo_text, readPhotoVision=read_photo_vision
+)

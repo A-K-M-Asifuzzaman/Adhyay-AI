@@ -1,0 +1,13 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "id": "mock-deck-0001",
+    "title": "Synthetic deck",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "card_count": 1,
+    "due_count": 1
+  }
+}

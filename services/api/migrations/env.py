@@ -3,7 +3,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine
 
-from services.api import ai_ledger, catalog, openai_tutor, practice, progress, rights, sources  # noqa: F401  (registers tables on Base.metadata)
+# Importing the modules registers their tables on Base.metadata.
+from services.api import ai_ledger, catalog, learning, openai_tutor, practice  # noqa: F401
+from services.api import progress, revision, rights, sources  # noqa: F401
 from services.api.db import Base
 from services.api.settings import Settings
 

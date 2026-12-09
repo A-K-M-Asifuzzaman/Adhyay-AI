@@ -1,0 +1,22 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "kind": "practice",
+        "reason_code": "insufficient_data",
+        "concept_id": "mock-concept",
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+        "estimate": null,
+        "evidence": {
+          "answers": 0,
+          "needed": 3
+        }
+      }
+    ],
+    "next_cursor": null
+  }
+}

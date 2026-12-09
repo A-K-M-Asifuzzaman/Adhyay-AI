@@ -8,6 +8,8 @@
       "2x + 3 = 11"
     ],
     "languages": "bn+en",
-    "mean_confidence": 91.0
+    "mean_confidence": 91.0,
+    "engine": "local_ocr",
+    "low_confidence": false
   }
 }

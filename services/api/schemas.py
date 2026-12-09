@@ -412,6 +412,9 @@ class AssessmentCreate(Wire):
     # F-04: a timed exam is graded like practice, but the server refuses a late submission.
     mode: Literal["practice", "exam"] = "practice"
     time_limit_minutes: Annotated[int, Field(ge=1, le=120)] | None = None
+    # F-05: how questions are chosen. "adaptive" uses the learner's mastery estimates,
+    # "weak" only their weakest concepts, "mistakes" only questions they last got wrong.
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
 
     @model_validator(mode="after")
     def exam_has_a_time_limit(self):
@@ -429,9 +432,17 @@ class Question(Wire):
     id: Id
     concept_id: Id
     prompt: Text
-    # F-04: "numeric" and "short_answer" questions are answered by typing; no options.
-    kind: Literal["mcq", "numeric", "short_answer"] = "mcq"
+    # F-04: "numeric", "short_answer" and "fill_blank" are typed; "true_false" has two options.
+    kind: Literal["mcq", "true_false", "numeric", "short_answer", "fill_blank"] = "mcq"
     options: Annotated[list[Option], Field(max_length=4)]
+    difficulty: Literal["easy", "medium", "hard"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    # Why an adaptive selection chose this question (F-05), as stable codes.
+    reasons: list[
+        Literal["low_mastery", "not_practised", "previous_mistake", "difficulty_match",
+                "prerequisite", "random"]
+    ] = Field(default_factory=list, exclude_if=lambda value: not value)  # fmt: skip
     unit: Annotated[str, Field(max_length=40)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -442,10 +453,9 @@ class Question(Wire):
     def options_match_kind(self):
         if len({x.id for x in self.options}) != len(self.options):
             raise ValueError("option IDs must be unique")
-        if (self.kind == "mcq") != (len(self.options) == 4) or (
-            self.kind != "mcq" and self.options
-        ):
-            raise ValueError("a multiple-choice question has four options; others have none")
+        expected = {"mcq": 4, "true_false": 2}.get(self.kind, 0)
+        if len(self.options) != expected:
+            raise ValueError("four options for multiple choice, two for true/false, else none")
         return self
 
 
@@ -454,6 +464,7 @@ class Assessment(Wire):
     scope: Scope
     questions: Annotated[list[Question], Field(min_length=1, max_length=20)]
     use: Literal["formative", "timed_exam"]
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
     time_limit_seconds: Annotated[int, Field(ge=60, le=7200)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -497,7 +508,8 @@ class ItemResult(Wire):
     question_id: Id
     selected_option_id: Id | None
     correct_option_id: Id | None
-    kind: Literal["mcq", "numeric", "short_answer"] = "mcq"
+    kind: Literal["mcq", "true_false", "numeric", "short_answer", "fill_blank"] = "mcq"
+    concept_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
     given: str | None = Field(default=None, exclude_if=lambda value: value is None)
     expected: str | None = Field(default=None, exclude_if=lambda value: value is None)
     correct: bool
@@ -543,6 +555,8 @@ class AttemptSummary(Wire):
     total_count: Annotated[int, Field(ge=1)]
     created_at: str
     submitted_at: str | None
+    use: Literal["formative", "timed_exam"] = "formative"
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
 
 
 class LearningEventCreate(Wire):
@@ -594,21 +608,211 @@ class Progress(Wire):
     policy_version: Literal["latest-attempt-below-60pct-v1"]
 
 
+Date = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+MasteryLabel = Literal["insufficient_data", "needs_practice", "developing", "secure"]
+
+
 class MasteryItem(Wire):
+    """Bayesian Knowledge Tracing estimate for one concept, from this learner's own graded
+    answers. Parameters are interpretable defaults, not yet calibrated on learner data."""
+
     concept_id: Id
-    evidence_status: Literal["mock", "no_evidence", "observed"]
-    observed_attempts: Annotated[int, Field(ge=0)]
+    revision_id: Id
+    chapter_id: Id
+    estimate: Annotated[float, Field(ge=0, le=1)]
+    observed_answers: Annotated[int, Field(ge=0)]
+    correct_answers: Annotated[int, Field(ge=0)]
+    label: MasteryLabel
+    last_practised_at: str | None
+    policy_version: Literal["bkt-uncalibrated-v1"]
+
+
+class Recommendation(Wire):
+    kind: Literal["practice", "review_mistakes", "flashcards", "read", "study_plan", "mock_exam"]
+    reason_code: Literal[
+        "weak_concept",
+        "insufficient_data",
+        "recent_mistakes",
+        "cards_due",
+        "continue_reading",
+        "planned_today",
+        "exam_soon",
+        "all_secure",
+    ]
+    concept_id: Id | None
+    revision_id: Id | None
+    chapter_id: Id | None
     estimate: Annotated[float, Field(ge=0, le=1)] | None
-    evidence_attempt_ids: list[Id]
-    policy_version: Literal["beta-binomial-v1"]
+    evidence: dict[str, int]
 
 
-class StudyPlanItem(Wire):
-    concept_id: Id
-    reason: Text
-    evidence_attempt_ids: list[Id]
-    recommended_section_id: Id | None
-    due_date: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None
+class StudyPlanCreate(Wire):
+    revision_id: Id
+    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=20)]
+    exam_date: Date
+    daily_minutes: Annotated[int, Field(ge=15, le=480)]
+    # Optional per-weekday override (Monday first); 0 means no study that day.
+    weekday_minutes: Annotated[list[Annotated[int, Field(ge=0, le=480)]], Field(min_length=7, max_length=7)] | None = None  # fmt: skip
+
+
+class StudyActivity(Wire):
+    id: Id
+    day: Date
+    kind: Literal["learn", "practice", "revise", "mock_exam"]
+    chapter_id: Id
+    concept_id: Id | None
+    minutes: Annotated[int, Field(ge=5, le=240)]
+    status: Literal["planned", "done", "skipped"]
+    reason_code: Literal[
+        "not_read_yet",
+        "low_mastery",
+        "insufficient_data",
+        "spaced_review",
+        "exam_rehearsal",
+        "rescheduled",
+        "flashcards_due",
+    ]
+
+
+class StudyPlan(Wire):
+    id: Id
+    revision_id: Id
+    chapter_ids: list[Id]
+    exam_date: Date
+    daily_minutes: int
+    weekday_minutes: list[int] | None
+    activities: list[StudyActivity]
+    unscheduled_minutes: Annotated[int, Field(ge=0)]
+    generated_at: str
+    policy_version: Literal["greedy-constrained-v1"]
+
+
+class StudyActivityPatch(Wire):
+    status: Literal["planned", "done", "skipped"] | None = None
+    day: Date | None = None
+
+
+class AccuracyPoint(Wire):
+    week_start: Date
+    answered: Annotated[int, Field(ge=0)]
+    correct: Annotated[int, Field(ge=0)]
+
+
+class Analytics(Wire):
+    """Computed from this learner's recorded activity only; nothing is estimated or filled in."""
+
+    practice_minutes: Annotated[int, Field(ge=0)]
+    review_minutes: Annotated[int, Field(ge=0)]
+    chapters_completed: Annotated[int, Field(ge=0)]
+    answered: Annotated[int, Field(ge=0)]
+    correct: Annotated[int, Field(ge=0)]
+    by_kind: dict[str, list[int]]
+    attempts: list[AttemptSummary]
+    mastery: list[MasteryItem]
+    weekly: list[AccuracyPoint]
+    next_activity: Recommendation | None
+    reading_time_measured: Literal[False]
+
+
+class NoteCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    revision_id: Id
+    chapter_id: Id
+    page_id: Id | None = None
+    quote: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    body: Annotated[str, Field(max_length=4000)] = ""
+
+
+class NotePatch(Wire):
+    body: Annotated[str, Field(max_length=4000)]
+
+
+class Note(Wire):
+    id: Id
+    revision_id: Id
+    chapter_id: Id
+    chapter_title: str
+    page_id: Id | None
+    printed_page_label: str | None
+    quote: str | None
+    body: str
+    created_at: str
+    updated_at: str
+
+
+class Deleted(Wire):
+    id: Id
+    deleted: Literal[True]
+
+
+class DeckCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+    revision_id: Id | None = None
+    chapter_id: Id | None = None
+
+
+class Deck(Wire):
+    id: Id
+    title: str
+    revision_id: Id | None
+    chapter_id: Id | None
+    card_count: Annotated[int, Field(ge=0)]
+    due_count: Annotated[int, Field(ge=0)]
+
+
+class CardCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    deck_id: Id
+    front: Annotated[str, Field(min_length=1, max_length=1000)]
+    back: Annotated[str, Field(min_length=1, max_length=2000)]
+    concept_id: Id | None = None
+    page_id: Id | None = None
+
+
+class CardPatch(Wire):
+    front: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    back: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+
+
+class Card(Wire):
+    id: Id
+    deck_id: Id
+    front: str
+    back: str
+    concept_id: Id | None
+    page_id: Id | None
+    source: Literal["learner", "mistake"]
+    state: Literal["new", "learning", "review", "relearning"]
+    due: str
+    stability: float | None
+    difficulty: float | None
+    reps: Annotated[int, Field(ge=0)]
+    lapses: Annotated[int, Field(ge=0)]
+    weak_concept: bool = False
+
+
+class ReviewCreate(Wire):
+    rating: Literal[1, 2, 3, 4]  # Again, Hard, Good, Easy
+    duration_ms: Annotated[int, Field(ge=0, le=600000)] = 0
+
+
+class ReviewQueue(Wire):
+    cards: list[Card]
+    due_count: Annotated[int, Field(ge=0)]
+    new_count: Annotated[int, Field(ge=0)]
+    reviewed_today: Annotated[int, Field(ge=0)]
+    policy_version: Literal["fsrs-4.5-default"]
+
+
+class MistakeCards(Wire):
+    deck_id: Id
+    created: Annotated[int, Field(ge=0)]
+    existing: Annotated[int, Field(ge=0)]
+
+
+class MistakeCardsRequest(Wire):
+    revision_id: Id
 
 
 class UploadRequest(Wire):
@@ -648,11 +852,23 @@ class PhotoTextRequest(Wire):
     consent: Literal[True]
 
 
+class PhotoVisionRequest(Wire):
+    """Send ONE photo to OpenAI vision for transcription, after local OCR read it poorly.
+    Requires the learner's explicit consent to that transfer; disabled unless activated."""
+
+    image_base64: Annotated[str, Field(min_length=8, max_length=7_000_000)]
+    content_type: Literal["image/jpeg", "image/png"]
+    consent_external_processing: Literal[True]
+
+
 class PhotoText(Wire):
     text: str
     lines: list[str]
     languages: Literal["bn+en", "bn", "en"]
     mean_confidence: Annotated[float, Field(ge=0, le=100)] | None
+    engine: Literal["local_ocr", "openai_vision"] = "local_ocr"
+    # Local OCR was weak (F-03 rule): the app may offer, never force, the vision fallback.
+    low_confidence: bool = False
 
 
 class FeedbackCreate(Wire):

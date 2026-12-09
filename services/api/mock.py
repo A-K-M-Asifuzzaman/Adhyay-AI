@@ -271,28 +271,15 @@ def create_app():
                     attempt["state"] = "submitted"
                     save(uid, "attempt", attempt)
                     results[(uid, attempt["id"])] = data
-            elif name in {"getMastery", "getStudyPlan"}:
+            elif name == "getMastery":
                 evidence = [value for (owner, _), value in results.items() if owner == uid]
                 if evidence:
-                    ids = [e["attempt_id"] for e in evidence]
-                    if name == "getMastery":
-                        data["items"][0].update(
-                            evidence_status="mock",
-                            observed_attempts=len(evidence),
-                            estimate=(1 + sum(e["correct_count"] for e in evidence))
-                            / (2 + len(evidence)),
-                            evidence_attempt_ids=ids,
-                        )
-                    else:
-                        data["items"] = [
-                            {
-                                "concept_id": "mock-concept",
-                                "reason": "Review the synthetic assessment; no real learning improvement is established.",
-                                "evidence_attempt_ids": ids,
-                                "recommended_section_id": "mock-section",
-                                "due_date": None,
-                            }
-                        ]
+                    answered = sum(e["total_count"] for e in evidence)
+                    data["items"][0].update(
+                        observed_answers=answered,
+                        correct_answers=sum(e["correct_count"] for e in evidence),
+                        label="insufficient_data" if answered < 3 else "developing",
+                    )
             elif name == "requestUpload":
                 raise MockError(
                     503, "capability_disabled", "Image upload is disabled; no object URL is issued."

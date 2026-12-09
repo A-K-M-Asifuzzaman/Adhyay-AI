@@ -55,6 +55,9 @@ class Settings(BaseModel):
     local_reranker_snapshot: str | None = None
     # Optional pinned local multilingual NLI model for false-premise detection (F-02).
     local_entailment_snapshot: str | None = None
+    # F-03: OpenAI vision for a photo the learner chooses to send after weak local OCR. Off by
+    # default; "approved" needs the full live AI gate (activation, review, every limit).
+    photo_vision: Literal["off", "approved"] = "off"
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
@@ -83,6 +86,8 @@ class Settings(BaseModel):
                     raise ValueError(f"No verified price for {model}")
         elif self.openai_api_key is not None:
             raise ValueError("OpenAI key set but no OpenAI feature enabled")
+        if self.photo_vision == "approved" and self.tutor != "openai":
+            raise ValueError("Photo vision needs the live OpenAI configuration and its gate")
         if self.claim_verifier == "hybrid" and self.tutor != "openai":
             raise ValueError(
                 "The hybrid claim verifier checks generated answers: it needs ADHYAY_TUTOR=openai"

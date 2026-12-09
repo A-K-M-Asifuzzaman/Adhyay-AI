@@ -1,0 +1,88 @@
+{
+ "labels": "developer-written, not teacher-reviewed",
+ "by_type": {
+  "numerical": {
+   "cases": 24,
+   "agree": 22,
+   "false_accept": 0,
+   "false_reject": 2,
+   "agreement": 0.917
+  },
+  "exact": {
+   "cases": 10,
+   "agree": 8,
+   "false_accept": 0,
+   "false_reject": 2,
+   "agreement": 0.8
+  },
+  "subjective": {
+   "cases": 15,
+   "agree": 9,
+   "false_accept": 0,
+   "false_reject": 6,
+   "agreement": 0.6
+  }
+ },
+ "disagreements": [
+  {
+   "type": "numerical",
+   "typed": "four",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "numerical",
+   "typed": "চারটি",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "exact",
+   "typed": "chlorophyl",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "exact",
+   "typed": "alveoli",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "condensing",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "the vapour cools and turns into water drops",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "it becomes liquid again when it cools",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "rain falling from clouds",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "rainfall",
+   "teacher": true,
+   "server": false
+  },
+  {
+   "type": "subjective",
+   "typed": "বৃষ্টি পড়া",
+   "teacher": true,
+   "server": false
+  }
+ ]
+}
