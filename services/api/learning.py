@@ -403,26 +403,29 @@ class Task:
     priority: float
     reason: str
     not_before: int = 0  # day index
+    order: int = 0  # the concept's place in the book: ties are studied in reading order
 
 
 def plan_tasks(concepts: list[tuple[str, str]], known: dict, completed: set[str]) -> list[Task]:
     """Work needed per concept: read it if its chapter is unread and it was never practised,
     practise it by its estimate (unknown concepts get evidence first), then revise it."""
     tasks = []
-    for chapter_id, concept in concepts:
+    for order, (chapter_id, concept) in enumerate(concepts):
         s = known.get(concept)
         p = s.p_mastery if s else P_INIT
         n = s.answers if s else 0
         gap = 1 - p
         if chapter_id not in completed and n == 0:
-            tasks.append(Task("learn", chapter_id, concept, BLOCK, 2 + gap, "not_read_yet"))
+            tasks.append(
+                Task("learn", chapter_id, concept, BLOCK, 2 + gap, "not_read_yet", order=order)
+            )
         sessions = 3 if p < 0.4 else 2 if p < 0.7 else 1 if p < SECURE else 0
         reason = "insufficient_data" if n < MIN_EVIDENCE else "low_mastery"
         for i in range(sessions):
             tasks.append(Task("practice", chapter_id, concept, BLOCK, 1 + gap - 0.1 * i, reason,
-                              not_before=2 * i))  # fmt: skip
+                              not_before=2 * i, order=order))  # fmt: skip
         tasks.append(Task("revise", chapter_id, concept, REVIEW_MINUTES, 0.5 + gap,
-                          "spaced_review"))  # fmt: skip
+                          "spaced_review", order=order))  # fmt: skip
     return tasks
 
 
@@ -462,8 +465,8 @@ def schedule(
         tasks,
         key=lambda t: (
             {"learn": 0, "practice": 1, "revise": 2}[t.kind],
-            -t.priority,
-            t.concept_id or "",
+            -round(t.priority, 3),
+            t.order,
         ),
     )
     unscheduled = 0
@@ -492,20 +495,22 @@ def schedule(
 
 
 def scope_concepts(db, revision_id: str, chapter_ids: list[str]) -> list[tuple[str, str]]:
+    """Concepts in scope with checked questions, in the order the book teaches them."""
     from services.api.practice import LEARNER_READY
+    from services.api.sources import BlockRow, PageRow
 
-    return list(
-        db.execute(
-            select(QuestionRow.chapter_id, QuestionRow.concept_id)
-            .where(
-                QuestionRow.revision_id == revision_id,
-                QuestionRow.chapter_id.in_(chapter_ids),
-                QuestionRow.review_status.in_(LEARNER_READY),
-            )
-            .distinct()
-            .order_by(QuestionRow.chapter_id, QuestionRow.concept_id)
-        ).tuples()
-    )
+    rows = db.execute(
+        select(QuestionRow.chapter_id, QuestionRow.concept_id, func.min(PageRow.pdf_page_index))
+        .join(BlockRow, BlockRow.id == QuestionRow.block_id)
+        .join(PageRow, PageRow.id == BlockRow.page_id)
+        .where(
+            QuestionRow.revision_id == revision_id,
+            QuestionRow.chapter_id.in_(chapter_ids),
+            QuestionRow.review_status.in_(LEARNER_READY),
+        )
+        .group_by(QuestionRow.chapter_id, QuestionRow.concept_id)
+    ).all()
+    return [(c, k) for c, k, _ in sorted(rows, key=lambda r: (r[2] is None, r[2], r[1]))]
 
 
 def build_plan(db, uid: str, plan: StudyPlanRow, start: date, keep_minutes: dict[int, int]):
