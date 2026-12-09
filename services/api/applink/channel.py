@@ -424,9 +424,22 @@ async def ask(request: Request, db, s: SubscriberRow, question: str) -> str:
             found = await found
     if not found:
         return say(s, "ask_none")
+    from services.api.grounding import make_citation
+
     top = found[0]
-    sentences = re.split(r"(?<=[.!?।])\s+", " ".join(top.block.text.split()))
-    text = " ".join(sentences[:2])
+    quote = make_citation(top).quote  # the page's exact words, integrity-checked
+    sentences = [x for x in re.split(r"(?<=[.!?।])\s+", " ".join(quote.split())) if x]
+    words = {w for w in re.findall(r"[\w\u0980-\u09ff]+", question.casefold()) if len(w) > 3}
+
+    def overlap(i: int) -> tuple[int, int]:
+        mine = set(re.findall(r"[\w\u0980-\u09ff]+", sentences[i].casefold()))
+        return (len(words & mine), -i)
+
+    # The book's sentence that best matches the question, with the one before it for context
+    # (extractive: the page's own words, in reading order).
+    top_i = max(range(len(sentences)), key=overlap)
+    best = [i for i in (top_i - 1, top_i) if i >= 0]
+    text = " ".join(sentences[i] for i in best)
     prefix = say(s, "ask_correction") if correction else ""
     return f"{prefix}{text} (p.{top.page.printed_page_label})"
 
@@ -668,7 +681,7 @@ async def sms_receive(request: Request, token: str, background: BackgroundTasks)
     return ack()
 
 
-async def process_sms(request: Request, mo: MoSms) -> None:
+async def _process_sms(request: Request, mo: MoSms) -> None:
     from sqlalchemy.exc import IntegrityError
 
     cfg = settings_of(request)
@@ -746,7 +759,7 @@ async def ussd_receive(request: Request, token: str, background: BackgroundTasks
     return ack()
 
 
-async def process_ussd(request: Request, msg: UssdReceive) -> None:
+async def _process_ussd(request: Request, msg: UssdReceive) -> None:
     from sqlalchemy.exc import IntegrityError
 
     cfg = settings_of(request)
@@ -766,7 +779,21 @@ async def process_ussd(request: Request, msg: UssdReceive) -> None:
                 return  # a session id reused by another number: never cross accounts
             state = {"node": "main"} if fresh or msg.ussdOperation == "mo-init" else row.state
             key = "" if msg.ussdOperation == "mo-init" else msg.message
+            # USSD keeps its own subject and pending question (English edition, ASCII): the
+            # learner's SMS conversation is saved and restored around it, never mixed.
+            fields = ("language", "revision_id", "chapter_id", "pending_question_id",
+                      "pending_attempt_id")  # fmt: skip
+            sms_state = {f: getattr(s, f) for f in fields}
+            for f in fields[1:]:
+                setattr(s, f, state.get(f))
+            if s.revision_id and not any(
+                r.id == s.revision_id for r in eligible_revisions(db, "en")
+            ):
+                s.revision_id = s.chapter_id = None
             screen, final, state = ussd_step(db, s, state, key)
+            state = dict(state) | {f: getattr(s, f) for f in fields[1:]}
+            for f, value in sms_state.items():
+                setattr(s, f, value)
             if row is None:
                 row = UssdSessionRow(session_id=msg.sessionId, subscriber_id=s.id, state={},
                                      closed=False, updated_at=now())  # fmt: skip
@@ -779,6 +806,49 @@ async def process_ussd(request: Request, msg: UssdReceive) -> None:
         )
         db.add(event("ussd_out", result.request_id, s.id, "FIN" if final else "CONT",
                      result.outcome, status_code=result.status_code))  # fmt: skip
+
+
+SORRY = "Adhyay is having a problem right now. Please try again later."
+
+
+async def process_sms(request: Request, mo: MoSms) -> None:
+    """Never leave the learner in silence: a failure is rolled back, recorded and answered
+    with one short apology (the original request is not retried)."""
+    try:
+        await _process_sms(request, mo)
+    except Exception as exc:
+        log.warning("applink MO %s failed: %s", mo.requestId, type(exc).__name__)
+        await apologise(request, mo.sourceAddress, mo.requestId, "sms")
+
+
+async def process_ussd(request: Request, msg: UssdReceive) -> None:
+    try:
+        await _process_ussd(request, msg)
+    except Exception as exc:
+        log.warning("applink USSD %s failed: %s", msg.requestId, type(exc).__name__)
+        await apologise(request, msg.sourceAddress, msg.requestId, "ussd", msg.sessionId)
+
+
+async def apologise(request: Request, address: str, request_id: str, channel: str, session=None):
+    cfg = settings_of(request)
+    try:
+        with request.app.state.sessions() as db, db.begin():
+            sid = subscriber_id(address)
+            known = db.get(SubscriberRow, sid)
+            if known is not None and not known.opted_in:
+                return  # opted out: silence, even for errors
+            if channel == "sms":
+                result = (await cfg.client.send_sms(address, SORRY) if cfg.client
+                          else SendResult(outcome="not_sent"))  # fmt: skip
+                db.add(event("sms_mt", result.request_id, sid, "ERROR", result.outcome,
+                             status_code=result.status_code))  # fmt: skip
+            else:
+                result = (await cfg.client.send_ussd(session, address, SORRY, True) if cfg.client
+                          else SendResult(outcome="not_sent"))  # fmt: skip
+                db.add(event("ussd_out", result.request_id, sid, "ERROR", result.outcome,
+                             status_code=result.status_code))  # fmt: skip
+    except Exception as exc:  # the apology is best effort
+        log.warning("applink apology for %s failed: %s", request_id, type(exc).__name__)
 
 
 # --- App API: Adhyay Connect ----------------------------------------------------------------

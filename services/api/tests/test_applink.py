@@ -297,3 +297,14 @@ def test_only_telecom_safe_books_are_used(app_client, provider, connection):
     assert "Only Class 6" in provider.texts()[-1]  # nothing offered
     with edit(connection) as db:
         assert db.scalar(select(SubscriberRow)) is not None
+
+
+def test_a_processing_failure_gets_one_apology_not_silence(app_client, provider, monkeypatch):
+    from services.api.applink import channel
+
+    async def broken(*_):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(channel, "handle_sms", broken)
+    mo(app_client, "QUIZ", "ERR1")
+    assert provider.texts() == [channel.SORRY]
