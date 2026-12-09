@@ -1742,4 +1742,165 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get officialEmptyBody => 'The list follows your class and version.';
+
+  @override
+  String get connectTitle => 'Learn without internet';
+
+  @override
+  String get connectLink => 'Practise by SMS or USSD on any phone';
+
+  @override
+  String get connectIntro =>
+      'Adhyay Connect: practise questions, see your score and ask the book by SMS or USSD on any Banglalink phone, through AppLink. It uses Adhyay\'s own demonstration books.';
+
+  @override
+  String get connectOfflineTitle => 'Connect needs the Adhyay server';
+
+  @override
+  String get connectOfflineBody =>
+      'Sign in to the online version to set up SMS learning.';
+
+  @override
+  String get connectNotProvisioned =>
+      'Not available yet: Adhyay\'s AppLink service is waiting for provisioning and approval. Nothing can be sent or received until then.';
+
+  @override
+  String get connectReceivingOnly =>
+      'Messages can be received, but sending replies is switched off on this server.';
+
+  @override
+  String get connectNotYetConfirmed =>
+      'Configured, but the network hasn\'t accepted a message from Adhyay yet.';
+
+  @override
+  String connectConfirmed(String date) {
+    return 'Working: the network last accepted a message on $date.';
+  }
+
+  @override
+  String get connectCodes => 'Service codes';
+
+  @override
+  String get connectShortCode => 'SMS short code';
+
+  @override
+  String get connectKeyword => 'SMS keyword';
+
+  @override
+  String get connectUssd => 'USSD code';
+
+  @override
+  String get connectNotAssigned => 'Not assigned yet';
+
+  @override
+  String connectUssdHow(String code) {
+    return 'Dial $code and follow the menu: daily quiz, subject, score. Menus are in English (USSD supports plain text only).';
+  }
+
+  @override
+  String get connectCommands => 'SMS commands';
+
+  @override
+  String get connectCommandsHelp =>
+      'Send these to the short code. Replies come back by SMS.';
+
+  @override
+  String get connectCmdSubject => 'Choose Science or Mathematics';
+
+  @override
+  String get connectCmdQuiz => 'Get a practice question';
+
+  @override
+  String get connectCmdAnswer =>
+      'Answer it; you get the right answer and the book page';
+
+  @override
+  String get connectCmdAsk => 'Ask the book a question, or a sum';
+
+  @override
+  String get connectCmdScore => 'Your score and what to practise next';
+
+  @override
+  String get connectCmdLang => 'Bangla or English';
+
+  @override
+  String get connectCmdDaily => 'One question a day';
+
+  @override
+  String get connectCmdStop => 'Stop all messages, or start again';
+
+  @override
+  String get connectLinkTitle => 'Link your phone';
+
+  @override
+  String get connectLinkWhy =>
+      'Linking proves the phone is yours, so SMS practice joins your progress in the app. Until you link, nothing from your phone appears here.';
+
+  @override
+  String get connectGetCode => 'Get a link code';
+
+  @override
+  String get connectSend => 'Send this SMS from your phone:';
+
+  @override
+  String connectTo(String code) {
+    return 'to $code';
+  }
+
+  @override
+  String get connectNoShortCodeYet =>
+      'The short code will appear here once AppLink assigns it.';
+
+  @override
+  String get connectCodeExpiry => 'The code works once, for 10 minutes.';
+
+  @override
+  String get connectLinkUnavailable =>
+      'Linking opens when the service is available.';
+
+  @override
+  String connectLinkedPhone(String phone) {
+    return 'Linked phone $phone';
+  }
+
+  @override
+  String get connectDaily => 'Daily quiz';
+
+  @override
+  String get connectDailyNote =>
+      'Saved now; daily sending starts after the service is approved.';
+
+  @override
+  String get connectOptedIn => 'Messages are on.';
+
+  @override
+  String get connectOptedOut =>
+      'You stopped messages. Send START from the phone to turn them back on.';
+
+  @override
+  String get connectStop => 'Stop messages';
+
+  @override
+  String get connectUnlink => 'Unlink this phone';
+
+  @override
+  String get connectHistory => 'SMS and USSD history';
+
+  @override
+  String get connectHistoryEmpty => 'Nothing yet.';
+
+  @override
+  String get connectDelivered => 'delivered';
+
+  @override
+  String get connectAccepted => 'accepted by the network';
+
+  @override
+  String get connectNotSent => 'not sent (service not active)';
+
+  @override
+  String get connectReceived => 'received';
+
+  @override
+  String get connectFailed => 'failed';
 }

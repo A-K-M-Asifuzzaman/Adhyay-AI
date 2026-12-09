@@ -1010,5 +1010,80 @@
   "officialBasis": "These open on the NCTB website. Adhyay does not copy, show or process them yet: that needs written permission from NCTB. The AI Teacher and practice use Adhyay's own demonstration books.",
   "officialOpen": "Open on nctb.gov.bd",
   "officialEmptyTitle": "Choose your class first",
-  "officialEmptyBody": "The list follows your class and version."
+  "officialEmptyBody": "The list follows your class and version.",
+  "connectTitle": "Learn without internet",
+  "connectLink": "Practise by SMS or USSD on any phone",
+  "connectIntro": "Adhyay Connect: practise questions, see your score and ask the book by SMS or USSD on any Banglalink phone, through AppLink. It uses Adhyay's own demonstration books.",
+  "connectOfflineTitle": "Connect needs the Adhyay server",
+  "connectOfflineBody": "Sign in to the online version to set up SMS learning.",
+  "connectNotProvisioned": "Not available yet: Adhyay's AppLink service is waiting for provisioning and approval. Nothing can be sent or received until then.",
+  "connectReceivingOnly": "Messages can be received, but sending replies is switched off on this server.",
+  "connectNotYetConfirmed": "Configured, but the network hasn't accepted a message from Adhyay yet.",
+  "connectConfirmed": "Working: the network last accepted a message on {date}.",
+  "@connectConfirmed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "connectCodes": "Service codes",
+  "connectShortCode": "SMS short code",
+  "connectKeyword": "SMS keyword",
+  "connectUssd": "USSD code",
+  "connectNotAssigned": "Not assigned yet",
+  "connectUssdHow": "Dial {code} and follow the menu: daily quiz, subject, score. Menus are in English (USSD supports plain text only).",
+  "@connectUssdHow": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectCommands": "SMS commands",
+  "connectCommandsHelp": "Send these to the short code. Replies come back by SMS.",
+  "connectCmdSubject": "Choose Science or Mathematics",
+  "connectCmdQuiz": "Get a practice question",
+  "connectCmdAnswer": "Answer it; you get the right answer and the book page",
+  "connectCmdAsk": "Ask the book a question, or a sum",
+  "connectCmdScore": "Your score and what to practise next",
+  "connectCmdLang": "Bangla or English",
+  "connectCmdDaily": "One question a day",
+  "connectCmdStop": "Stop all messages, or start again",
+  "connectLinkTitle": "Link your phone",
+  "connectLinkWhy": "Linking proves the phone is yours, so SMS practice joins your progress in the app. Until you link, nothing from your phone appears here.",
+  "connectGetCode": "Get a link code",
+  "connectSend": "Send this SMS from your phone:",
+  "connectTo": "to {code}",
+  "@connectTo": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectNoShortCodeYet": "The short code will appear here once AppLink assigns it.",
+  "connectCodeExpiry": "The code works once, for 10 minutes.",
+  "connectLinkUnavailable": "Linking opens when the service is available.",
+  "connectLinkedPhone": "Linked phone {phone}",
+  "@connectLinkedPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "connectDaily": "Daily quiz",
+  "connectDailyNote": "Saved now; daily sending starts after the service is approved.",
+  "connectOptedIn": "Messages are on.",
+  "connectOptedOut": "You stopped messages. Send START from the phone to turn them back on.",
+  "connectStop": "Stop messages",
+  "connectUnlink": "Unlink this phone",
+  "connectHistory": "SMS and USSD history",
+  "connectHistoryEmpty": "Nothing yet.",
+  "connectDelivered": "delivered",
+  "connectAccepted": "accepted by the network",
+  "connectNotSent": "not sent (service not active)",
+  "connectReceived": "received",
+  "connectFailed": "failed"
 }

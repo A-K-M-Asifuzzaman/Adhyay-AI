@@ -38,6 +38,9 @@ abstract final class Routes {
   static const cards = '$practice/cards';
   static const notes = '$practice/notes';
 
+  /// H-01: practise by SMS/USSD (AppLink), without internet.
+  static const connect = '$practice/connect';
+
   /// Photograph a question; kept on the device only.
   static const photo = '$teacher/photo';
   static const math = '$teacher/math';

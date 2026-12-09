@@ -15,6 +15,7 @@ import '../features/practice/presentation/practice_screen.dart';
 import '../features/practice/presentation/progress_screen.dart';
 import '../features/practice/presentation/result_screen.dart';
 import '../features/reader/presentation/reader_screen.dart';
+import '../features/practice/presentation/connect_screen.dart';
 import '../features/practice/presentation/study_screens.dart';
 import '../features/reader/presentation/source_page_screen.dart';
 import '../features/tutor/presentation/math_solver_screen.dart';
@@ -188,6 +189,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     pageBuilder: (_, state) => NoTransitionPage<void>(
                       key: state.pageKey,
                       child: const CardsScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'connect',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const ConnectScreen(),
                     ),
                   ),
                   GoRoute(

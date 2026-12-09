@@ -3127,6 +3127,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The list follows your class and version.'**
   String get officialEmptyBody;
+
+  /// No description provided for @connectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn without internet'**
+  String get connectTitle;
+
+  /// No description provided for @connectLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise by SMS or USSD on any phone'**
+  String get connectLink;
+
+  /// No description provided for @connectIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay Connect: practise questions, see your score and ask the book by SMS or USSD on any Banglalink phone, through AppLink. It uses Adhyay\'s own demonstration books.'**
+  String get connectIntro;
+
+  /// No description provided for @connectOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect needs the Adhyay server'**
+  String get connectOfflineTitle;
+
+  /// No description provided for @connectOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the online version to set up SMS learning.'**
+  String get connectOfflineBody;
+
+  /// No description provided for @connectNotProvisioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet: Adhyay\'s AppLink service is waiting for provisioning and approval. Nothing can be sent or received until then.'**
+  String get connectNotProvisioned;
+
+  /// No description provided for @connectReceivingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages can be received, but sending replies is switched off on this server.'**
+  String get connectReceivingOnly;
+
+  /// No description provided for @connectNotYetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured, but the network hasn\'t accepted a message from Adhyay yet.'**
+  String get connectNotYetConfirmed;
+
+  /// No description provided for @connectConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Working: the network last accepted a message on {date}.'**
+  String connectConfirmed(String date);
+
+  /// No description provided for @connectCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Service codes'**
+  String get connectCodes;
+
+  /// No description provided for @connectShortCode.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS short code'**
+  String get connectShortCode;
+
+  /// No description provided for @connectKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS keyword'**
+  String get connectKeyword;
+
+  /// No description provided for @connectUssd.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD code'**
+  String get connectUssd;
+
+  /// No description provided for @connectNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned yet'**
+  String get connectNotAssigned;
+
+  /// No description provided for @connectUssdHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial {code} and follow the menu: daily quiz, subject, score. Menus are in English (USSD supports plain text only).'**
+  String connectUssdHow(String code);
+
+  /// No description provided for @connectCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS commands'**
+  String get connectCommands;
+
+  /// No description provided for @connectCommandsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send these to the short code. Replies come back by SMS.'**
+  String get connectCommandsHelp;
+
+  /// No description provided for @connectCmdSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Science or Mathematics'**
+  String get connectCmdSubject;
+
+  /// No description provided for @connectCmdQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a practice question'**
+  String get connectCmdQuiz;
+
+  /// No description provided for @connectCmdAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer it; you get the right answer and the book page'**
+  String get connectCmdAnswer;
+
+  /// No description provided for @connectCmdAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the book a question, or a sum'**
+  String get connectCmdAsk;
+
+  /// No description provided for @connectCmdScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score and what to practise next'**
+  String get connectCmdScore;
+
+  /// No description provided for @connectCmdLang.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla or English'**
+  String get connectCmdLang;
+
+  /// No description provided for @connectCmdDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'One question a day'**
+  String get connectCmdDaily;
+
+  /// No description provided for @connectCmdStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all messages, or start again'**
+  String get connectCmdStop;
+
+  /// No description provided for @connectLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your phone'**
+  String get connectLinkTitle;
+
+  /// No description provided for @connectLinkWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking proves the phone is yours, so SMS practice joins your progress in the app. Until you link, nothing from your phone appears here.'**
+  String get connectLinkWhy;
+
+  /// No description provided for @connectGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a link code'**
+  String get connectGetCode;
+
+  /// No description provided for @connectSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this SMS from your phone:'**
+  String get connectSend;
+
+  /// No description provided for @connectTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to {code}'**
+  String connectTo(String code);
+
+  /// No description provided for @connectNoShortCodeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The short code will appear here once AppLink assigns it.'**
+  String get connectNoShortCodeYet;
+
+  /// No description provided for @connectCodeExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works once, for 10 minutes.'**
+  String get connectCodeExpiry;
+
+  /// No description provided for @connectLinkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking opens when the service is available.'**
+  String get connectLinkUnavailable;
+
+  /// No description provided for @connectLinkedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked phone {phone}'**
+  String connectLinkedPhone(String phone);
+
+  /// No description provided for @connectDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily quiz'**
+  String get connectDaily;
+
+  /// No description provided for @connectDailyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved now; daily sending starts after the service is approved.'**
+  String get connectDailyNote;
+
+  /// No description provided for @connectOptedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are on.'**
+  String get connectOptedIn;
+
+  /// No description provided for @connectOptedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped messages. Send START from the phone to turn them back on.'**
+  String get connectOptedOut;
+
+  /// No description provided for @connectStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop messages'**
+  String get connectStop;
+
+  /// No description provided for @connectUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink this phone'**
+  String get connectUnlink;
+
+  /// No description provided for @connectHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS and USSD history'**
+  String get connectHistory;
+
+  /// No description provided for @connectHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet.'**
+  String get connectHistoryEmpty;
+
+  /// No description provided for @connectDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'delivered'**
+  String get connectDelivered;
+
+  /// No description provided for @connectAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'accepted by the network'**
+  String get connectAccepted;
+
+  /// No description provided for @connectNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent (service not active)'**
+  String get connectNotSent;
+
+  /// No description provided for @connectReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get connectReceived;
+
+  /// No description provided for @connectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get connectFailed;
 }
 
 class _AppLocalizationsDelegate

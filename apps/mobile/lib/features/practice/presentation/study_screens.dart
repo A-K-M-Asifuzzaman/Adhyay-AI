@@ -43,6 +43,7 @@ class StudyHub extends StatelessWidget {
         l10n.notesLink,
         Routes.notes,
       ),
+      (Icons.sms_outlined, l10n.connectTitle, l10n.connectLink, Routes.connect),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {

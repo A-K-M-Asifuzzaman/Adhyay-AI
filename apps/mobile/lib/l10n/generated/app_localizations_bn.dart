@@ -1732,4 +1732,162 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get officialEmptyBody =>
       'তালিকাটি তোমার শ্রেণি ও ভার্সন অনুযায়ী দেখানো হয়।';
+
+  @override
+  String get connectTitle => 'ইন্টারনেট ছাড়া শেখো';
+
+  @override
+  String get connectLink => 'যেকোনো ফোনে এসএমএস বা ইউএসএসডিতে অনুশীলন';
+
+  @override
+  String get connectIntro =>
+      'অধ্যায় কানেক্ট: অ্যাপলিংকের মাধ্যমে যেকোনো বাংলালিংক ফোনে এসএমএস বা ইউএসএসডিতে প্রশ্ন অনুশীলন করো, স্কোর দেখো, বইকে প্রশ্ন করো। এটি অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
+
+  @override
+  String get connectOfflineTitle => 'কানেক্টের জন্য অধ্যায় সার্ভার দরকার';
+
+  @override
+  String get connectOfflineBody =>
+      'এসএমএস শেখা চালু করতে অনলাইন সংস্করণে সাইন ইন করো।';
+
+  @override
+  String get connectNotProvisioned =>
+      'এখনো চালু নয়: অধ্যায়ের অ্যাপলিংক সেবা অনুমোদনের অপেক্ষায়। ততদিন কিছু পাঠানো বা পাওয়া যাবে না।';
+
+  @override
+  String get connectReceivingOnly =>
+      'বার্তা পাওয়া যায়, তবে এই সার্ভারে উত্তর পাঠানো বন্ধ।';
+
+  @override
+  String get connectNotYetConfirmed =>
+      'চালু করা হয়েছে, তবে নেটওয়ার্ক এখনো অধ্যায়ের কোনো বার্তা গ্রহণ করেনি।';
+
+  @override
+  String connectConfirmed(String date) {
+    return 'চালু: নেটওয়ার্ক শেষবার $date তারিখে বার্তা গ্রহণ করেছে।';
+  }
+
+  @override
+  String get connectCodes => 'সেবা কোড';
+
+  @override
+  String get connectShortCode => 'এসএমএস শর্ট কোড';
+
+  @override
+  String get connectKeyword => 'এসএমএস কি-ওয়ার্ড';
+
+  @override
+  String get connectUssd => 'ইউএসএসডি কোড';
+
+  @override
+  String get connectNotAssigned => 'এখনো দেওয়া হয়নি';
+
+  @override
+  String connectUssdHow(String code) {
+    return '$code ডায়াল করে মেনু অনুসরণ করো: দৈনিক কুইজ, বিষয়, স্কোর। মেনু ইংরেজিতে (ইউএসএসডিতে শুধু সাধারণ লেখা চলে)।';
+  }
+
+  @override
+  String get connectCommands => 'এসএমএস নির্দেশনা';
+
+  @override
+  String get connectCommandsHelp =>
+      'এগুলো শর্ট কোডে পাঠাও। উত্তর এসএমএসে আসবে।';
+
+  @override
+  String get connectCmdSubject => 'বিজ্ঞান বা গণিত বাছো';
+
+  @override
+  String get connectCmdQuiz => 'একটি অনুশীলনের প্রশ্ন নাও';
+
+  @override
+  String get connectCmdAnswer => 'উত্তর দাও; সঠিক উত্তর আর বইয়ের পৃষ্ঠা পাবে';
+
+  @override
+  String get connectCmdAsk => 'বইকে প্রশ্ন করো, অথবা একটি অঙ্ক দাও';
+
+  @override
+  String get connectCmdScore => 'তোমার স্কোর আর এরপর কী অনুশীলন করবে';
+
+  @override
+  String get connectCmdLang => 'বাংলা বা ইংরেজি';
+
+  @override
+  String get connectCmdDaily => 'দিনে একটি প্রশ্ন';
+
+  @override
+  String get connectCmdStop => 'সব বার্তা বন্ধ করো, অথবা আবার শুরু করো';
+
+  @override
+  String get connectLinkTitle => 'তোমার ফোন যুক্ত করো';
+
+  @override
+  String get connectLinkWhy =>
+      'যুক্ত করলে প্রমাণ হয় ফোনটি তোমার, তাই এসএমএস অনুশীলন অ্যাপের অগ্রগতিতে যোগ হয়। যুক্ত না করা পর্যন্ত তোমার ফোনের কিছুই এখানে দেখা যাবে না।';
+
+  @override
+  String get connectGetCode => 'যুক্ত করার কোড নাও';
+
+  @override
+  String get connectSend => 'তোমার ফোন থেকে এই এসএমএস পাঠাও:';
+
+  @override
+  String connectTo(String code) {
+    return '$code নম্বরে';
+  }
+
+  @override
+  String get connectNoShortCodeYet => 'অ্যাপলিংক শর্ট কোড দিলে এখানে দেখাবে।';
+
+  @override
+  String get connectCodeExpiry => 'কোডটি একবার, ১০ মিনিটের জন্য কাজ করবে।';
+
+  @override
+  String get connectLinkUnavailable => 'সেবা চালু হলে যুক্ত করা যাবে।';
+
+  @override
+  String connectLinkedPhone(String phone) {
+    return 'যুক্ত ফোন $phone';
+  }
+
+  @override
+  String get connectDaily => 'দৈনিক কুইজ';
+
+  @override
+  String get connectDailyNote =>
+      'এখন সংরক্ষিত; সেবা অনুমোদনের পর প্রতিদিন পাঠানো শুরু হবে।';
+
+  @override
+  String get connectOptedIn => 'বার্তা চালু।';
+
+  @override
+  String get connectOptedOut =>
+      'তুমি বার্তা বন্ধ করেছ। আবার চালু করতে ফোন থেকে START পাঠাও।';
+
+  @override
+  String get connectStop => 'বার্তা বন্ধ করো';
+
+  @override
+  String get connectUnlink => 'এই ফোন বিচ্ছিন্ন করো';
+
+  @override
+  String get connectHistory => 'এসএমএস ও ইউএসএসডি ইতিহাস';
+
+  @override
+  String get connectHistoryEmpty => 'এখনো কিছু নেই।';
+
+  @override
+  String get connectDelivered => 'পৌঁছেছে';
+
+  @override
+  String get connectAccepted => 'নেটওয়ার্ক গ্রহণ করেছে';
+
+  @override
+  String get connectNotSent => 'পাঠানো হয়নি (সেবা চালু নয়)';
+
+  @override
+  String get connectReceived => 'পাওয়া গেছে';
+
+  @override
+  String get connectFailed => 'ব্যর্থ';
 }
