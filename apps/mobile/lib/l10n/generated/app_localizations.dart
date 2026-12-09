@@ -3091,6 +3091,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passage from this page (optional; copy its exact words)'**
   String get notesPassage;
+
+  /// No description provided for @officialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official textbooks on nctb.gov.bd'**
+  String get officialTitle;
+
+  /// No description provided for @officialLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your class\'s official textbooks on nctb.gov.bd'**
+  String get officialLink;
+
+  /// No description provided for @officialBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'These open on the NCTB website. Adhyay does not copy, show or process them yet: that needs written permission from NCTB. The AI Teacher and practice use Adhyay\'s own demonstration books.'**
+  String get officialBasis;
+
+  /// No description provided for @officialOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on nctb.gov.bd'**
+  String get officialOpen;
+
+  /// No description provided for @officialEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your class first'**
+  String get officialEmptyTitle;
+
+  /// No description provided for @officialEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The list follows your class and version.'**
+  String get officialEmptyBody;
 }
 
 class _AppLocalizationsDelegate

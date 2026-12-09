@@ -1,0 +1,19 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "academic_year": 2026,
+        "grade": "6",
+        "version": "bangla",
+        "title": "Synthetic official title",
+        "serial": "1",
+        "subject_family": "language",
+        "official_page": "https://nctb.gov.bd/pages/static-pages/example"
+      }
+    ],
+    "next_cursor": null
+  }
+}

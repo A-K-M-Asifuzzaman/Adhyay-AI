@@ -10,6 +10,9 @@ abstract final class Routes {
   /// Choose class, medium and subject (API mode).
   static const choose = '/learn/choose';
 
+  /// Official NCTB books for the learner's class, opened on nctb.gov.bd (links only).
+  static const official = '/learn/official';
+
   static String section(String chapterId, String sectionId) =>
       '$learn/chapter/${Uri.encodeComponent(chapterId)}/section/${Uri.encodeComponent(sectionId)}';
 

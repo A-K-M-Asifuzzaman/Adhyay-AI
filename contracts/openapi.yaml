@@ -6811,6 +6811,168 @@
         }
       }
     },
+    "/v1/nctb/official-books": {
+      "get": {
+        "operationId": "listOfficialBooks",
+        "summary": "listOfficialBooks",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "grade",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 10
+            }
+          },
+          {
+            "name": "medium",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bangla",
+                "english"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; inspect status before displaying content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Page_OfficialBook__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid/missing/expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency/state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Stream expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled/dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/photo/vision": {
       "post": {
         "operationId": "readPhotoVision",
@@ -9499,6 +9661,40 @@
         "title": "Envelope[Page[Note]]",
         "type": "object"
       },
+      "Envelope_Page_OfficialBook__": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "1.0.0-draft.1",
+            "default": "1.0.0-draft.1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Page_OfficialBook_"
+          }
+        },
+        "required": [
+          "status",
+          "request_id",
+          "data"
+        ],
+        "title": "Envelope[Page[OfficialBook]]",
+        "type": "object"
+      },
       "Envelope_Page_PageSearchHit__": {
         "additionalProperties": false,
         "properties": {
@@ -10822,6 +11018,71 @@
         "title": "NotePatch",
         "type": "object"
       },
+      "OfficialBook": {
+        "additionalProperties": false,
+        "description": "A public NCTB catalogue row: a title and its official page. No content.",
+        "properties": {
+          "academic_year": {
+            "title": "Academic Year",
+            "type": "integer"
+          },
+          "grade": {
+            "enum": [
+              "6",
+              "7",
+              "8",
+              "9-10"
+            ],
+            "title": "Grade",
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "bangla",
+              "english"
+            ],
+            "title": "Version",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "serial": {
+            "title": "Serial",
+            "type": "string"
+          },
+          "subject_family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Family"
+          },
+          "official_page": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Official Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "academic_year",
+          "grade",
+          "version",
+          "title",
+          "serial",
+          "subject_family",
+          "official_page"
+        ],
+        "title": "OfficialBook",
+        "type": "object"
+      },
       "OfflinePack": {
         "additionalProperties": false,
         "description": "One exact revision, complete, for reading without a connection.",
@@ -11163,6 +11424,35 @@
           "items"
         ],
         "title": "Page[Note]",
+        "type": "object"
+      },
+      "Page_OfficialBook_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialBook"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[OfficialBook]",
         "type": "object"
       },
       "Page_PageSearchHit_": {

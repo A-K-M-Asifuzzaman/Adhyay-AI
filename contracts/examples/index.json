@@ -243,6 +243,11 @@
       "status": "mock"
     },
     {
+      "fixture": "official-books.json",
+      "operation": "listOfficialBooks",
+      "status": "mock"
+    },
+    {
       "fixture": "photo-vision.json",
       "operation": "readPhotoVision",
       "status": "mock"

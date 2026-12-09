@@ -324,6 +324,14 @@ OPERATIONS = [
         s.PhotoTextRequest,
     ),
     Operation(
+        "get",
+        "/v1/nctb/official-books",
+        "listOfficialBooks",
+        s.Envelope[s.Page[s.OfficialBook]],
+        "official-books",
+        paginated=True,
+    ),
+    Operation(
         "post",
         "/v1/photo/vision",
         "readPhotoVision",
@@ -421,6 +429,23 @@ def document():
                         "in": "query",
                         "required": True,
                         "schema": {"type": "string", "minLength": 2, "maxLength": 120},
+                    },
+                ]
+            )
+        if op.name == "listOfficialBooks":
+            parameters.extend(
+                [
+                    {
+                        "name": "grade",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "integer", "minimum": 6, "maximum": 10},
+                    },
+                    {
+                        "name": "medium",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "string", "enum": ["bangla", "english"]},
                     },
                 ]
             )

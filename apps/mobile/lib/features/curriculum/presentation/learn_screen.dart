@@ -120,6 +120,15 @@ class LearnScreen extends ConsumerWidget {
                       label: Text(l10n.chooseChange),
                     ),
                   ),
+                if (api)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => context.push(Routes.official),
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(l10n.officialLink),
+                    ),
+                  ),
               ],
             );
             final contents = Column(

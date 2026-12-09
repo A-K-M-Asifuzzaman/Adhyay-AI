@@ -816,6 +816,18 @@ class MistakeCardsRequest(Wire):
     revision_id: Id
 
 
+class OfficialBook(Wire):
+    """A public NCTB catalogue row: a title and its official page. No content."""
+
+    academic_year: int
+    grade: Literal["6", "7", "8", "9-10"]
+    version: Literal["bangla", "english"]
+    title: str
+    serial: str
+    subject_family: str | None
+    official_page: HttpUrl
+
+
 class UploadRequest(Wire):
     content_type: Literal["image/jpeg", "image/png"]
     size_bytes: Annotated[int, Field(ge=1, le=5242880)]

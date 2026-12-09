@@ -1723,4 +1723,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notesPassage =>
       'Passage from this page (optional; copy its exact words)';
+
+  @override
+  String get officialTitle => 'Official textbooks on nctb.gov.bd';
+
+  @override
+  String get officialLink => 'Your class\'s official textbooks on nctb.gov.bd';
+
+  @override
+  String get officialBasis =>
+      'These open on the NCTB website. Adhyay does not copy, show or process them yet: that needs written permission from NCTB. The AI Teacher and practice use Adhyay\'s own demonstration books.';
+
+  @override
+  String get officialOpen => 'Open on nctb.gov.bd';
+
+  @override
+  String get officialEmptyTitle => 'Choose your class first';
+
+  @override
+  String get officialEmptyBody => 'The list follows your class and version.';
 }

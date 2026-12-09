@@ -1,0 +1,1591 @@
+{
+ "academic_year": 2026,
+ "catalogue": "https://nctb.gov.bd/pages/static-pages/695b98afc4774958d7b7044c",
+ "note": "Public catalogue metadata only (titles and official page links). No NCTB text, PDF or derived data.",
+ "books": [
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "চারুপাঠ",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "চারুপাঠ",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "গণিত",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Mathematics",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Information And Communication Technology",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "serial": "৮",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Bangladesh And Global Studies",
+   "serial": "৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "বিজ্ঞান",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Science",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Physical Education and Health",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Work and Life Oriented Education",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "কৃষিশিক্ষা",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Agriculture Studies",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Home Science",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "চারু ও কারুকলা",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Arts and Crafts",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "ইসলাম শিক্ষা",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Islamic Studies",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Hindu Religion Studies",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Christian Religion Studies",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "Buddhist Religion Studies",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "সচিত্র আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "সচিত্র আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "bangla",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "6",
+   "version": "english",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "সপ্তবর্ণা",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "সপ্তবর্ণা",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "গণিত",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Mathematics",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Information And Communication Technology",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "serial": "৮",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Bangladesh And Global Studies",
+   "serial": "৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "বিজ্ঞান",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Science",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Physical Education and Health",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Work and Life Oriented Education",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "কৃষিশিক্ষা",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Agriculture Studies",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Home Science",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "চারু ও কারুকলা",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Arts and Crafts",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "ইসলাম শিক্ষা",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Islamic Studies",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Hindu Religion Studies",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Christian Religion Studies",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "Buddhist Religion Studies",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "সহজ আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "সহজ আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "bangla",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "7",
+   "version": "english",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "সাহিত্য-কণিকা",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "সাহিত্য-কণিকা",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "আনন্দপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "গণিত",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Mathematics",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Information And Communication Technology",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "serial": "৮",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Bangladesh And Global Studies",
+   "serial": "৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "বিজ্ঞান",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Science",
+   "serial": "৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "শারীরিক শিক্ষা ও স্বাস্থ্য",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Physical Education and Health",
+   "serial": "১০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "কর্ম ও জীবনমুখী শিক্ষা",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Work and Life Oriented Education",
+   "serial": "১১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "কৃষিশিক্ষা",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Agriculture Studies",
+   "serial": "১২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Home Science",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "চারু ও কারুকলা",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Arts and Crafts",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "ইসলাম শিক্ষা",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Islamic Studies",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Hindu Religion Studies",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Christian Religion Studies",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "Buddhist Religion Studies",
+   "serial": "১৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "সহজ আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "সহজ আরবি পাঠ",
+   "serial": "১৯",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "সংস্কৃত",
+   "serial": "২০",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "পালি",
+   "serial": "২১",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "bangla",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "8",
+   "version": "english",
+   "title": "সংগীত",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বাংলা সাহিত্য",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "বাংলা সাহিত্য",
+   "serial": "১",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বাংলা সহপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "বাংলা সহপাঠ",
+   "serial": "২",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি",
+   "serial": "৩",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "English For Today",
+   "serial": "৪",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "English Grammar and Composition",
+   "serial": "৫",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "গণিত",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Mathematics",
+   "serial": "৬",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Information And Communication Technology",
+   "serial": "৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বিজ্ঞান",
+   "serial": "৮",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Science",
+   "serial": "৮",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "পদার্থবিজ্ঞান",
+   "serial": "৯",
+   "subject_family": "physics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Physics",
+   "serial": "৯",
+   "subject_family": "physics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "রসায়ন",
+   "serial": "১০",
+   "subject_family": "chemistry",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Chemistry",
+   "serial": "১০",
+   "subject_family": "chemistry",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "জীববিজ্ঞান",
+   "serial": "১১",
+   "subject_family": "biology",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Biology",
+   "serial": "১১",
+   "subject_family": "biology",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "উচ্চতর গণিত",
+   "serial": "১২",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Higher Mathematics",
+   "serial": "১২",
+   "subject_family": "mathematics",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "ভূগোল ও পরিবেশ",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Geography and Environment",
+   "serial": "১৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "অর্থনীতি",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Economics",
+   "serial": "১৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "কৃষিশিক্ষা",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Agriculture Studies",
+   "serial": "১৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "গার্হস্থ্যবিজ্ঞান",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Home Science",
+   "serial": "১৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "পৌরনীতি ও নাগরিকতা",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Civics and Citizenship",
+   "serial": "১৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "হিসাববিজ্ঞান",
+   "serial": "১৮",
+   "subject_family": "accounting_finance",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Accounting",
+   "serial": "১৮",
+   "subject_family": "accounting_finance",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "ফিন্যান্স ও ব্যাংকিং",
+   "serial": "১৯",
+   "subject_family": "accounting_finance",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Finance and Banking",
+   "serial": "১৯",
+   "subject_family": "accounting_finance",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "ব্যবসায় উদ্যোগ",
+   "serial": "২০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Business Entrepreneurship",
+   "serial": "২০",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "ইসলাম শিক্ষা",
+   "serial": "২১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Islamic Studies",
+   "serial": "২১",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "হিন্দুধর্ম শিক্ষা",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Hindu Religion Studies",
+   "serial": "২২",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বৌদ্ধধর্ম শিক্ষা",
+   "serial": "২৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Buddhist Religion Studies",
+   "serial": "২৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "খ্রীষ্টধর্ম শিক্ষা",
+   "serial": "২৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Christian Religion Studies",
+   "serial": "২৪",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "ক্যারিয়ার শিক্ষা",
+   "serial": "২৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Career Education",
+   "serial": "২৫",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "serial": "২৬",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Bangladesh And Global Studies",
+   "serial": "২৬",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "চারু ও কারুকলা",
+   "serial": "২৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Arts and Crafts",
+   "serial": "২৭",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+   "serial": "২৮",
+   "subject_family": "language",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "History of Bangladesh and World Civilization",
+   "serial": "২৮",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা",
+   "serial": "২৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "Physical Education, Health Science and Sports",
+   "serial": "২৯",
+   "subject_family": "science",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "আরবি",
+   "serial": "৩০",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "আরবি",
+   "serial": "৩০",
+   "subject_family": "arabic",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "সংস্কৃত",
+   "serial": "৩১",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "সংস্কৃত",
+   "serial": "৩১",
+   "subject_family": "sanskrit",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "পালি",
+   "serial": "৩২",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "পালি",
+   "serial": "৩২",
+   "subject_family": "pali",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "bangla",
+   "title": "সংগীত",
+   "serial": "৩৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  },
+  {
+   "grade": "9-10",
+   "version": "english",
+   "title": "সংগীত",
+   "serial": "৩৩",
+   "subject_family": "humanities",
+   "official_page": "https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"
+  }
+ ]
+}

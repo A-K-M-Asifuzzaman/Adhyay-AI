@@ -382,3 +382,22 @@ def test_photo_vision_is_disabled_unless_activated(client):
     }
     r = client.post("/v1/photo/vision", json=body, headers=headers())
     assert r.status_code == 503 and r.json()["error"]["code"] == "capability_disabled"
+
+
+def test_official_nctb_books_are_links_only(client):
+    r = client.get("/v1/nctb/official-books?grade=9&medium=english", headers=headers())
+    items = r.json()["data"]["items"]
+    assert r.status_code == 200 and items
+    assert all(
+        i["grade"] == "9-10" and i["official_page"].startswith("https://nctb.gov.bd/")
+        for i in items
+    )
+    assert set(items[0]) == {
+        "academic_year",
+        "grade",
+        "version",
+        "title",
+        "serial",
+        "subject_family",
+        "official_page",
+    }  # metadata only: no text, page or file of the book

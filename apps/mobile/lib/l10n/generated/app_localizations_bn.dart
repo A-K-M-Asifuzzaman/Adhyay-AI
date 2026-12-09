@@ -1712,4 +1712,24 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get notesPassage =>
       'এই পৃষ্ঠার অংশ (ইচ্ছা হলে; হুবহু শব্দগুলো কপি করো)';
+
+  @override
+  String get officialTitle => 'এনসিটিবির পাঠ্যবই';
+
+  @override
+  String get officialLink => 'তোমার শ্রেণির এনসিটিবি পাঠ্যবই';
+
+  @override
+  String get officialBasis =>
+      'এগুলো এনসিটিবির ওয়েবসাইটে খুলবে। অধ্যায় এখনো এগুলো কপি করে না, দেখায় না বা প্রক্রিয়া করে না; এর জন্য এনসিটিবির লিখিত অনুমতি দরকার। এআই শিক্ষক ও অনুশীলন অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
+
+  @override
+  String get officialOpen => 'nctb.gov.bd-তে খোলো';
+
+  @override
+  String get officialEmptyTitle => 'আগে তোমার শ্রেণি বেছে নাও';
+
+  @override
+  String get officialEmptyBody =>
+      'তালিকাটি তোমার শ্রেণি ও ভার্সন অনুযায়ী দেখানো হয়।';
 }

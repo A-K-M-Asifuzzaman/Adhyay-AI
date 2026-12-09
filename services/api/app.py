@@ -20,7 +20,17 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog, learning, practice, progress, reader, revision, study_tools, tutor
+from services.api import (
+    catalog,
+    learning,
+    nctb_links,
+    practice,
+    progress,
+    reader,
+    revision,
+    study_tools,
+    tutor,
+)
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -370,6 +380,7 @@ def create_app(
                 **study_tools.HANDLERS,
                 **learning.HANDLERS,
                 **revision.HANDLERS,
+                **nctb_links.HANDLERS,
             }
             if serve_learning
             else IMPLEMENTED

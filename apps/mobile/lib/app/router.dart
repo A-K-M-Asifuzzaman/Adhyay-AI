@@ -8,6 +8,7 @@ import '../features/account/presentation/profile_screen.dart';
 import '../features/account/presentation/sign_in_screen.dart';
 import '../features/curriculum/presentation/choose_book_screen.dart';
 import '../features/curriculum/presentation/learn_screen.dart';
+import '../features/curriculum/presentation/official_books_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/practice/presentation/attempt_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
@@ -71,6 +72,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'choose',
                     builder: (_, _) => const ChooseBookScreen(),
+                  ),
+                  GoRoute(
+                    path: 'official',
+                    builder: (_, _) => const OfficialBooksScreen(),
                   ),
                   GoRoute(
                     path: 'chapter/:chapterId/section/:sectionId',

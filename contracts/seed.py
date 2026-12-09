@@ -342,6 +342,17 @@ DATA["analytics"] = {
     "next_activity": None,
     "reading_time_measured": False,
 }
+DATA["official-books"] = page(
+    {
+        "academic_year": 2026,
+        "grade": "6",
+        "version": "bangla",
+        "title": "Synthetic official title",
+        "serial": "1",
+        "subject_family": "language",
+        "official_page": "https://nctb.gov.bd/pages/static-pages/example",
+    }
+)
 DATA["photo-vision"] = {
     "text": "2x + 3 = 11",
     "lines": ["2x + 3 = 11"],
