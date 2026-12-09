@@ -5,6 +5,6 @@ tunnel: <tunnel-id>
 credentials-file: /etc/cloudflared/<tunnel-id>.json
 ingress:
   - hostname: connect.example.org
-    path: ^/applink/[A-Za-z0-9_-]{24,128}/(sms/receive|sms/report|ussd/receive)$
+    path: ^/applink/[A-Za-z0-9_-]{24,128}/(sms/receive|sms/report|ussd/receive|subscription/notify)$
     service: http://127.0.0.1:8100
   - service: http_status:404

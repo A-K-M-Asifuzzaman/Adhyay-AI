@@ -16,6 +16,15 @@ These are the steps that turn the built integration into a working Banglalink se
   - no approval state.
 - **First "API Apps" click:** it redirected with `user_id=null` and logged the session out. The second sign-in worked. If it happens again, check that the profile is complete: organisation and reconciliation (bank) details, from the dashboard's **Complete** button.
 
+## Update (10 Dec 2026): what the portal actually required
+
+- **Name:** 4–9 characters (`AdhyayAI`).
+- **SMS:** short code 21213 is preset; the keyword must be lowercase (`adhyay`).
+- **Subscription:** required with SMS (notification URL, welcome and leave messages).
+- **USSD:** service code 213, but every keyword tried was refused; needs AppLink support.
+
+Learners therefore text **`adhyay <COMMAND>` to 21213**, for example `adhyay QUIZ`.
+
 ## Before creating the app
 
 1. **A public HTTPS callback host:** the [callback deployment guide](CALLBACK-DEPLOYMENT-GUIDE.md). AppLink pushes MO SMS, delivery reports and USSD keypresses to it, and `localhost` cannot be registered.

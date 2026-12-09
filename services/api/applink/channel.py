@@ -44,6 +44,7 @@ from services.api.applink.provider import (
     DeliveryReport,
     MoSms,
     SendResult,
+    SubscriptionNotice,
     UssdReceive,
 )
 from services.api.db import Base
@@ -624,6 +625,7 @@ def ussd_question(db, s: SubscriberRow) -> tuple[str, bool, dict]:
 class AppLinkConfig:
     application_id: str | None = None
     callback_token: str | None = None
+    password: str | None = None  # only to check subscription notices; never logged
     allowed_networks: list = field(default_factory=list)
     client: AppLinkClient | None = None  # None: replies are recorded as not sent
     short_code: str | None = None
@@ -640,8 +642,10 @@ class AppLinkConfig:
         if settings.applink_send == "on":
             client = AppLinkClient(settings.applink_application_id, settings.applink_password,
                                    settings.applink_api_base)  # fmt: skip
+        secret = settings.applink_password
         return cls(settings.applink_application_id, token.get_secret_value() if token else None,
-                   nets, client, settings.applink_short_code, settings.applink_sms_keyword,
+                   secret.get_secret_value() if secret else None, nets, client,
+                   settings.applink_short_code, settings.applink_sms_keyword,
                    settings.applink_ussd_code, settings.applink_daily_mt_limit)  # fmt: skip
 
 
@@ -743,6 +747,42 @@ async def sms_report(request: Request, token: str):
         if row is not None and row.delivery_status != report.deliveryStatus:
             row.delivery_status, row.updated_at = report.deliveryStatus, now()
     return ack()  # an unknown requestId is acknowledged and ignored (not ours)
+
+
+async def subscription_notify(request: Request, token: str):
+    """Subscription is mandatory with SMS on AppLink; its notice is the network's word on
+    whether the subscriber is registered. Mirrors it into opted_in, idempotently."""
+    if not authorised_callback(request, token):
+        return JSONResponse({"statusCode": "E1313", "statusDetail": "Unknown callback."}, 404)
+    try:
+        raw = await request.json()
+        password = str(raw.pop("password", ""))  # never kept, never logged
+        notice = SubscriptionNotice.model_validate(raw)
+    except Exception:
+        return ack()
+    cfg = settings_of(request)
+    if notice.applicationId != cfg.application_id:
+        return ack()
+    if cfg.password and not hmac.compare_digest(password.encode(), cfg.password.encode()):
+        return ack()  # not from AppLink (or a wrong key): acknowledged, ignored
+    key = hashlib.sha256(
+        f"{notice.subscriberId}|{notice.status}|{notice.timeStamp}".encode()
+    ).hexdigest()[:40]
+    from sqlalchemy.exc import IntegrityError
+
+    with request.app.state.sessions() as db, db.begin():
+        s = subscriber(db, notice.subscriberId)
+        try:
+            with db.begin_nested():
+                db.add(event("sub_notify", key, s.id, notice.status[:16], "received"))
+        except IntegrityError:
+            return ack()
+        status = notice.status.upper()
+        if status in ("REGISTERED", "TRIAL"):
+            s.opted_in, s.opted_out_at = True, None
+        elif status in ("UNREGISTERED", "BLOCKED", "PENDING CHARGE"):
+            s.opted_in, s.opted_out_at, s.daily_quiz = False, now(), False
+    return ack()
 
 
 async def ussd_receive(request: Request, token: str, background: BackgroundTasks):

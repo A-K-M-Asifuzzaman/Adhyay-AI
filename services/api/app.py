@@ -405,6 +405,7 @@ def create_app(
         ("sms/receive", channel.sms_receive),
         ("sms/report", channel.sms_report),
         ("ussd/receive", channel.ussd_receive),
+        ("subscription/notify", channel.subscription_notify),
     ):
         app.add_api_route(
             f"/applink/{{token}}/{path}", handler, methods=["POST"], include_in_schema=False

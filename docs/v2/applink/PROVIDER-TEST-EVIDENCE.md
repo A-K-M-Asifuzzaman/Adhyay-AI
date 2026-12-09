@@ -26,6 +26,20 @@ These are listed as questions for support in the [provisioning guide](PROVISIONI
 - The **Create your first App** form was opened to read its fields, then closed without saving. No draft was created; the list still shows no application.
 - Nothing was changed in the portal. No credentials were seen or copied. Account identifiers are not reproduced here.
 
+## 2b. Provisioning done on 10 Dec 2026 (owner's go-ahead: "full freedom")
+
+- **Callback host:** the API runs on this Mac behind `scripts/applink_edge.py`, which answers only the four token-guarded callback paths (everything else 404), and is published by a Cloudflare quick tunnel (`*.trycloudflare.com`, valid HTTPS).
+  - Verified from the internet: all four callbacks return `{"statusCode":"S1000","statusDetail":"Success"}`; `/v1/...` and other paths return 404.
+  - The URL is temporary: it changes if the tunnel or the Mac restarts, and the portal must then be updated.
+- **Application form**, filled in the portal:
+  - **Details:** name `AdhyayAI` (the portal allows 4–9 characters); allowed host = this connection's public IP; one whitelisted test number.
+  - **Services:** SMS. Subscription is required together with SMS.
+  - **SMS:** receive and delivery-report URLs; default sender "Adhyay"; **short code 21213, keyword `adhyay`** (lowercase only); MO and MT charging off; platform-set rates of 5 per second and 20,000 per day.
+  - **Subscription:** notification URL; welcome and leave messages; charging off.
+- **USSD: not included.** Service code 213 was offered, but the portal refused every 3-digit keyword tried ("not available for the shortcode"). Ask AppLink support to allocate one.
+- **Advertisements:** the switch could not be turned off (fixed at YES by the platform).
+- **Submission:** "Send for approval" was **not pressed** by the agent; the permission system reserves that irreversible step for the owner. The form was left open, fully filled.
+
 ## 3. Local verification (no network)
 
 | Check | Result |

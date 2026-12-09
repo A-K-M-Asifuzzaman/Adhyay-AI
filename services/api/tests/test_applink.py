@@ -308,3 +308,24 @@ def test_a_processing_failure_gets_one_apology_not_silence(app_client, provider,
     monkeypatch.setattr(channel, "handle_sms", broken)
     mo(app_client, "QUIZ", "ERR1")
     assert provider.texts() == [channel.SORRY]
+
+
+def test_subscription_notices_mirror_registration_and_never_keep_the_password(
+    app_client, provider, connection
+):
+    app_client.app.state.applink.password = "secret-key"
+    base = {"timeStamp": "20261210120000", "version": "1.0", "applicationId": APP,
+            "password": "secret-key", "subscriberId": PHONE, "frequency": "monthly"}  # fmt: skip
+    url = f"/applink/{TOKEN}/subscription/notify"
+    assert (
+        app_client.post(url, json=base | {"status": "UNREGISTERED"}).json()["statusCode"] == "S1000"
+    )
+    with edit(connection) as db:
+        assert db.get(SubscriberRow, subscriber_id(PHONE)).opted_in is False
+    forged = base | {"status": "REGISTERED", "password": "guess", "timeStamp": "20261210120100"}
+    app_client.post(url, json=forged)  # wrong key: acknowledged, ignored
+    with edit(connection) as db:
+        assert db.get(SubscriberRow, subscriber_id(PHONE)).opted_in is False
+    app_client.post(url, json=base | {"status": "REGISTERED", "timeStamp": "20261210120200"})
+    with edit(connection) as db:
+        assert db.get(SubscriberRow, subscriber_id(PHONE)).opted_in is True

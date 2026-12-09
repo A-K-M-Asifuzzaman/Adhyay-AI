@@ -75,6 +75,18 @@ class UssdReceive(Loose):
     encoding: str | None = "440"
 
 
+class SubscriptionNotice(Loose):
+    """What AppLink POSTs to the subscriber notification URL. It carries the application's
+    password: this model never stores it, and nothing logs the raw body."""
+
+    version: str | None = None
+    applicationId: str
+    subscriberId: str = Field(min_length=4, max_length=64)
+    timeStamp: str = Field(max_length=20)
+    status: str = Field(max_length=24)
+    frequency: str | None = None
+
+
 class SendResult(BaseModel):
     """Outcome of one send. `accepted` means the platform took the request (S1000) - NOT that
     the handset received it; delivery is known only from a later delivery report."""
