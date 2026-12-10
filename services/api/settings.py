@@ -49,6 +49,8 @@ class Settings(BaseModel):
     ai_concurrent_answers: int | None = None
     openai_max_input_tokens: int | None = None
     qdrant_path: str | None = None
+    # The shared corpus index (Qdrant server): passages embedded there are not embedded again.
+    corpus_qdrant_url: str | None = None
     local_embedding_snapshot: str | None = None
     # Optional pinned local cross-encoder (BAAI/bge-reranker-v2-m3) for reranking and
     # answerability in the multilingual pipeline; it needs the local embedding snapshot too.

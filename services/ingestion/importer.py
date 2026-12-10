@@ -6,9 +6,10 @@
 The PDF goes to the content-addressed blob store; pages keep their OCR text, its hash, the
 printed page number and the OCR method; blocks are the page-accurate chunks. A block that
 fails the evidence quality gate is stored as `pdf_fallback`, and a page with any such block is
-shown as its original image. Nothing is approved for learners unless asked, an existing
-revision is never silently replaced, and nothing is imported without a current local-processing
-grant for that exact file (services.api.rights).
+shown as its original image. Nothing is approved unless asked, an existing revision is never
+silently replaced, and nothing is imported unless the central content policy gives local
+processing a basis (services.api.content_policy: an official book is processed once, for the
+learners who hold that exact file; any other source needs its recorded grant).
 """
 
 import argparse
@@ -20,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
+from services.api import content_policy
 from services.api.rights import grant_for
 from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
 from services.ingestion.nctb import (
@@ -92,14 +94,26 @@ def detect_chapters(texts: list[str]) -> list[tuple[int, str]]:
 
 
 def import_book(
-    db: Session, *, meta: dict, pdf: bytes, pages: list[dict], ocr: dict, approved: bool = False
+    db: Session,
+    *,
+    meta: dict,
+    pdf: bytes,
+    pages: list[dict],
+    ocr: dict,
+    approved: bool = False,
+    library: bool = False,
 ) -> dict:
     import tiktoken
 
     enc = tiktoken.get_encoding(ENCODING)
     book_id = f"nctb-{EDITION}-{meta['token']}"
-    # Importing is local processing of this exact file: it needs a current grant for it.
-    if grant_for(db, book_id, digest(pdf), "local_processing") is None:
+    # Importing is local processing of this exact file: it needs a basis. `library` imports it
+    # once for the learners who will hold this exact file (content_policy: learner copy);
+    # otherwise a current local-processing grant for it.
+    learner_copy = library and (
+        content_policy.basis("official_pdf", "local_processing") == content_policy.LEARNER_COPY
+    )
+    if not learner_copy and grant_for(db, book_id, digest(pdf), "local_processing") is None:
         raise ValueError(f"{book_id}: no current local-processing grant for this exact file")
     sha = store_blob(pdf)
     page_count = sources.check_book_pdf(pdf)
@@ -128,10 +142,12 @@ def import_book(
         source_kind="official_pdf",
         text_source="ocr",
         origin_url=meta["egov_url"],
-        approved=approved,
-        # Unreviewed OCR: invisible to learners whatever `approved` says, and every use other
-        # than local processing still needs its own grant.
-        technical_status="needs_review",
+        approved=approved or learner_copy,
+        # A library import has passed the file checks above (stored hash, safe PDF, one OCR
+        # page per PDF page); its OCR stays unreviewed: blocks failing the quality gate are
+        # shown as the original page image, never quoted, and only learners holding the
+        # file see it. Otherwise unreviewed OCR waits for the review workflow.
+        technical_status="technically_validated" if learner_copy else "needs_review",
     )
     db.add(revision)
     db.flush()
@@ -216,6 +232,11 @@ def main(argv=None) -> None:
     p.add_argument("--database-url", required=True)
     p.add_argument("--blob-dir", type=Path, required=True)
     p.add_argument(
+        "--library",
+        action="store_true",
+        help="import for learners who hold this exact file (content_policy: learner copy)",
+    )
+    p.add_argument(
         "--approve-for-local-review",
         action="store_true",
         help="mark it approved so a local app can show it; NOT clearance to publish",
@@ -236,6 +257,7 @@ def main(argv=None) -> None:
             pages=pages,
             ocr=ocr,
             approved=a.approve_for_local_review,
+            library=a.library,
         )
     print(json.dumps(result, indent=1))
 

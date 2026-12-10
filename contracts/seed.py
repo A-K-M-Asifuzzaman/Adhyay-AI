@@ -378,9 +378,19 @@ DATA["official-books"] = page(
         "serial": "1",
         "subject_family": "language",
         "official_page": "https://nctb.gov.bd/pages/static-pages/example",
-        "availability": "official_link",
+        "availability": "add_to_library",
+        "book_id": "nctb-2026-ExampleToken1",
+        "pdf_url": "https://drive.egovcloud.gov.bd/index.php/s/ExampleToken1/download",
+        "source_sha256": "0" * 64,
     }
 )
+DATA["library-add"] = {
+    "book_id": "nctb-2026-ExampleToken1",
+    "revision_id": "nctb-2026-ExampleToken1-000000000000",
+    "source_sha256": "0" * 64,
+    "in_library": True,
+}
+DATA["library-remove"] = {"book_id": "nctb-2026-ExampleToken1", "in_library": False}
 DATA["photo-vision"] = {
     "text": "2x + 3 = 11",
     "lines": ["2x + 3 = 11"],
@@ -415,6 +425,7 @@ DATA["offline-pack"] = {
 }
 REQUESTS = {
     "updateProfile": {"language": "bn", "grade": 6},
+    "addToLibrary": {"book_id": "nctb-2026-ExampleToken1", "source_sha256": "0" * 64},
     "createSession": {"scope": SCOPE, "mode": "explain"},
     "createTurn": {
         "question": "এই কৃত্রিম উদাহরণের মার্কারটি কী?",

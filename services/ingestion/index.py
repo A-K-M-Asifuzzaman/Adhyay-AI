@@ -50,19 +50,37 @@ def load_chunks(path: Path, limit: int | None = None) -> list[dict]:
 
 
 def authorized_tokens(database_url: str, use: str, files: set[tuple[str, str]]) -> set[tuple]:
-    """The (token, source SHA-256) pairs with a current grant for `use` ('local' or
-    'third_party_ai', the latter for OpenAI). Read fresh from the database on every call."""
-    from services.api import catalog, rights  # noqa: F401  (registers tables)
+    """The (token, source SHA-256) pairs with a basis for `use` ('local' or 'third_party_ai',
+    the latter for OpenAI): a current grant, or for local processing a file imported for the
+    learners who hold it (content_policy: learner copy). Read fresh on every call."""
+    from sqlalchemy import select
+
+    from services.api import catalog, content_policy, rights  # noqa: F401  (registers tables)
     from services.api.db import make_sessions
+    from services.api.sources import RevisionRow
     from services.ingestion.nctb import book_id
 
     name = "local_processing" if use == "local" else use
+    learner_copy = content_policy.basis("official_pdf", name) == content_policy.LEARNER_COPY
+
+    def library(db, token, sha):
+        return learner_copy and db.scalar(
+            select(RevisionRow.id).where(
+                RevisionRow.book_id == book_id(token),
+                RevisionRow.source_sha256 == sha,
+                RevisionRow.technical_status == "technically_validated",
+            )
+        )
+
     with make_sessions(database_url)() as db:
         return {
             (token, sha)
             for token, sha in files
             if sha
-            and rights.grant_for(db, book_id(token), sha, name, processor="openai") is not None
+            and (
+                rights.grant_for(db, book_id(token), sha, name, processor="openai") is not None
+                or library(db, token, sha)
+            )
         }
 
 

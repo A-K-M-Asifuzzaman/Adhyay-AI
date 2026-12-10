@@ -55,7 +55,10 @@ class RevisionRow(Base):
         ),
         CheckConstraint("edition_year BETWEEN 2000 AND 2100", name="edition_year"),
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
-        CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
+        CheckConstraint(
+            "source_kind IN ('synthetic_fixture', 'official_pdf', 'learner_import')",
+            name="source_kind",
+        ),
         CheckConstraint(
             "technical_status IN ('discovered', 'downloaded', 'extracted', 'needs_review',"
             " 'technically_validated')",

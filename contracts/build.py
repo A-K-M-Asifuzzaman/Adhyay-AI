@@ -364,6 +364,21 @@ OPERATIONS = [
     ),
     Operation(
         "post",
+        "/v1/library",
+        "addToLibrary",
+        s.Envelope[s.LibraryEntry],
+        "library-add",
+        s.LibraryAdd,
+    ),
+    Operation(
+        "delete",
+        "/v1/library/{book_id}",
+        "removeFromLibrary",
+        s.Envelope[s.LibraryEntry],
+        "library-remove",
+    ),
+    Operation(
+        "post",
         "/v1/photo/vision",
         "readPhotoVision",
         s.Envelope[s.PhotoText],

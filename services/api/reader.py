@@ -16,7 +16,9 @@ from services.api.schemas import ErrorCode, Grade, Id, Scope
 from services.api.rights import (
     display_terms,
     full_pages,
+    learner_copy,
     may_download_pdf,
+    pdf_linked,
     may_offline,
     presented,
     student_visible,
@@ -168,9 +170,9 @@ def page_payload(r: RevisionRow, p: PageRow) -> dict:
         extraction_method=p.extraction_method,
         extraction_confidence=p.confidence,
         representation=p.representation,
-        # The page image is drawn from the whole PDF on the device: linked only when the PDF
-        # itself may be downloaded.
-        pdf_asset_path=asset_path(r) if may_download_pdf(r) else None,
+        # The page image is drawn from the whole PDF on the device: an official book's from
+        # NCTB's own download, anything else only when this API may send the PDF.
+        pdf_asset_path=asset_path(r) if pdf_linked(r) else None,
         offset_unit="unicode_code_points",
     )
 
@@ -190,8 +192,11 @@ def book_payload(r: RevisionRow) -> dict:
         rights_status=(
             "synthetic"
             if not official(r)
-            else "rehosting_authorized"
+            # The learner's own copy: offline text from here, the PDF from NCTB.
+            else "learner_copy"
+            if learner_copy(r)
             # The app keeps a book offline as its records plus the original PDF.
+            else "rehosting_authorized"
             if may_offline(r) and may_download_pdf(r)
             else "unknown"
         ),
@@ -474,7 +479,7 @@ def revision_availability(request: Request, _: User, db: DB, revision_id: Id):
         dict(
             revision_id=revision_id,
             available=available,
-            offline_copy=available and may_offline(r) and may_download_pdf(r),
+            offline_copy=available and may_offline(r) and pdf_linked(r),
         ),
     )
 

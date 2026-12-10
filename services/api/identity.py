@@ -36,6 +36,8 @@ def current_principal(request: Request) -> Principal:
             503, ErrorCode.dependency_unavailable, "Identity verification is not configured."
         )
     try:
-        return verifier(token)
+        principal = verifier(token)
+        request.state.uid = principal.uid  # content_policy: whose library this request uses
+        return principal
     except InvalidToken:
         raise ApiError(401, ErrorCode.unauthenticated, "Sign in to continue.") from None

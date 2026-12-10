@@ -205,6 +205,18 @@ def audience_of(db: Session | None) -> str:
 
 
 def grant_of(r, use: str, **kw) -> GrantRow | None:
+    """What permits this use of this revision now: a recorded grant, or else the basis the
+    central content policy gives (services.api.content_policy), such as the learner's own
+    copy. The recorded-grant rules below are unchanged; the policy only adds bases."""
+    from services.api import content_policy, library
+
+    g = _recorded(r, use, **kw)
+    if g is None and content_policy.basis(r.source_kind, use) == content_policy.LEARNER_COPY:
+        return content_policy.LearnerCopy(use, r.source_kind) if library.holds(r) else None
+    return g
+
+
+def _recorded(r, use: str, **kw) -> GrantRow | None:
     db = object_session(r)
     if use in ("student_display", "redistribution"):
         kw.setdefault("audience", audience_of(db))
@@ -251,8 +263,8 @@ def valid_attribution(text: str | None) -> bool:
 
 
 def student_visible(r, **kw) -> bool:
-    """May this deployment's learners see this revision's text and pages? A book from an
-    external rights holder is shown only with its attribution: a display grant without valid
+    """May this request's learner see this revision's text and pages? A book from an
+    external rights holder is shown only with its attribution: a display basis without valid
     attribution wording fails closed."""
     d = grant_of(r, "student_display", **kw)
     return (
@@ -348,6 +360,18 @@ def may_offline(r, **kw) -> bool:
 
 def may_download_pdf(r, **kw) -> bool:
     return _whole_book(r, "pdf_download", **kw)
+
+
+def pdf_linked(r, **kw) -> bool:
+    """May the device be pointed at the original PDF? An official book: yes, at NCTB's own
+    download (the device fetches it there and checks its hash; this API never sends it).
+    Anything else: only when this API may send it."""
+    return r.source_kind == "official_pdf" or may_download_pdf(r, **kw)
+
+
+def learner_copy(r) -> bool:
+    """Is this revision shown to the learner on the learner-copy basis (content_policy)?"""
+    return getattr(grant_of(r, "student_display"), "basis", None) == "learner_copy"
 
 
 def full_pages(r, **kw) -> bool:
@@ -582,7 +606,7 @@ def presented(citation, r):
     return citation.model_copy(
         update={
             "attribution": terms.attribution if terms else None,
-            "pdf_asset_path": citation.pdf_asset_path if may_download_pdf(r) else None,
+            "pdf_asset_path": citation.pdf_asset_path if pdf_linked(r) else None,
         }
     )
 

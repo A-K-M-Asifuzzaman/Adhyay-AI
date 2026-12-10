@@ -1,10 +1,13 @@
-"""Official NCTB textbooks (F-02/13, N-01): the public 2026 catalogue's titles and the official
-nctb.gov.bd page for each, with what Adhyay can actually do with the book.
+"""Official NCTB textbooks: the public 2026 catalogue (198 listings, Classes 6-10) with the
+official page and what this learner can do with each book now (content_policy):
 
-`availability` is `ai_teacher` only when a revision of that exact book file is visible to this
-deployment's learners (rights.student_visible: approved, validated, a current display grant);
-otherwise `official_link`, and the learner opens the book on the government site. It is read
-from the database on every request, so it never claims a book is processed when it is not."""
+- `available`: usable in Adhyay by this learner now (rights.student_visible: the learner
+  holds the file, or a recorded grant covers its audience);
+- `add_to_library`: Adhyay has processed this exact file; the app downloads it from `pdf_url`
+  (NCTB's own distribution), checks `source_sha256`, and adds it;
+- `official_link`: not processed here; it opens on nctb.gov.bd.
+
+Read from the database on every request, so it never claims a book is processed when it is not."""
 
 import json
 from functools import cache
@@ -15,6 +18,7 @@ from fastapi import Query, Request
 from sqlalchemy import select
 
 from services.api import rights
+from services.api.content_policy import official_pdf_url
 from services.api.requests import DB, User
 from services.api.sources import RevisionRow
 from services.api.responses import envelope
@@ -38,21 +42,29 @@ def official_books(
     data = catalogue()
     rows = [b for b in data["books"] if b["grade"] == group and b["version"] == medium]
     ids = {f"nctb-2026-{b['token']}" for b in rows}
-    usable = {
-        r.book_id
+    processed = {
+        r.book_id: r
         for r in db.scalars(select(RevisionRow).where(RevisionRow.book_id.in_(ids)))
-        if rights.student_visible(r)
+        if r.approved and r.technical_status == "technically_validated"
     }
-    items = [
-        {k: v for k, v in b.items() if k != "token"}
-        | {
+
+    def item(b):
+        book_id = f"nctb-2026-{b['token']}"
+        r = processed.get(book_id)
+        state = (
+            "official_link" if r is None
+            else "available" if rights.student_visible(r)
+            else "add_to_library"
+        )  # fmt: skip
+        return {k: v for k, v in b.items() if k != "token"} | {
             "academic_year": data["academic_year"],
-            "availability": (
-                "ai_teacher" if f"nctb-2026-{b['token']}" in usable else "official_link"
-            ),
+            "availability": state,
+            "book_id": book_id,
+            "pdf_url": official_pdf_url(book_id) if r is not None else None,
+            "source_sha256": r.source_sha256 if r is not None else None,
         }
-        for b in rows
-    ]
+
+    items = [item(b) for b in rows]
     return envelope(request, {"items": items, "next_cursor": None})
 
 

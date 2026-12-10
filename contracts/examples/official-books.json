@@ -12,7 +12,10 @@
         "serial": "1",
         "subject_family": "language",
         "official_page": "https://nctb.gov.bd/pages/static-pages/example",
-        "availability": "official_link"
+        "availability": "add_to_library",
+        "book_id": "nctb-2026-ExampleToken1",
+        "pdf_url": "https://drive.egovcloud.gov.bd/index.php/s/ExampleToken1/download",
+        "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
       }
     ],
     "next_cursor": null

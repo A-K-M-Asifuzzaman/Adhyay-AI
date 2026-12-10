@@ -326,7 +326,7 @@ def test_pdf_download_and_offline_packs_need_their_own_terms(connection, blob_di
         assert c.get(f"/v1/catalog/books/{book}/offline?{q}", headers=headers()).status_code == 404
 
 
-def test_official_list_says_ai_teacher_only_while_published(connection, blob_dir, monkeypatch):  # noqa: F811
+def test_official_list_says_available_only_while_published(connection, blob_dir, monkeypatch):  # noqa: F811
     from services.api import nctb_links
 
     row = {"grade": "6", "version": "english", "title": "Science (test scan)", "serial": "1",
@@ -338,11 +338,12 @@ def test_official_list_says_ai_teacher_only_while_published(connection, blob_dir
         state = lambda: c.get(url, headers=headers()).json()["data"]["items"][0]["availability"]  # noqa: E731
         assert state() == "official_link"
         result = published(connection, blob_dir)
-        assert state() == "ai_teacher"
+        assert state() == "available"
         with session(connection) as db, db.begin():
             g = current(db, result["revision_id"], "student_display")
             rights.revoke(db, g.id, "test owner", "test revocation")
-        assert state() == "official_link"
+        # Still processed, so this learner may add their own copy; no longer shown to all.
+        assert state() == "add_to_library"
 
 
 def test_audiences_nest_from_project_team_to_all_learners(connection, blob_dir):  # noqa: F811

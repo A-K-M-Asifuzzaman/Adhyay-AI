@@ -23,6 +23,7 @@ from contracts.build import OPERATIONS, ROOT, VERSION, document
 from services.api import (
     catalog,
     learning,
+    library,
     nctb_links,
     practice,
     progress,
@@ -149,9 +150,15 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
             from services.api.entailment import LocalEntailment
 
             entailment = LocalEntailment(Path(settings.local_entailment_snapshot))
-        app.state.retriever = MultilingualRetriever(
-            VersionedIndex(embedder, spec, client), gate, reranker, entailment
-        )
+        index = VersionedIndex(embedder, spec, client)
+        if settings.corpus_qdrant_url:
+            from qdrant_client import QdrantClient
+
+            from services.api.corpus_retrieval import SharedCorpusIndex
+
+            shared = QdrantClient(url=settings.corpus_qdrant_url, prefer_grpc=True, timeout=30)
+            index = SharedCorpusIndex(shared, spec, index)
+        app.state.retriever = MultilingualRetriever(index, gate, reranker, entailment)
         app.state.turn_admission = TurnAdmission()
     else:
         app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
@@ -385,6 +392,7 @@ def create_app(
                 **learning.HANDLERS,
                 **revision.HANDLERS,
                 **nctb_links.HANDLERS,
+                **library.HANDLERS,
                 **channel.HANDLERS,
             }
             if serve_learning

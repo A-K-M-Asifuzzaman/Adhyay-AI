@@ -384,7 +384,7 @@ def test_photo_vision_is_disabled_unless_activated(client):
     assert r.status_code == 503 and r.json()["error"]["code"] == "capability_disabled"
 
 
-def test_official_nctb_books_are_links_only(client):
+def test_unprocessed_official_nctb_books_are_links_only(client):
     r = client.get("/v1/nctb/official-books?grade=9&medium=english", headers=headers())
     items = r.json()["data"]["items"]
     assert r.status_code == 200 and items
@@ -401,6 +401,10 @@ def test_official_nctb_books_are_links_only(client):
         "subject_family",
         "official_page",
         "availability",
+        "book_id",
+        "pdf_url",
+        "source_sha256",
     }  # metadata only: no text, page or file of the book
-    # No NCTB revision is published, so every book is a link, never "in the AI Teacher".
+    # No NCTB book is imported here, so every book is a link: nothing to add, no PDF offered.
     assert {i["availability"] for i in items} == {"official_link"}
+    assert not any(i["pdf_url"] or i["source_sha256"] for i in items)

@@ -129,6 +129,12 @@ erDiagram
         integer correct
         datetime updated_at
     }
+    learner_library {
+        string uid PK
+        string book_id PK
+        string source_sha256 PK
+        datetime added_at
+    }
     learning_events {
         string owner_uid PK
         string event_id PK

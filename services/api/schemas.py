@@ -127,7 +127,9 @@ class Book(Wire):
     origin_url: HttpUrl | None
     source_sha256: Sha256 | None
     provenance_status: Literal["mock", "verified", "unverified"]
-    rights_status: Literal["unknown", "source_link_only", "rehosting_authorized", "synthetic"]
+    rights_status: Literal[
+        "unknown", "source_link_only", "rehosting_authorized", "synthetic", "learner_copy"
+    ]
     ingestion_status: Literal["mock", "pending", "review_required", "indexed", "rejected"]
     pdf_page_count: Annotated[int, Field(ge=1)] | None
 
@@ -817,8 +819,10 @@ class MistakeCardsRequest(Wire):
 
 
 class OfficialBook(Wire):
-    """A public NCTB catalogue row: a title, its official page, and whether Adhyay's AI Teacher
-    can use the book here (`ai_teacher`) or only link to it (`official_link`). No content."""
+    """A public NCTB catalogue row and what this learner can do with it (content_policy):
+    `available` (usable in Adhyay now: reader, search, AI Teacher), `add_to_library`
+    (Adhyay has processed this file; the app downloads it from `pdf_url`, NCTB's own
+    distribution, and adds it), or `official_link` (open it on nctb.gov.bd). No content."""
 
     academic_year: int
     grade: Literal["6", "7", "8", "9-10"]
@@ -827,7 +831,26 @@ class OfficialBook(Wire):
     serial: str
     subject_family: str | None
     official_page: HttpUrl
-    availability: Literal["official_link", "ai_teacher"]
+    availability: Literal["official_link", "add_to_library", "available"]
+    book_id: str
+    pdf_url: HttpUrl | None = None
+    source_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+
+
+class LibraryAdd(Wire):
+    """The SHA-256 of an official book file on this device: downloaded from NCTB by the app, or
+    a PDF the learner imported (hashed on the device; the file itself is never uploaded).
+    Without `book_id`, any official book with that exact file matches."""
+
+    book_id: Annotated[str, Field(min_length=1, max_length=128)] | None = None
+    source_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class LibraryEntry(Wire):
+    book_id: str
+    revision_id: str | None = None
+    source_sha256: str | None = None
+    in_library: bool
 
 
 class ConnectPhone(Wire):

@@ -44,6 +44,12 @@ def in_scope(e: Evidence, scope: Scope) -> bool:
 
 
 def asset_path(r: RevisionRow) -> str:
+    """Where the device reads the original PDF: an official NCTB book always from NCTB's own
+    distribution (content_policy), anything else from this API."""
+    from services.api.content_policy import official_pdf_url
+
+    if r.source_kind == "official_pdf" and (url := official_pdf_url(r.book_id)):
+        return url
     return f"/v1/catalog/books/{r.book_id}/source.pdf?revision_id={r.id}"
 
 

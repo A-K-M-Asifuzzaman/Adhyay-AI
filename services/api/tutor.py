@@ -32,7 +32,7 @@ from services.api.rights import (
     display_terms,
     issued_note,
     keep_within,
-    may_download_pdf,
+    pdf_linked,
     may_retrieve,
     may_send_to_ai,
 )
@@ -411,7 +411,7 @@ def issuable(db, uid: str, r, answer):
     they already hold cost nothing)."""
     terms = display_terms(r)
     language = language_of(r)
-    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    shown = apply_display_terms(answer, terms, language, pdf=pdf_linked(r))
     allowance = excerpt_allowance(terms)
     if allowance is None:
         return shown
@@ -488,7 +488,7 @@ def read_events(
     # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
     language = language_of(r)
     terms = display_terms(r)
-    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    shown = apply_display_terms(answer, terms, language, pdf=pdf_linked(r))
     if not terms.full_pages:
         # Only excerpts are permitted: a replay shows no more than was issued with the turn.
         issued = set(
