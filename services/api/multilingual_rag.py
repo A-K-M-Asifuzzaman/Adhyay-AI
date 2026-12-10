@@ -473,12 +473,14 @@ class MultilingualRetriever:
 
             def searches(part):
                 alt = transformed(part, vocab)
-                search = alt if alt != part else part
+                pivot = bangla_pivot(part, vocab) if self.reranker and is_banglish(part) else None
+                # Romanized Bangla is searched in its Bangla-script reading too (R-02): BM25 and
+                # the dense index match the book's own spelling; the romanized form is the retry.
+                search = pivot if pivot and pivot != part else alt if alt != part else part
                 # A pronoun uses a source title as supplemental search context, never a
                 # previous student's prose. The candidate scope is already pinned above.
                 if prior and "bind_follow_up" in stages:
                     search = f"{prior[0].page.section_title} {search}"
-                pivot = bangla_pivot(part, vocab) if self.reranker and is_banglish(part) else None
                 return alt, search, pivot
 
             # First passes run together so the parts share model passes; the one bounded
@@ -491,7 +493,11 @@ class MultilingualRetriever:
             for part, (alt, search, pivot), first in zip(parts, plans, firsts):
                 attempts += 1
                 ranking, picked, flagged = first
-                if picked is None and retry_available and (alt != part or len(topical(part)) >= 3):
+                if (
+                    picked is None
+                    and retry_available
+                    and (alt != part or search != part or len(topical(part)) >= 3)
+                ):
                     retry_available = False
                     alternate = part if search != part else " ".join(topical(part))
                     if alternate != search:

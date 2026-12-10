@@ -142,16 +142,17 @@ class CorpusRetriever:
 
         async def one(part):
             alt = transformed(part, self.words) if self.banglish else part
-            search = alt if alt != part else part
             pivot = (
                 bangla_pivot(part, self.vocab)
                 if self.banglish and self.reranker and is_banglish(part)
                 else None
             )
+            # The Bangla-script reading is searched first (R-02); the romanized form is the retry.
+            search = pivot if pivot and pivot != part else alt if alt != part else part
             ranking, picked = await self._rank(
                 part, search, pivot, allowed, grade, subject, ms, scores
             )
-            if picked is None and (alt != part or len(topical(part)) >= 3):
+            if picked is None and (alt != part or search != part or len(topical(part)) >= 3):
                 alternate = part if search != part else " ".join(topical(part))
                 if alternate and alternate != search:
                     retry, picked = await self._rank(

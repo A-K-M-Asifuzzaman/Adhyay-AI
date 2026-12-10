@@ -40,6 +40,13 @@ GENERIC = {
     "first", "them", "they", "difference", "give", "please", "প্রক্রিয়া", "বিষয়", "বিষয়টা",
     "ব্যাপারটা", "আরও", "আরো", "সহজভাবে", "উদাহরণ", "কেন", "eta", "eita", "aro", "shohoje",
     "udahoron",
+    # R-02: how to say it, not what about ("in simple words", "বুঝিয়ে বলো", "bujhiye bolo").
+    "words", "word", "terms", "language", "way", "easy", "easier", "short", "shorter",
+    "briefly", "brief", "differently", "slowly", "বুঝিয়ে", "বোঝাও", "বুঝাও", "বলো", "বলুন",
+    "দাও", "দিন", "করো", "সহজ", "সহজে", "সংক্ষেপে", "বিস্তারিত", "ভাষায়", "আবার", "আরেকটি",
+    "অন্য", "bujhiye", "bujhao", "bojhao", "bolo", "bolun", "dao", "din", "koro", "sohoj",
+    "shohoj", "sohoje", "songkhepe", "bistarito", "bhashay", "abar", "arekta", "onno",
+    "in", "of", "with", "a", "an", "the", "to", "for", "and", "e", "te",
 }  # fmt: skip
 
 

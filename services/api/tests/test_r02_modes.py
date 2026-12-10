@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (pytest fixtures imported from test_slice are used as parameters)
 """R-02 learning modes through the API: each mode's study block, Test Me grading across turns,
 maths steps, and server-side verification of every study item (services/api/modes.py)."""
 
@@ -17,8 +18,13 @@ from services.api.tests.test_slice import (  # noqa: F401  (fixtures)
 QUOTE = "Evaporation changes liquid water into water vapour."
 
 
-def turn(client, mode, question="What does evaporation do?", key="turn-key-r02-0001", sid=None, **extra):
-    sid = sid or create_session(client, key=f"session-key-{mode}"[:60], mode=mode).json()["data"]["id"]
+def turn(
+    client, mode, question="What does evaporation do?", key="turn-key-r02-0001", sid=None, **extra
+):
+    sid = (
+        sid
+        or create_session(client, key=f"session-key-{mode}"[:60], mode=mode).json()["data"]["id"]
+    )
     r = create_turn(client, sid, question=question, key=key, **extra)
     assert r.status_code == 202, r.text
     data = r.json()["data"]
@@ -54,9 +60,13 @@ def test_test_me_asks_then_grades_the_reply_against_the_book(client):
     (question,) = answer.study.items
     assert question.text == "Fill in the blank: ____ changes liquid water into water vapour."
     assert answer.study.reveal == "after_attempt"
-    _, _, right = turn(client, "test_me", "evaporatoin", key="turn-key-r02-0002", sid=sid, follow_up_to=first)
+    _, _, right = turn(
+        client, "test_me", "evaporatoin", key="turn-key-r02-0002", sid=sid, follow_up_to=first
+    )
     assert [i.text for i in right.study.items] == ["Correct! The book says “Evaporation”.", QUOTE]
-    _, _, wrong = turn(client, "test_me", "condensation", key="turn-key-r02-0003", sid=sid, follow_up_to=first)
+    _, _, wrong = turn(
+        client, "test_me", "condensation", key="turn-key-r02-0003", sid=sid, follow_up_to=first
+    )
     assert wrong.study.items[0].template == "incorrect"
     assert wrong.study.items[0].text == "Not quite. The book's answer is “Evaporation”."
 
@@ -104,7 +114,9 @@ def test_maths_steps_must_match_the_engine():
     items = list(good.study.items)
     items[-1] = items[-1].model_copy(update={"text": "Answer: x = 5"})
     with pytest.raises(ValueError):
-        modes.verify_study(good.model_copy(update={"study": good.study.model_copy(update={"items": items})}))
+        modes.verify_study(
+            good.model_copy(update={"study": good.study.model_copy(update={"items": items})})
+        )
 
 
 def _answer() -> Answer:
