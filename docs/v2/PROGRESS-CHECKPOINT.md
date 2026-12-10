@@ -1,6 +1,6 @@
 # Adhyay AI v2 progress checkpoint
 
-Updated 10 December 2026, after N-01B (NCTB library, Qdrant server, retrieval performance) on `feature/n01-nctb-corpus`, which builds on H-01. Start here when resuming, whether you are Claude or Codex.
+Updated 10 December 2026, after R-01 (advanced RAG) on `feature/v2-next-phase` (worktree `Adhyay-AI-next`, from N-01B `48325d6`). Start here when resuming, whether you are Claude or Codex.
 
 ## Where things are
 
@@ -147,6 +147,31 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - Embedded Qdrant: 4.4 s per search, 20 users p95 99.7 s, 0 errors, 0 leaks. **A Qdrant server is needed before multi-user serving.**
 
 **Verified:** backend 1,041 passed; Flutter 731 passed, 4 skipped.
+
+## R-01 advanced RAG (10 Dec 2026, branch `feature/v2-next-phase`)
+
+**Verdict: R01_PARTIAL.** [Report](r01/R01-REPORT.md).
+
+**Built:**
+- Deterministic question decomposition (`query_parts.py`, at most 3 parts) and partial answers ("Not covered in this book: …").
+- Ambiguous-question clarification and bounded follow-ups.
+- "Why can X" premises, checked by rule only.
+- Shared `tutor.answer_turn`, used by both the endpoint and `scripts/eval/r01_eval.py`.
+
+**Holdout** (synthetic, run once on `c7ce58f`): baseline → R-01.
+- Correctly handled: 62.5% → 91.1%.
+- Multi-part coverage: 42.9% → 92.9%.
+- Abstention: 100% → 100%.
+- Citation validity: 100% → 100%.
+- Refusals: 9 → 1.
+
+**Open:**
+- Learning modes (only `explain` exists).
+- 20-learner GPU benchmark with multi-part questions (deferred until the library embedding ends).
+- Banglish (62.5%).
+- Unlabelled false premises (13/45 on the F-02 holdout).
+
+**Databases:** `adhyay_r01_eval` (copy of `adhyay_v2_eval` migrated to 0019) for evaluation; `adhyay_next_test` for pytest in this worktree.
 
 ## N-01B NCTB library and retrieval performance (10 Dec 2026, same branch)
 
