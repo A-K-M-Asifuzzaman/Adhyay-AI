@@ -11889,7 +11889,7 @@
       },
       "OfficialBook": {
         "additionalProperties": false,
-        "description": "A public NCTB catalogue row: a title and its official page. No content.",
+        "description": "A public NCTB catalogue row: a title, its official page, and whether Adhyay's AI Teacher\ncan use the book here (`ai_teacher`) or only link to it (`official_link`). No content.",
         "properties": {
           "academic_year": {
             "title": "Academic Year",
@@ -11938,6 +11938,14 @@
             "minLength": 1,
             "title": "Official Page",
             "type": "string"
+          },
+          "availability": {
+            "enum": [
+              "official_link",
+              "ai_teacher"
+            ],
+            "title": "Availability",
+            "type": "string"
           }
         },
         "required": [
@@ -11947,7 +11955,8 @@
           "title",
           "serial",
           "subject_family",
-          "official_page"
+          "official_page",
+          "availability"
         ],
         "title": "OfficialBook",
         "type": "object"

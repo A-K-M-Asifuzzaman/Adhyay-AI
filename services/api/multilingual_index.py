@@ -131,8 +131,10 @@ class LocalQwenEmbedder:
     dimensions = 1024
     query_prefix = "Instruct: Retrieve textbook passages that answer the student question.\nQuery: "
 
-    def __init__(self, path: Path):
-        self.path = path
+    def __init__(self, path: Path, device: str = "cpu"):
+        # "mps" (Apple GPU) gives the same float32 vectors (cosine >= 0.9999998 vs CPU,
+        # measured N-01) about twice as fast; it is for batch indexing, serving stays on CPU.
+        self.path, self.device = path, device
         if (
             not re.fullmatch(r"[a-f0-9]{40}", path.name)
             or not (path / "model.safetensors").is_file()
@@ -150,13 +152,17 @@ class LocalQwenEmbedder:
             self._tokenizer = AutoTokenizer.from_pretrained(
                 self.path, padding_side="left", local_files_only=True, trust_remote_code=False
             )
-            self._model = AutoModel.from_pretrained(
-                self.path,
-                local_files_only=True,
-                trust_remote_code=False,
-                use_safetensors=True,
-                dtype=torch.float32,
-            ).eval()
+            self._model = (
+                AutoModel.from_pretrained(
+                    self.path,
+                    local_files_only=True,
+                    trust_remote_code=False,
+                    use_safetensors=True,
+                    dtype=torch.float32,
+                )
+                .eval()
+                .to(self.device)
+            )
         out = []
         with torch.inference_mode():
             for offset in range(0, len(texts), 8):
@@ -166,9 +172,9 @@ class LocalQwenEmbedder:
                     truncation=True,
                     max_length=512,
                     return_tensors="pt",
-                )
+                ).to(self.device)
                 hidden = self._model(**batch).last_hidden_state[:, -1, :]
-                out.extend(torch.nn.functional.normalize(hidden.float(), dim=1).tolist())
+                out.extend(torch.nn.functional.normalize(hidden.float(), dim=1).cpu().tolist())
         return out
 
     async def embed(self, texts):

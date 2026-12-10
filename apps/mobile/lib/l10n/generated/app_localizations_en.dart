@@ -1732,10 +1732,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get officialBasis =>
-      'These open on the NCTB website. Adhyay does not copy, show or process them yet: that needs written permission from NCTB. The AI Teacher and practice use Adhyay\'s own demonstration books.';
+      'These open on the NCTB website. Adhyay does not copy, show or process a book until it holds a documented permission for that book; such a book is marked “In the AI Teacher”. Until then the AI Teacher and practice use Adhyay\'s own demonstration books.';
 
   @override
   String get officialOpen => 'Open on nctb.gov.bd';
+
+  @override
+  String get officialLinkOnly => 'Link only: not in the AI Teacher yet';
+
+  @override
+  String get officialInTeacher => 'In the AI Teacher';
 
   @override
   String get officialEmptyTitle => 'Choose your class first';

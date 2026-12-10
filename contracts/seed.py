@@ -378,6 +378,7 @@ DATA["official-books"] = page(
         "serial": "1",
         "subject_family": "language",
         "official_page": "https://nctb.gov.bd/pages/static-pages/example",
+        "availability": "official_link",
     }
 )
 DATA["photo-vision"] = {

@@ -7,9 +7,9 @@ import '../../../core/content/official_books.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/states.dart';
 
-/// The official NCTB textbooks for the learner's class, opened on nctb.gov.bd. Adhyay links
-/// to them only: it does not copy, show or process these books until the rights holder
-/// grants it.
+/// The official NCTB textbooks for the learner's class, opened on nctb.gov.bd. Each says
+/// whether the AI Teacher can use it here; a book without a documented permission is a link
+/// only, and is never presented as working.
 class OfficialBooksScreen extends ConsumerWidget {
   const OfficialBooksScreen({super.key});
 
@@ -39,7 +39,10 @@ class OfficialBooksScreen extends ConsumerWidget {
                         Card(
                           child: ListTile(
                             title: Text(b.title),
-                            subtitle: Text(l10n.officialOpen),
+                            subtitle: Text(
+                              '${b.inAiTeacher ? l10n.officialInTeacher : l10n.officialLinkOnly}'
+                              ' · ${l10n.officialOpen}',
+                            ),
                             trailing: const Icon(Icons.open_in_new),
                             onTap: () => launchUrl(
                               b.page,

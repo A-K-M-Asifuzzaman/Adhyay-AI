@@ -1721,10 +1721,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get officialBasis =>
-      'এগুলো এনসিটিবির ওয়েবসাইটে খুলবে। অধ্যায় এখনো এগুলো কপি করে না, দেখায় না বা প্রক্রিয়া করে না; এর জন্য এনসিটিবির লিখিত অনুমতি দরকার। এআই শিক্ষক ও অনুশীলন অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
+      'এগুলো এনসিটিবির ওয়েবসাইটে খুলবে। নথিভুক্ত অনুমতি না পাওয়া পর্যন্ত অধ্যায় কোনো বই কপি, প্রদর্শন বা প্রক্রিয়া করে না; অনুমতি পাওয়া বইয়ে “এআই শিক্ষকে আছে” লেখা থাকে। ততদিন এআই শিক্ষক ও অনুশীলন অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
 
   @override
   String get officialOpen => 'nctb.gov.bd-তে খোলো';
+
+  @override
+  String get officialLinkOnly => 'শুধু লিংক: এখনো এআই শিক্ষকে নেই';
+
+  @override
+  String get officialInTeacher => 'এআই শিক্ষকে আছে';
 
   @override
   String get officialEmptyTitle => 'আগে তোমার শ্রেণি বেছে নাও';

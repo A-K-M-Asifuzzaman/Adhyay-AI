@@ -817,7 +817,8 @@ class MistakeCardsRequest(Wire):
 
 
 class OfficialBook(Wire):
-    """A public NCTB catalogue row: a title and its official page. No content."""
+    """A public NCTB catalogue row: a title, its official page, and whether Adhyay's AI Teacher
+    can use the book here (`ai_teacher`) or only link to it (`official_link`). No content."""
 
     academic_year: int
     grade: Literal["6", "7", "8", "9-10"]
@@ -826,6 +827,7 @@ class OfficialBook(Wire):
     serial: str
     subject_family: str | None
     official_page: HttpUrl
+    availability: Literal["official_link", "ai_teacher"]
 
 
 class ConnectPhone(Wire):

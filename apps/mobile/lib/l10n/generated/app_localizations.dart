@@ -3107,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @officialBasis.
   ///
   /// In en, this message translates to:
-  /// **'These open on the NCTB website. Adhyay does not copy, show or process them yet: that needs written permission from NCTB. The AI Teacher and practice use Adhyay\'s own demonstration books.'**
+  /// **'These open on the NCTB website. Adhyay does not copy, show or process a book until it holds a documented permission for that book; such a book is marked “In the AI Teacher”. Until then the AI Teacher and practice use Adhyay\'s own demonstration books.'**
   String get officialBasis;
 
   /// No description provided for @officialOpen.
@@ -3115,6 +3115,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open on nctb.gov.bd'**
   String get officialOpen;
+
+  /// No description provided for @officialLinkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Link only: not in the AI Teacher yet'**
+  String get officialLinkOnly;
+
+  /// No description provided for @officialInTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'In the AI Teacher'**
+  String get officialInTeacher;
 
   /// No description provided for @officialEmptyTitle.
   ///

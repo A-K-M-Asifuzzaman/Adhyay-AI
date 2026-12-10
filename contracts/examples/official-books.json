@@ -11,7 +11,8 @@
         "title": "Synthetic official title",
         "serial": "1",
         "subject_family": "language",
-        "official_page": "https://nctb.gov.bd/pages/static-pages/example"
+        "official_page": "https://nctb.gov.bd/pages/static-pages/example",
+        "availability": "official_link"
       }
     ],
     "next_cursor": null

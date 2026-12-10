@@ -400,4 +400,7 @@ def test_official_nctb_books_are_links_only(client):
         "serial",
         "subject_family",
         "official_page",
+        "availability",
     }  # metadata only: no text, page or file of the book
+    # No NCTB revision is published, so every book is a link, never "in the AI Teacher".
+    assert {i["availability"] for i in items} == {"official_link"}
