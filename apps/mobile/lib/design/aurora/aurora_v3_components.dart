@@ -2991,3 +2991,406 @@ class AuroraMathSymbolBar extends StatelessWidget {
     );
   }
 }
+
+/// Truthful capability state of a textbook or document in Adhyay AI.
+/// Distinctly separates AI-enabled textbooks, downloadable official editions,
+/// private local PDFs, external NCTB links, and unavailable resources.
+enum AuroraBookAccessStatus {
+  aiEnabled,
+  readyToAdd,
+  localOnly,
+  officialExternal,
+  unavailable,
+}
+
+/// Concise, semantic badge showing what the learner can do with a textbook or PDF now.
+class AuroraAvailabilityPill extends StatelessWidget {
+  const AuroraAvailabilityPill({
+    super.key,
+    required this.status,
+    required this.label,
+  });
+
+  final AuroraBookAccessStatus status;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final (tone, icon) = switch (status) {
+      AuroraBookAccessStatus.aiEnabled => (
+        v3.verifiedEvidence,
+        Icons.verified_outlined,
+      ),
+      AuroraBookAccessStatus.readyToAdd => (
+        v3.aiContent,
+        Icons.download_for_offline_outlined,
+      ),
+      AuroraBookAccessStatus.localOnly => (
+        v3.learningProgress,
+        Icons.phonelink_lock_outlined,
+      ),
+      AuroraBookAccessStatus.officialExternal => (
+        v3.warning,
+        Icons.open_in_new_rounded,
+      ),
+      AuroraBookAccessStatus.unavailable => (v3.mistake, Icons.block_outlined),
+    };
+    return AuroraBadge(label: label, tone: tone, icon: icon);
+  }
+}
+
+/// Tasteful, unmistakably generic subject-based book jacket illustration.
+/// Never mimics or fabricates an official NCTB cover image.
+class AuroraBookJacket extends StatelessWidget {
+  const AuroraBookJacket({
+    super.key,
+    required this.subjectKey,
+    this.gradeLabel,
+    this.compact = false,
+    this.height,
+    this.width,
+  });
+
+  /// Subject family or book identifier used to pick a deterministic subject tint & glyph.
+  final String subjectKey;
+
+  /// Optional concise grade pill shown on the jacket spine area (e.g. "Class 7").
+  final String? gradeLabel;
+
+  /// Compact spine/thumbnail layout for shelves and catalogues vs wide hero banner.
+  final bool compact;
+  final double? height;
+  final double? width;
+
+  static (Color, Color, IconData) _themeFor(String raw, AuroraV3Theme v3) {
+    final key = raw.toLowerCase();
+    if (key.contains('math') || key.contains('গণিত')) {
+      return (
+        const Color(0xFF0B3B49),
+        v3.simulation.accent,
+        Icons.functions_rounded,
+      );
+    }
+    if (key.contains('science') ||
+        key.contains('bio') ||
+        key.contains('chem') ||
+        key.contains('phy') ||
+        key.contains('বিজ্ঞান')) {
+      return (
+        const Color(0xFF092E28),
+        v3.verifiedEvidence.accent,
+        Icons.science_outlined,
+      );
+    }
+    if (key.contains('ict') ||
+        key.contains('digital') ||
+        key.contains('তথ্য')) {
+      return (
+        const Color(0xFF1F1B4D),
+        v3.aiContent.accent,
+        Icons.memory_rounded,
+      );
+    }
+    if (key.contains('bangla') ||
+        key.contains('english') ||
+        key.contains('lit') ||
+        key.contains('বাংলা') ||
+        key.contains('ইংরেজি')) {
+      return (
+        const Color(0xFF3E2412),
+        v3.warning.accent,
+        Icons.menu_book_rounded,
+      );
+    }
+    if (key.contains('hist') ||
+        key.contains('geo') ||
+        key.contains('social') ||
+        key.contains('bgs') ||
+        key.contains('ইতিহাস') ||
+        key.contains('ভূগোল')) {
+      return (const Color(0xFF1D352B), v3.mastery.accent, Icons.public_rounded);
+    }
+    final hash = key.codeUnits.fold<int>(0, (s, c) => s + c);
+    return switch (hash % 4) {
+      0 => (
+        const Color(0xFF092E28),
+        v3.verifiedEvidence.accent,
+        Icons.auto_stories_outlined,
+      ),
+      1 => (
+        const Color(0xFF0B3B49),
+        v3.simulation.accent,
+        Icons.menu_book_outlined,
+      ),
+      2 => (
+        const Color(0xFF1F1B4D),
+        v3.aiContent.accent,
+        Icons.school_outlined,
+      ),
+      _ => (
+        const Color(0xFF2F2816),
+        v3.warning.accent,
+        Icons.import_contacts_outlined,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final (base, accent, icon) = _themeFor(subjectKey, v3);
+    final resolvedHeight = height ?? (compact ? 64.0 : 124.0);
+    final resolvedWidth = width ?? (compact ? 50.0 : double.infinity);
+    final radius = compact ? AuroraRadius.sm : AuroraRadius.lg;
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: resolvedWidth,
+          height: resolvedHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  painter: _AuroraBookJacketPainter(
+                    base: base,
+                    accent: accent,
+                    compact: compact,
+                  ),
+                ),
+                if (compact)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Icon(
+                        icon,
+                        size: 22,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AuroraSpace.xl,
+                      AuroraSpace.md,
+                      AuroraSpace.md,
+                      AuroraSpace.md,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(
+                              AuroraRadius.md,
+                            ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.24),
+                            ),
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 24,
+                            color: Colors.white.withValues(alpha: 0.95),
+                          ),
+                        ),
+                        const SizedBox(width: AuroraSpace.sm),
+                        if (gradeLabel != null)
+                          Flexible(
+                            child: Align(
+                              alignment: AlignmentDirectional.bottomEnd,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AuroraSpace.sm,
+                                  vertical: AuroraSpace.xxs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.24),
+                                  borderRadius: BorderRadius.circular(
+                                    AuroraRadius.pill,
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.24),
+                                  ),
+                                ),
+                                child: Text(
+                                  gradeLabel!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: v3.typography.caption.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuroraBookJacketPainter extends CustomPainter {
+  const _AuroraBookJacketPainter({
+    required this.base,
+    required this.accent,
+    required this.compact,
+  });
+
+  final Color base;
+  final Color accent;
+  final bool compact;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final blended = Color.alphaBlend(accent.withValues(alpha: 0.32), base);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [base, blended],
+        ).createShader(rect),
+    );
+
+    // Subtle tactile spine band on the left edge.
+    final spineWidth = compact ? 7.0 : 16.0;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, spineWidth, size.height),
+      Paint()..color = Colors.black.withValues(alpha: 0.18),
+    );
+    final rulePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.22)
+      ..strokeWidth = 1;
+    canvas.drawLine(
+      Offset(spineWidth, 0),
+      Offset(spineWidth, size.height),
+      rulePaint,
+    );
+
+    // Subtle geometric contour rings inspired by Aurora botanical lines.
+    final ringPaint = Paint()
+      ..color = accent.withValues(alpha: 0.26)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final center = Offset(size.width * 0.84, size.height * 0.22);
+    final ringCount = compact ? 3 : 6;
+    for (var i = 1; i <= ringCount; i++) {
+      canvas.drawCircle(center, i * (compact ? 11.0 : 22.0), ringPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AuroraBookJacketPainter oldDelegate) =>
+      base != oldDelegate.base ||
+      accent != oldDelegate.accent ||
+      compact != oldDelegate.compact;
+}
+
+/// Calm, truthful linear reading progress indicator for a book or section.
+/// Respects reduced motion and never fabricates mastery or percentages.
+class AuroraReadingProgressBar extends StatelessWidget {
+  const AuroraReadingProgressBar({
+    super.key,
+    required this.progress,
+    this.label,
+    this.trailingLabel,
+    this.tone,
+    this.height = 6,
+  });
+
+  /// Clamped 0.0..1.0 real progress ratio (e.g. current stop / total stops, or scroll ratio).
+  final double progress;
+  final String? label;
+  final String? trailingLabel;
+  final AuroraSemanticTone? tone;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final activeTone = tone ?? v3.learningProgress;
+    final clamped = progress.clamp(0.0, 1.0);
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.standard);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null || trailingLabel != null) ...[
+          Row(
+            children: [
+              if (label != null)
+                Expanded(
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: v3.typography.caption.copyWith(
+                      color: v3.textSecondary,
+                    ),
+                  ),
+                ),
+              if (trailingLabel != null) ...[
+                const SizedBox(width: AuroraSpace.xs),
+                Text(
+                  trailingLabel!,
+                  style: v3.typography.caption.copyWith(
+                    color: activeTone.foreground,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.xxs),
+        ],
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AuroraRadius.pill),
+          child: SizedBox(
+            height: height,
+            child: ColoredBox(
+              color: activeTone.surface,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: duration == Duration.zero
+                    ? FractionallySizedBox(
+                        widthFactor: clamped,
+                        heightFactor: 1,
+                        child: ColoredBox(color: activeTone.accent),
+                      )
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: clamped),
+                        duration: duration,
+                        curve: AuroraV3Motion.easeSpatial,
+                        builder: (_, value, _) => FractionallySizedBox(
+                          widthFactor: value,
+                          heightFactor: 1,
+                          child: ColoredBox(color: activeTone.accent),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
