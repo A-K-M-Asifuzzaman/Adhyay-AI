@@ -282,7 +282,8 @@ def verify_answer(
         if answer.claims or answer.citations:
             raise ValueError("abstention cannot cite")
         return answer
-    if answer.answer_status != "grounded":
+    # A partial answer is a grounded answer to the covered parts: verified the same way.
+    if answer.answer_status not in ("grounded", "partial"):
         raise ValueError("only exact grounded answers supported by this verifier")
     citations = [verify_citation(c, records, scope) for c in answer.citations]
     by_id = {c.id: c for c in citations}

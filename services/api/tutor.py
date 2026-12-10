@@ -38,7 +38,15 @@ from services.api.rights import (
 )
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
-from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
+from services.api.schemas import (
+    Answer,
+    ErrorCode,
+    Id,
+    SessionCreate,
+    StreamEvent,
+    TurnCreate,
+    Usage,
+)
 from services.api.sources import (
     IssuedCitationRow,
     RevisionRow,
@@ -98,6 +106,107 @@ async def live_answer(request: Request, uid: str, session_id: str, key: str, bod
             ledger.settle(allowance.row_id, allowance.committed)
         except Exception as exc:  # the row keeps its whole reservation: never under-counted
             log.warning("ledger settle failed: %s", type(exc).__name__)
+
+
+async def retrieve(retriever, question, records, prior):
+    """The retrieval step of a turn: (plan or None, retrieved evidence, misconception)."""
+    from services.api.multilingual_rag import MultilingualRetriever
+
+    if isinstance(retriever, MultilingualRetriever):
+        plan = await retriever.plan(question, records, prior)
+        logging.getLogger("adhyay.retrieval").info(
+            "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
+            ",".join(plan.stages),
+            plan.attempts,
+            plan.context.bytes_used,
+            plan.duration_ms,
+        )
+        return plan, plan.context.evidence, plan.misconception
+    retrieved = retriever.retrieve(question, records)
+    if inspect.isawaitable(retrieved):
+        retrieved = await retrieved
+    return None, retrieved, False
+
+
+def verified(candidate, retrieved, trusted, scope, judgments, language):
+    """Verify a drafted answer; an unverifiable explanation falls back to exact excerpts."""
+    try:
+        return verify_answer(candidate, retrieved, scope, judgments)
+    except UncertainEvidence:
+        return verify_answer(uncertain_answer(retrieved, language), retrieved, scope)
+    except ValueError:
+        # A generated explanation that cannot be verified is never shown (QA-01-R4): the
+        # learner gets the retrieved textbook excerpts, or an abstention if there are none.
+        if not any(c.support_status == "model_cited" for c in candidate.claims):
+            raise
+        return verify_answer(extractive_answer(trusted, language), retrieved, scope)
+
+
+async def answer_turn(retriever, provider, question, language, records, prior, scope,
+                      verifier=None):  # fmt: skip
+    """One non-live AI Teacher turn: retrieve, draft from trusted evidence only, verify.
+    Returns (verified answer, retrieval plan or None, claim judgments). The evaluation
+    harness (scripts/eval/r01_eval.py) calls this same function."""
+    plan, retrieved, correction = await retrieve(retriever, question, records, prior)
+    # Generate only from evidence the OCR quality gate trusts; if nothing trusted matched,
+    # say the page could not be read instead of answering from it.
+    trusted = [e for e in retrieved if not uncertain(e)]
+    judgments = {}
+    if retrieved and not trusted:
+        candidate = uncertain_answer(retrieved, language)
+    elif correction:
+        # Answer from the contradicting page itself, labelled as a correction: never
+        # generate an explanation that builds on the false premise.
+        candidate = extractive_answer(trusted, language, notice="misconception")
+    else:
+        candidate = await provider.generate(question, language, trusted)
+        judgments = await judge_claims(verifier, candidate) if verifier else {}
+    answer = verified(candidate, retrieved, trusted, scope, judgments, language)
+    return labelled(answer, plan, language), plan, judgments
+
+
+NOT_COVERED = {"en": "Not covered in this book: {}.", "bn": "এই বইয়ে নেই: {}।"}
+WHICH_TOPIC = {
+    "en": "Which topic do you mean? Name it, for example: Explain photosynthesis.",
+    "bn": "কোন বিষয়ের কথা বলছ? বিষয়টির নাম লেখো, যেমন: সালোকসংশ্লেষণ ব্যাখ্যা করো।",
+}
+
+
+def labelled(answer, plan, language: str):
+    """Say what the evidence does not cover: a partly supported question is `partial` and
+    names the missing parts; a question naming no topic asks which one."""
+    if plan is None:
+        return answer
+    if plan.ambiguous:
+        return Answer(
+            answer_status="not_found", text=WHICH_TOPIC[language], claims=[], citations=[],
+            limitations=list(answer.limitations),
+        )  # fmt: skip
+    if plan.unsupported and answer.answer_status == "grounded":
+        note = NOT_COVERED[language].format("; ".join(plan.unsupported))
+        return answer.model_copy(
+            update={"answer_status": "partial", "limitations": [*answer.limitations, note]}
+        )
+    return answer
+
+
+async def live_turn(request, user, session, key, body, retriever, provider, records, prior,
+                    scope, timeout):  # fmt: skip
+    """A live (paid, gated) turn: the same retrieval, then the provider's verified answer."""
+    async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
+        plan, retrieved, correction = await retrieve(retriever, body.question, records, prior)
+        if plan is not None:
+            request.state.retrieval_ms = plan.duration_ms
+        trusted = [e for e in retrieved if not uncertain(e)]
+        judgments = {}
+        if retrieved and not trusted:
+            candidate = uncertain_answer(retrieved, body.language)
+        elif correction:
+            candidate = extractive_answer(trusted, body.language, notice="misconception")
+    if not (correction or (retrieved and not trusted)):
+        candidate, judgments = await live_answer(request, user.uid, session.id, key, body, trusted)
+    answer = verified(candidate, retrieved, trusted, scope, judgments, body.language)
+    return labelled(answer, plan, body.language), judgments
 
 
 def live_status(answer) -> str:
@@ -272,55 +381,21 @@ async def create_turn(
     )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
-    correction = False  # the question's premise is contradicted by its own evidence
     try:
-        from services.api.multilingual_rag import MultilingualRetriever
-
-        timeout = 15.0 if isinstance(retriever, MultilingualRetriever) else PROVIDER_TIMEOUT_SECONDS
-        async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
-            if isinstance(retriever, MultilingualRetriever):
-                plan = await retriever.plan(body.question, records, previous_evidence)
-                logging.getLogger("adhyay.retrieval").info(
-                    "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
-                    ",".join(plan.stages),
-                    plan.attempts,
-                    plan.context.bytes_used,
-                    plan.duration_ms,
-                )
+        timeout = 15.0 if hasattr(retriever, "plan") else PROVIDER_TIMEOUT_SECONDS
+        if not live:
+            async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
+                answer, plan, judgments = await answer_turn(
+                    retriever, provider, body.question, body.language, records,
+                    previous_evidence, scope, verifier,
+                )  # fmt: skip
+            if plan is not None:
                 request.state.retrieval_ms = plan.duration_ms
-                retrieved = plan.context.evidence
-                correction = plan.misconception
-            else:
-                retrieved = retriever.retrieve(body.question, records)
-                if inspect.isawaitable(retrieved):
-                    retrieved = await retrieved
-            # Generate only from evidence the OCR quality gate trusts; if nothing trusted
-            # matched, say the page could not be read instead of answering from it.
-            trusted = [e for e in retrieved if not uncertain(e)]
-            judgments = {}
-            if retrieved and not trusted:
-                candidate = uncertain_answer(retrieved, body.language)
-            elif correction:
-                # Answer from the contradicting page itself, labelled as a correction: never
-                # generate an explanation that builds on the false premise.
-                candidate = extractive_answer(trusted, body.language, notice="misconception")
-            elif not live:
-                candidate = await provider.generate(body.question, body.language, trusted)
-                judgments = await judge_claims(verifier, candidate) if verifier else {}
-        if live and not correction and not (retrieved and not trusted):
-            candidate, judgments = await live_answer(
-                request, user.uid, session.id, idempotency_key, body, trusted
-            )
-        try:
-            answer = verify_answer(candidate, retrieved, scope, judgments)
-        except UncertainEvidence:
-            answer = verify_answer(uncertain_answer(retrieved, body.language), retrieved, scope)
-        except ValueError:
-            # A generated explanation that cannot be verified is never shown (QA-01-R4): the
-            # learner gets the retrieved textbook excerpts, or an abstention if there are none.
-            if not any(c.support_status == "model_cited" for c in candidate.claims):
-                raise
-            answer = verify_answer(extractive_answer(trusted, body.language), retrieved, scope)
+        else:
+            answer, judgments = await live_turn(
+                request, user, session, idempotency_key, body, retriever, provider, records,
+                previous_evidence, scope, timeout,
+            )  # fmt: skip
         accepted = sorted(
             d for d, j in judgments.items() if j is not None and j.verdict.value == "supported"
         )

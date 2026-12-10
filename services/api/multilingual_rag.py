@@ -17,6 +17,7 @@ from services.api.banglish import (
     source_stems,
 )
 from services.api.claim_check import Verdict, assess
+from services.api.query_parts import MAX_PARTS, generic_only, split_parts
 from services.api.grounding import Evidence, make_citation, uncertain
 from services.api.multilingual_index import SourceDocument, VersionedIndex
 from services.api.retrieval import (
@@ -84,6 +85,7 @@ EXTRA_STOP = {
     "হলে",
 }
 PREMISE = re.compile(r"^(?:why|how)\s+(?:does|do|did|is|are|was|were)\s+", re.I)
+CAN_PREMISE = re.compile(r"^why\s+can\s+(.+?)\s+(\w+)(\s.*)?$", re.I)
 BN_PREMISE_ASK = re.compile(r"\s*(?:কেন|কীভাবে|কিভাবে)(?=\s|$)")
 # A clause that still asks something ("what happens ... and why?") states no premise.
 INTERROGATIVE = re.compile(
@@ -91,8 +93,10 @@ INTERROGATIVE = re.compile(
     r"|(?:^|\s)(?:কী|কি|কোন|কোনটি|কে|কারা|কাকে|কোথায়|কখন|কত|কয়টি)(?=\s|$)",
     re.I,
 )
-# Possibility is asked, not asserted: "why can X ...", "X ... পারে, কেন?" state no checkable fact.
-MODAL = re.compile(r"\b(?:can|could|may|might)\b|পার(?:ে|ি|বে|তে)", re.I)
+# Possibility is asked, not asserted: "why could X ...", "X ... পারে, কেন?" state no checkable
+# fact. "Why can X ...?" does presuppose "X can ...", and a page saying "X cannot ..." contradicts
+# it (R-01): it is checked like any other premise.
+MODAL = re.compile(r"\b(?:could|may|might)\b|\bcan\b(?!\s+\w+\s)|পার(?:ে|ি|বে|তে)", re.I)
 MEASUREMENT = (
     re.compile(r"\b(?:kilometres?|kilometers?|kilometer|km|কিলোমিটার)\b", re.I),
     re.compile(r"\b(?:litres?|liters?|লিটার)\b", re.I),
@@ -227,6 +231,10 @@ class RetrievalResult:
     duration_ms: float
     # The question assumes something its own evidence contradicts: answer with a correction.
     misconception: bool = False
+    # Parts of the question the scope has no evidence for (the rest is answered: partial).
+    unsupported: tuple[str, ...] = ()
+    # The question names no topic and has no conversation to resolve it: ask which topic.
+    ambiguous: bool = False
 
 
 def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
@@ -266,7 +274,11 @@ def explicit_premise(question: str) -> str | None:
     if MODAL.search(text):
         return None
     statement = None
-    if PREMISE.match(text):
+    if m := CAN_PREMISE.match(text):
+        statement = (
+            f"{m[1]} can {m[2]}{m[3] or ''}"  # "why can sound travel ..." -> "sound can travel ..."
+        )
+    elif PREMISE.match(text):
         statement = PREMISE.sub("", text)
     elif BN_PREMISE_ASK.search(text):
         statement = BN_PREMISE_ASK.sub("", text).strip()
@@ -315,7 +327,13 @@ class MultilingualRetriever:
         if rule_contradicts(passage, premise_source):
             return True
         premise = explicit_premise(premise_source)
-        if premise is None or self.entailment is None:
+        # "Why can X ...?" is checked by rule only (an explicit "cannot" in the passage): the
+        # entailment model is not trusted with possibility questions (R-01).
+        if (
+            premise is None
+            or self.entailment is None
+            or CAN_PREMISE.match(normalize_query(premise_source).rstrip(" ?।"))
+        ):
             return False
         # Whole passage only: a sentence-by-sentence check with an entailment veto helped the
         # development set (dev4) but lost on the fresh holdout4 (9 Dec), so it was not kept.
@@ -401,13 +419,23 @@ class MultilingualRetriever:
         start = perf_counter()
         stages = ["normalize", "authorize_scope"]
         query = normalize_query(question)
-        if prior and FOLLOW_UP.search(query):
+        # A follow-up names its subject by pronoun ("explain it more simply") or asks only for
+        # more of the same ("give another example"): bind it to the previous turn's pages.
+        meta = bool(prior) and generic_only(topical(query))
+        if prior and (FOLLOW_UP.search(query) or meta):
             prior_ids = {e.page.id for e in prior}
             records = [e for e in records if e.page.id in prior_ids]
             stages.append("bind_follow_up")
+        elif not prior and topical(query) and generic_only(topical(query)):
+            # "Explain the process." names no topic and has no conversation to resolve it.
+            stages += ["ambiguous", "abstain"]
+            return RetrievalResult(
+                (), build_context(question, ()), tuple(stages), 0,
+                (perf_counter() - start) * 1000, ambiguous=True,
+            )  # fmt: skip
         docs = licensed_documents(records)
         by_block = {e.block.id: e for e in records}
-        ranked, picks, attempts, corrected = [], [], 0, False
+        ranked, picks, attempts, corrected, unsupported = [], [], 0, False, []
         explicit_page, problem = page_reference(query)
         if explicit_page is not None:
             docs = [
@@ -419,11 +447,10 @@ class MultilingualRetriever:
                 docs = [d for d in docs if item_marker(problem).search(d.doc.text)]
                 for pattern in ITEM_REFS:
                     query = pattern.sub("", query, count=1)
-        parts = [q.strip(" ,?") for q in PARTS.split(query) if q.strip(" ,?")]
-        if (
-            docs
-            and not topical(query)
-            and (explicit_page is not None or "bind_follow_up" in stages)
+        parts = split_parts(query)
+        if docs and (
+            (not topical(query) and (explicit_page is not None or "bind_follow_up" in stages))
+            or (meta and "bind_follow_up" in stages)
         ):
             context = build_context(question, [by_block[d.doc.id] for d in docs])
             stages += ["verified_locator", "context", "excerpt" if context.evidence else "abstain"]
@@ -434,11 +461,13 @@ class MultilingualRetriever:
                 0,
                 (perf_counter() - start) * 1000,
             )
-        if docs and len(question.encode()) <= MAX_CONTEXT_BYTES and 1 <= len(parts) <= 2:
+        if docs and len(question.encode()) <= MAX_CONTEXT_BYTES and 1 <= len(parts) <= MAX_PARTS:
             await self.index.ensure(docs)
             lexical = BM25([tokens(normalize_query(d.doc.text)) for d in docs])
             vocab = {w for d in docs for w in tokens(d.doc.text) if not w.isascii()}
             stages += ["retrieve", "fuse", "rerank", "assess"]
+            if len(parts) > 1:
+                stages.append(f"decompose:{len(parts)}")
             retry_available = True
             for part in parts:
                 attempts += 1
@@ -463,8 +492,9 @@ class MultilingualRetriever:
                 ranked = rrf([ranked, ranking])
                 corrected = corrected or (picked is not None and flagged)
                 if picked is None:
-                    picks.clear()
-                    break
+                    # Answer what the book supports; name what it does not (never invent it).
+                    unsupported.append(part)
+                    continue
                 picks.append(by_block[picked])
         # Multi-part requests require each part's evidence within the same bounded context.
         context = build_context(question, picks)
@@ -475,6 +505,8 @@ class MultilingualRetriever:
         stages += ["context", "excerpt" if context.evidence else "abstain"]
         if corrected and context.evidence:
             stages.append("misconception")
+        if unsupported and context.evidence:
+            stages.append("partial")
         return RetrievalResult(
             tuple(ranked),
             context,
@@ -482,6 +514,7 @@ class MultilingualRetriever:
             attempts,
             (perf_counter() - start) * 1000,
             misconception=corrected and bool(context.evidence),
+            unsupported=tuple(unsupported) if context.evidence else (),
         )
 
     async def retrieve(self, question, records):

@@ -20,13 +20,13 @@ from types import SimpleNamespace
 from services.api.banglish import bangla_pivot, is_banglish
 from services.api.multilingual_rag import (
     DENSE_DEPTH,
-    PARTS,
     MultilingualRetriever,
     Relevance,
     normalize_query,
     topical,
     transformed,
 )
+from services.api.query_parts import split_parts
 from services.api.retrieval import Doc, rrf, tokens
 from services.ingestion import corpus_index as ci
 
@@ -34,9 +34,10 @@ from services.ingestion import corpus_index as ci
 @dataclass(frozen=True)
 class CorpusResult:
     ranked: tuple[str, ...]  # chunk IDs, best first (fused over the question's parts)
-    picks: tuple[str, ...]  # one answer passage per part; empty = abstain
+    picks: tuple[str, ...]  # one answer passage per supported part; empty = abstain
     allowed: frozenset[str]
     ms: dict
+    unsupported: tuple[str, ...] = ()  # parts with no evidence in the permitted books
 
 
 class _Candidates:
@@ -135,8 +136,8 @@ class CorpusRetriever:
         if not allowed:
             return CorpusResult((), (), allowed, {"total": 0.0, "search": 0.0})
         query = normalize_query(question)
-        parts = [q.strip(" ,?") for q in PARTS.split(query) if q.strip(" ,?")][:2]
-        ranked, picks = [], []
+        parts = split_parts(query)
+        ranked, picks, unsupported = [], [], []
         scores = _Scores(self.reranker) if self.reranker else None
         for part in parts:
             alt = transformed(part, self.words) if self.banglish else part
@@ -158,11 +159,13 @@ class CorpusRetriever:
                     ranking = rrf([ranking, retry])
             ranked = rrf([ranked, ranking])
             if picked is None:
-                picks.clear()
-                break
+                unsupported.append(part)  # answer the rest; never invent this part
+                continue
             picks.append(picked)
         ms["total"] = (perf_counter() - start) * 1000
-        return CorpusResult(tuple(ranked), tuple(picks), allowed, ms)
+        return CorpusResult(
+            tuple(ranked), tuple(picks), allowed, ms, tuple(unsupported) if picks else ()
+        )
 
     async def _rank(self, part, search, pivot, allowed, grade, subject, ms, scores=None):
         found, searched = await self.candidates(search, allowed, grade, subject)

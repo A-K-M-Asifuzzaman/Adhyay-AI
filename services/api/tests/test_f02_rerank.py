@@ -98,7 +98,8 @@ def test_bangla_pivot_uses_the_source_vocabulary_and_keeps_unknown_words():
         ),
         ("How do two north poles attract each other?", "two north poles attract each other"),
         ("বর্তনীর সুইচ খোলা থাকলে বাতি কেন জ্বলে?", "বর্তনীর সুইচ খোলা থাকলে বাতি জ্বলে"),
-        ("Why can steam fill the space?", None),  # possibility asked, not asserted
+        # R-01: "why can X ..." presupposes "X can ..."; only a rule-level "cannot" blocks it.
+        ("Why can steam fill the space?", "steam can fill the space"),
         ("বাষ্প জায়গা ভরে ফেলতে পারে কেন?", None),
         ("What is evaporation?", None),
     ],

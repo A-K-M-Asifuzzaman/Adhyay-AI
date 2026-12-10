@@ -145,6 +145,8 @@ OPPOSITES = _pairs(
     ("লম্বা", "খাটো"), ("দীর্ঘ", "খাটো"), ("ভারী", "হালকা"), ("বাষ্পীভবন", "ঘনীভবন"),
     ("গলন", "হিমায়ন"), ("তরল", "বায়বীয়"), ("তরল", "কঠিন"),
     ("druto", "dhire"), ("beshi", "kom"), ("bare", "kome"), ("boro", "choto"), ("bondho", "khola"),
+    # R-01 development set: attract/repel in Bangla and romanized Bangla.
+    ("আকর্ষণ", "বিকর্ষণ"), ("akorshon", "bikorshon"),
 )  # fmt: skip
 COMPARATIVE = {_nfc(w) for w in ("than", "চেয়ে", "চাইতে", "cheye")}
 

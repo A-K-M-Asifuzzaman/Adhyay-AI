@@ -96,7 +96,9 @@ def test_out_of_scope_and_context_bounds(connection):  # noqa: F811
             multi = await retriever.plan(
                 "What does evaporation do? How many moons does Mars have?", records
             )
-            assert not multi.context.evidence and multi.attempts <= 3
+            # R-01: the covered part is answered, the uncovered one named, never invented.
+            assert multi.context.evidence and multi.attempts <= 4
+            assert multi.unsupported == ("How many moons does Mars have",)
             await retriever.plan("What does evaporation do?", records)
             rights.revoke(db, current(db, r.id, "local_processing").id, "qa", "withdrawn")
             with pytest.raises(ValueError, match="not authorized"):
