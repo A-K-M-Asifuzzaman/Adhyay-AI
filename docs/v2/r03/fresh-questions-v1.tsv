@@ -1,0 +1,102 @@
+id	split	lang	category	book_sha12	parts	scope_pages	expect	follow_up_of	mode	check	question
+s001	holdout	en	single	27812e135eab	36	36	answer		explain		What are the biological properties of soil?
+s002	holdout	en	valid_why	27812e135eab	36	36	answer		explain		Why are soil properties important for crop yield?
+s003	holdout	en	single	bf7f671ea8b2	22	22	answer		explain		Into which three parts is the body of an insect divided?
+s004	holdout	en	false_premise	bf7f671ea8b2	22	22	correct		explain		Why are all insects harmful to people?
+s005	holdout	en	single	bf7f671ea8b2	56	56	answer		explain		What is the cochlea?
+s006	holdout	en	multi	bf7f671ea8b2	22|56	22,56	answer		explain		What are useful insects and what is the cochlea?
+s007	holdout	en	mode	bf7f671ea8b2	56	56	mode		guide_me	reveal:on_request	How should we take care of our ears?
+s008	holdout	en	follow_up	bf7f671ea8b2	56	56	mode	s007	guide_me	reveal:immediate	Show me the answer
+s009	holdout	en	single	858d96457a93	44	44	answer		explain		When should the Ishraq prayer be performed?
+s010	holdout	en	single	0b3822a656d2	81	81	answer		explain		Why is Kathin Cibara Dana called a festival?
+s011	dev	en	single	3e4a9bbe3a92	47	47	answer		explain		Which units of length are used in the metric system?
+s012	dev	en	comparison	3e4a9bbe3a92	47|47	47	answer		explain		What is the difference between the British system and the metric system of measuring length?
+s013	dev	en	math	3e4a9bbe3a92	13	13	answer		explain		Where is the decimal point placed when finding a square root?
+s014	dev	en	mode	3e4a9bbe3a92	-	47	mode		step_by_step	math:6	2x + 5 = 17
+s015	dev	en	single	98a19652ab9b	175	175	answer		explain		What is global warming?
+s016	dev	en	valid_why	98a19652ab9b	175	175	answer		explain		Why is the sea level rising?
+s017	dev	en	false_premise	98a19652ab9b	175	175	correct		explain		Why is the average temperature of the earth decreasing?
+s018	dev	en	mode	98a19652ab9b	175	175	mode		deep_dive	items:3	Explain global warming in depth.
+s019	dev	en	mode	98a19652ab9b	175	175	mode		correct_understanding	verdict:disagree	I think the ice of the polar regions is growing because the earth is warming.
+s020	dev	en	single	98a19652ab9b	8	8	answer		explain		Which diseases of plants are caused by fungi?
+s021	dev	en	follow_up	98a19652ab9b	8	8	answer	s020	explain		Give another example.
+s022	holdout	en	single	417edc53ddd7	44	44	answer		explain		What does the word Ihram mean?
+s023	holdout	en	false_premise	417edc53ddd7	44	44	correct		explain		Why can Ihram be worn on any day of the year?
+s024	dev	en	single	45066ca57999	46	46	answer		explain		How does a computer virus become active?
+s025	dev	en	single	9b2b5f495d7f	33	33	answer		explain		Why is the metric system used in international trade?
+s026	dev	en	single	9b2b5f495d7f	137	137	answer		explain		What are adjacent sides of a quadrilateral?
+s027	dev	en	multi	9b2b5f495d7f	33|137	33,137	answer		explain		Where was the metric system first introduced and what are the vertices of a quadrilateral?
+s028	dev	en	mode	9b2b5f495d7f	33	33	mode		summarize	items:1	Summarize the metric system.
+s029	holdout	en	single	b8b4511b3ab2	128	128	answer		explain		What makes up the universe?
+s030	holdout	en	single	b8b4511b3ab2	8	8	answer		explain		Where do parasitic nematodes live?
+s031	holdout	en	unanswerable	b8b4511b3ab2	-	128	abstain		explain		How many moons does Jupiter have?
+s032	holdout	en	single	f9d417f915e6	50	50	answer		explain		What is stress management?
+s033	holdout	en	mode	f9d417f915e6	50	50	mode		explain_simply	study:definition	What is stress management?
+s034	holdout	en	single	745a4f8adf77	100	100	answer		explain		How can radiation during pregnancy affect a child?
+s035	dev	en	single	c60df22d87fd	332	332	answer		explain		What is an impossible event?
+s036	dev	en	false_premise	c60df22d87fd	332	332	correct		explain		Why is the probability of an impossible event one?
+s037	dev	en	single	c60df22d87fd	314	314	answer		explain		How many faces and edges does a brick have?
+s038	dev	en	comparison	c60df22d87fd	332|314	332,314	answer		explain		Compare an impossible event and a solid.
+s039	dev	en	mode	c60df22d87fd	332	332	mode		test_me	question	Test me on impossible events.
+s040	dev	en	follow_up	c60df22d87fd	332	332	mode	s039	test_me	graded:correct	@answer
+s041	dev	en	single	dedac3c7dfb4	117	117	answer		explain		What is a service in volleyball?
+s042	dev	en	unanswerable	dedac3c7dfb4	-	117	abstain		explain		Who won the volleyball gold medal at the 2024 Olympics?
+s043	holdout	en	single	6c6a668ce213	303	303	answer		explain		How is a glass cleaner prepared?
+s044	holdout	en	valid_why	6c6a668ce213	303	303	answer		explain		Why does oil or grease on glass make it dirty?
+s045	holdout	en	ambiguous	6c6a668ce213	-	303	abstain		explain		Explain it again.
+s046	holdout	bn	single	ae3002058bff	24	24	answer		explain		ডাক্তারের পরিশ্রম কোন ধরনের শ্রম?
+s047	holdout	bn	single	59a7498fa13c	57	57	answer		explain		বাংলা বানানরীতি কারা তৈরি করেছে?
+s048	dev	bn	single	ffa30c8b815f	142	142	answer		explain		পরিসংখ্যানের উপাত্ত কাকে বলে?
+s049	holdout	bn	single	988424884a87	97	97	answer		explain		দৈনন্দিন জীবনে আমরা কীভাবে বল প্রয়োগ করি?
+s050	holdout	bn	single	988424884a87	132	132	answer		explain		আগ্নেয়গিরির উদগীরণ ডাইনোসরদের ওপর কী প্রভাব ফেলেছিল?
+s051	holdout	bn	multi	988424884a87	97|132	97,132	answer		explain		আমরা কীভাবে বল প্রয়োগ করি এবং আগ্নেয়গিরির উদগীরণ ডাইনোসরদের ওপর কী প্রভাব ফেলেছিল?
+s052	holdout	bn	single	0d3117b33642	19	19	answer		explain		সফল হতে হলে কীসের কোনো বিকল্প নেই?
+s053	dev	bn	single	2334869a1ba9	16	16	answer		explain		ধ্বনি কাকে বলে?
+s054	dev	bn	mode	2334869a1ba9	16	16	mode		explain_simply	study:definition	ধ্বনি কাকে বলে?
+s055	holdout	bn	single	af6529d750f6	26	26	answer		explain		হুমায়ুন আজাদ কোথায় জন্মগ্রহণ করেন?
+s056	holdout	bn	single	ba8e1f9ff436	106	106	answer		explain		পরমাণু কী দিয়ে গঠিত?
+s057	holdout	bn	false_premise	ba8e1f9ff436	106	106	correct		explain		প্রোটন কেন ঋণাত্মক আধানযুক্ত?
+s058	holdout	bn	mode	ba8e1f9ff436	106	106	mode		correct_understanding	verdict:disagree	আমার মনে হয় নিউট্রন ধনাত্মক আধানযুক্ত।
+s059	holdout	bn	single	ba8e1f9ff436	78	78	answer		explain		সৌরশক্তি থেকে কীভাবে তাপ শক্তি উৎপন্ন করা যায়?
+s060	holdout	bn	mode	ba8e1f9ff436	78	78	mode		step_by_step	items:2	সৌরশক্তি থেকে তাপ শক্তি উৎপন্ন করার ধাপগুলো কী?
+s061	holdout	bn	single	8015488051b6	26	26	answer		explain		শ্রমণ কাকে বলে?
+s062	dev	bn	single	8e299d4afe4d	168	168	answer		explain		কেন্দ্রীয় প্রবণতা কাকে বলে?
+s063	dev	bn	single	8e299d4afe4d	153	153	answer		explain		রুলার দিয়ে কেন বৃত্তের পরিধি মাপা যায় না?
+s064	dev	bn	multi	8e299d4afe4d	168|153	168,153	answer		explain		কেন্দ্রীয় প্রবণতা কাকে বলে এবং বৃত্তের পরিধি কীভাবে মাপা যায়?
+s065	dev	bn	mode	8e299d4afe4d	-	168	mode		step_by_step	math:28	৩৫% এর ৮০
+s066	holdout	bn	single	4f44e4aeafa7	95	95	answer		explain		রোধের এস আই একক কী?
+s067	holdout	bn	false_premise	4f44e4aeafa7	95	95	correct		explain		তড়িৎ প্রবাহ কেন পরিবাহীর রোধের সমানুপাতিক?
+s068	holdout	bn	single	4f44e4aeafa7	106	106	answer		explain		পাকস্থলীতে খাদ্য হজমের জন্য কোন এসিড প্রয়োজন?
+s069	holdout	bn	comparison	4f44e4aeafa7	95|106	95,106	answer		explain		রোধের একক ও পাকস্থলীর এসিডের মধ্যে পার্থক্য কী?
+s070	holdout	bn	single	5bee1d9d4150	70	70	answer		explain		পেটেন্ট করার প্রধান উদ্দেশ্য কী?
+s071	holdout	bn	mode	5bee1d9d4150	70	70	mode		summarize	items:1	পেটেন্ট সম্পর্কে সংক্ষেপে লেখো।
+s072	holdout	bn	single	6131d29fe293	120	120	answer		explain		সমতল জ্যামিতি কাকে বলে?
+s073	holdout	bn	single	6131d29fe293	141	141	answer		explain		একটি নির্দিষ্ট ত্রিভুজ আঁকতে কয়টি উপাত্ত প্রয়োজন?
+s074	holdout	bn	false_premise	6131d29fe293	141	141	correct		explain		তিনটি কোণ দেওয়া থাকলে কেন কেবল একটি ত্রিভুজ আঁকা যায়?
+s075	holdout	bn	single	7759f21cc24d	67	67	answer		explain		বয়ঃসন্ধিকাল কাকে বলে?
+s076	holdout	bn	follow_up	7759f21cc24d	67	67	answer	s075	explain		আরও সহজভাবে বুঝিয়ে বলো।
+s077	holdout	bn	single	77a46c425639	78	78	answer		explain		অবস্থান্তর মৌল কাকে বলে?
+s078	holdout	bn	mode	77a46c425639	78	78	mode		test_me	question	অবস্থান্তর মৌল নিয়ে আমার পরীক্ষা নাও।
+s079	holdout	bn	follow_up	77a46c425639	78	78	mode	s078	test_me	graded:incorrect	সোডিয়াম
+s080	holdout	bn	unanswerable	77a46c425639	-	78	abstain		explain		আজ ঢাকায় সোনার দাম কত?
+s081	holdout	bn	unanswerable	4f44e4aeafa7	-	95	abstain		explain		২০২৬ সালের বিশ্বকাপ ক্রিকেট কোথায় হবে?
+s082	dev	banglish	single	2334869a1ba9	16	16	answer		explain		dhoni kake bole?
+s083	holdout	banglish	single	ba8e1f9ff436	106	106	answer		explain		poromanu ki diye gothito?
+s084	holdout	banglish	false_premise	ba8e1f9ff436	106	106	correct		explain		electron keno dhonatmok adhanjukto?
+s085	holdout	banglish	single	8015488051b6	26	26	answer		explain		shromon kake bole?
+s086	dev	banglish	single	8e299d4afe4d	168	168	answer		explain		kendriyo probonota kake bole?
+s087	dev	banglish	multi	8e299d4afe4d	168|153	168,153	answer		explain		kendriyo probonota kake bole ar brittor paridhi kivabe mapa jay?
+s088	holdout	banglish	single	4f44e4aeafa7	95	95	answer		explain		rodher SI unit ki?
+s089	holdout	banglish	single	4f44e4aeafa7	106	106	answer		explain		pakosthalite khabar hojomer jonno kon acid lage?
+s090	holdout	banglish	single	5bee1d9d4150	70	70	answer		explain		patent korar pradhan uddeshyo ki?
+s091	holdout	banglish	single	6131d29fe293	120	120	answer		explain		somotol jyamiti kake bole?
+s092	holdout	banglish	false_premise	6131d29fe293	141	141	correct		explain		tinti kon deya thakle keno shudhu ekta tribhuj aka jay?
+s093	holdout	banglish	single	7759f21cc24d	67	67	answer		explain		boyosondhikal kake bole?
+s094	holdout	banglish	single	77a46c425639	78	78	answer		explain		obosthantor moul kake bole?
+s095	holdout	banglish	mode	77a46c425639	78	78	mode		guide_me	reveal:on_request	obosthantor moul ki?
+s096	holdout	banglish	follow_up	77a46c425639	78	78	mode	s095	guide_me	hints:3	arekta songket dao
+s097	holdout	banglish	single	988424884a87	132	132	answer		explain		agneyogirir udgiron dinosaur der upor ki probhab felechilo?
+s098	holdout	banglish	single	0d3117b33642	19	19	answer		explain		sofol hote hole kiser kono bikolpo nei?
+s099	holdout	banglish	unanswerable	77a46c425639	-	78	abstain		explain		ajke dhakay shonar dam koto?
+s100	dev	banglish	valid_why	8e299d4afe4d	153	153	answer		explain		ruler diye keno brittor paridhi mapa jay na?
+s101	dev	banglish	single	ffa30c8b815f	142	142	answer		explain		porisonkhaner upatto kake bole?
