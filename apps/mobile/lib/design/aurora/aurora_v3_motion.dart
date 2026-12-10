@@ -734,3 +734,81 @@ class _AuroraSuccessPulseState extends State<AuroraSuccessPulse>
     );
   }
 }
+
+/// 11. Stateful branch deck for tabbed shell navigation: keeps every branch subtree
+/// mounted (preserving scroll offsets, reader positions, and drafts) while playing a
+/// calm fade + subtle settle when switching tabs. Collapses to an instant IndexedStack
+/// under reduced motion or lightweight appearance.
+class AuroraBranchDeck extends StatefulWidget {
+  const AuroraBranchDeck({
+    super.key,
+    required this.currentIndex,
+    required this.children,
+  });
+
+  final int currentIndex;
+  final List<Widget> children;
+
+  @override
+  State<AuroraBranchDeck> createState() => _AuroraBranchDeckState();
+}
+
+class _AuroraBranchDeckState extends State<AuroraBranchDeck>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, value: 1);
+  }
+
+  @override
+  void didUpdateWidget(AuroraBranchDeck oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex == widget.currentIndex) return;
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+    if (duration == Duration.zero) {
+      _controller.value = 1;
+    } else {
+      _controller
+        ..duration = duration
+        ..forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stack = IndexedStack(
+      index: widget.currentIndex,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          TickerMode(
+            enabled: i == widget.currentIndex,
+            child: widget.children[i],
+          ),
+      ],
+    );
+    if (!auroraMotionActive(context)) return stack;
+    return AnimatedBuilder(
+      animation: _controller,
+      child: stack,
+      builder: (context, child) {
+        final t = AuroraV3Motion.easeOut.transform(_controller.value);
+        return Opacity(
+          opacity: (0.72 + 0.28 * t).clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, (1 - t) * 5),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}

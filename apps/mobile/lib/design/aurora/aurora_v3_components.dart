@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 import 'aurora_motion.dart';
 import 'aurora_v3_motion.dart';
@@ -1097,6 +1098,7 @@ class AuroraV3NavItem {
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    this.tooltip,
     this.featured = false,
   });
 
@@ -1104,12 +1106,17 @@ class AuroraV3NavItem {
   final IconData selectedIcon;
   final String label;
 
-  /// Marks the primary AI Teacher tab with subtle Violet/Emerald distinction.
+  /// Optional accessible description / hover tooltip (defaults to [label]).
+  final String? tooltip;
+
+  /// Marks the primary central AI Teacher destination with distinct Violet prominence.
   final bool featured;
 }
 
-/// Reusable Aurora 3.0 floating bottom navigation bar. Supports both the current 4-tab
-/// layout and the proposed 5-tab layout (Home | Learn | AI Teacher | Practice | Profile).
+/// Reusable Aurora 3.0 floating bottom navigation bar. Supports 5 primary destinations
+/// (Home | Learn | AI Teacher | Practice | Profile) with a sliding active indicator,
+/// spring-based selection feedback, smooth icon transitions, prominent central AI Teacher
+/// styling, and unclipped Bengali/200% text scaling.
 class AuroraV3NavigationBar extends StatelessWidget {
   const AuroraV3NavigationBar({
     super.key,
@@ -1122,123 +1129,354 @@ class AuroraV3NavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
 
+  static const double baseHeight = 72.0;
+
   @override
   Widget build(BuildContext context) {
     final v3 = AuroraV3Theme.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+    final largeText = auroraLargeText(context);
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.standard);
+    final safeIndex = items.isEmpty
+        ? 0
+        : selectedIndex.clamp(0, items.length - 1);
+    final activeItem = items.isEmpty ? null : items[safeIndex];
+    final indicatorColor = activeItem?.featured == true
+        ? (v3.isDark ? v3.aiContent.accent : v3.aiContent.foreground)
+        : v3.actionPrimary;
+    final indicatorAlignment = items.length <= 1
+        ? Alignment.center
+        : Alignment(-1 + 2 * safeIndex / (items.length - 1), 0);
 
     return SafeArea(
       top: false,
       minimum: EdgeInsets.fromLTRB(
-        AuroraSpace.md,
+        largeText ? AuroraSpace.xs : AuroraSpace.md,
         0,
-        AuroraSpace.md,
-        bottom > 0 ? 4 : AuroraSpace.xs,
+        largeText ? AuroraSpace.xs : AuroraSpace.md,
+        largeText ? 2 : (bottom > 0 ? 4 : AuroraSpace.xs),
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-        decoration: BoxDecoration(
-          color: v3.surfaceElevated,
-          borderRadius: BorderRadius.circular(AuroraRadius.xl),
-          border: Border.all(color: v3.borderSubtle),
-          boxShadow: v3.elevation.floating,
-        ),
-        child: Row(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: _AuroraV3NavTile(
-                  item: items[i],
-                  selected: i == selectedIndex,
-                  duration: duration,
-                  onTap: () {
-                    AuroraHaptics.trigger(AuroraHapticKind.selection);
-                    onSelect(i);
-                  },
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: baseHeight),
+          decoration: BoxDecoration(
+            color: v3.surfaceElevated,
+            borderRadius: BorderRadius.circular(AuroraRadius.xl),
+            border: Border.all(color: v3.borderSubtle),
+            boxShadow: v3.elevation.floating,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              // Animated top active-tab indicator gliding smoothly across destinations.
+              if (items.isNotEmpty)
+                Positioned(
+                  top: 0,
+                  left: 6,
+                  right: 6,
+                  height: 3,
+                  child: duration == Duration.zero
+                      ? Align(
+                          alignment: indicatorAlignment,
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / items.length,
+                            child: Center(
+                              child: Container(
+                                width: activeItem?.featured == true ? 32 : 24,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: indicatorColor,
+                                  borderRadius: const BorderRadius.vertical(
+                                    bottom: Radius.circular(AuroraRadius.pill),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : AnimatedAlign(
+                          alignment: indicatorAlignment,
+                          duration: duration,
+                          curve: AuroraV3Motion.easeSpatial,
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / items.length,
+                            child: Center(
+                              child: AnimatedContainer(
+                                duration: duration,
+                                curve: AuroraV3Motion.easeOut,
+                                width: activeItem?.featured == true ? 32 : 24,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: indicatorColor,
+                                  borderRadius: const BorderRadius.vertical(
+                                    bottom: Radius.circular(AuroraRadius.pill),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: largeText ? 2 : 6,
+                  vertical: 5,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: _AuroraV3NavTile(
+                          item: items[i],
+                          selected: i == safeIndex,
+                          largeText: largeText,
+                          onTap: () {
+                            AuroraHaptics.trigger(
+                              items[i].featured
+                                  ? AuroraHapticKind.light
+                                  : AuroraHapticKind.selection,
+                            );
+                            onSelect(i);
+                          },
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _AuroraV3NavTile extends StatelessWidget {
+class _AuroraV3NavTile extends StatefulWidget {
   const _AuroraV3NavTile({
     required this.item,
     required this.selected,
-    required this.duration,
+    required this.largeText,
     required this.onTap,
   });
 
   final AuroraV3NavItem item;
   final bool selected;
-  final Duration duration;
+  final bool largeText;
   final VoidCallback onTap;
+
+  @override
+  State<_AuroraV3NavTile> createState() => _AuroraV3NavTileState();
+}
+
+class _AuroraV3NavTileState extends State<_AuroraV3NavTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _spring;
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _spring = AnimationController.unbounded(vsync: this, value: 1);
+  }
+
+  @override
+  void didUpdateWidget(_AuroraV3NavTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.selected && widget.selected) {
+      _pulseSpring();
+    }
+  }
+
+  void _pulseSpring() {
+    if (!auroraMotionActive(context)) {
+      _spring.value = 1;
+      return;
+    }
+    _spring.animateWith(
+      SpringSimulation(AuroraV3Motion.springSnappy, 0.90, 1.0, 2.2),
+    );
+  }
+
+  void _activate() {
+    _pulseSpring();
+    widget.onTap();
+  }
+
+  @override
+  void dispose() {
+    _spring.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final v3 = AuroraV3Theme.of(context);
+    final item = widget.item;
+    final selected = widget.selected;
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+
+    final featuredBgSelected = v3.isDark
+        ? v3.aiContent.accent
+        : v3.aiContent.foreground;
+    final featuredFgSelected = v3.isDark
+        ? const Color(0xFF0E0A24)
+        : Colors.white;
+
     final pillColor = selected
-        ? (item.featured ? v3.aiContent.accent : v3.actionPrimary)
-        : (item.featured ? v3.aiContent.surface : Colors.transparent);
+        ? (item.featured ? featuredBgSelected : v3.actionPrimary)
+        : (item.featured
+              ? v3.aiContent.surface
+              : (_hovered ? v3.surfaceSubtle : Colors.transparent));
+    final pillBorder = item.featured && !selected
+        ? Border.all(color: v3.aiContent.border, width: 1)
+        : null;
     final iconColor = selected
-        ? (item.featured ? Colors.white : v3.onActionPrimary)
+        ? (item.featured ? featuredFgSelected : v3.onActionPrimary)
         : (item.featured ? v3.aiContent.foreground : v3.textSecondary);
     final labelColor = selected
-        ? v3.textPrimary
+        ? (item.featured ? v3.aiContent.foreground : v3.textPrimary)
         : (item.featured ? v3.aiContent.foreground : v3.textSecondary);
+    final accessibleName = item.tooltip ?? item.label;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AuroraV3Theme.minTouchTarget,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedContainer(
-                  duration: duration,
-                  curve: AuroraV3Motion.easeOut,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 5,
+    final iconWidget = Icon(
+      selected ? item.selectedIcon : item.icon,
+      key: ValueKey(selected),
+      size: item.featured ? AuroraIconSize.md + 1 : AuroraIconSize.md,
+      color: iconColor,
+    );
+
+    final animatedIcon = duration == Duration.zero
+        ? iconWidget
+        : AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: AuroraV3Motion.easeOut,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.86, end: 1.0).animate(anim),
+                child: child,
+              ),
+            ),
+            child: iconWidget,
+          );
+
+    return Tooltip(
+      message: accessibleName,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: accessibleName,
+        onTap: _activate,
+        excludeSemantics: true,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: (v) => setState(() => _focused = v),
+          onShowHoverHighlight: (v) => setState(() => _hovered = v),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                _activate();
+                return null;
+              },
+            ),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _activate,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: AuroraV3Theme.minTouchTarget,
+                minHeight: AuroraV3Theme.minTouchTarget,
+              ),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AuroraRadius.md),
+                  border: _focused
+                      ? Border.all(color: v3.focusRing, width: 2)
+                      : null,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 3,
+                    horizontal: widget.largeText ? 1 : 2,
                   ),
-                  decoration: BoxDecoration(
-                    color: pillColor,
-                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
-                  ),
-                  child: Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    size: AuroraIconSize.md,
-                    color: iconColor,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _spring,
+                        child: duration == Duration.zero
+                            ? Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: item.featured
+                                      ? (widget.largeText ? 10 : 16)
+                                      : (widget.largeText ? 8 : 13),
+                                  vertical: item.featured ? 6 : 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: pillColor,
+                                  border: pillBorder,
+                                  borderRadius: BorderRadius.circular(
+                                    AuroraRadius.pill,
+                                  ),
+                                  boxShadow: selected && item.featured
+                                      ? v3.elevation.subtle
+                                      : const [],
+                                ),
+                                child: animatedIcon,
+                              )
+                            : AnimatedContainer(
+                                duration: duration,
+                                curve: AuroraV3Motion.easeOut,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: item.featured
+                                      ? (widget.largeText ? 10 : 16)
+                                      : (widget.largeText ? 8 : 13),
+                                  vertical: item.featured ? 6 : 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: pillColor,
+                                  border: pillBorder,
+                                  borderRadius: BorderRadius.circular(
+                                    AuroraRadius.pill,
+                                  ),
+                                  boxShadow: selected && item.featured
+                                      ? v3.elevation.subtle
+                                      : const [],
+                                ),
+                                child: animatedIcon,
+                              ),
+                        builder: (context, child) => Transform.scale(
+                          scale: _spring.value.clamp(0.86, 1.1),
+                          child: child,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        item.label,
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        style: v3.typography.caption.copyWith(
+                          color: labelColor,
+                          fontWeight: selected || item.featured
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontSize: 11.5,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: v3.typography.caption.copyWith(
-                    color: labelColor,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 11.5,
-                    height: 1.15,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1267,116 +1505,257 @@ class AuroraV3NavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v3 = AuroraV3Theme.of(context);
-    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
-    return Container(
-      width: extended ? 212 : 88,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AuroraSpace.xs,
-        vertical: AuroraSpace.md,
-      ),
-      decoration: BoxDecoration(
-        color: v3.surfaceElevated,
-        borderRadius: BorderRadius.circular(AuroraRadius.xl),
-        border: Border.all(color: v3.borderSubtle),
-        boxShadow: v3.elevation.subtle,
-      ),
-      child: Column(
-        crossAxisAlignment: extended
-            ? CrossAxisAlignment.stretch
-            : CrossAxisAlignment.center,
-        children: [
-          if (header != null) ...[
-            header!,
-            const SizedBox(height: AuroraSpace.lg),
-          ],
-          for (var i = 0; i < items.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
-              child: extended
-                  ? _AuroraV3ExtendedRailItem(
-                      item: items[i],
-                      selected: i == selectedIndex,
-                      duration: duration,
-                      onTap: () {
-                        AuroraHaptics.trigger(AuroraHapticKind.selection);
-                        onSelect(i);
-                      },
-                    )
-                  : _AuroraV3NavTile(
-                      item: items[i],
-                      selected: i == selectedIndex,
-                      duration: duration,
-                      onTap: () {
-                        AuroraHaptics.trigger(AuroraHapticKind.selection);
-                        onSelect(i);
-                      },
-                    ),
-            ),
-        ],
+    final largeText = auroraLargeText(context);
+    final safeIndex = items.isEmpty
+        ? 0
+        : selectedIndex.clamp(0, items.length - 1);
+    final railWidth = extended
+        ? (largeText ? 256.0 : 216.0)
+        : (largeText ? 132.0 : 94.0);
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Container(
+        width: railWidth,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AuroraSpace.xs,
+          vertical: AuroraSpace.md,
+        ),
+        decoration: BoxDecoration(
+          color: v3.surfaceElevated,
+          borderRadius: BorderRadius.circular(AuroraRadius.xl),
+          border: Border.all(color: v3.borderSubtle),
+          boxShadow: v3.elevation.subtle,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: extended
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.center,
+            children: [
+              if (header != null) ...[
+                header!,
+                const SizedBox(height: AuroraSpace.md),
+                Divider(color: v3.divider, height: 1),
+                const SizedBox(height: AuroraSpace.md),
+              ],
+              for (var i = 0; i < items.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+                  child: extended
+                      ? _AuroraV3ExtendedRailItem(
+                          item: items[i],
+                          selected: i == safeIndex,
+                          onTap: () {
+                            AuroraHaptics.trigger(
+                              items[i].featured
+                                  ? AuroraHapticKind.light
+                                  : AuroraHapticKind.selection,
+                            );
+                            onSelect(i);
+                          },
+                        )
+                      : _AuroraV3NavTile(
+                          item: items[i],
+                          selected: i == safeIndex,
+                          largeText: largeText,
+                          onTap: () {
+                            AuroraHaptics.trigger(
+                              items[i].featured
+                                  ? AuroraHapticKind.light
+                                  : AuroraHapticKind.selection,
+                            );
+                            onSelect(i);
+                          },
+                        ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _AuroraV3ExtendedRailItem extends StatelessWidget {
+class _AuroraV3ExtendedRailItem extends StatefulWidget {
   const _AuroraV3ExtendedRailItem({
     required this.item,
     required this.selected,
-    required this.duration,
     required this.onTap,
   });
 
   final AuroraV3NavItem item;
   final bool selected;
-  final Duration duration;
   final VoidCallback onTap;
+
+  @override
+  State<_AuroraV3ExtendedRailItem> createState() =>
+      _AuroraV3ExtendedRailItemState();
+}
+
+class _AuroraV3ExtendedRailItemState extends State<_AuroraV3ExtendedRailItem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _spring;
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _spring = AnimationController.unbounded(vsync: this, value: 1);
+  }
+
+  @override
+  void didUpdateWidget(_AuroraV3ExtendedRailItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.selected && widget.selected) {
+      _pulse();
+    }
+  }
+
+  void _pulse() {
+    if (!auroraMotionActive(context)) {
+      _spring.value = 1;
+      return;
+    }
+    _spring.animateWith(
+      SpringSimulation(AuroraV3Motion.springSnappy, 0.96, 1.0, 1.4),
+    );
+  }
+
+  void _activate() {
+    _pulse();
+    widget.onTap();
+  }
+
+  @override
+  void dispose() {
+    _spring.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final v3 = AuroraV3Theme.of(context);
+    final item = widget.item;
+    final selected = widget.selected;
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
     final bg = selected
         ? (item.featured ? v3.aiContent.surface : v3.actionSoft)
-        : Colors.transparent;
+        : (item.featured
+              ? v3.aiContent.surface.withValues(alpha: 0.45)
+              : (_hovered ? v3.surfaceSubtle : Colors.transparent));
     final fg = selected
         ? (item.featured ? v3.aiContent.foreground : v3.textPrimary)
-        : v3.textSecondary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: duration,
-          curve: AuroraV3Motion.easeOut,
-          constraints: const BoxConstraints(
-            minHeight: AuroraV3Theme.minTouchTarget,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AuroraSpace.sm,
-            vertical: AuroraSpace.xs,
-          ),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(AuroraRadius.md),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                selected ? item.selectedIcon : item.icon,
-                color: fg,
-                size: AuroraIconSize.md,
-              ),
-              const SizedBox(width: AuroraSpace.sm),
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: v3.typography.labelLarge.copyWith(color: fg),
+        : (item.featured ? v3.aiContent.foreground : v3.textSecondary);
+    final border = selected
+        ? Border.all(
+            color: item.featured ? v3.aiContent.border : v3.borderSubtle,
+          )
+        : (item.featured
+              ? Border.all(color: v3.aiContent.border.withValues(alpha: 0.6))
+              : null);
+    final accessibleName = item.tooltip ?? item.label;
+
+    final row = Row(
+      children: [
+        duration == Duration.zero
+            ? Container(
+                width: 3,
+                height: selected ? 20 : 0,
+                decoration: BoxDecoration(
+                  color: item.featured ? v3.aiContent.accent : v3.actionPrimary,
+                  borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                ),
+              )
+            : AnimatedContainer(
+                duration: duration,
+                curve: AuroraV3Motion.easeSpatial,
+                width: 3,
+                height: selected ? 20 : 0,
+                decoration: BoxDecoration(
+                  color: item.featured ? v3.aiContent.accent : v3.actionPrimary,
+                  borderRadius: BorderRadius.circular(AuroraRadius.pill),
                 ),
               ),
-            ],
+        SizedBox(width: selected ? AuroraSpace.xs : 0),
+        Icon(
+          selected ? item.selectedIcon : item.icon,
+          color: fg,
+          size: AuroraIconSize.md,
+        ),
+        const SizedBox(width: AuroraSpace.sm),
+        Expanded(
+          child: Text(
+            item.label,
+            style: v3.typography.labelLarge.copyWith(
+              color: fg,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+    final tileDecoration = BoxDecoration(
+      color: bg,
+      border: _focused ? Border.all(color: v3.focusRing, width: 2) : border,
+      borderRadius: BorderRadius.circular(AuroraRadius.md),
+    );
+    final tileConstraints = const BoxConstraints(
+      minHeight: AuroraV3Theme.minTouchTarget,
+    );
+    const tilePadding = EdgeInsets.symmetric(
+      horizontal: AuroraSpace.sm,
+      vertical: AuroraSpace.xs,
+    );
+
+    return Tooltip(
+      message: accessibleName,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: accessibleName,
+        onTap: _activate,
+        excludeSemantics: true,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: (v) => setState(() => _focused = v),
+          onShowHoverHighlight: (v) => setState(() => _hovered = v),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                _activate();
+                return null;
+              },
+            ),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _activate,
+            child: AnimatedBuilder(
+              animation: _spring,
+              builder: (context, child) => Transform.scale(
+                scale: _spring.value.clamp(0.94, 1.04),
+                child: child,
+              ),
+              child: duration == Duration.zero
+                  ? Container(
+                      constraints: tileConstraints,
+                      padding: tilePadding,
+                      decoration: tileDecoration,
+                      child: row,
+                    )
+                  : AnimatedContainer(
+                      duration: duration,
+                      curve: AuroraV3Motion.easeOut,
+                      constraints: tileConstraints,
+                      padding: tilePadding,
+                      decoration: tileDecoration,
+                      child: row,
+                    ),
+            ),
           ),
         ),
       ),
