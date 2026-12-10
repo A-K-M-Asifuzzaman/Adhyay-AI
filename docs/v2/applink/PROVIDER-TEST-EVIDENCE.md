@@ -82,3 +82,44 @@ This runs once the app is in **Limited Production**. It needs:
 - latency from SMS to reply.
 
 Any money cost of the test goes to the owner in chat, not in this repository.
+
+## 4. H-01B real-provider results (10 Dec 2026, application approved for testing)
+
+**State:** AppLink approved the account and `APP_019307` ("AdhyayAI") for testing on 10 Dec 2026 (admin remark: approved for AppQuest 2.0); Active Production is requested separately. The API key is kept only in the private credential file (mode 600, outside Git). Phone numbers are masked below.
+
+**Callback server:** restarted with the application ID and key loaded (`scripts/run_applink_edge.sh`; sending **off**; daily MT cap 20). The quick-tunnel URL registered in the portal is unchanged and reachable; the edge answers only the token-guarded callback paths.
+
+| Time (UTC) | Request | Result |
+|---|---|---|
+| 07:3x | `POST /subscription/query-base` (read-only) | HTTP 200, `S1000`, 133 ms, `baseSize` 0. Key and application ID accepted; this host's IP is allowed (no `E1303`). |
+| 07:46:10 | `POST /subscription/query-base` | HTTP 200, `S1000`, 125 ms, `baseSize` 0 |
+| 07:46:26 | `POST /subscription/getSubscriberChargingInfo` for the owner's test number (`tel:8801•••••0722`) | HTTP 200, `E1951` "Format of the address is invalid Or User Already UnRegistered", 58 ms. The app uses mobile-number masking, so a plain number may not be addressable; either way the number is not registered. |
+
+**Handset (owner's report):**
+- `adhyay HELP` to 21213: AppLink recognised AdhyayAI and replied that the number must register first. The MO was not forwarded to the application (expected for an unregistered number).
+- `START adhyay` to 21213: AppLink replied "An error occurred while processing your registration request sent to AdhyayAI. Please resend START adhyay to 21213. You will not be charged for the previous message."
+
+**Application side during those attempts:** no request from AppLink reached the API (request log), the callback database holds 0 events and 0 subscribers, and the tunnel logged no origin error.
+
+**Defect found and fixed (`5feb9da`):** the edge answered any request outside the four callback paths with 404 *before* the API's request log, so a provider call on an unexpected path or method was indistinguishable from no call. Rejections are now logged with the token redacted (`test_applink_edge.py`).
+
+**Not yet verified on the real network:** subscriber registration, inbound SMS reaching the application, outbound replies, delivery reports, Bangla, STOP/START, USSD (no USSD code is provisioned). Nothing here is claimed until a real test passes.
+
+### Support escalation (to send from the owner's account)
+
+> **To:** AppLink support · **Application:** APP_019307 (AdhyayAI) · **Existing cases:** 2026120939000073, 2026120939000082
+>
+> Our application was approved for testing on 10 Dec 2026. Subscriber registration fails for our whitelisted Banglalink test number:
+>
+> - SMS `START adhyay` to 21213 returns: "An error occurred while processing your registration request sent to AdhyayAI. Please resend START adhyay to 21213…" (10 Dec 2026, about 13:30 BST; repeated at <time of retry> BST).
+> - `POST https://api.applink.com.bd/subscription/query-base` from our allowed host returns `S1000`, `baseSize` 0, so our credentials and host address are accepted.
+> - `getSubscriberChargingInfo` for the number returns `E1951` (address invalid or user unregistered). The application has mobile-number masking enabled.
+> - Our subscription notification URL and SMS receive URL are reachable over HTTPS and answer `{"statusCode":"S1000","statusDetail":"Success"}`; during both attempts no request from AppLink reached them (we log every request, including rejected paths, since the second attempt).
+>
+> Could you check why registration fails for this application in testing (subscription configuration, whitelist matching with number masking, or the platform side), and confirm whether a free (no charging) subscription is supported in Limited Production? We also need a USSD keyword under service code 213; every keyword we tried in the portal was refused.
+
+### Active Production request (after the test passes; to devsupport@applink.com)
+
+> **Subject:** Active Production request: APP_019307 (AdhyayAI), AppQuest 2.0
+>
+> AdhyayAI is a free learning service for Class 6–10 learners: SMS quizzes with instant feedback, scores and short answers from the textbook, with no charging and no advertising content. It was approved for testing on 10 Dec 2026. Testing with our whitelisted number covered registration, HELP, subject selection, quiz, grading, score, questions, account linking, Bangla, STOP/START and delivery reports (results attached, numbers masked). Our callback host is HTTPS with token-guarded URLs; outbound messages are rate-limited per subscriber and per day. Please move APP_019307 to Active Production with SMS and subscription charging free, and allocate a USSD keyword under 213 if available.
