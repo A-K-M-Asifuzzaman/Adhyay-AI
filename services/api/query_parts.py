@@ -14,8 +14,8 @@ import re
 MAX_PARTS = 3
 QW = (
     r"what|which|where|how|why|who|when|name|explain|describe|define|give|list|tell|compare"
-    r"|কী|কি|কেন|কীভাবে|কিভাবে|কোথায়|কোন|কোনটি|কয়টি|কত|লেখো|বলো|ব্যাখ্যা"
-    r"|ki|keno|kivabe|kibhabe|kothay|kon|koto|bolo|lekho"
+    r"|কী|কি|কেন|কীভাবে|কিভাবে|কোথায়|কোন|কোনটি|কয়টি|কত|লেখো|বলো|ব্যাখ্যা|কাকে|কারা|কাদের"
+    r"|ki|keno|kivabe|kibhabe|kothay|kon|koto|bolo|lekho|kake|kara|kader"
 )
 QWORD = re.compile(rf"(?:^|[\s,])(?:{QW})(?=[\s?,।.!]|$)", re.I)
 CONJ = re.compile(r"\s*,?\s+(?:and|also|এবং|আর|ar|ebong)\s+", re.I)

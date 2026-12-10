@@ -29,3 +29,19 @@ def test_a_wrong_count_contradicts_the_page():
     page = "এ ধরনের কোষ বিভাজনে একটি কোষ থেকে চারটি কোষের সৃষ্টি হয়।"
     assert assess("একটি কোষ থেকে দুটি কোষ সৃষ্টি হয়", [page]).verdict == Verdict.CONTRADICTED
     assert assess("একটি কোষ থেকে চারটি কোষ সৃষ্টি হয়", [page]).verdict == Verdict.SUPPORTED
+
+
+@pytest.mark.parametrize(
+    ("question", "parts"),
+    [
+        ("বৃত্তের ব্যাসার্ধ কাকে বলে এবং রম্বস কাকে বলে?", 2),
+        ("sushom prism ki ar doibo porikkha kake bole?", 2),
+        ("দ্রবণ কাকে বলে?", 1),
+        ("মিসকিন কাদের বলে?", 1),
+    ],
+)
+def test_textbook_definition_questions_split_like_any_other(question, parts):
+    """NCTB asks "X কাকে বলে?" (found on the R-02 holdout; not re-measured there)."""
+    from services.api.query_parts import split_parts
+
+    assert len(split_parts(question)) == parts
