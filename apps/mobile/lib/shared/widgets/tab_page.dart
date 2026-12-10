@@ -12,7 +12,7 @@ class TabPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.eyebrow,
-    this.showProfile = true,
+    this.showProfile = false,
     this.leading,
     this.bottom,
     this.aside = const [],

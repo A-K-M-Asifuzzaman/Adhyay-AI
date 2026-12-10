@@ -14,7 +14,6 @@ import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../../core/navigation/routes.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,11 +30,10 @@ class ProfileScreen extends ConsumerWidget {
     return TabPage(
       title: l10n.profileTitle,
       showProfile: false,
-      // Pushed over a tab; a direct deep link has nothing to pop to, so it goes Home.
-      leading: BackButton(
-        onPressed: () =>
-            context.canPop() ? context.pop() : context.go(Routes.home),
-      ),
+      // Primary 5th tab: no back arrow at tab root; shows BackButton only if pushed.
+      leading: context.canPop()
+          ? BackButton(onPressed: () => context.pop())
+          : null,
       children: [
         const SizedBox(height: Space.lg),
         AdhyayCard(

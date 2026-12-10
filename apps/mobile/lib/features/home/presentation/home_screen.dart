@@ -251,37 +251,28 @@ class _HomeHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final v3 = AuroraV3Theme.of(context);
     final activeBook = book;
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _AuroraWordmark(),
-              const SizedBox(height: AuroraSpace.sm),
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.homeDashboardTitle,
-                  style: v3.typography.display,
-                  textScaler: headingScaler(context),
-                ),
-              ),
-              if (activeBook != null) ...[
-                const SizedBox(height: AuroraSpace.xxs),
-                Text(
-                  activeBook.grades.isEmpty
-                      ? activeBook.title
-                      : '${activeBook.title} · ${l10n.bookMeta(localDigits(context, activeBook.grades.first), localDigits(context, activeBook.editionYear))}',
-                  style: v3.typography.bodySmall,
-                ),
-              ],
-            ],
+        const _AuroraWordmark(),
+        const SizedBox(height: AuroraSpace.sm),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.homeDashboardTitle,
+            style: v3.typography.display,
+            textScaler: headingScaler(context),
           ),
         ),
-        const SizedBox(width: AuroraSpace.sm),
-        const _AuroraProfileButton(),
+        if (activeBook != null) ...[
+          const SizedBox(height: AuroraSpace.xxs),
+          Text(
+            activeBook.grades.isEmpty
+                ? activeBook.title
+                : '${activeBook.title} · ${l10n.bookMeta(localDigits(context, activeBook.grades.first), localDigits(context, activeBook.editionYear))}',
+            style: v3.typography.bodySmall,
+          ),
+        ],
       ],
     );
   }
@@ -325,39 +316,6 @@ class _AuroraWordmark extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AuroraProfileButton extends StatelessWidget {
-  const _AuroraProfileButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final v3 = AuroraV3Theme.of(context);
-    final label = AppLocalizations.of(context).profileOpen;
-    return Tooltip(
-      message: label,
-      child: AuroraInteractiveCard(
-        onTap: () => context.push(Routes.profile),
-        borderRadius: BorderRadius.circular(AuroraRadius.pill),
-        semanticLabel: label,
-        child: Container(
-          width: AuroraV3Theme.minTouchTarget,
-          height: AuroraV3Theme.minTouchTarget,
-          decoration: BoxDecoration(
-            color: v3.surfaceElevated,
-            shape: BoxShape.circle,
-            border: Border.all(color: v3.borderSubtle),
-            boxShadow: v3.elevation.subtle,
-          ),
-          child: Icon(
-            Icons.person_outline_rounded,
-            color: v3.textPrimary,
-            size: AuroraIconSize.md,
-          ),
-        ),
       ),
     );
   }
