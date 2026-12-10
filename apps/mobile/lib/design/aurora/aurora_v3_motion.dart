@@ -377,6 +377,7 @@ class _AuroraInteractiveCardState extends State<AuroraInteractiveCard> {
       enabled: true,
       selected: widget.selected,
       label: widget.semanticLabel,
+      onTap: _trigger,
       excludeSemantics: widget.semanticLabel != null,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
@@ -486,26 +487,35 @@ class AuroraShimmerSkeleton extends StatefulWidget {
 
 class _AuroraShimmerSkeletonState extends State<AuroraShimmerSkeleton>
     with SingleTickerProviderStateMixin {
-  AnimationController? _controller;
+  late final AnimationController _controller;
+  bool _active = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: AuroraV3Motion.shimmer,
+    );
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final active = auroraMotionActive(context);
-    if (active && _controller == null) {
-      _controller = AnimationController(
-        vsync: this,
-        duration: AuroraV3Motion.shimmer,
-      )..repeat(reverse: true);
-    } else if (!active && _controller != null) {
-      _controller!.dispose();
-      _controller = null;
+    if (active == _active) return;
+    _active = active;
+    if (active) {
+      _controller.repeat(reverse: true);
+    } else {
+      _controller.stop();
+      _controller.value = 0;
     }
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -518,8 +528,7 @@ class _AuroraShimmerSkeletonState extends State<AuroraShimmerSkeleton>
       v3.isDark ? v3.borderSubtle : v3.surface,
       0.65,
     )!;
-    final controller = _controller;
-    if (controller == null) {
+    if (!_active) {
       return ExcludeSemantics(
         child: Container(
           width: widget.width,
@@ -534,9 +543,9 @@ class _AuroraShimmerSkeletonState extends State<AuroraShimmerSkeleton>
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: AnimatedBuilder(
-          animation: controller,
+          animation: _controller,
           builder: (context, _) {
-            final t = Curves.easeInOut.transform(controller.value);
+            final t = Curves.easeInOut.transform(_controller.value);
             return Container(
               width: widget.width,
               height: widget.height,

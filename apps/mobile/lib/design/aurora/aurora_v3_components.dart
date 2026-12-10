@@ -626,20 +626,30 @@ class AuroraChapterCard extends StatelessWidget {
 // 6. AI Response Card
 // ============================================================================
 
-/// Source-grounded AI Teacher answer card with Violet AI identity header and
-/// verified textbook provenance slot.
+/// Source-grounded AI Teacher answer card with semantic tone accent stripe,
+/// flexible header slot (badge or [AnswerKindNote]), rich educational body slot,
+/// and verified textbook provenance slot.
 class AuroraAiResponseCard extends StatelessWidget {
   const AuroraAiResponseCard({
     super.key,
-    required this.headerLabel,
-    required this.body,
+    this.headerLabel,
+    this.body,
+    this.headerWidget,
+    this.content,
+    this.tone,
     this.evidenceBadge,
     this.citations = const [],
     this.footer,
-  });
+  }) : assert(
+         body != null || content != null,
+         'Provide either body text or a rich content widget.',
+       );
 
-  final String headerLabel;
-  final String body;
+  final String? headerLabel;
+  final String? body;
+  final Widget? headerWidget;
+  final Widget? content;
+  final AuroraSemanticTone? tone;
   final String? evidenceBadge;
   final List<Widget> citations;
   final Widget? footer;
@@ -647,46 +657,68 @@ class AuroraAiResponseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.aiContent;
     return AuroraLearningCard(
       variant: AuroraCardVariant.elevated,
-      padding: const EdgeInsets.all(AuroraSpace.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AuroraSpace.xs,
-            runSpacing: AuroraSpace.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AuroraBadge(
-                label: headerLabel,
-                icon: Icons.auto_awesome_rounded,
-                tone: v3.aiContent,
-              ),
-              if (evidenceBadge != null)
-                AuroraBadge(
-                  label: evidenceBadge!,
-                  icon: Icons.verified_outlined,
-                  tone: v3.verifiedEvidence,
-                ),
-            ],
+      padding: EdgeInsets.zero,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: role.accent.withValues(alpha: 0.7),
+              width: 3,
+            ),
           ),
-          const SizedBox(height: AuroraSpace.md),
-          Text(body, style: v3.typography.bodyLarge),
-          if (citations.isNotEmpty) ...[
-            const SizedBox(height: AuroraSpace.md),
-            Divider(color: v3.divider, height: 1),
-            const SizedBox(height: AuroraSpace.sm),
-            for (var i = 0; i < citations.length; i++) ...[
-              if (i > 0) const SizedBox(height: AuroraSpace.xs),
-              citations[i],
+        ),
+        padding: const EdgeInsets.all(AuroraSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (headerWidget != null)
+              headerWidget!
+            else if (headerLabel != null || evidenceBadge != null)
+              Wrap(
+                spacing: AuroraSpace.xs,
+                runSpacing: AuroraSpace.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (headerLabel != null)
+                    AuroraBadge(
+                      label: headerLabel!,
+                      icon: Icons.auto_awesome_rounded,
+                      tone: role,
+                    ),
+                  if (evidenceBadge != null)
+                    AuroraBadge(
+                      label: evidenceBadge!,
+                      icon: Icons.verified_outlined,
+                      tone: v3.verifiedEvidence,
+                    ),
+                ],
+              ),
+            if (headerWidget != null ||
+                headerLabel != null ||
+                evidenceBadge != null)
+              const SizedBox(height: AuroraSpace.md),
+            if (content != null)
+              content!
+            else
+              Text(body!, style: v3.typography.bodyLarge),
+            if (citations.isNotEmpty) ...[
+              const SizedBox(height: AuroraSpace.md),
+              Divider(color: v3.divider, height: 1),
+              const SizedBox(height: AuroraSpace.sm),
+              for (var i = 0; i < citations.length; i++) ...[
+                if (i > 0) const SizedBox(height: AuroraSpace.xs),
+                citations[i],
+              ],
+            ],
+            if (footer != null) ...[
+              const SizedBox(height: AuroraSpace.md),
+              footer!,
             ],
           ],
-          if (footer != null) ...[
-            const SizedBox(height: AuroraSpace.md),
-            footer!,
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -2508,6 +2540,452 @@ class AuroraV3SectionHeader extends StatelessWidget {
           Expanded(child: heading),
           const SizedBox(width: AuroraSpace.xs),
           Flexible(flex: 0, child: action),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 19. AI Teacher Identity Emblem (U-02B)
+// ============================================================================
+
+/// Distinctive Aurora 3.0 AI Teacher emblem with layered Violet + Emerald core and
+/// calm one-shot bloom entrance. Settles instantaneously under reduced motion or
+/// lightweight appearance with zero looping tickers.
+class AuroraTeacherIdentity extends StatefulWidget {
+  const AuroraTeacherIdentity({super.key, this.size = 64, this.active = false});
+
+  final double size;
+  final bool active;
+
+  @override
+  State<AuroraTeacherIdentity> createState() => _AuroraTeacherIdentityState();
+}
+
+class _AuroraTeacherIdentityState extends State<AuroraTeacherIdentity>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, value: 1);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.progress);
+    if (duration == Duration.zero) {
+      _controller.value = 1;
+    } else {
+      _controller
+        ..duration = duration
+        ..forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final size = widget.size;
+    final core = RepaintBoundary(
+      child: ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(size * 0.09),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: v3.aiContent.surface,
+            border: Border.all(
+              color: widget.active ? v3.aiContent.accent : v3.aiContent.border,
+              width: widget.active ? 1.75 : 1.25,
+            ),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: v3.isDark
+                    ? [
+                        v3.aiContent.accent,
+                        const Color(0xFF4C39B8),
+                        const Color(0xFF0E3E35),
+                      ]
+                    : [
+                        v3.aiContent.foreground,
+                        const Color(0xFF342E8F),
+                        const Color(0xFF092E28),
+                      ],
+              ),
+            ),
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              color: Colors.white,
+              size: size * 0.42,
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!auroraMotionActive(context)) return core;
+    return AnimatedBuilder(
+      animation: _controller,
+      child: core,
+      builder: (context, child) {
+        final t = AuroraV3Motion.easeOut.transform(_controller.value);
+        return Opacity(
+          opacity: (0.4 + 0.6 * t).clamp(0.0, 1.0),
+          child: Transform.scale(scale: 0.88 + 0.12 * t, child: child),
+        );
+      },
+    );
+  }
+}
+
+// ============================================================================
+// 20. Reusable Learning-Mode Selector (R-02 Contract-Ready)
+// ============================================================================
+
+/// Descriptor for an AI Teacher learning mode. Only modes backed by real server
+/// intelligence should be marked [available] = true.
+@immutable
+class AuroraLearningModeOption {
+  const AuroraLearningModeOption({
+    required this.id,
+    required this.label,
+    required this.icon,
+    this.description,
+    this.available = true,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
+  final String? description;
+  final bool available;
+}
+
+/// Reusable tactile selector for supported AI Teacher learning modes.
+/// Guarantees >= 48dp accessible touch targets and respects reduced motion.
+class AuroraLearningModeSelector extends StatelessWidget {
+  const AuroraLearningModeSelector({
+    super.key,
+    required this.modes,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final List<AuroraLearningModeOption> modes;
+  final String selectedId;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+    return Wrap(
+      spacing: AuroraSpace.xs,
+      runSpacing: AuroraSpace.xs,
+      children: [
+        for (final mode in modes)
+          Semantics(
+            button: true,
+            selected: mode.id == selectedId,
+            enabled: mode.available,
+            label: mode.description == null
+                ? mode.label
+                : '${mode.label}. ${mode.description}',
+            excludeSemantics: true,
+            onTap: mode.available
+                ? () {
+                    AuroraHaptics.trigger(AuroraHapticKind.selection);
+                    onSelected(mode.id);
+                  }
+                : null,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AuroraRadius.pill),
+              onTap: mode.available
+                  ? () {
+                      AuroraHaptics.trigger(AuroraHapticKind.selection);
+                      onSelected(mode.id);
+                    }
+                  : null,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AuroraV3Theme.minTouchTarget,
+                ),
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: AuroraV3Motion.easeOut,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AuroraSpace.md,
+                    vertical: AuroraSpace.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: mode.id == selectedId
+                        ? v3.aiContent.surface
+                        : v3.surface,
+                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                    border: Border.all(
+                      color: mode.id == selectedId
+                          ? v3.aiContent.accent
+                          : v3.borderSubtle,
+                      width: mode.id == selectedId ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        mode.icon,
+                        size: AuroraIconSize.sm,
+                        color: !mode.available
+                            ? v3.textTertiary
+                            : mode.id == selectedId
+                            ? v3.aiContent.foreground
+                            : v3.textSecondary,
+                      ),
+                      const SizedBox(width: AuroraSpace.xs),
+                      Text(
+                        mode.label,
+                        style: v3.typography.label.copyWith(
+                          color: !mode.available
+                              ? v3.textTertiary
+                              : mode.id == selectedId
+                              ? v3.aiContent.foreground
+                              : v3.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// 21. Reusable Mathematical Display Components (U-02B)
+// ============================================================================
+
+/// High-clarity mathematical / chemical equation display with tabular figures,
+/// Bangla + English numeral legibility, and selectable text.
+class AuroraMathExpressionView extends StatelessWidget {
+  const AuroraMathExpressionView({
+    super.key,
+    required this.expression,
+    this.label,
+    this.tone,
+    this.prominent = false,
+  });
+
+  final String expression;
+  final String? label;
+  final AuroraSemanticTone? tone;
+  final bool prominent;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.simulation;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: AuroraSpace.md,
+        vertical: prominent ? AuroraSpace.md : AuroraSpace.sm,
+      ),
+      decoration: BoxDecoration(
+        color: prominent ? role.surface : v3.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AuroraRadius.md),
+        border: Border.all(
+          color: prominent ? role.border : v3.borderSubtle,
+          width: prominent ? 1.25 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label != null) ...[
+            Text(
+              label!,
+              style: v3.typography.caption.copyWith(
+                color: prominent ? role.foreground : v3.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AuroraSpace.xxs),
+          ],
+          SelectionArea(
+            child: Text(
+              expression,
+              style:
+                  (prominent ? v3.typography.titleLarge : v3.typography.title)
+                      .copyWith(
+                        color: prominent ? role.foreground : v3.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        height: 1.4,
+                      ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Numbered mathematical derivation step card with clear tabular step badge and
+/// selectable step text for English and Bangla equations.
+class AuroraMathStepCard extends StatelessWidget {
+  const AuroraMathStepCard({
+    super.key,
+    required this.stepNumber,
+    required this.text,
+  });
+
+  final String stepNumber;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AuroraSpace.md,
+        vertical: AuroraSpace.sm,
+      ),
+      decoration: BoxDecoration(
+        color: v3.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AuroraRadius.md),
+        border: Border.all(color: v3.borderSubtle),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: v3.learningProgress.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.xs),
+              border: Border.all(color: v3.learningProgress.border),
+            ),
+            child: Text(
+              stepNumber,
+              style: v3.typography.label.copyWith(
+                color: v3.learningProgress.foreground,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(width: AuroraSpace.sm),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: SelectionArea(
+                child: Text(
+                  text,
+                  style: v3.typography.bodyLarge.copyWith(
+                    color: v3.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tactile math-symbol insertion strip for effortless equation typing on phones.
+/// Every button guarantees >= 48dp accessible hit area.
+class AuroraMathSymbolBar extends StatelessWidget {
+  const AuroraMathSymbolBar({
+    super.key,
+    required this.controller,
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  static const _symbols = ['+', '−', '×', '÷', '=', '^', '(', ')', '%', 'x'];
+
+  void _insert(String symbol) {
+    final value = controller.value;
+    final text = value.text;
+    final start = value.selection.start < 0
+        ? text.length
+        : value.selection.start;
+    final end = value.selection.end < 0 ? text.length : value.selection.end;
+    final next = text.replaceRange(start, end, symbol);
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: start + symbol.length),
+    );
+    AuroraHaptics.trigger(AuroraHapticKind.selection);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < _symbols.length; i++) ...[
+            if (i > 0) const SizedBox(width: AuroraSpace.xxs),
+            Semantics(
+              button: true,
+              enabled: enabled,
+              label: _symbols[i],
+              excludeSemantics: true,
+              onTap: enabled ? () => _insert(_symbols[i]) : null,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                onTap: enabled ? () => _insert(_symbols[i]) : null,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: AuroraV3Theme.minTouchTarget,
+                    minHeight: AuroraV3Theme.minTouchTarget,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: enabled ? v3.surface : v3.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                    border: Border.all(color: v3.borderSubtle),
+                  ),
+                  child: Text(
+                    _symbols[i],
+                    style: v3.typography.title.copyWith(
+                      color: enabled ? v3.textPrimary : v3.textTertiary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
