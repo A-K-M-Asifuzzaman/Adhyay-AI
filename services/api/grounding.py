@@ -278,9 +278,12 @@ def verify_answer(
     `accepted`: digests a semantic verifier accepted when the turn was created; a replay accepts
     the same claim text over the same excerpts without a new model call."""
     answer = Answer.model_validate(answer.model_dump())
+    from services.api.modes import verify_study
+
     if answer.answer_status in {"not_found", "unsupported"}:
         if answer.claims or answer.citations:
             raise ValueError("abstention cannot cite")
+        verify_study(answer)  # only the maths engine's steps can accompany an abstention
         return answer
     # A partial answer is a grounded answer to the covered parts: verified the same way.
     if answer.answer_status not in ("grounded", "partial"):
@@ -313,7 +316,9 @@ def verify_answer(
         used.extend(claim.citation_ids)
     if set(used) != set(by_id) or answer.text != "\n\n".join(c.text for c in answer.claims):
         raise ValueError("unverified prose or unused evidence")
-    return answer.model_copy(update={"citations": citations})
+    verified = answer.model_copy(update={"citations": citations})
+    verify_study(verified)
+    return verified
 
 
 class TutorProvider(Protocol):

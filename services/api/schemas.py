@@ -243,10 +243,30 @@ class Scope(Wire):
     page_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
+# R-02 learning modes. Each answers from the same verified evidence; `Answer.study` carries
+# what makes the mode different (see services/api/modes.py).
+LEARNING_MODES = (
+    "explain_simply",
+    "deep_dive",
+    "step_by_step",
+    "guide_me",
+    "summarize",
+    "test_me",
+    "correct_understanding",
+)
+
+
 class SessionCreate(Wire):
     scope: Scope
     mode: Literal[
         "explain",
+        "explain_simply",
+        "deep_dive",
+        "step_by_step",
+        "guide_me",
+        "summarize",
+        "test_me",
+        "correct_understanding",
         "guided_lesson",
         "hint",
         "practice_review",
@@ -305,6 +325,32 @@ class Usage(Wire):
         return self
 
 
+class StudyItem(Wire):
+    """One item of a learning mode. Either an exact sentence of a cited excerpt
+    (`template` null), a fixed teaching template whose slot is checked against the cited
+    excerpts, or a step of the deterministic maths engine. The server re-verifies every item."""
+
+    kind: Literal[
+        "definition", "example", "point", "cause", "effect", "step", "summary", "hint",
+        "question", "feedback", "verdict", "correction", "support", "math_step", "math_answer",
+    ]  # fmt: skip
+    text: str
+    citation_ids: list[Id] = []
+    template: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class Study(Wire):
+    mode: Literal[
+        "explain_simply", "deep_dive", "step_by_step", "guide_me", "summarize", "test_me",
+        "correct_understanding",
+    ]  # fmt: skip
+    items: list[StudyItem]
+    # When the client shows the answer's excerpts: "immediate"; "on_request" (Guide Me: hints
+    # first, the excerpt when the learner asks); "after_attempt" (Test Me: after an answer).
+    reveal: Literal["immediate", "on_request", "after_attempt"] = "immediate"
+    problem: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class Answer(Wire):
     usage: Usage | None = None
     # Phase E-02: set when a live AI explanation was not attempted or not completed and the
@@ -315,6 +361,9 @@ class Answer(Wire):
     claims: list[Claim]
     citations: list[Citation]
     limitations: list[str]
+    # R-02: present only in a learning-mode session; omitted otherwise, so explain-mode
+    # transcripts and their fingerprints are unchanged.
+    study: Study | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def citation_references_exist(self):

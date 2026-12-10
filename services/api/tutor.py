@@ -142,12 +142,46 @@ def verified(candidate, retrieved, trusted, scope, judgments, language):
         return verify_answer(extractive_answer(trusted, language), retrieved, scope)
 
 
+# Modes that teach from a whole page: the retrieved block's neighbours on the same page join it.
+WHOLE_PAGE = {"deep_dive": 6, "summarize": 5}
+
+
+def page_neighbours(retrieved, records, limit: int):
+    """The retrieved blocks plus the other blocks of their pages, in reading order."""
+    pages = {e.page.id for e in retrieved}
+    chosen = {e.block.id for e in retrieved}
+    extra = [e for e in records if e.page.id in pages and e.block.id not in chosen]
+    merged = list(retrieved) + extra[: max(0, limit - len(retrieved))]
+    return sorted(merged, key=lambda e: (e.page.pdf_page_index, e.block.span_start))
+
+
+def grading_turn(mode, prior_answer) -> bool:
+    """A Test Me reply: the previous answer in this session asked a question."""
+    study = getattr(prior_answer, "study", None)
+    return (
+        mode == "test_me"
+        and study is not None
+        and study.mode == "test_me"
+        and any(i.template == "question" for i in study.items)
+    )
+
+
 async def answer_turn(retriever, provider, question, language, records, prior, scope,
-                      verifier=None):  # fmt: skip
-    """One non-live AI Teacher turn: retrieve, draft from trusted evidence only, verify.
+                      verifier=None, mode="explain", prior_answer=None):  # fmt: skip
+    """One non-live AI Teacher turn: retrieve, draft from trusted evidence only, verify, then
+    apply the session's learning mode (services/api/modes.py; verified again).
     Returns (verified answer, retrieval plan or None, claim judgments). The evaluation
-    harness (scripts/eval/r01_eval.py) calls this same function."""
-    plan, retrieved, correction = await retrieve(retriever, question, records, prior)
+    harnesses (scripts/eval/r01_eval.py, r02_eval.py) call this same function."""
+    from services.api.modes import study, verify_study
+    from services.api.multilingual_rag import topical
+
+    if grading_turn(mode, prior_answer):
+        # The reply is graded against the question's own page: no new retrieval.
+        plan, retrieved, correction = None, list(prior), False
+    else:
+        plan, retrieved, correction = await retrieve(retriever, question, records, prior)
+    if mode in WHOLE_PAGE and retrieved:
+        retrieved = page_neighbours(retrieved, records, WHOLE_PAGE[mode])
     # Generate only from evidence the OCR quality gate trusts; if nothing trusted matched,
     # say the page could not be read instead of answering from it.
     trusted = [e for e in retrieved if not uncertain(e)]
@@ -161,8 +195,12 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     else:
         candidate = await provider.generate(question, language, trusted)
         judgments = await judge_claims(verifier, candidate) if verifier else {}
-    answer = verified(candidate, retrieved, trusted, scope, judgments, language)
-    return labelled(answer, plan, language), plan, judgments
+    answer = labelled(verified(candidate, retrieved, trusted, scope, judgments, language),
+                      plan, language)  # fmt: skip
+    answer = study(mode, answer, question, language, topical(question),
+                   misconception=correction, prior=prior_answer)  # fmt: skip
+    verify_study(answer)
+    return answer, plan, judgments
 
 
 NOT_COVERED = {"en": "Not covered in this book: {}.", "bn": "এই বইয়ে নেই: {}।"}
@@ -230,7 +268,9 @@ def event_data(answer, turn_id):
 
 
 def create_session(request: Request, user: User, db: DB, body: SessionCreate, idempotency_key: Key):
-    if body.mode != "explain":
+    from services.api.schemas import LEARNING_MODES
+
+    if body.mode != "explain" and body.mode not in LEARNING_MODES:
         raise ApiError(503, ErrorCode.capability_disabled, "This tutor mode is not available.")
     owner_lock(db, user.uid)
     fp = fingerprint(body)
@@ -271,8 +311,9 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
     return result
 
 
-def prior_evidence(db, session, turn_id, records, scope):
-    """A follow-up may reference only a verified, replayable answer in this same session."""
+def prior_turn(db, session, turn_id, records, scope):
+    """A follow-up may reference only a verified, replayable answer in this same session.
+    Returns (that answer's evidence the learner was shown, the verified answer)."""
     from services.api.schemas import Answer
 
     prior = db.scalar(
@@ -307,7 +348,7 @@ def prior_evidence(db, session, turn_id, records, scope):
     cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
     if not cited:
         missing()
-    return [e for e in records if e.block.id in cited]
+    return [e for e in records if e.block.id in cited], answer
 
 
 async def create_turn(
@@ -376,8 +417,10 @@ async def create_turn(
     if not authorised():
         # Fail closed before any processing: this source is not licensed for it.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
-    previous_evidence = (
-        prior_evidence(db, session, body.follow_up_to, records, scope) if body.follow_up_to else ()
+    previous_evidence, previous_answer = (
+        prior_turn(db, session, body.follow_up_to, records, scope)
+        if body.follow_up_to
+        else ((), None)
     )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
@@ -387,7 +430,7 @@ async def create_turn(
             async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
                 answer, plan, judgments = await answer_turn(
                     retriever, provider, body.question, body.language, records,
-                    previous_evidence, scope, verifier,
+                    previous_evidence, scope, verifier, session.mode, previous_answer,
                 )  # fmt: skip
             if plan is not None:
                 request.state.retrieval_ms = plan.duration_ms

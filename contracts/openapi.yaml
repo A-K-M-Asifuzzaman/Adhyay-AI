@@ -8167,6 +8167,17 @@
             },
             "title": "Limitations",
             "type": "array"
+          },
+          "study": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Study"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -13971,6 +13982,13 @@
             "default": "explain",
             "enum": [
               "explain",
+              "explain_simply",
+              "deep_dive",
+              "step_by_step",
+              "guide_me",
+              "summarize",
+              "test_me",
+              "correct_understanding",
               "guided_lesson",
               "hint",
               "practice_review",
@@ -14404,6 +14422,59 @@
         "title": "StreamFixture",
         "type": "object"
       },
+      "Study": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "explain_simply",
+              "deep_dive",
+              "step_by_step",
+              "guide_me",
+              "summarize",
+              "test_me",
+              "correct_understanding"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudyItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "reveal": {
+            "default": "immediate",
+            "enum": [
+              "immediate",
+              "on_request",
+              "after_attempt"
+            ],
+            "title": "Reveal",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "mode",
+          "items"
+        ],
+        "title": "Study",
+        "type": "object"
+      },
       "StudyActivity": {
         "additionalProperties": false,
         "properties": {
@@ -14527,6 +14598,66 @@
           }
         },
         "title": "StudyActivityPatch",
+        "type": "object"
+      },
+      "StudyItem": {
+        "additionalProperties": false,
+        "description": "One item of a learning mode. Either an exact sentence of a cited excerpt\n(`template` null), a fixed teaching template whose slot is checked against the cited\nexcerpts, or a step of the deterministic maths engine. The server re-verifies every item.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "definition",
+              "example",
+              "point",
+              "cause",
+              "effect",
+              "step",
+              "summary",
+              "hint",
+              "question",
+              "feedback",
+              "verdict",
+              "correction",
+              "support",
+              "math_step",
+              "math_answer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "citation_ids": {
+            "default": [],
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            "title": "Citation Ids",
+            "type": "array"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Template"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "StudyItem",
         "type": "object"
       },
       "StudyPlan": {
