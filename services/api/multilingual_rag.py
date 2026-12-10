@@ -1,5 +1,6 @@
 """Bounded multilingual retrieval for the offline educational tutor."""
 
+import asyncio
 import json
 import re
 import unicodedata
@@ -469,8 +470,8 @@ class MultilingualRetriever:
             if len(parts) > 1:
                 stages.append(f"decompose:{len(parts)}")
             retry_available = True
-            for part in parts:
-                attempts += 1
+
+            def searches(part):
                 alt = transformed(part, vocab)
                 search = alt if alt != part else part
                 # A pronoun uses a source title as supplemental search context, never a
@@ -478,7 +479,18 @@ class MultilingualRetriever:
                 if prior and "bind_follow_up" in stages:
                     search = f"{prior[0].page.section_title} {search}"
                 pivot = bangla_pivot(part, vocab) if self.reranker and is_banglish(part) else None
-                ranking, picked, flagged = await self.rank(part, search, docs, lexical, pivot)
+                return alt, search, pivot
+
+            # First passes run together so the parts share model passes; the one bounded
+            # retry below still goes, in part order, to the first part that needs it.
+            plans = [searches(part) for part in parts]
+            firsts = await asyncio.gather(*(
+                self.rank(part, search, docs, lexical, pivot)
+                for part, (_, search, pivot) in zip(parts, plans)
+            ))  # fmt: skip
+            for part, (alt, search, pivot), first in zip(parts, plans, firsts):
+                attempts += 1
+                ranking, picked, flagged = first
                 if picked is None and retry_available and (alt != part or len(topical(part)) >= 3):
                     retry_available = False
                     alternate = part if search != part else " ".join(topical(part))

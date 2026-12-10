@@ -139,7 +139,8 @@ class CorpusRetriever:
         parts = split_parts(query)
         ranked, picks, unsupported = [], [], []
         scores = _Scores(self.reranker) if self.reranker else None
-        for part in parts:
+
+        async def one(part):
             alt = transformed(part, self.words) if self.banglish else part
             search = alt if alt != part else part
             pivot = (
@@ -157,6 +158,12 @@ class CorpusRetriever:
                         part, alternate, pivot, allowed, grade, subject, ms, scores
                     )
                     ranking = rrf([ranking, retry])
+            return ranking, picked
+
+        # Parts are independent: run them together so their query embeddings and rerank
+        # pairs share model passes (one queue wait per question, not one per part). Results
+        # are folded in part order, so the outcome is the same as one part after another.
+        for part, (ranking, picked) in zip(parts, await asyncio.gather(*map(one, parts))):
             ranked = rrf([ranked, ranking])
             if picked is None:
                 unsupported.append(part)  # answer the rest; never invent this part

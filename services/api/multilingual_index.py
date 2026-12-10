@@ -29,10 +29,11 @@ def on_gpu(device: str):
 class PassBatcher:
     """One model, many concurrent callers. Calls that arrive while a pass runs wait and share
     the next pass, up to `cap` items; an idle model starts at once, so a lone caller never
-    waits. Each caller gets exactly its own results, in order. A cancelled caller's items
-    still run with their pass (the model is never left mid-batch); only the result is
-    dropped. A failed pass fails only its own callers. `run` maps a list of items to one
-    result per item, in a worker thread."""
+    waits. Each caller gets exactly its own results, in order. A caller cancelled while
+    waiting (an abandoned request) is dropped before its pass and costs nothing; one cancelled
+    during its pass still runs with it (the model is never left mid-batch) and only the result
+    is dropped. A failed pass fails only its own callers. `run` maps a list of items to one
+    result per item, in a worker thread. Callers are served first come, first served."""
 
     def __init__(self, run, cap: int):
         self.run, self.cap = run, cap
@@ -50,10 +51,17 @@ class PassBatcher:
         while self.waiting:
             batch, size = [], 0
             while self.waiting and (not batch or size + len(self.waiting[0][0]) <= self.cap):
-                batch.append(self.waiting.popleft())
-                size += len(batch[-1][0])
+                items, done = self.waiting.popleft()
+                if done.done():  # cancelled while queued: nobody wants these results
+                    continue
+                batch.append((items, done))
+                size += len(items)
+            if not batch:
+                continue
             try:
-                results = await asyncio.to_thread(self.run, [x for items, _ in batch for x in items])
+                results = await asyncio.to_thread(
+                    self.run, [x for items, _ in batch for x in items]
+                )
             except Exception as exc:  # noqa: BLE001  (each caller of this pass gets it)
                 for _, done in batch:
                     if not done.done():

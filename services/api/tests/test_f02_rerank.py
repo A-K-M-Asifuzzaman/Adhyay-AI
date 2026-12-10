@@ -252,9 +252,9 @@ def test_waiting_requests_are_scored_together_and_each_gets_its_own_scores(tmp_p
     assert [r[0] for r in rest] == [202.0, 302.0, 402.0, 502.0, 602.0] and all(
         len(r) == 6 for r in rest
     )
-    # 1 alone, then 4 waiting requests (24 pairs) together, then the rest; the cancelled
-    # caller's pair is scored in its pass and its result dropped.
-    assert passes[0] == 1 and passes[1] == 24 and sum(passes) == 1 + 30 + 1
+    # 1 alone, then the 5 waiting requests (30 pairs, under the cap of 48) together; the
+    # caller cancelled while queued (an abandoned request) is dropped and never scored.
+    assert passes == [1, 30]
     assert doomed.cancelled()
 
 
