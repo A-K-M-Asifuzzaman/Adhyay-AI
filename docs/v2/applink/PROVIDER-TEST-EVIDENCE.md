@@ -93,7 +93,7 @@ Any money cost of the test goes to the owner in chat, not in this repository.
 |---|---|---|
 | 07:3x | `POST /subscription/query-base` (read-only) | HTTP 200, `S1000`, 133 ms, `baseSize` 0. Key and application ID accepted; this host's IP is allowed (no `E1303`). |
 | 07:46:10 | `POST /subscription/query-base` | HTTP 200, `S1000`, 125 ms, `baseSize` 0 |
-| 07:46:26 | `POST /subscription/getSubscriberChargingInfo` for the owner's test number (`tel:8801•••••0722`) | HTTP 200, `E1951` "Format of the address is invalid Or User Already UnRegistered", 58 ms. The app uses mobile-number masking, so a plain number may not be addressable; either way the number is not registered. |
+| 07:46:26 | `POST /subscription/getSubscriberChargingInfo` for the owner's test number | HTTP 200, `E1951` "Format of the address is invalid Or User Already UnRegistered", 58 ms. The app uses mobile-number masking, so a plain number may not be addressable; either way the number is not registered. |
 
 **Handset (owner's report):**
 - `adhyay HELP` to 21213: AppLink recognised AdhyayAI and replied that the number must register first. The MO was not forwarded to the application (expected for an unregistered number).
@@ -123,3 +123,65 @@ Any money cost of the test goes to the owner in chat, not in this repository.
 > **Subject:** Active Production request: APP_019307 (AdhyayAI), AppQuest 2.0
 >
 > AdhyayAI is a free learning service for Class 6–10 learners: SMS quizzes with instant feedback, scores and short answers from the textbook, with no charging and no advertising content. It was approved for testing on 10 Dec 2026. Testing with our whitelisted number covered registration, HELP, subject selection, quiz, grading, score, questions, account linking, Bangla, STOP/START and delivery reports (results attached, numbers masked). Our callback host is HTTPS with token-guarded URLs; outbound messages are rate-limited per subscriber and per day. Please move APP_019307 to Active Production with SMS and subscription charging free, and allocate a USSD keyword under 213 if available.
+
+## 5. H-01C registration diagnosis (10 Dec 2026, owner signed in to the portal)
+
+Times are Bangladesh time (UTC+6). Phone numbers are omitted; "the test number" is the single whitelisted Banglalink number, which the owner confirmed with the operator.
+
+**Portal (read-only, `APP_019307`):**
+- Banglalink, **Limited Production** (approved 10 Dec 13:02, remark "Approved for AppQuest 2.0"). APIs: **SMS and Subscription only**.
+- Short code 21213, keyword `adhyay`, default sender `Adhyay`.
+- Allowed host matches this machine's current public IP.
+- Whitelist: exactly one entry, 13 digits in international form (`880…`), no spaces or hidden characters (checked character by character). It equals the operator-confirmed number.
+- Subscription notification, message receiving and delivery report URLs all point to the live tunnel on the edge's exact paths (`/subscription/notify`, `/sms/receive`, `/sms/report`). Their token matches the configured one (compared by SHA-256 fingerprint only).
+- Send subscription notification: yes. Delivery reports: yes. OTP-based subscription: **no**. Subscription via USSD: **no**.
+- Charging: MO **no**, MT **no**, subscription **no**.
+- Advanced: number masking **yes**, content governance **yes**, advertisements **yes**, automatic expiry no.
+- Reporting shows only past days, so it has no data for today's attempts.
+
+**Attempts:**
+
+| Time | Action | Result |
+|---|---|---|
+| 23:06:07 | `POST /subscription/query-base` | HTTP 200, `S1000`, `baseSize` 0 |
+| ~23:13 | Handset: `adhyay HELP` to 21213 | AppLink: "An error occurred while processing your registration request sent to AdhyayAI. Please resend <START adhyay> to 21213. You will not be charged for the previous message." The same registration error as `START adhyay`: an unregistered sender's keyword message is handled as a registration, which fails. |
+| 23:12:27 | `POST /subscription/query-base` | `S1000`, `baseSize` 0 |
+| 23:15:02 | `POST /subscription/send`, `action` "1", `subscriberId` `tel:880…` (owner-approved, once, not retried) | HTTP 200, 103 ms, **`E1951`** "Format of the address is invalid Or User Already UnRegistered" |
+| 23:15:15 | `POST /subscription/query-base` | `S1000`, `baseSize` 0 |
+
+**Application side:** the edge logged no request from AppLink. Its only entries are our own two probes, and it logs every request, including rejected paths. The callback database holds 0 events and 0 subscribers. The tunnel is reachable: a probe through it reached the edge at 23:03. Its log shows only periodic DNS-refresh warnings.
+
+**Findings:**
+- **MSISDN formatting is not the cause.** The whitelist holds the correct 13-digit MSISDN. The API request used the documented form (`tel:8801…`, as in E1325's "Expected format is tel:8801959979376"). AppLink routed both handset messages to AdhyayAI.
+- **E1951 is not in AppLink's published status codes.** Its text merges "invalid address" with "already unregistered". With number masking on, the platform may address subscribers only by masked ID, so it may refuse a plain MSISDN on the API path. The docs say a subscriber ID "might be a masked number depending on the type of the application" but don't define this case.
+- **The registration fails inside AppLink before any notification.** No callback was attempted. The SMS error says the message will not be charged. Charging, callback URLs, token, keyword, short code, whitelist and host address are all correct on our side.
+- **The SMS API cannot be used alone meanwhile.** Keyword messages from an unregistered number are consumed by registration and not forwarded. Outbound SMS to the test number (approved SMS API, MT charging off) has not been tried; it needs the owner's approval.
+- Settings not changed: number masking, content governance and OTP subscription stay as approved. No evidence ties them to the failure, and changing an approved app may need re-approval.
+
+**Verdict: H01C_PROVIDER_BLOCKED.** Registration needs AppLink to act. The callback server keeps running with sending off.
+
+### Updated support escalation (owner to send; existing cases 2026120939000073, 2026120939000082)
+
+> **Subject:** APP_019307 (AdhyayAI): subscriber registration fails in Limited Production; E1951 from /subscription/send
+>
+> Our application APP_019307 (Banglalink, Limited Production, approved 10 Dec 2026 for AppQuest 2.0) cannot register its whitelisted test number.
+>
+> 1. SMS `START adhyay` or `adhyay HELP` to 21213, from the whitelisted number (verified with the operator; the whitelist holds it as 880 plus 10 digits): "An error occurred while processing your registration request sent to AdhyayAI…" (10 Dec, about 13:30 and 23:13 BST).
+> 2. `POST /subscription/send` with `action` "1" and `subscriberId` `tel:880…` for the same number: `E1951` "Format of the address is invalid Or User Already UnRegistered" (10 Dec 23:15 BST). `getSubscriberChargingInfo` gave the same code earlier.
+> 3. `POST /subscription/query-base`: `S1000`, `baseSize` 0. Credentials and allowed host are accepted.
+> 4. Our subscription notification, SMS receive and delivery report URLs are HTTPS, reachable, and answer `S1000`. No request from AppLink has reached them; we log every request.
+> 5. Settings: subscription, MO and MT charging all off; number masking on; OTP subscription off.
+>
+> Please tell us: (a) why registration fails for this number and application; (b) what E1951 means and the expected `subscriberId` format when number masking is on; (c) whether free subscription is supported in Limited Production, or whether a setting must change (for example number masking or OTP subscription). We will not change approved settings without your guidance.
+
+### USSD provisioning request (owner to send; separate)
+
+> **Subject:** USSD provisioning for APP_019307 (AdhyayAI), AppQuest 2.0
+>
+> AdhyayAI provides free textbook practice for Class 6–10 learners on feature phones. We would like the USSD API added to APP_019307 and a keyword under service code 213 (for example `*213*<code>#`). Every keyword we tried in the portal was refused.
+>
+> Menu: 1 Learn, 2 Practice Quiz, 3 My Score, 4 Study Progress, 5 Help. Sessions use `mo-init` / `mo-cont`, and we end them with `mt-fin`.
+>
+> Callback (HTTPS, token-guarded): the application's existing callback host, path `/ussd/receive`. The same host already serves our SMS and subscription callbacks.
+>
+> Charging: none. Please confirm the service code, the keyword, and any approval step.
