@@ -9,12 +9,19 @@ holder, on written evidence:
 - `redistribution`: offline packs on learners' devices and full PDF download, each allowed
   separately.
 
+A grant's **basis** is either `holder_grant` (written permission from the rights holder) or
+`statutory_exception` (an act the law itself permits, e.g. Copyright Act 2023 s.70(1) *as
+specified in its rules*). A statutory basis must cite the exact provision in force (act,
+section and the rule that specifies the purpose and conditions) as its evidence, names the
+statute as its holder, and is otherwise the same: one book, one use, one file, no wildcard.
+
 Everything not granted is denied. That includes an absent, future, expired or revoked grant,
 the wrong audience or processor, and two grants active at once for the same use (ambiguous).
 A new edition is a new file with no grants. Grants are recorded one book at a time; there is
 no wildcard. They are never edited except to revoke them.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -33,6 +40,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, object_session
 
 from services.api.db import Base
 
+BASES = ("holder_grant", "statutory_exception")
 USES = ("local_processing", "third_party_ai", "student_display", "redistribution")
 # Narrowest first: a grant for an audience also covers every narrower one.
 AUDIENCES = ("project_team", "pilot_testers", "all_learners")
@@ -55,10 +63,18 @@ EXCERPT_TERMS_SQL = (
 )
 
 
+# Section 70(1) of the Copyright Act 2023 exempts only acts "as specified in the rules", so a
+# statutory basis must name a section and a rule, not just the act.
+STATUTORY_CITATION = re.compile(
+    r"(?=.*(?:section|sec\.|s\.|ধারা)\s*\d)(?=.*(?:rule|r\.|বিধি|বিধিমালা))", re.I | re.S
+)
+
+
 class GrantRow(Base):
     __tablename__ = "source_grants"
     __table_args__ = (
         CheckConstraint(f"use IN {USES}", name="use"),
+        CheckConstraint(f"basis IN {BASES}", name="basis"),
         CheckConstraint(f"audience IN {AUDIENCES}", name="audience"),
         CheckConstraint("expires_at IS NULL OR expires_at > effective_from", name="window"),
         CheckConstraint("max_excerpt_chars IS NULL OR max_excerpt_chars > 0", name="excerpt"),
@@ -78,6 +94,9 @@ class GrantRow(Base):
     source_sha256: Mapped[str] = mapped_column(String(64))
     use: Mapped[str] = mapped_column(String(32))
     rights_holder: Mapped[str] = mapped_column(String(200))
+    basis: Mapped[str] = mapped_column(
+        String(32), default="holder_grant", server_default="holder_grant"
+    )
     evidence_reference: Mapped[str] = mapped_column(Text)
     effective_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -409,6 +428,7 @@ def record(
     pdf_download: bool = False,
     offline_packs: bool = False,
     restrictions: str | None = None,
+    basis: str = "holder_grant",
 ) -> GrantRow:
     """Record one grant for one exact file. Refuses incomplete grants and any overlap with a
     grant for the same use that is not revoked (renewals start when the old grant ends)."""
@@ -422,6 +442,13 @@ def record(
             raise RightsError(f"a grant needs {name}")
     if use not in USES:
         raise RightsError(f"use must be one of {USES}")
+    if basis not in BASES:
+        raise RightsError(f"basis must be one of {BASES}")
+    if basis == "statutory_exception" and not STATUTORY_CITATION.search(evidence_reference):
+        raise RightsError(
+            "a statutory basis cites the provision in force: the act's section and the rule"
+            " (বিধি / rule) that specifies the permitted purpose and conditions"
+        )
     if audience not in AUDIENCES:
         raise RightsError(f"audience must be one of {AUDIENCES}")
     if len(source_sha256 or "") != 64:
@@ -482,6 +509,7 @@ def record(
         offline_packs=offline_packs,
         restrictions=restrictions,
         recorded_by=recorded_by,
+        basis=basis,
     )
     db.add(row)
     db.flush()

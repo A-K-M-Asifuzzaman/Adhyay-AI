@@ -238,6 +238,7 @@ erDiagram
         string source_sha256
         string use
         string rights_holder
+        string basis
         text evidence_reference
         datetime effective_from
         datetime expires_at

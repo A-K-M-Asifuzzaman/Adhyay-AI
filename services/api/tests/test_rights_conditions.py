@@ -142,6 +142,22 @@ def test_grants_are_complete_single_book_and_never_overlap(connection):  # noqa:
         grant(db, "student_display", effective_from=first.expires_at, **FULL)
 
 
+def test_a_statutory_basis_cites_the_section_and_the_rule_in_force(connection):  # noqa: F811
+    """Copyright Act 2023 s.70(1) exempts acts only "as specified in the rules": citing the act
+    alone, or a section without its rule, is refused. Test wording, not a real exception."""
+    with session(connection) as db, db.begin():
+        for evidence in ("Copyright Act 2023", "Copyright Act 2023 section 70(1)"):
+            with pytest.raises(RightsError, match="statutory basis"):
+                grant(db, "local_processing", basis="statutory_exception",
+                      evidence_reference=evidence)  # fmt: skip
+        with pytest.raises(RightsError, match="basis must be"):
+            grant(db, "local_processing", basis="free_download")
+        g = grant(db, "local_processing", basis="statutory_exception",
+                  evidence_reference="TEST ONLY: section 70(1), test rule 9 (not a real rule)")  # fmt: skip
+        assert g.basis == "statutory_exception"
+        assert grant(db, "student_display", **FULL).basis == "holder_grant"
+
+
 def test_grants_and_review_records_are_permanent(connection, blob_dir):  # noqa: F811
     rev = imported(connection, blob_dir, approved=False)["revision_id"]
     with session(connection) as db, db.begin():
@@ -308,6 +324,25 @@ def test_pdf_download_and_offline_packs_need_their_own_terms(connection, blob_di
                   **ALLOWANCE)  # fmt: skip
         # Redistribution alone cannot put whole pages on a device without full-page display.
         assert c.get(f"/v1/catalog/books/{book}/offline?{q}", headers=headers()).status_code == 404
+
+
+def test_official_list_says_ai_teacher_only_while_published(connection, blob_dir, monkeypatch):  # noqa: F811
+    from services.api import nctb_links
+
+    row = {"grade": "6", "version": "english", "title": "Science (test scan)", "serial": "1",
+           "subject_family": "science", "official_page": "https://nctb.gov.bd/pages/x",
+           "token": META["token"]}  # fmt: skip
+    monkeypatch.setattr(nctb_links, "catalogue", lambda: {"academic_year": 2026, "books": [row]})
+    url = "/v1/nctb/official-books?grade=6&medium=english"
+    with client_for(connection, blob_dir) as c:
+        state = lambda: c.get(url, headers=headers()).json()["data"]["items"][0]["availability"]  # noqa: E731
+        assert state() == "official_link"
+        result = published(connection, blob_dir)
+        assert state() == "ai_teacher"
+        with session(connection) as db, db.begin():
+            g = current(db, result["revision_id"], "student_display")
+            rights.revoke(db, g.id, "test owner", "test revocation")
+        assert state() == "official_link"
 
 
 def test_audiences_nest_from_project_team_to_all_learners(connection, blob_dir):  # noqa: F811
