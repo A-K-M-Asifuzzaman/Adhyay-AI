@@ -40,17 +40,28 @@ flutter:
   generate: true
   assets:
     - assets/fonts/AnekBangla-OFL.txt
+    - assets/fonts/HindSiliguri-OFL.txt
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/NotoSansBengali-OFL.txt
     - assets/fonts/TiroBangla-OFL.txt
     # Self-authored demonstration textbook (not NCTB): tool/demo_content/build_demo_textbook.py
     - assets/demo/demo_textbook.json
     - assets/demo/demo_textbook.pdf
-  # Variable fonts (SIL OFL 1.1). Weights are applied through the `wght` axis in app/theme.
+  # Bundled fonts (SIL OFL 1.1). Inter + Hind Siliguri drive Aurora 3.0 mixed Bangla/English typography.
   fonts:
     - family: AnekBangla
       fonts:
         - asset: assets/fonts/AnekBangla.ttf
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/HindSiliguri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf

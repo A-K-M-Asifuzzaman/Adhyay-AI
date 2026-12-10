@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../design/aurora/aurora_concepts.dart';
 import '../../design/aurora/aurora_motion.dart';
 import '../../design/aurora/aurora_tokens.dart';
+import '../../design/aurora/aurora_v3_tokens.dart';
 import 'palette.dart';
 
 /// Spacing scale on a 4px base.
@@ -136,6 +137,9 @@ ThemeData buildTheme(Brightness brightness, {bool lightweight = false}) {
     brightness,
     lightweight: lightweight,
   );
+  final auroraV3 = brightness == Brightness.dark
+      ? AuroraV3Theme.dark(lightweight: lightweight)
+      : AuroraV3Theme.light(lightweight: lightweight);
   final p = AdhyayPalette.fromForest(tokens);
   final text = _textTheme(p);
   final scheme = ColorScheme(
@@ -174,7 +178,7 @@ ThemeData buildTheme(Brightness brightness, {bool lightweight = false}) {
     canvasColor: p.canvas,
     textTheme: text,
     fontFamily: 'Inter',
-    extensions: [p, tokens],
+    extensions: [p, tokens, auroraV3],
     materialTapTargetSize: MaterialTapTargetSize.padded,
     visualDensity: VisualDensity.standard,
     dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
