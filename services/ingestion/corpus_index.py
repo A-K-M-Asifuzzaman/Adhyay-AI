@@ -283,6 +283,17 @@ def candidates(client, embedder_vector, question: str, spec, allowed: set[str], 
     return _checked(dense.points, allowed), _checked(sparse.points, allowed)
 
 
+def _same(stored: dict, expected: dict) -> bool:
+    """Payload equality, floats to 1e-9: the Qdrant server's JSON parser can return a float one
+    ulp off what was written (0.9570000000000001 comes back as 0.957)."""
+    return stored.keys() == expected.keys() and all(
+        math.isclose(v, expected[k], rel_tol=1e-9)
+        if isinstance(v, float) and isinstance(expected[k], float)
+        else v == expected[k]
+        for k, v in stored.items()
+    )
+
+
 def verify(a, spec, client=None) -> dict:
     """Every selected chunk present once with its current payload and a valid vector."""
     chunks, _ = select_chunks(a, "local")
@@ -301,7 +312,7 @@ def verify(a, spec, client=None) -> dict:
                 orphans += 1
                 continue
             seen.add(str(p.id))
-            stale += p.payload != payload(c, authorization)
+            stale += not _same(p.payload, payload(c, authorization))
             v = p.vector["dense"]
             bad += len(v) != spec.dimensions or abs(math.sqrt(sum(x * x for x in v)) - 1) > 1e-3
         if offset is None:
@@ -344,7 +355,9 @@ def main(argv=None) -> None:
     where.add_argument("--qdrant-path", type=Path)
     where.add_argument("--qdrant-url", help="Qdrant server, e.g. http://127.0.0.1:6333")
     p.add_argument("--copy-from", type=Path, help="embedded store to copy verified points from")
-    p.add_argument("--prefix", default=PREFIX, help="collection name prefix (fixtures: n01-fixture-)")
+    p.add_argument(
+        "--prefix", default=PREFIX, help="collection name prefix (fixtures: n01-fixture-)"
+    )
     p.add_argument("--model-path", type=Path, required=True)
     p.add_argument("--device", default="cpu", choices=("cpu", "mps"))
     p.add_argument("--database-url", help="index only books whose rights allow local processing")

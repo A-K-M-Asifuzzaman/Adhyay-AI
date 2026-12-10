@@ -157,3 +157,12 @@ def test_a_retry_never_rescores_a_passage_for_the_same_question():
     assert asyncio.run(s.score("q", ["bbb", "c", "aa"])) == [0.03, 0.01, 0.02]
     assert asyncio.run(s.score("other", ["aa"])) == [0.02]
     assert inner.seen == [("q", "aa"), ("q", "bbb"), ("q", "c"), ("other", "aa")]
+
+
+def test_verify_tolerates_server_float_rounding():
+    from services.ingestion.corpus_index import _same
+
+    assert _same({"c": 0.957, "t": "x"}, {"c": 0.9570000000000001, "t": "x"})
+    assert not _same({"c": 0.95, "t": "x"}, {"c": 0.957, "t": "x"})
+    assert not _same({"c": 0.957}, {"c": 0.957, "t": "x"})
+    assert not _same({"c": None}, {"c": 0.957})
