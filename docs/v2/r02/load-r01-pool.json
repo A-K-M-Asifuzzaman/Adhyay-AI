@@ -1,0 +1,501 @@
+{
+ "path": "CorpusRetriever (Qdrant candidates + MultilingualRetriever.rank, rerank top 6)",
+ "qdrant": "http://127.0.0.1:6333",
+ "with_banglish_recovery": {
+  "development": {
+   "queries": 120,
+   "all_languages": {
+    "answerable": 78,
+    "recall@1": 0.962,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr": 0.978,
+    "ndcg@10": 0.974,
+    "answered": 72,
+    "citation_on_gold": 0.986,
+    "top1_other_book": 3
+   },
+   "by_language": {
+    "en": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.979,
+     "answered": 24,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.997,
+     "answered": 26,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "banglish": {
+     "answerable": 26,
+     "recall@1": 0.885,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 0.933,
+     "ndcg@10": 0.947,
+     "answered": 22,
+     "citation_on_gold": 0.955,
+     "top1_other_book": 3
+    }
+   },
+   "no_answer_queries": 42,
+   "no_answer_abstained": 18,
+   "no_answer_abstained_by_language": {
+    "en": "5/14",
+    "bn": "7/14",
+    "banglish": "6/14"
+   }
+  },
+  "holdout": {
+   "queries": 186,
+   "all_languages": {
+    "answerable": 111,
+    "recall@1": 0.91,
+    "recall@5": 0.973,
+    "recall@10": 0.973,
+    "mrr": 0.932,
+    "ndcg@10": 0.936,
+    "answered": 102,
+    "citation_on_gold": 0.961,
+    "top1_other_book": 6
+   },
+   "by_language": {
+    "en": {
+     "answerable": 37,
+     "recall@1": 0.946,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 0.966,
+     "ndcg@10": 0.964,
+     "answered": 34,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 37,
+     "recall@1": 0.919,
+     "recall@5": 0.973,
+     "recall@10": 0.973,
+     "mrr": 0.94,
+     "ndcg@10": 0.944,
+     "answered": 37,
+     "citation_on_gold": 0.946,
+     "top1_other_book": 2
+    },
+    "banglish": {
+     "answerable": 37,
+     "recall@1": 0.865,
+     "recall@5": 0.946,
+     "recall@10": 0.946,
+     "mrr": 0.889,
+     "ndcg@10": 0.9,
+     "answered": 31,
+     "citation_on_gold": 0.935,
+     "top1_other_book": 4
+    }
+   },
+   "no_answer_queries": 75,
+   "no_answer_abstained": 25,
+   "no_answer_abstained_by_language": {
+    "en": "7/25",
+    "bn": "7/25",
+    "banglish": "11/25"
+   }
+  },
+  "citation_validity": 1.0,
+  "citations": 255,
+  "restricted_copy_hits": 0,
+  "latency_ms": {
+   "search": {
+    "50": 29.0,
+    "95": 104.4,
+    "99": 298.5
+   },
+   "total": {
+    "50": 405.9,
+    "95": 1001.4,
+    "99": 1689.1
+   }
+  }
+ },
+ "without_banglish_recovery": {
+  "development": {
+   "queries": 120,
+   "all_languages": {
+    "answerable": 78,
+    "recall@1": 0.679,
+    "recall@5": 0.679,
+    "recall@10": 0.679,
+    "mrr": 0.679,
+    "ndcg@10": 0.672,
+    "answered": 52,
+    "citation_on_gold": 1.0,
+    "top1_other_book": 25
+   },
+   "by_language": {
+    "en": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.979,
+     "answered": 26,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.997,
+     "answered": 26,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "banglish": {
+     "answerable": 26,
+     "recall@1": 0.038,
+     "recall@5": 0.038,
+     "recall@10": 0.038,
+     "mrr": 0.038,
+     "ndcg@10": 0.038,
+     "answered": 0,
+     "citation_on_gold": 0.0,
+     "top1_other_book": 25
+    }
+   },
+   "no_answer_queries": 42,
+   "no_answer_abstained": 26,
+   "no_answer_abstained_by_language": {
+    "en": "5/14",
+    "bn": "7/14",
+    "banglish": "14/14"
+   }
+  },
+  "holdout": {
+   "queries": 186,
+   "all_languages": {
+    "answerable": 111,
+    "recall@1": 0.64,
+    "recall@5": 0.676,
+    "recall@10": 0.685,
+    "mrr": 0.655,
+    "ndcg@10": 0.657,
+    "answered": 72,
+    "citation_on_gold": 0.958,
+    "top1_other_book": 37
+   },
+   "by_language": {
+    "en": {
+     "answerable": 37,
+     "recall@1": 0.946,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 0.966,
+     "ndcg@10": 0.964,
+     "answered": 34,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 37,
+     "recall@1": 0.919,
+     "recall@5": 0.973,
+     "recall@10": 0.973,
+     "mrr": 0.94,
+     "ndcg@10": 0.944,
+     "answered": 37,
+     "citation_on_gold": 0.946,
+     "top1_other_book": 2
+    },
+    "banglish": {
+     "answerable": 37,
+     "recall@1": 0.054,
+     "recall@5": 0.054,
+     "recall@10": 0.081,
+     "mrr": 0.059,
+     "ndcg@10": 0.064,
+     "answered": 1,
+     "citation_on_gold": 0.0,
+     "top1_other_book": 35
+    }
+   },
+   "no_answer_queries": 75,
+   "no_answer_abstained": 38,
+   "no_answer_abstained_by_language": {
+    "en": "7/25",
+    "bn": "7/25",
+    "banglish": "24/25"
+   }
+  },
+  "citation_validity": 1.0,
+  "citations": 183,
+  "restricted_copy_hits": 0,
+  "latency_ms": {
+   "search": {
+    "50": 23.3,
+    "95": 59.1,
+    "99": 101.5
+   },
+   "total": {
+    "50": 208.8,
+    "95": 670.4,
+    "99": 1279.8
+   }
+  }
+ },
+ "class_6_scope": {
+  "development": {
+   "queries": 120,
+   "all_languages": {
+    "answerable": 78,
+    "recall@1": 0.962,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr": 0.977,
+    "ndcg@10": 0.978,
+    "answered": 73,
+    "citation_on_gold": 0.986,
+    "top1_other_book": 3
+   },
+   "by_language": {
+    "en": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.994,
+     "answered": 24,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 26,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 1.0,
+     "ndcg@10": 0.997,
+     "answered": 26,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "banglish": {
+     "answerable": 26,
+     "recall@1": 0.885,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 0.931,
+     "ndcg@10": 0.943,
+     "answered": 23,
+     "citation_on_gold": 0.957,
+     "top1_other_book": 3
+    }
+   },
+   "no_answer_queries": 42,
+   "no_answer_abstained": 18,
+   "no_answer_abstained_by_language": {
+    "en": "5/14",
+    "bn": "7/14",
+    "banglish": "6/14"
+   }
+  },
+  "holdout": {
+   "queries": 186,
+   "all_languages": {
+    "answerable": 111,
+    "recall@1": 0.892,
+    "recall@5": 0.946,
+    "recall@10": 0.982,
+    "mrr": 0.921,
+    "ndcg@10": 0.93,
+    "answered": 103,
+    "citation_on_gold": 0.942,
+    "top1_other_book": 9
+   },
+   "by_language": {
+    "en": {
+     "answerable": 37,
+     "recall@1": 0.973,
+     "recall@5": 1.0,
+     "recall@10": 1.0,
+     "mrr": 0.986,
+     "ndcg@10": 0.98,
+     "answered": 34,
+     "citation_on_gold": 1.0,
+     "top1_other_book": 0
+    },
+    "bn": {
+     "answerable": 37,
+     "recall@1": 0.892,
+     "recall@5": 0.946,
+     "recall@10": 1.0,
+     "mrr": 0.925,
+     "ndcg@10": 0.94,
+     "answered": 37,
+     "citation_on_gold": 0.919,
+     "top1_other_book": 3
+    },
+    "banglish": {
+     "answerable": 37,
+     "recall@1": 0.811,
+     "recall@5": 0.892,
+     "recall@10": 0.946,
+     "mrr": 0.851,
+     "ndcg@10": 0.87,
+     "answered": 32,
+     "citation_on_gold": 0.906,
+     "top1_other_book": 6
+    }
+   },
+   "no_answer_queries": 75,
+   "no_answer_abstained": 24,
+   "no_answer_abstained_by_language": {
+    "en": "7/25",
+    "bn": "7/25",
+    "banglish": "10/25"
+   }
+  },
+  "citation_validity": 1.0,
+  "citations": 258,
+  "restricted_copy_hits": 0,
+  "latency_ms": {
+   "search": {
+    "50": 11.7,
+    "95": 31.9,
+    "99": 58.6
+   },
+   "total": {
+    "50": 232.9,
+    "95": 513.6,
+    "99": 761.2
+   }
+  }
+ },
+ "isolation": {
+  "empty_permission_returns": 0,
+  "restricted_only_permission_sees_only_restricted": true,
+  "unpermitted_returned_when_permitted_excludes_it": false
+ },
+ "load_pool": {
+  "name": "r01",
+  "questions": 86
+ },
+ "load": [
+  {
+   "users": 1,
+   "requests": 10,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 743.2,
+   "p95_ms": 2159.8,
+   "p99_ms": 2159.8,
+   "search_p95_ms": 177.6,
+   "throughput_rps": 1.17,
+   "max_rss_gb": 2.1
+  },
+  {
+   "users": 5,
+   "requests": 50,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 758.7,
+   "p95_ms": 1724.2,
+   "p99_ms": 2051.5,
+   "search_p95_ms": 134.1,
+   "throughput_rps": 4.46,
+   "max_rss_gb": 2.1
+  },
+  {
+   "users": 10,
+   "requests": 100,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 888.6,
+   "p95_ms": 2087.1,
+   "p99_ms": 2584.4,
+   "search_p95_ms": 166.9,
+   "throughput_rps": 8.23,
+   "max_rss_gb": 2.18
+  },
+  {
+   "users": 20,
+   "requests": 200,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 1970.1,
+   "p95_ms": 4387.7,
+   "p99_ms": 4736.5,
+   "search_p95_ms": 346.7,
+   "throughput_rps": 8.05,
+   "max_rss_gb": 2.18
+  }
+ ],
+ "burst": [
+  {
+   "users": 1,
+   "rounds": 5,
+   "requests": 5,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 165.1,
+   "p95_ms": 231.6,
+   "p99_ms": 231.6,
+   "max_ms": 231.6
+  },
+  {
+   "users": 5,
+   "rounds": 5,
+   "requests": 25,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 470.6,
+   "p95_ms": 644.5,
+   "p99_ms": 648.4,
+   "max_ms": 648.4
+  },
+  {
+   "users": 10,
+   "rounds": 5,
+   "requests": 50,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 952.7,
+   "p95_ms": 1415.8,
+   "p99_ms": 1619.2,
+   "max_ms": 1619.2
+  },
+  {
+   "users": 20,
+   "rounds": 5,
+   "requests": 100,
+   "errors": 0,
+   "scope_leaks": 0,
+   "p50_ms": 1939.8,
+   "p95_ms": 3251.9,
+   "p99_ms": 3483.5,
+   "max_ms": 3580.2
+  }
+ ],
+ "max_rss_gb": 2.18,
+ "device": {
+  "query_embedder": "cpu",
+  "reranker": "mps"
+ }
+}

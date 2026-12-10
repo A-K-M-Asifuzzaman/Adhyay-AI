@@ -206,6 +206,25 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - Server-side processing of arbitrary uploaded PDFs: the server parser is for approved local PDFs only, and needs a sandbox first.
 - Arabic OCR: Tesseract configurations tested were no better (54.2 vs 52.5/44.5); a different OCR engine is needed.
 
+## R-02 educational intelligence and retrieval performance (11 Dec 2026, branch `feature/v2-next-phase`)
+
+**Verdict: R02_PARTIAL.** Full report: [r02/R02-REPORT.md](r02/R02-REPORT.md).
+
+**Done:**
+- **Reranking:** length-sorted passes, 2.8× faster with identical scores. A question's parts share model passes. Identical pairs are scored once across learners. Abandoned requests are dropped.
+- **Learning modes:** seven modes with a server-verified `study` block ([contract](r02/LEARNING-MODES-CONTRACT.md)). All seven produce verified blocks on 22/22 real development questions.
+- **Real-textbook suite:** 120 questions on the embedded NCTB books, frozen in `4d4f01b`, holdout run once.
+  - Holdout correct 78.0% → 79.3%.
+  - Abstention 100% and citations 100% valid.
+  - Banglish 63% → 68%.
+- **Health check:** `scripts/ops/check_services.sh`, read-only.
+
+**Open:**
+- **20-learner p95:** cold 8.7 s burst and 8.1 s sustained with multi-part questions; 5.4 s and 6.4 s mostly single-part. Warm 3.3 s and 4.4 s when questions repeat.
+- **Real multi-part coverage** 71% (the কাকে fix came after the holdout and is not re-measured).
+- **False-premise labels** 12/16.
+- **Docker Desktop automatic update** is on: the owner decides.
+
 ## How to run things (disposable, never the instructor stack)
 
 | Thing | How |
