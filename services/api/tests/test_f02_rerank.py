@@ -240,7 +240,10 @@ def test_waiting_requests_are_scored_together_and_each_gets_its_own_scores(tmp_p
     async def main():
         first = asyncio.create_task(enc.score("q", ["a"]))
         await asyncio.sleep(0.05)
-        rest = [asyncio.create_task(enc.score("q" * n, ["bb"] * 6)) for n in (2, 3, 4, 5, 6)]
+        rest = [
+            asyncio.create_task(enc.score("q" * n, [f"b{i}" for i in range(6)]))
+            for n in (2, 3, 4, 5, 6)
+        ]
         doomed = asyncio.create_task(enc.score("x", ["ccc"]))
         await asyncio.sleep(0.05)
         doomed.cancel()
@@ -287,3 +290,41 @@ def test_a_failed_pass_fails_only_its_callers(tmp_path):
         return await enc.score("q", ["a", "b"])
 
     assert asyncio.run(main()) == [0.5, 0.5]
+
+
+def test_identical_pairs_are_scored_once_and_shared(tmp_path):
+    """R-02: a class asking the same question at once shares one score per (question,
+    passage) pair, in flight and afterwards; a failed pass is never kept."""
+    import asyncio
+
+    from services.api.cross_encoder import LocalCrossEncoder
+
+    snap = tmp_path / ("b" * 40)
+    snap.mkdir()
+    (snap / "model.safetensors").write_bytes(b"x")
+    enc = LocalCrossEncoder(snap)
+    scored, fail = [], [False]
+
+    def run_pairs(queries, passages):
+        if fail[0]:
+            raise RuntimeError("model failed")
+        scored.extend(zip(queries, passages))
+        return [float(len(p)) for p in passages]
+
+    enc._run_pairs = run_pairs
+
+    async def main():
+        same = await asyncio.gather(*(enc.score("why", ["aa", "bbb"]) for _ in range(20)))
+        again = await enc.score("why", ["bbb", "aa", "cccc"])
+        fail[0] = True
+        try:
+            await enc.score("other", ["dd"])
+        except RuntimeError:
+            pass
+        fail[0] = False
+        retried = await enc.score("other", ["dd"])
+        return same, again, retried
+
+    same, again, retried = asyncio.run(main())
+    assert all(s == [2.0, 3.0] for s in same) and again == [3.0, 2.0, 4.0] and retried == [2.0]
+    assert scored == [("why", "aa"), ("why", "bbb"), ("why", "cccc"), ("other", "dd")]
