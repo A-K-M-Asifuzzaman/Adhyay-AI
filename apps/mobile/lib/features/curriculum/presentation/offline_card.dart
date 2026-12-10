@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/palette.dart';
-import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/offline_library.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
-import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/states.dart';
 
-/// Download, progress, status and removal of the active book's offline copy.
+/// Download, progress, status, and removal of the active book's offline copy.
+/// Preserves every rights, withdrawal, and revalidation contract verbatim.
 class OfflineCard extends ConsumerWidget {
   const OfflineCard({super.key, required this.book});
 
@@ -24,7 +24,7 @@ class OfflineCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final v3 = AuroraV3Theme.of(context);
     final revision = book.revisionId;
     final listing = ref.watch(offlineEntriesProvider).withoutRetainedData;
     final entries = listing.asData?.value ?? const <OfflineEntry>[];
@@ -45,27 +45,73 @@ class OfflineCard extends ConsumerWidget {
     ];
     String date(DateTime d) =>
         MaterialLocalizations.of(context).formatMediumDate(d.toLocal());
-    Widget body(String message, {Color? color}) =>
-        Text(message, style: text.bodyMedium!.copyWith(color: color));
+    Widget body(String message, {Color? color}) => Text(
+      message,
+      style: v3.typography.body.copyWith(color: color ?? v3.textSecondary),
+    );
+
+    final bool isReadingOffline = book.offlineSince != null;
+    final bool isDownloaded = mine?.offline != null;
+    final bool isWarning =
+        library.ledger.trustLost ||
+        (revision != null && library.ledger.isPending(revision)) ||
+        progress?.error != null;
+
+    final AuroraSemanticTone headerTone = isReadingOffline || isDownloaded
+        ? v3.verifiedEvidence
+        : isWarning
+        ? v3.mistake
+        : v3.learningProgress;
+
+    final IconData headerIcon = isReadingOffline || isDownloaded
+        ? Icons.offline_pin_outlined
+        : isWarning
+        ? Icons.warning_amber_rounded
+        : Icons.download_for_offline_outlined;
+
     final children = <Widget>[
-      Semantics(
-        header: true,
-        child: Text(l10n.offlineTitle, style: text.titleMedium),
+      Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: headerTone.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.sm),
+              border: Border.all(color: headerTone.border),
+            ),
+            child: Icon(headerIcon, size: 18, color: headerTone.foreground),
+          ),
+          const SizedBox(width: AuroraSpace.sm),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.offlineTitle,
+                style: v3.typography.title.copyWith(color: v3.textPrimary),
+              ),
+            ),
+          ),
+        ],
       ),
-      const SizedBox(height: Space.sm),
+      const SizedBox(height: AuroraSpace.sm),
     ];
+
     if (book.offlineSince case final since?) {
       children.add(
         Semantics(
           liveRegion: true,
-          child: body(l10n.offlineReading(date(since))),
+          child: body(
+            l10n.offlineReading(date(since)),
+            color: v3.verifiedEvidence.foreground,
+          ),
         ),
       );
     } else if (library.ledger.trustLost) {
-      children.add(body(l10n.offlineRevalidate));
+      children.add(body(l10n.offlineRevalidate, color: v3.warning.foreground));
     } else if (revision != null && library.ledger.isPending(revision)) {
       children.add(
-        body(l10n.offlineWithdrawalPending, color: context.palette.danger),
+        body(l10n.offlineWithdrawalPending, color: v3.mistake.foreground),
       );
     } else if (!canKeepOffline(book)) {
       children.add(body(l10n.offlineRightsRestricted));
@@ -79,7 +125,7 @@ class OfflineCard extends ConsumerWidget {
               ? null
               : '${(fraction * 100).round()}%',
         ),
-        const SizedBox(height: Space.sm),
+        const SizedBox(height: AuroraSpace.xs),
         Semantics(
           liveRegion: true,
           child: body(
@@ -104,13 +150,21 @@ class OfflineCard extends ConsumerWidget {
     } else if (mine?.offline case final offline?) {
       children.addAll([
         if (revision != null && library.ledger.isWithdrawn(revision))
-          body(l10n.offlineAccessWithdrawn),
-        body(l10n.offlineDownloaded(date(offline.downloadedAt))),
+          body(l10n.offlineAccessWithdrawn, color: v3.warning.foreground),
+        body(
+          l10n.offlineDownloaded(date(offline.downloadedAt)),
+          color: v3.verifiedEvidence.foreground,
+        ),
+        const SizedBox(height: AuroraSpace.xs),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () => downloads.remove(book.id, revision!),
-            icon: const Icon(Icons.delete_outline),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+              foregroundColor: v3.mistake.foreground,
+            ),
+            icon: const Icon(Icons.delete_outline, size: 18),
             label: Text(l10n.offlineRemove),
           ),
         ),
@@ -123,17 +177,23 @@ class OfflineCard extends ConsumerWidget {
             liveRegion: true,
             child: body(
               describeError(l10n, error),
-              color: context.palette.danger,
+              color: v3.mistake.foreground,
             ),
           )
         else if (revision == null || !library.ledger.isWithdrawn(revision))
           body(damaged ? l10n.offlineDamaged : l10n.offlineExplain),
-        const SizedBox(height: Space.sm),
+        const SizedBox(height: AuroraSpace.sm),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.tonalIcon(
             onPressed: () => downloads.download(book),
-            icon: const Icon(Icons.download),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AuroraRadius.pill),
+              ),
+            ),
+            icon: const Icon(Icons.download_rounded, size: 18),
             label: Text(
               older.isNotEmpty
                   ? l10n.offlineUpdateAction
@@ -148,7 +208,7 @@ class OfflineCard extends ConsumerWidget {
     // An older revision is kept until removed, but never shown in place of this one.
     if (book.offlineSince == null && older.isNotEmpty) {
       children.addAll([
-        const SizedBox(height: Space.md),
+        const SizedBox(height: AuroraSpace.sm),
         body(l10n.offlineUpdate),
         for (final e in older)
           Align(
@@ -160,7 +220,12 @@ class OfflineCard extends ConsumerWidget {
           ),
       ]);
     }
-    return AdhyayCard(
+    return AuroraLearningCard(
+      variant: isReadingOffline
+          ? AuroraCardVariant.tinted
+          : AuroraCardVariant.elevated,
+      tone: isReadingOffline ? v3.verifiedEvidence : null,
+      padding: const EdgeInsets.all(AuroraSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -180,6 +245,7 @@ class OfflineLibraryNotice extends ConsumerWidget {
     ref.watch(offlineEntriesProvider);
     if (library == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final ledger = library.ledger;
     final message = ledger.pendingDeletion.isNotEmpty
         ? l10n.offlineWithdrawalPending
@@ -188,8 +254,29 @@ class OfflineLibraryNotice extends ConsumerWidget {
         : ledger.hasWithdrawals
         ? l10n.offlineAccessWithdrawn
         : null;
-    return message == null
-        ? const SizedBox.shrink()
-        : AdhyayCard(child: Semantics(liveRegion: true, child: Text(message)));
+    if (message == null) return const SizedBox.shrink();
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.tinted,
+      tone: v3.warning,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, color: v3.warning.foreground),
+            const SizedBox(width: AuroraSpace.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: v3.typography.body.copyWith(
+                  color: v3.warning.foreground,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
