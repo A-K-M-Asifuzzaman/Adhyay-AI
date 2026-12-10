@@ -166,7 +166,10 @@ class BlockRow(Base):
 
 class TutorSessionRow(Base):
     __tablename__ = "tutor_sessions"
-    __table_args__ = (UniqueConstraint("owner_uid", "idempotency_key"),)
+    __table_args__ = (
+        UniqueConstraint("owner_uid", "idempotency_key"),
+        Index("ix_tutor_sessions_owner_updated", "owner_uid", "updated_at"),  # history list
+    )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     owner_uid: Mapped[str] = mapped_column(String(128), index=True)
     revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"))
@@ -176,6 +179,11 @@ class TutorSessionRow(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     response: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # R-03 conversations: a learner-chosen title, last activity, and a deletion mark (content
+    # is purged at deletion; see services/api/conversations.py).
+    title: Mapped[str | None] = mapped_column(String(120))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class TutorTurnRow(Base):
@@ -189,6 +197,11 @@ class TutorTurnRow(Base):
     events: Mapped[list] = mapped_column(JSON)
     usage: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # R-03: the learner's own question (shown in history), and how the turn was asked.
+    question: Mapped[str | None] = mapped_column(Text)
+    language: Mapped[str | None] = mapped_column(String(8))
+    mode: Mapped[str | None] = mapped_column(String(32))
+    follow_up_to: Mapped[str | None] = mapped_column(String(128))
 
 
 class IssuedCitationRow(Base):

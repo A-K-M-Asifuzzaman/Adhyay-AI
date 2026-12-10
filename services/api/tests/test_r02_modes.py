@@ -44,15 +44,21 @@ def test_explain_simply_gives_the_defining_sentence(client):
     assert [(i.kind, i.text) for i in answer.study.items] == [("definition", QUOTE)]
 
 
-def test_guide_me_gives_hints_and_holds_the_excerpt_back(client):
-    _, _, answer = turn(client, "guide_me")
+def test_guide_me_gives_hints_progressively_and_the_answer_only_when_asked(client):
+    sid, first, answer = turn(client, "guide_me")
     assert answer.study.reveal == "on_request"
-    texts = [i.text for i in answer.study.items]
-    assert texts[-2:] == [
-        "Hint: what does the book say about “Evaporation”?",
-        "Hint: complete the sentence: ____ changes liquid water into water vapour.",
-    ]
+    assert [i.template for i in answer.study.items] == ["hint_page", "hint_term"]
+    assert answer.study.items[-1].text == "Hint: what does the book say about “Evaporation”?"
     assert all(i.kind == "hint" and i.citation_ids for i in answer.study.items)
+    _, second, more = turn(client, "guide_me", "Can I have another hint?",
+                           key="turn-key-r02-0004", sid=sid, follow_up_to=first)  # fmt: skip
+    assert more.study.reveal == "on_request" and more.study.items[-1].text == (
+        "Hint: complete the sentence: ____ changes liquid water into water vapour."
+    )
+    _, _, shown = turn(client, "guide_me", "Show me the answer",
+                       key="turn-key-r02-0005", sid=sid, follow_up_to=second)  # fmt: skip
+    assert shown.study.reveal == "immediate"
+    assert (shown.study.items[-1].kind, shown.study.items[-1].text) == ("support", QUOTE)
 
 
 def test_test_me_asks_then_grades_the_reply_against_the_book(client):

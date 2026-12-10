@@ -338,6 +338,15 @@ erDiagram
         datetime generated_at
         boolean active
     }
+    tutor_feedback {
+        string id PK
+        string owner_uid
+        string turn_id FK
+        string rating
+        text comment
+        datetime created_at
+        datetime updated_at
+    }
     tutor_sessions {
         string id PK
         string owner_uid
@@ -348,6 +357,9 @@ erDiagram
         string fingerprint
         json response
         datetime created_at
+        string title
+        datetime updated_at
+        datetime deleted_at
     }
     tutor_turns {
         string id PK
@@ -358,6 +370,10 @@ erDiagram
         json events
         json usage
         datetime created_at
+        text question
+        string language
+        string mode
+        string follow_up_to
     }
     ussd_sessions {
         string session_id PK
@@ -393,6 +409,7 @@ erDiagram
     grades ||--o{ source_revisions : "grade_id"
     study_plans ||--o{ study_activities : "plan_id"
     source_revisions ||--o{ study_plans : "revision_id"
+    tutor_turns ||--o{ tutor_feedback : "turn_id"
     source_revisions ||--o{ tutor_sessions : "revision_id"
     tutor_sessions ||--o{ tutor_turns : "session_id"
 ```

@@ -561,7 +561,27 @@ def capabilities(request: Request, _: User, db: DB):
             image_upload=False,
             jev_mode="off",
             curriculum_status=status,
+            tutor_modes=tutor_modes(request.app.state.tutor_provider),
         ),
+    )
+
+
+LEGACY_MODES = ("guided_lesson", "hint", "practice_review", "exam_review", "remediate",
+                "compare_chapters")  # fmt: skip
+
+
+def tutor_modes(provider) -> list[dict]:
+    """Every mode the session schema accepts, and whether this server offers it. The seven
+    learning modes are built on the verified-excerpt path; the paid live provider does not
+    apply them yet, so with it only Explain is offered. Legacy values are never offered."""
+    from services.api.schemas import LEARNING_MODES
+
+    tutor = provider is not None
+    learning = tutor and not getattr(provider, "external", False)
+    return (
+        [{"id": "explain", "available": tutor}]
+        + [{"id": m, "available": learning} for m in LEARNING_MODES]
+        + [{"id": m, "available": False} for m in LEGACY_MODES]
     )
 
 

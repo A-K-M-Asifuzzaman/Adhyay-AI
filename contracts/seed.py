@@ -45,6 +45,14 @@ ANSWER = {
 }
 
 
+CONVERSATION = {
+    "id": "mock-session", "title": "What does evaporation do?", "mode": "explain",
+    "book_id": "mock-book", "revision_id": "mock-revision", "chapter_ids": ["mock-chapter"],
+    "grade": 6, "medium": "bangla", "created_at": "2026-12-11T10:00:00+00:00",
+    "updated_at": "2026-12-11T10:05:00+00:00", "turn_count": 2, "available": True,
+}  # fmt: skip
+
+
 def envelope(data):
     return {"status": "mock", "request_id": RID, "contract_version": "1.0.0-draft.1", "data": data}
 
@@ -82,6 +90,32 @@ DATA = {
         "image_upload": False,
         "jev_mode": "off",
         "curriculum_status": "mock",
+        "tutor_modes": [
+            {"id": "explain", "available": True},
+            *(
+                {"id": m, "available": True}
+                for m in (
+                    "explain_simply",
+                    "deep_dive",
+                    "step_by_step",
+                    "guide_me",
+                    "summarize",
+                    "test_me",
+                    "correct_understanding",
+                )
+            ),
+            *(
+                {"id": m, "available": False}
+                for m in (
+                    "guided_lesson",
+                    "hint",
+                    "practice_review",
+                    "exam_review",
+                    "remediate",
+                    "compare_chapters",
+                )
+            ),
+        ],  # fmt: skip
     },
     "availability": {"revision_id": "demo-water-r1", "available": True, "offline_copy": True},
     "editions": page({"id": SCOPE["edition_id"], "year": 2026}),
@@ -276,7 +310,29 @@ DATA = {
         "expires_in_seconds": 60,
         "max_size_bytes": 5242880,
     },
-    "feedback": {"id": "mock-feedback", "accepted": True},
+    "feedback": {
+        "id": "mock-feedback",
+        "accepted": True,
+        "turn_id": "mock-turn",
+        "rating": "helpful",
+        "comment": None,
+        "updated_at": "2026-12-11T10:00:00+00:00",
+    },  # fmt: skip
+    "conversations": page(CONVERSATION),
+    "conversation": CONVERSATION | {"scope": SCOPE},
+    "conversation-turns": page(
+        {
+            "id": "mock-turn",
+            "question": "What does evaporation do?",
+            "language": "en",
+            "mode": "explain",
+            "follow_up_to": None,
+            "created_at": "2026-12-11T10:00:00+00:00",
+            "answer": ANSWER,
+            "feedback": None,
+        }
+    ),  # fmt: skip
+    "turn-cancellation": {"state": "cancelled"},
 }
 # One complete synthetic revision, assembled from the single-record examples above.
 NOTE = {
@@ -448,7 +504,9 @@ REQUESTS = {
         "purpose": "question_image",
         "consent": True,
     },
-    "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
+    "createFeedback": {"turn_id": "mock-turn", "rating": "too_difficult", "comment": "Too long."},
+    "renameSession": {"title": "Evaporation revision"},
+    "cancelTurn": {"idempotency_key": "turn-key-0001"},
     "solveMath": {"problem": "2x + 3 = 11", "language": "en"},
     "updateConnectPreferences": {"daily_quiz": True},
     "createStudyPlan": {

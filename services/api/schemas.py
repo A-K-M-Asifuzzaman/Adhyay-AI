@@ -41,6 +41,7 @@ class ErrorCode(StrEnum):
     timeout = "timeout"
     version_mismatch = "version_mismatch"
     internal_error = "internal_error"
+    cancelled = "cancelled"
 
 
 class ErrorDetail(Wire):
@@ -81,6 +82,12 @@ class RevisionAvailability(Wire):
     offline_copy: bool
 
 
+class TutorMode(Wire):
+    id: str
+    # False: accepted by the schema but not offered by this server (the UI must not show it).
+    available: bool
+
+
 class Capabilities(Wire):
     catalog: bool
     tutor: bool
@@ -89,6 +96,8 @@ class Capabilities(Wire):
     image_upload: bool
     jev_mode: Literal["off", "shadow"]
     curriculum_status: Literal["mock", "empty", "verified_subset"]
+    # R-03: every tutor mode the schema knows, with whether this server offers it.
+    tutor_modes: list[TutorMode] = []
 
 
 class GradeItem(Wire):
@@ -282,11 +291,17 @@ class Session(Wire):
     mode: str
 
 
+TurnMode = Literal["explain", *LEARNING_MODES]  # type: ignore[valid-type]
+
+
 class TurnCreate(Wire):
     question: Text
     language: Literal["bn", "en"]
     allow_broader_scope: bool = False
     follow_up_to: Id | None = Field(default=None, exclude_if=lambda value: value is None)
+    # R-03: this turn's mode when it differs from the session's (several modes, one
+    # conversation). Omitted: the session's mode.
+    mode: TurnMode | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TurnAccepted(Wire):
@@ -294,6 +309,22 @@ class TurnAccepted(Wire):
     session_id: Id
     state: Literal["queued", "completed", "failed"]
     events_path: str
+    # R-03: the mode that produced the answer ("mode_applied").
+    mode: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class TurnCancel(Wire):
+    """Cancel this learner's in-flight turn, named by the Idempotency-Key it was sent with."""
+
+    idempotency_key: Annotated[
+        str, Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")
+    ]
+
+
+class TurnCancellation(Wire):
+    # cancelled: it was running and has stopped; nothing was stored. not_running: nothing of
+    # this learner's with that key is running (finished, never started, or already cancelled).
+    state: Literal["cancelled", "not_running"]
 
 
 class Claim(Wire):
@@ -333,6 +364,7 @@ class StudyItem(Wire):
     kind: Literal[
         "definition", "example", "point", "cause", "effect", "step", "summary", "hint",
         "question", "feedback", "verdict", "correction", "support", "math_step", "math_answer",
+        "related",
     ]  # fmt: skip
     text: str
     citation_ids: list[Id] = []
@@ -1002,12 +1034,62 @@ class PhotoText(Wire):
     low_confidence: bool = False
 
 
+FeedbackRating = Literal[
+    "helpful", "unhelpful", "incorrect_citation", "incorrect_explanation", "too_difficult",
+    "too_simple",
+]  # fmt: skip
+
+
 class FeedbackCreate(Wire):
+    """One rating per learner per answer: sending again replaces it."""
+
     turn_id: Id
-    rating: Literal["helpful", "unhelpful", "incorrect_citation"]
+    rating: FeedbackRating
     comment: Annotated[str, Field(max_length=1000)] | None = None
 
 
 class Feedback(Wire):
     id: Id
     accepted: Literal[True]
+    turn_id: Id | None = None
+    rating: FeedbackRating | None = None
+    comment: str | None = None
+    updated_at: str | None = None
+
+
+class ConversationSummary(Wire):
+    id: Id
+    title: str
+    mode: str
+    book_id: Id
+    revision_id: Id
+    chapter_ids: list[Id]
+    grade: int
+    medium: str
+    created_at: str
+    updated_at: str
+    turn_count: Annotated[int, Field(ge=0)]
+    # False when the book is no longer available to this learner: its turns are not shown.
+    available: bool
+
+
+class Conversation(ConversationSummary):
+    scope: Scope
+
+
+class ConversationPatch(Wire):
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+
+
+class ConversationTurn(Wire):
+    id: Id
+    question: str | None
+    language: str | None
+    mode: str | None
+    follow_up_to: Id | None
+    created_at: str
+    answer: "Answer"
+    feedback: Feedback | None = None
+
+
+ConversationTurn.model_rebuild()

@@ -25,7 +25,7 @@ from services.api.claim_check import SENTENCE, Verdict, assess
 from services.api.schemas import Answer, Study, StudyItem
 
 QUOTED = {"definition", "example", "point", "cause", "effect", "step", "summary", "correction",
-          "support"}  # fmt: skip
+          "support", "related"}  # fmt: skip
 BLANK = "____"
 TEMPLATES = {
     "hint_page": ("Hint: the answer is on page {slot}.", "সংকেত: উত্তরটি {slot} পৃষ্ঠায় আছে।"),
@@ -153,19 +153,39 @@ def explain_simply(answer, language, topics):
     return out
 
 
+ROLE = ("definition", "cause", "effect", "example", "point", "related")
+
+
+def informative(sentence: str) -> bool:
+    """A real sentence, not a heading, caption, page number or OCR fragment."""
+    words = re.findall(r"[\w\u0980-\u09ff]+", sentence)
+    letters = sum(ch.isalpha() for ch in sentence)
+    return len(words) >= 5 and letters >= 0.6 * len(sentence.replace(" ", ""))
+
+
 def deep_dive(answer, language, topics):
-    out = []
-    for cid, _, ss in _sources(answer):
+    """The concept from several sides, in teaching order: what it is, why (causes), what
+    follows (effects), examples, the rest of the page, then related passages from other pages
+    of the scope. Headings and fragments are left out."""
+    sources = _sources(answer)
+    home = sources[0][1] if sources else None
+    out, seen = [], set()
+    for cid, label, ss in sources:
         for s in ss:
+            if not informative(s) or phrase(s) in seen:
+                continue
+            seen.add(phrase(s))
             kind = (
-                "cause" if CAUSE.search(s)
+                "related" if label != home
+                else "cause" if CAUSE.search(s)
                 else "effect" if EFFECT.search(s)
-                else "definition" if DEFINES.search(s) and not out
+                else "definition" if DEFINES.search(s)
                 else "example" if EXAMPLE.search(s)
                 else "point"
             )  # fmt: skip
             out.append(item(kind, s, [cid]))
-    return out[:10]
+    out.sort(key=lambda i: ROLE.index(i.kind))  # stable: book order within each role
+    return out[:12]
 
 
 def text_steps(answer, language, topics):
@@ -177,22 +197,28 @@ def text_steps(answer, language, topics):
     return [item("step", s, [cid]) for cid, _, ss in _sources(answer)[:1] for s in ss[:6]]
 
 
-def guide_me(answer, language, topics):
+def guide_me(answer, language, topics, level: int = 2):
+    """Progressive hints, never the answer first: the first turn gives the page and a guiding
+    question; "another hint" adds a fill-in-the-blank sentence; "show the answer" (or a level
+    past the last hint) adds the sentence itself."""
     if not answer.citations:
         return []
     cid, label, ss = _sources(answer)[0]
-    out = []
+    hints, answer_sentence = [], None
     if label:
-        out.append(item("hint", template("hint_page", language, label), [cid], "hint_page"))
+        hints.append(item("hint", template("hint_page", language, label), [cid], "hint_page"))
     defining = [s for s in ss if DEFINES.search(s)] or ss
     for s in defining:
         term = key_term(s, topics)
         if term:
-            out.append(item("hint", template("hint_term", language, term), [cid], "hint_term"))
-            out.append(item("hint", template("hint_cloze", language, cloze(s, term)), [cid],
-                            "hint_cloze"))  # fmt: skip
+            hints.append(item("hint", template("hint_term", language, term), [cid], "hint_term"))
+            hints.append(item("hint", template("hint_cloze", language, cloze(s, term)), [cid],
+                              "hint_cloze"))  # fmt: skip
+            answer_sentence = s
             break
-    return out
+    if level <= len(hints):
+        return hints[:level]
+    return hints + [item("support", answer_sentence or defining[0], [cid])]
 
 
 def summarize(answer, language, topics):
@@ -206,11 +232,17 @@ def summarize(answer, language, topics):
     return out[:5]
 
 
-def test_me(answer, language, topics):
+def test_me(answer, language, topics, asked: frozenset = frozenset()):
+    """A fill-in-the-blank question from the evidence; `asked` (questions already put in this
+    conversation) are not repeated while another sentence can be used."""
     for cid, _, ss in _sources(answer):
         for s in sorted(ss, key=lambda s: not DEFINES.search(s)):
             term = key_term(s, topics)
-            if term and len(phrase(term)) >= 2:
+            if (
+                term
+                and len(phrase(term)) >= 2
+                and template("question", language, cloze(s, term)) not in asked
+            ):
                 return [item("question", template("question", language, cloze(s, term)), [cid],
                              "question")]  # fmt: skip
     return [item("question", template("no_question", language), [], "no_question")]
@@ -266,6 +298,28 @@ def math_items(problem: str, language: str):
 REVEAL = {"guide_me": "on_request", "test_me": "after_attempt"}
 
 
+def answering(question: str, prior) -> bool:
+    """Is this turn a reply to the previous turn's Test Me question (not "test me again")?"""
+    from services.api.followups import intent
+
+    asked = getattr(getattr(prior, "study", None), "items", None) or []
+    return any(i.template == "question" for i in asked) and (intent(question) or ("",))[0] != "test"
+
+
+def hint_level(question: str, prior) -> int:
+    """How many Guide Me hints to give: two at first, one more per "hint" follow-up, and
+    everything (with the answer) on "show the answer"."""
+    from services.api.followups import intent
+
+    asked = intent(question)
+    if asked and asked[0] == "reveal":
+        return 99
+    study = getattr(prior, "study", None)
+    if study is not None and study.mode == "guide_me" and asked and asked[0] == "hint":
+        return sum(i.kind == "hint" for i in study.items) + 1
+    return 2
+
+
 def study(mode, answer: Answer, question: str, language: str, topics=(), *,
           misconception: bool = False, prior: Answer | None = None) -> Answer:  # fmt: skip
     """The answer with its mode's study block (unchanged in explain mode)."""
@@ -280,19 +334,33 @@ def study(mode, answer: Answer, question: str, language: str, topics=(), *,
             problem, items = question, maths
         else:
             items = text_steps(answer, language, topics)
-    elif mode == "test_me" and prior is not None and prior.study and prior.study.mode == "test_me":
+    elif mode == "test_me" and answering(question, prior):
         items = grade(answer, language, question, prior)
+    elif mode == "test_me":
+        asked = frozenset(
+            i.text
+            for i in getattr(getattr(prior, "study", None), "items", [])
+            if i.kind == "question"
+        )
+        items = test_me(answer, language, topics, asked)
+    elif mode == "guide_me":
+        # A follow-up ("another hint") keeps the term the previous hints were about.
+        earlier = getattr(getattr(prior, "study", None), "items", None) or []
+        topics = (*topics, *(_slot(i) for i in earlier if i.template == "hint_term"))
+        items = guide_me(answer, language, topics, hint_level(question, prior))
     elif mode == "correct_understanding":
         items = correct_understanding(answer, language, topics, question, misconception)
     else:
         builder = {"explain_simply": explain_simply, "deep_dive": deep_dive,
-                   "guide_me": guide_me, "summarize": summarize, "test_me": test_me}[mode]  # fmt: skip
+                   "summarize": summarize}[mode]  # fmt: skip
         items = builder(answer, language, topics)
     if not items:
         return answer
-    reveal = (
-        "immediate" if prior is not None and mode == "test_me" else REVEAL.get(mode, "immediate")
-    )
+    reveal = REVEAL.get(mode, "immediate")
+    if mode == "test_me" and items[0].kind == "feedback":
+        reveal = "immediate"  # graded: the answer may be shown now
+    if mode == "guide_me" and items[-1].kind == "support":
+        reveal = "immediate"  # the learner asked for the answer
     return answer.model_copy(
         update={"study": Study(mode=mode, items=items, reveal=reveal, problem=problem)}
     )

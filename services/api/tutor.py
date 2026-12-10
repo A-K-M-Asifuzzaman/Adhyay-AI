@@ -155,15 +155,35 @@ def page_neighbours(retrieved, records, limit: int):
     return sorted(merged, key=lambda e: (e.page.pdf_page_index, e.block.span_start))
 
 
-def grading_turn(mode, prior_answer) -> bool:
-    """A Test Me reply: the previous answer in this session asked a question."""
-    study = getattr(prior_answer, "study", None)
-    return (
-        mode == "test_me"
-        and study is not None
-        and study.mode == "test_me"
-        and any(i.template == "question" for i in study.items)
-    )
+def grading_turn(mode, prior_answer, question: str = "") -> bool:
+    """A Test Me reply: the previous answer asked a question and this is not "test me again"."""
+    from services.api.modes import answering
+
+    return mode == "test_me" and answering(question, prior_answer)
+
+
+def related(plan, records, retrieved, question: str, limit: int = 2):
+    """Deep Learning's other side: ranked passages from other pages of the scope that share at
+    least two of the question's topic words (a lexical check on top of the ranking)."""
+    from services.api.multilingual_rag import term_hits, topical
+
+    if plan is None:
+        return []
+    words = topical(question)
+    pages = {e.page.id for e in retrieved}
+    by_block = {e.block.id: e for e in records}
+    out = []
+    for key in plan.ranked:
+        e = by_block.get(key)
+        if e is None or e.page.id in pages or len(words) < 2:
+            continue
+        text = e.page.original_text[e.block.span_start : e.block.span_end]
+        if term_hits(words, text) >= 2:
+            out.append(e)
+            pages.add(e.page.id)
+        if len(out) == limit:
+            break
+    return out
 
 
 async def answer_turn(retriever, provider, question, language, records, prior, scope,
@@ -175,13 +195,27 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     from services.api.modes import study, verify_study
     from services.api.multilingual_rag import topical
 
-    if grading_turn(mode, prior_answer):
+    from services.api.followups import bind
+
+    bound = (
+        None
+        if grading_turn(mode, prior_answer, question)
+        else bind(question, prior, records, prior_answer)
+    )
+    if grading_turn(mode, prior_answer, question):
         # The reply is graded against the question's own page: no new retrieval.
         plan, retrieved, correction = None, list(prior), False
+    elif bound is not None:
+        # R-03: "the second point", "another example", "continue", "test me on this": answered
+        # from the previous answer's evidence (or its page neighbours), no search.
+        retrieved, override = bound
+        plan, correction = None, False
+        mode = override or mode
     else:
         plan, retrieved, correction = await retrieve(retriever, question, records, prior)
     if mode in WHOLE_PAGE and retrieved:
-        retrieved = page_neighbours(retrieved, records, WHOLE_PAGE[mode])
+        extra = related(plan, records, retrieved, question) if mode == "deep_dive" else []
+        retrieved = page_neighbours(retrieved, records, WHOLE_PAGE[mode]) + extra
     # Generate only from evidence the OCR quality gate trusts; if nothing trusted matched,
     # say the page could not be read instead of answering from it.
     trusted = [e for e in retrieved if not uncertain(e)]
@@ -267,10 +301,17 @@ def event_data(answer, turn_id):
     ]
 
 
-def create_session(request: Request, user: User, db: DB, body: SessionCreate, idempotency_key: Key):
-    from services.api.schemas import LEARNING_MODES
+def offered(request: Request, mode: str) -> bool:
+    """Is this mode advertised as available by GET /v1/capabilities on this server?"""
+    from services.api.reader import tutor_modes
 
-    if body.mode != "explain" and body.mode not in LEARNING_MODES:
+    return any(
+        m["id"] == mode and m["available"] for m in tutor_modes(request.app.state.tutor_provider)
+    )
+
+
+def create_session(request: Request, user: User, db: DB, body: SessionCreate, idempotency_key: Key):
+    if body.mode != "explain" and not offered(request, body.mode):
         raise ApiError(503, ErrorCode.capability_disabled, "This tutor mode is not available.")
     owner_lock(db, user.uid)
     fp = fingerprint(body)
@@ -283,6 +324,8 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
     # Checked before any replay too: a stored response never outlives the book's rights.
     r, scope = validate_scope(db, body.scope)
     if previous:
+        if previous.deleted_at is not None:
+            missing()
         return replay(previous, fp, 201)
     checked_pdf(r)
     day = datetime.now(timezone.utc) - timedelta(days=1)
@@ -305,6 +348,8 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
             idempotency_key=idempotency_key,
             fingerprint=fp,
             response=result,
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
         )
     )
     db.flush()
@@ -368,12 +413,17 @@ async def create_turn(
     await run_in_threadpool(owner_lock, db, user.uid)
     session = db.scalar(
         select(TutorSessionRow).where(
-            TutorSessionRow.id == session_id, TutorSessionRow.owner_uid == user.uid
+            TutorSessionRow.id == session_id,
+            TutorSessionRow.owner_uid == user.uid,
+            TutorSessionRow.deleted_at.is_(None),
         )
     )
     if session is None:
         missing()
     fp = fingerprint(body)
+    mode = body.mode or session.mode  # R-03: a turn may use another mode than its session
+    if body.mode and body.mode != "explain" and not offered(request, body.mode):
+        raise ApiError(503, ErrorCode.capability_disabled, "This tutor mode is not available.")
     previous = db.scalar(
         select(TutorTurnRow).where(
             TutorTurnRow.session_id == session.id, TutorTurnRow.idempotency_key == idempotency_key
@@ -424,21 +474,28 @@ async def create_turn(
     )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
-    try:
-        timeout = 15.0 if hasattr(retriever, "plan") else PROVIDER_TIMEOUT_SECONDS
+    timeout = 15.0 if hasattr(retriever, "plan") else PROVIDER_TIMEOUT_SECONDS
+
+    async def work():
         if not live:
             async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
                 answer, plan, judgments = await answer_turn(
                     retriever, provider, body.question, body.language, records,
-                    previous_evidence, scope, verifier, session.mode, previous_answer,
+                    previous_evidence, scope, verifier, mode, previous_answer,
                 )  # fmt: skip
             if plan is not None:
                 request.state.retrieval_ms = plan.duration_ms
-        else:
-            answer, judgments = await live_turn(
-                request, user, session, idempotency_key, body, retriever, provider, records,
-                previous_evidence, scope, timeout,
-            )  # fmt: skip
+            return answer, judgments
+        return await live_turn(
+            request, user, session, idempotency_key, body, retriever, provider, records,
+            previous_evidence, scope, timeout,
+        )  # fmt: skip
+
+    from services.api.conversations import cancellable
+
+    try:
+        # R-03: the learner (or a disconnect) can stop this work; nothing is stored then.
+        answer, judgments = await cancellable(request, user.uid, session.id, idempotency_key, work)
         accepted = sorted(
             d for d, j in judgments.items() if j is not None and j.verdict.value == "supported"
         )
@@ -464,6 +521,8 @@ async def create_turn(
     public = usage.model_copy(update={"cost_usd": None}) if usage.provider == "openai" else usage
     answer = answer.model_copy(update={"usage": public})
     shown = issuable(db, user.uid, r, answer)
+    # A follow-up may switch mode ("test me on this"): record the mode actually applied.
+    mode = answer.study.mode if answer.study is not None else mode
     tid = str(uuid4())
     result = envelope(
         request,
@@ -472,6 +531,7 @@ async def create_turn(
             session_id=session.id,
             state="completed",
             events_path=f"/v1/tutor/turns/{tid}/events",
+            mode=mode,
         ),
     )
     events = []
@@ -500,8 +560,15 @@ async def create_turn(
             events=events,
             # Digests of claims the semantic verifier accepted, for a replay without a new call.
             usage=usage.model_dump() | ({"semantic_verified": accepted} if accepted else {}),
+            question=body.question,
+            language=body.language,
+            mode=mode,
+            follow_up_to=body.follow_up_to,
+            # The application clock, not the transaction's: turns keep their order in history.
+            created_at=datetime.now(timezone.utc),
         )
     )
+    session.updated_at = datetime.now(timezone.utc)
     db.flush()
     # What this learner was given: the only citations they may open where just excerpts are
     # permitted, and the meter for their allowance.
@@ -564,7 +631,11 @@ def read_events(
     row = db.scalar(
         select(TutorTurnRow)
         .join(TutorSessionRow)
-        .where(TutorTurnRow.id == turn_id, TutorSessionRow.owner_uid == user.uid)
+        .where(
+            TutorTurnRow.id == turn_id,
+            TutorSessionRow.owner_uid == user.uid,
+            TutorSessionRow.deleted_at.is_(None),
+        )
     )
     if row is None:
         missing()
@@ -572,10 +643,37 @@ def read_events(
         raise ApiError(409, ErrorCode.conflict, "Stream cursor exceeds the final event.")
     # Revalidate approved sources on replay; a revoked revision never emits stale verified evidence.
     session = db.get(TutorSessionRow, row.session_id)
-    from services.api.schemas import Answer, Scope
+    from services.api.schemas import Scope
 
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids, scope.page_id)
+    values, answer, shown = replayable(db, row, r, scope, records)
+    if shown != answer:
+        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
+        values = [
+            EVENT.validate_python(
+                head | {"sequence": i + 1, "event": name, "data": data}
+            ).model_dump(mode="json")
+            for i, (name, data) in enumerate(event_data(shown, turn_id))
+        ]
+    pending = [e for e in values if e["sequence"] > last_event_id]
+
+    async def stream():
+        for e in pending:
+            if await request.is_disconnected():
+                break
+            yield f"id: {e['sequence']}\nevent: {e['event']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+def replayable(db, row, r, scope, records):
+    """A stored turn, re-verified against the pages in force now: (its persisted events, the
+    verified answer, what may be shown under today's display terms). Raises ApiError 503 if
+    the saved evidence no longer verifies. Used by event replay and conversation history."""
+    from services.api.schemas import Answer
+
+    turn_id = row.id
     try:
         values = [EVENT.validate_python(e).model_dump(mode="json") for e in row.events]
         if (
@@ -615,23 +713,7 @@ def read_events(
             )
         )
         shown = keep_within(shown, None, language, issued_note(language), only=issued)
-    if shown != answer:
-        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
-        values = [
-            EVENT.validate_python(
-                head | {"sequence": i + 1, "event": name, "data": data}
-            ).model_dump(mode="json")
-            for i, (name, data) in enumerate(event_data(shown, turn_id))
-        ]
-    pending = [e for e in values if e["sequence"] > last_event_id]
-
-    async def stream():
-        for e in pending:
-            if await request.is_disconnected():
-                break
-            yield f"id: {e['sequence']}\nevent: {e['event']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n"
-
-    return StreamingResponse(stream(), media_type="text/event-stream")
+    return values, answer, shown
 
 
 HANDLERS = dict(createSession=create_session, createTurn=create_turn, readTurnEvents=read_events)

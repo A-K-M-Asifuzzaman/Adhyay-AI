@@ -1,4 +1,5 @@
 {
   "turn_id": "mock-turn",
-  "rating": "helpful"
+  "rating": "too_difficult",
+  "comment": "Too long."
 }

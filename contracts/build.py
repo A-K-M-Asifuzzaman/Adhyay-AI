@@ -133,6 +133,53 @@ OPERATIONS = [
         s.StreamFixture,
         "stream-grounded",
     ),
+    # R-03 conversations: a conversation is a tutor session; its turns are the stored turns.
+    Operation(
+        "get",
+        "/v1/tutor/sessions",
+        "listSessions",
+        s.Envelope[s.Page[s.ConversationSummary]],
+        "conversations",
+        paginated=True,
+    ),
+    Operation(
+        "get",
+        "/v1/tutor/sessions/{session_id}",
+        "getSession",
+        s.Envelope[s.Conversation],
+        "conversation",
+    ),  # fmt: skip
+    Operation(
+        "patch",
+        "/v1/tutor/sessions/{session_id}",
+        "renameSession",
+        s.Envelope[s.Conversation],
+        "conversation",
+        s.ConversationPatch,
+    ),  # fmt: skip
+    Operation(
+        "delete",
+        "/v1/tutor/sessions/{session_id}",
+        "deleteSession",
+        s.Envelope[s.Deleted],
+        "deleted",
+    ),  # fmt: skip
+    Operation(
+        "get",
+        "/v1/tutor/sessions/{session_id}/turns",
+        "listTurns",
+        s.Envelope[s.Page[s.ConversationTurn]],
+        "conversation-turns",
+        paginated=True,
+    ),
+    Operation(
+        "post",
+        "/v1/tutor/sessions/{session_id}/cancel",
+        "cancelTurn",
+        s.Envelope[s.TurnCancellation],
+        "turn-cancellation",
+        s.TurnCancel,
+    ),  # fmt: skip
     Operation(
         "post",
         "/v1/assessments",
@@ -307,6 +354,13 @@ OPERATIONS = [
         201,
         idempotent=True,
     ),
+    Operation(
+        "delete",
+        "/v1/feedback/{feedback_id}",
+        "deleteFeedback",
+        s.Envelope[s.Deleted],
+        "deleted",
+    ),  # fmt: skip
     Operation(
         "post",
         "/v1/math/solve",

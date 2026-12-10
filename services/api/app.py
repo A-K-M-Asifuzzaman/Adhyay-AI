@@ -30,6 +30,7 @@ from services.api import (
     reader,
     revision,
     study_tools,
+    conversations,
     tutor,
 )
 from services.api.applink import channel
@@ -386,6 +387,7 @@ def create_app(
                 **IMPLEMENTED,
                 **reader.HANDLERS,
                 **tutor.HANDLERS,
+                **conversations.HANDLERS,
                 **practice.HANDLERS,
                 **progress.HANDLERS,
                 **study_tools.HANDLERS,
