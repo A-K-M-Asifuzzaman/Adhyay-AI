@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.'**
+  /// **'Adhyay teaches from the book you open and shows the exact page behind every answer.'**
   String get homeSubtitle;
 
   /// No description provided for @homeHowTitle.
@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoBookNotice.
   ///
   /// In en, this message translates to:
-  /// **'Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.'**
+  /// **'Adhyay\'s own demonstration book.'**
   String get demoBookNotice;
 
   /// No description provided for @bookMeta.
@@ -1397,7 +1397,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoBookShort.
   ///
   /// In en, this message translates to:
-  /// **'Self-authored demonstration book, not an NCTB textbook.'**
+  /// **'Demonstration book'**
   String get demoBookShort;
 
   /// No description provided for @noticeShowDetails.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineRightsRestricted.
   ///
   /// In en, this message translates to:
-  /// **'This book\'s rights don\'t allow keeping a copy on your device. Read it online.'**
+  /// **'This book can\'t be kept on your device. Read it online.'**
   String get offlineRightsRestricted;
 
   /// No description provided for @offlineUpdate.
@@ -1589,7 +1589,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceDemoNotice.
   ///
   /// In en, this message translates to:
-  /// **'Questions written for this app\'s demonstration book, not NCTB questions. Your answers are checked on the server.'**
+  /// **'Questions written for Adhyay\'s demonstration book. Your answers are checked on the server.'**
   String get practiceDemoNotice;
 
   /// No description provided for @practiceChaptersTitle.
@@ -2033,13 +2033,13 @@ abstract class AppLocalizations {
   /// No description provided for @sourceUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.'**
+  /// **'This page isn\'t available here.'**
   String get sourceUnavailableBody;
 
   /// No description provided for @sourcePdfNotPermitted.
   ///
   /// In en, this message translates to:
-  /// **'The original page image isn\'t part of this book\'s permission.'**
+  /// **'The original page image isn\'t available for this book.'**
   String get sourcePdfNotPermitted;
 
   /// No description provided for @teacherKindChecked.
@@ -3107,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @officialBasis.
   ///
   /// In en, this message translates to:
-  /// **'These open on the NCTB website. Adhyay does not copy, show or process a book until it holds a documented permission for that book; such a book is marked “In the AI Teacher”. Until then the AI Teacher and practice use Adhyay\'s own demonstration books.'**
+  /// **'Your class\'s official NCTB textbooks. Add a book to read it in Adhyay with search, notes and the AI Teacher; the app downloads it from NCTB.'**
   String get officialBasis;
 
   /// No description provided for @officialOpen.
@@ -3119,14 +3119,74 @@ abstract class AppLocalizations {
   /// No description provided for @officialLinkOnly.
   ///
   /// In en, this message translates to:
-  /// **'Link only: not in the AI Teacher yet'**
+  /// **'On nctb.gov.bd'**
   String get officialLinkOnly;
 
   /// No description provided for @officialInTeacher.
   ///
   /// In en, this message translates to:
-  /// **'In the AI Teacher'**
+  /// **'In your library'**
   String get officialInTeacher;
+
+  /// No description provided for @officialReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to add'**
+  String get officialReady;
+
+  /// No description provided for @officialAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get officialAdd;
+
+  /// No description provided for @officialOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get officialOpenInApp;
+
+  /// No description provided for @officialAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this book from NCTB. Try again.'**
+  String get officialAddFailed;
+
+  /// No description provided for @importPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a PDF'**
+  String get importPdf;
+
+  /// No description provided for @importMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your library: it matches an official book.'**
+  String get importMatched;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this PDF. Try another file.'**
+  String get importFailed;
+
+  /// No description provided for @importDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only'**
+  String get importDeviceOnly;
+
+  /// No description provided for @importPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get importPrevious;
+
+  /// No description provided for @importNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get importNext;
 
   /// No description provided for @officialEmptyTitle.
   ///

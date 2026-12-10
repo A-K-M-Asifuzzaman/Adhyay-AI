@@ -87,7 +87,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSubtitle =>
-      'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.';
+      'Adhyay teaches from the book you open and shows the exact page behind every answer.';
 
   @override
   String get homeHowTitle => 'How a lesson works';
@@ -350,8 +350,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoBadge => 'Demonstration';
 
   @override
-  String get demoBookNotice =>
-      'Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.';
+  String get demoBookNotice => 'Adhyay\'s own demonstration book.';
 
   @override
   String bookMeta(String grade, String year) {
@@ -740,8 +739,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Demonstration: prepared answers, not live AI.';
 
   @override
-  String get demoBookShort =>
-      'Self-authored demonstration book, not an NCTB textbook.';
+  String get demoBookShort => 'Demonstration book';
 
   @override
   String get noticeShowDetails => 'Show details';
@@ -834,7 +832,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineRightsRestricted =>
-      'This book\'s rights don\'t allow keeping a copy on your device. Read it online.';
+      'This book can\'t be kept on your device. Read it online.';
 
   @override
   String get offlineUpdate =>
@@ -857,7 +855,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceDemoNotice =>
-      'Questions written for this app\'s demonstration book, not NCTB questions. Your answers are checked on the server.';
+      'Questions written for Adhyay\'s demonstration book. Your answers are checked on the server.';
 
   @override
   String get practiceChaptersTitle => 'Practise a chapter';
@@ -1114,12 +1112,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceUnavailableTitle => 'This source can\'t be shown';
 
   @override
-  String get sourceUnavailableBody =>
-      'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.';
+  String get sourceUnavailableBody => 'This page isn\'t available here.';
 
   @override
   String get sourcePdfNotPermitted =>
-      'The original page image isn\'t part of this book\'s permission.';
+      'The original page image isn\'t available for this book.';
 
   @override
   String get teacherKindChecked =>
@@ -1732,16 +1729,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get officialBasis =>
-      'These open on the NCTB website. Adhyay does not copy, show or process a book until it holds a documented permission for that book; such a book is marked “In the AI Teacher”. Until then the AI Teacher and practice use Adhyay\'s own demonstration books.';
+      'Your class\'s official NCTB textbooks. Add a book to read it in Adhyay with search, notes and the AI Teacher; the app downloads it from NCTB.';
 
   @override
   String get officialOpen => 'Open on nctb.gov.bd';
 
   @override
-  String get officialLinkOnly => 'Link only: not in the AI Teacher yet';
+  String get officialLinkOnly => 'On nctb.gov.bd';
 
   @override
-  String get officialInTeacher => 'In the AI Teacher';
+  String get officialInTeacher => 'In your library';
+
+  @override
+  String get officialReady => 'Ready to add';
+
+  @override
+  String get officialAdd => 'Add';
+
+  @override
+  String get officialOpenInApp => 'Open';
+
+  @override
+  String get officialAddFailed =>
+      'Couldn\'t download this book from NCTB. Try again.';
+
+  @override
+  String get importPdf => 'Import a PDF';
+
+  @override
+  String get importMatched =>
+      'Added to your library: it matches an official book.';
+
+  @override
+  String get importFailed => 'Couldn\'t open this PDF. Try another file.';
+
+  @override
+  String get importDeviceOnly => 'On this device only';
+
+  @override
+  String get importPrevious => 'Previous page';
+
+  @override
+  String get importNext => 'Next page';
 
   @override
   String get officialEmptyTitle => 'Choose your class first';

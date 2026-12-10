@@ -22,12 +22,24 @@ List<OfficialBook> classSix(String version) {
             ).readAsStringSync(),
           )
           as Map<String, dynamic>;
-  return [
+  final rows = [
     for (final b in (data['books'] as List).cast<Map<String, dynamic>>())
-      if (b['grade'] == '6' && b['version'] == version)
-        // The server's answer today: no book has a display grant.
-        OfficialBook.fromJson({...b, 'availability': 'official_link'}),
+      if (b['grade'] == '6' && b['version'] == version) b,
   ].take(6).toList();
+  // The three states the server reports: in this learner's library, processed and ready to
+  // add (downloaded from NCTB's own share), and link only.
+  const states = ['available', 'add_to_library', 'add_to_library', 'official_link'];
+  return [
+    for (final (i, b) in rows.indexed)
+      OfficialBook.fromJson({
+        ...b,
+        'book_id': 'nctb-2026-${b['token']}',
+        'availability': states[i < states.length ? i : states.length - 1],
+        'pdf_url':
+            'https://drive.egovcloud.gov.bd/index.php/s/${b['token']}/download',
+        'source_sha256': '0' * 64,
+      }),
+  ];
 }
 
 void main() {

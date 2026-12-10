@@ -112,7 +112,7 @@ void main() {
     expect(find.byType(ReaderScreen), findsOneWidget);
     expect(find.textContaining('সবুজ উদ্ভিদ আলোর শক্তি'), findsOneWidget);
     expect(find.text('Original page 2'), findsOneWidget, reason: 'page marker');
-    expect(find.textContaining('not an NCTB textbook'), findsOneWidget);
+    expect(find.textContaining('Demonstration book'), findsOneWidget);
     expect(find.text('Demonstration'), findsWidgets);
   });
 

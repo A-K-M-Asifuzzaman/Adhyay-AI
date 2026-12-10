@@ -9,6 +9,7 @@ import '../auth/auth.dart';
 import '../settings/settings.dart';
 import 'access_policy.dart';
 import 'models.dart';
+import 'official_books.dart';
 import 'offline_library.dart';
 import 'pdf_page_renderer.dart';
 
@@ -519,7 +520,9 @@ class ApiContentRepository implements ContentRepository {
 
   @override
   Future<Uint8List> sourcePdf(String assetPath) {
-    // Server-supplied, so only a path on this API's own catalogue is followed.
+    // An official book is read from NCTB's own download (the cache checks its hash).
+    if (isOfficialPdf(assetPath)) return fetchOfficialPdf(assetPath);
+    // Otherwise server-supplied, so only a path on this API's own catalogue is followed.
     if (!assetPath.startsWith('/v1/catalog/books/')) {
       throw const ApiException(ApiErrorCode.badResponse);
     }

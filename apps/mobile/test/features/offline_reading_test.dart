@@ -807,7 +807,7 @@ void main() {
     ) async {
       entries = const [];
       await pumpLearn(tester, rights: 'source_link_only');
-      expect(find.textContaining("rights don't allow"), findsOneWidget);
+      expect(find.textContaining("can't be kept on your device"), findsOneWidget);
       expect(find.byIcon(Icons.download), findsNothing);
     });
   });

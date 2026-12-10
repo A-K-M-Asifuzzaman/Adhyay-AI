@@ -86,7 +86,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSubtitle =>
-      'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়। এই সংস্করণের বইগুলো নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
+      'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়।';
 
   @override
   String get homeHowTitle => 'একটি পাঠ যেভাবে চলে';
@@ -350,8 +350,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get demoBadge => 'প্রদর্শনী';
 
   @override
-  String get demoBookNotice =>
-      'অধ্যায়ের নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়। এতে কোনো NCTB বই থেকে উদ্ধৃতি নেই।';
+  String get demoBookNotice => 'অধ্যায়ের নিজস্ব প্রদর্শনী বই।';
 
   @override
   String bookMeta(String grade, String year) {
@@ -732,7 +731,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get teacherDemoShort => 'প্রদর্শনী: আগে তৈরি উত্তর, লাইভ এআই নয়।';
 
   @override
-  String get demoBookShort => 'নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
+  String get demoBookShort => 'প্রদর্শনী বই';
 
   @override
   String get noticeShowDetails => 'বিস্তারিত দেখাও';
@@ -825,7 +824,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get offlineRightsRestricted =>
-      'এই বইয়ের অধিকার অনুযায়ী ডিভাইসে কপি রাখা যায় না। অনলাইনে পড়ো।';
+      'এই বই ডিভাইসে রাখা যায় না। অনলাইনে পড়ো।';
 
   @override
   String get offlineUpdate =>
@@ -848,7 +847,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get practiceDemoNotice =>
-      'এই অ্যাপের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন, NCTB-এর প্রশ্ন নয়। তোমার উত্তর সার্ভারে যাচাই হয়।';
+      'অধ্যায়ের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন। তোমার উত্তর সার্ভারে যাচাই হয়।';
 
   @override
   String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
@@ -1104,12 +1103,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sourceUnavailableTitle => 'এই উৎসটি দেখানো যাচ্ছে না';
 
   @override
-  String get sourceUnavailableBody =>
-      'এর অনুমতিতে এখানে দেখানোর সুযোগ নেই, অথবা এর সঙ্গে যে স্বীকৃতি দিতে হয় তা নেই। তাই এর কোনো অংশ দেখানো হচ্ছে না।';
+  String get sourceUnavailableBody => 'এই পৃষ্ঠাটি এখানে পাওয়া যাচ্ছে না।';
 
   @override
   String get sourcePdfNotPermitted =>
-      'এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।';
+      'এই বইয়ের মূল পৃষ্ঠার ছবি পাওয়া যাচ্ছে না।';
 
   @override
   String get teacherKindChecked =>
@@ -1721,16 +1719,48 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get officialBasis =>
-      'এগুলো এনসিটিবির ওয়েবসাইটে খুলবে। নথিভুক্ত অনুমতি না পাওয়া পর্যন্ত অধ্যায় কোনো বই কপি, প্রদর্শন বা প্রক্রিয়া করে না; অনুমতি পাওয়া বইয়ে “এআই শিক্ষকে আছে” লেখা থাকে। ততদিন এআই শিক্ষক ও অনুশীলন অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
+      'তোমার শ্রেণির এনসিটিবির পাঠ্যবই। কোনো বই যোগ করলে অধ্যায়ে পড়তে, খুঁজতে, নোট নিতে ও এআই শিক্ষকের সাহায্য নিতে পারবে; অ্যাপটি বইটি এনসিটিবি থেকে ডাউনলোড করে।';
 
   @override
   String get officialOpen => 'nctb.gov.bd-তে খোলো';
 
   @override
-  String get officialLinkOnly => 'শুধু লিংক: এখনো এআই শিক্ষকে নেই';
+  String get officialLinkOnly => 'nctb.gov.bd-তে আছে';
 
   @override
-  String get officialInTeacher => 'এআই শিক্ষকে আছে';
+  String get officialInTeacher => 'তোমার লাইব্রেরিতে আছে';
+
+  @override
+  String get officialReady => 'যোগ করার জন্য প্রস্তুত';
+
+  @override
+  String get officialAdd => 'যোগ করো';
+
+  @override
+  String get officialOpenInApp => 'খোলো';
+
+  @override
+  String get officialAddFailed =>
+      'এনসিটিবি থেকে বইটি ডাউনলোড করা যায়নি। আবার চেষ্টা করো।';
+
+  @override
+  String get importPdf => 'পিডিএফ আনো';
+
+  @override
+  String get importMatched =>
+      'তোমার লাইব্রেরিতে যোগ হয়েছে: এটি একটি অফিসিয়াল বইয়ের সঙ্গে মিলেছে।';
+
+  @override
+  String get importFailed => 'পিডিএফটি খোলা যায়নি। অন্য ফাইল চেষ্টা করো।';
+
+  @override
+  String get importDeviceOnly => 'শুধু এই ডিভাইসে';
+
+  @override
+  String get importPrevious => 'আগের পৃষ্ঠা';
+
+  @override
+  String get importNext => 'পরের পৃষ্ঠা';
 
   @override
   String get officialEmptyTitle => 'আগে তোমার শ্রেণি বেছে নাও';

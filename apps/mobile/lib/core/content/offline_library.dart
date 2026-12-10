@@ -17,7 +17,7 @@ import 'rights_ledger.dart';
 
 /// Rights under which a copy may be kept on the device. Books whose rights are `unknown`
 /// or `source_link_only` are read online only.
-const offlineRights = {'synthetic', 'rehosting_authorized'};
+const offlineRights = {'synthetic', 'rehosting_authorized', 'learner_copy'};
 
 bool canKeepOffline(Book book) =>
     offlineRights.contains(book.rightsStatus) &&
