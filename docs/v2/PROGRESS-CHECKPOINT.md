@@ -1,12 +1,12 @@
 # Adhyay AI v2 progress checkpoint
 
-Updated 10 December 2026, after H-01 (AppLink SMS/USSD) on `feature/appquest-omnichannel-learning`. Start here when resuming, whether you are Claude or Codex.
+Updated 10 December 2026, after N-01 (NCTB corpus and semantic indexing) on `feature/n01-nctb-corpus`, which builds on H-01. Start here when resuming, whether you are Claude or Codex.
 
 ## Where things are
 
 - **Worktree:** `/Volumes/ssd(mac)2/Adhaya AI/Adhyay-AI-v2`, branch `feature/adhyay-ai-v2-nctb-learning-platform` (local; not pushed). The Git store is shared with `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-publish`.
 - **RC3 instructor demo:** `~/Adhyay-AI-Instructor-Demo` stays pinned to `0772315` (ports 8016/9199). Never start, stop, migrate or repoint it for v2 work.
-- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0017`.
+- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0018` (N-01: grant `basis`).
 - **NCTB:** default-deny. Zero NCTB revisions have serving, indexing or AI permission. The coverage registry is metadata, not a grant. Nothing has been imported, indexed or sent.
 
 ## F-02 state
@@ -123,6 +123,31 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 
 **Verified:** backend 1,035 passed; Flutter 729 passed, 4 skipped.
 
+## N-01 NCTB corpus and indexing (10 Dec 2026, branch `feature/n01-nctb-corpus`)
+
+**Verdict: N01_INFRASTRUCTURE_READY_CONTENT_AUTHORIZATION_PENDING.**
+
+**Worktree:** `/Volumes/ssd(mac)2/Adhaya AI/Adhyay-AI-n01`, from `5629796`. Report: [N-01 report](nctb/N01-IMPLEMENTATION-REPORT.md).
+
+**Corpus:** 198 listings, 162/162 PDFs hash-verified, 24,629 pages, 90,044 chunks (65,532 eligible). Numbers only, in the [registry](nctb/nctb-corpus-registry-2026.json).
+
+**Rights:** 0 NCTB books have a basis.
+- Grants now record `basis` (`holder_grant` / `statutory_exception`); a statutory basis must cite section + rule.
+- The s.70(1) rules were not found in an official source.
+- The official books list returns `availability`; all are `official_link`.
+
+**Index:** `services/ingestion/corpus_index.py`, Qwen3 + BM25 sparse in one Qdrant collection, RRF, filtered per request to permitted SHA-256s.
+- Validated on a 65,648-chunk generated fixture: 6.3 chunks/s on MPS, 784 MB, resume proven, verify ok.
+- Fixture and index are in `Adhyay-Workspace/n01-fixture` (outside Git).
+- **0 NCTB chunks indexed.**
+
+**Evaluation:** [N-01 evaluation](nctb/FULL-CORPUS-EVALUATION.md).
+- English and Bangla R@1 1.000 (development) and 0.973 (holdout); 0 restricted-copy hits; citations 100%.
+- Banglish as typed is weak.
+- Embedded Qdrant: 4.4 s per search, 20 users p95 99.7 s, 0 errors, 0 leaks. **A Qdrant server is needed before multi-user serving.**
+
+**Verified:** backend 1,041 passed; Flutter 731 passed, 4 skipped.
+
 ## How to run things (disposable, never the instructor stack)
 
 | Thing | How |
@@ -144,4 +169,4 @@ Keep emulators and the local models from running at the same time on the 18 GB M
 2. Multi-page retrieval: question decomposition so each part retrieves its own page. Then repeat the live-generation comparison on a fresh set.
 3. A teacher-written Bangla premise set (large enough to calibrate per language) and teacher review of the question bank.
 4. Learner-facing live AI: needs the independent review and the owner's activation decision.
-5. NCTB pilot once a written grant exists (workflow in the readiness report).
+5. NCTB pilot once a written grant or a cited s.70(1) rule exists: record it (`review grant --basis`), index (`corpus_index --database-url`, about 3 h), then run the Qdrant server and re-measure load before serving.
