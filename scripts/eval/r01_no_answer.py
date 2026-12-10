@@ -62,12 +62,19 @@ async def run(a):
                         )
                         rows.append({"lang": lang, "category": row["category"],
                                      "answered": answer.answer_status in ("grounded", "partial"),
-                                     "correction": plan.misconception})  # fmt: skip
+                                     "correction": plan.misconception, "question": row[lang],
+                                     "cited": [c.quote[:160] for c in answer.citations]})  # fmt: skip
             out[split] = {
                 "no_answer_questions": len(rows),
                 "answered": sum(r["answered"] for r in rows),
                 "answered_as_correction": sum(r["answered"] and r["correction"] for r in rows),
                 "abstained": sum(not r["answered"] for r in rows),
+                # R-02 analysis: the false premises answered without the correction label.
+                "missed_corrections": [
+                    {k: r[k] for k in ("lang", "question", "cited")}
+                    for r in rows
+                    if r["category"] == "premise" and r["answered"] and not r["correction"]
+                ],
                 "by_language": {
                     lang: f"{sum(not r['answered'] for r in rows if r['lang'] == lang)}/"
                     f"{sum(r['lang'] == lang for r in rows)} abstained"
