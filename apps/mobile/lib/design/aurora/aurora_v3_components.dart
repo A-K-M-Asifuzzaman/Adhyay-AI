@@ -1,0 +1,2136 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'aurora_motion.dart';
+import 'aurora_v3_motion.dart';
+import 'aurora_v3_tokens.dart';
+
+// ============================================================================
+// 1. Premium Learning Card & Semantic Pill
+// ============================================================================
+
+enum AuroraCardVariant { hero, elevated, outlined, subtle, tinted }
+
+/// Reusable Aurora 3.0 card surface. Hairline borders carry primary hierarchy;
+/// shadows remain restrained and disappear in lightweight appearance.
+class AuroraLearningCard extends StatelessWidget {
+  const AuroraLearningCard({
+    super.key,
+    required this.child,
+    this.variant = AuroraCardVariant.elevated,
+    this.tone,
+    this.padding = const EdgeInsets.all(AuroraSpace.lg),
+    this.radius = AuroraRadius.lg,
+    this.onTap,
+    this.semanticLabel,
+    this.heroTag,
+  });
+
+  final Widget child;
+  final AuroraCardVariant variant;
+  final AuroraSemanticTone? tone;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+  final Object? heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final borderRadius = BorderRadius.circular(radius);
+    final Decoration decoration = switch (variant) {
+      AuroraCardVariant.hero => BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [v3.heroSurface, v3.heroSurfaceEnd],
+        ),
+        borderRadius: borderRadius,
+        border: Border.all(color: v3.heroBorder, width: 1),
+        boxShadow: v3.elevation.raised,
+      ),
+      AuroraCardVariant.elevated => BoxDecoration(
+        color: v3.surfaceElevated,
+        borderRadius: borderRadius,
+        border: Border.all(color: v3.borderSubtle, width: 1),
+        boxShadow: v3.elevation.subtle,
+      ),
+      AuroraCardVariant.outlined => BoxDecoration(
+        color: v3.surface,
+        borderRadius: borderRadius,
+        border: Border.all(color: v3.borderSubtle, width: 1),
+      ),
+      AuroraCardVariant.subtle => BoxDecoration(
+        color: v3.surfaceSubtle,
+        borderRadius: borderRadius,
+        border: Border.all(
+          color: v3.borderSubtle.withValues(alpha: 0.7),
+          width: 1,
+        ),
+      ),
+      AuroraCardVariant.tinted => BoxDecoration(
+        color: tone?.surface ?? v3.surfaceTinted,
+        borderRadius: borderRadius,
+        border: Border.all(color: tone?.border ?? v3.borderSubtle, width: 1),
+      ),
+    };
+
+    Widget card = DecoratedBox(
+      decoration: decoration,
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    if (heroTag != null) {
+      card = AuroraHeroTransition(tag: heroTag!, radius: radius, child: card);
+    }
+    if (onTap == null) {
+      return Semantics(container: true, label: semanticLabel, child: card);
+    }
+    return AuroraInteractiveCard(
+      onTap: onTap,
+      borderRadius: borderRadius,
+      semanticLabel: semanticLabel,
+      child: card,
+    );
+  }
+}
+
+/// Compact semantic badge/pill used across cards, citations, mastery states, and headers.
+class AuroraBadge extends StatelessWidget {
+  const AuroraBadge({
+    super.key,
+    required this.label,
+    this.icon,
+    this.tone,
+    this.onHero = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final AuroraSemanticTone? tone;
+  final bool onHero;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final Color bg;
+    final Color fg;
+    final Color border;
+    if (onHero) {
+      bg = v3.heroAccent.withValues(alpha: 0.16);
+      fg = v3.heroAccent;
+      border = v3.heroAccent.withValues(alpha: 0.35);
+    } else {
+      bg = tone?.surface ?? v3.surfaceSubtle;
+      fg = tone?.foreground ?? v3.textPrimary;
+      border = tone?.border ?? v3.borderSubtle;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AuroraSpace.sm,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+        border: Border.all(color: border, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: v3.typography.caption.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 2. Progress Ring
+// ============================================================================
+
+/// Crisp vector progress ring with animated arc, tabular readout, and screen-reader semantics.
+class AuroraV3ProgressRing extends StatelessWidget {
+  const AuroraV3ProgressRing({
+    super.key,
+    required this.value,
+    required this.label,
+    this.centerLabel,
+    this.size = 64,
+    this.strokeWidth = 6,
+    this.tone,
+    this.onHero = false,
+    this.center,
+  });
+
+  final double value;
+  final String label;
+  final String? centerLabel;
+  final double size;
+  final double strokeWidth;
+  final AuroraSemanticTone? tone;
+  final bool onHero;
+  final Widget? center;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final clamped = value.clamp(0.0, 1.0);
+    final activeColor = onHero
+        ? v3.heroAccent
+        : (tone?.accent ?? v3.learningProgress.accent);
+    final trackColor = onHero
+        ? v3.heroText.withValues(alpha: 0.16)
+        : activeColor.withValues(alpha: v3.isDark ? 0.18 : 0.14);
+    final textColor = onHero ? v3.heroText : v3.textPrimary;
+    final pct = '${(clamped * 100).round()}%';
+
+    final hasBangla = RegExp(r'[\u0980-\u09FF]').hasMatch(centerLabel ?? pct);
+
+    return Semantics(
+      label: label,
+      value: centerLabel ?? pct,
+      child: SizedBox.square(
+        dimension: size,
+        child: AuroraAnimatedProgress(
+          value: clamped,
+          builder: (context, animated) => CustomPaint(
+            painter: _V3RingPainter(
+              value: animated,
+              strokeWidth: strokeWidth,
+              activeColor: activeColor,
+              trackColor: trackColor,
+            ),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: EdgeInsets.all(strokeWidth + 4),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child:
+                        center ??
+                        Text(
+                          centerLabel ?? pct,
+                          style: v3.typography.label.copyWith(
+                            fontFamily: hasBangla ? 'HindSiliguri' : 'Inter',
+                            color: textColor,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: hasBangla
+                                ? null
+                                : const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _V3RingPainter extends CustomPainter {
+  const _V3RingPainter({
+    required this.value,
+    required this.strokeWidth,
+    required this.activeColor,
+    required this.trackColor,
+  });
+
+  final double value;
+  final double strokeWidth;
+  final Color activeColor;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(strokeWidth / 2);
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = trackColor,
+    );
+    if (value <= 0) return;
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      math.pi * 2 * value,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..color = activeColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_V3RingPainter old) =>
+      old.value != value ||
+      old.strokeWidth != strokeWidth ||
+      old.activeColor != activeColor ||
+      old.trackColor != trackColor;
+}
+
+// ============================================================================
+// 3. Mastery Indicator
+// ============================================================================
+
+enum AuroraMasteryLevel { secure, developing, needsPractice, insufficient }
+
+/// Displays a learner's evidence-backed mastery level for a concept or topic.
+class AuroraMasteryIndicator extends StatelessWidget {
+  const AuroraMasteryIndicator({
+    super.key,
+    required this.title,
+    required this.statusLabel,
+    required this.level,
+    this.progress,
+    this.detail,
+  });
+
+  final String title;
+  final String statusLabel;
+  final AuroraMasteryLevel level;
+  final double? progress;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final (tone, icon) = switch (level) {
+      AuroraMasteryLevel.secure => (v3.mastery, Icons.verified_rounded),
+      AuroraMasteryLevel.developing => (
+        v3.learningProgress,
+        Icons.trending_up_rounded,
+      ),
+      AuroraMasteryLevel.needsPractice => (v3.warning, Icons.refresh_rounded),
+      AuroraMasteryLevel.insufficient => (
+        AuroraSemanticTone(
+          foreground: v3.textSecondary,
+          accent: v3.borderStrong,
+          surface: v3.surfaceSubtle,
+          border: v3.borderSubtle,
+        ),
+        Icons.hourglass_bottom_rounded,
+      ),
+    };
+    return Semantics(
+      container: true,
+      label: '$title, $statusLabel${detail == null ? '' : ', $detail'}',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(title, style: v3.typography.titleSmall),
+              AuroraBadge(label: statusLabel, icon: icon, tone: tone),
+            ],
+          ),
+          if (detail != null) ...[
+            const SizedBox(height: AuroraSpace.xxs),
+            Text(detail!, style: v3.typography.bodySmall),
+          ],
+          if (progress != null) ...[
+            const SizedBox(height: AuroraSpace.xs),
+            AuroraAnimatedProgress(
+              value: progress!,
+              builder: (context, v) => ClipRRect(
+                borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                child: SizedBox(
+                  height: 7,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(color: v3.surfaceSubtle),
+                      FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: v,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: tone.accent,
+                            borderRadius: BorderRadius.circular(
+                              AuroraRadius.pill,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 4. Subject Card
+// ============================================================================
+
+/// Subject showcase card with tonal icon badge, Bangla-safe title wrapping,
+/// and optional real progress ring.
+class AuroraV3SubjectCard extends StatelessWidget {
+  const AuroraV3SubjectCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.progress,
+    this.progressLabel,
+    this.badge,
+    this.tone,
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final double? progress;
+  final String? progressLabel;
+  final String? badge;
+  final AuroraSemanticTone? tone;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    final largeText = auroraLargeText(context);
+    final iconBadge = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: role.surface,
+        borderRadius: BorderRadius.circular(AuroraRadius.sm),
+        border: Border.all(color: role.border),
+      ),
+      child: Icon(icon, color: role.foreground, size: AuroraIconSize.md),
+    );
+    final textBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (badge != null) ...[
+          AuroraBadge(label: badge!, tone: role),
+          const SizedBox(height: AuroraSpace.xs),
+        ],
+        Text(title, style: v3.typography.title),
+        const SizedBox(height: 2),
+        Text(subtitle, style: v3.typography.bodySmall),
+      ],
+    );
+    final trailing = progress != null
+        ? AuroraV3ProgressRing(
+            value: progress!,
+            label: title,
+            centerLabel: progressLabel,
+            size: 48,
+            strokeWidth: 5,
+            tone: role,
+          )
+        : Icon(
+            Icons.chevron_right_rounded,
+            color: v3.textSecondary,
+            size: AuroraIconSize.md,
+          );
+
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.outlined,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      onTap: onTap,
+      semanticLabel: '$title, $subtitle',
+      child: largeText
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [iconBadge, trailing],
+                ),
+                const SizedBox(height: AuroraSpace.sm),
+                textBlock,
+              ],
+            )
+          : Row(
+              children: [
+                iconBadge,
+                const SizedBox(width: AuroraSpace.sm),
+                Expanded(child: textBlock),
+                const SizedBox(width: AuroraSpace.xs),
+                trailing,
+              ],
+            ),
+    );
+  }
+}
+
+// ============================================================================
+// 5. Chapter Card
+// ============================================================================
+
+/// Chapter / lesson stop card with numbered index pill, active state accent,
+/// and >= 56dp touch height.
+class AuroraChapterCard extends StatelessWidget {
+  const AuroraChapterCard({
+    super.key,
+    required this.indexLabel,
+    required this.title,
+    this.subtitle,
+    this.isCurrent = false,
+    this.isCompleted = false,
+    this.badge,
+    this.onTap,
+  });
+
+  final String indexLabel;
+  final String title;
+  final String? subtitle;
+  final bool isCurrent;
+  final bool isCompleted;
+  final String? badge;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final markerBg = isCurrent
+        ? v3.actionPrimary
+        : isCompleted
+        ? v3.correct.surface
+        : v3.surfaceSubtle;
+    final markerFg = isCurrent
+        ? v3.onActionPrimary
+        : isCompleted
+        ? v3.correct.foreground
+        : v3.textSecondary;
+    final borderColor = isCurrent ? v3.actionText : v3.borderSubtle;
+
+    return AuroraInteractiveCard(
+      onTap: onTap,
+      selected: isCurrent,
+      borderRadius: BorderRadius.circular(AuroraRadius.md),
+      semanticLabel: subtitle == null ? title : '$title, $subtitle',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AuroraSpace.md,
+          vertical: AuroraSpace.sm,
+        ),
+        decoration: BoxDecoration(
+          color: isCurrent ? v3.surfaceTinted : v3.surface,
+          borderRadius: BorderRadius.circular(AuroraRadius.md),
+          border: Border.all(color: borderColor, width: isCurrent ? 1.5 : 1),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: markerBg,
+                borderRadius: BorderRadius.circular(AuroraRadius.xs),
+              ),
+              child: isCompleted && !isCurrent
+                  ? Icon(Icons.check_rounded, size: 18, color: markerFg)
+                  : Text(
+                      indexLabel,
+                      style: v3.typography.label.copyWith(
+                        color: markerFg,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+            ),
+            const SizedBox(width: AuroraSpace.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: v3.typography.titleSmall.copyWith(
+                      color: v3.textPrimary,
+                    ),
+                  ),
+                  if (subtitle != null || badge != null) ...[
+                    const SizedBox(height: 2),
+                    Wrap(
+                      spacing: AuroraSpace.xs,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (subtitle != null)
+                          Text(subtitle!, style: v3.typography.caption),
+                        if (badge != null)
+                          AuroraBadge(
+                            label: badge!,
+                            tone: isCurrent
+                                ? v3.learningProgress
+                                : v3.verifiedEvidence,
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: AuroraSpace.xs),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: isCurrent ? v3.actionText : v3.textTertiary,
+              size: AuroraIconSize.md,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 6. AI Response Card
+// ============================================================================
+
+/// Source-grounded AI Teacher answer card with Violet AI identity header and
+/// verified textbook provenance slot.
+class AuroraAiResponseCard extends StatelessWidget {
+  const AuroraAiResponseCard({
+    super.key,
+    required this.headerLabel,
+    required this.body,
+    this.evidenceBadge,
+    this.citations = const [],
+    this.footer,
+  });
+
+  final String headerLabel;
+  final String body;
+  final String? evidenceBadge;
+  final List<Widget> citations;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.elevated,
+      padding: const EdgeInsets.all(AuroraSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AuroraBadge(
+                label: headerLabel,
+                icon: Icons.auto_awesome_rounded,
+                tone: v3.aiContent,
+              ),
+              if (evidenceBadge != null)
+                AuroraBadge(
+                  label: evidenceBadge!,
+                  icon: Icons.verified_outlined,
+                  tone: v3.verifiedEvidence,
+                ),
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.md),
+          Text(body, style: v3.typography.bodyLarge),
+          if (citations.isNotEmpty) ...[
+            const SizedBox(height: AuroraSpace.md),
+            Divider(color: v3.divider, height: 1),
+            const SizedBox(height: AuroraSpace.sm),
+            for (var i = 0; i < citations.length; i++) ...[
+              if (i > 0) const SizedBox(height: AuroraSpace.xs),
+              citations[i],
+            ],
+          ],
+          if (footer != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            footer!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 7. Source Citation Card
+// ============================================================================
+
+/// Verified textbook evidence card: displays book, chapter, page badge, and exact
+/// source excerpt with tap-to-inspect action.
+class AuroraSourceCitationCard extends StatelessWidget {
+  const AuroraSourceCitationCard({
+    super.key,
+    required this.bookTitle,
+    required this.pageLabel,
+    required this.excerpt,
+    this.chapterTitle,
+    this.verifiedLabel,
+    this.onTap,
+  });
+
+  final String bookTitle;
+  final String pageLabel;
+  final String excerpt;
+  final String? chapterTitle;
+  final String? verifiedLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.tinted,
+      tone: v3.verifiedEvidence,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      radius: AuroraRadius.md,
+      onTap: onTap,
+      semanticLabel: '$bookTitle, $pageLabel. $excerpt',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(
+                Icons.menu_book_rounded,
+                size: AuroraIconSize.xs,
+                color: v3.verifiedEvidence.foreground,
+              ),
+              Text(
+                pageLabel,
+                style: v3.typography.label.copyWith(
+                  color: v3.verifiedEvidence.foreground,
+                ),
+              ),
+              if (verifiedLabel != null)
+                AuroraBadge(label: verifiedLabel!, tone: v3.verifiedEvidence),
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.xs),
+          Text(
+            chapterTitle == null ? bookTitle : '$bookTitle · $chapterTitle',
+            style: v3.typography.caption.copyWith(
+              color: v3.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AuroraSpace.xs),
+          Container(
+            padding: const EdgeInsets.only(left: AuroraSpace.sm),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: v3.warning.accent, width: 3),
+              ),
+            ),
+            child: Text(
+              excerpt,
+              style: v3.typography.body.copyWith(color: v3.textPrimary),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 8. Quick-Action Button
+// ============================================================================
+
+/// High-clarity quick-action tile for Home tools (AI Teacher, Snap & Solve,
+/// Math Solver, Textbook Library, Flashcards, Study Plan, Practice).
+class AuroraQuickActionButton extends StatelessWidget {
+  const AuroraQuickActionButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.subtitle,
+    this.badge,
+    this.tone,
+    this.compact = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String? subtitle;
+  final String? badge;
+  final AuroraSemanticTone? tone;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    final borderRadius = BorderRadius.circular(AuroraRadius.md);
+    return AuroraInteractiveCard(
+      onTap: onTap,
+      borderRadius: borderRadius,
+      semanticLabel: subtitle == null ? label : '$label. $subtitle',
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: AuroraV3Theme.minTouchTarget,
+        ),
+        padding: EdgeInsets.all(compact ? AuroraSpace.sm : AuroraSpace.md),
+        decoration: BoxDecoration(
+          color: v3.surface,
+          borderRadius: borderRadius,
+          border: Border.all(color: v3.borderSubtle),
+          boxShadow: v3.elevation.subtle,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: role.surface,
+                    borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                    border: Border.all(color: role.border),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: role.foreground,
+                    size: AuroraIconSize.md,
+                  ),
+                ),
+                const Spacer(),
+                if (badge != null)
+                  AuroraBadge(label: badge!, tone: role)
+                else
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    size: AuroraIconSize.xs,
+                    color: v3.textTertiary,
+                  ),
+              ],
+            ),
+            SizedBox(height: compact ? AuroraSpace.xs : AuroraSpace.sm),
+            Text(
+              label,
+              style: v3.typography.titleSmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                subtitle!,
+                style: v3.typography.caption,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 9. Animated Button
+// ============================================================================
+
+enum AuroraAnimatedButtonStyle { primary, secondary, tonal, heroLime, quiet }
+
+/// Tactile button with spring press physics, haptic feedback, loading indicator,
+/// and guaranteed >= 48dp accessible touch height.
+class AuroraAnimatedButton extends StatelessWidget {
+  const AuroraAnimatedButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.trailingIcon,
+    this.style = AuroraAnimatedButtonStyle.primary,
+    this.loading = false,
+    this.expand = false,
+    this.compact = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final IconData? trailingIcon;
+  final AuroraAnimatedButtonStyle style;
+  final bool loading;
+  final bool expand;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final (bg, fg, borderColor) = switch (style) {
+      AuroraAnimatedButtonStyle.primary => (
+        v3.actionPrimary,
+        v3.onActionPrimary,
+        Colors.transparent,
+      ),
+      AuroraAnimatedButtonStyle.secondary => (
+        v3.surface,
+        v3.textPrimary,
+        v3.borderStrong,
+      ),
+      AuroraAnimatedButtonStyle.tonal => (
+        v3.actionSoft,
+        v3.textPrimary,
+        v3.borderSubtle,
+      ),
+      AuroraAnimatedButtonStyle.heroLime => (
+        v3.heroAccent,
+        AuroraPalette.deepForest,
+        Colors.transparent,
+      ),
+      AuroraAnimatedButtonStyle.quiet => (
+        Colors.transparent,
+        v3.actionText,
+        Colors.transparent,
+      ),
+    };
+
+    final radius = BorderRadius.circular(AuroraRadius.pill);
+    final inner = Container(
+      constraints: const BoxConstraints(
+        minHeight: AuroraV3Theme.minTouchTarget,
+        minWidth: AuroraV3Theme.minTouchTarget,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? AuroraSpace.md : AuroraSpace.lg,
+        vertical: AuroraSpace.sm,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: radius,
+        border: borderColor == Colors.transparent
+            ? null
+            : Border.all(color: borderColor, width: 1.25),
+      ),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (loading) ...[
+            SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: fg,
+                value: auroraLoadingValue(context),
+              ),
+            ),
+            const SizedBox(width: AuroraSpace.xs),
+          ] else if (icon != null) ...[
+            Icon(icon, size: AuroraIconSize.sm, color: fg),
+            const SizedBox(width: AuroraSpace.xs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: v3.typography.labelLarge.copyWith(color: fg),
+            ),
+          ),
+          if (trailingIcon != null && !loading) ...[
+            const SizedBox(width: AuroraSpace.xs),
+            Icon(trailingIcon, size: AuroraIconSize.sm, color: fg),
+          ],
+        ],
+      ),
+    );
+
+    return AuroraHapticButton(
+      onPressed: loading ? null : onPressed,
+      borderRadius: radius,
+      semanticLabel: loading ? '$label, loading' : label,
+      child: expand ? SizedBox(width: double.infinity, child: inner) : inner,
+    );
+  }
+}
+
+// ============================================================================
+// 10. Segmented Control
+// ============================================================================
+
+/// Tactile segmented control with clean active pill fill and Bangla-friendly wrapping.
+class AuroraSegmentedControl<T> extends StatelessWidget {
+  const AuroraSegmentedControl({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<(T value, String label)> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: v3.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AuroraRadius.md),
+        border: Border.all(color: v3.borderSubtle),
+      ),
+      child: Row(
+        children: [
+          for (final (value, label) in options)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: value == selected,
+                label: label,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (value != selected) {
+                      AuroraHaptics.trigger(AuroraHapticKind.selection);
+                      onChanged(value);
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: AuroraV3Motion.easeOut,
+                    constraints: const BoxConstraints(
+                      minHeight: AuroraV3Theme.minTouchTarget - 8,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AuroraSpace.sm,
+                      vertical: AuroraSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: value == selected
+                          ? v3.surfaceElevated
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                      border: value == selected
+                          ? Border.all(color: v3.borderSubtle)
+                          : null,
+                      boxShadow: value == selected
+                          ? v3.elevation.subtle
+                          : const [],
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: v3.typography.label.copyWith(
+                        color: value == selected
+                            ? v3.textPrimary
+                            : v3.textSecondary,
+                        fontWeight: value == selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 11. Navigation Bar & Rail (Supports 4 or 5 Tabs + Prominent AI Teacher)
+// ============================================================================
+
+@immutable
+class AuroraV3NavItem {
+  const AuroraV3NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    this.featured = false,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  /// Marks the primary AI Teacher tab with subtle Violet/Emerald distinction.
+  final bool featured;
+}
+
+/// Reusable Aurora 3.0 floating bottom navigation bar. Supports both the current 4-tab
+/// layout and the proposed 5-tab layout (Home | Learn | AI Teacher | Practice | Profile).
+class AuroraV3NavigationBar extends StatelessWidget {
+  const AuroraV3NavigationBar({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  final List<AuroraV3NavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+
+    return SafeArea(
+      top: false,
+      minimum: EdgeInsets.fromLTRB(
+        AuroraSpace.md,
+        0,
+        AuroraSpace.md,
+        bottom > 0 ? 4 : AuroraSpace.xs,
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        decoration: BoxDecoration(
+          color: v3.surfaceElevated,
+          borderRadius: BorderRadius.circular(AuroraRadius.xl),
+          border: Border.all(color: v3.borderSubtle),
+          boxShadow: v3.elevation.floating,
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: _AuroraV3NavTile(
+                  item: items[i],
+                  selected: i == selectedIndex,
+                  duration: duration,
+                  onTap: () {
+                    AuroraHaptics.trigger(AuroraHapticKind.selection);
+                    onSelect(i);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AuroraV3NavTile extends StatelessWidget {
+  const _AuroraV3NavTile({
+    required this.item,
+    required this.selected,
+    required this.duration,
+    required this.onTap,
+  });
+
+  final AuroraV3NavItem item;
+  final bool selected;
+  final Duration duration;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final pillColor = selected
+        ? (item.featured ? v3.aiContent.accent : v3.actionPrimary)
+        : (item.featured ? v3.aiContent.surface : Colors.transparent);
+    final iconColor = selected
+        ? (item.featured ? Colors.white : v3.onActionPrimary)
+        : (item.featured ? v3.aiContent.foreground : v3.textSecondary);
+    final labelColor = selected
+        ? v3.textPrimary
+        : (item.featured ? v3.aiContent.foreground : v3.textSecondary);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AuroraV3Theme.minTouchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: duration,
+                  curve: AuroraV3Motion.easeOut,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pillColor,
+                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                  ),
+                  child: Icon(
+                    selected ? item.selectedIcon : item.icon,
+                    size: AuroraIconSize.md,
+                    color: iconColor,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  item.label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: v3.typography.caption.copyWith(
+                    color: labelColor,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 11.5,
+                    height: 1.15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable Aurora 3.0 adaptive navigation rail for tablets and wide screens.
+class AuroraV3NavigationRail extends StatelessWidget {
+  const AuroraV3NavigationRail({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelect,
+    this.header,
+    this.extended = false,
+  });
+
+  final List<AuroraV3NavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final Widget? header;
+  final bool extended;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final duration = AuroraV3Motion.resolve(context, AuroraV3Motion.fast);
+    return Container(
+      width: extended ? 212 : 88,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AuroraSpace.xs,
+        vertical: AuroraSpace.md,
+      ),
+      decoration: BoxDecoration(
+        color: v3.surfaceElevated,
+        borderRadius: BorderRadius.circular(AuroraRadius.xl),
+        border: Border.all(color: v3.borderSubtle),
+        boxShadow: v3.elevation.subtle,
+      ),
+      child: Column(
+        crossAxisAlignment: extended
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.center,
+        children: [
+          if (header != null) ...[
+            header!,
+            const SizedBox(height: AuroraSpace.lg),
+          ],
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+              child: extended
+                  ? _AuroraV3ExtendedRailItem(
+                      item: items[i],
+                      selected: i == selectedIndex,
+                      duration: duration,
+                      onTap: () {
+                        AuroraHaptics.trigger(AuroraHapticKind.selection);
+                        onSelect(i);
+                      },
+                    )
+                  : _AuroraV3NavTile(
+                      item: items[i],
+                      selected: i == selectedIndex,
+                      duration: duration,
+                      onTap: () {
+                        AuroraHaptics.trigger(AuroraHapticKind.selection);
+                        onSelect(i);
+                      },
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AuroraV3ExtendedRailItem extends StatelessWidget {
+  const _AuroraV3ExtendedRailItem({
+    required this.item,
+    required this.selected,
+    required this.duration,
+    required this.onTap,
+  });
+
+  final AuroraV3NavItem item;
+  final bool selected;
+  final Duration duration;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final bg = selected
+        ? (item.featured ? v3.aiContent.surface : v3.actionSoft)
+        : Colors.transparent;
+    final fg = selected
+        ? (item.featured ? v3.aiContent.foreground : v3.textPrimary)
+        : v3.textSecondary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: AuroraV3Motion.easeOut,
+          constraints: const BoxConstraints(
+            minHeight: AuroraV3Theme.minTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AuroraSpace.sm,
+            vertical: AuroraSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(AuroraRadius.md),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected ? item.selectedIcon : item.icon,
+                color: fg,
+                size: AuroraIconSize.md,
+              ),
+              const SizedBox(width: AuroraSpace.sm),
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: v3.typography.labelLarge.copyWith(color: fg),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 12. Bottom Sheet
+// ============================================================================
+
+/// Opens an Aurora 3.0 modal bottom sheet with drag handle, keyboard safe area,
+/// and reduced-motion aware transition.
+Future<T?> showAuroraV3BottomSheet<T>(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  required WidgetBuilder builder,
+}) {
+  final v3 = AuroraV3Theme.of(context);
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: v3.scrim,
+    elevation: 0,
+    sheetAnimationStyle: AuroraMotion.sheet.style(context),
+    builder: (context) => AuroraV3BottomSheet(
+      title: title,
+      subtitle: subtitle,
+      child: builder(context),
+    ),
+  );
+}
+
+class AuroraV3BottomSheet extends StatelessWidget {
+  const AuroraV3BottomSheet({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.child,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final bottomInset =
+        MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.paddingOf(context).bottom;
+    return Semantics(
+      scopesRoute: true,
+      explicitChildNodes: true,
+      namesRoute: true,
+      label: title,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AuroraSpace.xs,
+          AuroraSpace.xl,
+          AuroraSpace.xs,
+          AuroraSpace.xs + bottomInset,
+        ),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(
+            AuroraSpace.lg,
+            AuroraSpace.sm,
+            AuroraSpace.lg,
+            AuroraSpace.lg,
+          ),
+          decoration: BoxDecoration(
+            color: v3.surfaceElevated,
+            borderRadius: BorderRadius.circular(AuroraRadius.xxl),
+            border: Border.all(color: v3.borderSubtle),
+            boxShadow: v3.elevation.floating,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: v3.borderStrong.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AuroraSpace.md),
+              Text(title, style: v3.typography.headline),
+              if (subtitle != null) ...[
+                const SizedBox(height: AuroraSpace.xxs),
+                Text(subtitle!, style: v3.typography.body),
+              ],
+              const SizedBox(height: AuroraSpace.md),
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 13. Dialog
+// ============================================================================
+
+/// Opens an Aurora 3.0 dialog with consistent surface, typography, and accessible actions.
+Future<T?> showAuroraV3Dialog<T>(
+  BuildContext context, {
+  required String title,
+  required String message,
+  IconData? icon,
+  AuroraSemanticTone? tone,
+  required String confirmLabel,
+  String? cancelLabel,
+  VoidCallback? onConfirm,
+}) {
+  final v3 = AuroraV3Theme.of(context);
+  return showDialog<T>(
+    context: context,
+    barrierColor: v3.scrim,
+    builder: (context) => AuroraV3Dialog(
+      title: title,
+      message: message,
+      icon: icon,
+      tone: tone,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      onConfirm: onConfirm,
+    ),
+  );
+}
+
+class AuroraV3Dialog extends StatelessWidget {
+  const AuroraV3Dialog({
+    super.key,
+    required this.title,
+    required this.message,
+    this.icon,
+    this.tone,
+    required this.confirmLabel,
+    this.cancelLabel,
+    this.onConfirm,
+  });
+
+  final String title;
+  final String message;
+  final IconData? icon;
+  final AuroraSemanticTone? tone;
+  final String confirmLabel;
+  final String? cancelLabel;
+  final VoidCallback? onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    return Dialog(
+      backgroundColor: v3.surfaceElevated,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AuroraRadius.xl),
+        side: BorderSide(color: v3.borderSubtle),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AuroraSpace.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) ...[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: role.surface,
+                  borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                  border: Border.all(color: role.border),
+                ),
+                child: Icon(icon, color: role.foreground, size: 22),
+              ),
+              const SizedBox(height: AuroraSpace.md),
+            ],
+            Text(title, style: v3.typography.titleLarge),
+            const SizedBox(height: AuroraSpace.xs),
+            Text(message, style: v3.typography.body),
+            const SizedBox(height: AuroraSpace.lg),
+            Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              alignment: WrapAlignment.end,
+              children: [
+                if (cancelLabel != null)
+                  AuroraAnimatedButton(
+                    label: cancelLabel!,
+                    style: AuroraAnimatedButtonStyle.secondary,
+                    onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                AuroraAnimatedButton(
+                  label: confirmLabel,
+                  style: AuroraAnimatedButtonStyle.primary,
+                  onPressed: () {
+                    onConfirm?.call();
+                    Navigator.of(context).pop(true);
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 14. Empty State & 15. Error State
+// ============================================================================
+
+/// Calm, constructive empty state card explaining what will appear once real data exists.
+class AuroraV3EmptyState extends StatelessWidget {
+  const AuroraV3EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+    this.tone,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+  final AuroraSemanticTone? tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.subtle,
+      padding: const EdgeInsets.all(AuroraSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: role.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.sm),
+              border: Border.all(color: role.border),
+            ),
+            child: Icon(icon, color: role.foreground, size: AuroraIconSize.md),
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          Semantics(
+            header: true,
+            child: Text(title, style: v3.typography.title),
+          ),
+          const SizedBox(height: AuroraSpace.xxs),
+          Text(message, style: v3.typography.body),
+          if (action != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            action!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Actionable, live-region error state with semantic crimson framing.
+class AuroraV3ErrorState extends StatelessWidget {
+  const AuroraV3ErrorState({
+    super.key,
+    required this.title,
+    required this.message,
+    this.retryLabel,
+    this.onRetry,
+  });
+
+  final String title;
+  final String message;
+  final String? retryLabel;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.tinted,
+        tone: v3.mistake,
+        padding: const EdgeInsets.all(AuroraSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.cloud_off_rounded,
+                  color: v3.mistake.foreground,
+                  size: AuroraIconSize.md,
+                ),
+                const SizedBox(width: AuroraSpace.xs),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: v3.typography.title.copyWith(
+                      color: v3.mistake.foreground,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AuroraSpace.xs),
+            Text(
+              message,
+              style: v3.typography.body.copyWith(color: v3.textPrimary),
+            ),
+            if (onRetry != null && retryLabel != null) ...[
+              const SizedBox(height: AuroraSpace.md),
+              AuroraAnimatedButton(
+                label: retryLabel!,
+                icon: Icons.refresh_rounded,
+                style: AuroraAnimatedButtonStyle.secondary,
+                onPressed: onRetry,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 16. Loading Skeletons
+// ============================================================================
+
+/// Structured card loading skeleton preserving layout rhythm without visual jumps.
+class AuroraCardSkeleton extends StatelessWidget {
+  const AuroraCardSkeleton({super.key, this.lines = 3, this.label = 'Loading'});
+
+  final int lines;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      label: label,
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.outlined,
+        padding: const EdgeInsets.all(AuroraSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AuroraShimmerSkeleton(width: 110, height: 14),
+            const SizedBox(height: AuroraSpace.sm),
+            const AuroraShimmerSkeleton(width: 220, height: 22),
+            for (var i = 0; i < lines; i++) ...[
+              const SizedBox(height: AuroraSpace.xs),
+              AuroraShimmerSkeleton(
+                width: i == lines - 1 ? 160 : double.infinity,
+                height: 14,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 17. Achievement Card
+// ============================================================================
+
+/// Honest milestone / achievement card backed strictly by real learner activity.
+class AuroraAchievementCard extends StatelessWidget {
+  const AuroraAchievementCard({
+    super.key,
+    required this.title,
+    required this.metric,
+    required this.subtitle,
+    required this.icon,
+    this.celebrate = false,
+    this.tone,
+    this.onTap,
+  });
+
+  final String title;
+  final String metric;
+  final String subtitle;
+  final IconData icon;
+  final bool celebrate;
+  final AuroraSemanticTone? tone;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.mastery;
+    return AuroraSuccessPulse(
+      celebrate: celebrate,
+      color: role.accent,
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.tinted,
+        tone: role,
+        padding: const EdgeInsets.all(AuroraSpace.md),
+        onTap: onTap,
+        semanticLabel: '$title: $metric. $subtitle',
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: v3.surface,
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                border: Border.all(color: role.border),
+              ),
+              child: Icon(
+                icon,
+                color: role.foreground,
+                size: AuroraIconSize.md,
+              ),
+            ),
+            const SizedBox(width: AuroraSpace.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: v3.typography.caption.copyWith(
+                      color: role.foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    metric,
+                    style: v3.typography.numeric.copyWith(
+                      color: v3.textPrimary,
+                    ),
+                  ),
+                  Text(subtitle, style: v3.typography.caption),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 18. Chart Container
+// ============================================================================
+
+/// Clean analytical container for bars or sparklines with accessible summary text.
+class AuroraChartContainer extends StatelessWidget {
+  const AuroraChartContainer({
+    super.key,
+    required this.title,
+    required this.summary,
+    required this.values,
+    required this.labels,
+    this.accentColor,
+    this.trailing,
+  });
+
+  final String title;
+  final String summary;
+  final List<double> values;
+  final List<String> labels;
+  final Color? accentColor;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final barColor = accentColor ?? v3.learningProgress.accent;
+    return Semantics(
+      container: true,
+      label: '$title. $summary',
+      excludeSemantics: true,
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.outlined,
+        padding: const EdgeInsets.all(AuroraSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: v3.typography.title),
+                      const SizedBox(height: 2),
+                      Text(summary, style: v3.typography.caption),
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: AuroraSpace.md),
+            SizedBox(
+              height: 112,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _V3BarChartPainter(
+                  values: values,
+                  barColor: barColor,
+                  peakColor: v3.mastery.accent,
+                  gridColor: v3.divider,
+                ),
+              ),
+            ),
+            if (labels.isNotEmpty) ...[
+              const SizedBox(height: AuroraSpace.xs),
+              Row(
+                children: [
+                  for (final label in labels)
+                    Expanded(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: v3.typography.caption.copyWith(fontSize: 11),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _V3BarChartPainter extends CustomPainter {
+  const _V3BarChartPainter({
+    required this.values,
+    required this.barColor,
+    required this.peakColor,
+    required this.gridColor,
+  });
+
+  final List<double> values;
+  final Color barColor;
+  final Color peakColor;
+  final Color gridColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+    final maxVal = values.reduce(math.max).clamp(1e-6, double.infinity);
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 2; i++) {
+      final y = size.height * i / 2;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    final slot = size.width / values.length;
+    final barWidth = (slot * 0.44).clamp(6.0, 28.0);
+    for (var i = 0; i < values.length; i++) {
+      final ratio = (values[i] / maxVal).clamp(0.0, 1.0);
+      final h = math.max(4.0, size.height * ratio);
+      final x = slot * i + (slot - barWidth) / 2;
+      final isLatest = i == values.length - 1;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, size.height - h, barWidth, h),
+          const Radius.circular(6),
+        ),
+        Paint()..color = isLatest ? peakColor : barColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_V3BarChartPainter old) =>
+      old.values != values ||
+      old.barColor != barColor ||
+      old.peakColor != peakColor ||
+      old.gridColor != gridColor;
+}
+
+// ============================================================================
+// 19. Reusable Future Interactive Learning Pattern (Labs, Playgrounds, Graphs)
+// ============================================================================
+
+enum AuroraLabKind { scienceLab, mathPlayground, knowledgeGraph }
+
+/// Reusable visual pattern reserved for future interactive learning modules
+/// (Science Laboratories, Mathematical Playgrounds, and Knowledge Graphs).
+/// Kept purely as a design-system primitive until backed by real modules.
+class AuroraLabPatternCard extends StatelessWidget {
+  const AuroraLabPatternCard({
+    super.key,
+    required this.kind,
+    required this.title,
+    required this.description,
+    required this.badgeLabel,
+    this.onTap,
+  });
+
+  final AuroraLabKind kind;
+  final String title;
+  final String description;
+  final String badgeLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final (icon, tone) = switch (kind) {
+      AuroraLabKind.scienceLab => (Icons.science_outlined, v3.simulation),
+      AuroraLabKind.mathPlayground => (Icons.functions_rounded, v3.aiContent),
+      AuroraLabKind.knowledgeGraph => (Icons.hub_outlined, v3.verifiedEvidence),
+    };
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.tinted,
+      tone: tone,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      onTap: onTap,
+      semanticLabel: '$title. $description',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: v3.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.sm),
+              border: Border.all(color: tone.border),
+            ),
+            child: Icon(icon, color: tone.foreground, size: AuroraIconSize.md),
+          ),
+          const SizedBox(width: AuroraSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AuroraBadge(label: badgeLabel, tone: tone),
+                const SizedBox(height: AuroraSpace.xs),
+                Text(title, style: v3.typography.title),
+                const SizedBox(height: 2),
+                Text(description, style: v3.typography.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Section Header for Aurora 3.0 Screens
+// ============================================================================
+
+/// Clean editorial section heading with optional overline and trailing action.
+class AuroraV3SectionHeader extends StatelessWidget {
+  const AuroraV3SectionHeader({
+    super.key,
+    required this.title,
+    this.overline,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? overline;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (overline != null) ...[
+          Text(overline!, style: v3.typography.overline),
+          const SizedBox(height: 2),
+        ],
+        Text(title, style: v3.typography.titleLarge),
+      ],
+    );
+    final action = actionLabel != null && onAction != null
+        ? TextButton(
+            onPressed: () {
+              AuroraHaptics.trigger(AuroraHapticKind.selection);
+              onAction!();
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: v3.actionText,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AuroraSpace.xs,
+                vertical: AuroraSpace.xs,
+              ),
+              minimumSize: const Size(48, 40),
+            ),
+            child: Text(
+              actionLabel!,
+              style: v3.typography.label.copyWith(color: v3.actionText),
+            ),
+          )
+        : null;
+    if (action == null) {
+      return Semantics(header: true, child: heading);
+    }
+    if (auroraLargeText(context)) {
+      return Semantics(
+        header: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [heading, action],
+        ),
+      );
+    }
+    return Semantics(
+      header: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: heading),
+          const SizedBox(width: AuroraSpace.xs),
+          Flexible(flex: 0, child: action),
+        ],
+      ),
+    );
+  }
+}
