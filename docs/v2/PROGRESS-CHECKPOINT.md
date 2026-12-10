@@ -1,12 +1,12 @@
 # Adhyay AI v2 progress checkpoint
 
-Updated 10 December 2026, after N-01 (NCTB corpus and semantic indexing) on `feature/n01-nctb-corpus`, which builds on H-01. Start here when resuming, whether you are Claude or Codex.
+Updated 10 December 2026, after N-01B (NCTB library, Qdrant server, retrieval performance) on `feature/n01-nctb-corpus`, which builds on H-01. Start here when resuming, whether you are Claude or Codex.
 
 ## Where things are
 
 - **Worktree:** `/Volumes/ssd(mac)2/Adhaya AI/Adhyay-AI-v2`, branch `feature/adhyay-ai-v2-nctb-learning-platform` (local; not pushed). The Git store is shared with `/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-publish`.
 - **RC3 instructor demo:** `~/Adhyay-AI-Instructor-Demo` stays pinned to `0772315` (ports 8016/9199). Never start, stop, migrate or repoint it for v2 work.
-- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0018` (N-01: grant `basis`).
+- **F-01:** `6640350`. **F-02:** see the [final report](f02/PHASE-F02-FINAL-REPORT.md). **Database head:** `0019` (N-01B: learner library).
 - **NCTB:** default-deny. Zero NCTB revisions have serving, indexing or AI permission. The coverage registry is metadata, not a grant. Nothing has been imported, indexed or sent.
 
 ## F-02 state
@@ -147,6 +147,39 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - Embedded Qdrant: 4.4 s per search, 20 users p95 99.7 s, 0 errors, 0 leaks. **A Qdrant server is needed before multi-user serving.**
 
 **Verified:** backend 1,041 passed; Flutter 731 passed, 4 skipped.
+
+## N-01B NCTB library and retrieval performance (10 Dec 2026, same branch)
+
+**Content policy** (`services/api/content_policy.py`, the one place for content-use decisions):
+- An official book is processed once and opened to a learner only when their library holds that exact file. The app downloads it from NCTB's own share (`drive.egovcloud.gov.bd/.../download`), checks the SHA-256 and registers it, or matches a PDF the learner imports by hash (only the hash is sent).
+- The official PDF itself always comes from NCTB, never from this API.
+- Recorded grants still govern everything else: external AI, SMS/USSD, redistribution, and showing a book to someone who does not hold it.
+
+**Library** (database `adhyay_n01_library`; blobs in `Adhyay-Workspace/n01-library/blobs`):
+- 160 of 162 files imported: 24,338 pages, 89,384 blocks (65,116 quotable), 1,311 chapters.
+- 2 files are refused by the PDF safety check (`/AcroForm`): Class 6 Sanskrit and Class 9–10 History & World Civilization. They stay links.
+- Quotable blocks are being embedded into the Qdrant server collection `n01-corpus-…` (started 10 Dec, about 3 h on the Apple GPU). A re-run of the same command resumes: stored points are skipped. Then run it with `--verify`.
+- Commands: `scripts/n01_library_chunks.py` (export), then `services.ingestion.corpus_index --chunks …/library-chunks.jsonl --qdrant-url http://127.0.0.1:6333 --database-url postgresql+psycopg:///adhyay_n01_library --device mps`.
+
+**Qdrant server:**
+- `qdrant/qdrant:v1.20.0` (arm64, pinned by digest), container `adhyay-qdrant`, volume `adhyay-qdrant`, bound to 127.0.0.1:6333/6334, telemetry off.
+- Collections: `n01-corpus-…` (library) and `n01-fixture-…` (65,648-chunk scale fixture, evaluation only).
+
+**Retrieval** (`corpus_retrieval.py`):
+- Qdrant dense + BM25 candidates feed the app's ranking, with the six reranked passages taken in RRF order.
+- `SharedCorpusIndex` reuses stored vectors in the app (`ADHYAY_CORPUS_QDRANT_URL`).
+- One GPU lock; batched embedding and rerank passes; float16 reranker on the GPU.
+
+**Measured** on the fixture, app path, holdout, with Banglish recovery ([results](nctb/n01-eval-server.json)):
+- R@1 EN 0.946, BN 0.919, Banglish 0.622 (0.054 without recovery).
+- Correct-page answers 94.6%; citation validity 100%.
+- 0 restricted hits, 0 leaks.
+- Single learner p50 0.30 s.
+- 20 learners: classroom burst p95 **6.2 s**; sustained, no pause p95 **7.9 s**. Search p95 under 0.1 s; the reranker on the GPU is the limit.
+
+**Not done:**
+- Server-side processing of arbitrary uploaded PDFs: the server parser is for approved local PDFs only, and needs a sandbox first.
+- Arabic OCR: Tesseract configurations tested were no better (54.2 vs 52.5/44.5); a different OCR engine is needed.
 
 ## How to run things (disposable, never the instructor stack)
 
