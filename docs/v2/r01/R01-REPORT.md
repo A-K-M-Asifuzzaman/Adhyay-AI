@@ -10,7 +10,7 @@ The reasoning core works:
 
 Still missing for a pass:
 - learning-mode behaviour;
-- the 20-learner GPU benchmark, deferred while the library embeds;
+- latency at 20 learners: p95 9.3 s burst, 12.0 s sustained with multi-part questions (target 6 s; met at 10 learners);
 - Banglish multi-part retrieval;
 - false-premise labelling (64% on the consumed F-02 holdout).
 
@@ -116,9 +116,24 @@ Most of those items are false premises, where a correction with the contradictin
 
 Decomposed questions cost one retrieval round per part, at most 3. Single questions keep the fast path. Peak memory 3.6 GB.
 
-**Not measured:** the serving 20-learner benchmark (GPU reranker). It is deferred until the library embedding finishes, so as not to compete with it.
-- The N-01B figures (burst p95 6.2 s, sustained 7.9 s) are for single-part questions.
-- Multi-part questions add rerank work, so a re-run is required before claiming the 6 s target.
+**Serving load (run after the library embedding finished):** app retrieval path, Qdrant server, 65,648-chunk fixture, query embedder on CPU, reranker on MPS (as in N-01B). `scripts/eval/n01_corpus_eval.py --pool`:
+- [load-r01-pool.json](load-r01-pool.json): the R-01 suite's 86 answerable non-follow-up questions, 42 decomposing into 2–3 parts.
+- [load-f02-pool.json](load-f02-pool.json): N-01B's single-part F-02 pool, 16 of 189 now decomposing.
+
+p95 in seconds (p50 in brackets). Target: p95 ≤ 6 s at 20 learners.
+
+| Learners | R-01 pool, burst | R-01 pool, sustained | F-02 pool, burst | F-02 pool, sustained | N-01B (F-02), burst | N-01B (F-02), sustained |
+|---|---|---|---|---|---|---|
+| 1 | 0.74 (0.52) | 1.21 (0.53) | 0.61 (0.38) | 0.69 (0.35) | 0.57 (0.40) | 0.81 (0.34) |
+| 5 | 2.04 (1.76) | 2.98 (1.82) | 2.07 (1.35) | 2.19 (1.25) | 1.83 (1.17) | 1.96 (1.08) |
+| 10 | 4.61 (2.92) | 5.86 (3.19) | 3.89 (2.26) | 4.46 (2.13) | 4.23 (2.44) | 3.81 (2.00) |
+| 20 | **9.30** (5.79) | **11.98** (5.89) | 6.80 (4.34) | 10.13 (3.91) | 6.20 (4.01) | 7.87 (3.95) |
+
+- **The 6 s target is not met at 20 learners.** It is met at 10 (R-01 pool p95 4.6 s burst, 5.9 s sustained).
+- Medians on the F-02 pool are unchanged from N-01B. The tail grew because decomposed questions rerank up to three times on the one GPU.
+- 0 errors and 0 scope leaks in all 1,440 load requests. The isolation checks pass, the restricted copy is never returned, and citation validity is 100%.
+- Fixture holdout R@1 0.838 (N-01B 0.829): EN 0.946, BN 0.919, Banglish 0.649.
+- Next levers, not attempted here: one batched rerank per question across its parts, or a cap on parts under load.
 
 ## Not done in R-01
 

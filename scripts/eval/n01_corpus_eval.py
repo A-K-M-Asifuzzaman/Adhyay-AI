@@ -66,6 +66,16 @@ def questions():
     return out
 
 
+def load_pool(name):
+    """Question texts for the load tests: the F-02 answerable sets (single-part), or the frozen
+    R-01 suite's answerable non-follow-up questions (about half multi-part or comparison)."""
+    if name == "f02":
+        return [q["q"] for q in questions() if q["gold"]]
+    with open("docs/v2/r01/questions-v1.tsv") as f:
+        rows = csv.DictReader(f, delimiter="\t")
+        return [r["question"] for r in rows if r["expect"] != "abstain" and not r["follow_up_of"]]
+
+
 def pct(xs, p):
     xs = sorted(xs)
     return round(xs[min(len(xs) - 1, math.ceil(p / 100 * len(xs)) - 1)], 1) if xs else None
@@ -177,8 +187,7 @@ async def isolation(e: Engine):
     }
 
 
-async def load(e: Engine, users: int, per_user: int):
-    pool = [q for q in questions() if q["gold"]]
+async def load(e: Engine, users: int, per_user: int, pool):
     en_only = e.permitted - {sha(BOOK["bn"][0])}
     lat, search, errors, leaks = [], [], 0, 0
 
@@ -188,7 +197,7 @@ async def load(e: Engine, users: int, per_user: int):
         allowed = en_only if u % 2 else e.permitted  # odd users may not use the Bangla book
         for _ in range(per_user):
             try:
-                r = await e.ask(rng.choice(pool)["q"], allowed)
+                r = await e.ask(rng.choice(pool), allowed)
                 lat.append(r["ms"]["total"])
                 search.append(r["ms"]["search"])
                 leaks += bool(r["shas"] - allowed)
@@ -204,14 +213,13 @@ async def load(e: Engine, users: int, per_user: int):
             "max_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)}  # fmt: skip
 
 
-async def burst(e: Engine, users: int, rounds: int):
+async def burst(e: Engine, users: int, rounds: int, pool):
     """F-02's classroom definition: every learner asks one question at the same moment
     (different questions), repeated `rounds` times; the sustained test above has no pause."""
-    pool = [q for q in questions() if q["gold"]]
     lat, errors, leaks = [], 0, 0
     rng = random.Random(users)
     for _ in range(rounds):
-        asks = [rng.choice(pool)["q"] for _ in range(users)]
+        asks = [rng.choice(pool) for _ in range(users)]
         results = await asyncio.gather(
             *(e.ask(q, e.permitted) for q in asks), return_exceptions=True
         )
@@ -239,8 +247,10 @@ async def run(a):
     }
     if a.load:
         sizes = list(map(int, a.load.split(",")))
-        out["load"] = [await load(e, n, a.per_user) for n in sizes]
-        out["burst"] = [await burst(e, n, 5) for n in sizes]
+        pool = load_pool(a.pool)
+        out["load_pool"] = {"name": a.pool, "questions": len(pool)}
+        out["load"] = [await load(e, n, a.per_user, pool) for n in sizes]
+        out["burst"] = [await burst(e, n, 5, pool) for n in sizes]
     out["max_rss_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
     out["device"] = {"query_embedder": a.device, "reranker": e.reranker.device}
     e.client.close()
@@ -258,6 +268,7 @@ def main():
     p.add_argument("--device", default="cpu", choices=("cpu", "mps"))
     p.add_argument("--load", help="comma-separated user counts, e.g. 1,5,10,20")
     p.add_argument("--per-user", type=int, default=10)
+    p.add_argument("--pool", default="f02", choices=("f02", "r01"), help="load-test questions")
     a = p.parse_args()
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     result = asyncio.run(run(a))

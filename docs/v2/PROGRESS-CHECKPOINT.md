@@ -167,7 +167,7 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 
 **Open:**
 - Learning modes (only `explain` exists).
-- 20-learner GPU benchmark with multi-part questions (deferred until the library embedding ends).
+- 20-learner latency with multi-part questions: p95 9.3 s burst, 12.0 s sustained (target 6 s, met at 10 learners); medians unchanged, the tail is decomposed questions reranking up to 3 times. Library index embedded and verified (65,116 points, N-01 `e9a5ae5`).
 - Banglish (62.5%).
 - Unlabelled false premises (13/45 on the F-02 holdout).
 
