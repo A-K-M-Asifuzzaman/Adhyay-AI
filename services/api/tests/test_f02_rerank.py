@@ -328,3 +328,27 @@ def test_identical_pairs_are_scored_once_and_shared(tmp_path):
     same, again, retried = asyncio.run(main())
     assert all(s == [2.0, 3.0] for s in same) and again == [3.0, 2.0, 4.0] and retried == [2.0]
     assert scored == [("why", "aa"), ("why", "bbb"), ("why", "cccc"), ("other", "dd")]
+
+
+@pytest.mark.parametrize("cap", [0, 1, 2])
+def test_score_reuse_at_capacity_never_loses_a_requests_own_pairs(tmp_path, cap):
+    """A full cache evicts its oldest pairs, which may be this request's own cached pairs:
+    the request still gets every score (and with cap 0 nothing is reused)."""
+    import asyncio
+
+    from services.api.cross_encoder import LocalCrossEncoder
+
+    snap = tmp_path / ("c" * 40)
+    snap.mkdir()
+    (snap / "model.safetensors").write_bytes(b"x")
+    enc = LocalCrossEncoder(snap)
+    enc.cache_pairs = cap
+    enc._run_pairs = lambda queries, passages: [float(len(p)) for p in passages]
+
+    async def main():
+        first = await enc.score("q", ["aa", "bbb"])
+        second = await enc.score("q", ["aa", "cccc", "bbb"])
+        return first, second
+
+    assert asyncio.run(main()) == ([2.0, 3.0], [2.0, 4.0, 3.0])
+    assert len(enc._known) <= cap

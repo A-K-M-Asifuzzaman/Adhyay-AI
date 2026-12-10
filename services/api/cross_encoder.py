@@ -124,9 +124,9 @@ class LocalCrossEncoder:
             pending.add_done_callback(forget)
             for i, k in enumerate(keys):
                 known[k] = (pending, i)
-            while len(known) > self.cache_pairs:
-                known.pop(next(iter(known)))  # oldest first
-        refs = [known[(query, p)] for p in passages]  # held: later evictions cannot lose them
+        refs = [known[(query, p)] for p in passages]  # held before any eviction can drop them
+        while len(known) > self.cache_pairs:
+            known.pop(next(iter(known)))  # oldest first
         futures = {f for f, _ in refs}
         for f in futures:
             self._waiters[f] = self._waiters.get(f, 0) + 1

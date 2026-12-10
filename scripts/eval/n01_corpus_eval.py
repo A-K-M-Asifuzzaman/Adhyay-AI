@@ -96,6 +96,8 @@ class Engine:
         )
         self.embedder = LocalQwenEmbedder(a.model_path, a.device)
         self.reranker = LocalCrossEncoder(a.reranker_path)
+        if getattr(a, "no_score_reuse", False):  # cold: no pair is ever scored from the cache
+            self.reranker.cache_pairs = 0
         self.text, self.page = {}, {}
         with open(a.fixture) as f:
             for line in f:
@@ -248,7 +250,8 @@ async def run(a):
     if a.load:
         sizes = list(map(int, a.load.split(",")))
         pool = load_pool(a.pool)
-        out["load_pool"] = {"name": a.pool, "questions": len(pool)}
+        out["load_pool"] = {"name": a.pool, "questions": len(pool),
+                            "score_reuse": not a.no_score_reuse}  # fmt: skip
         out["load"] = [await load(e, n, a.per_user, pool) for n in sizes]
         out["burst"] = [await burst(e, n, 5, pool) for n in sizes]
     out["max_rss_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
@@ -269,6 +272,7 @@ def main():
     p.add_argument("--load", help="comma-separated user counts, e.g. 1,5,10,20")
     p.add_argument("--per-user", type=int, default=10)
     p.add_argument("--pool", default="f02", choices=("f02", "r01"), help="load-test questions")
+    p.add_argument("--no-score-reuse", action="store_true", help="disable shared rerank scores")
     a = p.parse_args()
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     result = asyncio.run(run(a))
