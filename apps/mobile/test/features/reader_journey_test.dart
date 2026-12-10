@@ -2,6 +2,7 @@
 import 'package:adhyay/app/theme/palette.dart';
 import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/content/models.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 import 'package:adhyay/features/reader/presentation/reader_screen.dart';
 import 'package:adhyay/features/reader/presentation/source_page_screen.dart';
 import 'package:adhyay/features/tutor/data/tutor_repository.dart';
@@ -37,7 +38,14 @@ Iterable<TextSpan> _spans(InlineSpan span) sync* {
 
 Future<void> tapNav(WidgetTester tester, String label) async {
   await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+    find
+        .descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is AuroraV3NavigationBar || w is AuroraV3NavigationRail,
+          ),
+          matching: find.text(label),
+        )
+        .first,
   );
   await tester.pumpAndSettle();
 }
