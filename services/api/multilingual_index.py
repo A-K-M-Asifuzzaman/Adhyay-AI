@@ -1,17 +1,69 @@
 """Versioned offline Qdrant index. The caller supplies current, authorized source spans."""
 
 import asyncio
+import collections
 import hashlib
 import json
 import math
 import re
+import threading
 from collections.abc import Sequence
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from qdrant_client import QdrantClient, models
 
 from services.api.retrieval import Doc, point_id
+
+# One Apple GPU command queue per process: two models encoding on it from different threads
+# abort the process (Metal: "a command encoder is already encoding"). Every local model takes
+# this lock while it runs on a GPU; CPU work does not.
+GPU = threading.Lock()
+
+
+def on_gpu(device: str):
+    return GPU if device != "cpu" else nullcontext()
+
+
+class PassBatcher:
+    """One model, many concurrent callers. Calls that arrive while a pass runs wait and share
+    the next pass, up to `cap` items; an idle model starts at once, so a lone caller never
+    waits. Each caller gets exactly its own results, in order. A cancelled caller's items
+    still run with their pass (the model is never left mid-batch); only the result is
+    dropped. A failed pass fails only its own callers. `run` maps a list of items to one
+    result per item, in a worker thread."""
+
+    def __init__(self, run, cap: int):
+        self.run, self.cap = run, cap
+        self.waiting: collections.deque = collections.deque()
+        self.worker: asyncio.Task | None = None
+
+    async def __call__(self, items: list):
+        done = asyncio.get_running_loop().create_future()
+        self.waiting.append((items, done))
+        if self.worker is None or self.worker.done():
+            self.worker = asyncio.create_task(self._drain())
+        return await done
+
+    async def _drain(self) -> None:
+        while self.waiting:
+            batch, size = [], 0
+            while self.waiting and (not batch or size + len(self.waiting[0][0]) <= self.cap):
+                batch.append(self.waiting.popleft())
+                size += len(batch[-1][0])
+            try:
+                results = await asyncio.to_thread(self.run, [x for items, _ in batch for x in items])
+            except Exception as exc:  # noqa: BLE001  (each caller of this pass gets it)
+                for _, done in batch:
+                    if not done.done():
+                        done.set_exception(exc)
+                continue
+            start = 0
+            for items, done in batch:
+                if not done.done():
+                    done.set_result(results[start : start + len(items)])
+                start += len(items)
 
 
 @dataclass(frozen=True)
@@ -142,9 +194,15 @@ class LocalQwenEmbedder:
             raise ValueError("Use a pinned, locally installed Qwen safetensors snapshot")
         self.spec = EmbeddingSpec(self.model, path.name, self.dimensions, "last-token-512-edu-v1")
         self._model = self._tokenizer = None
-        self._lock = asyncio.Lock()
+        # Concurrent learners' questions are embedded together (about 16 ms a question in a
+        # pass of 20 against 31 ms alone, Apple GPU, N-01B).
+        self._batch = PassBatcher(lambda texts: self._run(texts), cap=32)
 
     def _run(self, texts):
+        with on_gpu(self.device):
+            return self._run_on_device(texts)
+
+    def _run_on_device(self, texts):
         import torch
         from transformers import AutoModel, AutoTokenizer
 
@@ -178,14 +236,7 @@ class LocalQwenEmbedder:
         return out
 
     async def embed(self, texts):
-        # Serialize the model even if the calling coroutine is cancelled during inference.
-        async with self._lock:
-            work = asyncio.create_task(asyncio.to_thread(self._run, texts))
-            try:
-                return await asyncio.shield(work)
-            except asyncio.CancelledError:
-                await work
-                raise
+        return await self._batch(list(texts)) if texts else []
 
     async def embed_queries(self, texts):
         return await self.embed([self.query_prefix + text for text in texts])

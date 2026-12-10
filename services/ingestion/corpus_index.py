@@ -2,11 +2,13 @@
 vectors and sparse BM25 terms per chunk, fused by RRF, filtered at query time to the exact
 book files the request may use *now*.
 
-    python -m services.ingestion.corpus_index --chunks FILE --qdrant-path DIR --model-path QWEN
-        [--database-url URL] [--device mps] [--limit N] [--verify]
+    python -m services.ingestion.corpus_index --chunks FILE (--qdrant-url URL | --qdrant-path DIR)
+        --model-path QWEN [--database-url URL] [--device mps] [--limit N] [--verify]
+        [--copy-from DIR]
 
 Indexing (rights): chunks carrying an official NCTB link are indexed only with --database-url,
-and only for files with a current `local_processing` grant (index.select_chunks). Generated
+and only for files with a basis for local processing (index.select_chunks: a current grant, or a
+file imported for the learners who hold it, content_policy). Generated
 fixture chunks need no grant. Nothing leaves the machine: the embedder is the pinned local
 snapshot and anything external is refused.
 
@@ -43,8 +45,21 @@ EXTRA = ("subject_family", "versions", "chapter", "section", "ocr_confidence", "
 RETRIES = 3
 
 
+def connect(a):
+    """The Qdrant server when --qdrant-url is given (payload indexes, HNSW, concurrent
+    queries), else the embedded file store at --qdrant-path (tests and small runs)."""
+    from qdrant_client import QdrantClient
+
+    if getattr(a, "qdrant_url", None):
+        return QdrantClient(url=a.qdrant_url, prefer_grpc=True, timeout=120)
+    return QdrantClient(path=str(a.qdrant_path))
+
+
+PREFIX = "n01-corpus-"  # the served library; test fixtures use their own prefix (--prefix)
+
+
 def collection_for(spec) -> str:
-    return "n01-corpus-" + spec.collection.removeprefix("f02-")
+    return PREFIX + spec.collection.removeprefix("f02-")
 
 
 def terms(text: str) -> collections.Counter:
@@ -95,13 +110,13 @@ def open_collection(client, spec, avgdl: float) -> float:
             sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)},
             metadata=meta | {"bm25": {"k1": K1, "b": B, "avgdl": avgdl}},
         )
-        for field, kind in (
-            ("source_sha256", "keyword"),
-            ("grade", "keyword"),
-            ("subject_family", "keyword"),
-            ("token", "keyword"),
-        ):
-            client.create_payload_index(name, field, kind)  # fmt: skip
+        # Every query filters on the permitted files: index that field as the tenant key, so
+        # the server keeps each file's points together and plans filtered search from it.
+        client.create_payload_index(
+            name, "source_sha256", models.KeywordIndexParams(type="keyword", is_tenant=True)
+        )
+        for field in ("grade", "subject_family", "token"):
+            client.create_payload_index(name, field, "keyword")
     info = client.get_collection(name).config
     stored = info.metadata or {}
     dense = info.params.vectors.get("dense") if isinstance(info.params.vectors, dict) else None
@@ -138,15 +153,15 @@ async def embed_with_retry(embedder, texts, dim: int):
 
 
 async def index(a, embedder, client=None) -> dict:
-    from qdrant_client import QdrantClient, models
+    from qdrant_client import models
 
     if getattr(embedder, "external", False):
         raise SystemExit("the corpus index uses the local embedder only")
     spec = embedder.spec
     chunks, unauthorized = select_chunks(a, "local")
-    authorization = "local_processing_grant" if getattr(a, "database_url", None) else "fixture"
+    authorization = "content_policy" if getattr(a, "database_url", None) else "fixture"
     own = client is None
-    client = client or QdrantClient(path=str(a.qdrant_path))
+    client = client or connect(a)
     lengths = [sum(terms(c["text"]).values()) for c in chunks] or [1]
     avgdl = open_collection(client, spec, sum(lengths) / len(lengths))
     name = collection_for(spec)
@@ -205,6 +220,25 @@ async def index(a, embedder, client=None) -> dict:
     return result
 
 
+def permitted(allowed, grade=None, subject=None):
+    """The filter every query carries: only the files permitted now, then the scope."""
+    from qdrant_client import models
+
+    must = [models.FieldCondition(key="source_sha256", match=models.MatchAny(any=sorted(allowed)))]
+    for key, value in (("grade", grade), ("subject_family", subject)):
+        if value is not None:
+            must.append(models.FieldCondition(key=key, match=models.MatchValue(value=value)))
+    return models.Filter(must=must)
+
+
+def _checked(hits, allowed):
+    return [
+        (h.payload["chunk_id"], h.score, h.payload)
+        for h in hits
+        if h.payload.get("source_sha256") in allowed
+    ]
+
+
 def search(client, embedder_vector, question: str, spec, allowed: set[str], *, grade=None,
            subject=None, limit: int = 10, depth: int = 50) -> list[tuple[str, float, dict]]:  # fmt: skip
     """Hybrid search over the files in `allowed` (SHA-256s permitted for this request now).
@@ -214,14 +248,7 @@ def search(client, embedder_vector, question: str, spec, allowed: set[str], *, g
 
     if not allowed:
         return []
-    must = [models.FieldCondition(key="source_sha256", match=models.MatchAny(any=sorted(allowed)))]
-    if grade is not None:
-        must.append(models.FieldCondition(key="grade", match=models.MatchValue(value=grade)))
-    if subject is not None:
-        must.append(
-            models.FieldCondition(key="subject_family", match=models.MatchValue(value=subject))
-        )
-    flt = models.Filter(must=must)
+    flt = permitted(allowed, grade, subject)
     hits = client.query_points(
         collection_for(spec),
         prefetch=[
@@ -232,22 +259,37 @@ def search(client, embedder_vector, question: str, spec, allowed: set[str], *, g
         limit=limit,
         with_payload=True,
     ).points
-    return [
-        (h.payload["chunk_id"], h.score, h.payload)
-        for h in hits
-        if h.payload.get("source_sha256") in allowed
-    ]
+    return _checked(hits, allowed)
+
+
+def candidates(client, embedder_vector, question: str, spec, allowed: set[str], *, grade=None,
+               subject=None, depth: int = 20):  # fmt: skip
+    """The dense (cosine) and BM25 top `depth`, separately and with their scores, in one
+    round trip: the app's ranker fuses and gates them itself. Same fail-closed rules."""
+    from qdrant_client import models
+
+    if not allowed:
+        return [], []
+    flt = permitted(allowed, grade, subject)
+    dense, sparse = client.query_batch_points(
+        collection_for(spec),
+        [
+            models.QueryRequest(query=embedder_vector, using="dense", filter=flt, limit=depth,
+                                with_payload=True),
+            models.QueryRequest(query=query_sparse(question), using="bm25", filter=flt,
+                                limit=depth, with_payload=True),
+        ],
+    )  # fmt: skip
+    return _checked(dense.points, allowed), _checked(sparse.points, allowed)
 
 
 def verify(a, spec, client=None) -> dict:
     """Every selected chunk present once with its current payload and a valid vector."""
-    from qdrant_client import QdrantClient
-
     chunks, _ = select_chunks(a, "local")
-    authorization = "local_processing_grant" if getattr(a, "database_url", None) else "fixture"
+    authorization = "content_policy" if getattr(a, "database_url", None) else "fixture"
     expected = {point_id(Doc(c["id"], c["text"])): c for c in chunks}
     own = client is None
-    client = client or QdrantClient(path=str(a.qdrant_path))
+    client = client or connect(a)
     name = collection_for(spec)
     seen, stale, orphans, bad, offset = set(), 0, 0, 0, None
     while True:
@@ -272,19 +314,53 @@ def verify(a, spec, client=None) -> dict:
             "ok": not (missing or stale or orphans or bad)}  # fmt: skip
 
 
+def copy_points(source, target, spec) -> int:
+    """Move verified points (vectors, sparse terms, payload) from one store to another without
+    re-embedding; the target must have, or gets, the same embedding identity."""
+    from qdrant_client import models
+
+    name = collection_for(spec)
+    suffix = spec.collection.removeprefix("f02-")  # the source may use another prefix
+    origin = next(c.name for c in source.get_collections().collections if c.name.endswith(suffix))
+    stored = source.get_collection(origin).config.metadata or {}
+    open_collection(target, spec, float(stored["bm25"]["avgdl"]))
+    offset, moved = None, 0
+    while True:
+        pts, offset = source.scroll(origin, limit=512, offset=offset, with_payload=True,
+                                    with_vectors=True)  # fmt: skip
+        target.upsert(name, [models.PointStruct(id=p.id, vector=p.vector, payload=p.payload)
+                             for p in pts], wait=True)  # fmt: skip
+        moved += len(pts)
+        if offset is None:
+            return moved
+
+
 def main(argv=None) -> None:
     from services.api.multilingual_index import LocalQwenEmbedder
 
     p = argparse.ArgumentParser(prog="services.ingestion.corpus_index")
     p.add_argument("--chunks", type=Path, required=True)
-    p.add_argument("--qdrant-path", type=Path, required=True)
+    where = p.add_mutually_exclusive_group(required=True)
+    where.add_argument("--qdrant-path", type=Path)
+    where.add_argument("--qdrant-url", help="Qdrant server, e.g. http://127.0.0.1:6333")
+    p.add_argument("--copy-from", type=Path, help="embedded store to copy verified points from")
+    p.add_argument("--prefix", default=PREFIX, help="collection name prefix (fixtures: n01-fixture-)")
     p.add_argument("--model-path", type=Path, required=True)
     p.add_argument("--device", default="cpu", choices=("cpu", "mps"))
     p.add_argument("--database-url", help="index only books whose rights allow local processing")
     p.add_argument("--limit", type=int)
     p.add_argument("--verify", action="store_true")
     a = p.parse_args(argv)
+    globals()["PREFIX"] = a.prefix
     embedder = LocalQwenEmbedder(a.model_path, a.device)
+    if a.copy_from:
+        from qdrant_client import QdrantClient
+
+        source, target = QdrantClient(path=str(a.copy_from)), connect(a)
+        print(json.dumps({"copied": copy_points(source, target, embedder.spec)}))
+        source.close()
+        target.close()
+        a.verify = True
     result = verify(a, embedder.spec) if a.verify else asyncio.run(index(a, embedder))
     print(json.dumps(result, indent=1))
     if a.verify and not result["ok"]:

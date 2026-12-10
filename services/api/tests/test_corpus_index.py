@@ -31,6 +31,9 @@ class Fake:
         self.texts += texts
         return [self.vec(t) for t in texts]
 
+    async def embed_queries(self, texts):
+        return [self.vec(t) for t in texts]
+
 
 def chunk(book, i, text, **kw):
     return {"id": f"{book}-p{i}-c0", "text": text, "token": book, "edition": "fixture",
@@ -95,3 +98,62 @@ def test_identity_vectors_and_official_chunks_are_checked(tmp_path):
     nctb = [chunk("delta", 0, "x", egov_url="https://example.invalid/official")]
     with pytest.raises(SystemExit, match="local-processing right"):
         asyncio.run(ci.index(args(tmp_path, nctb), Fake(), QdrantClient(":memory:")))
+
+
+def test_the_app_reuses_shared_vectors_and_embeds_only_the_rest(tmp_path):
+    from services.api.corpus_retrieval import SharedCorpusIndex
+    from services.api.multilingual_index import SourceDocument, VersionedIndex
+    from services.api.retrieval import Doc
+
+    client, emb = QdrantClient(":memory:"), Fake()
+    asyncio.run(ci.index(args(tmp_path, CHUNKS[:3]), emb, client))
+    emb.texts.clear()
+    stored = [SourceDocument(Doc(c["id"], c["text"]), {}) for c in CHUNKS[:3]]
+    demo = SourceDocument(Doc("demo-p1-b0", "Rain falls from clouds."), {})
+    index = SharedCorpusIndex(client, SPEC, VersionedIndex(emb, SPEC))
+    asyncio.run(index.ensure([*stored, demo]))
+    assert emb.texts == ["Rain falls from clouds."]  # stored passages are not embedded again
+    hits = asyncio.run(index.search("Water evaporates and condenses, page 1.", [*stored, demo], 3))
+    assert hits[0][0] == "alpha-p1-c0" and {h[0] for h in hits} <= {
+        d.doc.id for d in [*stored, demo]
+    }
+    # Changed text is another point: it is embedded, never matched to the stale vector.
+    edited = SourceDocument(Doc("alpha-p1-c0", "Edited text."), {})
+    asyncio.run(index.ensure([edited]))
+    assert emb.texts[-1] == "Edited text."
+
+
+def test_corpus_retrieval_uses_only_the_permitted_files(tmp_path):
+    from services.api.corpus_retrieval import CorpusRetriever, vocabulary
+
+    client, emb = QdrantClient(":memory:"), Fake()
+    asyncio.run(ci.index(args(tmp_path, CHUNKS), emb, client))
+    text = {c["id"]: c["text"] for c in CHUNKS}
+    r = CorpusRetriever(
+        client, emb, lambda ids: {i: text[i] for i in ids}, vocabulary(text.values())
+    )
+    q = "Condensation turns water vapour into droplets"
+    assert asyncio.run(r.plan(q, set())).ranked == ()  # nothing permitted: nothing searched
+    beta = asyncio.run(r.plan(q, {"b" * 64}))
+    assert beta.ranked and all(c.startswith("beta") for c in beta.ranked)
+    alpha = asyncio.run(r.plan(q, {"a" * 64}))
+    assert alpha.ranked and not any(c.startswith("beta") for c in alpha.ranked)
+
+
+def test_a_retry_never_rescores_a_passage_for_the_same_question():
+    from services.api.corpus_retrieval import _Scores
+
+    class Counting:
+        def __init__(self):
+            self.seen = []
+
+        async def score(self, query, passages):
+            self.seen += [(query, p) for p in passages]
+            return [len(p) / 100 for p in passages]
+
+    inner = Counting()
+    s = _Scores(inner)
+    assert asyncio.run(s.score("q", ["aa", "bbb"])) == [0.02, 0.03]
+    assert asyncio.run(s.score("q", ["bbb", "c", "aa"])) == [0.03, 0.01, 0.02]
+    assert asyncio.run(s.score("other", ["aa"])) == [0.02]
+    assert inner.seen == [("q", "aa"), ("q", "bbb"), ("q", "c"), ("other", "aa")]

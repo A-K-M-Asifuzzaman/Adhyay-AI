@@ -1,7 +1,8 @@
-"""N-01: retrieval quality, latency and isolation on the full-scale fixture index. No network.
+"""N-01: retrieval quality, latency and isolation at full corpus size, on the app's retrieval
+path. No network beyond the local Qdrant server.
 
-    python -m scripts.eval.n01_corpus_eval --qdrant-path DIR --fixture FILE --model-path QWEN \
-        --reranker-path BGE --out FILE [--load 1,5,10,20]
+    python -m scripts.eval.n01_corpus_eval (--qdrant-url URL | --qdrant-path DIR) --fixture FILE \
+        --model-path QWEN --reranker-path BGE --out FILE [--device mps] [--load 1,5,10,20]
 
 The index is `services.ingestion.corpus_index` built from `scripts/n01_scale_fixture.py`: the
 58 self-authored pages (the only meaningful text), the same pages again as a never-permitted
@@ -9,11 +10,13 @@ The index is `services.ingestion.corpus_index` built from `scripts/n01_scale_fix
 questions are the F-02 trilingual sets, labelled against the self-authored pages:
 development = calibration + development, holdout = frozen + holdout2-4, reported apart and
 used to choose nothing. These numbers measure the engine at NCTB scale; they are not NCTB
-retrieval accuracy (no NCTB text is indexed).
+retrieval accuracy.
 
-Stack measured: Qwen3 dense + BM25 sparse, RRF-fused in Qdrant (depth 50), then the BGE
-reranker over the top 20. Banglish is scored as typed (the app's Bangla pivot is not applied
-here), so its numbers are a lower bound.
+Path measured: `services.api.corpus_retrieval.CorpusRetriever`, the app's library-scale
+retrieval: Qdrant dense and BM25 candidates (top 20 each, filtered to the permitted files),
+then `MultilingualRetriever.rank` (fusion, coverage, cross-encoder rerank of the top 6,
+answerability floor). Quality is measured twice: with the app's Banglish recovery (alternate
+query + Bangla-script pivot) and without it.
 """
 
 import argparse
@@ -24,13 +27,13 @@ import math
 import os
 import random
 import resource
-import subprocess
 import time
 from pathlib import Path
 
 from qdrant_client import QdrantClient
 
 from scripts.n01_scale_fixture import sha
+from services.api.corpus_retrieval import CorpusRetriever, vocabulary
 from services.api.cross_encoder import LocalCrossEncoder
 from services.api.multilingual_index import LocalQwenEmbedder
 from services.ingestion import corpus_index as ci
@@ -41,7 +44,7 @@ SETS = {
     "holdout": [("docs/v2/f02/questions.tsv", {"frozen"})]
     + [(f"docs/v2/f02/holdout{n}.tsv", None) for n in (2, 3, 4)],
 }
-RERANK_DEPTH, REJECT_FLOOR = 20, 0.3  # F-02's selected rerank floor (final-policy.json)
+LANGS = ("en", "bn", "banglish")
 
 
 def questions():
@@ -52,7 +55,7 @@ def questions():
                 for i, row in enumerate(csv.DictReader(f, delimiter="\t")):
                     if keep and row["split"] not in keep:
                         continue
-                    for lang in ("en", "bn", "banglish"):
+                    for lang in LANGS:
                         book = BOOK["en" if lang == "en" else "bn"][0]
                         pages = [] if row["pages"] == "-" else row["pages"].split(",")
                         out.append({
@@ -76,10 +79,13 @@ def ndcg(ranked, gold, k=10):
 
 class Engine:
     def __init__(self, a):
-        self.client = QdrantClient(path=str(a.qdrant_path))
+        self.client = (
+            QdrantClient(url=a.qdrant_url, prefer_grpc=True, timeout=120)
+            if a.qdrant_url
+            else QdrantClient(path=str(a.qdrant_path))
+        )
         self.embedder = LocalQwenEmbedder(a.model_path, a.device)
         self.reranker = LocalCrossEncoder(a.reranker_path)
-        self.spec = self.embedder.spec
         self.text, self.page = {}, {}
         with open(a.fixture) as f:
             for line in f:
@@ -87,91 +93,84 @@ class Engine:
                 self.text[c["id"]], self.page[c["id"]] = c["text"], (c["token"], c["printed_page"])
         self.restricted = {sha(f"fixture-restricted-copy-{x}") for x in ("en", "bn")}
         self.permitted = {sha(t) for t in {v[0] for v in self.page.values()}} - self.restricted
-        # ponytail: embedded (local-mode) Qdrant is not built for concurrent queries, so search
-        # is serialized like the two models; a Qdrant server would let searches overlap.
-        self.search_lock = asyncio.Lock()
+        vocab = vocabulary(self.text.values())
 
-    async def ask(self, q, allowed, grade=None):
-        t0 = time.perf_counter()
-        vector = (await self.embedder.embed_queries([q]))[0]
-        t1 = time.perf_counter()
-        async with self.search_lock:
-            hits = await asyncio.to_thread(ci.search, self.client, vector, q, self.spec, allowed,
-                                           grade=grade, limit=RERANK_DEPTH, depth=50)  # fmt: skip
-        t2 = time.perf_counter()
-        fused = [h[0] for h in hits]
-        scores = await self.reranker.score(q, [self.text[c] for c in fused])
-        order = sorted(range(len(fused)), key=lambda i: (-scores[i], i))
-        t3 = time.perf_counter()
-        return {
-            "fused": fused, "reranked": [fused[i] for i in order],
-            "top_score": scores[order[0]] if order else None, "shas": {h[2]["source_sha256"] for h in hits},
-            "ms": {"embed": (t1 - t0) * 1e3, "search": (t2 - t1) * 1e3,
-                   "rerank": (t3 - t2) * 1e3, "total": (t3 - t0) * 1e3},
-        }  # fmt: skip
+        def texts(ids):
+            return {i: self.text[i] for i in ids}
+
+        self.app = CorpusRetriever(self.client, self.embedder, texts, vocab, self.reranker)
+        self.plain = CorpusRetriever(
+            self.client, self.embedder, texts, vocab, self.reranker, banglish=False
+        )
+
+    async def ask(self, q, allowed, grade=None, banglish=True):
+        r = await (self.app if banglish else self.plain).plan(q, allowed, grade=grade)
+        shas = {sha(self.page[c][0]) for c in r.ranked}
+        return {"ranked": list(r.ranked), "picks": list(r.picks), "shas": shas, "ms": r.ms}
 
 
-def metrics(rows, key):
+def metrics(rows):
     ans = [r for r in rows if r["gold"]]
     if not ans:
         return {}
-    first = [next((i for i, c in enumerate(r[key]) if c in r["gold"]), None) for r in ans]
-    top = [r[key][0] if r[key] else None for r in ans]
+    first = [next((i for i, c in enumerate(r["ranked"]) if c in r["gold"]), None) for r in ans]
+    picked = [r for r in ans if r["picks"]]
     return {
         "answerable": len(ans),
         **{f"recall@{k}": round(sum(f is not None and f < k for f in first) / len(ans), 3)
            for k in (1, 5, 10)},
         "mrr": round(sum(1 / (f + 1) for f in first if f is not None) / len(ans), 3),
-        "ndcg@10": round(sum(ndcg(r[key], r["gold"]) for r in ans) / len(ans), 3),
-        "precision@5": round(sum(len(set(r[key][:5]) & r["gold"]) for r in ans) / (5 * len(ans)), 3),
-        "top1_other_book": sum(t is not None and not t.startswith(r["book"]) for t, r in zip(top, ans)),
-        "top1_generated_distractor": sum(t is not None and t.startswith("fixture-book") for t in top),
+        "ndcg@10": round(sum(ndcg(r["ranked"], r["gold"]) for r in ans) / len(ans), 3),
+        "answered": len(picked),
+        # Of the answers given, how many cite a gold page (all citations are valid by
+        # construction: a permitted file's stored passage with its page; checked below).
+        "citation_on_gold": round(sum(r["picks"][0] in r["gold"] for r in picked)
+                                  / max(len(picked), 1), 3),
+        "top1_other_book": sum(bool(r["ranked"]) and not r["ranked"][0].startswith(r["book"])
+                               for r in ans),
     }  # fmt: skip
 
 
-async def quality(e: Engine, grade):
-    rows = []
-    for q in questions():
-        r = await e.ask(q["q"], e.permitted, grade)
-        rows.append(q | r)
+async def quality(e: Engine, grade, banglish):
+    rows = [q | await e.ask(q["q"], e.permitted, grade, banglish) for q in questions()]
     out = {}
     for split in SETS:
         part = [r for r in rows if r["split"] == split]
         neg = [r for r in part if not r["gold"]]
         out[split] = {
-            "questions": len(part),
-            "fused": metrics(part, "fused"),
-            "reranked": metrics(part, "reranked"),
+            "queries": len(part),
+            "all_languages": metrics(part),
             "by_language": {
-                lang: metrics([r for r in part if r["lang"] == lang], "reranked")
-                for lang in ("en", "bn", "banglish")
-            },  # fmt: skip
-            "no_gold_questions": len(neg),
-            "no_gold_rejected_at_floor": sum((r["top_score"] or 0) < REJECT_FLOOR for r in neg),
-            "answerable_kept_at_floor": sum(
-                (r["top_score"] or 0) >= REJECT_FLOOR for r in part if r["gold"]
-            ),
+                lang: metrics([r for r in part if r["lang"] == lang]) for lang in LANGS
+            },
+            "no_answer_queries": len(neg),
+            "no_answer_abstained": sum(not r["picks"] for r in neg),
+            "no_answer_abstained_by_language": {
+                lang: f"{sum(not r['picks'] for r in neg if r['lang'] == lang)}"
+                f"/{sum(r['lang'] == lang for r in neg)}"
+                for lang in LANGS
+            },
         }
-    citations = [(c, e.page.get(c, (None, None))) for r in rows for c in r["reranked"][:1]]
-    lat = [r["ms"]["total"] for r in rows]
-    # A top citation is valid when it names a stored chunk of a permitted file with a page.
+    cited = [c for r in rows for c in r["picks"]]
     out["citation_validity"] = round(
-        sum(sha(t) in e.permitted and p is not None for _, (t, p) in citations)
-        / max(len(citations), 1), 3)  # fmt: skip
+        sum(sha(e.page[c][0]) in e.permitted and e.page[c][1] is not None for c in cited)
+        / max(len(cited), 1), 3)  # fmt: skip
+    out["citations"] = len(cited)
     out["restricted_copy_hits"] = sum(bool(r["shas"] & e.restricted) for r in rows)
-    out["latency_ms"] = {s: {"p50": pct([r["ms"][s] for r in rows], 50),
-                             "p95": pct([r["ms"][s] for r in rows], 95)}
-                         for s in ("embed", "search", "rerank", "total")}  # fmt: skip
-    out["latency_ms"]["total"]["p99"] = pct(lat, 99)
+    out["latency_ms"] = {
+        s: {p: pct([r["ms"][s] for r in rows], p) for p in (50, 95, 99)}
+        for s in ("search", "total")
+    }
     return out
 
 
 async def isolation(e: Engine):
     q = "What is the change from water vapour to droplets called?"
-    only_copy = await e.ask(q, set(e.restricted))
+    copy = await e.ask(q, set(e.restricted))
     return {
-        "empty_permission_returns": len((await e.ask(q, set()))["fused"]),
-        "restricted_only_permission_sees_only_restricted": only_copy["shas"] <= e.restricted,
+        "empty_permission_returns": len((await e.ask(q, set()))["ranked"]),
+        "restricted_only_permission_sees_only_restricted": copy["shas"] <= e.restricted
+        and bool(copy["shas"]),
         "unpermitted_returned_when_permitted_excludes_it": bool(
             (await e.ask(q, e.permitted))["shas"] & e.restricted
         ),
@@ -181,7 +180,7 @@ async def isolation(e: Engine):
 async def load(e: Engine, users: int, per_user: int):
     pool = [q for q in questions() if q["gold"]]
     en_only = e.permitted - {sha(BOOK["bn"][0])}
-    lat, errors, leaks = [], 0, 0
+    lat, search, errors, leaks = [], [], 0, 0
 
     async def user(u):
         nonlocal errors, leaks
@@ -191,6 +190,7 @@ async def load(e: Engine, users: int, per_user: int):
             try:
                 r = await e.ask(rng.choice(pool)["q"], allowed)
                 lat.append(r["ms"]["total"])
+                search.append(r["ms"]["search"])
                 leaks += bool(r["shas"] - allowed)
             except Exception:  # noqa: BLE001  (counted, reported)
                 errors += 1
@@ -200,46 +200,69 @@ async def load(e: Engine, users: int, per_user: int):
     wall = time.perf_counter() - t0
     return {"users": users, "requests": users * per_user, "errors": errors, "scope_leaks": leaks,
             "p50_ms": pct(lat, 50), "p95_ms": pct(lat, 95), "p99_ms": pct(lat, 99),
-            "throughput_rps": round(len(lat) / wall, 2),
+            "search_p95_ms": pct(search, 95), "throughput_rps": round(len(lat) / wall, 2),
             "max_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)}  # fmt: skip
+
+
+async def burst(e: Engine, users: int, rounds: int):
+    """F-02's classroom definition: every learner asks one question at the same moment
+    (different questions), repeated `rounds` times; the sustained test above has no pause."""
+    pool = [q for q in questions() if q["gold"]]
+    lat, errors, leaks = [], 0, 0
+    rng = random.Random(users)
+    for _ in range(rounds):
+        asks = [rng.choice(pool)["q"] for _ in range(users)]
+        results = await asyncio.gather(
+            *(e.ask(q, e.permitted) for q in asks), return_exceptions=True
+        )
+        for r in results:
+            if isinstance(r, Exception):
+                errors += 1
+                continue
+            lat.append(r["ms"]["total"])
+            leaks += bool(r["shas"] - e.permitted)
+    return {"users": users, "rounds": rounds, "requests": users * rounds, "errors": errors,
+            "scope_leaks": leaks, "p50_ms": pct(lat, 50), "p95_ms": pct(lat, 95),
+            "p99_ms": pct(lat, 99), "max_ms": pct(lat, 100)}  # fmt: skip
 
 
 async def run(a):
     e = Engine(a)
-    loaded = time.perf_counter()
     await e.ask("warm-up", e.permitted)
     out = {
-        "index": {
-            "points": e.client.count(ci.collection_for(e.spec), exact=True).count,
-            "disk_bytes": int(subprocess.check_output(["du", "-sk", str(a.qdrant_path)]).split()[0])
-            * 1024,
-            "open_seconds": round(loaded - a.started, 1),
-        },  # fmt: skip
-        "unscoped": await quality(e, None),
-        "class_6_scope": await quality(e, "6"),
+        "path": "CorpusRetriever (Qdrant candidates + MultilingualRetriever.rank, rerank top 6)",
+        "qdrant": a.qdrant_url or "embedded",
+        "with_banglish_recovery": await quality(e, None, True),
+        "without_banglish_recovery": await quality(e, None, False),
+        "class_6_scope": await quality(e, "6", True),
         "isolation": await isolation(e),
     }
     if a.load:
-        out["load"] = [await load(e, n, a.per_user) for n in map(int, a.load.split(","))]
+        sizes = list(map(int, a.load.split(",")))
+        out["load"] = [await load(e, n, a.per_user) for n in sizes]
+        out["burst"] = [await burst(e, n, 5) for n in sizes]
     out["max_rss_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
-    out["device"] = {"embedder": a.device, "reranker": e.reranker.device}
+    out["device"] = {"query_embedder": a.device, "reranker": e.reranker.device}
     e.client.close()
     return out
 
 
 def main():
+    ci.PREFIX = "n01-fixture-"  # the generated fixture's own collection, never the library's
     p = argparse.ArgumentParser()
-    for name in ("qdrant-path", "fixture", "model-path", "reranker-path", "out"):
+    where = p.add_mutually_exclusive_group(required=True)
+    where.add_argument("--qdrant-url")
+    where.add_argument("--qdrant-path", type=Path)
+    for name in ("fixture", "model-path", "reranker-path", "out"):
         p.add_argument(f"--{name}", type=Path, required=True)
     p.add_argument("--device", default="cpu", choices=("cpu", "mps"))
     p.add_argument("--load", help="comma-separated user counts, e.g. 1,5,10,20")
     p.add_argument("--per-user", type=int, default=10)
     a = p.parse_args()
-    a.started = time.perf_counter()
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     result = asyncio.run(run(a))
     a.out.write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps({k: result[k] for k in ("index", "isolation", "max_rss_gb")}, indent=1))
+    print(json.dumps({k: result[k] for k in ("isolation", "max_rss_gb")}, indent=1))
 
 
 if __name__ == "__main__":

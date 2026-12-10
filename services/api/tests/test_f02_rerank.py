@@ -212,3 +212,77 @@ def test_only_a_stated_clause_is_a_premise():
     # ", and why?" closes the clause; ", and how does it help?" is a second question.
     assert len(PARTS.split("Which soil holds water for a long time, and why")) == 1
     assert len(PARTS.split("Which machine changes force, and how does it help")) == 2
+
+
+def test_waiting_requests_are_scored_together_and_each_gets_its_own_scores(tmp_path):
+    """N-01B: requests arriving while the model is busy share the next pass (up to the cap);
+    every caller still gets exactly its own passages' scores, in order."""
+    import asyncio
+    import threading
+
+    from services.api.cross_encoder import LocalCrossEncoder
+
+    snap = tmp_path / ("a" * 40)
+    snap.mkdir()
+    (snap / "model.safetensors").write_bytes(b"x")
+    enc = LocalCrossEncoder(snap)
+    passes, gate = [], threading.Event()
+
+    def run_pairs(queries, passages):
+        passes.append(len(passages))
+        if len(passes) == 1:
+            gate.wait(5)  # hold the first pass so the others queue behind it
+        return [float(len(q) * 100 + len(p)) for q, p in zip(queries, passages)]
+
+    enc._run_pairs = run_pairs
+
+    async def main():
+        first = asyncio.create_task(enc.score("q", ["a"]))
+        await asyncio.sleep(0.05)
+        rest = [asyncio.create_task(enc.score("q" * n, ["bb"] * 6)) for n in (2, 3, 4, 5, 6)]
+        doomed = asyncio.create_task(enc.score("x", ["ccc"]))
+        await asyncio.sleep(0.05)
+        doomed.cancel()
+        gate.set()
+        return await first, await asyncio.gather(*rest), doomed
+
+    first, rest, doomed = asyncio.run(main())
+    assert first == [101.0]
+    assert [r[0] for r in rest] == [202.0, 302.0, 402.0, 502.0, 602.0] and all(
+        len(r) == 6 for r in rest
+    )
+    # 1 alone, then 4 waiting requests (24 pairs) together, then the rest; the cancelled
+    # caller's pair is scored in its pass and its result dropped.
+    assert passes[0] == 1 and passes[1] == 24 and sum(passes) == 1 + 30 + 1
+    assert doomed.cancelled()
+
+
+def test_a_failed_pass_fails_only_its_callers(tmp_path):
+    import asyncio
+
+    from services.api.cross_encoder import LocalCrossEncoder
+
+    snap = tmp_path / ("b" * 40)
+    snap.mkdir()
+    (snap / "model.safetensors").write_bytes(b"x")
+    enc = LocalCrossEncoder(snap)
+    calls = []
+
+    def run_pairs(queries, passages):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("device error")
+        return [0.5] * len(passages)
+
+    enc._run_pairs = run_pairs
+
+    async def main():
+        try:
+            await enc.score("q", ["a"])
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("the failure was not reported")
+        return await enc.score("q", ["a", "b"])
+
+    assert asyncio.run(main()) == [0.5, 0.5]

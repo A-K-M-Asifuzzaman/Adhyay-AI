@@ -62,9 +62,12 @@ class LocalEntailment:
     def _run(self, passage: str, statement: str) -> Judgement:
         import torch
 
+        from services.api.multilingual_index import GPU, on_gpu
+
         if self._model is None:
-            self._load()
-        with torch.inference_mode():
+            with GPU:
+                self._load()
+        with on_gpu(self.device), torch.inference_mode():
             batch = self._tokenizer(
                 passage,
                 statement,
