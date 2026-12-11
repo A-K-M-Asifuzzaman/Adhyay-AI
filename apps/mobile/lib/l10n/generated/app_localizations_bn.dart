@@ -86,7 +86,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSubtitle =>
-      'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়। এই সংস্করণের বইগুলো নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
+      'তুমি যে বই খোলো অধ্যায় সেখান থেকেই শেখায় এবং প্রতিটি উত্তরের পেছনের সঠিক পৃষ্ঠাটি দেখায়।';
 
   @override
   String get homeHowTitle => 'একটি পাঠ যেভাবে চলে';
@@ -350,8 +350,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get demoBadge => 'প্রদর্শনী';
 
   @override
-  String get demoBookNotice =>
-      'অধ্যায়ের নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়। এতে কোনো NCTB বই থেকে উদ্ধৃতি নেই।';
+  String get demoBookNotice => 'অধ্যায়ের নিজস্ব প্রদর্শনী বই।';
 
   @override
   String bookMeta(String grade, String year) {
@@ -640,11 +639,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'সাইন আউট করলে এই ডিভাইস থেকে তোমার প্রশ্ন, পড়ার জায়গা আর শ্রেণি বাছাই মুছে যাবে।';
 
   @override
-  String get chooseTitle => 'তোমার শ্রেণি ও বিষয়';
+  String get chooseTitle => 'বই বাছাই';
 
   @override
-  String get chooseBody =>
-      'ঠিক এই বাছাই আর সংস্করণের বই-ই দেখানো হয়। বই না থাকলে তার জায়গায় অন্য কিছু দেখানো হয় না।';
+  String get chooseBody => 'উপলভ্য শ্রেণিগুলো এখানে দেখা যাবে।';
 
   @override
   String get chooseClass => 'শ্রেণি';
@@ -733,7 +731,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get teacherDemoShort => 'প্রদর্শনী: আগে তৈরি উত্তর, লাইভ এআই নয়।';
 
   @override
-  String get demoBookShort => 'নিজস্ব রচিত প্রদর্শনী বই, NCTB পাঠ্যবই নয়।';
+  String get demoBookShort => 'প্রদর্শনী বই';
 
   @override
   String get noticeShowDetails => 'বিস্তারিত দেখাও';
@@ -826,7 +824,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get offlineRightsRestricted =>
-      'এই বইয়ের অধিকার অনুযায়ী ডিভাইসে কপি রাখা যায় না। অনলাইনে পড়ো।';
+      'এই বই ডিভাইসে রাখা যায় না। অনলাইনে পড়ো।';
 
   @override
   String get offlineUpdate =>
@@ -849,7 +847,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get practiceDemoNotice =>
-      'এই অ্যাপের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন, NCTB-এর প্রশ্ন নয়। তোমার উত্তর সার্ভারে যাচাই হয়।';
+      'অধ্যায়ের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন। তোমার উত্তর সার্ভারে যাচাই হয়।';
 
   @override
   String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
@@ -1105,12 +1103,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sourceUnavailableTitle => 'এই উৎসটি দেখানো যাচ্ছে না';
 
   @override
-  String get sourceUnavailableBody =>
-      'এর অনুমতিতে এখানে দেখানোর সুযোগ নেই, অথবা এর সঙ্গে যে স্বীকৃতি দিতে হয় তা নেই। তাই এর কোনো অংশ দেখানো হচ্ছে না।';
+  String get sourceUnavailableBody => 'এই পৃষ্ঠাটি এখানে পাওয়া যাচ্ছে না।';
 
   @override
   String get sourcePdfNotPermitted =>
-      'এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।';
+      'এই বইয়ের মূল পৃষ্ঠার ছবি পাওয়া যাচ্ছে না।';
 
   @override
   String get teacherKindChecked =>
@@ -1140,4 +1137,793 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get teacherKindLimitDetail =>
       'বই-মোড এখনও চালু আছে। পরে আবার এআই ব্যাখ্যা চাইতে পারো।';
+
+  @override
+  String get libraryAcademicYear => 'শিক্ষাবর্ষ';
+
+  @override
+  String get libraryAllSubjects => 'সব বিষয়';
+
+  @override
+  String get libraryBooks => 'পাঠ্যবই';
+
+  @override
+  String get librarySearch => 'এই বইয়ে খুঁজুন';
+
+  @override
+  String get librarySearchWords => 'শব্দ বা বাক্যাংশ';
+
+  @override
+  String get libraryNoSearchResults => 'এই শব্দগুলোর সঙ্গে কোনো পৃষ্ঠা মেলেনি।';
+
+  @override
+  String get libraryBookmarks => 'বুকমার্ক';
+
+  @override
+  String get readerAddBookmark => 'এই পৃষ্ঠায় বুকমার্ক দিন';
+
+  @override
+  String get readerRemoveBookmark => 'বুকমার্ক সরান';
+
+  @override
+  String get readerAskPage => 'এই পৃষ্ঠা নিয়ে জিজ্ঞাসা করুন';
+
+  @override
+  String get readerHighlight => 'চিহ্নিত করুন';
+
+  @override
+  String get readerRemoveHighlight => 'চিহ্ন সরান';
+
+  @override
+  String get readerAskSelection => 'এআই শিক্ষককে জিজ্ঞাসা করুন';
+
+  @override
+  String readerExplainSelection(String excerpt) {
+    return 'এই অংশটি বুঝিয়ে দিন: “$excerpt”';
+  }
+
+  @override
+  String get libraryPreviousMatches => 'আগের ফলাফল';
+
+  @override
+  String get libraryMoreMatches => 'আরও ফলাফল';
+
+  @override
+  String get teacherPageScope =>
+      'এই প্রশ্নের জন্য নির্বাচিত পৃষ্ঠাটি ব্যবহার করা হবে।';
+
+  @override
+  String get teacherFollowUpComposer => 'আগের উত্তরের পরের প্রশ্ন';
+
+  @override
+  String get teacherNewQuestion => 'নতুন প্রশ্ন করুন';
+
+  @override
+  String get teacherKindCorrection => 'বইয়ে অন্যভাবে বলা আছে';
+
+  @override
+  String get teacherKindCorrectionDetail =>
+      'তোমার প্রশ্নে যা ধরে নেওয়া হয়েছে, বই তা অন্যভাবে বলে। উদ্ধৃত পৃষ্ঠাটি পড়ো।';
+
+  @override
+  String get mathTitle => 'গণিতের সমস্যা সমাধান';
+
+  @override
+  String get mathIntro =>
+      'যোগ-বিয়োগ, ভগ্নাংশ বা শতকরার অঙ্ক, অথবা এক অজানা রাশির সমীকরণ লেখো। প্রতিটি ধাপ নির্ভুলভাবে করা হবে।';
+
+  @override
+  String get mathProblemLabel => 'গণিতের সমস্যা';
+
+  @override
+  String get mathSolve => 'ধাপে ধাপে সমাধান';
+
+  @override
+  String get mathSteps => 'ধাপ';
+
+  @override
+  String get mathAnswer => 'উত্তর';
+
+  @override
+  String get mathUnsupported =>
+      'এটি এখানে সমাধান করা যাচ্ছে না। পাটিগণিত, ভগ্নাংশ, শতকরা বা এক অজানা রাশির সমীকরণ দাও (যেমন 2x + 3 = 11)।';
+
+  @override
+  String get mathNeedsServer =>
+      'ধাপে ধাপে সমাধানের জন্য অধ্যায় সেবার সাথে সংযোগ লাগবে।';
+
+  @override
+  String get photoRead => 'প্রশ্নটি পড়ো';
+
+  @override
+  String get photoReadNotice =>
+      'লেখা পড়ার জন্য ছবিটি একবার অধ্যায় সার্ভারে পাঠানো হয়; সেখানে রাখা হয় না।';
+
+  @override
+  String get photoReadFailed =>
+      'ছবিটি পড়া যায়নি। আরও পরিষ্কার ছবি নাও, অথবা প্রশ্নটি লেখো।';
+
+  @override
+  String get photoReadLabel => 'ছবি থেকে পাওয়া প্রশ্ন';
+
+  @override
+  String get photoReadHelper => 'ব্যবহারের আগে লেখাটি দেখে ঠিক করে নাও।';
+
+  @override
+  String get photoAskTeacher => 'এআই শিক্ষককে জিজ্ঞেস করো';
+
+  @override
+  String get practiceTypeNumber => 'তোমার উত্তর (সংখ্যা)';
+
+  @override
+  String get practiceTypeAnswer => 'তোমার উত্তর';
+
+  @override
+  String practiceTimeLeft(String clock) {
+    return 'বাকি সময়: $clock';
+  }
+
+  @override
+  String practiceStartExam(String minutes) {
+    return 'সময়ভিত্তিক পরীক্ষা ($minutes মিনিট)';
+  }
+
+  @override
+  String get voiceTitle => 'কণ্ঠে প্রশ্ন করো';
+
+  @override
+  String get voiceBangla => 'বাংলা';
+
+  @override
+  String get voiceEnglish => 'English';
+
+  @override
+  String get voiceListening => 'শুনছি… তোমার প্রশ্নটি বলো।';
+
+  @override
+  String get voiceEditHint => 'ব্যবহার করার আগে লেখাটি দেখে ঠিক করে নাও।';
+
+  @override
+  String get voiceTranscript => 'তোমার প্রশ্ন';
+
+  @override
+  String get voiceUnavailable =>
+      'এই ফোনে এই ভাষায় কণ্ঠে লেখা যায় না, অথবা মাইক্রোফোন বন্ধ। তুমি টাইপ করতে পারো।';
+
+  @override
+  String get voicePermissionDenied =>
+      'অধ্যায়ের জন্য মাইক্রোফোন বন্ধ। ফোনের সেটিংসে গিয়ে চালু করো।';
+
+  @override
+  String get voiceNeedsOnline =>
+      'এই ফোন ইন্টারনেট ছাড়া এই ভাষা বুঝতে পারে না। তুমি অনুমতি দিলে ফোনের অনলাইন কণ্ঠ-সেবা (Google বা Apple) তোমার কণ্ঠ শুনবে; অধ্যায় কখনো অডিও পায় না।';
+
+  @override
+  String get voiceAllowOnline => 'অনলাইন শনাক্তকরণের অনুমতি দাও';
+
+  @override
+  String get voiceFailed => 'বুঝতে পারিনি। আবার বলো।';
+
+  @override
+  String get voiceCancel => 'বাতিল';
+
+  @override
+  String get voiceStop => 'থামাও';
+
+  @override
+  String get voiceRetry => 'আবার বলো';
+
+  @override
+  String get voiceUse => 'এই প্রশ্নটি নাও';
+
+  @override
+  String get voiceNoTtsVoice => 'এই ফোনে এই ভাষার কোনো কণ্ঠ নেই।';
+
+  @override
+  String get voiceReadAloud => 'পড়ে শোনাও';
+
+  @override
+  String get voiceStopReading => 'পড়া থামাও';
+
+  @override
+  String get voiceSlow => 'ধীরে';
+
+  @override
+  String get recTitle => 'তোমার পরের কাজ';
+
+  @override
+  String recWeak(String concept, String correct, String answers) {
+    return '$concept অনুশীলন করো: তোমার $answersটি উত্তরের $correctটি সঠিক ছিল।';
+  }
+
+  @override
+  String recInsufficient(String concept, String answers, String needed) {
+    return '$concept নিয়ে আরও কয়েকটি প্রশ্নের উত্তর দাও ($neededটির মধ্যে এখন $answersটি), তাহলে অধ্যায় তোমার অবস্থা বুঝবে।';
+  }
+
+  @override
+  String recMistakes(String wrong) {
+    return 'এই সপ্তাহের $wrongটি ভুল উত্তর আবার দেখো।';
+  }
+
+  @override
+  String recCards(String due) {
+    return 'আজ $dueটি ফ্ল্যাশকার্ড দেখার সময়।';
+  }
+
+  @override
+  String get recRead => 'যে অধ্যায় পড়ছিলে, সেটি শেষ করো।';
+
+  @override
+  String recPlanned(String minutes, String days) {
+    return 'আজকের পরিকল্পনা: $minutes মিনিট। পরীক্ষার আর $days দিন।';
+  }
+
+  @override
+  String get recSecure =>
+      'যেসব বিষয় অনুশীলন করেছ সবই আয়ত্তে আছে মনে হচ্ছে। একটি সময় ধরে পরীক্ষা দাও।';
+
+  @override
+  String get recExamSoon => 'পরীক্ষা কাছে: একটি সময় ধরে পরীক্ষা দাও।';
+
+  @override
+  String get insightsTitle => 'আমার শেখা';
+
+  @override
+  String get insightsLink => 'তোমার উত্তর থেকে দক্ষতা, নির্ভুলতা ও অগ্রগতি';
+
+  @override
+  String get planTitle => 'পড়ার পরিকল্পনা';
+
+  @override
+  String get planLink => 'পরীক্ষা পর্যন্ত দিনভিত্তিক পরিকল্পনা';
+
+  @override
+  String get cardsTitle => 'ফ্ল্যাশকার্ড';
+
+  @override
+  String get cardsLink => 'সঠিক সময়ে পুনরাবৃত্তি, যাতে মনে থাকে';
+
+  @override
+  String get notesTitle => 'আমার নোট';
+
+  @override
+  String get notesLink => 'বইয়ের সঙ্গে যুক্ত তোমার নোট';
+
+  @override
+  String get insightsBasis =>
+      'শুধু তোমার নিজের মূল্যায়িত উত্তর থেকে হিসাব করা। দক্ষতা একটি প্রচলিত মডেলের (বেইজিয়ান নলেজ ট্রেসিং) অনুমান; এর মানগুলো এখনো আসল শিক্ষার্থীদের তথ্যে ঠিক করা হয়নি।';
+
+  @override
+  String get insightsEmptyTitle => 'এখনো দেখানোর কিছু নেই';
+
+  @override
+  String get insightsEmptyBody =>
+      'কিছু অনুশীলনের প্রশ্নের উত্তর দাও, তোমার অগ্রগতি এখানে দেখা যাবে।';
+
+  @override
+  String get insightsAccuracy => 'নির্ভুলতা';
+
+  @override
+  String insightsAnswered(String correct, String answered) {
+    return '$answeredটি উত্তরের $correctটি সঠিক';
+  }
+
+  @override
+  String get insightsTime => 'পড়ার সময়';
+
+  @override
+  String minutes(String count) {
+    return '$count মিনিট';
+  }
+
+  @override
+  String get insightsTimeBasis =>
+      'অনুশীলন ও ফ্ল্যাশকার্ড; পড়ার সময় মাপা হয় না';
+
+  @override
+  String get insightsChapters => 'শেষ করা অধ্যায়';
+
+  @override
+  String get insightsChaptersBasis => 'রিডারে শেষ হিসেবে চিহ্নিত';
+
+  @override
+  String get insightsTrend => 'গত ৮ সপ্তাহ';
+
+  @override
+  String get insightsMastery => 'বিষয়ভিত্তিক দক্ষতা';
+
+  @override
+  String get insightsMasteryBasis =>
+      'প্রতিটি দাগ দেখায় বিষয়টি তুমি জানো, তার আনুমানিক সম্ভাবনা।';
+
+  @override
+  String get insightsNotEnough => 'এখনো যথেষ্ট উত্তর নেই';
+
+  @override
+  String insightsNotEnoughItem(String concept, String answers) {
+    return '$concept: $answersটি উত্তর, অন্তত ৩টি দরকার';
+  }
+
+  @override
+  String get insightsByKind => 'প্রশ্নের ধরন অনুযায়ী (সঠিক / মোট)';
+
+  @override
+  String get insightsHistory => 'সাম্প্রতিক চেষ্টা';
+
+  @override
+  String get insightsExam => 'সময় ধরে পরীক্ষা';
+
+  @override
+  String get insightsPractice => 'অনুশীলন';
+
+  @override
+  String get kindMcq => 'বহুনির্বাচনি';
+
+  @override
+  String get kindTrueFalse => 'সত্য-মিথ্যা';
+
+  @override
+  String get kindNumeric => 'সংখ্যায় উত্তর';
+
+  @override
+  String get kindFill => 'শূন্যস্থান পূরণ';
+
+  @override
+  String get kindShort => 'সংক্ষিপ্ত উত্তর';
+
+  @override
+  String get masterySecure => 'আয়ত্তে';
+
+  @override
+  String get masteryDeveloping => 'উন্নতি হচ্ছে';
+
+  @override
+  String get masteryNeedsPractice => 'অনুশীলন দরকার';
+
+  @override
+  String masteryRow(
+    String concept,
+    String label,
+    String estimate,
+    String correct,
+    String answers,
+  ) {
+    return '$concept: $label, আনুমানিক $estimate, $answersটির মধ্যে $correctটি সঠিক';
+  }
+
+  @override
+  String weekSummary(String week, String correct, String answered) {
+    return '$week সপ্তাহ: $answeredটির মধ্যে $correctটি সঠিক';
+  }
+
+  @override
+  String get planBasis =>
+      'তোমার হাতের সময় আর তোমার উত্তর থেকে তৈরি দিনভিত্তিক পরিকল্পনা। কিছু বাদ দিলে বা সরালে এটি বদলে যায়।';
+
+  @override
+  String get planExamDate => 'পরীক্ষার তারিখ';
+
+  @override
+  String get planPickDate => 'তারিখ বেছে নাও';
+
+  @override
+  String planDailyMinutes(String minutes) {
+    return 'প্রতিদিন পড়ার সময়: $minutes মিনিট';
+  }
+
+  @override
+  String get planChapters => 'যে অধ্যায়গুলো পড়বে';
+
+  @override
+  String get planCreate => 'পরিকল্পনা তৈরি করো';
+
+  @override
+  String planSummary(String date, String days) {
+    return 'পরীক্ষা $date, আর $days দিন';
+  }
+
+  @override
+  String planUnscheduled(String minutes) {
+    return '$minutes মিনিটের কাজ পরীক্ষার আগে আঁটেনি। পড়ার সময় বাড়াও, অথবা তালিকার উপরের কাজগুলো আগে করো।';
+  }
+
+  @override
+  String get planRecalculate => 'পরিকল্পনা হালনাগাদ করো';
+
+  @override
+  String get planToday => 'আজ';
+
+  @override
+  String planLearn(String concept) {
+    return 'পড়ো: $concept';
+  }
+
+  @override
+  String planPractice(String concept) {
+    return 'অনুশীলন: $concept';
+  }
+
+  @override
+  String planRevise(String concept) {
+    return 'পুনরাবৃত্তি: $concept';
+  }
+
+  @override
+  String get planMock => 'সময় ধরে মডেল টেস্ট';
+
+  @override
+  String get reasonNotRead => 'এখনো পড়া হয়নি';
+
+  @override
+  String get reasonLowMastery => 'দক্ষতা কম';
+
+  @override
+  String get reasonInsufficient => 'আরও উত্তর দরকার';
+
+  @override
+  String get reasonSpaced => 'বিরতি দিয়ে পুনরাবৃত্তি';
+
+  @override
+  String get reasonRescheduled => 'তুমি সরিয়েছ';
+
+  @override
+  String get reasonRehearsal => 'পরীক্ষার প্রস্তুতি';
+
+  @override
+  String get planActions => 'পরিবর্তন';
+
+  @override
+  String get planDone => 'শেষ হয়েছে';
+
+  @override
+  String get planSkip => 'বাদ দাও';
+
+  @override
+  String get planTomorrow => 'আগামীকাল করো';
+
+  @override
+  String get cardsBasis =>
+      'ভুলে যাওয়ার ঠিক আগে কার্ডগুলো আবার আসে (প্রচলিত মানে FSRS-4.5)।';
+
+  @override
+  String get cardsReview => 'নির্ধারিত কার্ড দেখো';
+
+  @override
+  String get cardsFromMistakes => 'ভুলগুলো থেকে কার্ড বানাও';
+
+  @override
+  String get cardsNew => 'নতুন কার্ড';
+
+  @override
+  String get cardsFront => 'প্রশ্ন';
+
+  @override
+  String get cardsBack => 'উত্তর';
+
+  @override
+  String get cardsSave => 'সংরক্ষণ করো';
+
+  @override
+  String get cardsMyDeck => 'আমার কার্ড';
+
+  @override
+  String get cardsNoneDue => 'এখন কোনো কার্ড দেখার সময় হয়নি।';
+
+  @override
+  String cardsSessionDone(String count) {
+    return 'শেষ: $countটি কার্ড দেখা হয়েছে।';
+  }
+
+  @override
+  String cardsMade(String count) {
+    return 'তোমার ভুল থেকে $countটি নতুন কার্ড।';
+  }
+
+  @override
+  String cardsProgress(String index, String total) {
+    return '$totalটির মধ্যে $index নম্বর কার্ড';
+  }
+
+  @override
+  String get cardsWeak => 'অনুশীলন দরকার এমন বিষয় থেকে';
+
+  @override
+  String get cardsShow => 'উত্তর দেখাও';
+
+  @override
+  String get cardsAgain => 'আবার';
+
+  @override
+  String get cardsHard => 'কঠিন';
+
+  @override
+  String get cardsGood => 'ভালো';
+
+  @override
+  String get cardsEasy => 'সহজ';
+
+  @override
+  String get cardsStopSession => 'এখন থামো';
+
+  @override
+  String get cardsEmptyTitle => 'এখনো কোনো কার্ড নেই';
+
+  @override
+  String get cardsEmptyBody =>
+      'নিজে কার্ড বানাও, অথবা অনুশীলনের ভুল থেকে কার্ড বানাও।';
+
+  @override
+  String get cardsMistakesDeck => 'আমার ভুলগুলো';
+
+  @override
+  String cardsDeckCounts(String cards, String due) {
+    return '$cardsটি কার্ড · $dueটি দেখার সময়';
+  }
+
+  @override
+  String get notesNew => 'নতুন নোট';
+
+  @override
+  String get notesEdit => 'নোট সম্পাদনা';
+
+  @override
+  String get notesBody => 'নোট';
+
+  @override
+  String get notesSearch => 'আমার নোট খুঁজো';
+
+  @override
+  String get notesEmptyTitle => 'এখনো কোনো নোট নেই';
+
+  @override
+  String get notesEmptyBody =>
+      'অধ্যায়ের জন্য নোট লেখো, অথবা পৃষ্ঠা থেকে কোনো অংশ সংরক্ষণ করো।';
+
+  @override
+  String notesWhere(String chapter, String page) {
+    return '$chapter · পৃষ্ঠা $page';
+  }
+
+  @override
+  String get notesDelete => 'নোট মুছে দাও';
+
+  @override
+  String get notesSaveFromPage => 'আমার নোটে রাখো';
+
+  @override
+  String get notesSaved => 'তোমার নোটে রাখা হয়েছে।';
+
+  @override
+  String get practiceAdaptive => 'আমার জন্য';
+
+  @override
+  String get practiceWeak => 'দুর্বল বিষয়';
+
+  @override
+  String get practiceMistakes => 'আমার ভুল';
+
+  @override
+  String get practiceNothingToReview =>
+      'এখানে এখনো দেখার কিছু নেই। আগে অনুশীলন করো।';
+
+  @override
+  String get notesPassage =>
+      'এই পৃষ্ঠার অংশ (ইচ্ছা হলে; হুবহু শব্দগুলো কপি করো)';
+
+  @override
+  String get officialTitle => 'এনসিটিবির পাঠ্যবই';
+
+  @override
+  String get officialLink => 'তোমার শ্রেণির এনসিটিবি পাঠ্যবই';
+
+  @override
+  String get officialBasis =>
+      'তোমার শ্রেণির এনসিটিবির পাঠ্যবই। কোনো বই যোগ করলে অধ্যায়ে পড়তে, খুঁজতে, নোট নিতে ও এআই শিক্ষকের সাহায্য নিতে পারবে; অ্যাপটি বইটি এনসিটিবি থেকে ডাউনলোড করে।';
+
+  @override
+  String get officialOpen => 'nctb.gov.bd-তে খোলো';
+
+  @override
+  String get officialLinkOnly => 'nctb.gov.bd-তে আছে';
+
+  @override
+  String get officialInTeacher => 'তোমার লাইব্রেরিতে আছে';
+
+  @override
+  String get officialReady => 'যোগ করার জন্য প্রস্তুত';
+
+  @override
+  String get officialAdd => 'যোগ করো';
+
+  @override
+  String get officialOpenInApp => 'খোলো';
+
+  @override
+  String get officialAddFailed =>
+      'এনসিটিবি থেকে বইটি ডাউনলোড করা যায়নি। আবার চেষ্টা করো।';
+
+  @override
+  String get importPdf => 'পিডিএফ আনো';
+
+  @override
+  String get importMatched =>
+      'তোমার লাইব্রেরিতে যোগ হয়েছে: এটি একটি অফিসিয়াল বইয়ের সঙ্গে মিলেছে।';
+
+  @override
+  String get importFailed => 'পিডিএফটি খোলা যায়নি। অন্য ফাইল চেষ্টা করো।';
+
+  @override
+  String get importDeviceOnly => 'শুধু এই ডিভাইসে';
+
+  @override
+  String get importPrevious => 'আগের পৃষ্ঠা';
+
+  @override
+  String get importNext => 'পরের পৃষ্ঠা';
+
+  @override
+  String get officialEmptyTitle => 'আগে তোমার শ্রেণি বেছে নাও';
+
+  @override
+  String get officialEmptyBody =>
+      'তালিকাটি তোমার শ্রেণি ও ভার্সন অনুযায়ী দেখানো হয়।';
+
+  @override
+  String get connectTitle => 'ইন্টারনেট ছাড়া শেখো';
+
+  @override
+  String get connectLink => 'যেকোনো ফোনে এসএমএস বা ইউএসএসডিতে অনুশীলন';
+
+  @override
+  String get connectIntro =>
+      'অধ্যায় কানেক্ট: অ্যাপলিংকের মাধ্যমে যেকোনো বাংলালিংক ফোনে এসএমএস বা ইউএসএসডিতে প্রশ্ন অনুশীলন করো, স্কোর দেখো, বইকে প্রশ্ন করো। এটি অধ্যায়ের নিজস্ব প্রদর্শনী বই ব্যবহার করে।';
+
+  @override
+  String get connectOfflineTitle => 'কানেক্টের জন্য অধ্যায় সার্ভার দরকার';
+
+  @override
+  String get connectOfflineBody =>
+      'এসএমএস শেখা চালু করতে অনলাইন সংস্করণে সাইন ইন করো।';
+
+  @override
+  String get connectNotProvisioned =>
+      'এখনো চালু নয়: অধ্যায়ের অ্যাপলিংক সেবা অনুমোদনের অপেক্ষায়। ততদিন কিছু পাঠানো বা পাওয়া যাবে না।';
+
+  @override
+  String get connectReceivingOnly =>
+      'বার্তা পাওয়া যায়, তবে এই সার্ভারে উত্তর পাঠানো বন্ধ।';
+
+  @override
+  String get connectNotYetConfirmed =>
+      'চালু করা হয়েছে, তবে নেটওয়ার্ক এখনো অধ্যায়ের কোনো বার্তা গ্রহণ করেনি।';
+
+  @override
+  String connectConfirmed(String date) {
+    return 'চালু: নেটওয়ার্ক শেষবার $date তারিখে বার্তা গ্রহণ করেছে।';
+  }
+
+  @override
+  String get connectCodes => 'সেবা কোড';
+
+  @override
+  String get connectShortCode => 'এসএমএস শর্ট কোড';
+
+  @override
+  String get connectKeyword => 'এসএমএস কি-ওয়ার্ড';
+
+  @override
+  String get connectUssd => 'ইউএসএসডি কোড';
+
+  @override
+  String get connectNotAssigned => 'এখনো দেওয়া হয়নি';
+
+  @override
+  String connectUssdHow(String code) {
+    return '$code ডায়াল করে মেনু অনুসরণ করো: দৈনিক কুইজ, বিষয়, স্কোর। মেনু ইংরেজিতে (ইউএসএসডিতে শুধু সাধারণ লেখা চলে)।';
+  }
+
+  @override
+  String get connectCommands => 'এসএমএস নির্দেশনা';
+
+  @override
+  String get connectCommandsHelp =>
+      'এগুলো শর্ট কোডে পাঠাও। উত্তর এসএমএসে আসবে।';
+
+  @override
+  String get connectCmdSubject => 'বিজ্ঞান বা গণিত বাছো';
+
+  @override
+  String get connectCmdQuiz => 'একটি অনুশীলনের প্রশ্ন নাও';
+
+  @override
+  String get connectCmdAnswer => 'উত্তর দাও; সঠিক উত্তর আর বইয়ের পৃষ্ঠা পাবে';
+
+  @override
+  String get connectCmdAsk => 'বইকে প্রশ্ন করো, অথবা একটি অঙ্ক দাও';
+
+  @override
+  String get connectCmdScore => 'তোমার স্কোর আর এরপর কী অনুশীলন করবে';
+
+  @override
+  String get connectCmdLang => 'বাংলা বা ইংরেজি';
+
+  @override
+  String get connectCmdDaily => 'দিনে একটি প্রশ্ন';
+
+  @override
+  String get connectCmdStop => 'সব বার্তা বন্ধ করো, অথবা আবার শুরু করো';
+
+  @override
+  String get connectLinkTitle => 'তোমার ফোন যুক্ত করো';
+
+  @override
+  String get connectLinkWhy =>
+      'যুক্ত করলে প্রমাণ হয় ফোনটি তোমার, তাই এসএমএস অনুশীলন অ্যাপের অগ্রগতিতে যোগ হয়। যুক্ত না করা পর্যন্ত তোমার ফোনের কিছুই এখানে দেখা যাবে না।';
+
+  @override
+  String get connectGetCode => 'যুক্ত করার কোড নাও';
+
+  @override
+  String get connectSend => 'তোমার ফোন থেকে এই এসএমএস পাঠাও:';
+
+  @override
+  String connectTo(String code) {
+    return '$code নম্বরে';
+  }
+
+  @override
+  String get connectNoShortCodeYet => 'অ্যাপলিংক শর্ট কোড দিলে এখানে দেখাবে।';
+
+  @override
+  String get connectCodeExpiry => 'কোডটি একবার, ১০ মিনিটের জন্য কাজ করবে।';
+
+  @override
+  String get connectLinkUnavailable => 'সেবা চালু হলে যুক্ত করা যাবে।';
+
+  @override
+  String connectLinkedPhone(String phone) {
+    return 'যুক্ত ফোন $phone';
+  }
+
+  @override
+  String get connectDaily => 'দৈনিক কুইজ';
+
+  @override
+  String get connectDailyNote =>
+      'এখন সংরক্ষিত; সেবা অনুমোদনের পর প্রতিদিন পাঠানো শুরু হবে।';
+
+  @override
+  String get connectOptedIn => 'বার্তা চালু।';
+
+  @override
+  String get connectOptedOut =>
+      'তুমি বার্তা বন্ধ করেছ। আবার চালু করতে ফোন থেকে START পাঠাও।';
+
+  @override
+  String get connectStop => 'বার্তা বন্ধ করো';
+
+  @override
+  String get connectUnlink => 'এই ফোন বিচ্ছিন্ন করো';
+
+  @override
+  String get connectHistory => 'এসএমএস ও ইউএসএসডি ইতিহাস';
+
+  @override
+  String get connectHistoryEmpty => 'এখনো কিছু নেই।';
+
+  @override
+  String get connectDelivered => 'পৌঁছেছে';
+
+  @override
+  String get connectAccepted => 'নেটওয়ার্ক গ্রহণ করেছে';
+
+  @override
+  String get connectNotSent => 'পাঠানো হয়নি (সেবা চালু নয়)';
+
+  @override
+  String get connectReceived => 'পাওয়া গেছে';
+
+  @override
+  String get connectFailed => 'ব্যর্থ';
 }

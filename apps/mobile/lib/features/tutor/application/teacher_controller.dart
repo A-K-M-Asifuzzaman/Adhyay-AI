@@ -75,6 +75,7 @@ class TeacherState {
     this.turn = const TurnIdle(),
     this.checkingAnswer = false,
     this.answerUnavailable = false,
+    this.followUp,
   });
 
   /// Unsent text in the composer. Held in memory only: it survives tab switches but is
@@ -84,6 +85,7 @@ class TeacherState {
   final TurnState turn;
   final bool checkingAnswer;
   final bool answerUnavailable;
+  final TutorAttempt? followUp;
 
   TeacherState copyWith({
     String? draft,
@@ -91,9 +93,12 @@ class TeacherState {
     TurnState? turn,
     bool? checkingAnswer,
     bool? answerUnavailable,
+    TutorAttempt? followUp,
+    bool clearFollowUp = false,
   }) => TeacherState(
     draft: draft ?? this.draft,
     scope: scope ?? this.scope,
+    followUp: clearFollowUp ? null : followUp ?? this.followUp,
     turn: turn ?? this.turn,
     checkingAnswer: checkingAnswer ?? (turn == null && this.checkingAnswer),
     answerUnavailable:
@@ -141,8 +146,11 @@ class TeacherController extends Notifier<TeacherState> {
     // screen is confirmed with the server, updated to today's terms, or taken down.
     ref.listen(catalogueEpochProvider, (_, _) => unawaited(reverify()));
     // Asked about from Home or the reader: that chapter becomes the scope.
-    ref.listen(askAboutProvider, (_, scope) {
-      if (scope != null) setScope(scope);
+    ref.listen(askAboutProvider, (_, selected) {
+      if (selected != null) {
+        setScope(selected.scope);
+        if (selected.draft case final question?) setDraft(question);
+      }
     });
     // The current answer's citations, for the source page. Only real turn changes (from
     // streams and taps, never during a build); a new controller starts with none.
@@ -156,22 +164,51 @@ class TeacherController extends Notifier<TeacherState> {
           citedSources.show(null, null);
       }
     });
-    return TeacherState(scope: ref.read(askAboutProvider));
+    final selected = ref.read(askAboutProvider);
+    return TeacherState(scope: selected?.scope, draft: selected?.draft ?? '');
   }
 
   void setDraft(String text) {
     if (text != state.draft) state = state.copyWith(draft: text);
   }
 
-  void setScope(TutorScope scope) => state = state.copyWith(scope: scope);
+  void setScope(TutorScope scope) =>
+      state = state.copyWith(scope: scope, clearFollowUp: true);
+
+  void prepareFollowUp(TutorScope scope) {
+    if (state.turn case TurnAnswered(:final attempt?)
+        when attempt.scope == scope &&
+            attempt.turnId != null &&
+            attempt.sessionId != null &&
+            !state.checkingAnswer) {
+      state = state.copyWith(followUp: attempt);
+    }
+  }
+
+  void clearFollowUp() => state = state.copyWith(clearFollowUp: true);
 
   /// Sends the draft as a new question. Ignored while a turn is running, so a double tap
   /// cannot start a second one.
   void send(TutorScope scope) {
     final question = state.draft.trim();
     if (question.isEmpty || state.turn is TurnSending) return;
-    state = state.copyWith(draft: '', scope: scope);
-    _run(TutorAttempt(question: question, scope: scope));
+    final previous = state.followUp;
+    final followUp =
+        state.turn is TurnAnswered &&
+            identical((state.turn as TurnAnswered).attempt, previous) &&
+            !state.checkingAnswer &&
+            previous?.scope == scope
+        ? previous
+        : null;
+    state = state.copyWith(draft: '', scope: scope, clearFollowUp: true);
+    _run(
+      TutorAttempt(
+        question: question,
+        scope: scope,
+        followUpTo: followUp?.turnId,
+        sessionId: followUp?.sessionId,
+      ),
+    );
   }
 
   /// Repeats the failed question with its original identity.

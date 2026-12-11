@@ -1,0 +1,30 @@
+{
+ "official_listings_seen": 264,
+ "unique_official_books": 162,
+ "availability_for_new_learner": {
+  "add_to_library": 160,
+  "official_link": 2
+ },
+ "official_link_only": [
+  [
+   "6",
+   "english",
+   "সংস্কৃত"
+  ],
+  [
+   "9-10",
+   "english",
+   "History of Bangladesh and World Civilization"
+  ]
+ ],
+ "processed_books_db": 160,
+ "blocks_db": 89384,
+ "qdrant_points": 65116,
+ "qdrant_status": "green",
+ "processed_by_grade": [
+  "grade-6|34",
+  "grade-7|35",
+  "grade-8|35",
+  "grade-9|56"
+ ]
+}

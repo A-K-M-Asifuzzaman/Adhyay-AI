@@ -1,0 +1,16 @@
+{
+  "frozen_before": "any OpenAI vision request for this set",
+  "set": "docs/v2/f03/vision-set.jsonl: 60 synthetic renders of self-authored questions (scripts/eval/f03_vision_set.py, deterministic); 6 each of printed Bangla, printed English, mixed, maths, handwriting-style, rotated, low light, blurred, cropped, plus 3 tables and 3 diagrams. No real photographs, no real handwriting, no learner data, no NCTB pages.",
+  "methods": {
+    "local": "server Tesseract 5.5.3 ben+eng, dual pass with per-line confidence choice (production path)",
+    "vision": "gpt-5.4-mini Responses API, detail high, reasoning low, max 400 output tokens, fixed transcription prompt",
+    "hybrid": "local unless its mean line confidence is below 80 or it read nothing; then vision (threshold fixed before the run)"
+  },
+  "measures": ["character error rate (NFC, whitespace collapsed)", "word error rate", "maths expression exact match", "solver gives the reference answer", "retrieval of the expected page through the selected F-02 path", "latency p50/p95", "tokens; spend in chat only"],
+  "decision": {
+    "local_adequate": "local keeps the default if its mean CER on printed Bangla, printed English and mixed images is at most 5%",
+    "adopt_vision_fallback": "only if the hybrid lowers the mean CER over all 60 images by at least 5 percentage points and by at least 25% relative, without lowering maths exact match, solver agreement or retrieval hits",
+    "privacy": "even if adopted, vision is used only for a photo the learner explicitly sends after local OCR is weak, and only under a separate learner-facing activation; never every photo"
+  },
+  "limits": {"requests": 60, "retries": 0}
+}

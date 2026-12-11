@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Adhyay teaches from the book you open and shows the exact page behind every answer. The books in this version are self-authored demonstrations, not NCTB textbooks.'**
+  /// **'Adhyay teaches from the book you open and shows the exact page behind every answer.'**
   String get homeSubtitle;
 
   /// No description provided for @homeHowTitle.
@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoBookNotice.
   ///
   /// In en, this message translates to:
-  /// **'Self-authored demonstration book, not an NCTB textbook. Nothing in it is quoted from an NCTB book.'**
+  /// **'Adhyay\'s own demonstration book.'**
   String get demoBookNotice;
 
   /// No description provided for @bookMeta.
@@ -1235,13 +1235,13 @@ abstract class AppLocalizations {
   /// No description provided for @chooseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your class and subject'**
+  /// **'Choose a book'**
   String get chooseTitle;
 
   /// No description provided for @chooseBody.
   ///
   /// In en, this message translates to:
-  /// **'Books are shown only for exactly this choice and edition. If a book isn\'t available, nothing else is put in its place.'**
+  /// **'Available classes will appear here.'**
   String get chooseBody;
 
   /// No description provided for @chooseClass.
@@ -1397,7 +1397,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoBookShort.
   ///
   /// In en, this message translates to:
-  /// **'Self-authored demonstration book, not an NCTB textbook.'**
+  /// **'Demonstration book'**
   String get demoBookShort;
 
   /// No description provided for @noticeShowDetails.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineRightsRestricted.
   ///
   /// In en, this message translates to:
-  /// **'This book\'s rights don\'t allow keeping a copy on your device. Read it online.'**
+  /// **'This book can\'t be kept on your device. Read it online.'**
   String get offlineRightsRestricted;
 
   /// No description provided for @offlineUpdate.
@@ -1589,7 +1589,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceDemoNotice.
   ///
   /// In en, this message translates to:
-  /// **'Questions written for this app\'s demonstration book, not NCTB questions. Your answers are checked on the server.'**
+  /// **'Questions written for Adhyay\'s demonstration book. Your answers are checked on the server.'**
   String get practiceDemoNotice;
 
   /// No description provided for @practiceChaptersTitle.
@@ -2033,13 +2033,13 @@ abstract class AppLocalizations {
   /// No description provided for @sourceUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.'**
+  /// **'This page isn\'t available here.'**
   String get sourceUnavailableBody;
 
   /// No description provided for @sourcePdfNotPermitted.
   ///
   /// In en, this message translates to:
-  /// **'The original page image isn\'t part of this book\'s permission.'**
+  /// **'The original page image isn\'t available for this book.'**
   String get sourcePdfNotPermitted;
 
   /// No description provided for @teacherKindChecked.
@@ -2089,6 +2089,1398 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Textbook mode is still available. You can ask for an AI explanation again later.'**
   String get teacherKindLimitDetail;
+
+  /// No description provided for @libraryAcademicYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year'**
+  String get libraryAcademicYear;
+
+  /// No description provided for @libraryAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All subjects'**
+  String get libraryAllSubjects;
+
+  /// No description provided for @libraryBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbooks'**
+  String get libraryBooks;
+
+  /// No description provided for @librarySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this book'**
+  String get librarySearch;
+
+  /// No description provided for @librarySearchWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words or phrase'**
+  String get librarySearchWords;
+
+  /// No description provided for @libraryNoSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages match those words.'**
+  String get libraryNoSearchResults;
+
+  /// No description provided for @libraryBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get libraryBookmarks;
+
+  /// No description provided for @readerAddBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get readerAddBookmark;
+
+  /// No description provided for @readerRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get readerRemoveBookmark;
+
+  /// No description provided for @readerAskPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this page'**
+  String get readerAskPage;
+
+  /// No description provided for @readerHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get readerHighlight;
+
+  /// No description provided for @readerRemoveHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get readerRemoveHighlight;
+
+  /// No description provided for @readerAskSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI Teacher'**
+  String get readerAskSelection;
+
+  /// No description provided for @readerExplainSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this passage: “{excerpt}”'**
+  String readerExplainSelection(String excerpt);
+
+  /// No description provided for @libraryPreviousMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous matches'**
+  String get libraryPreviousMatches;
+
+  /// No description provided for @libraryMoreMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'More matches'**
+  String get libraryMoreMatches;
+
+  /// No description provided for @teacherPageScope.
+  ///
+  /// In en, this message translates to:
+  /// **'This question uses the selected page.'**
+  String get teacherPageScope;
+
+  /// No description provided for @teacherFollowUpComposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up question'**
+  String get teacherFollowUpComposer;
+
+  /// No description provided for @teacherNewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new question'**
+  String get teacherNewQuestion;
+
+  /// Answer label when the book's own words correct a false assumption in the question
+  ///
+  /// In en, this message translates to:
+  /// **'Your book says otherwise'**
+  String get teacherKindCorrection;
+
+  /// Explains the misconception-correction label
+  ///
+  /// In en, this message translates to:
+  /// **'Your question assumes something the book says differently. Read the cited page.'**
+  String get teacherKindCorrectionDetail;
+
+  /// No description provided for @mathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve a maths problem'**
+  String get mathTitle;
+
+  /// No description provided for @mathIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a sum, a fraction or percentage problem, or an equation with one unknown. Each step is worked out exactly.'**
+  String get mathIntro;
+
+  /// No description provided for @mathProblemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maths problem'**
+  String get mathProblemLabel;
+
+  /// No description provided for @mathSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve step by step'**
+  String get mathSolve;
+
+  /// No description provided for @mathSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get mathSteps;
+
+  /// No description provided for @mathAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get mathAnswer;
+
+  /// No description provided for @mathUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be solved here. Try arithmetic, fractions, percentages, or an equation with one unknown (for example 2x + 3 = 11).'**
+  String get mathUnsupported;
+
+  /// No description provided for @mathNeedsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Step-by-step solving needs a connection to the Adhyay service.'**
+  String get mathNeedsServer;
+
+  /// No description provided for @photoRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the question'**
+  String get photoRead;
+
+  /// No description provided for @photoReadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is sent once to the Adhyay server to read its text, and is not stored there.'**
+  String get photoReadNotice;
+
+  /// No description provided for @photoReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be read. Try a sharper photo, or type the question.'**
+  String get photoReadFailed;
+
+  /// No description provided for @photoReadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question from the photo'**
+  String get photoReadLabel;
+
+  /// No description provided for @photoReadHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and correct the text before using it.'**
+  String get photoReadHelper;
+
+  /// No description provided for @photoAskTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI Teacher'**
+  String get photoAskTeacher;
+
+  /// No description provided for @practiceTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer (a number)'**
+  String get practiceTypeNumber;
+
+  /// No description provided for @practiceTypeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get practiceTypeAnswer;
+
+  /// No description provided for @practiceTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {clock}'**
+  String practiceTimeLeft(String clock);
+
+  /// No description provided for @practiceStartExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed test ({minutes} minutes)'**
+  String practiceStartExam(String minutes);
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask by voice'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'বাংলা'**
+  String get voiceBangla;
+
+  /// No description provided for @voiceEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get voiceEnglish;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… say your question.'**
+  String get voiceListening;
+
+  /// No description provided for @voiceEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the words and correct them before you use them.'**
+  String get voiceEditHint;
+
+  /// No description provided for @voiceTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get voiceTranscript;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input isn\'t available for this language on this phone, or the microphone is off. You can still type.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voicePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is off for Adhyay. Turn it on in the phone\'s Settings.'**
+  String get voicePermissionDenied;
+
+  /// No description provided for @voiceNeedsOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t recognise this language without the internet. If you allow it, the phone\'s online speech service (Google or Apple) will hear your voice; Adhyay never receives the audio.'**
+  String get voiceNeedsOnline;
+
+  /// No description provided for @voiceAllowOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow online recognition'**
+  String get voiceAllowOnline;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Try again.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get voiceCancel;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStop;
+
+  /// No description provided for @voiceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it again'**
+  String get voiceRetry;
+
+  /// No description provided for @voiceUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this question'**
+  String get voiceUse;
+
+  /// No description provided for @voiceNoTtsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice for this language is installed on this phone.'**
+  String get voiceNoTtsVoice;
+
+  /// No description provided for @voiceReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get voiceReadAloud;
+
+  /// No description provided for @voiceStopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get voiceStopReading;
+
+  /// No description provided for @voiceSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower'**
+  String get voiceSlow;
+
+  /// No description provided for @recTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next for you'**
+  String get recTitle;
+
+  /// No description provided for @recWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise {concept}: {correct} of your {answers} answers were right.'**
+  String recWeak(String concept, String correct, String answers);
+
+  /// No description provided for @recInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer a few more questions on {concept} ({answers} of {needed} so far) so Adhyay can estimate it.'**
+  String recInsufficient(String concept, String answers, String needed);
+
+  /// No description provided for @recMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your {wrong} wrong answers from this week.'**
+  String recMistakes(String wrong);
+
+  /// No description provided for @recCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{due} flashcards are due today.'**
+  String recCards(String due);
+
+  /// No description provided for @recRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the chapter you were reading.'**
+  String get recRead;
+
+  /// No description provided for @recPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan: {minutes} minutes. {days} days to your exam.'**
+  String recPlanned(String minutes, String days);
+
+  /// No description provided for @recSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Every topic you\'ve practised looks secure. Try a timed test.'**
+  String get recSecure;
+
+  /// No description provided for @recExamSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Your exam is close: take a timed test.'**
+  String get recExamSoon;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My learning'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery, accuracy and trends from your answers'**
+  String get insightsLink;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Study plan'**
+  String get planTitle;
+
+  /// No description provided for @planLink.
+  ///
+  /// In en, this message translates to:
+  /// **'A day-by-day plan up to your exam'**
+  String get planLink;
+
+  /// No description provided for @cardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcards'**
+  String get cardsTitle;
+
+  /// No description provided for @cardsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Review at the right time, so you remember'**
+  String get cardsLink;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes, linked to the book'**
+  String get notesLink;
+
+  /// No description provided for @insightsBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out only from your own graded answers. Mastery is an estimate from a standard model (Bayesian Knowledge Tracing) whose settings are not yet tuned on real learners.'**
+  String get insightsBasis;
+
+  /// No description provided for @insightsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet'**
+  String get insightsEmptyTitle;
+
+  /// No description provided for @insightsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer some practice questions and your progress will appear here.'**
+  String get insightsEmptyBody;
+
+  /// No description provided for @insightsAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get insightsAccuracy;
+
+  /// No description provided for @insightsAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {answered} answers right'**
+  String insightsAnswered(String correct, String answered);
+
+  /// No description provided for @insightsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time'**
+  String get insightsTime;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutes(String count);
+
+  /// No description provided for @insightsTimeBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice and flashcards; reading time isn\'t measured'**
+  String get insightsTimeBasis;
+
+  /// No description provided for @insightsChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters completed'**
+  String get insightsChapters;
+
+  /// No description provided for @insightsChaptersBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked complete in the reader'**
+  String get insightsChaptersBasis;
+
+  /// No description provided for @insightsTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 8 weeks'**
+  String get insightsTrend;
+
+  /// No description provided for @insightsMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery by topic'**
+  String get insightsMastery;
+
+  /// No description provided for @insightsMasteryBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bar is the estimated chance that you know the topic.'**
+  String get insightsMasteryBasis;
+
+  /// No description provided for @insightsNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough answers yet'**
+  String get insightsNotEnough;
+
+  /// No description provided for @insightsNotEnoughItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{concept}: {answers} answered, at least 3 needed'**
+  String insightsNotEnoughItem(String concept, String answers);
+
+  /// No description provided for @insightsByKind.
+  ///
+  /// In en, this message translates to:
+  /// **'By question type (right / answered)'**
+  String get insightsByKind;
+
+  /// No description provided for @insightsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent attempts'**
+  String get insightsHistory;
+
+  /// No description provided for @insightsExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed test'**
+  String get insightsExam;
+
+  /// No description provided for @insightsPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get insightsPractice;
+
+  /// No description provided for @kindMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get kindMcq;
+
+  /// No description provided for @kindTrueFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get kindTrueFalse;
+
+  /// No description provided for @kindNumeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Number answers'**
+  String get kindNumeric;
+
+  /// No description provided for @kindFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the blank'**
+  String get kindFill;
+
+  /// No description provided for @kindShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short answer'**
+  String get kindShort;
+
+  /// No description provided for @masterySecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure'**
+  String get masterySecure;
+
+  /// No description provided for @masteryDeveloping.
+  ///
+  /// In en, this message translates to:
+  /// **'Developing'**
+  String get masteryDeveloping;
+
+  /// No description provided for @masteryNeedsPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs practice'**
+  String get masteryNeedsPractice;
+
+  /// No description provided for @masteryRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{concept}: {label}, estimate {estimate}, {correct} of {answers} right'**
+  String masteryRow(
+    String concept,
+    String label,
+    String estimate,
+    String correct,
+    String answers,
+  );
+
+  /// No description provided for @weekSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {week}: {correct} of {answered} right'**
+  String weekSummary(String week, String correct, String answered);
+
+  /// No description provided for @planBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'A day-by-day plan from the time you have and what your answers show. It changes when you skip or move something.'**
+  String get planBasis;
+
+  /// No description provided for @planExamDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam date'**
+  String get planExamDate;
+
+  /// No description provided for @planPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get planPickDate;
+
+  /// No description provided for @planDailyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time each day: {minutes} minutes'**
+  String planDailyMinutes(String minutes);
+
+  /// No description provided for @planChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters to cover'**
+  String get planChapters;
+
+  /// No description provided for @planCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make my plan'**
+  String get planCreate;
+
+  /// No description provided for @planSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam on {date}, {days} days left'**
+  String planSummary(String date, String days);
+
+  /// No description provided for @planUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes of work didn\'t fit before the exam. Add study time, or start with the top of the list.'**
+  String planUnscheduled(String minutes);
+
+  /// No description provided for @planRecalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update plan'**
+  String get planRecalculate;
+
+  /// No description provided for @planToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get planToday;
+
+  /// No description provided for @planLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read: {concept}'**
+  String planLearn(String concept);
+
+  /// No description provided for @planPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise: {concept}'**
+  String planPractice(String concept);
+
+  /// No description provided for @planRevise.
+  ///
+  /// In en, this message translates to:
+  /// **'Revise: {concept}'**
+  String planRevise(String concept);
+
+  /// No description provided for @planMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed mock test'**
+  String get planMock;
+
+  /// No description provided for @reasonNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'not read yet'**
+  String get reasonNotRead;
+
+  /// No description provided for @reasonLowMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'low estimate'**
+  String get reasonLowMastery;
+
+  /// No description provided for @reasonInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'needs more answers'**
+  String get reasonInsufficient;
+
+  /// No description provided for @reasonSpaced.
+  ///
+  /// In en, this message translates to:
+  /// **'spaced review'**
+  String get reasonSpaced;
+
+  /// No description provided for @reasonRescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'moved by you'**
+  String get reasonRescheduled;
+
+  /// No description provided for @reasonRehearsal.
+  ///
+  /// In en, this message translates to:
+  /// **'exam rehearsal'**
+  String get reasonRehearsal;
+
+  /// No description provided for @planActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get planActions;
+
+  /// No description provided for @planDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get planDone;
+
+  /// No description provided for @planSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get planSkip;
+
+  /// No description provided for @planTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow'**
+  String get planTomorrow;
+
+  /// No description provided for @cardsBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards come back just before you\'re likely to forget them (FSRS-4.5 with standard settings).'**
+  String get cardsBasis;
+
+  /// No description provided for @cardsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review due cards'**
+  String get cardsReview;
+
+  /// No description provided for @cardsFromMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Make cards from my mistakes'**
+  String get cardsFromMistakes;
+
+  /// No description provided for @cardsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New card'**
+  String get cardsNew;
+
+  /// No description provided for @cardsFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get cardsFront;
+
+  /// No description provided for @cardsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get cardsBack;
+
+  /// No description provided for @cardsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get cardsSave;
+
+  /// No description provided for @cardsMyDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'My cards'**
+  String get cardsMyDeck;
+
+  /// No description provided for @cardsNoneDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards are due now.'**
+  String get cardsNoneDue;
+
+  /// No description provided for @cardsSessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {count} cards reviewed.'**
+  String cardsSessionDone(String count);
+
+  /// No description provided for @cardsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new cards from your mistakes.'**
+  String cardsMade(String count);
+
+  /// No description provided for @cardsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {index} of {total}'**
+  String cardsProgress(String index, String total);
+
+  /// No description provided for @cardsWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'From a topic that needs practice'**
+  String get cardsWeak;
+
+  /// No description provided for @cardsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get cardsShow;
+
+  /// No description provided for @cardsAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get cardsAgain;
+
+  /// No description provided for @cardsHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get cardsHard;
+
+  /// No description provided for @cardsGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get cardsGood;
+
+  /// No description provided for @cardsEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get cardsEasy;
+
+  /// No description provided for @cardsStopSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop for now'**
+  String get cardsStopSession;
+
+  /// No description provided for @cardsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards yet'**
+  String get cardsEmptyTitle;
+
+  /// No description provided for @cardsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own, or turn practice mistakes into cards.'**
+  String get cardsEmptyBody;
+
+  /// No description provided for @cardsMistakesDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'My mistakes'**
+  String get cardsMistakesDeck;
+
+  /// No description provided for @cardsDeckCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{cards} cards · {due} due'**
+  String cardsDeckCounts(String cards, String due);
+
+  /// No description provided for @notesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNew;
+
+  /// No description provided for @notesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEdit;
+
+  /// No description provided for @notesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get notesBody;
+
+  /// No description provided for @notesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search my notes'**
+  String get notesSearch;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write notes for a chapter, or save a passage from a page.'**
+  String get notesEmptyBody;
+
+  /// No description provided for @notesWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{chapter} · page {page}'**
+  String notesWhere(String chapter, String page);
+
+  /// No description provided for @notesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get notesDelete;
+
+  /// No description provided for @notesSaveFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my notes'**
+  String get notesSaveFromPage;
+
+  /// No description provided for @notesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your notes.'**
+  String get notesSaved;
+
+  /// No description provided for @practiceAdaptive.
+  ///
+  /// In en, this message translates to:
+  /// **'For me'**
+  String get practiceAdaptive;
+
+  /// No description provided for @practiceWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak topics'**
+  String get practiceWeak;
+
+  /// No description provided for @practiceMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'My mistakes'**
+  String get practiceMistakes;
+
+  /// No description provided for @practiceNothingToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review here yet. Practise first.'**
+  String get practiceNothingToReview;
+
+  /// No description provided for @notesPassage.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage from this page (optional; copy its exact words)'**
+  String get notesPassage;
+
+  /// No description provided for @officialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official textbooks on nctb.gov.bd'**
+  String get officialTitle;
+
+  /// No description provided for @officialLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your class\'s official textbooks on nctb.gov.bd'**
+  String get officialLink;
+
+  /// No description provided for @officialBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Your class\'s official NCTB textbooks. Add a book to read it in Adhyay with search, notes and the AI Teacher; the app downloads it from NCTB.'**
+  String get officialBasis;
+
+  /// No description provided for @officialOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on nctb.gov.bd'**
+  String get officialOpen;
+
+  /// No description provided for @officialLinkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'On nctb.gov.bd'**
+  String get officialLinkOnly;
+
+  /// No description provided for @officialInTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library'**
+  String get officialInTeacher;
+
+  /// No description provided for @officialReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to add'**
+  String get officialReady;
+
+  /// No description provided for @officialAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get officialAdd;
+
+  /// No description provided for @officialOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get officialOpenInApp;
+
+  /// No description provided for @officialAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this book from NCTB. Try again.'**
+  String get officialAddFailed;
+
+  /// No description provided for @importPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a PDF'**
+  String get importPdf;
+
+  /// No description provided for @importMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your library: it matches an official book.'**
+  String get importMatched;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this PDF. Try another file.'**
+  String get importFailed;
+
+  /// No description provided for @importDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only'**
+  String get importDeviceOnly;
+
+  /// No description provided for @importPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get importPrevious;
+
+  /// No description provided for @importNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get importNext;
+
+  /// No description provided for @officialEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your class first'**
+  String get officialEmptyTitle;
+
+  /// No description provided for @officialEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The list follows your class and version.'**
+  String get officialEmptyBody;
+
+  /// No description provided for @connectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn without internet'**
+  String get connectTitle;
+
+  /// No description provided for @connectLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise by SMS or USSD on any phone'**
+  String get connectLink;
+
+  /// No description provided for @connectIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay Connect: practise questions, see your score and ask the book by SMS or USSD on any Banglalink phone, through AppLink. It uses Adhyay\'s own demonstration books.'**
+  String get connectIntro;
+
+  /// No description provided for @connectOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect needs the Adhyay server'**
+  String get connectOfflineTitle;
+
+  /// No description provided for @connectOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the online version to set up SMS learning.'**
+  String get connectOfflineBody;
+
+  /// No description provided for @connectNotProvisioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet: Adhyay\'s AppLink service is waiting for provisioning and approval. Nothing can be sent or received until then.'**
+  String get connectNotProvisioned;
+
+  /// No description provided for @connectReceivingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages can be received, but sending replies is switched off on this server.'**
+  String get connectReceivingOnly;
+
+  /// No description provided for @connectNotYetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured, but the network hasn\'t accepted a message from Adhyay yet.'**
+  String get connectNotYetConfirmed;
+
+  /// No description provided for @connectConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Working: the network last accepted a message on {date}.'**
+  String connectConfirmed(String date);
+
+  /// No description provided for @connectCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Service codes'**
+  String get connectCodes;
+
+  /// No description provided for @connectShortCode.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS short code'**
+  String get connectShortCode;
+
+  /// No description provided for @connectKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS keyword'**
+  String get connectKeyword;
+
+  /// No description provided for @connectUssd.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD code'**
+  String get connectUssd;
+
+  /// No description provided for @connectNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned yet'**
+  String get connectNotAssigned;
+
+  /// No description provided for @connectUssdHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial {code} and follow the menu: daily quiz, subject, score. Menus are in English (USSD supports plain text only).'**
+  String connectUssdHow(String code);
+
+  /// No description provided for @connectCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS commands'**
+  String get connectCommands;
+
+  /// No description provided for @connectCommandsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send these to the short code. Replies come back by SMS.'**
+  String get connectCommandsHelp;
+
+  /// No description provided for @connectCmdSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Science or Mathematics'**
+  String get connectCmdSubject;
+
+  /// No description provided for @connectCmdQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a practice question'**
+  String get connectCmdQuiz;
+
+  /// No description provided for @connectCmdAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer it; you get the right answer and the book page'**
+  String get connectCmdAnswer;
+
+  /// No description provided for @connectCmdAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the book a question, or a sum'**
+  String get connectCmdAsk;
+
+  /// No description provided for @connectCmdScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score and what to practise next'**
+  String get connectCmdScore;
+
+  /// No description provided for @connectCmdLang.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla or English'**
+  String get connectCmdLang;
+
+  /// No description provided for @connectCmdDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'One question a day'**
+  String get connectCmdDaily;
+
+  /// No description provided for @connectCmdStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all messages, or start again'**
+  String get connectCmdStop;
+
+  /// No description provided for @connectLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your phone'**
+  String get connectLinkTitle;
+
+  /// No description provided for @connectLinkWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking proves the phone is yours, so SMS practice joins your progress in the app. Until you link, nothing from your phone appears here.'**
+  String get connectLinkWhy;
+
+  /// No description provided for @connectGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a link code'**
+  String get connectGetCode;
+
+  /// No description provided for @connectSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this SMS from your phone:'**
+  String get connectSend;
+
+  /// No description provided for @connectTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to {code}'**
+  String connectTo(String code);
+
+  /// No description provided for @connectNoShortCodeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The short code will appear here once AppLink assigns it.'**
+  String get connectNoShortCodeYet;
+
+  /// No description provided for @connectCodeExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works once, for 10 minutes.'**
+  String get connectCodeExpiry;
+
+  /// No description provided for @connectLinkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking opens when the service is available.'**
+  String get connectLinkUnavailable;
+
+  /// No description provided for @connectLinkedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked phone {phone}'**
+  String connectLinkedPhone(String phone);
+
+  /// No description provided for @connectDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily quiz'**
+  String get connectDaily;
+
+  /// No description provided for @connectDailyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved now; daily sending starts after the service is approved.'**
+  String get connectDailyNote;
+
+  /// No description provided for @connectOptedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are on.'**
+  String get connectOptedIn;
+
+  /// No description provided for @connectOptedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped messages. Send START from the phone to turn them back on.'**
+  String get connectOptedOut;
+
+  /// No description provided for @connectStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop messages'**
+  String get connectStop;
+
+  /// No description provided for @connectUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink this phone'**
+  String get connectUnlink;
+
+  /// No description provided for @connectHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS and USSD history'**
+  String get connectHistory;
+
+  /// No description provided for @connectHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet.'**
+  String get connectHistoryEmpty;
+
+  /// No description provided for @connectDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'delivered'**
+  String get connectDelivered;
+
+  /// No description provided for @connectAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'accepted by the network'**
+  String get connectAccepted;
+
+  /// No description provided for @connectNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent (service not active)'**
+  String get connectNotSent;
+
+  /// No description provided for @connectReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get connectReceived;
+
+  /// No description provided for @connectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get connectFailed;
 }
 
 class _AppLocalizationsDelegate

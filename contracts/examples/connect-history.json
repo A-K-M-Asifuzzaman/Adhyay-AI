@@ -1,0 +1,18 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "channel": "sms",
+        "direction": "in",
+        "command": "QUIZ",
+        "outcome": "processed",
+        "delivery_status": null,
+        "at": "2026-01-01T00:00:00+00:00"
+      }
+    ],
+    "next_cursor": null
+  }
+}

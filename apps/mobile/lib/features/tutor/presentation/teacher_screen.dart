@@ -9,6 +9,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/photo/photo_questions.dart';
+import '../../../core/study/study_tools.dart';
 import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -21,6 +22,7 @@ import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../application/teacher_controller.dart';
+import 'voice_widgets.dart';
 import '../data/tutor_repository.dart';
 
 export '../../../shared/widgets/evidence_plate.dart' show EvidencePlate;
@@ -162,7 +164,12 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
               answer: answer,
               isMock: isMock,
               book: book,
-              onFollowUp: scope == null ? null : _composerFocus.requestFocus,
+              onFollowUp: scope == null
+                  ? null
+                  : () {
+                      ref.read(teacherProvider.notifier).prepareFollowUp(scope);
+                      _composerFocus.requestFocus();
+                    },
             ),
           TurnAnswered(:final question, :final answer, :final attempt) =>
             _Abstained(
@@ -194,7 +201,9 @@ TutorScope? _scopeIn(
       chosen.book.id == book.id &&
       chosen.book.revisionId == book.revisionId) {
     for (final (chapter, _) in outline.chapters) {
-      if (chapter.id == chosen.chapter.id) return scopeFor(ref, book, chapter);
+      if (chapter.id == chosen.chapter.id) {
+        return scopeFor(ref, book, chapter, pageId: chosen.pageId);
+      }
     }
   }
   if (outline.chapters.isEmpty) return null;
@@ -237,7 +246,12 @@ class _LearningContext extends ConsumerWidget {
           ? null
           : Icon(Icons.menu_book_outlined, color: p.actionInk),
       title: Text(l10n.teacherContext, style: text.labelLarge),
-      subtitle: Text(_scopeName(scope), style: text.bodySmall),
+      subtitle: Text(
+        scope.pageId == null
+            ? _scopeName(scope)
+            : '${_scopeName(scope)}\n${l10n.teacherPageScope}',
+        style: text.bodySmall,
+      ),
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
@@ -648,6 +662,7 @@ class _Answer extends ConsumerWidget {
               icon: const Icon(Icons.edit_outlined),
               label: Text(l10n.teacherEditQuestion),
             ),
+            ListenBar(text: answer.claims.map((c) => c.text).join('\n')),
           ],
         ),
         const SizedBox(height: Space.md),
@@ -689,6 +704,11 @@ class AnswerKindNote extends StatelessWidget {
         Icons.hourglass_bottom_outlined,
         l10n.teacherKindLimit,
         l10n.teacherKindLimitDetail,
+      ),
+      AnswerKind.misconceptionCorrected => (
+        Icons.lightbulb_outline,
+        l10n.teacherKindCorrection,
+        l10n.teacherKindCorrectionDetail,
       ),
       AnswerKind.insufficientEvidence => (
         Icons.search_off,
@@ -824,6 +844,17 @@ class _Abstained extends ConsumerWidget {
             onPressed: () =>
                 ref.read(teacherProvider.notifier).editLastQuestion(),
           ),
+          // A sum with new numbers is not in the book: the safe solver can still work it out.
+          if (RegExp(r'[0-9০-৯]').hasMatch(question) &&
+              RegExp(r'[-+×÷*/=%]').hasMatch(question)) ...[
+            const SizedBox(height: Space.sm),
+            AdhyayButton(
+              label: l10n.mathSolve,
+              icon: Icons.calculate_outlined,
+              variant: AdhyayButtonVariant.secondary,
+              onPressed: () => context.push(Routes.math, extra: question),
+            ),
+          ],
           const SizedBox(height: Space.lg),
           if (scope case final current?)
             _Suggestions(chapterId: current.chapter.id),
@@ -966,6 +997,15 @@ class _ComposerState extends ConsumerState<_Composer> {
         (s) => s.draft.trim().isNotEmpty && s.turn is! TurnSending,
       ),
     );
+    final following = ref.watch(
+      teacherProvider.select(
+        (s) =>
+            s.followUp != null &&
+            s.followUp!.scope == widget.scope &&
+            s.turn is TurnAnswered &&
+            !s.checkingAnswer,
+      ),
+    );
     final canSend = ready && widget.scope != null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -995,12 +1035,53 @@ class _ComposerState extends ConsumerState<_Composer> {
                     textInputAction: TextInputAction.newline,
                     onChanged: ref.read(teacherProvider.notifier).setDraft,
                     decoration: InputDecoration(
-                      labelText: l10n.teacherComposerLabel,
+                      labelText: following
+                          ? l10n.teacherFollowUpComposer
+                          : l10n.teacherComposerLabel,
+                      suffixIcon: following
+                          ? IconButton(
+                              onPressed: ref
+                                  .read(teacherProvider.notifier)
+                                  .clearFollowUp,
+                              tooltip: l10n.teacherNewQuestion,
+                              icon: const Icon(Icons.close),
+                            )
+                          : null,
                       hintText: l10n.teacherComposerHint,
                       hintMaxLines: 2,
                     ),
                   ),
                 ),
+                const SizedBox(width: Space.xs),
+                IconButton(
+                  key: const ValueKey('teacher-voice'),
+                  tooltip: l10n.voiceTitle,
+                  onPressed: () async {
+                    final words = await showVoiceInput(
+                      context,
+                      Localizations.localeOf(context).languageCode == 'bn'
+                          ? 'bn'
+                          : 'en',
+                    );
+                    if (words != null && mounted) {
+                      ref.read(teacherProvider.notifier).setDraft(words);
+                      widget.focusNode.requestFocus();
+                    }
+                  },
+                  style: IconButton.styleFrom(minimumSize: const Size(48, 52)),
+                  icon: const Icon(Icons.mic_none),
+                ),
+                if (ref.watch(studyToolsProvider) != null) ...[
+                  const SizedBox(width: Space.xs),
+                  IconButton(
+                    tooltip: l10n.mathTitle,
+                    onPressed: () => context.push(Routes.math),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 52),
+                    ),
+                    icon: const Icon(Icons.calculate_outlined),
+                  ),
+                ],
                 if (ref.watch(photoStoreProvider) != null) ...[
                   const SizedBox(width: Space.xs),
                   IconButton(

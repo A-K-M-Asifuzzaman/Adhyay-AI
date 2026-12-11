@@ -91,26 +91,36 @@ class Limits:
     verifier_output_tokens: int
     verifications_per_answer: int = 4  # OpenAITutor's schema allows at most 4 claims
 
-    def answer_worst_case(self) -> Decimal:
-        worst = cost(self.generation_model, self.max_input_tokens, self.generation_output_tokens)
+    def answer_worst_case(self, price=cost) -> Decimal:
+        worst = price(self.generation_model, self.max_input_tokens, self.generation_output_tokens)
         if self.verifier_model:
-            worst += self.verifications_per_answer * cost(
+            worst += self.verifications_per_answer * price(
                 self.verifier_model, self.max_input_tokens, self.verifier_output_tokens
             )
         return worst.quantize(SIX, rounding=ROUND_CEILING)
 
 
 class Ledger:
-    def __init__(self, sessions, limits: Limits):
-        self.sessions, self.limits = sessions, limits
+    def __init__(self, sessions, limits: Limits, *, price=cost):
+        self.sessions, self.limits, self.price = sessions, limits, price
 
-    def reserve(self, owner_uid: str, session_id: str, turn_key: str) -> "Allowance":
-        lim, worst = self.limits, self.limits.answer_worst_case()
+    def reserve(self, owner_uid: str, session_id: str, turn_key: str, *, once=False) -> "Allowance":
+        lim, worst = self.limits, self.limits.answer_worst_case(self.price)
         amount = func.coalesce(AiSpendRow.charged_usd, AiSpendRow.reserved_usd)
         with self.sessions() as s, s.begin():
             # ponytail: one global lock serialises reservations; fine for a classroom demo,
             # per-learner locks plus a shared-row lock if throughput ever matters.
             s.execute(select(func.pg_advisory_xact_lock(LOCK_KEY)))
+            if once and s.scalar(
+                select(AiSpendRow.id)
+                .where(
+                    AiSpendRow.owner_uid == owner_uid,
+                    AiSpendRow.session_id == session_id,
+                    AiSpendRow.turn_key == turn_key,
+                )
+                .limit(1)
+            ):
+                raise LimitReached("usage_limit", "shadow case already reserved")
             now = s.scalar(select(func.now()))
             day = now - timedelta(days=1)
             month = s.scalar(
@@ -175,7 +185,9 @@ class Allowance:
             raise BudgetExceeded(model)
         if input_tokens > lim.max_input_tokens:
             raise BudgetExceeded("request larger than the input bound")
-        worst = cost(model, input_tokens, max_output_tokens).quantize(SIX, rounding=ROUND_CEILING)
+        worst = self.ledger.price(model, input_tokens, max_output_tokens).quantize(
+            SIX, rounding=ROUND_CEILING
+        )
         if self.committed + worst > self.reserved:
             raise BudgetExceeded("answer reservation exhausted")
         self.committed += worst
@@ -184,7 +196,7 @@ class Allowance:
         def settle(i: int, o: int) -> None:
             if actual or i < 0 or o < 0 or i > input_tokens or o > max_output_tokens:
                 raise ValueError("Provider usage exceeds reservation or is invalid")
-            actual.append(cost(model, i, o).quantize(SIX, rounding=ROUND_CEILING))
+            actual.append(self.ledger.price(model, i, o).quantize(SIX, rounding=ROUND_CEILING))
 
         yield settle
         if actual:  # measured success only; otherwise the worst case stays committed

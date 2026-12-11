@@ -17,6 +17,81 @@ erDiagram
         numeric charged_usd
         string state
     }
+    channel_events {
+        integer id PK
+        string kind
+        string provider_request_id
+        string provider_message_id
+        string subscriber_id
+        string command
+        string outcome
+        string status_code
+        string delivery_status
+        integer segments
+        datetime created_at
+        datetime updated_at
+    }
+    channel_link_codes {
+        string code_hash PK
+        string uid
+        datetime expires_at
+        datetime used_at
+    }
+    channel_subscribers {
+        string id PK
+        string address
+        boolean opted_in
+        datetime opted_out_at
+        string language
+        integer grade
+        string revision_id
+        string chapter_id
+        string pending_question_id
+        string pending_attempt_id
+        string linked_uid
+        datetime linked_at
+        boolean daily_quiz
+        datetime created_at
+        datetime last_seen_at
+    }
+    flashcard_decks {
+        string id PK
+        string owner_uid
+        string title
+        string revision_id FK
+        string chapter_id
+        datetime created_at
+    }
+    flashcard_reviews {
+        integer id PK
+        string card_id FK
+        string owner_uid
+        integer rating
+        datetime reviewed_at
+        float elapsed_days
+        float scheduled_days
+        float stability
+        float difficulty
+        integer duration_ms
+    }
+    flashcards {
+        string id PK
+        string deck_id FK
+        string owner_uid
+        text front
+        text back
+        string concept_id
+        string page_id FK
+        string source
+        string state
+        float stability
+        float difficulty
+        integer reps
+        integer lapses
+        datetime due
+        datetime last_review
+        datetime created_at
+    }
     grades {
         string id PK
         smallinteger numeric_grade
@@ -29,6 +104,37 @@ erDiagram
         integer quote_chars
         datetime issued_at
     }
+    knowledge_events {
+        integer id PK
+        string owner_uid
+        string attempt_id FK
+        string question_id FK
+        string revision_id
+        string chapter_id
+        string concept_id
+        string kind
+        string difficulty
+        boolean correct
+        float p_before
+        float p_after
+        datetime created_at
+    }
+    knowledge_states {
+        string owner_uid PK
+        string revision_id PK,FK
+        string concept_id PK
+        string chapter_id
+        float p_mastery
+        integer answers
+        integer correct
+        datetime updated_at
+    }
+    learner_library {
+        string uid PK
+        string book_id PK
+        string source_sha256 PK
+        datetime added_at
+    }
     learning_events {
         string owner_uid PK
         string event_id PK
@@ -38,11 +144,23 @@ erDiagram
         string chapter_id FK
         datetime created_at
     }
+    notes {
+        string id PK
+        string owner_uid
+        string revision_id FK
+        string chapter_id
+        string page_id FK
+        text quote
+        text body
+        datetime created_at
+        datetime updated_at
+    }
     practice_answers {
         string attempt_id PK,FK
         string question_id PK,FK
         string selected_option_id
         boolean correct
+        text given
     }
     practice_assessments {
         string id PK
@@ -54,6 +172,9 @@ erDiagram
         string fingerprint
         json response
         datetime created_at
+        string mode
+        integer time_limit_seconds
+        string selection
     }
     practice_attempts {
         string id PK
@@ -82,6 +203,9 @@ erDiagram
         text prompt
         json options
         string correct_option_id
+        string kind
+        string review_status
+        json answer
         text rationale
         string authorship
     }
@@ -120,6 +244,7 @@ erDiagram
         string source_sha256
         string use
         string rights_holder
+        string basis
         text evidence_reference
         datetime effective_from
         datetime expires_at
@@ -170,6 +295,7 @@ erDiagram
         string id PK
         string book_id
         string edition_id
+        integer edition_year
         string grade_id FK
         string subject_id
         string subject_title
@@ -185,6 +311,42 @@ erDiagram
         boolean approved
         string technical_status
     }
+    study_activities {
+        string id PK
+        string plan_id FK
+        string owner_uid
+        date day
+        integer position
+        string kind
+        string chapter_id
+        string concept_id
+        integer minutes
+        string status
+        string reason_code
+        datetime updated_at
+        text note
+    }
+    study_plans {
+        string id PK
+        string owner_uid
+        string revision_id FK
+        json chapter_ids
+        date exam_date
+        integer daily_minutes
+        json weekday_minutes
+        integer unscheduled_minutes
+        datetime generated_at
+        boolean active
+    }
+    tutor_feedback {
+        string id PK
+        string owner_uid
+        string turn_id FK
+        string rating
+        text comment
+        datetime created_at
+        datetime updated_at
+    }
     tutor_sessions {
         string id PK
         string owner_uid
@@ -195,6 +357,9 @@ erDiagram
         string fingerprint
         json response
         datetime created_at
+        string title
+        datetime updated_at
+        datetime deleted_at
     }
     tutor_turns {
         string id PK
@@ -205,9 +370,29 @@ erDiagram
         json events
         json usage
         datetime created_at
+        text question
+        string language
+        string mode
+        string follow_up_to
     }
+    ussd_sessions {
+        string session_id PK
+        string subscriber_id
+        json state
+        boolean closed
+        datetime updated_at
+    }
+    source_revisions ||--o{ flashcard_decks : "revision_id"
+    flashcards ||--o{ flashcard_reviews : "card_id"
+    flashcard_decks ||--o{ flashcards : "deck_id"
+    source_pages ||--o{ flashcards : "page_id"
     tutor_turns ||--o{ issued_citations : "turn_id"
+    practice_attempts ||--o{ knowledge_events : "attempt_id"
+    practice_questions ||--o{ knowledge_events : "question_id"
+    source_revisions ||--o{ knowledge_states : "revision_id"
     source_chapters ||--o{ learning_events : "chapter_id, revision_id"
+    source_pages ||--o{ notes : "page_id"
+    source_revisions ||--o{ notes : "revision_id"
     practice_attempts ||--o{ practice_answers : "attempt_id"
     practice_questions ||--o{ practice_answers : "question_id"
     source_revisions ||--o{ practice_assessments : "revision_id"
@@ -222,6 +407,9 @@ erDiagram
     source_revisions ||--o{ source_pages : "revision_id"
     source_revisions ||--o{ source_reviews : "revision_id"
     grades ||--o{ source_revisions : "grade_id"
+    study_plans ||--o{ study_activities : "plan_id"
+    source_revisions ||--o{ study_plans : "revision_id"
+    tutor_turns ||--o{ tutor_feedback : "turn_id"
     source_revisions ||--o{ tutor_sessions : "revision_id"
     tutor_sessions ||--o{ tutor_turns : "session_id"
 ```

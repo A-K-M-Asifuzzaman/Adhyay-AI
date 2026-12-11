@@ -1,0 +1,26 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "id": "mock-session",
+        "title": "What does evaporation do?",
+        "mode": "explain",
+        "book_id": "mock-book",
+        "revision_id": "mock-revision",
+        "chapter_ids": [
+          "mock-chapter"
+        ],
+        "grade": 6,
+        "medium": "bangla",
+        "created_at": "2026-12-11T10:00:00+00:00",
+        "updated_at": "2026-12-11T10:05:00+00:00",
+        "turn_count": 2,
+        "available": true
+      }
+    ],
+    "next_cursor": null
+  }
+}

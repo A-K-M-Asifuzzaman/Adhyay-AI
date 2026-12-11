@@ -154,6 +154,17 @@ def create_app():
                 data = profiles.setdefault(uid, {**copy.deepcopy(DATA["profile"]), "uid": uid})
                 if body:
                     data.update({k: v for k, v in body.items() if v is not None})
+            elif name == "searchBookPages":
+                term = params.get("q", "").strip()
+                if not 2 <= len(term) <= 120 or not params.get("revision_id"):
+                    raise MockError(422, "validation_error", "Invalid book search parameters.")
+                if (
+                    pp.get("book_id") != DATA["books"]["items"][0]["id"]
+                    or params["revision_id"] != SCOPE["revision_id"]
+                ):
+                    raise MockError(404, "not_found", "Object not found.")
+                if term.casefold() not in DATA["page"]["original_text"].casefold():
+                    data["items"] = []
             elif name in {"listSubjects", "listBooks"}:
                 if (grade, params["medium"], params["edition_id"]) != (
                     6,
@@ -183,6 +194,10 @@ def create_app():
                 save(uid, "session" if name == "createSession" else "assessment", data)
             elif name == "createTurn":
                 owned(uid, "session", pp["session_id"])
+                if follow_up := body.get("follow_up_to"):
+                    prior = owned(uid, "turn", follow_up)
+                    if prior["session_id"] != pp["session_id"] or prior["state"] != "completed":
+                        raise MockError(404, "not_found", "Prior answer not found in this session.")
                 data.update(id="mock-" + str(uuid4()), session_id=pp["session_id"])
                 data["events_path"] = f"/v1/tutor/turns/{data['id']}/events"
                 data["state"] = "failed" if scenario == "error" else "completed"
@@ -256,28 +271,15 @@ def create_app():
                     attempt["state"] = "submitted"
                     save(uid, "attempt", attempt)
                     results[(uid, attempt["id"])] = data
-            elif name in {"getMastery", "getStudyPlan"}:
+            elif name == "getMastery":
                 evidence = [value for (owner, _), value in results.items() if owner == uid]
                 if evidence:
-                    ids = [e["attempt_id"] for e in evidence]
-                    if name == "getMastery":
-                        data["items"][0].update(
-                            evidence_status="mock",
-                            observed_attempts=len(evidence),
-                            estimate=(1 + sum(e["correct_count"] for e in evidence))
-                            / (2 + len(evidence)),
-                            evidence_attempt_ids=ids,
-                        )
-                    else:
-                        data["items"] = [
-                            {
-                                "concept_id": "mock-concept",
-                                "reason": "Review the synthetic assessment; no real learning improvement is established.",
-                                "evidence_attempt_ids": ids,
-                                "recommended_section_id": "mock-section",
-                                "due_date": None,
-                            }
-                        ]
+                    answered = sum(e["total_count"] for e in evidence)
+                    data["items"][0].update(
+                        observed_answers=answered,
+                        correct_answers=sum(e["correct_count"] for e in evidence),
+                        label="insufficient_data" if answered < 3 else "developing",
+                    )
             elif name == "requestUpload":
                 raise MockError(
                     503, "capability_disabled", "Image upload is disabled; no object URL is issued."

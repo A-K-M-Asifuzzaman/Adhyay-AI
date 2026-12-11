@@ -36,6 +36,7 @@ def in_scope(e: Evidence, scope: Scope) -> bool:
         and scope.track == "general_secondary"
         and c.id in scope.chapter_ids
         and c.revision_id == r.id
+        and (scope.page_id is None or p.id == scope.page_id)
         and p.chapter_id == c.id
         and p.revision_id == r.id
         and b.page_id == p.id
@@ -43,6 +44,12 @@ def in_scope(e: Evidence, scope: Scope) -> bool:
 
 
 def asset_path(r: RevisionRow) -> str:
+    """Where the device reads the original PDF: an official NCTB book always from NCTB's own
+    distribution (content_policy), anything else from this API."""
+    from services.api.content_policy import official_pdf_url
+
+    if r.source_kind == "official_pdf" and (url := official_pdf_url(r.book_id)):
+        return url
     return f"/v1/catalog/books/{r.book_id}/source.pdf?revision_id={r.id}"
 
 
@@ -212,6 +219,11 @@ NOTICES = {
         "You have reached your AI explanation limit for now. Textbook mode is still available.",
         "এখনকার মতো তোমার এআই ব্যাখ্যার সীমা শেষ হয়েছে। বইয়ের অংশ দেখা এখনও যাবে।",
     ),
+    # F-02: the question takes for granted something its own textbook evidence contradicts.
+    "misconception": (
+        "Your question assumes something your book says differently. Here is what the book says.",
+        "তোমার প্রশ্নে এমন কিছু ধরে নেওয়া হয়েছে যা বইয়ে অন্যভাবে বলা আছে। বই যা বলে তা নিচে দেওয়া হলো।",
+    ),
 }
 
 
@@ -266,11 +278,15 @@ def verify_answer(
     `accepted`: digests a semantic verifier accepted when the turn was created; a replay accepts
     the same claim text over the same excerpts without a new model call."""
     answer = Answer.model_validate(answer.model_dump())
+    from services.api.modes import verify_study
+
     if answer.answer_status in {"not_found", "unsupported"}:
         if answer.claims or answer.citations:
             raise ValueError("abstention cannot cite")
+        verify_study(answer)  # only the maths engine's steps can accompany an abstention
         return answer
-    if answer.answer_status != "grounded":
+    # A partial answer is a grounded answer to the covered parts: verified the same way.
+    if answer.answer_status not in ("grounded", "partial"):
         raise ValueError("only exact grounded answers supported by this verifier")
     citations = [verify_citation(c, records, scope) for c in answer.citations]
     by_id = {c.id: c for c in citations}
@@ -300,7 +316,9 @@ def verify_answer(
         used.extend(claim.citation_ids)
     if set(used) != set(by_id) or answer.text != "\n\n".join(c.text for c in answer.claims):
         raise ValueError("unverified prose or unused evidence")
-    return answer.model_copy(update={"citations": citations})
+    verified = answer.model_copy(update={"citations": citations})
+    verify_study(verified)
+    return verified
 
 
 class TutorProvider(Protocol):

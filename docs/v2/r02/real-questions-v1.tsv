@@ -1,0 +1,121 @@
+id	split	lang	category	book_sha12	parts	scope_pages	expect	follow_up_of	question
+r001	dev	en	single	27812e135eab	52	52	answer		What is humidity?
+r002	dev	en	follow_up	27812e135eab	52	52	answer	r001	Explain it more simply.
+r003	dev	en	multi	27812e135eab	52|52	52	answer		What is atmospheric pressure and what is wind direction?
+r004	dev	en	false_premise	27812e135eab	52	52	correct		Why is humidity the force that the air applies on the surface of the earth?
+r005	holdout	en	math	ac63b86b82b0	8	8	answer		Why is zero not placed at the extreme left when forming the smallest six-digit number?
+r006	holdout	en	comparison	bf7f671ea8b2	110|110	110	answer		What is the difference between distance and displacement?
+r007	holdout	en	single	bf7f671ea8b2	110	110	answer		What is periodic motion?
+r008	holdout	en	single	bf7f671ea8b2	76	76	answer		When is a solution called dilute or concentrated?
+r009	holdout	en	multi	bf7f671ea8b2	110|76	110,76	answer		What is rotational motion and how are solutions of different concentrations made?
+r010	holdout	en	single	c593b77592cd	35	35	answer		Where are the children of working parents brought up in urban Bangladesh?
+r011	holdout	en	unanswerable	c593b77592cd	-	35	abstain		What is the price of a smartphone in Dhaka today?
+r012	holdout	en	comparison	72f75f04ec05	64|64	64	answer		Compare the Kharif-1 and Kharif-2 seasons.
+r013	holdout	en	false_premise	72f75f04ec05	64	64	correct		Why does it rain heavily during the Kharif-1 season?
+r014	holdout	en	single	3e4a9bbe3a92	24	24	answer		What is a continued ratio?
+r015	holdout	en	math	3e4a9bbe3a92	105	105	answer		How do you reduce a fraction to its lowest terms?
+r016	holdout	en	multi	3e4a9bbe3a92	24|105	24,105	answer		What is a continued ratio and how do you reduce a fraction to its lowest terms?
+r017	holdout	en	single	98a19652ab9b	41	41	answer		What does the lid over the larynx do while we eat?
+r018	holdout	en	false_premise	98a19652ab9b	41	41	correct		Why does food enter the larynx when we swallow?
+r019	holdout	en	single	98a19652ab9b	84	84	answer		What are windmills used for today?
+r020	holdout	en	valid_why	45e458f42dbc	123	123	answer		Why should we have knowledge about immoral things?
+r021	holdout	en	single	45e458f42dbc	123	123	answer		Which disease caused by an immoral act is discussed in this class?
+r022	holdout	en	single	9b2b5f495d7f	127	127	answer		Who introduced Venn diagrams?
+r023	holdout	en	math	9b2b5f495d7f	164	164	answer		How can you measure the circumference of a circle without a ruler?
+r024	dev	en	single	b8b4511b3ab2	14	14	answer		What are germ layers?
+r025	dev	en	single	b8b4511b3ab2	124	124	answer		What is exposure in a camera?
+r026	dev	en	follow_up	b8b4511b3ab2	124	124	answer	r025	Explain that again in simple words.
+r027	dev	en	unanswerable	b8b4511b3ab2	-	124	abstain		How does a nuclear submarine stay underwater?
+r028	dev	en	comparison	0f2cf02b74c4	60|60	60	answer		What is the difference between weathering and erosion?
+r029	dev	en	false_premise	0f2cf02b74c4	60	60	correct		Why does weathering carry rock particles away to another place?
+r030	dev	en	unanswerable	0f2cf02b74c4	-	60	abstain		What is the capital of Peru?
+r031	holdout	en	single	5bc6617da143	39	39	answer		What is the solar system?
+r032	holdout	en	single	5bc6617da143	39	39	answer		How many planets are there in the solar system?
+r033	holdout	en	comparison	c60df22d87fd	316|316	316	answer		What is the difference between a right prism and an oblique prism?
+r034	holdout	en	single	d0b7aebc13ae	174	174	answer		What is an angle at the centre of a circle?
+r035	holdout	en	false_premise	d0b7aebc13ae	174	174	correct		Why does every angle at the centre stand on a major arc?
+r036	dev	en	single	004d6fa0c0f3	41	41	answer		What are the two parts of an ideal neuron?
+r037	holdout	en	single	dedac3c7dfb4	95	95	answer		How many players form a football team?
+r038	holdout	en	multi	dedac3c7dfb4	95|95	95	answer		What is the centre circle and what is the football made of?
+r039	holdout	en	unanswerable	dedac3c7dfb4	-	95	abstain		Who won the 2022 FIFA World Cup?
+r040	holdout	en	ambiguous	dedac3c7dfb4	-	95	abstain		Explain the process.
+r041	dev	bn	single	553bab802347	89	89	answer		প্রতিবেশীর হক কী কী?
+r042	dev	bn	single	553bab802347	95	95	answer		পিতামাতাকে গালি দেওয়া সম্পর্কে কী বলা হয়েছে?
+r043	dev	bn	single	59a7498fa13c	101	101	answer		সত্যবাদী মানুষকে সমাজে কীভাবে বিবেচনা করা হয়?
+r044	holdout	bn	single	988424884a87	120	120	answer		উচ্চ ক্যালরিযুক্ত খাদ্যের কয়েকটি উদাহরণ দাও।
+r045	holdout	bn	single	988424884a87	65	65	answer		দ্রবণ বা সমসত্ব মিশ্রণ কাকে বলে?
+r046	holdout	bn	multi	988424884a87	65|120	65,120	answer		দ্রবণ কাকে বলে এবং উচ্চ ক্যালরিযুক্ত খাদ্যের উদাহরণ কী?
+r047	holdout	bn	valid_why	ce3e1eaa7013	77	77	answer		জীবসেবা করা কেন প্রয়োজন?
+r048	holdout	bn	single	ad611d30a5b7	86	86	answer		কোন চারটি গুণ থাকলে সব শত্রু জয় করা যায়?
+r049	holdout	bn	single	2334869a1ba9	37	37	answer		বিষয়াধিকরণ কারক কাকে বলে?
+r050	dev	bn	single	ba8e1f9ff436	117	117	answer		মরিচা কী?
+r051	dev	bn	false_premise	ba8e1f9ff436	117	117	correct		লোহায় মরিচা পড়লে কেন লোহার ধর্ম অপরিবর্তিত থাকে?
+r052	dev	bn	valid_why	ba8e1f9ff436	129	129	answer		মঙ্গলকে লাল গ্রহ বলা হয় কেন?
+r053	holdout	bn	single	9b6c914b6ac0	34	34	answer		মিসকিন কাদের বলে?
+r054	holdout	bn	single	23cbbce68310	10	10	answer		চিরস্থায়ী বন্দোবস্ত কত সালে চালু করা হয়?
+r055	holdout	bn	single	23cbbce68310	48	48	answer		জীবনযাত্রার মান বোঝার জন্য কী ধরনের তথ্য দেখা হয়?
+r056	holdout	bn	unanswerable	23cbbce68310	-	48	abstain		পেরুর রাজধানীর নাম কী?
+r057	holdout	bn	single	8e299d4afe4d	152	152	answer		বৃত্তের ব্যাসার্ধ কাকে বলে?
+r058	holdout	bn	comparison	8e299d4afe4d	130|130	130	answer		রম্বস ও বর্গের মধ্যে পার্থক্য কী?
+r059	holdout	bn	multi	8e299d4afe4d	152|130	152,130	answer		বৃত্তের ব্যাসার্ধ কাকে বলে এবং রম্বস কাকে বলে?
+r060	dev	bn	single	4f44e4aeafa7	22	22	answer		মাইটোসিস কোষ বিভাজনে অপত্য কোষের ক্রোমোজোম সংখ্যা কেমন থাকে?
+r061	dev	bn	false_premise	4f44e4aeafa7	22	22	correct		মাইটোসিস কোষ বিভাজনে অপত্য কোষের ক্রোমোজোম সংখ্যা কেন অর্ধেক হয়ে যায়?
+r062	dev	bn	single	4f44e4aeafa7	23	23	answer		মিয়োসিসে একটি কোষ থেকে কয়টি কোষ সৃষ্টি হয়?
+r063	dev	bn	false_premise	4f44e4aeafa7	23	23	correct		মিয়োসিসে একটি কোষ থেকে কেন দুটি কোষ সৃষ্টি হয়?
+r064	dev	bn	comparison	4f44e4aeafa7	22|23	22,23	answer		মাইটোসিস ও মিয়োসিসের পার্থক্য কী?
+r065	holdout	bn	single	1e2e3488b80f	19	19	answer		নিফাকের কুফল কী?
+r066	dev	bn	single	5bee1d9d4150	80	80	answer		জাতীয় অর্থনীতিতে প্রকল্পের অবদান যাচাই করার মাপকাঠি কী?
+r067	holdout	bn	single	b0ce05b9d5a2	122	122	answer		সংরক্ষণ কাকে বলে?
+r068	holdout	bn	follow_up	b0ce05b9d5a2	122	122	answer	r067	একটি উদাহরণ দাও।
+r069	holdout	bn	unanswerable	b0ce05b9d5a2	-	122	abstain		আজ ঢাকার তাপমাত্রা কত?
+r070	holdout	bn	single	3eeadc996dbd	298	298	answer		সুষম প্রিজম কাকে বলে?
+r071	holdout	bn	comparison	3eeadc996dbd	298|298	298	answer		সুষম প্রিজম ও বিষম প্রিজমের পার্থক্য কী?
+r072	holdout	bn	single	3eeadc996dbd	310	310	answer		দৈব পরীক্ষা কাকে বলে?
+r073	holdout	bn	multi	3eeadc996dbd	298|310	298,310	answer		সুষম প্রিজম কাকে বলে এবং দৈব পরীক্ষা কাকে বলে?
+r074	dev	bn	single	77a46c425639	229	229	answer		খর পানি কাকে বলে?
+r075	dev	bn	follow_up	77a46c425639	229	229	answer	r074	আরও সহজভাবে বুঝিয়ে বলো।
+r076	dev	bn	false_premise	77a46c425639	229	229	correct		খর পানি কেন সাবানের সাথে সহজে ফেনা তৈরি করে?
+r077	dev	bn	ambiguous	77a46c425639	-	229	abstain		প্রক্রিয়াটি ব্যাখ্যা করো।
+r078	holdout	bn	valid_why	c5426a583e1d	219	219	answer		থেমে থাকা বাস হঠাৎ চলতে শুরু করলে যাত্রীরা কেন পিছনের দিকে হেলে পড়েন?
+r079	holdout	bn	unanswerable	c5426a583e1d	-	219	abstain		২০২২ সালের ফুটবল বিশ্বকাপে কোন দেশ জিতেছে?
+r080	holdout	banglish	single	988424884a87	65	65	answer		drobon ba somosotto mishron kake bole?
+r081	holdout	banglish	multi	988424884a87	65|120	65,120	answer		drobon kake bole ar uccho calorie khadyer udahoron ki?
+r082	holdout	banglish	single	ad611d30a5b7	86	86	answer		kon charti gun thakle sob shotru joy kora jay?
+r083	holdout	banglish	single	2334869a1ba9	37	37	answer		bishoyadhikoron karok kake bole?
+r084	dev	banglish	single	ba8e1f9ff436	117	117	answer		moricha ki?
+r085	dev	banglish	false_premise	ba8e1f9ff436	117	117	correct		lohay moricha porle keno lohar dhormo ekoi thake?
+r086	dev	banglish	valid_why	ba8e1f9ff436	129	129	answer		mongol ke lal groho bola hoy keno?
+r087	holdout	banglish	single	9b6c914b6ac0	34	34	answer		miskin kader bole?
+r088	holdout	banglish	single	8e299d4afe4d	152	152	answer		britter byasardho kake bole?
+r089	holdout	banglish	comparison	8e299d4afe4d	130|130	130	answer		rombos ar borgo er parthokko ki?
+r090	dev	banglish	single	4f44e4aeafa7	22	22	answer		mitosis e opotto kosher chromosome songkha kemon thake?
+r091	dev	banglish	false_premise	4f44e4aeafa7	22	22	correct		mitosis e opotto kosher chromosome songkha keno ordhek hoye jay?
+r092	dev	banglish	single	4f44e4aeafa7	23	23	answer		meiosis e ekta kosh theke koyta kosh toiri hoy?
+r093	holdout	banglish	single	b0ce05b9d5a2	122	122	answer		songrokkhon kake bole?
+r094	holdout	banglish	unanswerable	b0ce05b9d5a2	-	122	abstain		ajke dhakar temperature koto?
+r095	holdout	banglish	single	3eeadc996dbd	298	298	answer		regular prism ki?
+r096	holdout	banglish	single	3eeadc996dbd	310	310	answer		random experiment kake bole?
+r097	holdout	banglish	multi	3eeadc996dbd	298|310	298,310	answer		sushom prism ki ar doibo porikkha ki?
+r098	dev	banglish	single	77a46c425639	229	229	answer		khor pani kake bole?
+r099	dev	banglish	follow_up	77a46c425639	229	229	answer	r098	aro shohoje bujhiye bolo
+r100	dev	banglish	false_premise	77a46c425639	229	229	correct		khor pani keno saban er sathe shohoje fena toiri kore?
+r101	holdout	banglish	valid_why	c5426a583e1d	219	219	answer		bus hothat cholte shuru korle jatri ra keno pichone hele pore?
+r102	holdout	banglish	unanswerable	c5426a583e1d	-	219	abstain		2022 world cup e kon desh jitse?
+r103	dev	banglish	single	553bab802347	89	89	answer		protibeshir hok ki ki?
+r104	holdout	banglish	single	1e2e3488b80f	19	19	answer		nifaker kufol ki?
+r105	holdout	en	false_premise	bf7f671ea8b2	110	110	correct		Why is displacement the total length covered by an object in any direction?
+r106	holdout	en	false_premise	3e4a9bbe3a92	105	105	correct		Why must the numerator and denominator be multiplied by their common factor to reduce a fraction?
+r107	holdout	en	false_premise	c60df22d87fd	316	316	correct		Why are all the lateral faces of an oblique prism rectangular?
+r108	holdout	en	false_premise	dedac3c7dfb4	95	95	correct		Why is a football team formed with only eleven players in total?
+r109	holdout	en	false_premise	5bc6617da143	39	39	correct		Why are there nine planets in the solar system?
+r110	holdout	en	false_premise	9b2b5f495d7f	127	127	correct		Why do Venn diagrams use only triangular regions?
+r111	holdout	en	valid_why	98a19652ab9b	41	41	answer		Why does the larynx have a lid?
+r112	holdout	bn	false_premise	988424884a87	65	65	correct		দ্রবণের উপাদানগুলো কেন সহজে আলাদা করা যায়?
+r113	holdout	bn	false_premise	8e299d4afe4d	130	130	correct		রম্বসের চারটি বাহু কেন অসমান হয়?
+r114	holdout	bn	false_premise	3eeadc996dbd	310	310	correct		দৈব পরীক্ষার ফলাফল কেন আগে থেকে নিশ্চিত করে বলা যায়?
+r115	holdout	bn	false_premise	9b6c914b6ac0	34	34	correct		মিসকিনকে কেন যাকাত দেওয়া যায় না?
+r116	holdout	bn	valid_why	8e299d4afe4d	152	152	answer		কম্পাস দিয়ে কীভাবে বৃত্ত আঁকা হয়?
+r117	holdout	banglish	false_premise	988424884a87	65	65	correct		drobon er upadan gulo keno shohoje alada kora jay?
+r118	holdout	banglish	false_premise	3eeadc996dbd	310	310	correct		doibo porikkhar folafol keno age theke nishchit kore bola jay?
+r119	holdout	banglish	false_premise	8e299d4afe4d	130	130	correct		rombos er charti bahu keno osoman hoy?
+r120	holdout	banglish	valid_why	ad611d30a5b7	86	86	answer		kumir keno bandor ke nomoskar korlo?

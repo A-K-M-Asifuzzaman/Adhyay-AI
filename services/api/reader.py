@@ -1,6 +1,7 @@
 """Authenticated, bounded demonstration catalogue on the S1 routes."""
 
 from typing import Annotated, Literal
+from unicodedata import normalize
 
 from fastapi import Query, Request, Response
 from fastapi.responses import FileResponse
@@ -15,7 +16,9 @@ from services.api.schemas import ErrorCode, Grade, Id, Scope
 from services.api.rights import (
     display_terms,
     full_pages,
+    learner_copy,
     may_download_pdf,
+    pdf_linked,
     may_offline,
     presented,
     student_visible,
@@ -94,6 +97,11 @@ def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
     ).all()
     if set(rows) != set(scope.chapter_ids):
         missing()
+    if scope.page_id is not None:
+        page = db.get(PageRow, scope.page_id)
+        if page is None or page.revision_id != r.id or page.chapter_id not in scope.chapter_ids:
+            missing()
+        require_full_pages(r)
     return r, scope.model_copy(update={"revision_id": r.id})
 
 
@@ -102,14 +110,19 @@ def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
 MAX_SCOPE_BLOCKS = 2000
 
 
-def evidence(db: Session, r: RevisionRow, chapter_ids: list[str]) -> list[Evidence]:
-    rows = db.execute(
+def evidence(
+    db: Session, r: RevisionRow, chapter_ids: list[str], page_id: str | None = None
+) -> list[Evidence]:
+    query = (
         select(ChapterRow, PageRow, BlockRow)
         .join(PageRow, PageRow.chapter_id == ChapterRow.id)
         .join(BlockRow, BlockRow.page_id == PageRow.id)
         .where(ChapterRow.revision_id == r.id, ChapterRow.id.in_(chapter_ids))
-        .order_by(PageRow.pdf_page_index, BlockRow.ordinal)
-        .limit(MAX_SCOPE_BLOCKS + 1)
+    )
+    if page_id is not None:
+        query = query.where(PageRow.id == page_id)
+    rows = db.execute(
+        query.order_by(PageRow.pdf_page_index, BlockRow.ordinal).limit(MAX_SCOPE_BLOCKS + 1)
     ).all()
     if len(rows) > MAX_SCOPE_BLOCKS:
         raise ApiError(503, ErrorCode.dependency_unavailable, "Source exceeds scope limits.")
@@ -157,9 +170,9 @@ def page_payload(r: RevisionRow, p: PageRow) -> dict:
         extraction_method=p.extraction_method,
         extraction_confidence=p.confidence,
         representation=p.representation,
-        # The page image is drawn from the whole PDF on the device: linked only when the PDF
-        # itself may be downloaded.
-        pdf_asset_path=asset_path(r) if may_download_pdf(r) else None,
+        # The page image is drawn from the whole PDF on the device: an official book's from
+        # NCTB's own download, anything else only when this API may send the PDF.
+        pdf_asset_path=asset_path(r) if pdf_linked(r) else None,
         offset_unit="unicode_code_points",
     )
 
@@ -170,7 +183,7 @@ def book_payload(r: RevisionRow) -> dict:
         subject_id=r.subject_id,
         title=r.title,
         edition_id=r.edition_id,
-        edition_year=2026,
+        edition_year=r.edition_year,
         grades=[int(r.grade_id.removeprefix("grade-"))],
         medium=r.medium,
         track="general_secondary",
@@ -179,8 +192,11 @@ def book_payload(r: RevisionRow) -> dict:
         rights_status=(
             "synthetic"
             if not official(r)
-            else "rehosting_authorized"
+            # The learner's own copy: offline text from here, the PDF from NCTB.
+            else "learner_copy"
+            if learner_copy(r)
             # The app keeps a book offline as its records plus the original PDF.
+            else "rehosting_authorized"
             if may_offline(r) and may_download_pdf(r)
             else "unknown"
         ),
@@ -263,6 +279,64 @@ def visible_revisions(db: Session, grade: int, medium: str, edition_id: str) -> 
         .order_by(RevisionRow.book_id, RevisionRow.id)
     )
     return [r for r in rows if student_visible(r)]
+
+
+def list_editions(request: Request, _: User, db: DB, cursor: Cursor = "0", limit: Limit = 20):
+    visible = {
+        (r.edition_year, r.edition_id)
+        for r in db.scalars(candidates().options(defer(RevisionRow.pdf_bytes)))
+        if student_visible(r)
+    }
+    return page_result(
+        request,
+        [{"id": eid, "year": year} for year, eid in sorted(visible, key=lambda e: (-e[0], e[1]))],
+        cursor,
+        limit,
+    )
+
+
+def search_pages(
+    request: Request,
+    _: User,
+    db: DB,
+    book_id: Id,
+    revision_id: Annotated[Id, Query()],
+    q: Annotated[str, Query(min_length=2, max_length=120)],
+    cursor: Cursor = "0",
+    limit: Limit = 20,
+):
+    r = revision(db, book_id, revision_id)
+    # Search would reveal where words occur, even if it returned no quotes.
+    require_full_pages(r)
+    needle = normalize("NFC", q.strip())
+    if len(needle) < 2 or "\x00" in needle:
+        raise ApiError(422, ErrorCode.validation_error, "Enter at least two searchable characters.")
+    offset = int(cursor)
+    rows = db.scalars(
+        select(PageRow)
+        .where(
+            PageRow.revision_id == r.id, PageRow.original_text.icontains(needle, autoescape=True)
+        )
+        .order_by(PageRow.pdf_page_index)
+        .offset(offset)
+        .limit(limit + 1)
+    ).all()
+    # Verify every returned anchor against the source before exposing it.
+    items = []
+    for page in rows[:limit]:
+        checked_page(r, page)
+        items.append(
+            dict(
+                page_id=page.id,
+                chapter_id=page.chapter_id,
+                section_id=page.section_id,
+                printed_page_label=page.printed_page_label,
+            )
+        )
+    return envelope(
+        request,
+        {"items": items, "next_cursor": str(offset + limit) if len(rows) > limit else None},
+    )
 
 
 def list_subjects(
@@ -405,7 +479,7 @@ def revision_availability(request: Request, _: User, db: DB, revision_id: Id):
         dict(
             revision_id=revision_id,
             available=available,
-            offline_copy=available and may_offline(r) and may_download_pdf(r),
+            offline_copy=available and may_offline(r) and pdf_linked(r),
         ),
     )
 
@@ -487,11 +561,33 @@ def capabilities(request: Request, _: User, db: DB):
             image_upload=False,
             jev_mode="off",
             curriculum_status=status,
+            tutor_modes=tutor_modes(request.app.state.tutor_provider),
         ),
     )
 
 
+LEGACY_MODES = ("guided_lesson", "hint", "practice_review", "exam_review", "remediate",
+                "compare_chapters")  # fmt: skip
+
+
+def tutor_modes(provider) -> list[dict]:
+    """Every mode the session schema accepts, and whether this server offers it. The seven
+    learning modes are built on the verified-excerpt path; the paid live provider does not
+    apply them yet, so with it only Explain is offered. Legacy values are never offered."""
+    from services.api.schemas import LEARNING_MODES
+
+    tutor = provider is not None
+    learning = tutor and not getattr(provider, "external", False)
+    return (
+        [{"id": "explain", "available": tutor}]
+        + [{"id": m, "available": learning} for m in LEARNING_MODES]
+        + [{"id": m, "available": False} for m in LEGACY_MODES]
+    )
+
+
 HANDLERS = dict(
+    listEditions=list_editions,
+    searchBookPages=search_pages,
     listSubjects=list_subjects,
     listBooks=list_books,
     listChapters=list_chapters,

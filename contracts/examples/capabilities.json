@@ -9,6 +9,64 @@
     "analytics": true,
     "image_upload": false,
     "jev_mode": "off",
-    "curriculum_status": "mock"
+    "curriculum_status": "mock",
+    "tutor_modes": [
+      {
+        "id": "explain",
+        "available": true
+      },
+      {
+        "id": "explain_simply",
+        "available": true
+      },
+      {
+        "id": "deep_dive",
+        "available": true
+      },
+      {
+        "id": "step_by_step",
+        "available": true
+      },
+      {
+        "id": "guide_me",
+        "available": true
+      },
+      {
+        "id": "summarize",
+        "available": true
+      },
+      {
+        "id": "test_me",
+        "available": true
+      },
+      {
+        "id": "correct_understanding",
+        "available": true
+      },
+      {
+        "id": "guided_lesson",
+        "available": false
+      },
+      {
+        "id": "hint",
+        "available": false
+      },
+      {
+        "id": "practice_review",
+        "available": false
+      },
+      {
+        "id": "exam_review",
+        "available": false
+      },
+      {
+        "id": "remediate",
+        "available": false
+      },
+      {
+        "id": "compare_chapters",
+        "available": false
+      }
+    ]
   }
 }

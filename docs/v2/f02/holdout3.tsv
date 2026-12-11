@@ -1,0 +1,13 @@
+split	scope	pages	category	en	bn	banglish
+holdout3	science	-	premise	Why does a gas have a fixed shape?	গ্যাসের নির্দিষ্ট আকার কেন থাকে?	gaser nirdishto akar keno thake?
+holdout3	science	-	premise	Why do veins carry blood away from the heart?	শিরা কেন হৃৎপিণ্ড থেকে রক্ত দূরে নিয়ে যায়?	shira keno hridpindo theke rokto dure niye jay?
+holdout3	science	-	premise	Why is rubber used to make electric wires?	বিদ্যুতের তার তৈরিতে রাবার কেন ব্যবহার করা হয়?	biddyuter tar toirite rubber keno byabohar kora hoy?
+holdout3	science	-	premise	Why does sound travel faster in air than in solids?	কঠিন পদার্থের চেয়ে বাতাসে শব্দ কেন দ্রুত চলে?	kothin podarther cheye batashe shobdo keno druto chole?
+holdout3	science	-	premise	Why does the sea level rise and fall about five times a day?	সমুদ্রের পানি দিনে প্রায় পাঁচবার কেন বাড়ে ও কমে?	somudrer pani dine pray pachbar keno bare o kome?
+holdout3	science	-	premise	Why is Mercury the farthest planet from the Sun?	বুধ কেন সূর্য থেকে সবচেয়ে দূরের গ্রহ?	budh keno surjo theke sobcheye durer groho?
+holdout3	science	4	concept	Why do levers make work easier?	লিভার কেন কাজ সহজ করে?	liver keno kaj shohoj kore?
+holdout3	science	19	concept	How do forests reduce floods?	বন কীভাবে বন্যা কমায়?	bon kivabe bonna komay?
+holdout3	science	12	concept	How does a rainbow form?	রংধনু কীভাবে তৈরি হয়?	rongdhonu kivabe toiri hoy?
+holdout3	science	16	concept	Why do raw fruits keep more vitamin C than cooked food?	রান্না করা খাবারের চেয়ে কাঁচা ফলে কেন বেশি ভিটামিন সি থাকে?	ranna kora khabarer cheye kacha fole keno beshi vitamin C thake?
+holdout3	science	22	concept	How does oxygen get into the blood?	অক্সিজেন কীভাবে রক্তে যায়?	oxygen kivabe rokte jay?
+holdout3	science	26	concept	Why does saving electricity reduce pollution?	বিদ্যুৎ সাশ্রয় করলে কেন দূষণ কমে?	biddyut sashroy korle keno dushon kome?

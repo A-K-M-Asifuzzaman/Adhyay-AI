@@ -3,7 +3,28 @@
   "request_id": "00000000-0000-4000-8000-000000000001",
   "contract_version": "1.0.0-draft.1",
   "data": {
-    "items": [],
-    "next_cursor": null
+    "id": "mock-plan",
+    "revision_id": "mock-revision",
+    "chapter_ids": [
+      "mock-chapter"
+    ],
+    "exam_date": "2026-02-01",
+    "daily_minutes": 60,
+    "weekday_minutes": null,
+    "activities": [
+      {
+        "id": "mock-activity",
+        "day": "2026-01-02",
+        "kind": "learn",
+        "chapter_id": "mock-chapter",
+        "concept_id": "mock-concept",
+        "minutes": 15,
+        "status": "planned",
+        "reason_code": "not_read_yet"
+      }
+    ],
+    "unscheduled_minutes": 0,
+    "generated_at": "2026-01-01T00:00:00+00:00",
+    "policy_version": "greedy-constrained-v1"
   }
 }

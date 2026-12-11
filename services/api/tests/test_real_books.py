@@ -7,6 +7,7 @@ import json
 import random
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
@@ -91,9 +92,10 @@ def client_for(connection, blob_dir):  # noqa: F811
         Settings(env="test", database_url=URL, demo_enabled=True, blob_dir=str(blob_dir)), verifier
     )
 
-    def db():
+    def db(request: Request):
         with session(connection) as s, s.begin():
             s.info["audience"] = app.state.audience  # as get_db does
+            s.info["request"] = request
             yield s
 
     app.dependency_overrides[get_db] = db

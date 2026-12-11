@@ -285,7 +285,7 @@ def grant_summary(r: RevisionRow) -> dict:
     for use in rights.USES:
         g = rights.grant_of(r, use, processor="openai")
         out[use] = None if g is None else {
-            "grant_id": g.id, "rights_holder": g.rights_holder, "audience": g.audience,
+            "grant_id": g.id, "rights_holder": g.rights_holder, "basis": g.basis, "audience": g.audience,
             "expires_at": g.expires_at.isoformat() if g.expires_at else None,
             "max_excerpt_chars": g.max_excerpt_chars,
             "max_total_excerpt_chars": g.max_total_excerpt_chars,
@@ -685,6 +685,10 @@ def main(argv=None) -> None:
     gr.add_argument("--pdf-download", action="store_true")
     gr.add_argument("--offline-packs", action="store_true")
     gr.add_argument("--restrictions")
+    gr.add_argument(
+        "--basis", choices=rights.BASES, default="holder_grant",
+        help="statutory_exception: --evidence must cite the section and the rule in force",
+    )  # fmt: skip
     rv = sub.choices["revoke"]
     rv.add_argument("--grant", type=int, required=True)
     rv.add_argument("--by", required=True)
@@ -747,7 +751,7 @@ def main(argv=None) -> None:
                 attribution=a.attribution,
                 processors=a.processors.split(",") if a.processors else None,
                 pdf_download=a.pdf_download, offline_packs=a.offline_packs,
-                restrictions=a.restrictions,
+                restrictions=a.restrictions, basis=a.basis,
             )  # fmt: skip
             result = {"grant_id": g.id} | status(db, a.revision)
         elif a.command == "revoke":

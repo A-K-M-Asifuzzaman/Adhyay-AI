@@ -12,6 +12,7 @@ dependencies = [
   "pypdf==6.21.4",
   "qdrant-client==1.20.0",
   "sqlalchemy==2.0.54",
+  "sympy==1.14.0",
   "tiktoken==0.14.0",
   "uvicorn==0.37.0",
 ]
@@ -23,6 +24,11 @@ dev = [
   "openapi-spec-validator==0.7.2",
   "ruff==0.13.3",
   "pillow==13.0.0",
+]
+# Opt-in local models for offline retrieval evaluation and serving (F-02); not needed for tests.
+ml = [
+  "torch==2.14.0",
+  "transformers==5.17.0",
 ]
 
 [tool.pytest.ini_options]

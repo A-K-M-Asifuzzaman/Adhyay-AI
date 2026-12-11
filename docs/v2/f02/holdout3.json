@@ -1,0 +1,8 @@
+{
+  "suite": "docs/v2/f02/holdout3.tsv",
+  "suite_sha256": "09468445282072598a2c2d2af40352391f74870b5efcbe32e916b54e434920f1",
+  "purpose": "New concept groups for false-premise detection and misconception correction: 6 premises the book explicitly contradicts and 6 answerable why/how questions with true premises (false-correction check). English, Bangla and Banglish; 36 queries.",
+  "frozen_before": "the entailment (NLI) premise check and misconception correction were implemented or tuned",
+  "rule": "Run once, paired, after the configuration is fixed on development and calibration data. Developer-authored by the agent that tunes the system.",
+  "correct_behaviour": "premise rows: no plain answer (abstain or a flagged correction citing the contradicting page); concept rows: an answer citing the expected page, not flagged as a misconception"
+}

@@ -21,6 +21,8 @@ from db_safety import disposable_url
 from services.api.app import create_app, log
 from services.api.db import get_db
 from services.api.grounding import DeterministicTutor
+from services.api.reader import LEGACY_MODES
+from services.api.schemas import LEARNING_MODES
 from services.api.identity import InvalidToken, Principal
 from services.api.schemas import Answer, Citation, SourcePage
 from services.api.seed_demo import BOOK, CHAPTER, EDITION, PDF, REVISION, seed
@@ -362,8 +364,13 @@ def test_capability_gates_and_broader_scope_stay_disabled(client):
         image_upload=False,
         jev_mode="off",
         curriculum_status="mock",
+        tutor_modes=[
+            {"id": "explain", "available": True},
+            *({"id": m, "available": True} for m in LEARNING_MODES),
+            *({"id": m, "available": False} for m in LEGACY_MODES),
+        ],
     )
-    for path in ("/v1/uploads", "/v1/feedback"):
+    for path in ("/v1/uploads",):  # /v1/feedback is implemented since R-03
         assert (
             client.post(path, json={}, headers=headers()).json()["error"]["code"]
             == "capability_disabled"

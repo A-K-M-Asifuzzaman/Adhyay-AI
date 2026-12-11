@@ -4,6 +4,10 @@
   "contract_version": "1.0.0-draft.1",
   "data": {
     "id": "mock-feedback",
-    "accepted": true
+    "accepted": true,
+    "turn_id": "mock-turn",
+    "rating": "helpful",
+    "comment": null,
+    "updated_at": "2026-12-11T10:00:00+00:00"
   }
 }

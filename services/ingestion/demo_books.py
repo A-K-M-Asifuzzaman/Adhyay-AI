@@ -257,7 +257,11 @@ def main(argv=None) -> None:
     a = p.parse_args(argv)
     sources.BLOB_DIR = a.blob_dir
     with make_sessions(a.database_url)() as db, db.begin():
-        print(json.dumps([build(db, lang) for lang in ("en", "bn")], ensure_ascii=False, indent=1))
+        built = [build(db, lang) for lang in ("en", "bn")]
+        from services.ingestion import question_bank
+
+        bank = question_bank.load(db)  # F-04 practice for both books
+        print(json.dumps({"books": built, "question_bank": bank}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

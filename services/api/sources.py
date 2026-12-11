@@ -53,8 +53,12 @@ class RevisionRow(Base):
             " OR (pdf_store = 'blob' AND pdf_bytes IS NULL)",
             name="pdf_storage",
         ),
+        CheckConstraint("edition_year BETWEEN 2000 AND 2100", name="edition_year"),
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
-        CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
+        CheckConstraint(
+            "source_kind IN ('synthetic_fixture', 'official_pdf', 'learner_import')",
+            name="source_kind",
+        ),
         CheckConstraint(
             "technical_status IN ('discovered', 'downloaded', 'extracted', 'needs_review',"
             " 'technically_validated')",
@@ -73,6 +77,7 @@ class RevisionRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     book_id: Mapped[str] = mapped_column(String(128), index=True)
     edition_id: Mapped[str] = mapped_column(String(128))
+    edition_year: Mapped[int] = mapped_column(Integer, default=2026, server_default="2026")
     grade_id: Mapped[str] = mapped_column(ForeignKey("grades.id"))
     subject_id: Mapped[str] = mapped_column(String(128))
     subject_title: Mapped[str] = mapped_column(String(200))
@@ -161,7 +166,10 @@ class BlockRow(Base):
 
 class TutorSessionRow(Base):
     __tablename__ = "tutor_sessions"
-    __table_args__ = (UniqueConstraint("owner_uid", "idempotency_key"),)
+    __table_args__ = (
+        UniqueConstraint("owner_uid", "idempotency_key"),
+        Index("ix_tutor_sessions_owner_updated", "owner_uid", "updated_at"),  # history list
+    )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     owner_uid: Mapped[str] = mapped_column(String(128), index=True)
     revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"))
@@ -171,6 +179,11 @@ class TutorSessionRow(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     response: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # R-03 conversations: a learner-chosen title, last activity, and a deletion mark (content
+    # is purged at deletion; see services/api/conversations.py).
+    title: Mapped[str | None] = mapped_column(String(120))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class TutorTurnRow(Base):
@@ -184,6 +197,11 @@ class TutorTurnRow(Base):
     events: Mapped[list] = mapped_column(JSON)
     usage: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # R-03: the learner's own question (shown in history), and how the turn was asked.
+    question: Mapped[str | None] = mapped_column(Text)
+    language: Mapped[str | None] = mapped_column(String(8))
+    mode: Mapped[str | None] = mapped_column(String(32))
+    follow_up_to: Mapped[str | None] = mapped_column(String(128))
 
 
 class IssuedCitationRow(Base):

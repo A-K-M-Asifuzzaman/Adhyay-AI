@@ -20,7 +20,20 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from contracts.build import OPERATIONS, ROOT, VERSION, document
-from services.api import catalog, practice, progress, reader, tutor
+from services.api import (
+    catalog,
+    learning,
+    library,
+    nctb_links,
+    practice,
+    progress,
+    reader,
+    revision,
+    study_tools,
+    conversations,
+    tutor,
+)
+from services.api.applink import channel
 from services.api.db import make_sessions
 from services.api.grounding import DemoRetriever, DeterministicTutor, TutorProvider
 from services.api.identity import Principal, TokenVerifier, current_principal
@@ -63,6 +76,10 @@ def configure_logging(settings: Settings) -> None:
     log.propagate = False
 
 
+PHOTO_ROUTES = {"/v1/photo/text", "/v1/photo/vision"}
+PHOTO_BODY_BYTES = 7_100_000  # PhotoTextRequest allows 7,000,000 base64 characters
+
+
 def migration_head() -> str | None:
     return ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
 
@@ -73,10 +90,15 @@ def disabled(_: Annotated[Principal, Depends(current_principal)]):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    warm = getattr(getattr(app.state, "retriever", None), "warm", None)
+    if warm is not None:
+        await warm()  # load local models before the first learner asks (cold start ~10 s)
     yield
     app.state.sessions.kw["bind"].dispose()  # close pooled connections on shutdown/reload
     if app.state.firebase_verifier is not None:
         app.state.firebase_verifier.close()
+    if getattr(app.state, "turn_admission", None) is not None:
+        app.state.retriever.index.client.close()
 
 
 def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
@@ -100,7 +122,47 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from qdrant_client import QdrantClient
 
         client = QdrantClient(path=settings.qdrant_path)
-    app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
+    if settings.retrieval == "multilingual":
+        from pathlib import Path
+        from services.api.multilingual_index import EmbeddingSpec, LocalQwenEmbedder, VersionedIndex
+        from services.api.multilingual_rag import MultilingualRetriever, Relevance
+        from services.api.turn_admission import TurnAdmission
+
+        embedder = (
+            LocalQwenEmbedder(Path(settings.local_embedding_snapshot))
+            if settings.local_embedding_snapshot
+            else HashEmbedder()
+        )
+        spec = (
+            embedder.spec
+            if isinstance(embedder, LocalQwenEmbedder)
+            else EmbeddingSpec(embedder.model, "v1", embedder.dim, "source-heading-v1")
+        )
+        gate = Relevance() if settings.local_embedding_snapshot else Relevance(dense_floor=1.0)
+        reranker = None
+        if settings.local_reranker_snapshot:
+            if not settings.local_embedding_snapshot:
+                raise ValueError("The local reranker needs the local embedding snapshot")
+            from services.api.cross_encoder import LocalCrossEncoder
+
+            reranker = LocalCrossEncoder(Path(settings.local_reranker_snapshot))
+        entailment = None
+        if settings.local_entailment_snapshot:
+            from services.api.entailment import LocalEntailment
+
+            entailment = LocalEntailment(Path(settings.local_entailment_snapshot))
+        index = VersionedIndex(embedder, spec, client)
+        if settings.corpus_qdrant_url:
+            from qdrant_client import QdrantClient
+
+            from services.api.corpus_retrieval import SharedCorpusIndex
+
+            shared = QdrantClient(url=settings.corpus_qdrant_url, prefer_grpc=True, timeout=30)
+            index = SharedCorpusIndex(shared, spec, index)
+        app.state.retriever = MultilingualRetriever(index, gate, reranker, entailment)
+        app.state.turn_admission = TurnAdmission()
+    else:
+        app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
     app.state.ai_ledger = None
     if settings.tutor == "openai":
@@ -113,6 +175,10 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from services.api.semantic_verifier import OpenAIClaimVerifier
 
         app.state.claim_verifier = OpenAIClaimVerifier(key, settings.openai_verifier_model, budget)
+    if settings.photo_vision == "approved":
+        from services.api.study_tools import PhotoVision
+
+        app.state.photo_vision = PhotoVision(key, settings.openai_model, app.state.budget)
     if settings.tutor == "openai" and provider is None:
         # Only demonstration content is approved today (the water fixture and the
         # self-authored demo books); NCTB books stay unapproved.
@@ -173,6 +239,10 @@ def create_app(
     app.state.retriever = None
     app.state.claim_verifier = None
     app.state.ai_ledger = None
+    app.state.photo_vision = None
+    from services.api.applink.channel import AppLinkConfig
+
+    app.state.applink = AppLinkConfig.from_settings(settings)
     serve_learning = settings.demo_enabled or settings.learning_routes
     if settings.demo_enabled:
         app.state.tutor_provider = provider or DeterministicTutor()
@@ -192,14 +262,21 @@ def create_app(
             # Every configuration bounds request bodies (QA-01 M01/L07), not only demo mode.
             if request.method in {"POST", "PATCH", "PUT"}:
                 raw = bytearray()
+                # A photographed question (base64, up to 5 MB decoded) is the one large body;
+                # everything else stays at 16 KiB.
+                photo = request.url.path in PHOTO_ROUTES
+                limit, seconds = (PHOTO_BODY_BYTES, 30) if photo else (16384, 2)
                 try:
-                    async with asyncio.timeout(2):
+                    async with asyncio.timeout(seconds):
                         async for chunk in request.stream():
                             raw.extend(chunk)
-                            if len(raw) > 16384:
-                                raise ApiError(
-                                    422, ErrorCode.validation_error, "Request body exceeds 16 KiB."
+                            if len(raw) > limit:
+                                message = (
+                                    "The photo is too large."
+                                    if photo
+                                    else "Request body exceeds 16 KiB."
                                 )
+                                raise ApiError(422, ErrorCode.validation_error, message)
                     request._body = bytes(raw)
                 except TimeoutError:
                     raise ApiError(504, ErrorCode.timeout, "Request body timed out.") from None
@@ -221,6 +298,13 @@ def create_app(
                     "duration_ms": round((time.perf_counter() - start) * 1000, 1),
                 },
             )
+        timing = []
+        if hasattr(request.state, "turn_queue_ms"):
+            timing.append(f"tutor-queue;dur={request.state.turn_queue_ms:.2f}")
+        if hasattr(request.state, "retrieval_ms"):
+            timing.append(f"retrieval;dur={request.state.retrieval_ms:.2f}")
+        if timing:
+            response.headers["Server-Timing"] = ", ".join(timing)
         response.headers.setdefault("X-Request-ID", request.state.request_id)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -303,8 +387,15 @@ def create_app(
                 **IMPLEMENTED,
                 **reader.HANDLERS,
                 **tutor.HANDLERS,
+                **conversations.HANDLERS,
                 **practice.HANDLERS,
                 **progress.HANDLERS,
+                **study_tools.HANDLERS,
+                **learning.HANDLERS,
+                **revision.HANDLERS,
+                **nctb_links.HANDLERS,
+                **library.HANDLERS,
+                **channel.HANDLERS,
             }
             if serve_learning
             else IMPLEMENTED
@@ -317,6 +408,17 @@ def create_app(
             name=op.name,
             status_code=op.code,
             response_model=None if handler is disabled else op.response,
+        )
+    # AppLink callbacks (H-01): machine-to-machine, outside the app contract. They answer 404
+    # unless this server has a callback token and the path carries it.
+    for path, handler in (
+        ("sms/receive", channel.sms_receive),
+        ("sms/report", channel.sms_report),
+        ("ussd/receive", channel.ussd_receive),
+        ("subscription/notify", channel.subscription_notify),
+    ):
+        app.add_api_route(
+            f"/applink/{{token}}/{path}", handler, methods=["POST"], include_in_schema=False
         )
     app.add_api_route(
         "/v1/catalog/books/{book_id}/source.pdf",

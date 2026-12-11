@@ -283,7 +283,7 @@ void main() {
   ) async {
     final server = PracticeServer();
     await pumpPractice(tester, server);
-    expect(find.textContaining('not NCTB questions'), findsOneWidget);
+    expect(find.textContaining("Adhyay's demonstration book"), findsOneWidget);
     await start(tester);
     await pick(tester, 'Water vapour');
     await tapVisible(tester, find.text('Next'));

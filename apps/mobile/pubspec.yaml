@@ -24,6 +24,10 @@ dependencies:
   # (flutter_tools parseOtoolArchitectureSections). The Pigeon-based 2.4 line is the same API.
   path_provider_foundation: '>=2.4.0 <2.5.0'
   image_picker: ^1.2.4
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
+  url_launcher: ^6.3.3
+  file_picker: ^13.6.1
 
 dev_dependencies:
   flutter_test:

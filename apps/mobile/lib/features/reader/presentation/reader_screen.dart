@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +21,7 @@ import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
 import '../../../core/progress/reader_position.dart';
+import '../../../core/progress/reader_marks.dart';
 import '../../../shared/widgets/catalogue_problem.dart';
 import '../../../core/content/scope.dart';
 import '../../../core/progress/reading_recorder.dart';
@@ -161,6 +163,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 onPressed: () => _ask(displayed),
                 icon: const Icon(Icons.forum_outlined),
               ),
+              if (ref.watch(usesApiProvider) &&
+                  displayed.book.revisionId != null)
+                _BookmarkButton(found: displayed),
               if (displayed.section.sourcePageIds.isNotEmpty)
                 IconButton(
                   tooltip: l10n.readerOpenOriginal,
@@ -198,6 +203,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     found: displayed!,
                     controller: _scroll,
                     onAsk: () => _ask(displayed),
+                    onAskPage: (page, question) =>
+                        _ask(displayed, pageId: page, question: question),
                   ),
                 );
                 if (!_pinContents || !allowed || box.maxWidth < 1000) {
@@ -331,11 +338,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     return null;
   }
 
-  void _ask(_Found found) {
+  void _ask(_Found found, {String? pageId, String? question}) {
     _save();
     ref
         .read(askAboutProvider.notifier)
-        .ask(scopeFor(ref, found.book, found.chapter));
+        .ask(
+          scopeFor(ref, found.book, found.chapter, pageId: pageId),
+          question: question,
+        );
     context.go(Routes.teacher);
   }
 }
@@ -427,11 +437,13 @@ class _SectionBody extends ConsumerWidget {
     required this.found,
     required this.controller,
     required this.onAsk,
+    required this.onAskPage,
   });
 
   final _Found found;
   final ScrollController controller;
   final VoidCallback onAsk;
+  final void Function(String, String?) onAskPage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
@@ -449,6 +461,8 @@ class _SectionBody extends ConsumerWidget {
       height: preferences.openSpacing ? 2.02 : 1.75,
     );
     final glossary = ref.watch(glossaryProvider).value ?? const [];
+    final api = ref.watch(usesApiProvider);
+    final revision = found.book.revisionId;
     final section = found.section;
     final blocks = section.blocks;
     // Wide: the original pages move into a pinned panel beside the text.
@@ -536,7 +550,13 @@ class _SectionBody extends ConsumerWidget {
         if (block.sourcePageId != lastPage) {
           lastPage = block.sourcePageId;
           children.add(
-            _PageMarker(pageId: block.sourcePageId, book: found.book),
+            _PageMarker(
+              pageId: block.sourcePageId,
+              book: found.book,
+              ask: api && found.book.offlineSince == null
+                  ? () => onAskPage(block.sourcePageId, null)
+                  : null,
+            ),
           );
         }
         if (block.kind == ContentBlock.heading && block.text == section.title) {
@@ -556,7 +576,17 @@ class _SectionBody extends ConsumerWidget {
           ),
           ContentBlock.paragraph => Padding(
             padding: const EdgeInsets.only(bottom: Space.lg),
-            child: GlossaryText(block.text, glossary: glossary, style: prose),
+            child: api && revision != null
+                ? _SelectableParagraph(
+                    block: block,
+                    revision: revision,
+                    style: prose,
+                    canCopy: credit == Credit.demonstration,
+                    ask: found.book.offlineSince == null
+                        ? (question) => onAskPage(block.sourcePageId, question)
+                        : null,
+                  )
+                : GlossaryText(block.text, glossary: glossary, style: prose),
           ),
           // pdf_fallback and any kind this client does not know: show the original page
           // (wide: it is in the panel already, so only its text is repeated here).
@@ -775,12 +805,181 @@ class GlossaryText extends StatelessWidget {
   }
 }
 
+class _BookmarkButton extends ConsumerWidget {
+  const _BookmarkButton({required this.found});
+
+  final _Found found;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final revision = found.book.revisionId!;
+    final section = found.section.id;
+    final bookmarked = ref.watch(
+      readerMarksProvider.select(
+        (marks) => marks.containsKey(bookmarkKey(revision, section)),
+      ),
+    );
+    return IconButton(
+      tooltip: bookmarked ? l10n.readerRemoveBookmark : l10n.readerAddBookmark,
+      onPressed: () => ref
+          .read(readerMarksProvider.notifier)
+          .toggleBookmark(revision, section),
+      icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
+    );
+  }
+}
+
+class _SelectableParagraph extends ConsumerWidget {
+  const _SelectableParagraph({
+    required this.block,
+    required this.revision,
+    required this.style,
+    required this.canCopy,
+    this.ask,
+  });
+
+  final ContentBlock block;
+  final String revision;
+  final TextStyle style;
+  final bool canCopy;
+  final ValueChanged<String>? ask;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = block.text;
+    final mark = ref.watch(
+      readerMarksProvider.select(
+        (marks) => marks[highlightKey(revision, block.id)],
+      ),
+    );
+    final range =
+        mark is List && mark.length == 2 && mark[0] is int && mark[1] is int
+        ? (start: mark[0] as int, end: mark[1] as int)
+        : null;
+    final valid =
+        range != null &&
+        range.start >= 0 &&
+        range.end > range.start &&
+        range.end <= text.length;
+    final background = Theme.of(context).colorScheme.tertiaryContainer;
+    final foreground = Theme.of(context).colorScheme.onTertiaryContainer;
+    final owner = ref.watch(sessionOwnerProvider);
+    final paragraph = SelectableText.rich(
+      TextSpan(
+        style: style,
+        text: valid ? null : text,
+        children: valid
+            ? [
+                TextSpan(text: text.substring(0, range.start)),
+                TextSpan(
+                  text: text.substring(range.start, range.end),
+                  style: TextStyle(
+                    backgroundColor: background,
+                    color: foreground,
+                  ),
+                ),
+                TextSpan(text: text.substring(range.end)),
+              ]
+            : null,
+      ),
+      contextMenuBuilder: (context, editable) {
+        final selection = editable.textEditingValue.selection;
+        final inside =
+            selection.isValid &&
+            !selection.isCollapsed &&
+            selection.end <= text.length;
+        final options = [
+          for (final item in editable.contextMenuButtonItems)
+            if (canCopy || item.type != ContextMenuButtonType.copy) item,
+        ];
+        if (inside) {
+          options.add(
+            ContextMenuButtonItem(
+              label: l10n.readerHighlight,
+              onPressed: () {
+                editable.hideToolbar();
+                if (!context.mounted ||
+                    owner != ref.read(sessionOwnerProvider)) {
+                  return;
+                }
+                ref.read(readerMarksProvider.notifier).setHighlight(
+                  revision,
+                  block.id,
+                  (start: selection.start, end: selection.end),
+                );
+              },
+            ),
+          );
+          if (ask != null) {
+            options.add(
+              ContextMenuButtonItem(
+                label: l10n.readerAskSelection,
+                onPressed: () {
+                  editable.hideToolbar();
+                  if (!context.mounted ||
+                      owner != ref.read(sessionOwnerProvider)) {
+                    return;
+                  }
+                  final selected = text
+                      .substring(selection.start, selection.end)
+                      .trim();
+                  if (selected.isNotEmpty) {
+                    final excerpt = String.fromCharCodes(
+                      selected.runes.take(240),
+                    );
+                    ask!(l10n.readerExplainSelection(excerpt));
+                  }
+                },
+              ),
+            );
+          }
+        }
+        if (valid) {
+          options.add(
+            ContextMenuButtonItem(
+              label: l10n.readerRemoveHighlight,
+              onPressed: () {
+                editable.hideToolbar();
+                if (!context.mounted ||
+                    owner != ref.read(sessionOwnerProvider)) {
+                  return;
+                }
+                ref
+                    .read(readerMarksProvider.notifier)
+                    .setHighlight(revision, block.id, null);
+              },
+            ),
+          );
+        }
+        return AdaptiveTextSelectionToolbar.buttonItems(
+          anchors: editable.contextMenuAnchors,
+          buttonItems: options,
+        );
+      },
+    );
+    return canCopy
+        ? paragraph
+        : Shortcuts(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.keyC, control: true):
+                  DoNothingAndStopPropagationIntent(),
+              SingleActivator(LogicalKeyboardKey.keyC, meta: true):
+                  DoNothingAndStopPropagationIntent(),
+            },
+            child: paragraph,
+          );
+  }
+}
+
 /// Marks where a new original page begins and opens exactly that page.
 class _PageMarker extends ConsumerWidget {
-  const _PageMarker({required this.pageId, required this.book});
+  const _PageMarker({required this.pageId, required this.book, this.ask});
 
   final String pageId;
   final Book book;
+  final VoidCallback? ask;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -793,14 +992,24 @@ class _PageMarker extends ConsumerWidget {
     final label = page?.printedPageLabel;
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        onPressed: () => context.push(Routes.page(pageId)),
-        icon: const Icon(Icons.description_outlined, size: 18),
-        label: Text(
-          label == null
-              ? l10n.readerOpenOriginal
-              : l10n.readerOriginalPage(localDigits(context, label)),
-        ),
+      child: Wrap(
+        children: [
+          TextButton.icon(
+            onPressed: () => context.push(Routes.page(pageId)),
+            icon: const Icon(Icons.description_outlined, size: 18),
+            label: Text(
+              label == null
+                  ? l10n.readerOpenOriginal
+                  : l10n.readerOriginalPage(localDigits(context, label)),
+            ),
+          ),
+          if (ask != null)
+            TextButton.icon(
+              onPressed: ask,
+              icon: const Icon(Icons.forum_outlined, size: 18),
+              label: Text(l10n.readerAskPage),
+            ),
+        ],
       ),
     );
   }

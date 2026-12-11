@@ -41,6 +41,22 @@ OPERATIONS = [
     ),
     Operation(
         "get",
+        "/v1/catalog/editions",
+        "listEditions",
+        s.Envelope[s.Page[s.CatalogueEdition]],
+        "editions",
+        paginated=True,
+    ),
+    Operation(
+        "get",
+        "/v1/catalog/books/{book_id}/page-search",
+        "searchBookPages",
+        s.Envelope[s.Page[s.PageSearchHit]],
+        "page-search",
+        paginated=True,
+    ),
+    Operation(
+        "get",
         "/v1/catalog/subjects",
         "listSubjects",
         s.Envelope[s.Page[s.Subject]],
@@ -117,6 +133,53 @@ OPERATIONS = [
         s.StreamFixture,
         "stream-grounded",
     ),
+    # R-03 conversations: a conversation is a tutor session; its turns are the stored turns.
+    Operation(
+        "get",
+        "/v1/tutor/sessions",
+        "listSessions",
+        s.Envelope[s.Page[s.ConversationSummary]],
+        "conversations",
+        paginated=True,
+    ),
+    Operation(
+        "get",
+        "/v1/tutor/sessions/{session_id}",
+        "getSession",
+        s.Envelope[s.Conversation],
+        "conversation",
+    ),  # fmt: skip
+    Operation(
+        "patch",
+        "/v1/tutor/sessions/{session_id}",
+        "renameSession",
+        s.Envelope[s.Conversation],
+        "conversation",
+        s.ConversationPatch,
+    ),  # fmt: skip
+    Operation(
+        "delete",
+        "/v1/tutor/sessions/{session_id}",
+        "deleteSession",
+        s.Envelope[s.Deleted],
+        "deleted",
+    ),  # fmt: skip
+    Operation(
+        "get",
+        "/v1/tutor/sessions/{session_id}/turns",
+        "listTurns",
+        s.Envelope[s.Page[s.ConversationTurn]],
+        "conversation-turns",
+        paginated=True,
+    ),
+    Operation(
+        "post",
+        "/v1/tutor/sessions/{session_id}/cancel",
+        "cancelTurn",
+        s.Envelope[s.TurnCancellation],
+        "turn-cancellation",
+        s.TurnCancel,
+    ),  # fmt: skip
     Operation(
         "post",
         "/v1/assessments",
@@ -185,11 +248,91 @@ OPERATIONS = [
     ),
     Operation(
         "get",
-        "/v1/learning/study-plan",
-        "getStudyPlan",
-        s.Envelope[s.Page[s.StudyPlanItem]],
-        "study-plan",
+        "/v1/learning/recommendations",
+        "getRecommendations",
+        s.Envelope[s.Page[s.Recommendation]],
+        "recommendations",
         paginated=True,
+    ),
+    Operation(
+        "get", "/v1/learning/analytics", "getAnalytics", s.Envelope[s.Analytics], "analytics"
+    ),
+    Operation(
+        "get", "/v1/learning/study-plan", "getStudyPlan", s.Envelope[s.StudyPlan], "study-plan"
+    ),
+    Operation(
+        "post",
+        "/v1/learning/study-plan",
+        "createStudyPlan",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+        s.StudyPlanCreate,
+        201,
+    ),
+    Operation(
+        "post",
+        "/v1/learning/study-plan/recalculate",
+        "recalculateStudyPlan",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+    ),
+    Operation(
+        "patch",
+        "/v1/learning/study-plan/activities/{activity_id}",
+        "updateStudyActivity",
+        s.Envelope[s.StudyPlan],
+        "study-plan",
+        s.StudyActivityPatch,
+    ),
+    Operation("get", "/v1/notes", "listNotes", s.Envelope[s.Page[s.Note]], "notes", paginated=True),
+    Operation("post", "/v1/notes", "createNote", s.Envelope[s.Note], "note", s.NoteCreate, 201),
+    Operation(
+        "patch", "/v1/notes/{note_id}", "updateNote", s.Envelope[s.Note], "note", s.NotePatch
+    ),
+    Operation("delete", "/v1/notes/{note_id}", "deleteNote", s.Envelope[s.Deleted], "deleted"),
+    Operation(
+        "get",
+        "/v1/flashcards/decks",
+        "listDecks",
+        s.Envelope[s.Page[s.Deck]],
+        "decks",
+        paginated=True,
+    ),
+    Operation(
+        "post", "/v1/flashcards/decks", "createDeck", s.Envelope[s.Deck], "deck", s.DeckCreate, 201
+    ),
+    Operation(
+        "post", "/v1/flashcards/cards", "createCard", s.Envelope[s.Card], "card", s.CardCreate, 201
+    ),
+    Operation(
+        "patch",
+        "/v1/flashcards/cards/{card_id}",
+        "updateCard",
+        s.Envelope[s.Card],
+        "card",
+        s.CardPatch,
+    ),
+    Operation(
+        "delete", "/v1/flashcards/cards/{card_id}", "deleteCard", s.Envelope[s.Deleted], "deleted"
+    ),
+    Operation(
+        "get", "/v1/flashcards/queue", "getReviewQueue", s.Envelope[s.ReviewQueue], "review-queue"
+    ),
+    Operation(
+        "post",
+        "/v1/flashcards/cards/{card_id}/reviews",
+        "reviewCard",
+        s.Envelope[s.Card],
+        "card",
+        s.ReviewCreate,
+    ),
+    Operation(
+        "post",
+        "/v1/flashcards/from-mistakes",
+        "cardsFromMistakes",
+        s.Envelope[s.MistakeCards],
+        "mistake-cards",
+        s.MistakeCardsRequest,
     ),
     Operation(
         "post",
@@ -210,6 +353,91 @@ OPERATIONS = [
         s.FeedbackCreate,
         201,
         idempotent=True,
+    ),
+    Operation(
+        "delete",
+        "/v1/feedback/{feedback_id}",
+        "deleteFeedback",
+        s.Envelope[s.Deleted],
+        "deleted",
+    ),  # fmt: skip
+    Operation(
+        "post",
+        "/v1/math/solve",
+        "solveMath",
+        s.Envelope[s.MathSolution],
+        "math-solution",
+        s.MathSolveRequest,
+    ),
+    Operation(
+        "post",
+        "/v1/photo/text",
+        "readPhotoText",
+        s.Envelope[s.PhotoText],
+        "photo-text",
+        s.PhotoTextRequest,
+    ),
+    Operation(
+        "get",
+        "/v1/connect/status",
+        "getConnectStatus",
+        s.Envelope[s.ConnectStatus],
+        "connect-status",
+    ),
+    Operation(
+        "post",
+        "/v1/connect/link-code",
+        "createConnectLinkCode",
+        s.Envelope[s.ConnectLinkCode],
+        "connect-link-code",
+        code=201,
+    ),
+    Operation(
+        "get",
+        "/v1/connect/history",
+        "listConnectHistory",
+        s.Envelope[s.Page[s.ConnectEvent]],
+        "connect-history",
+        paginated=True,
+    ),
+    Operation(
+        "patch",
+        "/v1/connect/preferences",
+        "updateConnectPreferences",
+        s.Envelope[s.ConnectStatus],
+        "connect-status",
+        s.ConnectPreferences,
+    ),
+    Operation(
+        "get",
+        "/v1/nctb/official-books",
+        "listOfficialBooks",
+        s.Envelope[s.Page[s.OfficialBook]],
+        "official-books",
+        paginated=True,
+    ),
+    Operation(
+        "post",
+        "/v1/library",
+        "addToLibrary",
+        s.Envelope[s.LibraryEntry],
+        "library-add",
+        s.LibraryAdd,
+    ),
+    Operation(
+        "delete",
+        "/v1/library/{book_id}",
+        "removeFromLibrary",
+        s.Envelope[s.LibraryEntry],
+        "library-remove",
+    ),
+    Operation(
+        "post",
+        "/v1/photo/vision",
+        "readPhotoVision",
+        s.Envelope[s.PhotoText],
+        "photo-vision",
+        s.PhotoVisionRequest,
     ),
 ]
 
@@ -279,6 +507,62 @@ def document():
                         "in": "query",
                         "required": True,
                         "schema": {"type": "string", "minLength": 1, "maxLength": 128},
+                    },
+                ]
+            )
+        if op.name == "searchBookPages":
+            parameters.extend(
+                [
+                    {
+                        "name": "revision_id",
+                        "in": "query",
+                        "required": True,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9_.:-]+$",
+                        },
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "string", "minLength": 2, "maxLength": 120},
+                    },
+                ]
+            )
+        if op.name == "listOfficialBooks":
+            parameters.extend(
+                [
+                    {
+                        "name": "grade",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "integer", "minimum": 6, "maximum": 10},
+                    },
+                    {
+                        "name": "medium",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "string", "enum": ["bangla", "english"]},
+                    },
+                ]
+            )
+        if op.name == "listNotes":
+            parameters.extend(
+                [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "string", "maxLength": 100},
+                    },
+                    {
+                        "name": "chapter_id",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "string", "maxLength": 128},
                     },
                 ]
             )

@@ -5,6 +5,7 @@
   "data": {
     "id": "mock-assessment",
     "scope": {
+      "revision_id": null,
       "grade": 6,
       "medium": "bangla",
       "track": "general_secondary",
@@ -19,6 +20,7 @@
         "id": "mock-question",
         "concept_id": "mock-concept",
         "prompt": "Which marker appears in the synthetic fixture?",
+        "kind": "mcq",
         "options": [
           {
             "id": "blue",
@@ -41,6 +43,7 @@
         "provenance_status": "mock"
       }
     ],
-    "use": "formative"
+    "use": "formative",
+    "selection": "random"
   }
 }

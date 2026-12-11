@@ -17,7 +17,7 @@ import 'rights_ledger.dart';
 
 /// Rights under which a copy may be kept on the device. Books whose rights are `unknown`
 /// or `source_link_only` are read online only.
-const offlineRights = {'synthetic', 'rehosting_authorized'};
+const offlineRights = {'synthetic', 'rehosting_authorized', 'learner_copy'};
 
 bool canKeepOffline(Book book) =>
     offlineRights.contains(book.rightsStatus) &&
@@ -971,6 +971,9 @@ class OfflineAwareRepository implements ContentRepository {
       for (final b in await _all()) {
         final book = b.book;
         if (book.subjectId == choice.subjectId &&
+            (choice.bookId == null || book.id == choice.bookId) &&
+            (choice.revisionId == null ||
+                book.revisionId == choice.revisionId) &&
             book.medium == choice.medium &&
             book.editionId == api.editionId &&
             book.grades.contains(choice.grade)) {

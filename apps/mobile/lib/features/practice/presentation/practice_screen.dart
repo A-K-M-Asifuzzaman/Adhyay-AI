@@ -19,6 +19,8 @@ import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../data/practice_repository.dart';
+import 'study_screens.dart';
+import '../../../shared/widgets/next_activity.dart';
 import '../../../shared/widgets/catalogue_problem.dart';
 import '../../../core/content/scope.dart';
 import '../../../core/api/idempotency.dart';
@@ -220,6 +222,9 @@ class PracticeScreen extends ConsumerWidget {
         AuroraReveal(child: intro),
         const SizedBox(height: Space.md),
         DemoNotice(l10n.practiceDemoNotice),
+        const NextActivityCard(gap: Space.md),
+        const SizedBox(height: Space.md),
+        const StudyHub(),
         const SizedBox(height: Space.xl),
         Semantics(
           header: true,
@@ -350,10 +355,17 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
 
   // One key per tap, kept across a retry of that tap's request.
   String? _setKey, _attemptKey;
+  bool _exam = false;
+  String _selection = 'random';
 
-  Future<void> _start() async {
+  Future<void> _start({bool exam = false, String selection = 'random'}) async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || _busy) return;
+    if (exam != _exam || selection != _selection) {
+      _setKey = _attemptKey = null; // a different kind of set
+    }
+    _exam = exam;
+    _selection = selection;
     _setKey ??= newIdempotencyKey('set');
     _attemptKey ??= newIdempotencyKey('attempt');
     setState(() {
@@ -364,6 +376,8 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
       final set = await repository.createSet(
         scopeFor(ref, widget.book, widget.chapter),
         _setKey!,
+        exam: exam,
+        selection: selection,
       );
       if (!mounted) return;
       final current = ref.read(currentOutlineProvider).asData?.value.book;
@@ -410,7 +424,9 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
               liveRegion: true,
               child: Text(
                 error is ApiException && error.code == ApiErrorCode.notFound
-                    ? l10n.practiceNoQuestions
+                    ? (_selection == 'random'
+                          ? l10n.practiceNoQuestions
+                          : l10n.practiceNothingToReview)
                     : describeError(l10n, error),
                 style: text.bodyMedium!.copyWith(color: context.palette.danger),
               ),
@@ -429,6 +445,37 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
                   )
                 : const Icon(Icons.play_arrow),
             label: Text(error == null ? l10n.practiceStart : l10n.retry),
+          ),
+          const SizedBox(height: Space.sm),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => _start(exam: true),
+            icon: const Icon(Icons.timer_outlined),
+            label: Text(
+              l10n.practiceStartExam(
+                localDigits(context, PracticeRepository.examMinutes),
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          Wrap(
+            spacing: Space.xs,
+            children: [
+              TextButton.icon(
+                onPressed: _busy ? null : () => _start(selection: 'adaptive'),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(l10n.practiceAdaptive),
+              ),
+              TextButton.icon(
+                onPressed: _busy ? null : () => _start(selection: 'weak'),
+                icon: const Icon(Icons.trending_up),
+                label: Text(l10n.practiceWeak),
+              ),
+              TextButton.icon(
+                onPressed: _busy ? null : () => _start(selection: 'mistakes'),
+                icon: const Icon(Icons.replay),
+                label: Text(l10n.practiceMistakes),
+              ),
+            ],
           ),
         ],
       ),

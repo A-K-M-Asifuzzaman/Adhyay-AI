@@ -6,11 +6,14 @@
     "items": [
       {
         "concept_id": "mock-concept",
-        "evidence_status": "no_evidence",
-        "observed_attempts": 0,
-        "estimate": null,
-        "evidence_attempt_ids": [],
-        "policy_version": "beta-binomial-v1"
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+        "estimate": 0.25,
+        "observed_answers": 0,
+        "correct_answers": 0,
+        "label": "insufficient_data",
+        "last_practised_at": null,
+        "policy_version": "bkt-uncalibrated-v1"
       }
     ],
     "next_cursor": null

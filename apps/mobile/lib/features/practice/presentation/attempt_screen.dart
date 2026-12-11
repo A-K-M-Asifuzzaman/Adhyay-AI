@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,6 +35,10 @@ class AttemptScreen extends ConsumerStatefulWidget {
 
 class _AttemptScreenState extends ConsumerState<AttemptScreen> {
   final _scroll = ScrollController();
+
+  /// When this attempt was opened here: a timed exam counts down from it (the server
+  /// enforces its own deadline from the attempt's creation, with a short grace).
+  final _opened = DateTime.now();
 
   @override
   void dispose() {
@@ -105,7 +111,27 @@ class _AttemptScreenState extends ConsumerState<AttemptScreen> {
               title: l10n.practiceNoQuestions,
               body: l10n.practiceDemoNotice,
             )
-          : _Attempt(set: set, attemptId: attemptId),
+          : set.timeLimitSeconds == null
+          ? _Attempt(set: set, attemptId: attemptId)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: ExamClock(
+                    // A margin so the automatic submission arrives in time.
+                    deadline: _opened.add(
+                      Duration(seconds: set.timeLimitSeconds! - 15),
+                    ),
+                    onExpired: () => ref
+                        .read(attemptProvider(attemptId).notifier)
+                        .submit(kinds: kindsOf(set)),
+                  ),
+                ),
+                const SizedBox(height: Space.sm),
+                _Attempt(set: set, attemptId: attemptId),
+              ],
+            ),
     );
   }
 }
@@ -226,38 +252,47 @@ class _Question extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Space.md),
-        RadioGroup<String>(
-          groupValue: state.answers[q.id],
-          onChanged: (option) {
-            if (option != null) controller.choose(q.id, option);
-          },
-          child: Column(
-            children: [
-              for (final o in q.options)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.sm),
-                  child: AdhyayCard(
-                    padding: EdgeInsets.zero,
-                    // The chosen option is the one outlined and tinted, not only its dot.
-                    emphasis: state.answers[q.id] == o.id,
-                    color: state.answers[q.id] == o.id
-                        ? context.palette.actionSoft
-                        : null,
-                    child: RadioListTile<String>(
-                      value: o.id,
-                      enabled: !state.submitting,
-                      selected: state.answers[q.id] == o.id,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: Space.sm,
-                        vertical: Space.xs,
+        if (q.typed)
+          _TypedAnswer(
+            key: ValueKey('typed-${q.id}'),
+            question: q,
+            initial: state.answers[q.id] ?? '',
+            enabled: !state.submitting,
+            onChanged: (value) => controller.choose(q.id, value),
+          )
+        else
+          RadioGroup<String>(
+            groupValue: state.answers[q.id],
+            onChanged: (option) {
+              if (option != null) controller.choose(q.id, option);
+            },
+            child: Column(
+              children: [
+                for (final o in q.options)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.sm),
+                    child: AdhyayCard(
+                      padding: EdgeInsets.zero,
+                      // The chosen option is the one outlined and tinted, not only its dot.
+                      emphasis: state.answers[q.id] == o.id,
+                      color: state.answers[q.id] == o.id
+                          ? context.palette.actionSoft
+                          : null,
+                      child: RadioListTile<String>(
+                        value: o.id,
+                        enabled: !state.submitting,
+                        selected: state.answers[q.id] == o.id,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: Space.sm,
+                          vertical: Space.xs,
+                        ),
+                        title: Text(o.text, style: text.bodyLarge),
                       ),
-                      title: Text(o.text, style: text.bodyLarge),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: Space.md),
         Wrap(
           spacing: Space.sm,
@@ -389,7 +424,7 @@ class _Review extends ConsumerWidget {
     if (authorized != null &&
         attempt?.assessmentId == set.id &&
         attempt?.submitted == false) {
-      await controller.submit();
+      await controller.submit(kinds: kindsOf(set));
     }
   }
 
@@ -493,6 +528,121 @@ class _Review extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Typed questions' kinds, for the submission (multiple choice needs none).
+Map<String, String> kindsOf(PracticeSet set) => {
+  for (final q in set.questions)
+    if (q.typed) q.id: q.kind,
+};
+
+/// A typed answer: a number (with its unit shown) or a short word or phrase.
+class _TypedAnswer extends StatefulWidget {
+  const _TypedAnswer({
+    super.key,
+    required this.question,
+    required this.initial,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final PracticeQuestion question;
+  final String initial;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_TypedAnswer> createState() => _TypedAnswerState();
+}
+
+class _TypedAnswerState extends State<_TypedAnswer> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final numeric = widget.question.kind == 'numeric';
+    return TextField(
+      controller: _text,
+      enabled: widget.enabled,
+      maxLength: numeric ? 40 : 200,
+      keyboardType: numeric
+          ? const TextInputType.numberWithOptions(decimal: true, signed: true)
+          : TextInputType.text,
+      textInputAction: TextInputAction.done,
+      onChanged: widget.onChanged,
+      decoration: InputDecoration(
+        labelText: numeric ? l10n.practiceTypeNumber : l10n.practiceTypeAnswer,
+        suffixText: widget.question.unit,
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+}
+
+/// A timed exam's countdown. When it reaches zero the answers are submitted, before the
+/// server's deadline (it allows a short grace for the network).
+class ExamClock extends StatefulWidget {
+  const ExamClock({super.key, required this.deadline, required this.onExpired});
+
+  final DateTime deadline;
+  final VoidCallback onExpired;
+
+  @override
+  State<ExamClock> createState() => _ExamClockState();
+}
+
+class _ExamClockState extends State<ExamClock> {
+  Timer? _tick;
+  bool _expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {});
+      if (!_expired && !DateTime.now().isBefore(widget.deadline)) {
+        _expired = true;
+        widget.onExpired();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final left = widget.deadline.difference(DateTime.now());
+    final seconds = left.isNegative ? 0 : left.inSeconds;
+    final clock =
+        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    final urgent = seconds <= 60;
+    return Semantics(
+      liveRegion: urgent,
+      label: l10n.practiceTimeLeft(localDigits(context, clock)),
+      child: ExcludeSemantics(
+        child: Chip(
+          avatar: const Icon(Icons.timer_outlined, size: 18),
+          label: Text(localDigits(context, clock)),
+          backgroundColor: urgent
+              ? context.palette.danger.withValues(alpha: 0.15)
+              : null,
+        ),
+      ),
     );
   }
 }

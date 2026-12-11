@@ -2,7 +2,11 @@
 clients only ever see questions before submission and their own records after it."""
 
 import random
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
+from fractions import Fraction
 from uuid import uuid4
 
 from fastapi import Request
@@ -57,6 +61,15 @@ class QuestionRow(Base):
         CheckConstraint("authorship = 'self_authored_demo'", name="authorship"),
         CheckConstraint("difficulty IN ('easy', 'medium', 'hard')", name="difficulty"),
         CheckConstraint("version >= 1", name="version"),
+        CheckConstraint(
+            "(kind IN ('mcq', 'true_false') AND correct_option_id IS NOT NULL) "
+            "OR (kind IN ('numeric', 'short_answer', 'fill_blank') AND answer IS NOT NULL)",
+            name="kind",
+        ),
+        CheckConstraint(
+            "review_status IN ('draft', 'developer_checked', 'teacher_reviewed', 'rejected')",
+            name="review_status",
+        ),
     )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     version: Mapped[int] = mapped_column(Integer)
@@ -67,14 +80,27 @@ class QuestionRow(Base):
     difficulty: Mapped[str] = mapped_column(String(16))
     prompt: Mapped[str] = mapped_column(Text)
     options: Mapped[list] = mapped_column(JSON)
-    correct_option_id: Mapped[str] = mapped_column(String(128))
+    correct_option_id: Mapped[str | None] = mapped_column(String(128))
+    # F-04: "mcq", "true_false" (options), "numeric" ({"value", "tolerance", "unit"}),
+    # "short_answer" or "fill_blank" ({"accepted"}).
+    kind: Mapped[str] = mapped_column(String(16), server_default="mcq")
+    # Only checked questions reach learners; drafts (e.g. generated) wait for review.
+    review_status: Mapped[str] = mapped_column(String(24), server_default="developer_checked")
+    answer: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     rationale: Mapped[str] = mapped_column(Text)
     authorship: Mapped[str] = mapped_column(String(32))
 
 
 class AssessmentRow(Base):
     __tablename__ = "practice_assessments"
-    __table_args__ = (UniqueConstraint("owner_uid", "idempotency_key"),)
+    __table_args__ = (
+        UniqueConstraint("owner_uid", "idempotency_key"),
+        CheckConstraint(
+            "(mode = 'practice' AND time_limit_seconds IS NULL) "
+            "OR (mode = 'exam' AND time_limit_seconds BETWEEN 60 AND 7200)",
+            name="mode",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     owner_uid: Mapped[str] = mapped_column(String(128), index=True)
     revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"))
@@ -84,6 +110,9 @@ class AssessmentRow(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     response: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    mode: Mapped[str] = mapped_column(String(16), server_default="practice")
+    time_limit_seconds: Mapped[int | None] = mapped_column(Integer)
+    selection: Mapped[str] = mapped_column(String(16), server_default="random")
 
 
 class AttemptRow(Base):
@@ -119,6 +148,7 @@ class AnswerRow(Base):
     question_id: Mapped[str] = mapped_column(ForeignKey("practice_questions.id"), primary_key=True)
     selected_option_id: Mapped[str | None] = mapped_column(String(128))
     correct: Mapped[bool] = mapped_column(Boolean)
+    given: Mapped[str | None] = mapped_column(Text)  # a typed numeric or short answer
 
 
 def now() -> datetime:
@@ -186,13 +216,23 @@ def create_assessment(
         .where(
             QuestionRow.revision_id == r.id,
             QuestionRow.chapter_id.in_(scope.chapter_ids),
-            QuestionRow.difficulty == body.difficulty,
+            QuestionRow.review_status.in_(LEARNER_READY),
+            *([] if body.difficulty == "any" else [QuestionRow.difficulty == body.difficulty]),
         )
         .order_by(QuestionRow.id)
     ).all()
     if not bank:
         raise ApiError(404, ErrorCode.not_found, "No practice questions for this scope yet.")
-    chosen = random.SystemRandom().sample(bank, min(body.item_count, len(bank)))
+    if body.selection == "random":
+        chosen = random.SystemRandom().sample(bank, min(body.item_count, len(bank)))
+        reasons = {q.id: [] for q in chosen}
+    else:
+        from services.api.learning import choose
+
+        picked = choose(db, user.uid, bank, body.item_count, body.selection)
+        if not picked:
+            raise ApiError(404, ErrorCode.not_found, "Nothing to review in this scope yet.")
+        chosen, reasons = [q for q, _ in picked], {q.id: why for q, why in picked}
     aid = str(uuid4())
     # Questions only: the answer key and rationale stay in the database until grading.
     data = {
@@ -203,14 +243,28 @@ def create_assessment(
                 "id": q.id,
                 "concept_id": q.concept_id,
                 "prompt": q.prompt,
-                "options": q.options,
+                "kind": q.kind,
+                "options": q.options if q.kind in OPTION_KINDS else [],
+                "difficulty": q.difficulty,
+                # Omitted when empty, exactly as the response model serialises it, so a
+                # replay of the stored response is byte-identical.
+                **({"reasons": reasons[q.id]} if reasons[q.id] else {}),
+                **(
+                    {"unit": q.answer["unit"]}
+                    if q.kind == "numeric" and q.answer.get("unit")
+                    else {}
+                ),
                 "time_limit_seconds": 120,
                 "provenance_status": "mock",
             }
             for q in chosen
         ],
-        "use": "formative",
+        "use": "timed_exam" if body.mode == "exam" else "formative",
+        "selection": body.selection,
     }
+    limit = body.time_limit_minutes * 60 if body.mode == "exam" else None
+    if limit is not None:
+        data["time_limit_seconds"] = limit
     result = envelope(request, data)
     db.add(
         AssessmentRow(
@@ -223,6 +277,9 @@ def create_assessment(
             fingerprint=fp,
             response=result,
             created_at=now(),
+            mode=body.mode,
+            time_limit_seconds=limit,
+            selection=body.selection,
         )
     )
     db.flush()
@@ -273,6 +330,57 @@ def get_attempt(request: Request, user: User, db: DB, attempt_id: Id):
     return envelope(request, attempt_payload(owned(db, AttemptRow, user.uid, attempt_id)))
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+OPTION_KINDS = ("mcq", "true_false")
+LEARNER_READY = ("developer_checked", "teacher_reviewed")
+EXAM_GRACE = timedelta(seconds=30)  # network and clock slack after the countdown ends
+
+
+def number(text: str) -> Fraction | None:
+    """A typed number: digits in Bangla or English, a decimal, a fraction or a percentage;
+    trailing units are ignored ("40 square metres", "২৫%")."""
+    raw = unicodedata.normalize("NFC", text).translate(BN_DIGITS).replace(",", "").strip()
+    match = re.match(r"^\s*(-?\d+(?:\.\d+)?)(?:\s*/\s*(\d+))?", raw)
+    if not match:
+        return None
+    value = Fraction(match[1])
+    if match[2]:
+        if int(match[2]) == 0:
+            return None
+        value /= int(match[2])
+    return value
+
+
+def phrase(text: str) -> str:
+    text = unicodedata.normalize("NFC", text).casefold().translate(BN_DIGITS)
+    # Keep the whole Bengali block: vowel signs and the virama are not \w in Python.
+    return " ".join(re.sub(r"[^\w\s\u0980-\u09ff]", " ", text).split())
+
+
+def typed_correct(q, given: str) -> bool:
+    if q.kind == "numeric":
+        value, expected = number(given), number(q.answer["value"])
+        return value is not None and abs(value - expected) <= Fraction(q.answer["tolerance"])
+    answer = phrase(given)
+    accepted = [phrase(a) for a in q.answer["accepted"]]
+    if q.kind == "fill_blank":  # exact after normalization: the blank has one textbook term
+        return answer in accepted
+    # Exact after normalization, or one small slip in a longer word (spelling, not meaning).
+    # This is typo tolerance, not semantic grading: a correct paraphrase is marked wrong.
+    return answer in accepted or any(
+        len(a) >= 5 and SequenceMatcher(None, answer, a).ratio() >= 0.85 for a in accepted
+    )
+
+
+def expected_text(q) -> str | None:
+    if q.kind == "numeric":
+        unit = q.answer.get("unit")
+        return f"{q.answer['value']} {unit}".strip() if unit else q.answer["value"]
+    if q.kind in ("short_answer", "fill_blank"):
+        return q.answer["accepted"][0]
+    return None
+
+
 def grade(db, attempt: AttemptRow, body: Submission) -> dict:
     """Grades a submission against the server-held key, saves one answer row per
     question, and returns the result with each answer's verified citation. No HTTP."""
@@ -281,14 +389,22 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
         q.id: q
         for q in db.scalars(select(QuestionRow).where(QuestionRow.id.in_(assessment.question_ids)))
     }
-    chosen = {}
+    chosen, typed = {}, {}
     for selection in body.answers:
         q = questions.get(selection.question_id)
-        if q is None or selection.option_id not in {o["id"] for o in q.options}:
+        fits = q is not None and (
+            selection.option_id in {o["id"] for o in q.options}
+            if q.kind in OPTION_KINDS
+            else (selection.value if q.kind == "numeric" else selection.text) is not None
+        )
+        if not fits:
             raise ApiError(
                 422, ErrorCode.validation_error, "Answer does not belong to this attempt."
             )
-        chosen[q.id] = selection.option_id
+        if q.kind in OPTION_KINDS:
+            chosen[q.id] = selection.option_id
+        else:
+            typed[q.id] = selection.value if q.kind == "numeric" else selection.text
     r = db.get(RevisionRow, assessment.revision_id)
     scope = Scope.model_validate(assessment.scope)
     items = []
@@ -303,21 +419,33 @@ def grade(db, attempt: AttemptRow, body: Submission) -> dict:
             raise ApiError(
                 503, ErrorCode.dependency_unavailable, "Question evidence could not be verified."
             ) from None
-        selected = chosen.get(qid)
-        correct = selected == q.correct_option_id
-        items.append(
-            {
-                "question_id": qid,
-                "selected_option_id": selected,
-                "correct_option_id": q.correct_option_id,
-                "correct": correct,
-                "rationale": q.rationale,
-                "citations": [citation.model_dump(mode="json")],
-            }
-        )
+        selected, given = chosen.get(qid), typed.get(qid)
+        if q.kind in OPTION_KINDS:
+            correct = selected == q.correct_option_id
+        else:
+            correct = given is not None and typed_correct(q, given)
+        item = {
+            "question_id": qid,
+            "selected_option_id": selected,
+            "correct_option_id": q.correct_option_id,
+            "kind": q.kind,
+            "concept_id": q.concept_id,
+            "correct": correct,
+            "rationale": q.rationale,
+            "citations": [citation.model_dump(mode="json")],
+        }
+        if q.kind not in OPTION_KINDS:
+            item |= {"given": given, "expected": expected_text(q)}
+            if given is None:
+                del item["given"]
+        items.append(item)
         db.add(
             AnswerRow(
-                attempt_id=attempt.id, question_id=qid, selected_option_id=selected, correct=correct
+                attempt_id=attempt.id,
+                question_id=qid,
+                selected_option_id=selected,
+                correct=correct,
+                given=given,
             )
         )
     return {
@@ -346,7 +474,15 @@ def submit_attempt(
                 shown_result(db, attempt), headers={"X-Request-ID": attempt.result["request_id"]}
             )
         raise ApiError(409, ErrorCode.conflict, "This attempt was already submitted.")
+    assessment = db.get(AssessmentRow, attempt.assessment_id)
+    if assessment.mode == "exam":
+        deadline = attempt.created_at + timedelta(seconds=assessment.time_limit_seconds)
+        if now() > deadline + EXAM_GRACE:
+            raise ApiError(409, ErrorCode.conflict, "The exam time is over.")
     result = envelope(request, grade(db, attempt, body))
+    from services.api.learning import observe
+
+    observe(db, user.uid, attempt, assessment, result["data"]["items"])  # BKT update (F-05)
     attempt.state = "submitted"
     attempt.result = result
     attempt.correct_count = result["data"]["correct_count"]
@@ -412,6 +548,8 @@ def summaries(db, rows: list[tuple[AttemptRow, AssessmentRow]]) -> list[dict]:
             "total_count": a.total_count,
             "created_at": stamp(a.created_at),
             "submitted_at": stamp(a.submitted_at),
+            "use": "timed_exam" if s.mode == "exam" else "formative",
+            "selection": s.selection,
         }
         for a, s in rows
     ]

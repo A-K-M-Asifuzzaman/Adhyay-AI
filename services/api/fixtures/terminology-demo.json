@@ -13,9 +13,9 @@
    {
     "topic": "photosynthesis",
     "status": "content-confirmed",
-    "anchor": 6.458,
+    "anchor": 7.458,
     "best_rival": "lungs",
-    "rival_anchor": 1.792
+    "rival_anchor": 2.792
    },
    {
     "topic": "states-of-matter",
@@ -84,7 +84,7 @@
     "topic": "rainbow",
     "status": "content-confirmed",
     "anchor": 4.083,
-    "best_rival": "germination",
+    "best_rival": "pulley",
     "rival_anchor": 1.0
    },
    {
@@ -153,9 +153,9 @@
    {
     "topic": "lungs",
     "status": "content-confirmed",
-    "anchor": 4.625,
+    "anchor": 5.625,
     "best_rival": "photosynthesis",
-    "rival_anchor": 1.792
+    "rival_anchor": 2.792
    },
    {
     "topic": "flood",
@@ -215,7 +215,7 @@
  },
  "counts": {
   "rejected": 1,
-  "verified": 115,
+  "verified": 116,
   "review": 1360
  },
  "entries": [
@@ -771,6 +771,39 @@
    "banglish_derived": [
     "somudrer",
     "somudrero"
+   ]
+  },
+  {
+   "en": "carbon",
+   "bn": "কার্বন",
+   "evidence": [
+    "loanword"
+   ],
+   "sources": [
+    {
+     "topic": "photosynthesis",
+     "en_sentence": [
+      2
+     ]
+    },
+    {
+     "topic": "lungs",
+     "en_sentence": [
+      2
+     ]
+    },
+    {
+     "topic": "lungs",
+     "en_sentence": [
+      3
+     ]
+    }
+   ],
+   "confidence": 1.0,
+   "status": "verified",
+   "banglish_derived": [
+    "karbon",
+    "karbono"
    ]
   },
   {
@@ -1464,8 +1497,8 @@
    "confidence": 0.667,
    "status": "verified",
    "banglish_derived": [
-    "ur",
-    "uro"
+    "urbor",
+    "urboro"
    ]
   },
   {
@@ -1552,8 +1585,8 @@
    "confidence": 0.95,
    "status": "verified",
    "banglish_derived": [
-    "kadsrinkol",
-    "kadsrinkolo"
+    "kadosrinkol",
+    "kadosrinkolo"
    ]
   },
   {

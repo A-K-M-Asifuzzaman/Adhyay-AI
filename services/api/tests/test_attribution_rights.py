@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from services.api.content_policy import official_pdf_url
 from services.api import rights
 from services.api.rights import RightsError
 from services.ingestion import review
@@ -127,8 +128,9 @@ def test_offline_packs_and_pdf_download_are_permitted_separately(
         got = codes(c, result)
         assert {k: got[k] for k in ("pack", "pdf")} == expect and got["page"] == 200
         page = c.get(routes(result)["page"], headers=headers()).json()["data"]
-        # No link to a PDF the learner may not download.
-        assert (page["pdf_asset_path"] is not None) == (expect["pdf"] == 200)
+        # An official book's PDF is always NCTB's own download, never this API's copy: the
+        # API serves it only under a redistribution grant (codes above).
+        assert page["pdf_asset_path"] == official_pdf_url(page["book_id"])
         books = c.get("/v1/catalog/books?grade=6&medium=english&edition_id=nctb-2026",
                       headers=headers()).json()["data"]["items"]  # fmt: skip
         # The app keeps a book offline as records plus PDF: offered only when both are allowed.
@@ -138,7 +140,7 @@ def test_offline_packs_and_pdf_download_are_permitted_separately(
         if expect["pack"] == 200:
             pack = c.get(routes(result)["pack"], headers=headers()).json()["data"]
             assert all(
-                (x["pdf_asset_path"] is not None) == (expect["pdf"] == 200)
+                x["pdf_asset_path"] == official_pdf_url(page["book_id"])
                 for x in pack["citations"].values()
             )
 
@@ -192,7 +194,7 @@ def test_new_downloads_stop_when_redistribution_is_revoked(connection, blob_dir)
             rights.revoke(db, g.id, "test owner", "withdrawn")
         assert codes(c, result) == dict(page=200, pack=404, pdf=404)
         page = c.get(routes(result)["page"], headers=headers()).json()["data"]
-        assert page["pdf_asset_path"] is None  # and no link to it
+        assert page["pdf_asset_path"] == official_pdf_url(page["book_id"])  # NCTB's, not ours
 
 
 def test_a_stored_answer_follows_the_pdf_terms_in_force_now(connection, blob_dir):  # noqa: F811
@@ -204,7 +206,10 @@ def test_a_stored_answer_follows_the_pdf_terms_in_force_now(connection, blob_dir
             g = current(db, result["revision_id"], "redistribution")
             rights.revoke(db, g.id, "test owner", "withdrawn")
         shown = answer_of(c, path)[1]
-        assert shown["citations"] and all(x["pdf_asset_path"] is None for x in shown["citations"])
+        # The original page stays NCTB's own download; this API's copy closed (route codes).
+        assert shown["citations"] and all(
+            x["pdf_asset_path"] == official_pdf_url(x["book_id"]) for x in shown["citations"]
+        )
         assert all(x["attribution"] == TEST_CREDIT for x in shown["citations"])
 
 

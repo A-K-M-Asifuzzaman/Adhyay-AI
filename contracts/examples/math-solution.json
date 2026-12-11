@@ -1,0 +1,16 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "kind": "linear_equation",
+    "problem": "2x + 3 = 11",
+    "steps": [
+      "Bring every term to one side: 2x - 8 = 0",
+      "2x = 8 (move the constant to the right)",
+      "Divide both sides by 2: x = 4",
+      "Check: both sides are equal"
+    ],
+    "answer": "x = 4"
+  }
+}

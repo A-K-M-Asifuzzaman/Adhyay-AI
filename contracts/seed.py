@@ -45,6 +45,14 @@ ANSWER = {
 }
 
 
+CONVERSATION = {
+    "id": "mock-session", "title": "What does evaporation do?", "mode": "explain",
+    "book_id": "mock-book", "revision_id": "mock-revision", "chapter_ids": ["mock-chapter"],
+    "grade": 6, "medium": "bangla", "created_at": "2026-12-11T10:00:00+00:00",
+    "updated_at": "2026-12-11T10:05:00+00:00", "turn_count": 2, "available": True,
+}  # fmt: skip
+
+
 def envelope(data):
     return {"status": "mock", "request_id": RID, "contract_version": "1.0.0-draft.1", "data": data}
 
@@ -82,7 +90,43 @@ DATA = {
         "image_upload": False,
         "jev_mode": "off",
         "curriculum_status": "mock",
+        "tutor_modes": [
+            {"id": "explain", "available": True},
+            *(
+                {"id": m, "available": True}
+                for m in (
+                    "explain_simply",
+                    "deep_dive",
+                    "step_by_step",
+                    "guide_me",
+                    "summarize",
+                    "test_me",
+                    "correct_understanding",
+                )
+            ),
+            *(
+                {"id": m, "available": False}
+                for m in (
+                    "guided_lesson",
+                    "hint",
+                    "practice_review",
+                    "exam_review",
+                    "remediate",
+                    "compare_chapters",
+                )
+            ),
+        ],  # fmt: skip
     },
+    "availability": {"revision_id": "demo-water-r1", "available": True, "offline_copy": True},
+    "editions": page({"id": SCOPE["edition_id"], "year": 2026}),
+    "page-search": page(
+        {
+            "page_id": "mock-page",
+            "chapter_id": "mock-chapter",
+            "section_id": "mock-section",
+            "printed_page_label": "1",
+        }
+    ),
     "grades": page(*[{"id": f"grade-{n}", "grade": n} for n in range(6, 11)]),
     "subjects": page(
         {
@@ -214,14 +258,50 @@ DATA = {
     "mastery": page(
         {
             "concept_id": "mock-concept",
-            "evidence_status": "no_evidence",
-            "observed_attempts": 0,
-            "estimate": None,
-            "evidence_attempt_ids": [],
-            "policy_version": "beta-binomial-v1",
+            "revision_id": "mock-revision",
+            "chapter_id": "mock-chapter",
+            "estimate": 0.25,
+            "observed_answers": 0,
+            "correct_answers": 0,
+            "label": "insufficient_data",
+            "last_practised_at": None,
+            "policy_version": "bkt-uncalibrated-v1",
         }
     ),
-    "study-plan": page(),
+    "recommendations": page(
+        {
+            "kind": "practice",
+            "reason_code": "insufficient_data",
+            "concept_id": "mock-concept",
+            "revision_id": "mock-revision",
+            "chapter_id": "mock-chapter",
+            "estimate": None,
+            "evidence": {"answers": 0, "needed": 3},
+        }
+    ),
+    "study-plan": {
+        "id": "mock-plan",
+        "revision_id": "mock-revision",
+        "chapter_ids": ["mock-chapter"],
+        "exam_date": "2026-02-01",
+        "daily_minutes": 60,
+        "weekday_minutes": None,
+        "activities": [
+            {
+                "id": "mock-activity",
+                "day": "2026-01-02",
+                "kind": "learn",
+                "chapter_id": "mock-chapter",
+                "concept_id": "mock-concept",
+                "minutes": 15,
+                "status": "planned",
+                "reason_code": "not_read_yet",
+            }
+        ],
+        "unscheduled_minutes": 0,
+        "generated_at": "2026-01-01T00:00:00+00:00",
+        "policy_version": "greedy-constrained-v1",
+    },
     "upload": {
         "upload_id": "mock-upload",
         "upload_url": "https://example.invalid/mock-upload-disabled",
@@ -230,9 +310,168 @@ DATA = {
         "expires_in_seconds": 60,
         "max_size_bytes": 5242880,
     },
-    "feedback": {"id": "mock-feedback", "accepted": True},
+    "feedback": {
+        "id": "mock-feedback",
+        "accepted": True,
+        "turn_id": "mock-turn",
+        "rating": "helpful",
+        "comment": None,
+        "updated_at": "2026-12-11T10:00:00+00:00",
+    },  # fmt: skip
+    "conversations": page(CONVERSATION),
+    "conversation": CONVERSATION | {"scope": SCOPE},
+    "conversation-turns": page(
+        {
+            "id": "mock-turn",
+            "question": "What does evaporation do?",
+            "language": "en",
+            "mode": "explain",
+            "follow_up_to": None,
+            "created_at": "2026-12-11T10:00:00+00:00",
+            "answer": ANSWER,
+            "feedback": None,
+        }
+    ),  # fmt: skip
+    "turn-cancellation": {"state": "cancelled"},
 }
 # One complete synthetic revision, assembled from the single-record examples above.
+NOTE = {
+    "id": "mock-note-0001",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "chapter_title": "Synthetic chapter",
+    "page_id": "mock-page",
+    "printed_page_label": None,
+    "quote": QUOTE,
+    "body": "Remember the marker.",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+}
+CARD = {
+    "id": "mock-card-0001",
+    "deck_id": "mock-deck-0001",
+    "front": "What is the fixture marker?",
+    "back": "BLUE",
+    "concept_id": "mock-concept",
+    "page_id": "mock-page",
+    "source": "learner",
+    "state": "new",
+    "due": "2026-01-01T00:00:00+00:00",
+    "stability": None,
+    "difficulty": None,
+    "reps": 0,
+    "lapses": 0,
+    "weak_concept": False,
+}
+DECK = {
+    "id": "mock-deck-0001",
+    "title": "Synthetic deck",
+    "revision_id": "mock-revision",
+    "chapter_id": "mock-chapter",
+    "card_count": 1,
+    "due_count": 1,
+}
+DATA["note"] = NOTE
+DATA["notes"] = page(NOTE)
+DATA["deleted"] = {"id": "mock-note-0001", "deleted": True}
+DATA["deck"] = DECK
+DATA["decks"] = page(DECK)
+DATA["card"] = CARD
+DATA["review-queue"] = {
+    "cards": [CARD],
+    "due_count": 1,
+    "new_count": 1,
+    "reviewed_today": 0,
+    "policy_version": "fsrs-4.5-default",
+}
+DATA["mistake-cards"] = {"deck_id": "mistakes-mock", "created": 1, "existing": 0}
+DATA["analytics"] = {
+    "practice_minutes": 0,
+    "review_minutes": 0,
+    "chapters_completed": 0,
+    "answered": 0,
+    "correct": 0,
+    "by_kind": {},
+    "attempts": [],
+    "mastery": [],
+    "weekly": [{"week_start": "2026-01-05", "answered": 0, "correct": 0}],
+    "next_activity": None,
+    "reading_time_measured": False,
+}
+DATA["connect-status"] = {
+    "receiving_configured": False,
+    "sending_enabled": False,
+    "short_code": None,
+    "keyword": None,
+    "ussd_code": None,
+    "last_provider_acceptance": None,
+    "last_inbound_message": None,
+    "commands": ["HELP", "QUIZ", "STOP"],
+    "phones": [],
+}
+DATA["connect-link-code"] = {
+    "code": "123456",
+    "expires_in_seconds": 600,
+    "sms_text": "LINK 123456",
+    "short_code": None,
+}
+DATA["connect-history"] = page(
+    {
+        "channel": "sms",
+        "direction": "in",
+        "command": "QUIZ",
+        "outcome": "processed",
+        "delivery_status": None,
+        "at": "2026-01-01T00:00:00+00:00",
+    }
+)
+DATA["official-books"] = page(
+    {
+        "academic_year": 2026,
+        "grade": "6",
+        "version": "bangla",
+        "title": "Synthetic official title",
+        "serial": "1",
+        "subject_family": "language",
+        "official_page": "https://nctb.gov.bd/pages/static-pages/example",
+        "availability": "add_to_library",
+        "book_id": "nctb-2026-ExampleToken1",
+        "pdf_url": "https://drive.egovcloud.gov.bd/index.php/s/ExampleToken1/download",
+        "source_sha256": "0" * 64,
+    }
+)
+DATA["library-add"] = {
+    "book_id": "nctb-2026-ExampleToken1",
+    "revision_id": "nctb-2026-ExampleToken1-000000000000",
+    "source_sha256": "0" * 64,
+    "in_library": True,
+}
+DATA["library-remove"] = {"book_id": "nctb-2026-ExampleToken1", "in_library": False}
+DATA["photo-vision"] = {
+    "text": "2x + 3 = 11",
+    "lines": ["2x + 3 = 11"],
+    "languages": "bn+en",
+    "mean_confidence": None,
+    "engine": "openai_vision",
+    "low_confidence": False,
+}
+DATA["math-solution"] = {
+    "kind": "linear_equation",
+    "problem": "2x + 3 = 11",
+    "steps": [
+        "Bring every term to one side: 2x - 8 = 0",
+        "2x = 8 (move the constant to the right)",
+        "Divide both sides by 2: x = 4",
+        "Check: both sides are equal",
+    ],
+    "answer": "x = 4",
+}
+DATA["photo-text"] = {
+    "text": "2x + 3 = 11",
+    "lines": ["2x + 3 = 11"],
+    "languages": "bn+en",
+    "mean_confidence": 91.0,
+}
 DATA["offline-pack"] = {
     "book": DATA["books"]["items"][0],
     "chapters": DATA["chapters"]["items"],
@@ -242,6 +481,7 @@ DATA["offline-pack"] = {
 }
 REQUESTS = {
     "updateProfile": {"language": "bn", "grade": 6},
+    "addToLibrary": {"book_id": "nctb-2026-ExampleToken1", "source_sha256": "0" * 64},
     "createSession": {"scope": SCOPE, "mode": "explain"},
     "createTurn": {
         "question": "এই কৃত্রিম উদাহরণের মার্কারটি কী?",
@@ -264,7 +504,48 @@ REQUESTS = {
         "purpose": "question_image",
         "consent": True,
     },
-    "createFeedback": {"turn_id": "mock-turn", "rating": "helpful"},
+    "createFeedback": {"turn_id": "mock-turn", "rating": "too_difficult", "comment": "Too long."},
+    "renameSession": {"title": "Evaporation revision"},
+    "cancelTurn": {"idempotency_key": "turn-key-0001"},
+    "solveMath": {"problem": "2x + 3 = 11", "language": "en"},
+    "updateConnectPreferences": {"daily_quiz": True},
+    "createStudyPlan": {
+        "revision_id": "mock-revision",
+        "chapter_ids": ["mock-chapter"],
+        "exam_date": "2026-02-01",
+        "daily_minutes": 60,
+    },
+    "updateStudyActivity": {"status": "done"},
+    "createNote": {
+        "id": "mock-note-0001",
+        "revision_id": "mock-revision",
+        "chapter_id": "mock-chapter",
+        "page_id": "mock-page",
+        "quote": QUOTE,
+        "body": "Remember the marker.",
+    },
+    "updateNote": {"body": "Remember the marker is BLUE."},
+    "createDeck": {"id": "mock-deck-0001", "title": "Synthetic deck"},
+    "createCard": {
+        "id": "mock-card-0001",
+        "deck_id": "mock-deck-0001",
+        "front": "What is the fixture marker?",
+        "back": "BLUE",
+    },
+    "updateCard": {"back": "BLUE (synthetic)"},
+    "reviewCard": {"rating": 3, "duration_ms": 4000},
+    "cardsFromMistakes": {"revision_id": "mock-revision"},
+    "readPhotoVision": {
+        "image_base64": "iVBORw0KGgo=",
+        "content_type": "image/png",
+        "consent_external_processing": True,
+    },
+    "readPhotoText": {
+        "image_base64": "iVBORw0KGgo=",
+        "content_type": "image/png",
+        "languages": "bn+en",
+        "consent": True,
+    },
 }
 
 

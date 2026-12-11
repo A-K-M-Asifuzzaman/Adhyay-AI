@@ -1,0 +1,662 @@
+[
+ {
+  "id": "printed_bn-1",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1896,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 125
+  },
+  "status": "completed",
+  "text": "পাতার কোন রঞ্জক সূর্যের আলো (থেকে শক্তি গ্রহণ করে?"
+ },
+ {
+  "id": "printed_bn-2",
+  "estimated_image_tokens": 960,
+  "latency_ms": 4712,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 400
+  },
+  "status": "incomplete",
+  "text": "হৃদপিণ্ডের কয়টি প্রকোষ্ঠ"
+ },
+ {
+  "id": "printed_bn-3",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1194,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 64
+  },
+  "status": "completed",
+  "text": "বেলে মাটি ও এঁটেল মাটির মধ্যে পার্থক্য কী?"
+ },
+ {
+  "id": "printed_bn-4",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1759,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 90
+  },
+  "status": "completed",
+  "text": "চুম্বক কোন কোন ধাতুকে আকর্ষণ করে?"
+ },
+ {
+  "id": "printed_bn-5",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 3125,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 248
+  },
+  "status": "completed",
+  "text": "ভূমিকম্পের উপকেন্দ্র কাকে বলে?"
+ },
+ {
+  "id": "printed_bn-6",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1717,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 112
+  },
+  "status": "completed",
+  "text": "জীবাণু কীভাবে ছড়ায়? দুটি উপায় লেখা।"
+ },
+ {
+  "id": "printed_en-1",
+  "estimated_image_tokens": 960,
+  "latency_ms": 2616,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 15
+  },
+  "status": "completed",
+  "text": "What is the job of chlorophyll in a leaf?"
+ },
+ {
+  "id": "printed_en-2",
+  "estimated_image_tokens": 1200,
+  "latency_ms": 1057,
+  "usage": {
+   "input_tokens": 1283,
+   "output_tokens": 18
+  },
+  "status": "completed",
+  "text": "Name the three states of matter and give\n\none example of each."
+ },
+ {
+  "id": "printed_en-3",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1119,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 30
+  },
+  "status": "completed",
+  "text": "Why does a ball rolling on grass slow down?"
+ },
+ {
+  "id": "printed_en-4",
+  "estimated_image_tokens": 780,
+  "latency_ms": 921,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 26
+  },
+  "status": "completed",
+  "text": "Which planet is the largest in the solar system?"
+ },
+ {
+  "id": "printed_en-5",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1166,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 12
+  },
+  "status": "completed",
+  "text": "What causes high tide and low tide?"
+ },
+ {
+  "id": "printed_en-6",
+  "estimated_image_tokens": 1080,
+  "latency_ms": 1453,
+  "usage": {
+   "input_tokens": 1163,
+   "output_tokens": 27
+  },
+  "status": "completed",
+  "text": "How does washing hands with soap stop germs\n\nfrom spreading?"
+ },
+ {
+  "id": "mixed-1",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1430,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 33
+  },
+  "status": "completed",
+  "text": "নিচের প্রশ্নের উত্তর দাও:\n\nWhat is photosynthesis?"
+ },
+ {
+  "id": "mixed-2",
+  "estimated_image_tokens": 840,
+  "latency_ms": 1011,
+  "usage": {
+   "input_tokens": 923,
+   "output_tokens": 17
+  },
+  "status": "completed",
+  "text": "Copper কেন বৈদ্যুতিক তারে ব্যবহার করা হয়?"
+ },
+ {
+  "id": "mixed-3",
+  "estimated_image_tokens": 1140,
+  "latency_ms": 1205,
+  "usage": {
+   "input_tokens": 1223,
+   "output_tokens": 33
+  },
+  "status": "completed",
+  "text": "সমাধান করো:\n\n3x + 5 = 20"
+ },
+ {
+  "id": "mixed-4",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1253,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 54
+  },
+  "status": "completed",
+  "text": "Litmus paper দিয়ে এসিড ও ক্ষার কীভাবে চেনা যায়?"
+ },
+ {
+  "id": "mixed-5",
+  "estimated_image_tokens": 1080,
+  "latency_ms": 1148,
+  "usage": {
+   "input_tokens": 1163,
+   "output_tokens": 19
+  },
+  "status": "completed",
+  "text": "মান নির্ণয় করো:\n\n1/2 + 1/4"
+ },
+ {
+  "id": "mixed-6",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1780,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 55
+  },
+  "status": "completed",
+  "text": "Food chain-এ producer কে?"
+ },
+ {
+  "id": "maths-1",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1024,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 28
+  },
+  "status": "completed",
+  "text": "2x + 3 = 11"
+ },
+ {
+  "id": "maths-2",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1011,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 27
+  },
+  "status": "completed",
+  "text": "3/4 + 1/8"
+ },
+ {
+  "id": "maths-3",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1722,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 84
+  },
+  "status": "completed",
+  "text": "x² - 5x + 6 = 0"
+ },
+ {
+  "id": "maths-4",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1365,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 37
+  },
+  "status": "completed",
+  "text": "২০০ এর ১৫% কত?"
+ },
+ {
+  "id": "maths-5",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1217,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 28
+  },
+  "status": "completed",
+  "text": "2 × (8 + 5)"
+ },
+ {
+  "id": "maths-6",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 2224,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 25
+  },
+  "status": "completed",
+  "text": "48 ÷ 6 − 3"
+ },
+ {
+  "id": "handwritten-1",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1127,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 23
+  },
+  "status": "completed",
+  "text": "What is evaporation?"
+ },
+ {
+  "id": "handwritten-2",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1537,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 50
+  },
+  "status": "completed",
+  "text": "Solve: 5x - 7 = 18"
+ },
+ {
+  "id": "handwritten-3",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1147,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 29
+  },
+  "status": "completed",
+  "text": "Why do we need to save electricity?"
+ },
+ {
+  "id": "handwritten-4",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1912,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 138
+  },
+  "status": "completed",
+  "text": "বাষ্পীভবন কাকে বলে?"
+ },
+ {
+  "id": "handwritten-5",
+  "estimated_image_tokens": 840,
+  "latency_ms": 2940,
+  "usage": {
+   "input_tokens": 923,
+   "output_tokens": 26
+  },
+  "status": "completed",
+  "text": "What is 20% of 150?"
+ },
+ {
+  "id": "handwritten-6",
+  "estimated_image_tokens": 1020,
+  "latency_ms": 1474,
+  "usage": {
+   "input_tokens": 1103,
+   "output_tokens": 47
+  },
+  "status": "completed",
+  "text": "ঘর্ষণ কীভাবে উপকারী?"
+ },
+ {
+  "id": "rotated-1",
+  "estimated_image_tokens": 1373,
+  "latency_ms": 1953,
+  "usage": {
+   "input_tokens": 1455,
+   "output_tokens": 27
+  },
+  "status": "completed",
+  "text": "What is a lever? Give two examples."
+ },
+ {
+  "id": "rotated-2",
+  "estimated_image_tokens": 1498,
+  "latency_ms": 1617,
+  "usage": {
+   "input_tokens": 1580,
+   "output_tokens": 62
+  },
+  "status": "completed",
+  "text": "শব্দ কীভাবে উৎপন্ন হয়?"
+ },
+ {
+  "id": "rotated-3",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1332,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 59
+  },
+  "status": "completed",
+  "text": "Simplify: 7 + 3 × 4"
+ },
+ {
+  "id": "rotated-4",
+  "estimated_image_tokens": 1623,
+  "latency_ms": 1738,
+  "usage": {
+   "input_tokens": 1705,
+   "output_tokens": 112
+  },
+  "status": "completed",
+  "text": "রংধনুর সাতটি রঙের নাম লেখো।"
+ },
+ {
+  "id": "rotated-5",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1498,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 57
+  },
+  "status": "completed",
+  "text": "What do decomposers do?"
+ },
+ {
+  "id": "rotated-6",
+  "estimated_image_tokens": 1186,
+  "latency_ms": 1515,
+  "usage": {
+   "input_tokens": 1268,
+   "output_tokens": 57
+  },
+  "status": "completed",
+  "text": "১/৫ + ২/৫ = ?"
+ },
+ {
+  "id": "low_light-1",
+  "estimated_image_tokens": 720,
+  "latency_ms": 1631,
+  "usage": {
+   "input_tokens": 803,
+   "output_tokens": 22
+  },
+  "status": "completed",
+  "text": "What is condensation?"
+ },
+ {
+  "id": "low_light-2",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1763,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 57
+  },
+  "status": "completed",
+  "text": "ফুসফুসে কোন গ্যাস রক্তে যায়?"
+ },
+ {
+  "id": "low_light-3",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1254,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 33
+  },
+  "status": "completed",
+  "text": "Find the area of a rectangle 9 m long and 4 m wide."
+ },
+ {
+  "id": "low_light-4",
+  "estimated_image_tokens": 960,
+  "latency_ms": 1131,
+  "usage": {
+   "input_tokens": 1043,
+   "output_tokens": 26
+  },
+  "status": "completed",
+  "text": "Why is loamy soil good for crops?"
+ },
+ {
+  "id": "low_light-5",
+  "estimated_image_tokens": 840,
+  "latency_ms": 1548,
+  "usage": {
+   "input_tokens": 923,
+   "output_tokens": 65
+  },
+  "status": "completed",
+  "text": "8X = ২৮"
+ },
+ {
+  "id": "low_light-6",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1245,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 11
+  },
+  "status": "completed",
+  "text": "Where is most food digested?"
+ },
+ {
+  "id": "blurred-1",
+  "estimated_image_tokens": 1080,
+  "latency_ms": 1108,
+  "usage": {
+   "input_tokens": 1163,
+   "output_tokens": 23
+  },
+  "status": "completed",
+  "text": "What is germination?"
+ },
+ {
+  "id": "blurred-2",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1444,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 66
+  },
+  "status": "completed",
+  "text": "সুন্দরবন কেন গুরুত্বপূর্ণ?"
+ },
+ {
+  "id": "blurred-3",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1307,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 49
+  },
+  "status": "completed",
+  "text": "6 × 7 - 12"
+ },
+ {
+  "id": "blurred-4",
+  "estimated_image_tokens": 780,
+  "latency_ms": 1057,
+  "usage": {
+   "input_tokens": 863,
+   "output_tokens": 13
+  },
+  "status": "completed",
+  "text": "Why is there no sound on the Moon?"
+ },
+ {
+  "id": "blurred-5",
+  "estimated_image_tokens": 840,
+  "latency_ms": 12031,
+  "usage": {
+   "input_tokens": 923,
+   "output_tokens": 400
+  },
+  "status": "incomplete",
+  "text": ""
+ },
+ {
+  "id": "blurred-6",
+  "estimated_image_tokens": 900,
+  "latency_ms": 1457,
+  "usage": {
+   "input_tokens": 983,
+   "output_tokens": 63
+  },
+  "status": "completed",
+  "text": "2/3 + 1/6"
+ },
+ {
+  "id": "cropped-1",
+  "estimated_image_tokens": 356,
+  "latency_ms": 1991,
+  "usage": {
+   "input_tokens": 438,
+   "output_tokens": 83
+  },
+  "status": "completed",
+  "text": "What does a compass show?"
+ },
+ {
+  "id": "cropped-2",
+  "estimated_image_tokens": 346,
+  "latency_ms": 3947,
+  "usage": {
+   "input_tokens": 428,
+   "output_tokens": 107
+  },
+  "status": "completed",
+  "text": "বনগার দুটি ক্ষতিকর প্রভাব লেখো।"
+ },
+ {
+  "id": "cropped-3",
+  "estimated_image_tokens": 394,
+  "latency_ms": 1660,
+  "usage": {
+   "input_tokens": 476,
+   "output_tokens": 111
+  },
+  "status": "completed",
+  "text": "x + 9 = 15"
+ },
+ {
+  "id": "cropped-4",
+  "estimated_image_tokens": 375,
+  "latency_ms": 1649,
+  "usage": {
+   "input_tokens": 457,
+   "output_tokens": 83
+  },
+  "status": "completed",
+  "text": "How do arteries and veins differ?"
+ },
+ {
+  "id": "cropped-5",
+  "estimated_image_tokens": 375,
+  "latency_ms": 1821,
+  "usage": {
+   "input_tokens": 457,
+   "output_tokens": 80
+  },
+  "status": "completed",
+  "text": "ভিটামিন সি-র অভাবে কোন রোগ হয়?"
+ },
+ {
+  "id": "cropped-6",
+  "estimated_image_tokens": 413,
+  "latency_ms": 1450,
+  "usage": {
+   "input_tokens": 495,
+   "output_tokens": 97
+  },
+  "status": "completed",
+  "text": "What is 25% of 80?"
+ },
+ {
+  "id": "table-1",
+  "estimated_image_tokens": 1200,
+  "latency_ms": 1613,
+  "usage": {
+   "input_tokens": 1283,
+   "output_tokens": 39
+  },
+  "status": "completed",
+  "text": "Rectangle | Length | Breadth\nA | 8 m | 5 m\nFind the area of rectangle A."
+ },
+ {
+  "id": "table-2",
+  "estimated_image_tokens": 1440,
+  "latency_ms": 2014,
+  "usage": {
+   "input_tokens": 1523,
+   "output_tokens": 244
+  },
+  "status": "completed",
+  "text": "প্রাণী | খাদ্য\nঘাসফড়িং | ঘাস\nব্যাঙ | ঘাসফড়িং\n\nকে প্রথম স্তরের খাদক?"
+ },
+ {
+  "id": "table-3",
+  "estimated_image_tokens": 1260,
+  "latency_ms": 1784,
+  "usage": {
+   "input_tokens": 1343,
+   "output_tokens": 96
+  },
+  "status": "completed",
+  "text": "Student | Present | Absent\nClass 6 | 30 | 10\nWhat percentage is absent?"
+ },
+ {
+  "id": "diagram-1",
+  "estimated_image_tokens": 1380,
+  "latency_ms": 1395,
+  "usage": {
+   "input_tokens": 1463,
+   "output_tokens": 57
+  },
+  "status": "completed",
+  "text": "Cell → Switch → Bulb\n\nWhat happens when the switch is open?"
+ },
+ {
+  "id": "diagram-2",
+  "estimated_image_tokens": 1200,
+  "latency_ms": 2976,
+  "usage": {
+   "input_tokens": 1283,
+   "output_tokens": 232
+  },
+  "status": "completed",
+  "text": "সূর্য → বাষ্প → মেঘ → বৃষ্টি\n\nএই চক্রের নাম কী?"
+ },
+ {
+  "id": "diagram-3",
+  "estimated_image_tokens": 1260,
+  "latency_ms": 1135,
+  "usage": {
+   "input_tokens": 1343,
+   "output_tokens": 34
+  },
+  "status": "completed",
+  "text": "Grass → Grasshopper → Frog → Snake\n\nWhich is the tertiary consumer?"
+ }
+]

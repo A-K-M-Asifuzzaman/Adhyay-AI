@@ -218,9 +218,13 @@ def test_unknown_scope_or_difficulty_has_no_questions(client):
     assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
 
 
-def test_mastery_and_study_plan_stay_disabled(client):
-    for path in ("/v1/learning/mastery", "/v1/learning/study-plan"):
-        assert client.get(path, headers=headers()).status_code == 503
+def test_mastery_starts_empty_and_there_is_no_plan_until_one_is_made(client):
+    # F-05 enabled these: estimates exist only for concepts with graded answers, and no plan
+    # exists until the learner makes one.
+    r = client.get("/v1/learning/mastery", headers=headers("b"))
+    assert r.status_code == 200
+    assert all(i["observed_answers"] >= 1 for i in r.json()["data"]["items"])
+    assert client.get("/v1/learning/study-plan", headers=headers("b")).status_code == 404
 
 
 def test_learning_events_are_deduplicated(client, connection):
@@ -320,5 +324,9 @@ def test_concurrent_submits_grade_exactly_once(engine):
         with engine.begin() as db:
             attempts = select(AttemptRow.id).where(AttemptRow.owner_uid == uid)
             db.execute(AnswerRow.__table__.delete().where(AnswerRow.attempt_id.in_(attempts)))
+            from services.api.learning import KnowledgeEventRow, KnowledgeStateRow
+
+            for model in (KnowledgeEventRow, KnowledgeStateRow):
+                db.execute(model.__table__.delete().where(model.owner_uid == uid))
             db.execute(AttemptRow.__table__.delete().where(AttemptRow.owner_uid == uid))
             db.execute(AssessmentRow.__table__.delete().where(AssessmentRow.owner_uid == uid))

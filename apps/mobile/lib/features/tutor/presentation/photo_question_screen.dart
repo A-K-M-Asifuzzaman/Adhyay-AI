@@ -3,20 +3,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/auth/auth.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/photo/photo_questions.dart';
+import '../../../core/study/study_tools.dart';
 import '../../../design/aurora/aurora_backdrop.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/adhyay_text_field.dart';
 import '../../../shared/widgets/states.dart';
+import '../application/teacher_controller.dart';
 
-/// Photograph a question (e.g. a textbook exercise) and keep it on the device. Adhyay
-/// cannot read images yet: nothing is uploaded and no answer is pretended; each photo is
-/// labelled as awaiting AI image support.
+/// Photograph a question (e.g. a textbook exercise) and keep it on the device. Only if the
+/// learner presses "Read the question" is the photo sent once to the Adhyay server for
+/// Bangla+English OCR (not stored there); the text comes back editable, to solve as maths
+/// or to ask the AI Teacher. Saved photos stay on the device.
 class PhotoQuestionScreen extends ConsumerWidget {
   const PhotoQuestionScreen({super.key});
 
@@ -38,6 +43,8 @@ class _PhotoWorkspace extends ConsumerStatefulWidget {
 
 class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   final _note = TextEditingController();
+  final _read = TextEditingController();
+  bool _reading = false, _readFailed = false, _hasRead = false;
 
   /// The image from the picker, in its temporary location, until saved or discarded.
   File? _picked;
@@ -60,6 +67,7 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   @override
   void dispose() {
     _note.dispose();
+    _read.dispose();
     _discard(_picked); // leaving without saving: the temporary copy goes too
     super.dispose();
   }
@@ -87,6 +95,37 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _readText() async {
+    final tools = ref.read(studyToolsProvider);
+    final picked = _picked;
+    if (tools == null || picked == null || _reading) return;
+    setState(() {
+      _reading = true;
+      _readFailed = false;
+    });
+    try {
+      final bytes = await picked.readAsBytes();
+      final png = bytes.length > 4 && bytes[0] == 0x89 && bytes[1] == 0x50;
+      final result = await tools.readPhoto(bytes, png: png);
+      if (!mounted) return;
+      setState(() {
+        _read.text = result.text.trim();
+        _hasRead = true;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _readFailed = true);
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
+  void _askTeacher() {
+    final question = _read.text.trim();
+    if (question.isEmpty) return;
+    ref.read(teacherProvider.notifier).setDraft(question);
+    context.go(Routes.teacher);
   }
 
   void _remove() {
@@ -231,6 +270,56 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
                   ),
                 ],
               ),
+              if (ref.watch(studyToolsProvider) != null) ...[
+                const SizedBox(height: Space.md),
+                OutlinedButton.icon(
+                  onPressed: _busy || _reading ? null : _readText,
+                  icon: _reading
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.document_scanner_outlined),
+                  label: Text(l10n.photoRead),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(l10n.photoReadNotice, style: text.bodySmall),
+                if (_readFailed)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.photoReadFailed,
+                      style: text.bodyMedium!.copyWith(color: p.danger),
+                    ),
+                  ),
+                if (_hasRead) ...[
+                  const SizedBox(height: Space.sm),
+                  AdhyayTextField(
+                    label: l10n.photoReadLabel,
+                    helper: l10n.photoReadHelper,
+                    controller: _read,
+                    maxLines: 4,
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () =>
+                            context.push(Routes.math, extra: _read.text.trim()),
+                        icon: const Icon(Icons.calculate_outlined),
+                        label: Text(l10n.mathSolve),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _askTeacher,
+                        icon: const Icon(Icons.forum_outlined),
+                        label: Text(l10n.photoAskTeacher),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
               const SizedBox(height: Space.md),
               AdhyayTextField(
                 label: l10n.photoNote,

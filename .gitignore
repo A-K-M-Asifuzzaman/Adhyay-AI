@@ -44,3 +44,11 @@ docs/report/report.css
 
 # Per-call metering logs of paid experiment runs: amounts never enter the repository.
 .private-metering/
+
+# Local model weights, database dumps, and external textbook blob stores
+*.safetensors
+*.gguf
+*.onnx
+*.dump
+*.sql.gz
+n01-library/

@@ -41,6 +41,7 @@ class ErrorCode(StrEnum):
     timeout = "timeout"
     version_mismatch = "version_mismatch"
     internal_error = "internal_error"
+    cancelled = "cancelled"
 
 
 class ErrorDetail(Wire):
@@ -81,6 +82,12 @@ class RevisionAvailability(Wire):
     offline_copy: bool
 
 
+class TutorMode(Wire):
+    id: str
+    # False: accepted by the schema but not offered by this server (the UI must not show it).
+    available: bool
+
+
 class Capabilities(Wire):
     catalog: bool
     tutor: bool
@@ -89,11 +96,25 @@ class Capabilities(Wire):
     image_upload: bool
     jev_mode: Literal["off", "shadow"]
     curriculum_status: Literal["mock", "empty", "verified_subset"]
+    # R-03: every tutor mode the schema knows, with whether this server offers it.
+    tutor_modes: list[TutorMode] = []
 
 
 class GradeItem(Wire):
     id: Id
     grade: Grade
+
+
+class CatalogueEdition(Wire):
+    id: Id
+    year: Annotated[int, Field(ge=2000, le=2100)]
+
+
+class PageSearchHit(Wire):
+    page_id: Id
+    chapter_id: Id
+    section_id: Id
+    printed_page_label: str
 
 
 class Subject(Wire):
@@ -115,7 +136,9 @@ class Book(Wire):
     origin_url: HttpUrl | None
     source_sha256: Sha256 | None
     provenance_status: Literal["mock", "verified", "unverified"]
-    rights_status: Literal["unknown", "source_link_only", "rehosting_authorized", "synthetic"]
+    rights_status: Literal[
+        "unknown", "source_link_only", "rehosting_authorized", "synthetic", "learner_copy"
+    ]
     ingestion_status: Literal["mock", "pending", "review_required", "indexed", "rejected"]
     pdf_page_count: Annotated[int, Field(ge=1)] | None
 
@@ -225,12 +248,34 @@ class Scope(Wire):
     edition_id: Id
     book_id: Id
     chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)]
+    # Existing session idempotency fingerprints must survive this additive field.
+    page_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+# R-02 learning modes. Each answers from the same verified evidence; `Answer.study` carries
+# what makes the mode different (see services/api/modes.py).
+LEARNING_MODES = (
+    "explain_simply",
+    "deep_dive",
+    "step_by_step",
+    "guide_me",
+    "summarize",
+    "test_me",
+    "correct_understanding",
+)
 
 
 class SessionCreate(Wire):
     scope: Scope
     mode: Literal[
         "explain",
+        "explain_simply",
+        "deep_dive",
+        "step_by_step",
+        "guide_me",
+        "summarize",
+        "test_me",
+        "correct_understanding",
         "guided_lesson",
         "hint",
         "practice_review",
@@ -246,10 +291,17 @@ class Session(Wire):
     mode: str
 
 
+TurnMode = Literal["explain", *LEARNING_MODES]  # type: ignore[valid-type]
+
+
 class TurnCreate(Wire):
     question: Text
     language: Literal["bn", "en"]
     allow_broader_scope: bool = False
+    follow_up_to: Id | None = Field(default=None, exclude_if=lambda value: value is None)
+    # R-03: this turn's mode when it differs from the session's (several modes, one
+    # conversation). Omitted: the session's mode.
+    mode: TurnMode | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TurnAccepted(Wire):
@@ -257,6 +309,22 @@ class TurnAccepted(Wire):
     session_id: Id
     state: Literal["queued", "completed", "failed"]
     events_path: str
+    # R-03: the mode that produced the answer ("mode_applied").
+    mode: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class TurnCancel(Wire):
+    """Cancel this learner's in-flight turn, named by the Idempotency-Key it was sent with."""
+
+    idempotency_key: Annotated[
+        str, Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")
+    ]
+
+
+class TurnCancellation(Wire):
+    # cancelled: it was running and has stopped; nothing was stored. not_running: nothing of
+    # this learner's with that key is running (finished, never started, or already cancelled).
+    state: Literal["cancelled", "not_running"]
 
 
 class Claim(Wire):
@@ -288,16 +356,46 @@ class Usage(Wire):
         return self
 
 
+class StudyItem(Wire):
+    """One item of a learning mode. Either an exact sentence of a cited excerpt
+    (`template` null), a fixed teaching template whose slot is checked against the cited
+    excerpts, or a step of the deterministic maths engine. The server re-verifies every item."""
+
+    kind: Literal[
+        "definition", "example", "point", "cause", "effect", "step", "summary", "hint",
+        "question", "feedback", "verdict", "correction", "support", "math_step", "math_answer",
+        "related",
+    ]  # fmt: skip
+    text: str
+    citation_ids: list[Id] = []
+    template: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class Study(Wire):
+    mode: Literal[
+        "explain_simply", "deep_dive", "step_by_step", "guide_me", "summarize", "test_me",
+        "correct_understanding",
+    ]  # fmt: skip
+    items: list[StudyItem]
+    # When the client shows the answer's excerpts: "immediate"; "on_request" (Guide Me: hints
+    # first, the excerpt when the learner asks); "after_attempt" (Test Me: after an answer).
+    reveal: Literal["immediate", "on_request", "after_attempt"] = "immediate"
+    problem: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class Answer(Wire):
     usage: Usage | None = None
     # Phase E-02: set when a live AI explanation was not attempted or not completed and the
     # textbook's own words (or an abstention) are shown instead.
-    notice: Literal["ai_unavailable", "usage_limit"] | None = None
+    notice: Literal["ai_unavailable", "usage_limit", "misconception"] | None = None
     answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
     text: str
     claims: list[Claim]
     citations: list[Citation]
     limitations: list[str]
+    # R-02: present only in a learning-mode session; omitted otherwise, so explain-mode
+    # transcripts and their fingerprints are unchanged.
+    study: Study | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def citation_references_exist(self):
@@ -393,7 +491,19 @@ class StreamFixture(Wire):
 class AssessmentCreate(Wire):
     scope: Scope
     item_count: Annotated[int, Field(ge=1, le=20)] = 5
-    difficulty: Literal["easy", "medium", "hard"] = "easy"
+    difficulty: Literal["easy", "medium", "hard", "any"] = "easy"
+    # F-04: a timed exam is graded like practice, but the server refuses a late submission.
+    mode: Literal["practice", "exam"] = "practice"
+    time_limit_minutes: Annotated[int, Field(ge=1, le=120)] | None = None
+    # F-05: how questions are chosen. "adaptive" uses the learner's mastery estimates,
+    # "weak" only their weakest concepts, "mistakes" only questions they last got wrong.
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
+
+    @model_validator(mode="after")
+    def exam_has_a_time_limit(self):
+        if (self.mode == "exam") != (self.time_limit_minutes is not None):
+            raise ValueError("an exam needs a time limit, and only an exam has one")
+        return self
 
 
 class Option(Wire):
@@ -405,14 +515,30 @@ class Question(Wire):
     id: Id
     concept_id: Id
     prompt: Text
-    options: Annotated[list[Option], Field(min_length=4, max_length=4)]
+    # F-04: "numeric", "short_answer" and "fill_blank" are typed; "true_false" has two options.
+    kind: Literal["mcq", "true_false", "numeric", "short_answer", "fill_blank"] = "mcq"
+    options: Annotated[list[Option], Field(max_length=4)]
+    difficulty: Literal["easy", "medium", "hard"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    # Why an adaptive selection chose this question (F-05), as stable codes.
+    reasons: list[
+        Literal["low_mastery", "not_practised", "previous_mistake", "difficulty_match",
+                "prerequisite", "random"]
+    ] = Field(default_factory=list, exclude_if=lambda value: not value)  # fmt: skip
+    unit: Annotated[str, Field(max_length=40)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
     provenance_status: Literal["mock", "human_reviewed"]
 
     @model_validator(mode="after")
-    def unique_options(self):
+    def options_match_kind(self):
         if len({x.id for x in self.options}) != len(self.options):
             raise ValueError("option IDs must be unique")
+        expected = {"mcq": 4, "true_false": 2}.get(self.kind, 0)
+        if len(self.options) != expected:
+            raise ValueError("four options for multiple choice, two for true/false, else none")
         return self
 
 
@@ -420,7 +546,11 @@ class Assessment(Wire):
     id: Id
     scope: Scope
     questions: Annotated[list[Question], Field(min_length=1, max_length=20)]
-    use: Literal["formative"]
+    use: Literal["formative", "timed_exam"]
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
+    time_limit_seconds: Annotated[int, Field(ge=60, le=7200)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class AttemptCreate(Wire):
@@ -435,7 +565,15 @@ class Attempt(Wire):
 
 class Selection(Wire):
     question_id: Id
-    option_id: Id
+    option_id: Id | None = None
+    value: Annotated[str, Field(min_length=1, max_length=40)] | None = None
+    text: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_answer(self):
+        if sum(x is not None for x in (self.option_id, self.value, self.text)) != 1:
+            raise ValueError("answer with exactly one of option_id, value or text")
+        return self
 
 
 class Submission(Wire):
@@ -452,7 +590,11 @@ class Submission(Wire):
 class ItemResult(Wire):
     question_id: Id
     selected_option_id: Id | None
-    correct_option_id: Id
+    correct_option_id: Id | None
+    kind: Literal["mcq", "true_false", "numeric", "short_answer", "fill_blank"] = "mcq"
+    concept_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
+    given: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    expected: str | None = Field(default=None, exclude_if=lambda value: value is None)
     correct: bool
     rationale: Text
     citations: Annotated[list[Citation], Field(min_length=1)]
@@ -496,6 +638,8 @@ class AttemptSummary(Wire):
     total_count: Annotated[int, Field(ge=1)]
     created_at: str
     submitted_at: str | None
+    use: Literal["formative", "timed_exam"] = "formative"
+    selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
 
 
 class LearningEventCreate(Wire):
@@ -547,21 +691,291 @@ class Progress(Wire):
     policy_version: Literal["latest-attempt-below-60pct-v1"]
 
 
+Date = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+MasteryLabel = Literal["insufficient_data", "needs_practice", "developing", "secure"]
+
+
 class MasteryItem(Wire):
+    """Bayesian Knowledge Tracing estimate for one concept, from this learner's own graded
+    answers. Parameters are interpretable defaults, not yet calibrated on learner data."""
+
     concept_id: Id
-    evidence_status: Literal["mock", "no_evidence", "observed"]
-    observed_attempts: Annotated[int, Field(ge=0)]
+    revision_id: Id
+    chapter_id: Id
+    estimate: Annotated[float, Field(ge=0, le=1)]
+    observed_answers: Annotated[int, Field(ge=0)]
+    correct_answers: Annotated[int, Field(ge=0)]
+    label: MasteryLabel
+    last_practised_at: str | None
+    policy_version: Literal["bkt-uncalibrated-v1"]
+
+
+class Recommendation(Wire):
+    kind: Literal["practice", "review_mistakes", "flashcards", "read", "study_plan", "mock_exam"]
+    reason_code: Literal[
+        "weak_concept",
+        "insufficient_data",
+        "recent_mistakes",
+        "cards_due",
+        "continue_reading",
+        "planned_today",
+        "exam_soon",
+        "all_secure",
+    ]
+    concept_id: Id | None
+    revision_id: Id | None
+    chapter_id: Id | None
     estimate: Annotated[float, Field(ge=0, le=1)] | None
-    evidence_attempt_ids: list[Id]
-    policy_version: Literal["beta-binomial-v1"]
+    evidence: dict[str, int]
 
 
-class StudyPlanItem(Wire):
-    concept_id: Id
-    reason: Text
-    evidence_attempt_ids: list[Id]
-    recommended_section_id: Id | None
-    due_date: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None
+class StudyPlanCreate(Wire):
+    revision_id: Id
+    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=20)]
+    exam_date: Date
+    daily_minutes: Annotated[int, Field(ge=15, le=480)]
+    # Optional per-weekday override (Monday first); 0 means no study that day.
+    weekday_minutes: Annotated[list[Annotated[int, Field(ge=0, le=480)]], Field(min_length=7, max_length=7)] | None = None  # fmt: skip
+
+
+class StudyActivity(Wire):
+    id: Id
+    day: Date
+    kind: Literal["learn", "practice", "revise", "mock_exam"]
+    chapter_id: Id
+    concept_id: Id | None
+    minutes: Annotated[int, Field(ge=5, le=240)]
+    status: Literal["planned", "done", "skipped"]
+    reason_code: Literal[
+        "not_read_yet",
+        "low_mastery",
+        "insufficient_data",
+        "spaced_review",
+        "exam_rehearsal",
+        "rescheduled",
+        "flashcards_due",
+    ]
+
+
+class StudyPlan(Wire):
+    id: Id
+    revision_id: Id
+    chapter_ids: list[Id]
+    exam_date: Date
+    daily_minutes: int
+    weekday_minutes: list[int] | None
+    activities: list[StudyActivity]
+    unscheduled_minutes: Annotated[int, Field(ge=0)]
+    generated_at: str
+    policy_version: Literal["greedy-constrained-v1"]
+
+
+class StudyActivityPatch(Wire):
+    status: Literal["planned", "done", "skipped"] | None = None
+    day: Date | None = None
+
+
+class AccuracyPoint(Wire):
+    week_start: Date
+    answered: Annotated[int, Field(ge=0)]
+    correct: Annotated[int, Field(ge=0)]
+
+
+class Analytics(Wire):
+    """Computed from this learner's recorded activity only; nothing is estimated or filled in."""
+
+    practice_minutes: Annotated[int, Field(ge=0)]
+    review_minutes: Annotated[int, Field(ge=0)]
+    chapters_completed: Annotated[int, Field(ge=0)]
+    answered: Annotated[int, Field(ge=0)]
+    correct: Annotated[int, Field(ge=0)]
+    by_kind: dict[str, list[int]]
+    attempts: list[AttemptSummary]
+    mastery: list[MasteryItem]
+    weekly: list[AccuracyPoint]
+    next_activity: Recommendation | None
+    reading_time_measured: Literal[False]
+
+
+class NoteCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    revision_id: Id
+    # A note belongs to a chapter, or to a page (whose chapter it then takes).
+    chapter_id: Id | None = None
+    page_id: Id | None = None
+    quote: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    body: Annotated[str, Field(max_length=4000)] = ""
+
+
+class NotePatch(Wire):
+    body: Annotated[str, Field(max_length=4000)]
+
+
+class Note(Wire):
+    id: Id
+    revision_id: Id
+    chapter_id: Id
+    chapter_title: str
+    page_id: Id | None
+    printed_page_label: str | None
+    quote: str | None
+    body: str
+    created_at: str
+    updated_at: str
+
+
+class Deleted(Wire):
+    id: Id
+    deleted: Literal[True]
+
+
+class DeckCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+    revision_id: Id | None = None
+    chapter_id: Id | None = None
+
+
+class Deck(Wire):
+    id: Id
+    title: str
+    revision_id: Id | None
+    chapter_id: Id | None
+    card_count: Annotated[int, Field(ge=0)]
+    due_count: Annotated[int, Field(ge=0)]
+
+
+class CardCreate(Wire):
+    id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:-]{8,128}$")]
+    deck_id: Id
+    front: Annotated[str, Field(min_length=1, max_length=1000)]
+    back: Annotated[str, Field(min_length=1, max_length=2000)]
+    concept_id: Id | None = None
+    page_id: Id | None = None
+
+
+class CardPatch(Wire):
+    front: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    back: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+
+
+class Card(Wire):
+    id: Id
+    deck_id: Id
+    front: str
+    back: str
+    concept_id: Id | None
+    page_id: Id | None
+    source: Literal["learner", "mistake"]
+    state: Literal["new", "learning", "review", "relearning"]
+    due: str
+    stability: float | None
+    difficulty: float | None
+    reps: Annotated[int, Field(ge=0)]
+    lapses: Annotated[int, Field(ge=0)]
+    weak_concept: bool = False
+
+
+class ReviewCreate(Wire):
+    rating: Literal[1, 2, 3, 4]  # Again, Hard, Good, Easy
+    duration_ms: Annotated[int, Field(ge=0, le=600000)] = 0
+
+
+class ReviewQueue(Wire):
+    cards: list[Card]
+    due_count: Annotated[int, Field(ge=0)]
+    new_count: Annotated[int, Field(ge=0)]
+    reviewed_today: Annotated[int, Field(ge=0)]
+    policy_version: Literal["fsrs-4.5-default"]
+
+
+class MistakeCards(Wire):
+    deck_id: Id
+    created: Annotated[int, Field(ge=0)]
+    existing: Annotated[int, Field(ge=0)]
+
+
+class MistakeCardsRequest(Wire):
+    revision_id: Id
+
+
+class OfficialBook(Wire):
+    """A public NCTB catalogue row and what this learner can do with it (content_policy):
+    `available` (usable in Adhyay now: reader, search, AI Teacher), `add_to_library`
+    (Adhyay has processed this file; the app downloads it from `pdf_url`, NCTB's own
+    distribution, and adds it), or `official_link` (open it on nctb.gov.bd). No content."""
+
+    academic_year: int
+    grade: Literal["6", "7", "8", "9-10"]
+    version: Literal["bangla", "english"]
+    title: str
+    serial: str
+    subject_family: str | None
+    official_page: HttpUrl
+    availability: Literal["official_link", "add_to_library", "available"]
+    book_id: str
+    pdf_url: HttpUrl | None = None
+    source_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+
+
+class LibraryAdd(Wire):
+    """The SHA-256 of an official book file on this device: downloaded from NCTB by the app, or
+    a PDF the learner imported (hashed on the device; the file itself is never uploaded).
+    Without `book_id`, any official book with that exact file matches."""
+
+    book_id: Annotated[str, Field(min_length=1, max_length=128)] | None = None
+    source_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class LibraryEntry(Wire):
+    book_id: str
+    revision_id: str | None = None
+    source_sha256: str | None = None
+    in_library: bool
+
+
+class ConnectPhone(Wire):
+    phone: str  # masked: last three digits only
+    linked_at: str
+    opted_in: bool
+    daily_quiz: bool
+
+
+class ConnectStatus(Wire):
+    """Adhyay Connect (SMS/USSD via AppLink) as this server actually is: configuration and the
+    last provider acceptance / inbound message recorded. Nothing here is assumed."""
+
+    receiving_configured: bool
+    sending_enabled: bool
+    short_code: str | None
+    keyword: str | None
+    ussd_code: str | None
+    last_provider_acceptance: str | None
+    last_inbound_message: str | None
+    commands: list[str]
+    phones: list[ConnectPhone]
+
+
+class ConnectLinkCode(Wire):
+    code: Annotated[str, Field(pattern=r"^[0-9]{6}$")]
+    expires_in_seconds: int
+    sms_text: str
+    short_code: str | None
+
+
+class ConnectEvent(Wire):
+    channel: Literal["sms", "ussd"]
+    direction: Literal["in", "out"]
+    command: str | None
+    outcome: str
+    delivery_status: str | None
+    at: str
+
+
+class ConnectPreferences(Wire):
+    daily_quiz: bool | None = None
+    opted_in: Literal[False] | None = None
+    unlink: bool = False
 
 
 class UploadRequest(Wire):
@@ -580,12 +994,102 @@ class UploadGrant(Wire):
     max_size_bytes: Annotated[int, Field(ge=1, le=5242880)]
 
 
+class MathSolveRequest(Wire):
+    problem: Annotated[str, Field(min_length=1, max_length=200)]
+    language: Literal["bn", "en"] = "en"
+
+
+class MathSolution(Wire):
+    kind: Literal["arithmetic", "linear_equation", "quadratic_equation", "simplify"]
+    problem: str
+    steps: list[str]
+    answer: str
+
+
+class PhotoTextRequest(Wire):
+    """A photo the learner chose to have read on the Adhyay server (not stored)."""
+
+    image_base64: Annotated[str, Field(min_length=8, max_length=7_000_000)]
+    content_type: Literal["image/jpeg", "image/png"]
+    languages: Literal["bn+en", "bn", "en"] = "bn+en"
+    consent: Literal[True]
+
+
+class PhotoVisionRequest(Wire):
+    """Send ONE photo to OpenAI vision for transcription, after local OCR read it poorly.
+    Requires the learner's explicit consent to that transfer; disabled unless activated."""
+
+    image_base64: Annotated[str, Field(min_length=8, max_length=7_000_000)]
+    content_type: Literal["image/jpeg", "image/png"]
+    consent_external_processing: Literal[True]
+
+
+class PhotoText(Wire):
+    text: str
+    lines: list[str]
+    languages: Literal["bn+en", "bn", "en"]
+    mean_confidence: Annotated[float, Field(ge=0, le=100)] | None
+    engine: Literal["local_ocr", "openai_vision"] = "local_ocr"
+    # Local OCR was weak (F-03 rule): the app may offer, never force, the vision fallback.
+    low_confidence: bool = False
+
+
+FeedbackRating = Literal[
+    "helpful", "unhelpful", "incorrect_citation", "incorrect_explanation", "too_difficult",
+    "too_simple",
+]  # fmt: skip
+
+
 class FeedbackCreate(Wire):
+    """One rating per learner per answer: sending again replaces it."""
+
     turn_id: Id
-    rating: Literal["helpful", "unhelpful", "incorrect_citation"]
+    rating: FeedbackRating
     comment: Annotated[str, Field(max_length=1000)] | None = None
 
 
 class Feedback(Wire):
     id: Id
     accepted: Literal[True]
+    turn_id: Id | None = None
+    rating: FeedbackRating | None = None
+    comment: str | None = None
+    updated_at: str | None = None
+
+
+class ConversationSummary(Wire):
+    id: Id
+    title: str
+    mode: str
+    book_id: Id
+    revision_id: Id
+    chapter_ids: list[Id]
+    grade: int
+    medium: str
+    created_at: str
+    updated_at: str
+    turn_count: Annotated[int, Field(ge=0)]
+    # False when the book is no longer available to this learner: its turns are not shown.
+    available: bool
+
+
+class Conversation(ConversationSummary):
+    scope: Scope
+
+
+class ConversationPatch(Wire):
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+
+
+class ConversationTurn(Wire):
+    id: Id
+    question: str | None
+    language: str | None
+    mode: str | None
+    follow_up_to: Id | None
+    created_at: str
+    answer: "Answer"
+    feedback: Feedback | None = None
+
+
+ConversationTurn.model_rebuild()

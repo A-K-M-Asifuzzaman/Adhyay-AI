@@ -3,12 +3,14 @@
 import asyncio
 import inspect
 import json
+import re
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import uuid4
 
 import httpx
-from fastapi import Header, Request
+from fastapi import Depends, Header, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
@@ -31,13 +33,21 @@ from services.api.rights import (
     display_terms,
     issued_note,
     keep_within,
-    may_download_pdf,
+    pdf_linked,
     may_retrieve,
     may_send_to_ai,
 )
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
-from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
+from services.api.schemas import (
+    Answer,
+    ErrorCode,
+    Id,
+    SessionCreate,
+    StreamEvent,
+    TurnCreate,
+    Usage,
+)
 from services.api.sources import (
     IssuedCitationRow,
     RevisionRow,
@@ -45,6 +55,7 @@ from services.api.sources import (
     TutorTurnRow,
     checked_pdf,
 )
+from services.api.turn_admission import admit_turn
 from pydantic import TypeAdapter
 
 MAX_TURNS_PER_MINUTE = 30
@@ -98,6 +109,235 @@ async def live_answer(request: Request, uid: str, session_id: str, key: str, bod
             log.warning("ledger settle failed: %s", type(exc).__name__)
 
 
+async def retrieve(retriever, question, records, prior):
+    """The retrieval step of a turn: (plan or None, retrieved evidence, misconception)."""
+    from services.api.multilingual_rag import MultilingualRetriever
+
+    if isinstance(retriever, MultilingualRetriever):
+        plan = await retriever.plan(question, records, prior)
+        logging.getLogger("adhyay.retrieval").info(
+            "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
+            ",".join(plan.stages),
+            plan.attempts,
+            plan.context.bytes_used,
+            plan.duration_ms,
+        )
+        return plan, plan.context.evidence, plan.misconception
+    retrieved = retriever.retrieve(question, records)
+    if inspect.isawaitable(retrieved):
+        retrieved = await retrieved
+    return None, retrieved, False
+
+
+def verified(candidate, retrieved, trusted, scope, judgments, language):
+    """Verify a drafted answer; an unverifiable explanation falls back to exact excerpts."""
+    try:
+        return verify_answer(candidate, retrieved, scope, judgments)
+    except UncertainEvidence:
+        return verify_answer(uncertain_answer(retrieved, language), retrieved, scope)
+    except ValueError:
+        # A generated explanation that cannot be verified is never shown (QA-01-R4): the
+        # learner gets the retrieved textbook excerpts, or an abstention if there are none.
+        if not any(c.support_status == "model_cited" for c in candidate.claims):
+            raise
+        return verify_answer(extractive_answer(trusted, language), retrieved, scope)
+
+
+# Modes that teach from a whole page: the retrieved block's neighbours on the same page join it.
+WHOLE_PAGE = {"deep_dive": 6, "summarize": 5}
+
+
+def page_neighbours(retrieved, records, limit: int):
+    """The retrieved blocks plus the other blocks of their pages, in reading order."""
+    pages = {e.page.id for e in retrieved}
+    chosen = {e.block.id for e in retrieved}
+    extra = [e for e in records if e.page.id in pages and e.block.id not in chosen]
+    merged = list(retrieved) + extra[: max(0, limit - len(retrieved))]
+    return sorted(merged, key=lambda e: (e.page.pdf_page_index, e.block.span_start))
+
+
+def grading_turn(mode, prior_answer, question: str = "") -> bool:
+    """A Test Me reply: the previous answer asked a question and this is not "test me again"."""
+    from services.api.modes import answering
+
+    return mode == "test_me" and answering(question, prior_answer)
+
+
+def related(plan, records, retrieved, question: str, limit: int = 2):
+    """Deep Learning's other side: ranked passages from other pages of the scope that share at
+    least two of the question's topic words (a lexical check on top of the ranking)."""
+    from services.api.multilingual_rag import term_hits, topical
+
+    if plan is None:
+        return []
+    words = topical(question)
+    pages = {e.page.id for e in retrieved}
+    by_block = {e.block.id: e for e in records}
+    out = []
+    for key in plan.ranked:
+        e = by_block.get(key)
+        if e is None or e.page.id in pages or len(words) < 2:
+            continue
+        text = e.page.original_text[e.block.span_start : e.block.span_end]
+        if term_hits(words, text) >= 2:
+            out.append(e)
+            pages.add(e.page.id)
+        if len(out) == limit:
+            break
+    return out
+
+
+# How the learner wants it said, not what about: left out of the search (R-03), so "explain
+# global warming in depth" retrieves like "global warming". The mode decides the "how".
+STYLE = re.compile(
+    r"\b(?:in\s+(?:depth|detail|details|simple\s+words|short|brief|my\s+own\s+words)"
+    r"|step\s+by\s+step|simply|briefly|deeply)\b"
+    r"|বিস্তারিতভাবে|বিস্তারিত|সহজভাবে|সংক্ষেপে|ধাপে\s+ধাপে"
+    # Banglish "shohoje" also means "easily" (a premise word): only as "shohoje bujhiye bolo".
+    r"|\b(?:bistarito(?:vabe|bhabe)?|songkhepe|dhape\s+dhape)\b"
+    r"|\b(?:shohoje|sohoje)\s+(?:bujhiye|bojhao|bujhao)(?:\s+(?:bolo|dao|bolun))?\b"
+    # ... and a request to be tested is not a topic either (I-01A: "অবস্থান্তর মৌল নিয়ে আমার
+    # পরীক্ষা নাও" was refused): "test/quiz me (on)", "(নিয়ে) (আমার) পরীক্ষা নাও", "porikkha nao".
+    r"|\b(?:test|quiz)\s+me(?:\s+(?:on|about))?\b"
+    r"|(?:(?:নিয়ে|সম্পর্কে)\s+)?(?:আমার\s+)?পরীক্ষা\s+(?:নাও|নিন|করো)"
+    r"|\b(?:(?:niye|somporke)\s+)?(?:amar\s+)?porikkha\s+(?:nao|nin|koro)\b",
+    re.I,
+)
+
+
+def searchable(question: str) -> str:
+    stripped = " ".join(STYLE.sub(" ", question).split())
+    return stripped if len(stripped) >= 3 else question
+
+
+async def statement_contradicted(retriever, statement: str, retrieved) -> bool:
+    """Correct My Understanding: does the book contradict the learner's own statement? Rules
+    first (negation, opposites, numbers); the entailment model only for a plain, non-negated
+    statement, as for question premises."""
+    from services.api.claim_check import Verdict, assess
+    from services.api.modes import SELF
+    from services.api.multilingual_rag import negated
+
+    from services.api.query_parts import QWORD
+
+    if statement.strip().endswith(("?", "?")) or QWORD.search(" " + statement):
+        return False  # a question, not a statement: its premise was checked by the retriever
+    claim = SELF.sub("", statement).strip(" ?।")
+    text = [e.page.original_text[e.block.span_start : e.block.span_end] for e in retrieved]
+    if assess(claim, text).verdict == Verdict.CONTRADICTED:
+        return True
+    entailment = getattr(retriever, "entailment", None)
+    if entailment is None or negated(claim) or not text:
+        return False
+    judged = await entailment.judge(text[0], claim)
+    return judged.contradiction >= retriever.gate.contradiction
+
+
+async def answer_turn(retriever, provider, question, language, records, prior, scope,
+                      verifier=None, mode="explain", prior_answer=None):  # fmt: skip
+    """One non-live AI Teacher turn: retrieve, draft from trusted evidence only, verify, then
+    apply the session's learning mode (services/api/modes.py; verified again).
+    Returns (verified answer, retrieval plan or None, claim judgments). The evaluation
+    harnesses (scripts/eval/r01_eval.py, r02_eval.py) call this same function."""
+    from services.api.modes import study, verify_study
+    from services.api.multilingual_rag import topical
+
+    from services.api.followups import bind
+
+    bound = (
+        None
+        if grading_turn(mode, prior_answer, question)
+        else bind(question, prior, records, prior_answer)
+    )
+    if grading_turn(mode, prior_answer, question):
+        # The reply is graded against the question's own page: no new retrieval.
+        plan, retrieved, correction = None, list(prior), False
+    elif bound is not None:
+        # R-03: "the second point", "another example", "continue", "test me on this": answered
+        # from the previous answer's evidence (or its page neighbours), no search.
+        retrieved, override = bound
+        plan, correction = None, False
+        mode = override or mode
+    else:
+        plan, retrieved, correction = await retrieve(
+            retriever, searchable(question), records, prior
+        )
+    if mode == "correct_understanding" and retrieved and not correction:
+        correction = await statement_contradicted(retriever, question, retrieved)
+    if mode in WHOLE_PAGE and retrieved:
+        extra = related(plan, records, retrieved, question) if mode == "deep_dive" else []
+        retrieved = page_neighbours(retrieved, records, WHOLE_PAGE[mode]) + extra
+    # Generate only from evidence the OCR quality gate trusts; if nothing trusted matched,
+    # say the page could not be read instead of answering from it.
+    trusted = [e for e in retrieved if not uncertain(e)]
+    judgments = {}
+    if retrieved and not trusted:
+        candidate = uncertain_answer(retrieved, language)
+    elif correction:
+        # Answer from the contradicting page itself, labelled as a correction: never
+        # generate an explanation that builds on the false premise.
+        candidate = extractive_answer(trusted, language, notice="misconception")
+    else:
+        candidate = await provider.generate(question, language, trusted)
+        judgments = await judge_claims(verifier, candidate) if verifier else {}
+    answer = labelled(verified(candidate, retrieved, trusted, scope, judgments, language),
+                      plan, language)  # fmt: skip
+    answer = study(mode, answer, question, language, topical(question),
+                   misconception=correction, prior=prior_answer)  # fmt: skip
+    verify_study(answer)
+    return answer, plan, judgments
+
+
+NOT_COVERED = {"en": "Not covered in this book: {}.", "bn": "এই বইয়ে নেই: {}।"}
+# A multi-part answer labelled as a correction says which part the correction is about.
+CORRECTS = {"en": "The correction is about: {}.", "bn": "সংশোধনটি এই অংশের: {}।"}
+WHICH_TOPIC = {
+    "en": "Which topic do you mean? Name it, for example: Explain photosynthesis.",
+    "bn": "কোন বিষয়ের কথা বলছ? বিষয়টির নাম লেখো, যেমন: সালোকসংশ্লেষণ ব্যাখ্যা করো।",
+}
+
+
+def labelled(answer, plan, language: str):
+    """Say what the evidence does not cover: a partly supported question is `partial` and
+    names the missing parts; a question naming no topic asks which one."""
+    if plan is None:
+        return answer
+    if plan.ambiguous:
+        return Answer(
+            answer_status="not_found", text=WHICH_TOPIC[language], claims=[], citations=[],
+            limitations=list(answer.limitations),
+        )  # fmt: skip
+    corrected = getattr(plan, "corrected_parts", ())
+    if corrected and answer.notice == "misconception":
+        note = CORRECTS[language].format("; ".join(corrected))
+        answer = answer.model_copy(update={"limitations": [*answer.limitations, note]})
+    if plan.unsupported and answer.answer_status == "grounded":
+        note = NOT_COVERED[language].format("; ".join(plan.unsupported))
+        return answer.model_copy(
+            update={"answer_status": "partial", "limitations": [*answer.limitations, note]}
+        )
+    return answer
+
+
+async def live_turn(request, user, session, key, body, retriever, provider, records, prior,
+                    scope, timeout):  # fmt: skip
+    """A live (paid, gated) turn: the same retrieval, then the provider's verified answer."""
+    async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
+        plan, retrieved, correction = await retrieve(retriever, body.question, records, prior)
+        if plan is not None:
+            request.state.retrieval_ms = plan.duration_ms
+        trusted = [e for e in retrieved if not uncertain(e)]
+        judgments = {}
+        if retrieved and not trusted:
+            candidate = uncertain_answer(retrieved, body.language)
+        elif correction:
+            candidate = extractive_answer(trusted, body.language, notice="misconception")
+    if not (correction or (retrieved and not trusted)):
+        candidate, judgments = await live_answer(request, user.uid, session.id, key, body, trusted)
+    answer = verified(candidate, retrieved, trusted, scope, judgments, body.language)
+    return labelled(answer, plan, body.language), judgments
+
+
 def live_status(answer) -> str:
     """Only a real provider call is `live`; everything else stays labelled `mock`."""
     usage = answer.usage if hasattr(answer, "usage") else (answer or {}).get("usage")
@@ -118,8 +358,17 @@ def event_data(answer, turn_id):
     ]
 
 
+def offered(request: Request, mode: str) -> bool:
+    """Is this mode advertised as available by GET /v1/capabilities on this server?"""
+    from services.api.reader import tutor_modes
+
+    return any(
+        m["id"] == mode and m["available"] for m in tutor_modes(request.app.state.tutor_provider)
+    )
+
+
 def create_session(request: Request, user: User, db: DB, body: SessionCreate, idempotency_key: Key):
-    if body.mode != "explain":
+    if body.mode != "explain" and not offered(request, body.mode):
         raise ApiError(503, ErrorCode.capability_disabled, "This tutor mode is not available.")
     owner_lock(db, user.uid)
     fp = fingerprint(body)
@@ -132,6 +381,8 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
     # Checked before any replay too: a stored response never outlives the book's rights.
     r, scope = validate_scope(db, body.scope)
     if previous:
+        if previous.deleted_at is not None:
+            missing()
         return replay(previous, fp, 201)
     checked_pdf(r)
     day = datetime.now(timezone.utc) - timedelta(days=1)
@@ -154,14 +405,62 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
             idempotency_key=idempotency_key,
             fingerprint=fp,
             response=result,
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
         )
     )
     db.flush()
     return result
 
 
+def prior_turn(db, session, turn_id, records, scope):
+    """A follow-up may reference only a verified, replayable answer in this same session.
+    Returns (that answer's evidence the learner was shown, the verified answer)."""
+    from services.api.schemas import Answer
+
+    prior = db.scalar(
+        select(TutorTurnRow).where(
+            TutorTurnRow.id == turn_id, TutorTurnRow.session_id == session.id
+        )
+    )
+    if prior is None:
+        missing()
+    try:
+        event = EVENT.validate_python(prior.events[-1])
+        if event.event != "complete" or event.turn_id != prior.id:
+            missing()
+        answer = verify_answer(
+            Answer.model_validate(event.data),
+            records,
+            scope,
+            accepted=frozenset((prior.usage or {}).get("semantic_verified", [])),
+        )
+    except (ValueError, IndexError, KeyError, TypeError):
+        missing()
+    issued = set(
+        db.scalars(
+            select(IssuedCitationRow.citation_id).where(
+                IssuedCitationRow.turn_id == prior.id,
+                IssuedCitationRow.owner_uid == session.owner_uid,
+                IssuedCitationRow.revision_id == scope.revision_id,
+            )
+        )
+    )
+    shown = issuable(db, session.owner_uid, records[0].revision, answer) if records else None
+    cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
+    if not cited:
+        missing()
+    return [e for e in records if e.block.id in cited], answer
+
+
 async def create_turn(
-    request: Request, user: User, db: DB, session_id: Id, body: TurnCreate, idempotency_key: Key
+    request: Request,
+    user: User,
+    admitted: Annotated[None, Depends(admit_turn, scope="function")],
+    db: DB,
+    session_id: Id,
+    body: TurnCreate,
+    idempotency_key: Key,
 ):
     if request.app.state.tutor_provider is None:
         raise ApiError(
@@ -171,12 +470,17 @@ async def create_turn(
     await run_in_threadpool(owner_lock, db, user.uid)
     session = db.scalar(
         select(TutorSessionRow).where(
-            TutorSessionRow.id == session_id, TutorSessionRow.owner_uid == user.uid
+            TutorSessionRow.id == session_id,
+            TutorSessionRow.owner_uid == user.uid,
+            TutorSessionRow.deleted_at.is_(None),
         )
     )
     if session is None:
         missing()
     fp = fingerprint(body)
+    mode = body.mode or session.mode  # R-03: a turn may use another mode than its session
+    if body.mode and body.mode != "explain" and not offered(request, body.mode):
+        raise ApiError(503, ErrorCode.capability_disabled, "This tutor mode is not available.")
     previous = db.scalar(
         select(TutorTurnRow).where(
             TutorTurnRow.session_id == session.id, TutorTurnRow.idempotency_key == idempotency_key
@@ -199,7 +503,7 @@ async def create_turn(
     )
     if count >= MAX_TURNS_PER_MINUTE:
         raise ApiError(429, ErrorCode.quota_exceeded, "Demo tutor rate limit reached.")
-    records = evidence(db, r, scope.chapter_ids)
+    records = evidence(db, r, scope.chapter_ids, scope.page_id)
     provider = request.app.state.tutor_provider
     retriever = request.app.state.retriever
     embedder = getattr(getattr(retriever, "index", None), "embedder", None)
@@ -220,36 +524,35 @@ async def create_turn(
     if not authorised():
         # Fail closed before any processing: this source is not licensed for it.
         raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
+    previous_evidence, previous_answer = (
+        prior_turn(db, session, body.follow_up_to, records, scope)
+        if body.follow_up_to
+        else ((), None)
+    )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
+    timeout = 15.0 if hasattr(retriever, "plan") else PROVIDER_TIMEOUT_SECONDS
+
+    async def work():
+        if not live:
+            async with asyncio.timeout(getattr(provider, "timeout_seconds", timeout)):
+                answer, plan, judgments = await answer_turn(
+                    retriever, provider, body.question, body.language, records,
+                    previous_evidence, scope, verifier, mode, previous_answer,
+                )  # fmt: skip
+            if plan is not None:
+                request.state.retrieval_ms = plan.duration_ms
+            return answer, judgments
+        return await live_turn(
+            request, user, session, idempotency_key, body, retriever, provider, records,
+            previous_evidence, scope, timeout,
+        )  # fmt: skip
+
+    from services.api.conversations import cancellable
+
     try:
-        async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
-            retrieved = retriever.retrieve(body.question, records)
-            if inspect.isawaitable(retrieved):
-                retrieved = await retrieved
-            # Generate only from evidence the OCR quality gate trusts; if nothing trusted
-            # matched, say the page could not be read instead of answering from it.
-            trusted = [e for e in retrieved if not uncertain(e)]
-            judgments = {}
-            if retrieved and not trusted:
-                candidate = uncertain_answer(retrieved, body.language)
-            elif not live:
-                candidate = await provider.generate(body.question, body.language, trusted)
-                judgments = await judge_claims(verifier, candidate) if verifier else {}
-        if live and not (retrieved and not trusted):
-            candidate, judgments = await live_answer(
-                request, user.uid, session.id, idempotency_key, body, trusted
-            )
-        try:
-            answer = verify_answer(candidate, retrieved, scope, judgments)
-        except UncertainEvidence:
-            answer = verify_answer(uncertain_answer(retrieved, body.language), retrieved, scope)
-        except ValueError:
-            # A generated explanation that cannot be verified is never shown (QA-01-R4): the
-            # learner gets the retrieved textbook excerpts, or an abstention if there are none.
-            if not any(c.support_status == "model_cited" for c in candidate.claims):
-                raise
-            answer = verify_answer(extractive_answer(trusted, body.language), retrieved, scope)
+        # R-03: the learner (or a disconnect) can stop this work; nothing is stored then.
+        answer, judgments = await cancellable(request, user.uid, session.id, idempotency_key, work)
         accepted = sorted(
             d for d, j in judgments.items() if j is not None and j.verdict.value == "supported"
         )
@@ -275,6 +578,8 @@ async def create_turn(
     public = usage.model_copy(update={"cost_usd": None}) if usage.provider == "openai" else usage
     answer = answer.model_copy(update={"usage": public})
     shown = issuable(db, user.uid, r, answer)
+    # A follow-up may switch mode ("test me on this"): record the mode actually applied.
+    mode = answer.study.mode if answer.study is not None else mode
     tid = str(uuid4())
     result = envelope(
         request,
@@ -283,6 +588,7 @@ async def create_turn(
             session_id=session.id,
             state="completed",
             events_path=f"/v1/tutor/turns/{tid}/events",
+            mode=mode,
         ),
     )
     events = []
@@ -311,8 +617,15 @@ async def create_turn(
             events=events,
             # Digests of claims the semantic verifier accepted, for a replay without a new call.
             usage=usage.model_dump() | ({"semantic_verified": accepted} if accepted else {}),
+            question=body.question,
+            language=body.language,
+            mode=mode,
+            follow_up_to=body.follow_up_to,
+            # The application clock, not the transaction's: turns keep their order in history.
+            created_at=datetime.now(timezone.utc),
         )
     )
+    session.updated_at = datetime.now(timezone.utc)
     db.flush()
     # What this learner was given: the only citations they may open where just excerpts are
     # permitted, and the meter for their allowance.
@@ -340,7 +653,7 @@ def issuable(db, uid: str, r, answer):
     they already hold cost nothing)."""
     terms = display_terms(r)
     language = language_of(r)
-    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    shown = apply_display_terms(answer, terms, language, pdf=pdf_linked(r))
     allowance = excerpt_allowance(terms)
     if allowance is None:
         return shown
@@ -375,7 +688,11 @@ def read_events(
     row = db.scalar(
         select(TutorTurnRow)
         .join(TutorSessionRow)
-        .where(TutorTurnRow.id == turn_id, TutorSessionRow.owner_uid == user.uid)
+        .where(
+            TutorTurnRow.id == turn_id,
+            TutorSessionRow.owner_uid == user.uid,
+            TutorSessionRow.deleted_at.is_(None),
+        )
     )
     if row is None:
         missing()
@@ -383,10 +700,37 @@ def read_events(
         raise ApiError(409, ErrorCode.conflict, "Stream cursor exceeds the final event.")
     # Revalidate approved sources on replay; a revoked revision never emits stale verified evidence.
     session = db.get(TutorSessionRow, row.session_id)
-    from services.api.schemas import Answer, Scope
+    from services.api.schemas import Scope
 
     r, scope = validate_scope(db, Scope.model_validate(session.scope))
-    records = evidence(db, r, scope.chapter_ids)
+    records = evidence(db, r, scope.chapter_ids, scope.page_id)
+    values, answer, shown = replayable(db, row, r, scope, records)
+    if shown != answer:
+        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
+        values = [
+            EVENT.validate_python(
+                head | {"sequence": i + 1, "event": name, "data": data}
+            ).model_dump(mode="json")
+            for i, (name, data) in enumerate(event_data(shown, turn_id))
+        ]
+    pending = [e for e in values if e["sequence"] > last_event_id]
+
+    async def stream():
+        for e in pending:
+            if await request.is_disconnected():
+                break
+            yield f"id: {e['sequence']}\nevent: {e['event']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+def replayable(db, row, r, scope, records):
+    """A stored turn, re-verified against the pages in force now: (its persisted events, the
+    verified answer, what may be shown under today's display terms). Raises ApiError 503 if
+    the saved evidence no longer verifies. Used by event replay and conversation history."""
+    from services.api.schemas import Answer
+
+    turn_id = row.id
     try:
         values = [EVENT.validate_python(e).model_dump(mode="json") for e in row.events]
         if (
@@ -417,7 +761,7 @@ def read_events(
     # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
     language = language_of(r)
     terms = display_terms(r)
-    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    shown = apply_display_terms(answer, terms, language, pdf=pdf_linked(r))
     if not terms.full_pages:
         # Only excerpts are permitted: a replay shows no more than was issued with the turn.
         issued = set(
@@ -426,23 +770,7 @@ def read_events(
             )
         )
         shown = keep_within(shown, None, language, issued_note(language), only=issued)
-    if shown != answer:
-        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
-        values = [
-            EVENT.validate_python(
-                head | {"sequence": i + 1, "event": name, "data": data}
-            ).model_dump(mode="json")
-            for i, (name, data) in enumerate(event_data(shown, turn_id))
-        ]
-    pending = [e for e in values if e["sequence"] > last_event_id]
-
-    async def stream():
-        for e in pending:
-            if await request.is_disconnected():
-                break
-            yield f"id: {e['sequence']}\nevent: {e['event']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n"
-
-    return StreamingResponse(stream(), media_type="text/event-stream")
+    return values, answer, shown
 
 
 HANDLERS = dict(createSession=create_session, createTurn=create_turn, readTurnEvents=read_events)

@@ -1,0 +1,80 @@
+{
+ "questions": 53,
+ "modes": {
+  "explain_simply": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "definition": 52,
+    "example": 8
+   }
+  },
+  "deep_dive": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "point": 347,
+    "related": 43,
+    "definition": 88,
+    "cause": 41,
+    "effect": 14,
+    "example": 20
+   }
+  },
+  "step_by_step": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "step": 303
+   }
+  },
+  "guide_me": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "hint": 87
+   }
+  },
+  "summarize": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "summary": 200
+   }
+  },
+  "test_me": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "question": 52
+   }
+  },
+  "correct_understanding": {
+   "turns": 53,
+   "study": 52,
+   "verified": 52,
+   "on_gold": 48,
+   "items": {
+    "verdict": 52,
+    "support": 44,
+    "correction": 8
+   }
+  }
+ },
+ "test_me_grading": {
+  "correct reply graded correct": 43,
+  "incorrect reply graded incorrect": 43
+ }
+}

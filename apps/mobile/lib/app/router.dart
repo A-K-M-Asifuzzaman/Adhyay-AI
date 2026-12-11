@@ -8,13 +8,17 @@ import '../features/account/presentation/profile_screen.dart';
 import '../features/account/presentation/sign_in_screen.dart';
 import '../features/curriculum/presentation/choose_book_screen.dart';
 import '../features/curriculum/presentation/learn_screen.dart';
+import '../features/curriculum/presentation/official_books_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/practice/presentation/attempt_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
 import '../features/practice/presentation/progress_screen.dart';
 import '../features/practice/presentation/result_screen.dart';
 import '../features/reader/presentation/reader_screen.dart';
+import '../features/practice/presentation/connect_screen.dart';
+import '../features/practice/presentation/study_screens.dart';
 import '../features/reader/presentation/source_page_screen.dart';
+import '../features/tutor/presentation/math_solver_screen.dart';
 import '../features/tutor/presentation/photo_question_screen.dart';
 import '../features/tutor/presentation/teacher_screen.dart';
 import 'shell.dart';
@@ -71,6 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const ChooseBookScreen(),
                   ),
                   GoRoute(
+                    path: 'official',
+                    builder: (_, _) => const OfficialBooksScreen(),
+                  ),
+                  GoRoute(
                     path: 'chapter/:chapterId/section/:sectionId',
                     // Keyed by section: a new section is a new reader with its own scroll
                     // position, not the previous one's state reused.
@@ -118,6 +126,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                       child: const PhotoQuestionScreen(),
                     ),
                   ),
+                  GoRoute(
+                    path: 'math',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: MathSolverScreen(initial: state.extra as String?),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -153,6 +168,41 @@ final routerProvider = Provider<GoRouter>((ref) {
                     pageBuilder: (_, state) => NoTransitionPage<void>(
                       key: state.pageKey,
                       child: const ProgressScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'insights',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const InsightsScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'plan',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const PlanScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'cards',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const CardsScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'connect',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const ConnectScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'notes',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const NotesScreen(),
                     ),
                   ),
                   GoRoute(

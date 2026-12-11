@@ -42,7 +42,7 @@ _BN = {"দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "ছ�
        "বিশ": 20, "ত্রিশ": 30, "চল্লিশ": 40, "পঞ্চাশ": 50, "ষাট": 60, "সত্তর": 70, "আশি": 80,
        "নব্বই": 90, "একশ": 100, "dui": 2, "tin": 3, "char": 4, "pach": 5, "chhoy": 6,
        "choy": 6, "shat": 7, "dosh": 10, "bish": 20, "trish": 30}  # fmt: skip
-_BN_SUFFIXED_ONLY = {"নয়": 9, "noy": 9, "at": 8, "sat": 7}  # homographs: only with a count suffix
+_BN_SUFFIXED_ONLY = {"নয়": 9, "noy": 9, "at": 8, "sat": 7, "দু": 2, "du": 2}  # only with টি/টা/ti/ta
 _SUFFIX = ("টি", "টা", "ti", "ta")
 _ENGLISH_HOMOGRAPHS = {"at", "sat", "tin", "char"}
 

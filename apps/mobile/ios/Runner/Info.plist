@@ -7,9 +7,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Adhyay uses the camera to photograph a question. The photo stays on your device.</string>
+	<string>Adhyay uses the camera to photograph a question. The photo is read only when you tap Read, and Adhyay does not keep it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Adhyay lets you choose a photo of a question. The photo stays on your device.</string>
+	<string>Adhyay lets you choose a photo of a question. The photo is read only when you tap Read, and Adhyay does not keep it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Adhyay listens only while you dictate a question to the AI Teacher.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Adhyay turns your spoken question into text you can edit before sending. Apple may process the audio unless your iPhone can recognise the language on the device.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Adhyay</string>
 	<key>CFBundleExecutable</key>

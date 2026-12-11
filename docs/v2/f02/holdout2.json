@@ -1,0 +1,12 @@
+{
+  "suite": "docs/v2/f02/holdout2.tsv",
+  "suite_sha256": "dc5e26bde1aa449edc1e44e39ae75b5ad6c77d5b8e1247ce31a83cb22aae9012",
+  "frozen_before": "any F-02 retrieval change made by Claude after the Codex takeover (this commit precedes them)",
+  "queries": 60,
+  "answerable": 39,
+  "negatives": 21,
+  "incorrect_premise": 6,
+  "acceptance": "docs/v2/f02/acceptance.json (unchanged)",
+  "rule": "Run once, paired across methods, after the retrieval configuration is fixed on development and calibration data. Do not tune on it. Developer-authored by the same agent that tunes the retriever: a fresh unseen set, not a teacher-blind evaluation.",
+  "why": "The original frozen split was consumed on 4 Dec 2026 at 15:58 against e1e674c (results preserved privately; recorded in PHASE-F02-FINAL-REPORT.md)."
+}

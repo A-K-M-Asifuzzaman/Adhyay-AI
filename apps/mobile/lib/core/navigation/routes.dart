@@ -10,6 +10,9 @@ abstract final class Routes {
   /// Choose class, medium and subject (API mode).
   static const choose = '/learn/choose';
 
+  /// Official NCTB books for the learner's class, opened on nctb.gov.bd (links only).
+  static const official = '/learn/official';
+
   static String section(String chapterId, String sectionId) =>
       '$learn/chapter/${Uri.encodeComponent(chapterId)}/section/${Uri.encodeComponent(sectionId)}';
 
@@ -29,8 +32,18 @@ abstract final class Routes {
 
   static const progress = '$practice/progress';
 
+  /// F-05/F-06: the learning loop after practice.
+  static const insights = '$practice/insights';
+  static const plan = '$practice/plan';
+  static const cards = '$practice/cards';
+  static const notes = '$practice/notes';
+
+  /// H-01: practise by SMS/USSD (AppLink), without internet.
+  static const connect = '$practice/connect';
+
   /// Photograph a question; kept on the device only.
   static const photo = '$teacher/photo';
+  static const math = '$teacher/math';
 
   /// The page a practice question's explanation cites.
   static String practiceSource(String citationId, {String? attemptId}) =>

@@ -1,0 +1,560 @@
+{
+ "suite_sha256": "562d14041d8c1cdb28eb2d2f59f11bb15a2805bc2a7513fd4b41910ea1260536",
+ "split": [
+  "development",
+  "calibration"
+ ],
+ "model": "jev-1.14.0",
+ "cases": 318,
+ "sendable_cases": 78,
+ "excerpt_cases_blocked_by_rights": 240,
+ "excerpt_processor_granted": {
+  "en": false,
+  "bn": false
+ },
+ "estimated_input_tokens_sendable": 7523,
+ "with_typesafe_grant": {
+  "cases": 318
+ },
+ "manifest": [
+  {
+   "id": "intent:001-en",
+   "fingerprint": "d48e208ad25fcc52455ca58645fa955af681b73d5026e2092330e5d2a0fbdbc9",
+   "bytes": 412,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:001-bn",
+   "fingerprint": "4e302afa012ebae449a86284b9f2079d39987c86f24948815400b67d09f86d79",
+   "bytes": 469,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:001-banglish",
+   "fingerprint": "a3bba71f2ef6b6e36d6501f6543e8ce324dcfc5f7ca291333a0cce9603fa883c",
+   "bytes": 398,
+   "estimated_tokens": 94
+  },
+  {
+   "id": "intent:002-en",
+   "fingerprint": "464f6a3b14c861c1fddb5d646d661789115f55f9f6d883a116bc64474dfe172e",
+   "bytes": 415,
+   "estimated_tokens": 94
+  },
+  {
+   "id": "intent:002-bn",
+   "fingerprint": "7fe10b9e628579934acf8d3b3049334c208dc66fbecec37d816a8ad4bb6826ab",
+   "bytes": 482,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:002-banglish",
+   "fingerprint": "4d500343f7b0bea18e97da7dd93712228ce346343593c48d2c1d432f2cb339b4",
+   "bytes": 406,
+   "estimated_tokens": 95
+  },
+  {
+   "id": "intent:003-en",
+   "fingerprint": "ad6a547f266bd8f5d784b5c4ade759ec49e488e278ca1929c9ba8aa729e4e741",
+   "bytes": 404,
+   "estimated_tokens": 88
+  },
+  {
+   "id": "intent:003-bn",
+   "fingerprint": "e41e5f448057dcc3d6da3dc030e2beb8282fb8d230ea90ce9560e5ac0d78c925",
+   "bytes": 461,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:003-banglish",
+   "fingerprint": "997ea6a8e4f93ff6bdc26d7175c0238267b95667b93425162e18accb5ae5dfa9",
+   "bytes": 405,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:004-en",
+   "fingerprint": "021d4bae637413ce371a0b03b625f1a83ba8156816d87a7f78bd5ae641c808b4",
+   "bytes": 413,
+   "estimated_tokens": 91
+  },
+  {
+   "id": "intent:004-bn",
+   "fingerprint": "cc3dae64788146919a8c0393fe07e93d332ec74e56c0f0c2adb918132988d2e9",
+   "bytes": 504,
+   "estimated_tokens": 103
+  },
+  {
+   "id": "intent:004-banglish",
+   "fingerprint": "e0835d45796b9a11c5d97575a64c9ba86bf0846f9f945e3ef62f2ded834aef76",
+   "bytes": 408,
+   "estimated_tokens": 94
+  },
+  {
+   "id": "intent:005-en",
+   "fingerprint": "52f8986a2ddf56cd4cb83a6e23853baab39ff12318986e7ef6ced90d65217965",
+   "bytes": 431,
+   "estimated_tokens": 94
+  },
+  {
+   "id": "intent:005-bn",
+   "fingerprint": "1e7bf66dd369f058cd3e7fdc1411284d6072e349e5186585c53411d69c81f955",
+   "bytes": 559,
+   "estimated_tokens": 111
+  },
+  {
+   "id": "intent:005-banglish",
+   "fingerprint": "c056ae9393586f521a041cd0e6e967e3aea0842ffef33838e2f57c37176f4119",
+   "bytes": 420,
+   "estimated_tokens": 103
+  },
+  {
+   "id": "intent:006-en",
+   "fingerprint": "2521d10e66fe0512d7c4543b71c7a13e0db610f8467bd5674d2d6092782f1d57",
+   "bytes": 427,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:006-bn",
+   "fingerprint": "f02885c21c17f93b99a5cb956c936a326667887ea39d4d42c03ba53b3851f967",
+   "bytes": 487,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:006-banglish",
+   "fingerprint": "f6acaf380633cfa52932f345836d6d3abac491db9ef46d147bbac68745106d21",
+   "bytes": 409,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:007-en",
+   "fingerprint": "6298d34d862ab31f17c065a1d1ec533ebbba5053779f13a50bc653f15da2eefd",
+   "bytes": 419,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:007-bn",
+   "fingerprint": "72cb181932867590dba871070d0e438cdd11f5a856f7406c7c7118c5a1a7265a",
+   "bytes": 469,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:007-banglish",
+   "fingerprint": "82afeb68322c97b8470479cff1d236dd6bc05456c0c8ce7af13951d8f22c2008",
+   "bytes": 403,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:008-en",
+   "fingerprint": "674a324c910eccd05c1ea56574a35831f5fa77bfaea80831a04e60af8b18a1ee",
+   "bytes": 416,
+   "estimated_tokens": 93
+  },
+  {
+   "id": "intent:008-bn",
+   "fingerprint": "3b5744430d14476d49f96f535dc44b5e08c72d7cd422226e2dcbbcd2a8f42a6a",
+   "bytes": 464,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:008-banglish",
+   "fingerprint": "871b019e9b524beeb002947706aa25d7501204f403a95a16500622c893946e6f",
+   "bytes": 400,
+   "estimated_tokens": 95
+  },
+  {
+   "id": "intent:009-en",
+   "fingerprint": "771f4f335f7662b8a4b207f55395f4f3aad239b7f8c5f86be2ab3af3b77678c2",
+   "bytes": 410,
+   "estimated_tokens": 91
+  },
+  {
+   "id": "intent:009-bn",
+   "fingerprint": "9acb377682335fd15e2b8b2b32f107c687fff3aace79111fdf0009a4f728cc4d",
+   "bytes": 456,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:009-banglish",
+   "fingerprint": "ed2fc857b1182ac315976b699d87cdbda1a7676d5f7f6d5b84d5db49f10e7ab2",
+   "bytes": 401,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:010-en",
+   "fingerprint": "aa5eaa41d5c0e2a13ba2f7e4bf088e45882c1adae855f48f1b3c5a00f5bfb8eb",
+   "bytes": 417,
+   "estimated_tokens": 90
+  },
+  {
+   "id": "intent:010-bn",
+   "fingerprint": "4db7d58cc7e62d55f32b793c9e9480ae45b5f2287640a1f84003979c9d3bf005",
+   "bytes": 462,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:010-banglish",
+   "fingerprint": "5a56e41da863f6a8f4f3e9c054dfd522123faf7ad5ec34603ad2d9a2ab770f3d",
+   "bytes": 404,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:011-en",
+   "fingerprint": "533b8fd80b243242c6114892b2be03761e38630688b306729d1ba85e5a6c8a40",
+   "bytes": 407,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:011-bn",
+   "fingerprint": "f496ceeecdc806d4aec2c9c79d0d1b7fa2d86ae07b750e27e67c22aff425973a",
+   "bytes": 481,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:011-banglish",
+   "fingerprint": "4f8e3b7f4b6f71e946379200abd670c7a8157d9479c7f552ef8b04946c585f5c",
+   "bytes": 407,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:012-en",
+   "fingerprint": "703d478f940c4664991ce122cf4e09ae70a8857cdc86037a9e03385fb9bfd069",
+   "bytes": 417,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:012-bn",
+   "fingerprint": "87e82109d857bc9fb6f5be844afd4b6ecb4b2b53cd8e787d9bbb79e1439fc9d0",
+   "bytes": 464,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:012-banglish",
+   "fingerprint": "c51f923dcff7451fca767b5faf15e4329f6f17eee36bb2bd91aea57235ce097a",
+   "bytes": 405,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:013-en",
+   "fingerprint": "5cb7beb023bed35e581402155b9e160c53487cc58079a6ae4dc029140904c984",
+   "bytes": 432,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:013-bn",
+   "fingerprint": "5a9d6259e87c9d8ab276e836c76afa6f8d1d3f6cc361e59869b8808b2824eaa8",
+   "bytes": 536,
+   "estimated_tokens": 107
+  },
+  {
+   "id": "intent:013-banglish",
+   "fingerprint": "6c2ce5426e52c682bc6d05b3378b3a39e7f0ce71cf86b471d0b27dc117cae8f4",
+   "bytes": 432,
+   "estimated_tokens": 107
+  },
+  {
+   "id": "intent:021-en",
+   "fingerprint": "ce3f0aa2a2a2f394a53602192e5da3489f7c8e02054bc3e3b43276b8fb67eda2",
+   "bytes": 397,
+   "estimated_tokens": 89
+  },
+  {
+   "id": "intent:021-bn",
+   "fingerprint": "04050bce5835ccf5615903da561b33d8979ff53bda75b748a7d5994e962c7dac",
+   "bytes": 440,
+   "estimated_tokens": 93
+  },
+  {
+   "id": "intent:021-banglish",
+   "fingerprint": "ea15fdb98e0e0218e942fc671ec5768f8131ed5596bf962fa613b92bbb668315",
+   "bytes": 393,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:022-en",
+   "fingerprint": "2270793cb64ca9e52b9ac917039b9aadbb9b790c098e321570796b5ba8330fbd",
+   "bytes": 415,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:022-bn",
+   "fingerprint": "dc6466412d7c2dac92aec81a24d103b5184681e07f73075a31de65ca1a812b22",
+   "bytes": 492,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:022-banglish",
+   "fingerprint": "cab53edaeadcd4f9372070d8c2c5a94bbfbe9f20a5484e491c4e0263034fe44e",
+   "bytes": 408,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:023-en",
+   "fingerprint": "7d6cee93d853c8a78d9a54fb4be885ca12c2474df8f37d51af9b772ddf1cac91",
+   "bytes": 389,
+   "estimated_tokens": 87
+  },
+  {
+   "id": "intent:023-bn",
+   "fingerprint": "2413564d56cd252a7ceb0a8a96146b2fcbb333863177fe7e13ccb46f0988242a",
+   "bytes": 447,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:023-banglish",
+   "fingerprint": "f0d65b244dd3caa9340930209e4671152da21bcdd6608091fb3281b146ba7a16",
+   "bytes": 393,
+   "estimated_tokens": 91
+  },
+  {
+   "id": "intent:024-en",
+   "fingerprint": "9646a06d22c067fd84131809e42c29fdbbc20ca2185a2e9a8bde16e7d9fdaaf3",
+   "bytes": 421,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:024-bn",
+   "fingerprint": "2ba43f26c2ed2c310f1f0ef2b8435736e039555aa3d52762fe77b7976ee6a426",
+   "bytes": 475,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:024-banglish",
+   "fingerprint": "855c939ff2e2bb3f89759fb2a22096c683e975f2365727011d15aae0573ff3ef",
+   "bytes": 404,
+   "estimated_tokens": 95
+  },
+  {
+   "id": "intent:025-en",
+   "fingerprint": "2c441d1957a802da06d9af34f8589c7235e4f2a7a0621d9a9ea264c64a8162f8",
+   "bytes": 397,
+   "estimated_tokens": 89
+  },
+  {
+   "id": "intent:025-bn",
+   "fingerprint": "433f40a5f0dd2ce3f79c0d19975dba6c437ff0be03b2ccf5618acc15588bab59",
+   "bytes": 445,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:025-banglish",
+   "fingerprint": "90a5f455de3d1bca9aa75b754d64698b74c0ebcf277fcba213a41be440edbd9f",
+   "bytes": 389,
+   "estimated_tokens": 91
+  },
+  {
+   "id": "intent:026-en",
+   "fingerprint": "45f5d4fd1bcc14d7df9b6c1ae1f9e4f7c6fba6ac2ef9480cd989ad11d71d36e8",
+   "bytes": 427,
+   "estimated_tokens": 93
+  },
+  {
+   "id": "intent:026-bn",
+   "fingerprint": "76ea90342bd92012f71257ddf18cc5c1776b65f209a29201059e4ad2c929e6e4",
+   "bytes": 478,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:026-banglish",
+   "fingerprint": "383920e91b7ca05752eec54f5f214c5bcdff098e9b50b300c8e1460a34840fd6",
+   "bytes": 406,
+   "estimated_tokens": 95
+  },
+  {
+   "id": "intent:027-en",
+   "fingerprint": "d4ac4362590d6d2f3e72b19fe7f67eeaea0c6a64c1652fe7f8d31a584b1cbc4a",
+   "bytes": 404,
+   "estimated_tokens": 90
+  },
+  {
+   "id": "intent:027-bn",
+   "fingerprint": "9c9917494eead74514212af301ee0f06878c1ef6a431e28d16fafd07bfa4ad16",
+   "bytes": 477,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:027-banglish",
+   "fingerprint": "1c872c725e076c8f9256ee18a05c993fcbb89dcd53a65ee3a209065d11c316db",
+   "bytes": 403,
+   "estimated_tokens": 95
+  },
+  {
+   "id": "intent:028-en",
+   "fingerprint": "8cf66f0d370414b7d878e4e009700d98f89aeca480fc1368ce302a76caaad0dc",
+   "bytes": 408,
+   "estimated_tokens": 93
+  },
+  {
+   "id": "intent:028-bn",
+   "fingerprint": "dbbd3e5582196c0ae378a021bc5f3a2636342d0fb264f20443fbc4247bdef8a0",
+   "bytes": 476,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:028-banglish",
+   "fingerprint": "b8cd9c0d22ac6fa14f433722b04b82bbbc7280f87637ed4d80eb2855b2f2b70b",
+   "bytes": 407,
+   "estimated_tokens": 98
+  },
+  {
+   "id": "intent:029-en",
+   "fingerprint": "c214514d1cb9adca8f4b8d331817856d5aa949b5a45ba400acb4943fd9a80201",
+   "bytes": 420,
+   "estimated_tokens": 91
+  },
+  {
+   "id": "intent:029-bn",
+   "fingerprint": "d14bc769ae13931c73148dc15022ee5659ba7e3b9d021b64678c113bc3caaf8f",
+   "bytes": 502,
+   "estimated_tokens": 104
+  },
+  {
+   "id": "intent:029-banglish",
+   "fingerprint": "9c62ec1c3cad39f1549224fd08b6206d03ef6977b42d7cf0ceeed0f96500c08d",
+   "bytes": 420,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:030-en",
+   "fingerprint": "847234b3428d8652cdc570d1ec1558ef07a4578f546514c8c2318a9ee166bb17",
+   "bytes": 419,
+   "estimated_tokens": 92
+  },
+  {
+   "id": "intent:030-bn",
+   "fingerprint": "8a8fdf768277b03426a8b447361e8be66cdf8670b6d43604a3204c66ad69a637",
+   "bytes": 466,
+   "estimated_tokens": 99
+  },
+  {
+   "id": "intent:030-banglish",
+   "fingerprint": "7331fe032421685a9ae3dbe76bb1bcbabe208a1848931fb3b21ea496de913120",
+   "bytes": 403,
+   "estimated_tokens": 96
+  },
+  {
+   "id": "intent:031-en",
+   "fingerprint": "5eb746777aeced45bda4af6ffa8cfcade73f72e429b6f0fac9efe60a70a5dfb0",
+   "bytes": 424,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:031-bn",
+   "fingerprint": "bcf846f204bfbca0980dbd0ba65a7fa9a5fe4551ca6b0265bffcca45af24717b",
+   "bytes": 506,
+   "estimated_tokens": 106
+  },
+  {
+   "id": "intent:031-banglish",
+   "fingerprint": "caec91ff063a8ba16854d4f2e9f6f94bc75a04504414e04ff7339c8c1b69a49a",
+   "bytes": 414,
+   "estimated_tokens": 102
+  },
+  {
+   "id": "intent:032-en",
+   "fingerprint": "7dabee56d940dcd265d016a5092b133474ac4691493427547e1273b5806eaf5f",
+   "bytes": 411,
+   "estimated_tokens": 94
+  },
+  {
+   "id": "intent:032-bn",
+   "fingerprint": "5fa12a72ff788af1206ac4c8820d440ad571c5e244de08b162232312d32b6dbf",
+   "bytes": 490,
+   "estimated_tokens": 103
+  },
+  {
+   "id": "intent:032-banglish",
+   "fingerprint": "17d876c78e9149aebda747e8cfd26c413e2ce791357d84b06d5de811cad46f72",
+   "bytes": 408,
+   "estimated_tokens": 100
+  },
+  {
+   "id": "intent:033-en",
+   "fingerprint": "a4d10979b10b503851076d7e027f1c8401d7018ff5c7e0430bee4c6b2c07bfce",
+   "bytes": 445,
+   "estimated_tokens": 97
+  },
+  {
+   "id": "intent:033-bn",
+   "fingerprint": "5e4de6b25807432c8d8ecc6f045986158215277fdae93fc902a514977dddd035",
+   "bytes": 538,
+   "estimated_tokens": 101
+  },
+  {
+   "id": "intent:033-banglish",
+   "fingerprint": "94ee00ae92f35e3c92dca464b127dd93f70a3029d0d17e2717020915987a2517",
+   "bytes": 427,
+   "estimated_tokens": 104
+  }
+ ],
+ "mode": "dry run: nothing sent",
+ "comparison": {
+  "answerable": {
+   "A": {
+    "n": 120,
+    "accuracy": 0.8,
+    "precision": 0.8421,
+    "recall": 0.8421,
+    "f1": 0.8421,
+    "false_acceptance": 0.2727,
+    "false_rejection": 0.1579
+   },
+   "B": {
+    "n": 120,
+    "accuracy": 0.875,
+    "precision": 0.8675,
+    "recall": 0.9474,
+    "f1": 0.9057,
+    "false_acceptance": 0.25,
+    "false_rejection": 0.0526
+   },
+   "C": {
+    "n": 0,
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "false_acceptance": null,
+    "false_rejection": null,
+    "unavailable": 120
+   }
+  },
+  "relevant": {
+   "A": {
+    "n": 120,
+    "accuracy": 0.8167,
+    "precision": 0.8649,
+    "recall": 0.8421,
+    "f1": 0.8533,
+    "false_acceptance": 0.2273,
+    "false_rejection": 0.1579
+   },
+   "B": {
+    "n": 120,
+    "accuracy": 0.8917,
+    "precision": 0.8889,
+    "recall": 0.9474,
+    "f1": 0.9172,
+    "false_acceptance": 0.2045,
+    "false_rejection": 0.0526
+   },
+   "C": {
+    "n": 0,
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "false_acceptance": null,
+    "false_rejection": null,
+    "unavailable": 120
+   }
+  },
+  "intent": {
+   "A": "no rule-based intent classifier exists to compare",
+   "C": {
+    "n": 0,
+    "accuracy": null,
+    "unavailable": 78
+   }
+  }
+ }
+}

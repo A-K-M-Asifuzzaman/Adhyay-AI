@@ -14,6 +14,8 @@ import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import 'offline_card.dart';
+import 'book_search.dart';
+import '../../../core/progress/reader_marks.dart';
 import '../../../shared/widgets/section_tile.dart';
 import '../../../core/progress/reader_position.dart';
 import '../../../shared/widgets/catalogue_problem.dart';
@@ -61,6 +63,15 @@ class LearnScreen extends ConsumerWidget {
                 )
                 .firstOrNull;
             final next = resume ?? sections.firstOrNull;
+            final marks = api ? ref.watch(readerMarksProvider) : const {};
+            final revision = o.book.revisionId;
+            final bookmarks = revision == null
+                ? const <Section>[]
+                : sections
+                      .where(
+                        (s) => marks.containsKey(bookmarkKey(revision, s.id)),
+                      )
+                      .toList();
             final identity = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -86,6 +97,19 @@ class LearnScreen extends ConsumerWidget {
                 if (api) ...[
                   const SizedBox(height: Space.lg),
                   OfflineCard(book: o.book),
+                  if (o.book.offlineSince == null && revision != null)
+                    BookSearchButton(book: o.book),
+                  if (bookmarks.isNotEmpty) ...[
+                    Text(
+                      l10n.libraryBookmarks,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    for (final section in bookmarks)
+                      SectionTile(
+                        section: section,
+                        current: section.id == resume?.id,
+                      ),
+                  ],
                 ],
                 if (api)
                   Align(
@@ -94,6 +118,15 @@ class LearnScreen extends ConsumerWidget {
                       onPressed: () => context.push(Routes.choose),
                       icon: const Icon(Icons.swap_horiz),
                       label: Text(l10n.chooseChange),
+                    ),
+                  ),
+                if (api)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => context.push(Routes.official),
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(l10n.officialLink),
                     ),
                   ),
               ],

@@ -17,7 +17,8 @@ import os
 import re
 import unicodedata
 from collections import Counter
-from difflib import SequenceMatcher
+from collections.abc import Sequence
+from difflib import SequenceMatcher, get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
@@ -131,11 +132,19 @@ def romanize(word: str) -> str:
             prev_virama = i > 0 and word[i - 1] == VIRAMA
             # ব-ফলা and য-ফলা only double the consonant before them (জ্বলে, ম্যাগমা),
             # except ম্ব, where ব is spoken (আলম্ব). Their vowel sign still counts.
-            if prev_virama and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম")):
+            # After a reph (র্) the consonant is the spoken one, not a ফলা: উর্বর "urbor".
+            reph = word[i - 2 : i - 1] == "র"
+            if (
+                prev_virama
+                and not reph
+                and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম"))
+            ):
                 i += 1
                 if i < len(word) and word[i] in SIGNS:
                     out.append(SIGNS[word[i]])
                     i += 1
+                elif i < len(word) and word[i] not in (VIRAMA, ANUSVARA, VISARGA, CHANDRABINDU):
+                    out.append("o")  # its inherent vowel is still spoken: ধ্বনি "dhoni" (R-03)
                 continue
             out.append(CONSONANTS[ch])
             if nxt in SIGNS:
@@ -195,6 +204,66 @@ def spelling_score(latin: str, bangla: str) -> float:
 
 LATIN_WORD = re.compile(r"[A-Za-z]+")
 BANGLA_WORD = re.compile(r"[ঀ-৿]+")
+
+# Common Banglish structure words with one standard Bangla spelling. Content words are never
+# listed here: they are matched against the authorized source's own vocabulary instead.
+PIVOT_FUNCTION_WORDS = {
+    "ki": "কী",
+    "kii": "কী",
+    "keno": "কেন",
+    "kivabe": "কীভাবে",
+    "kibhabe": "কীভাবে",
+    "koto": "কত",
+    "koyta": "কয়টি",
+    "koita": "কয়টি",
+    "koyti": "কয়টি",
+    "kon": "কোন",
+    "kothay": "কোথায়",
+    "ar": "আর",
+    "theke": "থেকে",
+    "hoy": "হয়",
+    "na": "না",
+}
+PIVOT_MATCH = 0.75
+
+
+@lru_cache(maxsize=65536)
+def _bangla_phonetic(word: str) -> str:
+    return phonetic(romanize(word))
+
+
+def bangla_pivot(question: str, vocabulary: Sequence[str]) -> str:
+    """A Bangla-script reading of a Banglish question for cross-lingual scoring.
+
+    Each Latin word becomes the closest Bangla word of the authorized source when the spelling
+    match is close enough; otherwise it stays as written. Used only to score candidate passages,
+    never shown to the learner or treated as the learner's words.
+    """
+    # An ordered vocabulary (most frequent first) decides ties between words that sound alike;
+    # an unordered one is sorted, so ties still resolve the same way every time.
+    ordered = isinstance(vocabulary, (list, tuple))
+    index = _phonetic_index(
+        tuple(dict.fromkeys(vocabulary)) if ordered else tuple(sorted(set(vocabulary)))
+    )
+
+    def substitute(match):
+        word = match[0].lower()
+        if word in PIVOT_FUNCTION_WORDS:
+            return PIVOT_FUNCTION_WORDS[word]
+        if len(word) < 3 or not index:
+            return match[0]
+        close = get_close_matches(phonetic(word), index, n=1, cutoff=PIVOT_MATCH)
+        return index[close[0]] if close else match[0]
+
+    return LATIN_WORD.sub(substitute, question)
+
+
+@lru_cache(maxsize=32)
+def _phonetic_index(words: tuple[str, ...]) -> dict[str, str]:
+    index: dict[str, str] = {}
+    for word in words:  # the first word for a sound wins (see bangla_pivot)
+        index.setdefault(_bangla_phonetic(word), word)
+    return index
 
 
 ENGLISH_WORDS = set(
