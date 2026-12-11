@@ -1,0 +1,15 @@
+{
+ "about": "SECOND HELD-OUT set, frozen before the Banglish abstention fix (2026-11-27). Never used for tuning.",
+ "questions": [
+  {"id": "t2-neg-01", "kind": "negative", "scope": "bn", "q": "tomar priyo cinema konta?", "gold": null},
+  {"id": "t2-neg-02", "kind": "negative", "scope": "bn", "q": "ajker khelar score koto?", "gold": null},
+  {"id": "t2-neg-03", "kind": "negative", "scope": "bn", "q": "amake ekta golpo shonao", "gold": null},
+  {"id": "t2-neg-04", "kind": "negative", "scope": "bn", "q": "dhaka te kothay biriyani bhalo?", "gold": null},
+  {"id": "t2-neg-05", "kind": "negative", "scope": "bn", "q": "amar bondhur nam ki?", "gold": null},
+  {"id": "t2-neg-06", "kind": "negative", "scope": "bn", "q": "kal ki school bondho?", "gold": null},
+  {"id": "t2-bl-01", "kind": "banglish", "scope": "bn", "q": "lava ar magma r parthokko ki", "gold": "volcano-bn"},
+  {"id": "t2-bl-02", "kind": "banglish", "scope": "bn", "q": "bayutholi te ki hoy", "gold": "lungs-bn"},
+  {"id": "t2-bl-03", "kind": "banglish", "scope": "bn", "q": "sabun diye koto second hat dhute hoy", "gold": "germs-bn"},
+  {"id": "t2-bl-04", "kind": "banglish", "scope": "bn", "q": "jowar vatar shomoy jele ra ki kore", "gold": "tides-bn"}
+ ]
+}

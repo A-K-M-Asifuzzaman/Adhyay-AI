@@ -1,0 +1,555 @@
+{
+  "$description": "Aurora Forest, exported from the running Flutter theme by test/design/figma_tokens_export_test.dart. Do not edit by hand.",
+  "palette": {
+    "day": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#E7F0EA"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#F7FBF8"
+      },
+      "surfaceMuted": {
+        "$type": "color",
+        "$value": "#DDEAE2"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#C2D5CA"
+      },
+      "outlineStrong": {
+        "$type": "color",
+        "$value": "#5B7869"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#0D241B"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#3A584B"
+      },
+      "action": {
+        "$type": "color",
+        "$value": "#0A5A40"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "actionSoft": {
+        "$type": "color",
+        "$value": "#CFE8DB"
+      },
+      "actionInk": {
+        "$type": "color",
+        "$value": "#0A5A40"
+      },
+      "science": {
+        "$type": "color",
+        "$value": "#2A6FB8"
+      },
+      "signal": {
+        "$type": "color",
+        "$value": "#8A4B00"
+      },
+      "onSignal": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#F5E2B0"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B3261E"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#136B3F"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#0D241B"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#E2B45C"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#1E1600"
+      },
+      "hero": {
+        "$type": "color",
+        "$value": "#0B3A2C"
+      },
+      "onHero": {
+        "$type": "color",
+        "$value": "#F3F8F4"
+      },
+      "region1": {
+        "$type": "color",
+        "$value": "#0A5A40"
+      },
+      "region2": {
+        "$type": "color",
+        "$value": "#B07A12"
+      },
+      "region3": {
+        "$type": "color",
+        "$value": "#2A6FB8"
+      },
+      "region4": {
+        "$type": "color",
+        "$value": "#B8456A"
+      },
+      "region5": {
+        "$type": "color",
+        "$value": "#6A55C9"
+      },
+      "region6": {
+        "$type": "color",
+        "$value": "#3E9A78"
+      }
+    },
+    "night": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#06120E"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#0D2219"
+      },
+      "surfaceMuted": {
+        "$type": "color",
+        "$value": "#132E24"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#24473A"
+      },
+      "outlineStrong": {
+        "$type": "color",
+        "$value": "#7FA594"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#EEF6F0"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#B9D2C4"
+      },
+      "action": {
+        "$type": "color",
+        "$value": "#86E3BE"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "#04231A"
+      },
+      "actionSoft": {
+        "$type": "color",
+        "$value": "#1D4A3B"
+      },
+      "actionInk": {
+        "$type": "color",
+        "$value": "#9AEBCB"
+      },
+      "science": {
+        "$type": "color",
+        "$value": "#9BCDFF"
+      },
+      "signal": {
+        "$type": "color",
+        "$value": "#E9C57E"
+      },
+      "onSignal": {
+        "$type": "color",
+        "$value": "#241800"
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#3B3216"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#FF9C92"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#79DBA2"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#E9C57E"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#241800"
+      },
+      "hero": {
+        "$type": "color",
+        "$value": "#10402F"
+      },
+      "onHero": {
+        "$type": "color",
+        "$value": "#EEF6F0"
+      },
+      "region1": {
+        "$type": "color",
+        "$value": "#86E3BE"
+      },
+      "region2": {
+        "$type": "color",
+        "$value": "#E9C57E"
+      },
+      "region3": {
+        "$type": "color",
+        "$value": "#9BCDFF"
+      },
+      "region4": {
+        "$type": "color",
+        "$value": "#F4A3B5"
+      },
+      "region5": {
+        "$type": "color",
+        "$value": "#C6B6FF"
+      },
+      "region6": {
+        "$type": "color",
+        "$value": "#5FC2A0"
+      }
+    }
+  },
+  "aurora": {
+    "day": {
+      "ink": {
+        "$type": "color",
+        "$value": "#0D241B"
+      },
+      "inkMuted": {
+        "$type": "color",
+        "$value": "#3A584B"
+      },
+      "inkFaint": {
+        "$type": "color",
+        "$value": "#6F8B7E"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#0A5A40"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "accentSoft": {
+        "$type": "color",
+        "$value": "#0A5A4024"
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#6B4705"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#136B3F"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#7D5400"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B3261E"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#1B5C9E"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "#E7F0EA"
+      },
+      "glassFill": {
+        "$type": "color",
+        "$value": "#FFFFFFA6"
+      },
+      "glassFillStrong": {
+        "$type": "color",
+        "$value": "#FFFFFFD1"
+      },
+      "glassSolid": {
+        "$type": "color",
+        "$value": "#F7FBF8F5"
+      },
+      "rim": {
+        "$type": "color",
+        "$value": "#FFFFFFE6"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "#0D241B1A"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#0D241B66"
+      },
+      "focusRing": {
+        "$type": "color",
+        "$value": "#0A5A40"
+      }
+    },
+    "night": {
+      "ink": {
+        "$type": "color",
+        "$value": "#EEF6F0"
+      },
+      "inkMuted": {
+        "$type": "color",
+        "$value": "#B9D2C4"
+      },
+      "inkFaint": {
+        "$type": "color",
+        "$value": "#7E9A8B"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#86E3BE"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#04231A"
+      },
+      "accentSoft": {
+        "$type": "color",
+        "$value": "#86E3BE2E"
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#E9C57E"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#79DBA2"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#F2C65A"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#FF9C92"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#9BCDFF"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "#06120E"
+      },
+      "glassFill": {
+        "$type": "color",
+        "$value": "#0C2A218C"
+      },
+      "glassFillStrong": {
+        "$type": "color",
+        "$value": "#0A231BC2"
+      },
+      "glassSolid": {
+        "$type": "color",
+        "$value": "#0D261DF2"
+      },
+      "rim": {
+        "$type": "color",
+        "$value": "#FFFFFF38"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "#FFFFFF1F"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#020806A6"
+      },
+      "focusRing": {
+        "$type": "color",
+        "$value": "#B8F5DA"
+      }
+    }
+  },
+  "space": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4.0px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "8.0px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "12.0px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "16.0px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "24.0px"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "32.0px"
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": "20.0px"
+    },
+    "maxContentWidth": {
+      "$type": "dimension",
+      "$value": "720.0px"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "22.0px"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "16.0px"
+    },
+    "auroraSm": {
+      "$type": "dimension",
+      "$value": "12.0px"
+    },
+    "auroraMd": {
+      "$type": "dimension",
+      "$value": "18.0px"
+    },
+    "auroraLg": {
+      "$type": "dimension",
+      "$value": "26.0px"
+    },
+    "auroraXl": {
+      "$type": "dimension",
+      "$value": "32.0px"
+    }
+  },
+  "size": {
+    "minTouch": {
+      "$type": "dimension",
+      "$value": "48.0px"
+    },
+    "iconSm": {
+      "$type": "dimension",
+      "$value": "18.0px"
+    },
+    "iconMd": {
+      "$type": "dimension",
+      "$value": "22.0px"
+    },
+    "iconLg": {
+      "$type": "dimension",
+      "$value": "28.0px"
+    }
+  },
+  "breakpoint": {
+    "wide": {
+      "$type": "dimension",
+      "$value": "840.0px"
+    }
+  },
+  "motion": {
+    "fast": "160ms",
+    "base": "320ms",
+    "slow": "560ms",
+    "reducedMotion": "0ms (OS setting or in-app \"Reduce motion\")"
+  },
+  "typography": {
+    "headlineMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "AnekBangla",
+        "fontSize": "30.0px",
+        "lineHeight": 1.2,
+        "fontWeight": 600
+      }
+    },
+    "titleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "AnekBangla",
+        "fontSize": "21.0px",
+        "lineHeight": 1.3,
+        "fontWeight": 700
+      }
+    },
+    "titleMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "16.0px",
+        "lineHeight": 1.5,
+        "fontWeight": 600
+      }
+    },
+    "bodyLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "17.0px",
+        "lineHeight": 1.6,
+        "fontWeight": 400
+      }
+    },
+    "bodyMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "15.0px",
+        "lineHeight": 1.55,
+        "fontWeight": 400
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "13.0px",
+        "lineHeight": 1.5,
+        "fontWeight": 400
+      }
+    },
+    "labelLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "15.0px",
+        "lineHeight": 1.33,
+        "fontWeight": 700
+      }
+    },
+    "labelMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "13.0px",
+        "lineHeight": 1.38,
+        "fontWeight": 500
+      }
+    }
+  }
+}

@@ -1,0 +1,1101 @@
+{
+  "libraryCollection": "Aurora reading collection",
+  "libraryNoClasses": "No classes available",
+  "libraryReadingPosition": "Your saved reading position",
+  "readerAppearance": "Reading appearance",
+  "readerContents": "Table of contents",
+  "readerFollowApp": "Follow app",
+  "readerWarmPaper": "Warm paper",
+  "readerLargerText": "Larger reading text",
+  "readerOpenSpacing": "More space between lines",
+  "offlineRevalidate": "Connect to the internet to verify downloads on this device.",
+  "offlineWithdrawalPending": "Access has been withdrawn. Removal of local files is pending.",
+  "offlineAccessWithdrawn": "This copy is no longer available offline.",
+  "@@locale": "en",
+  "appName": "Adhyay",
+  "tabHome": "Home",
+  "tabLearn": "Learn",
+  "tabTeacher": "AI Teacher",
+  "tabPractice": "Practice",
+  "retry": "Try again",
+  "loading": "Loading",
+  "startupLoading": "Starting Adhyay…",
+  "startupSlow": "Adhyay is taking longer to start. Close and reopen the app if this continues.",
+  "startupFailed": "Adhyay couldn’t start. Try again, or close and reopen the app.",
+  "homeHeadline": "Learn from the page, not from guesses.",
+  "homeDashboardTitle": "Your study grove",
+  "homeSubtitle": "Adhyay teaches from the book you open and shows the exact page behind every answer.",
+  "homeHowTitle": "How a lesson works",
+  "homeSubjectsTitle": "Explore subjects",
+  "homeBrowseCatalogue": "Browse the catalogue",
+  "homeTeacherService": "Ask in Bangla or English. Prepared demo answers are labelled.",
+  "homeOverviewTitle": "Learning overview",
+  "homeStepReadTitle": "Read the page",
+  "homeStepReadBody": "Open your textbook chapter, page by page.",
+  "homeStepAskTitle": "Ask your AI teacher",
+  "homeStepAskBody": "Ask in Bangla or English about what you are reading.",
+  "homeStepCheckTitle": "Check the source",
+  "homeStepCheckBody": "Every answer links to the page it came from, or says clearly that the book does not cover it.",
+  "homeStepPracticeTitle": "Practise and track",
+  "homeStepPracticeBody": "Answer chapter questions and see progress built from your real answers.",
+  "learnTitle": "Your library",
+  "teacherTitle": "AI Teacher",
+  "teacherWorkspace": "Aurora Intelligence",
+  "teacherWorkspaceDemo": "Demo: prepared answers, no live AI.",
+  "teacherContext": "Learning context",
+  "teacherChangeContext": "Change chapter",
+  "teacherCheckingAccess": "Checking access to this answer…",
+  "teacherInspectEvidence": "Read the excerpt",
+  "teacherFollowUp": "Ask a follow-up",
+  "photoLocalOnly": "Private on this device",
+  "teacherEmptyTitle": "What are you curious about?",
+  "teacherEmptyBody": "Ask about your chapter and follow the answer back to the book. If the chapter doesn’t cover it, your teacher will say so.",
+  "teacherComposerLabel": "Your question",
+  "practiceTitle": "Practice",
+  "practiceArenaTitle": "Aurora Learning Arena",
+  "practiceArenaIntro": "Choose a chapter to practise, then use your results to decide what to revisit.",
+  "practiceWorkspace": "Chapter practice",
+  "practiceQuestionMap": "Question map",
+  "practiceReviewUnanswered": "Unanswered questions",
+  "practiceSubmitting": "Submitting answers…",
+  "practiceHistoryGeneric": "Practice attempt",
+  "practiceHistoryUnavailable": "Assessment details are unavailable.",
+  "practiceScoreUnavailable": "No score available",
+  "practiceReviewAction": "Review result",
+  "practiceOutcomeSummary": "Question outcomes",
+  "practiceQuestionCount": "{count} questions",
+  "@practiceQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceEvidenceTitle": "Source evidence",
+  "practiceEvidenceRead": "Read the excerpt",
+  "progressWorkspace": "Academic Intelligence",
+  "progressOverview": "Recorded learning activity",
+  "progressCompletedCount": "Chapters marked as read",
+  "progressAttemptCount": "Recent submitted attempts",
+  "progressEvidenceTitle": "Topic evidence",
+  "progressNoEvidence": "No assessment evidence recorded yet.",
+  "progressNoRevision": "No revision topics were suggested for the recorded attempts.",
+  "progressLimitedEvidence": "Evidence from a single submitted attempt",
+  "practiceEmptyTitle": "No practice sets yet",
+  "practiceEmptyBody": "Chapter quizzes are checked on the server, so the score you see is the one that counts.",
+  "profileTitle": "Profile",
+  "profileSignedOutTitle": "Not signed in",
+  "profileSignedOutBody": "Accounts arrive in the next update. The settings below are saved on this device.",
+  "appearanceTitle": "Appearance",
+  "appearanceLightweight": "Lightweight appearance",
+  "appearanceLightweightDetails": "Use less transparency and motion.",
+  "appearanceReduceMotion": "Reduce motion",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageTitle": "Language",
+  "languageSystem": "Device",
+  "languageEnglish": "English",
+  "languageBangla": "বাংলা",
+  "aboutTitle": "About this build",
+  "serviceTitle": "Adhyay service",
+  "serviceChecking": "Checking connection…",
+  "serviceOk": "Connected · API {version}",
+  "@serviceOk": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "licensesTitle": "Open-source licences",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "errorTitle": "Couldn’t load",
+  "errorNetwork": "Can’t reach Adhyay. Check your internet connection.",
+  "errorTimeout": "The server took too long to respond.",
+  "errorUnavailable": "This service is temporarily unavailable.",
+  "errorSignIn": "Please sign in to continue.",
+  "errorNotConfigured": "This build has no server configured.",
+  "errorGeneric": "Something went wrong.",
+  "profileOpen": "Profile and settings",
+  "demoBadge": "Demonstration",
+  "demoBookNotice": "Adhyay's own demonstration book.",
+  "bookMeta": "Class {grade}, {year} edition",
+  "@bookMeta": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLabel": "Page {page}",
+  "@pageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPageLabel": "PDF page {page}",
+  "@pdfPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterLabel": "Chapter {number}",
+  "@chapterLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMapLabel": "Map of this book's chapters. You are at {section}.",
+  "@homeMapLabel": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMapLabelStart": "Map of this book's chapters.",
+  "homeContinueTitle": "Continue reading",
+  "homeStartTitle": "Start reading",
+  "homeContinueAction": "Continue",
+  "homeStartAction": "Open chapter",
+  "homeAskAction": "Ask the teacher",
+  "homeChaptersTitle": "In this book",
+  "learnPdfOnly": "Original page only",
+  "learnMoreBooks": "Other subjects appear here once their books are verified.",
+  "readerAsk": "Ask about this section",
+  "readerOriginalPage": "Original page {page}",
+  "@readerOriginalPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "readerOpenOriginal": "Open original page",
+  "readerNext": "Next section",
+  "readerGlossaryTitle": "Words in this section",
+  "readerFallbackTitle": "Shown on the original page",
+  "readerFallbackText": "Text version",
+  "readerPdfOnlyTitle": "Read this section on the original page",
+  "readerPdfOnlyBody": "It hasn't been converted to text yet.",
+  "readerMissingTitle": "This section isn't available",
+  "readerMissingBody": "It may have moved in a newer edition. Go back to the library to choose a section.",
+  "readerBackToLibrary": "Back to library",
+  "readerOpening": "Opening the section",
+  "sourceTitle": "Original page",
+  "sourceQuoteTitle": "Cited passage",
+  "sourcePageTextTitle": "Text on this page",
+  "sourceMatched": "The quote matches this page's text exactly.",
+  "sourceMatchedNote": "This checks the wording, not whether the answer is right.",
+  "sourceUnverified": "This quote has not been verified against the page.",
+  "sourceMismatch": "This quote does not match the page text, so nothing is highlighted.",
+  "sourceImageLabel": "Image of original page {page}. The page text is below.",
+  "@sourceImageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceRendering": "Preparing the original page",
+  "sourceImageFailed": "Couldn't show the page image. Its text is below.",
+  "sourceNoPdfPage": "This source has no original page to open.",
+  "teacherDemoNotice": "Demonstration mode: answers are prepared samples from the demonstration book, not live AI. Only a few questions have answers.",
+  "teacherScope": "Searching {scope}",
+  "@teacherScope": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherSuggestions": "Try asking",
+  "teacherComposerHint": "Ask about your book",
+  "teacherSend": "Send question",
+  "teacherStageStarting": "Sending your question",
+  "teacherStageRetrieving": "Searching the book",
+  "teacherStageVerifying": "Checking the quotes against the pages",
+  "teacherStageAnswering": "Writing the answer",
+  "teacherAnswerFrom": "From {count} pages of the book",
+  "@teacherAnswerFrom": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherAnswerFromOne": "From one page of the book",
+  "teacherDemoAnswer": "Prepared demonstration answer, not generated live",
+  "teacherSourcesTitle": "Sources",
+  "teacherSourceMark": "source {n}",
+  "@teacherSourceMark": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOpenPage": "Open page {page}",
+  "@teacherOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOpenPageSemantics": "Source {n}: open page {page} of the original book",
+  "@teacherOpenPageSemantics": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherEvidenceId": "Evidence ID {id}",
+  "@teacherEvidenceId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherStatusMatched": "Quote matches the page text",
+  "teacherStatusUnverified": "Not verified against the page",
+  "teacherAbstainTitle": "Your book doesn't answer this",
+  "teacherAbstainBody": "I searched {scope} and won't guess beyond the book.",
+  "@teacherAbstainBody": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherEditQuestion": "Edit question",
+  "teacherOfflineTitle": "You seem to be offline",
+  "teacherOfflineBody": "Reading still works. The teacher needs a connection, and your question is kept.",
+  "teacherFailedTitle": "Couldn't get an answer",
+  "teacherBackToReading": "Back to reading",
+  "signInTitle": "Sign in",
+  "signInBody": "Sign in to open your class's book and ask the AI teacher about it.",
+  "signInEmail": "Email",
+  "signInPassword": "Password",
+  "signInAction": "Sign in",
+  "signInCreate": "Create account",
+  "signInRequired": "Enter your email and password.",
+  "signInEmulatorNotice": "Development sign-in through the local Firebase Auth Emulator. Accounts here are throwaway test accounts: do not use a real password or a student's details.",
+  "signInUnavailable": "Sign-in isn't set up in this build.",
+  "signInErrorCredentials": "That email and password don't match an account.",
+  "signInErrorEmailInUse": "An account with this email already exists. Sign in instead.",
+  "signInErrorWeakPassword": "Use a password of at least 6 characters.",
+  "signInErrorInvalidEmail": "That doesn't look like an email address.",
+  "signInErrorNetwork": "Can't reach the sign-in service. Check your connection.",
+  "signInErrorTooMany": "Too many attempts. Wait a moment and try again.",
+  "profileSignedInTitle": "Signed in",
+  "profileSignOut": "Sign out",
+  "profileSignOutNote": "Signing out removes your questions, reading place and class choice from this device.",
+  "chooseTitle": "Choose a book",
+  "chooseBody": "Available classes will appear here.",
+  "chooseClass": "Class",
+  "chooseClassValue": "Class {grade}",
+  "@chooseClassValue": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseMedium": "Medium",
+  "mediumBangla": "Bangla",
+  "mediumEnglish": "English",
+  "chooseSubject": "Subject",
+  "chooseNoSubjects": "No subjects are available for this class and medium in this edition.",
+  "chooseAction": "Choose class and subject",
+  "chooseChange": "Change class or subject",
+  "choosePromptTitle": "Choose your class",
+  "choosePromptBody": "Pick your class, medium and subject to open its book.",
+  "bookUnavailableTitle": "This book isn't available",
+  "bookUnavailableBody": "No book matches this class, medium, subject and edition. Nothing else has been put in its place.",
+  "readerRevision": "Edition {edition}, revision {revision}",
+  "@readerRevision": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "errorForbidden": "You don't have access to this.",
+  "errorIntegrity": "The original file didn't match its published checksum, so it isn't shown.",
+  "teacherStop": "Stop",
+  "teacherPartial": "Draft answer, still being checked",
+  "teacherCancelledTitle": "Stopped",
+  "teacherCancelledBody": "Your question is kept. If the server already received it, Try again loads that same answer instead of asking twice.",
+  "sourceGoneTitle": "This source is no longer available",
+  "sourceGoneBody": "It may belong to an older revision of the book or have been withdrawn. It does not confirm the answer.",
+  "teacherCancelledNotSent": "Stopped before your question was sent. Nothing was saved; Try again sends it.",
+  "teacherCancelledSaved": "Stopped showing the answer. The server had already saved it; Try again shows it without asking again.",
+  "teacherDemoShort": "Demonstration: prepared answers, not live AI.",
+  "demoBookShort": "Demonstration book",
+  "noticeShowDetails": "Show details",
+  "noticeHideDetails": "Hide details",
+  "zoomOpen": "Zoom page",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomReset": "Fit page",
+  "zoomLevel": "{percent}%",
+  "@zoomLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomLevelSemantics": "Zoom {percent} percent",
+  "@zoomLevelSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomHint": "Pinch to zoom, drag to move around the page.",
+  "signInForgot": "Forgot password?",
+  "resetTitle": "Reset your password",
+  "resetBody": "Enter your account's email. If an account exists, a link to choose a new password is sent to it.",
+  "resetSend": "Send reset link",
+  "resetSent": "If an account exists for {email}, a reset link is on its way. Open it, choose a new password, then sign in here.",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetEmulatorNote": "Development: the local Auth Emulator records the link instead of sending an email.",
+  "resetBack": "Back to sign in",
+  "offlineTitle": "Offline reading",
+  "offlineExplain": "Download this book to read it without a connection. The AI Teacher and Practice still need one.",
+  "offlineDownload": "Download for offline reading",
+  "offlinePreparing": "Preparing download…",
+  "offlineDownloading": "Downloading… {done} of {total}",
+  "@offlineDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineDownloaded": "Downloaded on {date}. You can read it without a connection.",
+  "@offlineDownloaded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineRemove": "Remove download",
+  "offlineDamaged": "The downloaded copy failed its integrity check, so it isn't used. Download it again.",
+  "offlineDownloadAgain": "Download again",
+  "offlineRightsRestricted": "This book can't be kept on your device. Read it online.",
+  "offlineUpdate": "A newer revision of this book is available. Your downloaded copy is the older revision.",
+  "offlineUpdateAction": "Download update",
+  "offlineRemoveOld": "Remove old copy",
+  "offlineReading": "You're offline. Showing the copy you downloaded on {date}. The AI Teacher and Practice need a connection.",
+  "@offlineReading": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again.",
+  "practiceDemoNotice": "Questions written for Adhyay's demonstration book. Your answers are checked on the server.",
+  "practiceChaptersTitle": "Practise a chapter",
+  "practiceStart": "Start practice",
+  "practiceNoQuestions": "No practice questions for this chapter yet.",
+  "practiceHistoryTitle": "Your practice",
+  "practiceHistoryEmpty": "Practice you finish appears here with its score.",
+  "practiceInProgress": "In progress",
+  "practiceContinue": "Continue",
+  "practiceScore": "{correct} of {total} correct",
+  "@practiceScore": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceProgressLink": "Your progress",
+  "practiceProgressLinkBody": "The reading and practice recorded for you.",
+  "practiceQuestionCounter": "Question {number} of {total}",
+  "@practiceQuestionCounter": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceQuestionLabel": "Question {number}",
+  "@practiceQuestionLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "practicePrevious": "Previous",
+  "practiceNext": "Next",
+  "practiceReview": "Review answers",
+  "practiceReviewTitle": "Review your answers",
+  "practiceAnsweredCount": "Answered {answered} of {total}",
+  "@practiceAnsweredCount": {
+    "placeholders": {
+      "answered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceAnswered": "Answered",
+  "practiceUnanswered": "Not answered",
+  "practiceBackToQuestions": "Back to questions",
+  "practiceSubmit": "Submit answers",
+  "practiceConfirmTitle": "Submit your answers?",
+  "practiceConfirmUnanswered": "You've answered {answered} of {total}. Unanswered questions count as incorrect. You can't change answers after submitting.",
+  "@practiceConfirmUnanswered": {
+    "placeholders": {
+      "answered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceConfirmAll": "You've answered all {total} questions. You can't change answers after submitting.",
+  "@practiceConfirmAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceCancel": "Keep answering",
+  "practiceResultTitle": "Practice result",
+  "practiceResultNote": "Checked on the server. This is practice, not an exam grade.",
+  "practiceYourAnswer": "Your answer: {answer}",
+  "@practiceYourAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceNotAnswered": "You didn't answer this question.",
+  "practiceCorrectAnswer": "Correct answer: {answer}",
+  "@practiceCorrectAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceCorrect": "Correct",
+  "practiceIncorrect": "Incorrect",
+  "practiceExplanation": "Explanation",
+  "practiceSource": "Source: page {page}",
+  "@practiceSource": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceAgain": "Practise again",
+  "practiceBack": "Back to practice",
+  "progressBasis": "Based only on the reading and practice recorded in this app. It isn't a measure of mastery.",
+  "progressEmptyTitle": "Nothing recorded yet",
+  "progressEmptyBody": "Open a chapter or finish a practice set and it will appear here.",
+  "progressContinue": "Continue reading",
+  "progressCompleted": "Chapters you marked as read",
+  "progressRecent": "Recent practice",
+  "progressRevise": "Worth revising",
+  "progressWeak": "{correct} of {total} correct in your latest practice of this chapter.",
+  "@progressWeak": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSuggestion": "Re-read “{section}” ({missed} missed)",
+  "@progressSuggestion": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      }
+    }
+  },
+  "progressHistory": "Reading history",
+  "progressOpened": "Opened",
+  "progressMarkedRead": "Marked as read",
+  "readerMarkRead": "Mark chapter as read",
+  "readerMarkedRead": "Chapter marked as read.",
+  "photoTitle": "Photo question",
+  "photoNotice": "Adhyay can't read photos yet. Your photos stay on this device, marked “Awaiting AI image support”. Nothing is uploaded or sent to the AI Teacher.",
+  "photoTake": "Take photo",
+  "photoChoose": "Choose from library",
+  "photoPreview": "Photo preview",
+  "photoRetake": "Retake",
+  "photoRemove": "Remove",
+  "photoNote": "Add a note (optional)",
+  "photoSave": "Save photo question",
+  "photoSaved": "Saved on this device.",
+  "photoSavedTitle": "Saved on this device",
+  "photoNoneSaved": "No saved photo questions.",
+  "photoNoNote": "No note",
+  "photoAwaiting": "Awaiting AI image support",
+  "photoDelete": "Delete photo",
+  "photoDenied": "Camera access is off for Adhyay. To take a photo, allow it in Settings › Adhyay › Camera. You can still choose a photo from your library.",
+  "photoUnavailable": "No camera is available on this device right now. You can choose a photo from your library instead.",
+  "photoTooLarge": "That photo is too large to keep (over 8 MB). Try a smaller one.",
+  "photoFailed": "The photo couldn't be read or saved. Try again.",
+  "readerMarkedReadQueued": "Marked as read on this device. It will be saved to your progress when you're online.",
+  "sourceCreditLabel": "Source credit",
+  "sourceCreditSemantics": "Source credit: {credit}",
+  "@sourceCreditSemantics": {
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceUnavailableTitle": "This source can't be shown",
+  "sourceUnavailableBody": "This page isn't available here.",
+  "sourcePdfNotPermitted": "The original page image isn't available for this book.",
+  "teacherKindChecked": "AI explanation, checked against the cited pages",
+  "teacherKindCheckedDetail": "Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.",
+  "teacherKindTextbook": "The textbook's own words",
+  "teacherKindTextbookDetail": "Quoted directly from the pages below.",
+  "teacherKindUnavailable": "AI explanation unavailable right now",
+  "teacherKindUnavailableDetail": "Textbook mode still works: the book's own words are shown instead.",
+  "teacherKindLimit": "AI explanation limit reached",
+  "teacherKindLimitDetail": "Textbook mode is still available. You can ask for an AI explanation again later.",
+  "libraryAcademicYear": "Academic year",
+  "libraryAllSubjects": "All subjects",
+  "libraryBooks": "Textbooks",
+  "librarySearch": "Search this book",
+  "librarySearchWords": "Words or phrase",
+  "libraryNoSearchResults": "No pages match those words.",
+  "libraryBookmarks": "Bookmarks",
+  "readerAddBookmark": "Bookmark this page",
+  "readerRemoveBookmark": "Remove bookmark",
+  "readerAskPage": "Ask about this page",
+  "readerHighlight": "Highlight",
+  "readerRemoveHighlight": "Remove highlight",
+  "readerAskSelection": "Ask AI Teacher",
+  "readerExplainSelection": "Explain this passage: “{excerpt}”",
+  "@readerExplainSelection": {
+    "placeholders": {
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPreviousMatches": "Previous matches",
+  "libraryMoreMatches": "More matches",
+  "teacherPageScope": "This question uses the selected page.",
+  "teacherFollowUpComposer": "Follow-up question",
+  "teacherNewQuestion": "Start a new question",
+  "teacherKindCorrection": "Your book says otherwise",
+  "teacherKindCorrectionDetail": "Your question assumes something the book says differently. Read the cited page.",
+  "@teacherKindCorrection": {
+    "description": "Answer label when the book's own words correct a false assumption in the question"
+  },
+  "@teacherKindCorrectionDetail": {
+    "description": "Explains the misconception-correction label"
+  },
+  "mathTitle": "Solve a maths problem",
+  "mathIntro": "Type a sum, a fraction or percentage problem, or an equation with one unknown. Each step is worked out exactly.",
+  "mathProblemLabel": "Maths problem",
+  "mathSolve": "Solve step by step",
+  "mathSteps": "Steps",
+  "mathAnswer": "Answer",
+  "mathUnsupported": "This can't be solved here. Try arithmetic, fractions, percentages, or an equation with one unknown (for example 2x + 3 = 11).",
+  "mathNeedsServer": "Step-by-step solving needs a connection to the Adhyay service.",
+  "photoRead": "Read the question",
+  "photoReadNotice": "The photo is sent once to the Adhyay server to read its text, and is not stored there.",
+  "photoReadFailed": "The photo couldn't be read. Try a sharper photo, or type the question.",
+  "photoReadLabel": "Question from the photo",
+  "photoReadHelper": "Check and correct the text before using it.",
+  "photoAskTeacher": "Ask the AI Teacher",
+  "practiceTypeNumber": "Your answer (a number)",
+  "practiceTypeAnswer": "Your answer",
+  "practiceTimeLeft": "Time left: {clock}",
+  "practiceStartExam": "Timed test ({minutes} minutes)",
+  "@practiceTimeLeft": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "@practiceStartExam": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTitle": "Ask by voice",
+  "voiceBangla": "বাংলা",
+  "voiceEnglish": "English",
+  "voiceListening": "Listening… say your question.",
+  "voiceEditHint": "Check the words and correct them before you use them.",
+  "voiceTranscript": "Your question",
+  "voiceUnavailable": "Voice input isn't available for this language on this phone, or the microphone is off. You can still type.",
+  "voicePermissionDenied": "The microphone is off for Adhyay. Turn it on in the phone's Settings.",
+  "voiceNeedsOnline": "This phone can't recognise this language without the internet. If you allow it, the phone's online speech service (Google or Apple) will hear your voice; Adhyay never receives the audio.",
+  "voiceAllowOnline": "Allow online recognition",
+  "voiceFailed": "Didn't catch that. Try again.",
+  "voiceCancel": "Cancel",
+  "voiceStop": "Stop",
+  "voiceRetry": "Say it again",
+  "voiceUse": "Use this question",
+  "voiceNoTtsVoice": "No voice for this language is installed on this phone.",
+  "voiceReadAloud": "Read aloud",
+  "voiceStopReading": "Stop reading",
+  "voiceSlow": "Slower",
+  "recTitle": "Next for you",
+  "recWeak": "Practise {concept}: {correct} of your {answers} answers were right.",
+  "@recWeak": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "recInsufficient": "Answer a few more questions on {concept} ({answers} of {needed} so far) so Adhyay can estimate it.",
+  "@recInsufficient": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "recMistakes": "Review your {wrong} wrong answers from this week.",
+  "@recMistakes": {
+    "placeholders": {
+      "wrong": {
+        "type": "String"
+      }
+    }
+  },
+  "recCards": "{due} flashcards are due today.",
+  "@recCards": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "recRead": "Finish the chapter you were reading.",
+  "recPlanned": "Today's plan: {minutes} minutes. {days} days to your exam.",
+  "@recPlanned": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "recSecure": "Every topic you've practised looks secure. Try a timed test.",
+  "recExamSoon": "Your exam is close: take a timed test.",
+  "insightsTitle": "My learning",
+  "insightsLink": "Mastery, accuracy and trends from your answers",
+  "planTitle": "Study plan",
+  "planLink": "A day-by-day plan up to your exam",
+  "cardsTitle": "Flashcards",
+  "cardsLink": "Review at the right time, so you remember",
+  "notesTitle": "My notes",
+  "notesLink": "Your notes, linked to the book",
+  "insightsBasis": "Worked out only from your own graded answers. Mastery is an estimate from a standard model (Bayesian Knowledge Tracing) whose settings are not yet tuned on real learners.",
+  "insightsEmptyTitle": "Nothing to show yet",
+  "insightsEmptyBody": "Answer some practice questions and your progress will appear here.",
+  "insightsAccuracy": "Accuracy",
+  "insightsAnswered": "{correct} of {answered} answers right",
+  "@insightsAnswered": {
+    "placeholders": {
+      "correct": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTime": "Study time",
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTimeBasis": "Practice and flashcards; reading time isn't measured",
+  "insightsChapters": "Chapters completed",
+  "insightsChaptersBasis": "Marked complete in the reader",
+  "insightsTrend": "Last 8 weeks",
+  "insightsMastery": "Mastery by topic",
+  "insightsMasteryBasis": "Each bar is the estimated chance that you know the topic.",
+  "insightsNotEnough": "Not enough answers yet",
+  "insightsNotEnoughItem": "{concept}: {answers} answered, at least 3 needed",
+  "@insightsNotEnoughItem": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsByKind": "By question type (right / answered)",
+  "insightsHistory": "Recent attempts",
+  "insightsExam": "Timed test",
+  "insightsPractice": "Practice",
+  "kindMcq": "Multiple choice",
+  "kindTrueFalse": "True or false",
+  "kindNumeric": "Number answers",
+  "kindFill": "Fill in the blank",
+  "kindShort": "Short answer",
+  "masterySecure": "Secure",
+  "masteryDeveloping": "Developing",
+  "masteryNeedsPractice": "Needs practice",
+  "masteryRow": "{concept}: {label}, estimate {estimate}, {correct} of {answers} right",
+  "@masteryRow": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "estimate": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answers": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSummary": "Week of {week}: {correct} of {answered} right",
+  "@weekSummary": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "correct": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "planBasis": "A day-by-day plan from the time you have and what your answers show. It changes when you skip or move something.",
+  "planExamDate": "Exam date",
+  "planPickDate": "Choose a date",
+  "planDailyMinutes": "Study time each day: {minutes} minutes",
+  "@planDailyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "planChapters": "Chapters to cover",
+  "planCreate": "Make my plan",
+  "planSummary": "Exam on {date}, {days} days left",
+  "@planSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "planUnscheduled": "{minutes} minutes of work didn't fit before the exam. Add study time, or start with the top of the list.",
+  "@planUnscheduled": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "planRecalculate": "Update plan",
+  "planToday": "Today",
+  "planLearn": "Read: {concept}",
+  "@planLearn": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planPractice": "Practise: {concept}",
+  "@planPractice": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planRevise": "Revise: {concept}",
+  "@planRevise": {
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "planMock": "Timed mock test",
+  "reasonNotRead": "not read yet",
+  "reasonLowMastery": "low estimate",
+  "reasonInsufficient": "needs more answers",
+  "reasonSpaced": "spaced review",
+  "reasonRescheduled": "moved by you",
+  "reasonRehearsal": "exam rehearsal",
+  "planActions": "Change",
+  "planDone": "Mark as done",
+  "planSkip": "Skip",
+  "planTomorrow": "Move to tomorrow",
+  "cardsBasis": "Cards come back just before you're likely to forget them (FSRS-4.5 with standard settings).",
+  "cardsReview": "Review due cards",
+  "cardsFromMistakes": "Make cards from my mistakes",
+  "cardsNew": "New card",
+  "cardsFront": "Question",
+  "cardsBack": "Answer",
+  "cardsSave": "Save",
+  "cardsMyDeck": "My cards",
+  "cardsNoneDue": "No cards are due now.",
+  "cardsSessionDone": "Done: {count} cards reviewed.",
+  "@cardsSessionDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsMade": "{count} new cards from your mistakes.",
+  "@cardsMade": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsProgress": "Card {index} of {total}",
+  "@cardsProgress": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsWeak": "From a topic that needs practice",
+  "cardsShow": "Show answer",
+  "cardsAgain": "Again",
+  "cardsHard": "Hard",
+  "cardsGood": "Good",
+  "cardsEasy": "Easy",
+  "cardsStopSession": "Stop for now",
+  "cardsEmptyTitle": "No cards yet",
+  "cardsEmptyBody": "Add your own, or turn practice mistakes into cards.",
+  "cardsMistakesDeck": "My mistakes",
+  "cardsDeckCounts": "{cards} cards · {due} due",
+  "@cardsDeckCounts": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "notesNew": "New note",
+  "notesEdit": "Edit note",
+  "notesBody": "Note",
+  "notesSearch": "Search my notes",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptyBody": "Write notes for a chapter, or save a passage from a page.",
+  "notesWhere": "{chapter} · page {page}",
+  "@notesWhere": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDelete": "Delete note",
+  "notesSaveFromPage": "Save to my notes",
+  "notesSaved": "Saved to your notes.",
+  "practiceAdaptive": "For me",
+  "practiceWeak": "Weak topics",
+  "practiceMistakes": "My mistakes",
+  "practiceNothingToReview": "Nothing to review here yet. Practise first.",
+  "notesPassage": "Passage from this page (optional; copy its exact words)",
+  "officialTitle": "Official textbooks on nctb.gov.bd",
+  "officialLink": "Your class's official textbooks on nctb.gov.bd",
+  "officialBasis": "Your class's official NCTB textbooks. Add a book to read it in Adhyay with search, notes and the AI Teacher; the app downloads it from NCTB.",
+  "officialOpen": "Open on nctb.gov.bd",
+  "officialLinkOnly": "On nctb.gov.bd",
+  "officialInTeacher": "In your library",
+  "officialReady": "Ready to add",
+  "officialAdd": "Add",
+  "officialOpenInApp": "Open",
+  "officialAddFailed": "Couldn't download this book from NCTB. Try again.",
+  "importPdf": "Import a PDF",
+  "importMatched": "Added to your library: it matches an official book.",
+  "importFailed": "Couldn't open this PDF. Try another file.",
+  "importDeviceOnly": "On this device only",
+  "importPrevious": "Previous page",
+  "importNext": "Next page",
+  "officialEmptyTitle": "Choose your class first",
+  "officialEmptyBody": "The list follows your class and version.",
+  "connectTitle": "Learn without internet",
+  "connectLink": "Practise by SMS or USSD on any phone",
+  "connectIntro": "Adhyay Connect: practise questions, see your score and ask the book by SMS or USSD on any Banglalink phone, through AppLink. It uses Adhyay's own demonstration books.",
+  "connectOfflineTitle": "Connect needs the Adhyay server",
+  "connectOfflineBody": "Sign in to the online version to set up SMS learning.",
+  "connectNotProvisioned": "Not available yet: Adhyay's AppLink service is waiting for provisioning and approval. Nothing can be sent or received until then.",
+  "connectReceivingOnly": "Messages can be received, but sending replies is switched off on this server.",
+  "connectNotYetConfirmed": "Configured, but the network hasn't accepted a message from Adhyay yet.",
+  "connectConfirmed": "Working: the network last accepted a message on {date}.",
+  "@connectConfirmed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "connectCodes": "Service codes",
+  "connectShortCode": "SMS short code",
+  "connectKeyword": "SMS keyword",
+  "connectUssd": "USSD code",
+  "connectNotAssigned": "Not assigned yet",
+  "connectUssdHow": "Dial {code} and follow the menu: daily quiz, subject, score. Menus are in English (USSD supports plain text only).",
+  "@connectUssdHow": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectCommands": "SMS commands",
+  "connectCommandsHelp": "Send these to the short code. Replies come back by SMS.",
+  "connectCmdSubject": "Choose Science or Mathematics",
+  "connectCmdQuiz": "Get a practice question",
+  "connectCmdAnswer": "Answer it; you get the right answer and the book page",
+  "connectCmdAsk": "Ask the book a question, or a sum",
+  "connectCmdScore": "Your score and what to practise next",
+  "connectCmdLang": "Bangla or English",
+  "connectCmdDaily": "One question a day",
+  "connectCmdStop": "Stop all messages, or start again",
+  "connectLinkTitle": "Link your phone",
+  "connectLinkWhy": "Linking proves the phone is yours, so SMS practice joins your progress in the app. Until you link, nothing from your phone appears here.",
+  "connectGetCode": "Get a link code",
+  "connectSend": "Send this SMS from your phone:",
+  "connectTo": "to {code}",
+  "@connectTo": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectNoShortCodeYet": "The short code will appear here once AppLink assigns it.",
+  "connectCodeExpiry": "The code works once, for 10 minutes.",
+  "connectLinkUnavailable": "Linking opens when the service is available.",
+  "connectLinkedPhone": "Linked phone {phone}",
+  "@connectLinkedPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "connectDaily": "Daily quiz",
+  "connectDailyNote": "Saved now; daily sending starts after the service is approved.",
+  "connectOptedIn": "Messages are on.",
+  "connectOptedOut": "You stopped messages. Send START from the phone to turn them back on.",
+  "connectStop": "Stop messages",
+  "connectUnlink": "Unlink this phone",
+  "connectHistory": "SMS and USSD history",
+  "connectHistoryEmpty": "Nothing yet.",
+  "connectDelivered": "delivered",
+  "connectAccepted": "accepted by the network",
+  "connectNotSent": "not sent (service not active)",
+  "connectReceived": "received",
+  "connectFailed": "failed"
+}

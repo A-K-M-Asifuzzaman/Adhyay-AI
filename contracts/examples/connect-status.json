@@ -1,0 +1,20 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "receiving_configured": false,
+    "sending_enabled": false,
+    "short_code": null,
+    "keyword": null,
+    "ussd_code": null,
+    "last_provider_acceptance": null,
+    "last_inbound_message": null,
+    "commands": [
+      "HELP",
+      "QUIZ",
+      "STOP"
+    ],
+    "phones": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "book_id": "nctb-2026-ExampleToken1",
+    "revision_id": "nctb-2026-ExampleToken1-000000000000",
+    "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "in_library": true
+  }
+}

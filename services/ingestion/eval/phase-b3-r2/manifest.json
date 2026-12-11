@@ -1,0 +1,11 @@
+{
+  "protocol": "Phase B3-R2 final evaluation set. Self-authored questions over the self-authored demo books. Frozen at this commit, before the terminology index or any retrieval change exists, and scored once after the implementation commit. All earlier sets (phase-b3, phase-b3c, phase-b1, instructor) are previously observed and used for regression only. Not teacher-validated: see the review packet.",
+  "sha256": {
+    "services/ingestion/eval/phase-b3-r2/held-out.json": "b637565dc5316c164289fcf4262db27de9be317babd2e18762ac9b0020484482",
+    "services/ingestion/eval/phase-b3-r2/conflict.json": "e427c92d026f0667b4b56814be4408b14e6ce1ba32fb1d598e1679cda4508356"
+  },
+  "counts": {
+    "supported": 22,
+    "unsupported": 20
+  }
+}

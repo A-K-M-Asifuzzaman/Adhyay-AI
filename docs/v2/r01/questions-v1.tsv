@@ -1,0 +1,113 @@
+id	split	lang	category	scope	parts	expect	follow_up_of	question
+d01	dev	en	single	science	1	answer		What is evaporation?
+d02	dev	en	single	science	2	answer		What does chlorophyll do in a leaf?
+d03	dev	en	single	science	4	answer		What is a fulcrum?
+d04	dev	en	single	science	5	answer		Which metals does a magnet attract?
+d05	dev	en	single	science	7	answer		How many chambers does the human heart have?
+d06	dev	en	single	science	11	answer		How does soil form?
+d07	dev	en	multi_part	science	4|25	answer		What is a lever and what is a pulley?
+d08	dev	en	multi_part	science	15|15	answer		How is sound produced and how does it reach our ears?
+d09	dev	en	multi_part	science	17|20	answer		What causes earthquakes and what is magma?
+d10	dev	en	multi_part	science	9|21	answer		Name the planets of the solar system and explain what causes tides.
+d11	dev	en	multi_part	science	14|24	answer		What does a seed need to germinate, and how do germs spread?
+d12	dev	en	comparison	science	4|25	answer		Compare a lever and a pulley.
+d13	dev	en	comparison	science	18|18	answer		What is the difference between acids and bases?
+d14	dev	en	comparison	science	20|17	answer		Compare volcanoes and earthquakes.
+d15	dev	en	comparison	science	7|22	answer		How are the jobs of the heart and the lungs different?
+d16	dev	en	multi_page	science	2|6	answer		Explain how plants make food and how a food chain begins with them.
+d17	dev	en	multi_page	science	19|23	answer		How do forests reduce floods, and why does Bangladesh flood during the monsoon?
+d18	dev	en	partial	science	2|-	partial		Explain photosynthesis and respiration and compare their differences.
+d19	dev	en	partial	science	10|-	partial		What is friction and what is Newton's law of inertia?
+d20	dev	en	partial	science	12|-	partial		What is a rainbow and how does a laser work?
+d21	dev	en	false_premise	science	5	correct		Why do like poles of a magnet attract each other?
+d22	dev	en	false_premise	science	15	correct		Why can sound travel through empty space?
+d23	dev	en	false_premise	science	10	correct		Why does friction help a rolling ball move faster?
+d24	dev	en	unanswerable	science	-	abstain		What is the capital of France?
+d25	dev	en	unanswerable	science	-	abstain		How does a nuclear reactor produce electricity?
+d26	dev	en	unanswerable	science	-	abstain		What is mitosis?
+d27	dev	en	unanswerable	science	-	abstain		Who discovered penicillin?
+d28	dev	en	unanswerable	maths	-	abstain		How do you solve a quadratic equation?
+d29	dev	en	unanswerable	science	-	abstain		What is the speed of light?
+d30	dev	en	ambiguous	science	-	abstain		What is it?
+d31	dev	en	ambiguous	science	-	abstain		Explain the process.
+d32	dev	en	single	science	2	answer		What is photosynthesis?
+d33	dev	en	follow_up	science	2	answer	d32	Explain it more simply.
+d34	dev	en	single	science	12	answer		How does a rainbow form?
+d35	dev	en	follow_up	science	12	answer	d34	Why does this happen?
+d36	dev	en	math	maths	27	answer		How do you add 1/4 and 2/4?
+d37	dev	en	math	maths	28	answer		How do you find the area of a rectangle?
+d38	dev	en	math	maths	29	answer		How do you find a percentage of a number?
+d39	dev	bn	single	science	1	answer		বাষ্পীভবন কী?
+d40	dev	bn	single	science	5	answer		চুম্বক কোন কোন ধাতুকে আকর্ষণ করে?
+d41	dev	bn	multi_part	science	4|25	answer		লিভার কী এবং কপিকল কী?
+d42	dev	bn	comparison	science	18|18	answer		এসিড ও ক্ষারের পার্থক্য কী?
+d43	dev	bn	multi_page	science	7|22	answer		হৃৎপিণ্ড কী কাজ করে এবং ফুসফুস কী কাজ করে?
+d44	dev	bn	partial	science	2|-	partial		সালোকসংশ্লেষণ ও শ্বসনের পার্থক্য ব্যাখ্যা করো।
+d45	dev	bn	false_premise	science	5	correct		চুম্বকের সমমেরু কেন পরস্পরকে আকর্ষণ করে?
+d46	dev	bn	unanswerable	science	-	abstain		ফ্রান্সের রাজধানীর নাম কী?
+d47	dev	bn	unanswerable	science	-	abstain		মাইটোসিস কী?
+d48	dev	bn	math	maths	28	answer		আয়তক্ষেত্রের ক্ষেত্রফল কীভাবে বের করতে হয়?
+d49	dev	banglish	single	science	1	answer		bashpibhobon ki?
+d50	dev	banglish	single	science	5	answer		chumbok kon kon dhatu ke akorshon kore?
+d51	dev	banglish	multi_part	science	4|25	answer		liver ki ar kopikol ki?
+d52	dev	banglish	comparison	science	18|18	answer		acid ar khar er parthokko ki?
+d53	dev	banglish	partial	science	2|-	partial		salokshongshleshon ar shoshon er parthokko bolo
+d54	dev	banglish	false_premise	science	5	correct		chumboker shomomeru keno porosporke akorshon kore?
+d55	dev	banglish	unanswerable	science	-	abstain		france er rajdhani ki?
+d56	dev	banglish	math	maths	29	answer		kono shonkhar shotokora kivabe ber kori?
+h01	holdout	en	single	science	3	answer		Why does a solid have a fixed shape?
+h02	holdout	en	single	science	8	answer		Where does digestion start?
+h03	holdout	en	single	science	13	answer		What does a simple electric circuit need?
+h04	holdout	en	single	science	16	answer		Which foods contain vitamin C?
+h05	holdout	en	single	science	22	answer		What happens to oxygen inside the lungs?
+h06	holdout	en	single	science	26	answer		Why should we save electricity?
+h07	holdout	en	multi_part	science	3|10	answer		What are the three states of matter, and what is friction?
+h08	holdout	en	multi_part	science	12|15	answer		How is a rainbow formed and how is sound produced?
+h09	holdout	en	multi_part	science	16|24	answer		Why do we need vitamin C, and how can we stop germs spreading?
+h10	holdout	en	multi_part	science	8|7	answer		Where does digestion begin and what does the heart pump?
+h11	holdout	en	multi_part	science	11|19	answer		How does soil form and what do forests give us?
+h12	holdout	en	comparison	science	5|13	answer		Compare a magnet and an electric circuit.
+h13	holdout	en	comparison	science	17|21	answer		What is the difference between an earthquake and a tide?
+h14	holdout	en	comparison	science	14|2	answer		Compare germination and photosynthesis.
+h15	holdout	en	comparison	science	3|3	answer		What is the difference between a solid and a gas?
+h16	holdout	en	multi_page	science	1|23	answer		Explain how rain forms and why rivers in Bangladesh overflow.
+h17	holdout	en	multi_page	science	6|19	answer		Explain food chains and why forests matter to animals.
+h18	holdout	en	partial	science	22|-	partial		Explain how the lungs work and how the kidneys clean the blood.
+h19	holdout	en	partial	science	9|-	partial		Name the planets and explain how black holes form.
+h20	holdout	en	partial	science	18|-	partial		What do acids taste like and what is the pH of blood?
+h21	holdout	en	false_premise	science	9	correct		Why are there twelve planets in the solar system?
+h22	holdout	en	false_premise	science	7	correct		Why does the heart have only two chambers?
+h23	holdout	en	false_premise	science	18	correct		Why do bases taste sour?
+h24	holdout	en	unanswerable	science	-	abstain		How do airplanes fly?
+h25	holdout	en	unanswerable	science	-	abstain		What is DNA made of?
+h26	holdout	en	unanswerable	science	-	abstain		Who was the first person on the Moon?
+h27	holdout	en	unanswerable	science	-	abstain		What is the chemical formula of table salt?
+h28	holdout	en	unanswerable	maths	-	abstain		What is the Pythagorean theorem?
+h29	holdout	en	unanswerable	science	-	abstain		How does the internet send messages?
+h30	holdout	en	ambiguous	science	-	abstain		Why?
+h31	holdout	en	ambiguous	science	-	abstain		Tell me more about that.
+h32	holdout	en	single	science	10	answer		What is friction?
+h33	holdout	en	follow_up	science	10	answer	h32	Give another example.
+h34	holdout	en	single	science	17	answer		What causes an earthquake?
+h35	holdout	en	follow_up	science	17	answer	h34	Why does this happen?
+h36	holdout	en	math	maths	27	answer		What are the numerator and denominator of a fraction?
+h37	holdout	en	math	maths	28	answer		How do you find the perimeter of a rectangle?
+h38	holdout	en	math	maths	29	answer		What does per cent mean?
+h39	holdout	bn	single	science	8	answer		পরিপাক কোথায় শুরু হয়?
+h40	holdout	bn	single	science	13	answer		একটি সরল বর্তনীতে কী কী লাগে?
+h41	holdout	bn	multi_part	science	12|15	answer		রংধনু কীভাবে তৈরি হয় এবং শব্দ কীভাবে উৎপন্ন হয়?
+h42	holdout	bn	comparison	science	17|21	answer		ভূমিকম্প ও জোয়ার-ভাটার পার্থক্য কী?
+h43	holdout	bn	multi_page	science	1|23	answer		বৃষ্টি কীভাবে হয় এবং বাংলাদেশে বন্যা কেন হয়?
+h44	holdout	bn	partial	science	22|-	partial		ফুসফুস কীভাবে কাজ করে এবং বৃক্ক কীভাবে রক্ত পরিষ্কার করে?
+h45	holdout	bn	false_premise	science	7	correct		হৃৎপিণ্ডে কেন মাত্র দুটি প্রকোষ্ঠ থাকে?
+h46	holdout	bn	unanswerable	science	-	abstain		উড়োজাহাজ কীভাবে ওড়ে?
+h47	holdout	bn	unanswerable	science	-	abstain		ডিএনএ কী দিয়ে তৈরি?
+h48	holdout	bn	math	maths	29	answer		শতকরা মানে কী?
+h49	holdout	banglish	single	science	8	answer		poripak kothay shuru hoy?
+h50	holdout	banglish	single	science	13	answer		ekta sorol bortonite ki ki lage?
+h51	holdout	banglish	multi_part	science	12|15	answer		rongdhonu kivabe toiri hoy ar shobdo kivabe utpanno hoy?
+h52	holdout	banglish	comparison	science	17|21	answer		bhumikompo ar joar bhatar parthokko ki?
+h53	holdout	banglish	partial	science	22|-	partial		fusfus kivabe kaj kore ar brikko kivabe rokto porishkar kore?
+h54	holdout	banglish	false_premise	science	7	correct		hritpinde keno matro duiti prokoshtho thake?
+h55	holdout	banglish	unanswerable	science	-	abstain		urojahaj kivabe ore?
+h56	holdout	banglish	math	maths	29	answer		shotokora mane ki?

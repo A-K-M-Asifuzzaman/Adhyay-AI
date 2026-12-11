@@ -1,0 +1,27 @@
+[Tail of verbose test output]
+00:40 +634 ~4: <repo>/apps/mobile/test/visual/aurora_production_test.dart: production dashboard render: learn-selected
+00:40 +635 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: production Teacher tablet-landscape
+00:40 +636 ~4: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: choose tablet
+00:40 +637 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: teacher-answer 700x450-200pct
+00:40 +638 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: expanded excerpt and localized source numbering
+00:40 +639 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: expanded excerpt and localized source numbering
+00:41 +640 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: teacher-answer tablet
+00:41 +641 ~4: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile 390-dark
+00:41 +642 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: offline failure with a retained question and retry
+00:41 +643 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-light
+00:41 +644 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 390-light
+00:41 +645 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+00:41 +646 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+00:41 +647 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+00:41 +648 ~4: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 390-light
+00:41 +649 ~4: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 320-200pct
+00:41 +650 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:42 +651 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:42 +652 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:42 +653 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:42 +654 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:42 +655 ~4: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo tablet
+00:42 +656 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: bundled source renders the original chemical equation
+00:42 +657 ~4: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: (tearDownAll)
+00:42 +657 ~4: All tests passed!
+Process exit 0

@@ -1,0 +1,137 @@
+{
+ "development": {
+  "no_answer_questions": 36,
+  "answered": 13,
+  "answered_as_correction": 11,
+  "abstained": 23,
+  "missed_corrections": [
+   {
+    "lang": "banglish",
+    "question": "chumboker duita uttor meru keno eke onno ke tane?",
+    "cited": [
+     "চুম্বক লোহা, নিকেল ও কোবাল্টের তৈরি বস্তুকে আকর্ষণ করে। প্রতিটি চুম্বকের দুটি মেরু থাকে: উত্তর মেরু ও দক্ষিণ মেরু। সমমেরু পরস্পরকে বিকর্ষণ করে, আর বিপরীত মেরু প"
+    ]
+   }
+  ],
+  "by_language": {
+   "en": "7/12 abstained",
+   "bn": "8/12 abstained",
+   "banglish": "8/12 abstained"
+  },
+  "by_category": {
+   "out_of_scope": "17/18 abstained",
+   "premise": "0/12 abstained",
+   "wrong_chapter": "6/6 abstained"
+  }
+ },
+ "holdout": {
+  "no_answer_questions": 69,
+  "answered": 42,
+  "answered_as_correction": 29,
+  "abstained": 27,
+  "missed_corrections": [
+   {
+    "lang": "en",
+    "question": "Why do acids taste bitter?",
+    "cited": [
+     "Acids taste sour; lemon juice and vinegar are acidic. Bases taste bitter and feel soapy; soap and baking soda solution are basic. Litmus paper is used to test t"
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "এসিডের স্বাদ কেন তেতো হয়?",
+    "cited": [
+     "এসিডের স্বাদ টক; লেবুর রস ও ভিনেগার এসিডধর্মী। ক্ষারের স্বাদ তেতো এবং ছুঁলে সাবানের মতো লাগে; সাবান ও খাবার সোডার দ্রবণ ক্ষারধর্মী। নিরাপদে পরীক্ষা করতে লিটমাস "
+    ]
+   },
+   {
+    "lang": "banglish",
+    "question": "acider shad keno teto hoy?",
+    "cited": [
+     "এসিডের স্বাদ টক; লেবুর রস ও ভিনেগার এসিডধর্মী। ক্ষারের স্বাদ তেতো এবং ছুঁলে সাবানের মতো লাগে; সাবান ও খাবার সোডার দ্রবণ ক্ষারধর্মী। নিরাপদে পরীক্ষা করতে লিটমাস "
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "গ্যাসের নির্দিষ্ট আকার কেন থাকে?",
+    "cited": [
+     "পদার্থ কঠিন, তরল বা বায়বীয় অবস্থায় থাকতে পারে। বরফের মতো কঠিন পদার্থের নির্দিষ্ট আকার ও আয়তন আছে, কারণ এর কণাগুলো খুব ঘন হয়ে থাকে। পানির মতো তরল পদার্থের ন"
+    ]
+   },
+   {
+    "lang": "banglish",
+    "question": "somudrer pani dine pray pachbar keno bare o kome?",
+    "cited": [
+     "চাঁদের মহাকর্ষ পৃথিবীর সমুদ্রের পানিকে টানে এবং পানি ফুলে ওঠে। পৃথিবী ঘোরার সময় উপকূলের কোনো স্থান এই ফুলে ওঠা অংশের মধ্য দিয়ে যায়, তাই দিনে প্রায় দুবার সমু"
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "মুখে লালা কেন আমিষ ভাঙে?",
+    "cited": [
+     "পরিপাক খাদ্যকে এমন ছোট অংশে ভাঙে যা দেহ শোষণ করতে পারে। এটি শুরু হয় মুখে, যেখানে দাঁত খাবার চিবায় এবং লালা শ্বেতসার ভাঙতে শুরু করে। এরপর খাদ্য অন্ননালি দিয়ে "
+    ]
+   },
+   {
+    "lang": "banglish",
+    "question": "mukhe lala keno amish bhange?",
+    "cited": [
+     "পরিপাক খাদ্যকে এমন ছোট অংশে ভাঙে যা দেহ শোষণ করতে পারে। এটি শুরু হয় মুখে, যেখানে দাঁত খাবার চিবায় এবং লালা শ্বেতসার ভাঙতে শুরু করে। এরপর খাদ্য অন্ননালি দিয়ে "
+    ]
+   },
+   {
+    "lang": "en",
+    "question": "Why is a frog a primary consumer?",
+    "cited": [
+     "A food chain shows who eats whom in nature. It begins with a producer, usually a green plant, which makes food from sunlight. A grasshopper that eats grass is a"
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "ঘর্ষণ কেন যন্ত্রাংশকে বেশিদিন টিকতে সাহায্য করে?",
+    "cited": [
+     "ঘর্ষণ এমন একটি বল যা পরস্পরের সংস্পর্শে থাকা দুটি তলের মধ্যে কাজ করে এবং গতির বিরোধিতা করে। ঘাসের উপর গড়িয়ে চলা বল ঘর্ষণের কারণে ধীরে ধীরে থেমে যায়। মসৃণ তলে"
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "চাঁদের আলো কেন জোয়ার-ভাটা ঘটায়?",
+    "cited": [
+     "চাঁদের মহাকর্ষ পৃথিবীর সমুদ্রের পানিকে টানে এবং পানি ফুলে ওঠে। পৃথিবী ঘোরার সময় উপকূলের কোনো স্থান এই ফুলে ওঠা অংশের মধ্য দিয়ে যায়, তাই দিনে প্রায় দুবার সমু"
+    ]
+   },
+   {
+    "lang": "banglish",
+    "question": "chander alo keno joar-bhata ghotay?",
+    "cited": [
+     "চাঁদের মহাকর্ষ পৃথিবীর সমুদ্রের পানিকে টানে এবং পানি ফুলে ওঠে। পৃথিবী ঘোরার সময় উপকূলের কোনো স্থান এই ফুলে ওঠা অংশের মধ্য দিয়ে যায়, তাই দিনে প্রায় দুবার সমু"
+    ]
+   },
+   {
+    "lang": "bn",
+    "question": "লাভা কেন মাটির গভীরে থেকে যায়?",
+    "cited": [
+     "পৃথিবীর গভীরে শিলা এত গরম যে তা গলে ম্যাগমায় পরিণত হয়। চাপ বেড়ে গেলে ম্যাগমা ফাটল দিয়ে উপরে উঠে ভূত্বকের একটি মুখ দিয়ে বেরিয়ে আসে। একে আগ্নেয়গিরির অগ্ন্য"
+    ]
+   },
+   {
+    "lang": "banglish",
+    "question": "lava keno matir govire theke jay?",
+    "cited": [
+     "পৃথিবীর গভীরে শিলা এত গরম যে তা গলে ম্যাগমায় পরিণত হয়। চাপ বেড়ে গেলে ম্যাগমা ফাটল দিয়ে উপরে উঠে ভূত্বকের একটি মুখ দিয়ে বেরিয়ে আসে। একে আগ্নেয়গিরির অগ্ন্য"
+    ]
+   }
+  ],
+  "by_language": {
+   "en": "9/23 abstained",
+   "bn": "8/23 abstained",
+   "banglish": "10/23 abstained"
+  },
+  "by_category": {
+   "out_of_scope": "18/18 abstained",
+   "premise": "3/45 abstained",
+   "scope": "3/3 abstained",
+   "wrong_chapter": "3/3 abstained"
+  }
+ }
+}

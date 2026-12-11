@@ -1,0 +1,211 @@
+[
+  {
+    "number": 1,
+    "id": "session-key",
+    "finding": "D03",
+    "severity": "BLOCKER",
+    "actual_failure": "Session POST has no Idempotency-Key",
+    "reproduction": "Capture POST header; server returns 422",
+    "responsible_subsystem": "Flutter adapter",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "test_missing_session_and_turn_keys"
+  },
+  {
+    "number": 2,
+    "id": "catalogue-edition",
+    "finding": "D02",
+    "severity": "BLOCKER",
+    "actual_failure": "Book discovery omits edition_id",
+    "reproduction": "GET books with grade=7/medium=bangla; 422 before edition supplied",
+    "responsible_subsystem": "Flutter catalogue context",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "test_contract_requests_match_runtime"
+  },
+  {
+    "number": 3,
+    "id": "scope-medium",
+    "finding": "D04",
+    "severity": "MAJOR",
+    "actual_failure": "English Book serializes medium bangla",
+    "reproduction": "TutorScope English book -> bangla; server 404",
+    "responsible_subsystem": "Flutter models/scope",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "test_scope_errors_remain_closed"
+  },
+  {
+    "number": 4,
+    "id": "empty-chapters",
+    "finding": "D04",
+    "severity": "MAJOR",
+    "actual_failure": "Direct Teacher serializes no chapters",
+    "reproduction": "TutorScope without chapter -> []; server 422",
+    "responsible_subsystem": "Flutter selection",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "test_scope_errors_remain_closed"
+  },
+  {
+    "number": 5,
+    "id": "scope-cache-revision",
+    "finding": "D04",
+    "severity": "MAJOR",
+    "actual_failure": "Scopes with different revisions compare equal",
+    "reproduction": "Compare two TutorScope values differing only revision_id",
+    "responsible_subsystem": "Flutter session cache",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "Flutter: revision and UID cache isolation test"
+  },
+  {
+    "number": 6,
+    "id": "citation-book_id",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating book_id still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.book_id; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 7,
+    "id": "citation-edition_id",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating edition_id still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.edition_id; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 8,
+    "id": "citation-revision_id",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating revision_id still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.revision_id; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 9,
+    "id": "citation-pdf_page_index",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating pdf_page_index still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.pdf_page_index; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 10,
+    "id": "citation-printed_page_label",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating printed_page_label still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.printed_page_label; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 11,
+    "id": "citation-source_sha256",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating source_sha256 still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.source_sha256; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 12,
+    "id": "citation-page_text_sha256",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating page_text_sha256 still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.page_text_sha256; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 13,
+    "id": "citation-source_chunk_id",
+    "finding": "D05",
+    "severity": "MAJOR",
+    "actual_failure": "Mutating source_chunk_id still yields EvidenceMatch.matched",
+    "reproduction": "Change only citation.source_chunk_id; call checkEvidence against original page",
+    "responsible_subsystem": "Flutter evidence DTO/verifier",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Server independently rejects this exact locator mutation; Flutter must retain and compare it.",
+    "resolution_test": "test_every_locator_field_is_independently_checked (server); Flutter: checkEvidence negative"
+  },
+  {
+    "number": 14,
+    "id": "pdf-error",
+    "finding": "D11",
+    "severity": "MINOR",
+    "actual_failure": "PDF 401 is mapped to client_bad_response",
+    "reproduction": "Mock bytes response with real 401 JSON envelope",
+    "responsible_subsystem": "Flutter bytes/SSE errors",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "test_error_envelopes_on_binary_and_stream_routes"
+  },
+  {
+    "number": 15,
+    "id": "pdf-hash",
+    "finding": "D06",
+    "severity": "MAJOR",
+    "actual_failure": "Dart PDF renderer accepts bytes with wrong expected digest",
+    "reproduction": "Render valid PDF under different digest key with isolated native channel",
+    "responsible_subsystem": "Flutter PDF cache; backend asset boundary",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Backend checks original bytes and checksum before delivery; client download/cache hashing is still Flutter-owned.",
+    "resolution_test": "test_source_corruption_fails_at_real_endpoints; Flutter: bytes/cache hash refusal"
+  },
+  {
+    "number": 16,
+    "id": "turn-retry",
+    "finding": "D07",
+    "severity": "MAJOR",
+    "actual_failure": "Lost SSE causes fresh turn key/new POST",
+    "reproduction": "Fail GET after accepted POST; repeat ask and compare keys",
+    "responsible_subsystem": "Flutter retry state; backend durability",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified. Backend additionally hardened commit-before-acceptance, async lock waiting and persisted event transcript validation; same-key retry/replay tested.",
+    "resolution_test": "test_concurrent_duplicate_turns; test_stream_disconnect_resume"
+  },
+  {
+    "number": 17,
+    "id": "demo-scope",
+    "finding": "D04",
+    "severity": "MAJOR",
+    "actual_failure": "Local tutor answers chapter-1 question in chapter-2 scope",
+    "reproduction": "Ask prepared photosynthesis question under second bundled chapter",
+    "responsible_subsystem": "Flutter bundled demo tutor",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "Flutter: demo scope abstention; backend test_session_scope_is_validated"
+  },
+  {
+    "number": 18,
+    "id": "upstream-retry",
+    "finding": "D08",
+    "severity": "MAJOR",
+    "actual_failure": "Try again retains failed activeBook future",
+    "reproduction": "Fail activeBook once, tap Retry; call count stays 1",
+    "responsible_subsystem": "Flutter Riverpod invalidation",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "Flutter: retry dependency/call count test"
+  },
+  {
+    "number": 19,
+    "id": "reader-scroll",
+    "finding": "D09",
+    "severity": "MAJOR",
+    "actual_failure": "Reader reuses 350px offset in new section",
+    "reproduction": "Scroll section1.2, go section1.3, observe previous offset",
+    "responsible_subsystem": "Flutter reader lifecycle",
+    "current_disposition": "Flutter correction remains open at audited ba5a442; no Flutter source changed in this phase. Canonical request and source rules committed; backend enforcement and authenticated local HTTP control verified.",
+    "resolution_test": "Flutter: section-specific offset test"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "status": "mock",
+  "request_id": "fec367e4-82a1-4cbe-90bd-9f298c0e8cb8",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "revision_id": "demo-water-r1",
+    "extraction_method": "pypdf-6.21.4-born-digital",
+    "extraction_confidence": null,
+    "representation": "structured",
+    "pdf_asset_path": "/v1/catalog/books/demo-water/source.pdf?revision_id=demo-water-r1",
+    "offset_unit": "unicode_code_points",
+    "id": "demo-r1-page-0",
+    "book_id": "demo-water",
+    "edition_id": "demo-original-2026",
+    "source_kind": "synthetic_fixture",
+    "pdf_page_index": 0,
+    "printed_page_label": "D-7",
+    "original_text": "DEMONSTRATION CONTENT\nOriginal development fixture. Not an NCTB textbook.\nEvaporation\nEvaporation changes liquid water into water vapour.\nIn this demonstration, a shallow tray holds liquid water.\nSome of the water can evaporate from the exposed surface.\nPrinted label D-7 | Revision demo-water-r1\n",
+    "text_sha256": "0a8c604087ee0e88d392127ec58119083329c039f34722060dcbad5122a6fbad",
+    "source_sha256": "c7d30a0cc0e35a4a2022883da5ef494c90efb137a5b770ada0f1f998465e442b",
+    "origin_url": null,
+    "provenance_status": "mock",
+    "attribution": null
+  }
+}

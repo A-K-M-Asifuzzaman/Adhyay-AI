@@ -1,0 +1,70 @@
+{
+ "questions": 22,
+ "modes": {
+  "explain_simply": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "definition": 23,
+    "example": 2
+   }
+  },
+  "deep_dive": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "point": 208,
+    "example": 3,
+    "definition": 2,
+    "effect": 7
+   }
+  },
+  "step_by_step": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "step": 120
+   }
+  },
+  "guide_me": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "hint": 54
+   }
+  },
+  "summarize": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "summary": 82
+   }
+  },
+  "test_me": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "question": 22
+   }
+  },
+  "correct_understanding": {
+   "turns": 22,
+   "study": 22,
+   "verified": 22,
+   "items": {
+    "verdict": 22,
+    "support": 22
+   }
+  }
+ },
+ "test_me_grading": {
+  "correct reply graded correct": 17,
+  "incorrect reply graded incorrect": 17
+ }
+}

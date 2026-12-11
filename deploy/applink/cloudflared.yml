@@ -1,0 +1,10 @@
+# Alternative edge: a named Cloudflare Tunnel (stable hostname, no open inbound port).
+# Only the callback paths are routed; everything else gets 404 at the edge. A tunnel makes
+# every request look local to the API, so never route other paths through it.
+tunnel: <tunnel-id>
+credentials-file: /etc/cloudflared/<tunnel-id>.json
+ingress:
+  - hostname: connect.example.org
+    path: ^/applink/[A-Za-z0-9_-]{24,128}/(sms/receive|sms/report|ussd/receive|subscription/notify)$
+    service: http://127.0.0.1:8100
+  - service: http_status:404

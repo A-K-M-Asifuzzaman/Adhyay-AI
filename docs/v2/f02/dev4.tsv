@@ -1,0 +1,11 @@
+split	scope	pages	category	en	bn	banglish
+dev4	science	-	premise	Why do unlike poles of two magnets push each other away?	দুটি চুম্বকের বিপরীত মেরু কেন পরস্পরকে বিকর্ষণ করে?	duti chumboker biporit meru keno porosporke bikorshon kore?
+dev4	science	-	premise	Why does the large intestine do most of the digestion?	বৃহদন্ত্র কেন বেশিরভাগ পরিপাকের কাজ করে?	brihodontro keno beshirbhag paripaker kaj kore?
+dev4	science	-	premise	Why is rubber used to make electric wires?	বৈদ্যুতিক তার তৈরিতে কেন রাবার ব্যবহার করা হয়?	boiddutik tar toirite keno rubber byabohar kora hoy?
+dev4	science	-	premise	Why do decomposers make food from sunlight?	বিয়োজকরা কেন সূর্যের আলো থেকে খাদ্য তৈরি করে?	biyojokra keno surjer alo theke khaddo toiri kore?
+dev4	science	19	concept	Why do tree roots reduce soil erosion?	গাছের মূল কেন মাটির ক্ষয় কমায়?	gacher mul keno matir khoy komay?
+dev4	science	5	concept	How does a compass show direction?	কম্পাস কীভাবে দিক নির্দেশ করে?	compass kivabe dik nirdesh kore?
+dev4	science	3	concept	Why does a solid keep a fixed shape?	কঠিন পদার্থের আকার কেন নির্দিষ্ট থাকে?	kothin podarther akar keno nirdishto thake?
+dev4	science	24	concept	How do germs spread from one person to another?	জীবাণু কীভাবে একজন থেকে আরেকজনে ছড়ায়?	jibanu kivabe ekjon theke arekjone chhoray?
+dev4	science	1	concept	What happens to water vapour high in the sky, and why?	আকাশের উঁচুতে জলীয় বাষ্পের কী হয় এবং কেন?	akasher uchute joliyo bashper ki hoy ebong keno?
+dev4	science	11	concept	Which soil holds water for a long time, and why?	কোন মাটি অনেকক্ষণ পানি ধরে রাখে এবং কেন?	kon mati onekkhon pani dhore rakhe ebong keno?

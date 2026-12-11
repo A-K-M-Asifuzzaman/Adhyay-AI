@@ -1,0 +1,1004 @@
+{
+ "totals": {
+  "chunks": 90044,
+  "tokens": 25462744,
+  "eligible_chunks": 65532,
+  "eligible_tokens": 18243003
+ },
+ "flags": [
+  [
+   "numeric_unreviewed",
+   9601
+  ],
+  [
+   "latin_digit_in_bangla_digit_book",
+   8900
+  ],
+  [
+   "mixed_digit_scripts",
+   8730
+  ],
+  [
+   "detached_numbers",
+   7075
+  ],
+  [
+   "table_values",
+   5552
+  ],
+  [
+   "equation_unreviewed",
+   4295
+  ],
+  [
+   "latin_noise_in_bangla",
+   3282
+  ],
+  [
+   "diagram_labels",
+   2538
+  ],
+  [
+   "possible_exponent_or_subscript",
+   1877
+  ],
+  [
+   "lost_superscript",
+   1876
+  ],
+  [
+   "pending_review",
+   1309
+  ],
+  [
+   "low_confidence_page",
+   1289
+  ],
+  [
+   "arabic_ocr_partial",
+   1051
+  ],
+  [
+   "lost_subscript",
+   879
+  ],
+  [
+   "source_limited",
+   537
+  ],
+  [
+   "danda_between_digits",
+   433
+  ]
+ ],
+ "sole_flag": [
+  [
+   "latin_digit_in_bangla_digit_book",
+   2401
+  ],
+  [
+   "numeric_unreviewed",
+   2098
+  ],
+  [
+   "detached_numbers",
+   1395
+  ],
+  [
+   "latin_noise_in_bangla",
+   962
+  ],
+  [
+   "table_values",
+   651
+  ],
+  [
+   "diagram_labels",
+   531
+  ],
+  [
+   "lost_subscript",
+   344
+  ],
+  [
+   "possible_exponent_or_subscript",
+   293
+  ],
+  [
+   "mixed_digit_scripts",
+   164
+  ],
+  [
+   "equation_unreviewed",
+   136
+  ],
+  [
+   "arabic_ocr_partial",
+   113
+  ],
+  [
+   "lost_superscript",
+   103
+  ],
+  [
+   "danda_between_digits",
+   21
+  ],
+  [
+   "source_limited",
+   12
+  ],
+  [
+   "low_confidence_page",
+   9
+  ]
+ ],
+ "by_category": {
+  "accounting_finance": {
+   "chunks": 3048,
+   "tokens": 873188,
+   "eligible_chunks": 1398,
+   "eligible_tokens": 360248
+  },
+  "arabic": {
+   "chunks": 1051,
+   "tokens": 257819
+  },
+  "biology": {
+   "chunks": 2390,
+   "tokens": 666792,
+   "eligible_chunks": 1387,
+   "eligible_tokens": 363111
+  },
+  "chemistry": {
+   "chunks": 2110,
+   "tokens": 598947,
+   "eligible_chunks": 810,
+   "eligible_tokens": 210073
+  },
+  "humanities": {
+   "chunks": 43556,
+   "tokens": 12248548,
+   "eligible_chunks": 36397,
+   "eligible_tokens": 10140707
+  },
+  "language": {
+   "chunks": 16631,
+   "tokens": 4783553,
+   "eligible_chunks": 14548,
+   "eligible_tokens": 4182401
+  },
+  "mathematics": {
+   "chunks": 7263,
+   "tokens": 2074978,
+   "eligible_chunks": 886,
+   "eligible_tokens": 191871
+  },
+  "pali": {
+   "chunks": 2825,
+   "tokens": 815256,
+   "eligible_chunks": 2012,
+   "eligible_tokens": 577706
+  },
+  "physics": {
+   "chunks": 2358,
+   "tokens": 653867,
+   "eligible_chunks": 1077,
+   "eligible_tokens": 266573
+  },
+  "sanskrit": {
+   "chunks": 1836,
+   "tokens": 519178,
+   "eligible_chunks": 1394,
+   "eligible_tokens": 392944
+  },
+  "science": {
+   "chunks": 6976,
+   "tokens": 1970618,
+   "eligible_chunks": 5623,
+   "eligible_tokens": 1557369
+  }
+ },
+ "per_book": {
+  "WZ2FQlnIXv7NfZW": {
+   "chunks": 534,
+   "eligible_chunks": 473,
+   "eligible_tokens": 134005
+  },
+  "Jm5nOcbFhMspLrB": {
+   "chunks": 374,
+   "eligible_chunks": 350,
+   "eligible_tokens": 101375
+  },
+  "72udd7yiI8ZE32J": {
+   "chunks": 614,
+   "eligible_chunks": 550,
+   "eligible_tokens": 155618
+  },
+  "00PDZJDuOCv9ttL": {
+   "chunks": 133,
+   "eligible_chunks": 48,
+   "eligible_tokens": 9390
+  },
+  "oqujd6cAV44N5xM": {
+   "chunks": 141,
+   "eligible_chunks": 82,
+   "eligible_tokens": 20036
+  },
+  "8DLCm943XS8vu3L": {
+   "chunks": 721,
+   "eligible_chunks": 112,
+   "eligible_tokens": 25425
+  },
+  "cki7TWa2jYikkJq": {
+   "chunks": 244,
+   "eligible_chunks": 11,
+   "eligible_tokens": 298
+  },
+  "u4g6PEmgrVjWqys": {
+   "chunks": 399,
+   "eligible_chunks": 307,
+   "eligible_tokens": 85792
+  },
+  "PeCF1b57dEbg7E4": {
+   "chunks": 105,
+   "eligible_chunks": 77,
+   "eligible_tokens": 18791
+  },
+  "lCmgQketjBzgGWD": {
+   "chunks": 398,
+   "eligible_chunks": 355,
+   "eligible_tokens": 98718
+  },
+  "ezzWktuokjxTEeO": {
+   "chunks": 106,
+   "eligible_chunks": 90,
+   "eligible_tokens": 23645
+  },
+  "5JjvBBFtHh0inIe": {
+   "chunks": 901,
+   "eligible_chunks": 786,
+   "eligible_tokens": 220666
+  },
+  "ojRXlXHmXP5JifY": {
+   "chunks": 244,
+   "eligible_chunks": 190,
+   "eligible_tokens": 47674
+  },
+  "23sSWMnOKJFgbn1": {
+   "chunks": 387,
+   "eligible_chunks": 315,
+   "eligible_tokens": 89115
+  },
+  "atmEdAMYmjg7Qum": {
+   "chunks": 116,
+   "eligible_chunks": 94,
+   "eligible_tokens": 22390
+  },
+  "jAIC3mgk2JrzDn1": {
+   "chunks": 322,
+   "eligible_chunks": 294,
+   "eligible_tokens": 83402
+  },
+  "FcUr2ntqyo3Qne2": {
+   "chunks": 98,
+   "eligible_chunks": 78,
+   "eligible_tokens": 18887
+  },
+  "J8CA97UXlVzuHtj": {
+   "chunks": 560,
+   "eligible_chunks": 509,
+   "eligible_tokens": 142176
+  },
+  "VYK8bBM8qLQkk52": {
+   "chunks": 163,
+   "eligible_chunks": 122,
+   "eligible_tokens": 31186
+  },
+  "THoU8CHhhNUz7Jr": {
+   "chunks": 609,
+   "eligible_chunks": 545,
+   "eligible_tokens": 151054
+  },
+  "D7kSGIbZ1QE5JC2": {
+   "chunks": 174,
+   "eligible_chunks": 140,
+   "eligible_tokens": 33981
+  },
+  "TaxrDKRaoajaBt2": {
+   "chunks": 266,
+   "eligible_chunks": 240,
+   "eligible_tokens": 64761
+  },
+  "KMFmJPOevUOvPFz": {
+   "chunks": 89,
+   "eligible_chunks": 69,
+   "eligible_tokens": 17142
+  },
+  "NOp6JPqoDa0OJss": {
+   "chunks": 697,
+   "eligible_chunks": 586,
+   "eligible_tokens": 172257
+  },
+  "b2wtiEC3VFT5NJp": {
+   "chunks": 216,
+   "eligible_chunks": 175,
+   "eligible_tokens": 43797
+  },
+  "O7yKFhapgVf80C2": {
+   "chunks": 517,
+   "eligible_chunks": 488,
+   "eligible_tokens": 141887
+  },
+  "V9eeVTUtw2uRFKq": {
+   "chunks": 143,
+   "eligible_chunks": 123,
+   "eligible_tokens": 33044
+  },
+  "XUn6vo03Kf4n2hR": {
+   "chunks": 684,
+   "eligible_chunks": 631,
+   "eligible_tokens": 184645
+  },
+  "qpkeRKH4Mw8Muz0": {
+   "chunks": 175,
+   "eligible_chunks": 147,
+   "eligible_tokens": 35766
+  },
+  "QPPSUTBkTNZbRkU": {
+   "chunks": 667,
+   "eligible_chunks": 611,
+   "eligible_tokens": 179843
+  },
+  "gWYNRcWAIFWvBx1": {
+   "chunks": 191,
+   "eligible_chunks": 167,
+   "eligible_tokens": 42023
+  },
+  "RpYB68BI9Vz8D24": {
+   "chunks": 139
+  },
+  "3cnILGxDh25rewK": {
+   "chunks": 193,
+   "eligible_chunks": 121,
+   "eligible_tokens": 34346
+  },
+  "UuTGj68tQ3XULvD": {
+   "chunks": 379,
+   "eligible_chunks": 332,
+   "eligible_tokens": 94731
+  },
+  "xmfxFlpYISgdzXC": {
+   "chunks": 351,
+   "eligible_chunks": 134,
+   "eligible_tokens": 33852
+  },
+  "6OfwhgP4Vhr6sox": {
+   "chunks": 471,
+   "eligible_chunks": 416,
+   "eligible_tokens": 119655
+  },
+  "VivwIJDEF5Ya80t": {
+   "chunks": 425,
+   "eligible_chunks": 407,
+   "eligible_tokens": 117256
+  },
+  "zP5FdWFMzzgLb7A": {
+   "chunks": 741,
+   "eligible_chunks": 652,
+   "eligible_tokens": 187207
+  },
+  "gL2i3wNhvieyZbQ": {
+   "chunks": 156,
+   "eligible_chunks": 79,
+   "eligible_tokens": 17673
+  },
+  "li2wmtWuUyc0qRP": {
+   "chunks": 222,
+   "eligible_chunks": 122,
+   "eligible_tokens": 29269
+  },
+  "oMoHb1etKy5MuwX": {
+   "chunks": 758,
+   "eligible_chunks": 112,
+   "eligible_tokens": 25035
+  },
+  "uO0Rvg3Aa6sHPRh": {
+   "chunks": 296,
+   "eligible_chunks": 16,
+   "eligible_tokens": 1027
+  },
+  "1d7G3kmriLA53JV": {
+   "chunks": 476,
+   "eligible_chunks": 334,
+   "eligible_tokens": 91533
+  },
+  "Vf6TexpjPZFm3PQ": {
+   "chunks": 113,
+   "eligible_chunks": 86,
+   "eligible_tokens": 21161
+  },
+  "AsEhiVkv4WoDdZO": {
+   "chunks": 790,
+   "eligible_chunks": 731,
+   "eligible_tokens": 210412
+  },
+  "WrsrSQ5PaeAE1v4": {
+   "chunks": 200,
+   "eligible_chunks": 165,
+   "eligible_tokens": 40980
+  },
+  "wwDdbxHoVkBRpPA": {
+   "chunks": 1007,
+   "eligible_chunks": 895,
+   "eligible_tokens": 258690
+  },
+  "pU1i5pWcuC3Vig9": {
+   "chunks": 267,
+   "eligible_chunks": 208,
+   "eligible_tokens": 52014
+  },
+  "MO4fQogVipZulcH": {
+   "chunks": 399,
+   "eligible_chunks": 330,
+   "eligible_tokens": 96497
+  },
+  "eDPAn8PWQHwzbKa": {
+   "chunks": 124,
+   "eligible_chunks": 92,
+   "eligible_tokens": 20838
+  },
+  "FHPs9uqDhcvbh9I": {
+   "chunks": 304,
+   "eligible_chunks": 279,
+   "eligible_tokens": 79676
+  },
+  "KLIeTTnH8IgxoBT": {
+   "chunks": 85,
+   "eligible_chunks": 67,
+   "eligible_tokens": 16147
+  },
+  "qPNzZeHVVv5eYIE": {
+   "chunks": 693,
+   "eligible_chunks": 612,
+   "eligible_tokens": 176211
+  },
+  "lE6UwoDIUQ5tx5f": {
+   "chunks": 213,
+   "eligible_chunks": 164,
+   "eligible_tokens": 38990
+  },
+  "rCEaBHcm7mx2gUA": {
+   "chunks": 856,
+   "eligible_chunks": 773,
+   "eligible_tokens": 219067
+  },
+  "W3zKviVPjAlqMVk": {
+   "chunks": 232,
+   "eligible_chunks": 192,
+   "eligible_tokens": 48974
+  },
+  "g6yDII9IsdEMS1U": {
+   "chunks": 290,
+   "eligible_chunks": 258,
+   "eligible_tokens": 72723
+  },
+  "NjieQpP9Sxw473P": {
+   "chunks": 100,
+   "eligible_chunks": 70,
+   "eligible_tokens": 15626
+  },
+  "5u3mqVAhhFSF9JC": {
+   "chunks": 743,
+   "eligible_chunks": 579,
+   "eligible_tokens": 167967
+  },
+  "bJ58VCoPuHIc1Rs": {
+   "chunks": 226,
+   "eligible_chunks": 175,
+   "eligible_tokens": 44432
+  },
+  "eVZ684ZmyNBGcaQ": {
+   "chunks": 532,
+   "eligible_chunks": 492,
+   "eligible_tokens": 144652
+  },
+  "8RDuN3B6rfgUZ4s": {
+   "chunks": 157,
+   "eligible_chunks": 138,
+   "eligible_tokens": 36009
+  },
+  "gzLkPFL6OiqlIsl": {
+   "chunks": 609,
+   "eligible_chunks": 579,
+   "eligible_tokens": 168626
+  },
+  "w8xyH2e2jE0Mbgv": {
+   "chunks": 153,
+   "eligible_chunks": 140,
+   "eligible_tokens": 35880
+  },
+  "tWxn0zZXtdc9vDc": {
+   "chunks": 714,
+   "eligible_chunks": 678,
+   "eligible_tokens": 199806
+  },
+  "tyTdD2sCyel5RZ4": {
+   "chunks": 214,
+   "eligible_chunks": 191,
+   "eligible_tokens": 49402
+  },
+  "4FMDRZQyGEPcpI7": {
+   "chunks": 110
+  },
+  "xRgmGxWxI2VLw2F": {
+   "chunks": 295,
+   "eligible_chunks": 236,
+   "eligible_tokens": 65438
+  },
+  "HjIjv0lM02ZfHv7": {
+   "chunks": 537
+  },
+  "W2EBd373JnnaWur": {
+   "chunks": 398,
+   "eligible_chunks": 282,
+   "eligible_tokens": 76484
+  },
+  "YBnK8nxVuF8YHaD": {
+   "chunks": 721,
+   "eligible_chunks": 650,
+   "eligible_tokens": 187499
+  },
+  "lsz7WPFLAZv7gmo": {
+   "chunks": 409,
+   "eligible_chunks": 381,
+   "eligible_tokens": 108698
+  },
+  "c0BButuHGZRxugA": {
+   "chunks": 724,
+   "eligible_chunks": 645,
+   "eligible_tokens": 186935
+  },
+  "gnSVZ8LoHftPSdo": {
+   "chunks": 200,
+   "eligible_chunks": 115,
+   "eligible_tokens": 26877
+  },
+  "D8FEJJlaJYtzSr8": {
+   "chunks": 270,
+   "eligible_chunks": 147,
+   "eligible_tokens": 38020
+  },
+  "h4caIbfzbyxWmNc": {
+   "chunks": 796,
+   "eligible_chunks": 146,
+   "eligible_tokens": 34056
+  },
+  "ZfnMbBttCHDze03": {
+   "chunks": 318,
+   "eligible_chunks": 20,
+   "eligible_tokens": 1459
+  },
+  "ipadnjIh0hQ7xMR": {
+   "chunks": 489,
+   "eligible_chunks": 329,
+   "eligible_tokens": 87924
+  },
+  "vCt3YubmtL750t7": {
+   "chunks": 115,
+   "eligible_chunks": 87,
+   "eligible_tokens": 20855
+  },
+  "yc5DKo4i94aicwV": {
+   "chunks": 998,
+   "eligible_chunks": 908,
+   "eligible_tokens": 263567
+  },
+  "s2AOEhjrezxgELb": {
+   "chunks": 260,
+   "eligible_chunks": 217,
+   "eligible_tokens": 55286
+  },
+  "0bOss47EGDKxsPp": {
+   "chunks": 1026,
+   "eligible_chunks": 760,
+   "eligible_tokens": 213328
+  },
+  "hWgUmIiezU5p96k": {
+   "chunks": 273,
+   "eligible_chunks": 188,
+   "eligible_tokens": 47923
+  },
+  "SeHGIgAF9wJylfZ": {
+   "chunks": 395,
+   "eligible_chunks": 304,
+   "eligible_tokens": 84530
+  },
+  "fnhJCoaOlEaFGIp": {
+   "chunks": 108,
+   "eligible_chunks": 79,
+   "eligible_tokens": 19491
+  },
+  "1yqIKwAbGVaUBMj": {
+   "chunks": 392,
+   "eligible_chunks": 351,
+   "eligible_tokens": 100283
+  },
+  "yjtAJUCwTtrcfNb": {
+   "chunks": 108,
+   "eligible_chunks": 81,
+   "eligible_tokens": 19114
+  },
+  "G8XM3DjCVIrktFz": {
+   "chunks": 750,
+   "eligible_chunks": 667,
+   "eligible_tokens": 185208
+  },
+  "8srhc7Yuy5SqegX": {
+   "chunks": 210,
+   "eligible_chunks": 155,
+   "eligible_tokens": 38131
+  },
+  "hDyguWiCdqUZhXc": {
+   "chunks": 728,
+   "eligible_chunks": 662,
+   "eligible_tokens": 186970
+  },
+  "VHzczue4xjbS7ky": {
+   "chunks": 175,
+   "eligible_chunks": 140,
+   "eligible_tokens": 35211
+  },
+  "76rDU0nVtLuMIBv": {
+   "chunks": 344,
+   "eligible_chunks": 320,
+   "eligible_tokens": 88447
+  },
+  "ATvxa8xBFFVask7": {
+   "chunks": 109,
+   "eligible_chunks": 82,
+   "eligible_tokens": 19473
+  },
+  "TbhAtkiy9TtrVTb": {
+   "chunks": 866,
+   "eligible_chunks": 689,
+   "eligible_tokens": 193994
+  },
+  "W4AszKQcbIhra2U": {
+   "chunks": 258,
+   "eligible_chunks": 208,
+   "eligible_tokens": 52178
+  },
+  "AVA2KOxQhhuspiR": {
+   "chunks": 701,
+   "eligible_chunks": 661,
+   "eligible_tokens": 188979
+  },
+  "4GBuY6sL8VhfagY": {
+   "chunks": 204,
+   "eligible_chunks": 186,
+   "eligible_tokens": 47478
+  },
+  "9aijQTcvhjXEjFr": {
+   "chunks": 706,
+   "eligible_chunks": 667,
+   "eligible_tokens": 188871
+  },
+  "ZU00ITnYMUBVn16": {
+   "chunks": 160,
+   "eligible_chunks": 148,
+   "eligible_tokens": 37426
+  },
+  "1SSLyfkUK63ieDC": {
+   "chunks": 779,
+   "eligible_chunks": 721,
+   "eligible_tokens": 210257
+  },
+  "MMeNZQhtouBqTEV": {
+   "chunks": 211,
+   "eligible_chunks": 194,
+   "eligible_tokens": 50315
+  },
+  "laWSuTFzbLZnTEy": {
+   "chunks": 208
+  },
+  "70Dyt02BVIJVVh7": {
+   "chunks": 477,
+   "eligible_chunks": 386,
+   "eligible_tokens": 110602
+  },
+  "tVQFsoeuE22iciA": {
+   "chunks": 885,
+   "eligible_chunks": 793,
+   "eligible_tokens": 228470
+  },
+  "UUMT4sbS1Wzjovk": {
+   "chunks": 428,
+   "eligible_chunks": 303,
+   "eligible_tokens": 85344
+  },
+  "bspYlB4Rwd4VFUM": {
+   "chunks": 1734,
+   "eligible_chunks": 1593,
+   "eligible_tokens": 466919
+  },
+  "DJ6TEuMohVdTuht": {
+   "chunks": 796,
+   "eligible_chunks": 729,
+   "eligible_tokens": 220842
+  },
+  "z7CNJUJAw9UuPv5": {
+   "chunks": 1281,
+   "eligible_chunks": 1196,
+   "eligible_tokens": 348701
+  },
+  "CobRtJNoc1ISrGv": {
+   "chunks": 303,
+   "eligible_chunks": 194,
+   "eligible_tokens": 43576
+  },
+  "6cNd5kYL7lbK62r": {
+   "chunks": 453,
+   "eligible_chunks": 284,
+   "eligible_tokens": 74103
+  },
+  "HwrCrAtDhb9K484": {
+   "chunks": 1546,
+   "eligible_chunks": 223,
+   "eligible_tokens": 55315
+  },
+  "xRY6S1rHN20EoMR": {
+   "chunks": 612,
+   "eligible_chunks": 34,
+   "eligible_tokens": 4089
+  },
+  "PjriLZ5LTTdrkDc": {
+   "chunks": 891,
+   "eligible_chunks": 543,
+   "eligible_tokens": 149902
+  },
+  "UF5VFOfPGxsIYFg": {
+   "chunks": 232,
+   "eligible_chunks": 147,
+   "eligible_tokens": 32790
+  },
+  "NupFtnqI21e6svU": {
+   "chunks": 1547,
+   "eligible_chunks": 1165,
+   "eligible_tokens": 326908
+  },
+  "N3ZlCv0rSQ0LqmF": {
+   "chunks": 378,
+   "eligible_chunks": 302,
+   "eligible_tokens": 72614
+  },
+  "KOdI1T0gyhPiFRz": {
+   "chunks": 1846,
+   "eligible_chunks": 960,
+   "eligible_tokens": 250048
+  },
+  "IFbKj1wuaOQgoSP": {
+   "chunks": 512,
+   "eligible_chunks": 117,
+   "eligible_tokens": 16525
+  },
+  "sDHVsdQgt7dVQzO": {
+   "chunks": 1665,
+   "eligible_chunks": 736,
+   "eligible_tokens": 201001
+  },
+  "NKhK1DeslyIovOV": {
+   "chunks": 445,
+   "eligible_chunks": 74,
+   "eligible_tokens": 9072
+  },
+  "MCyVlYL9pnrc5gy": {
+   "chunks": 1903,
+   "eligible_chunks": 1003,
+   "eligible_tokens": 269163
+  },
+  "o5DpxuZF9Pt1qjU": {
+   "chunks": 487,
+   "eligible_chunks": 384,
+   "eligible_tokens": 93948
+  },
+  "iSz6xhjfGbQnu4G": {
+   "chunks": 1398,
+   "eligible_chunks": 185,
+   "eligible_tokens": 43196
+  },
+  "OlfWblTouy8ntja": {
+   "chunks": 574,
+   "eligible_chunks": 27,
+   "eligible_tokens": 1971
+  },
+  "4KF6LH72lUYwYBB": {
+   "chunks": 1462,
+   "eligible_chunks": 914,
+   "eligible_tokens": 259219
+  },
+  "QXXoymQmD6JAeTg": {
+   "chunks": 377,
+   "eligible_chunks": 258,
+   "eligible_tokens": 61144
+  },
+  "1IRiTMSIe5NfWHt": {
+   "chunks": 1024,
+   "eligible_chunks": 744,
+   "eligible_tokens": 213538
+  },
+  "OH8lYfwTxtL6HUN": {
+   "chunks": 237,
+   "eligible_chunks": 160,
+   "eligible_tokens": 39654
+  },
+  "WlPU0WZt9GuN5mR": {
+   "chunks": 1542,
+   "eligible_chunks": 1405,
+   "eligible_tokens": 405502
+  },
+  "TAPpHdby4IcF8f6": {
+   "chunks": 428,
+   "eligible_chunks": 317,
+   "eligible_tokens": 74076
+  },
+  "aEU87jLhPFgokSM": {
+   "chunks": 1330,
+   "eligible_chunks": 1161,
+   "eligible_tokens": 335163
+  },
+  "TO8hmdbFamQk8rJ": {
+   "chunks": 346,
+   "eligible_chunks": 300,
+   "eligible_tokens": 73179
+  },
+  "SqDKm7Un96QkeFB": {
+   "chunks": 986,
+   "eligible_chunks": 920,
+   "eligible_tokens": 264017
+  },
+  "NX4KpPJ2SbVt4Sk": {
+   "chunks": 240,
+   "eligible_chunks": 222,
+   "eligible_tokens": 54914
+  },
+  "IxTLwFRfjGP6AO4": {
+   "chunks": 1371,
+   "eligible_chunks": 560,
+   "eligible_tokens": 140329
+  },
+  "QC62y2VoHFWojGF": {
+   "chunks": 378,
+   "eligible_chunks": 56,
+   "eligible_tokens": 6979
+  },
+  "hMQenv7qpYI7A9k": {
+   "chunks": 1047,
+   "eligible_chunks": 694,
+   "eligible_tokens": 198566
+  },
+  "f8CmqYoBCAHhm74": {
+   "chunks": 252,
+   "eligible_chunks": 88,
+   "eligible_tokens": 14374
+  },
+  "ZSSo3l4WrIIuMZW": {
+   "chunks": 1023,
+   "eligible_chunks": 766,
+   "eligible_tokens": 231330
+  },
+  "Izu5Ew0RPaCSQ9M": {
+   "chunks": 248,
+   "eligible_chunks": 184,
+   "eligible_tokens": 43069
+  },
+  "P4DQEn2UadaVBjS": {
+   "chunks": 1494,
+   "eligible_chunks": 1205,
+   "eligible_tokens": 352292
+  },
+  "75QERgTC2GAu4Gl": {
+   "chunks": 442,
+   "eligible_chunks": 336,
+   "eligible_tokens": 84556
+  },
+  "GegidKtMYGxrD08": {
+   "chunks": 1087,
+   "eligible_chunks": 1020,
+   "eligible_tokens": 294011
+  },
+  "3TGn89AHrS9y8xT": {
+   "chunks": 278,
+   "eligible_chunks": 239,
+   "eligible_tokens": 66220
+  },
+  "Fl8XtU8s05CV4Xp": {
+   "chunks": 1156,
+   "eligible_chunks": 1113,
+   "eligible_tokens": 329544
+  },
+  "eKjaLxyQjAIH7Oo": {
+   "chunks": 346,
+   "eligible_chunks": 304,
+   "eligible_tokens": 80911
+  },
+  "U23mxNCkIksJgdh": {
+   "chunks": 1146,
+   "eligible_chunks": 1098,
+   "eligible_tokens": 319301
+  },
+  "nbmH1AFmBBux7Wg": {
+   "chunks": 276,
+   "eligible_chunks": 257,
+   "eligible_tokens": 62899
+  },
+  "BbG1MTVu3u4ZHa8": {
+   "chunks": 675,
+   "eligible_chunks": 632,
+   "eligible_tokens": 182358
+  },
+  "AECEYMJzojt5BQd": {
+   "chunks": 171,
+   "eligible_chunks": 154,
+   "eligible_tokens": 37765
+  },
+  "beRqNxgYNDPUhUL": {
+   "chunks": 1944,
+   "eligible_chunks": 1762,
+   "eligible_tokens": 517145
+  },
+  "HDqdndokBTWP0IJ": {
+   "chunks": 495,
+   "eligible_chunks": 425,
+   "eligible_tokens": 111734
+  },
+  "kfTOv4FVmvrUlLC": {
+   "chunks": 677,
+   "eligible_chunks": 587,
+   "eligible_tokens": 167400
+  },
+  "ksKueOpbywI60sR": {
+   "chunks": 180,
+   "eligible_chunks": 136,
+   "eligible_tokens": 33505
+  },
+  "VHN7XYl6J4N6fUy": {
+   "chunks": 1799,
+   "eligible_chunks": 1679,
+   "eligible_tokens": 498905
+  },
+  "SGAdFc4XqQodUUY": {
+   "chunks": 467,
+   "eligible_chunks": 295,
+   "eligible_tokens": 77529
+  },
+  "jTHGfZtNd1cMYng": {
+   "chunks": 1045,
+   "eligible_chunks": 904,
+   "eligible_tokens": 262853
+  },
+  "6KuNXvTwWcb1GNe": {
+   "chunks": 288,
+   "eligible_chunks": 225,
+   "eligible_tokens": 54699
+  },
+  "0v8bCt3jzChsHjp": {
+   "chunks": 594
+  },
+  "ZxVzQJFjzUrdID6": {
+   "chunks": 871,
+   "eligible_chunks": 651,
+   "eligible_tokens": 182558
+  },
+  "CU1Qb8KtLq2B2nd": {
+   "chunks": 1024,
+   "eligible_chunks": 887,
+   "eligible_tokens": 254505
+  },
+  "J59kxcDvR2Op2yH": {
+   "chunks": 938,
+   "eligible_chunks": 686,
+   "eligible_tokens": 196303
+  }
+ }
+}

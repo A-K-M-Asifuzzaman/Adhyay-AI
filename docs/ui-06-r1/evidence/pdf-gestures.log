@@ -1,0 +1,12 @@
+00:00 +0: loading <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart
+00:00 +0: geometry at 100% the whole page is visible: no detail tile
+00:00 +1: geometry 2x around the centre shows the middle half of the page
+00:00 +2: geometry a page centred with margins maps to its own fractions
+00:00 +3: geometry zooming never pans beyond the page edge
+00:00 +4: buttons zoom in steps, a sharp tile is requested, Fit resets
+00:01 +5: zoom stops at 600%
+00:02 +6: zoom ticks keep the authorized base image subtree stable
+00:02 +7: a two-finger pinch zooms the page
+00:02 +8: with reduced motion a step is applied at once
+00:02 +9: controls are labelled 48dp targets; back keeps the source page
+00:03 +10: All tests passed!

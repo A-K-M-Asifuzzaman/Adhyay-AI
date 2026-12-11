@@ -1,0 +1,23 @@
+{
+ "queried": 168,
+ "hits": [
+  [
+   "PyPI",
+   "certifi",
+   "2026.7.22",
+   [
+    "GHSA-6q48-6c7w-9gw2",
+    "PYSEC-2026-4320"
+   ]
+  ],
+  [
+   "PyPI",
+   "pytest",
+   "8.4.2",
+   [
+    "GHSA-6w46-j5rx-g56g",
+    "PYSEC-2026-1845"
+   ]
+  ]
+ ]
+}

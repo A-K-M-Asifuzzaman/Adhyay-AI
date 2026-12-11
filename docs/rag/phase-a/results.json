@@ -1,0 +1,4237 @@
+{
+ "started": "2026-11-26T19:26:14+00:00",
+ "retrieval": {
+  "hash-v1": {
+   "summary": {
+    "en": {
+     "bm25": {
+      "recall@1": 0.867,
+      "recall@3": 1.0,
+      "mrr": 0.922
+     },
+     "dense": {
+      "recall@1": 0.8,
+      "recall@3": 0.933,
+      "mrr": 0.883
+     },
+     "hybrid": {
+      "recall@1": 0.867,
+      "recall@3": 1.0,
+      "mrr": 0.922
+     }
+    },
+    "bn": {
+     "bm25": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     },
+     "dense": {
+      "recall@1": 0.8,
+      "recall@3": 0.867,
+      "mrr": 0.842
+     },
+     "hybrid": {
+      "recall@1": 0.867,
+      "recall@3": 0.933,
+      "mrr": 0.911
+     }
+    },
+    "banglish": {
+     "bm25": {
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "mrr": 0.0
+     },
+     "dense": {
+      "recall@1": 0.125,
+      "recall@3": 0.125,
+      "mrr": 0.237
+     },
+     "hybrid": {
+      "recall@1": 0.125,
+      "recall@3": 0.125,
+      "mrr": 0.237
+     }
+    },
+    "dense_similarity": {
+     "positives_min": 0.0373,
+     "positives_median": 0.3323,
+     "negatives_max": 0.4371,
+     "negatives": [
+      0.3318,
+      0.4371,
+      0.266,
+      0.0863,
+      0.2076,
+      0.1019,
+      0.352
+     ]
+    }
+   },
+   "rows": [
+    {
+     "id": "en-01",
+     "kind": "en",
+     "gold": "water-cycle-en",
+     "rank_bm25": 2,
+     "rank_dense": 2,
+     "rank_hybrid": 2,
+     "coverage": 0.75,
+     "best_dense": 0.2251,
+     "top_hybrid": [
+      "digestion-en",
+      "water-cycle-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-02",
+     "kind": "en",
+     "gold": "photosynthesis-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.226,
+     "top_hybrid": [
+      "photosynthesis-en",
+      "lever-en",
+      "soil-en"
+     ]
+    },
+    {
+     "id": "en-03",
+     "kind": "en",
+     "gold": "states-of-matter-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.4935,
+     "top_hybrid": [
+      "states-of-matter-en",
+      "germination-en",
+      "lever-en"
+     ]
+    },
+    {
+     "id": "en-04",
+     "kind": "en",
+     "gold": "lever-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5987,
+     "top_hybrid": [
+      "lever-en",
+      "germination-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-05",
+     "kind": "en",
+     "gold": "magnet-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3851,
+     "top_hybrid": [
+      "magnet-en",
+      "digestion-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-06",
+     "kind": "en",
+     "gold": "food-chain-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.6163,
+     "top_hybrid": [
+      "food-chain-en",
+      "germination-en",
+      "photosynthesis-en"
+     ]
+    },
+    {
+     "id": "en-07",
+     "kind": "en",
+     "gold": "heart-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.4546,
+     "top_hybrid": [
+      "heart-en",
+      "solar-system-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-08",
+     "kind": "en",
+     "gold": "digestion-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3083,
+     "top_hybrid": [
+      "digestion-en",
+      "earthquake-en",
+      "soil-en"
+     ]
+    },
+    {
+     "id": "en-09",
+     "kind": "en",
+     "gold": "solar-system-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5594,
+     "top_hybrid": [
+      "solar-system-en",
+      "earthquake-en",
+      "water-cycle-en"
+     ]
+    },
+    {
+     "id": "en-10",
+     "kind": "en",
+     "gold": "fractions-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.301,
+     "top_hybrid": [
+      "fractions-en",
+      "soil-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-11",
+     "kind": "en",
+     "gold": "friction-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.2632,
+     "top_hybrid": [
+      "friction-en",
+      "sound-en",
+      "lever-en"
+     ]
+    },
+    {
+     "id": "en-12",
+     "kind": "en",
+     "gold": "soil-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.3439,
+     "top_hybrid": [
+      "soil-en",
+      "circuit-en",
+      "food-chain-en"
+     ]
+    },
+    {
+     "id": "en-13",
+     "kind": "en",
+     "gold": "rainbow-en",
+     "rank_bm25": 3,
+     "rank_dense": 4,
+     "rank_hybrid": 3,
+     "coverage": 0.75,
+     "best_dense": 0.3433,
+     "top_hybrid": [
+      "lever-en",
+      "friction-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-14",
+     "kind": "en",
+     "gold": "circuit-en",
+     "rank_bm25": 1,
+     "rank_dense": 2,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.4749,
+     "top_hybrid": [
+      "circuit-en",
+      "solar-system-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-15",
+     "kind": "en",
+     "gold": "germination-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.25,
+     "best_dense": 0.3569,
+     "top_hybrid": [
+      "germination-en",
+      "states-of-matter-en",
+      "lever-en"
+     ]
+    },
+    {
+     "id": "bn-01",
+     "kind": "bn",
+     "gold": "water-cycle-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.2581,
+     "top_hybrid": [
+      "water-cycle-bn",
+      "earthquake-bn",
+      "germination-bn"
+     ]
+    },
+    {
+     "id": "bn-02",
+     "kind": "bn",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3339,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "friction-bn",
+      "water-cycle-bn"
+     ]
+    },
+    {
+     "id": "bn-03",
+     "kind": "bn",
+     "gold": "states-of-matter-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.5738,
+     "top_hybrid": [
+      "states-of-matter-bn",
+      "acid-base-bn",
+      "sound-bn"
+     ]
+    },
+    {
+     "id": "bn-04",
+     "kind": "bn",
+     "gold": "magnet-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.2982,
+     "top_hybrid": [
+      "magnet-bn",
+      "friction-bn",
+      "water-cycle-bn"
+     ]
+    },
+    {
+     "id": "bn-05",
+     "kind": "bn",
+     "gold": "food-chain-bn",
+     "rank_bm25": 1,
+     "rank_dense": 10,
+     "rank_hybrid": 6,
+     "coverage": 0.0,
+     "best_dense": 0.2673,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "acid-base-bn",
+      "solar-system-bn"
+     ]
+    },
+    {
+     "id": "bn-06",
+     "kind": "bn",
+     "gold": "heart-bn",
+     "rank_bm25": 1,
+     "rank_dense": 5,
+     "rank_hybrid": 2,
+     "coverage": 0.333,
+     "best_dense": 0.1313,
+     "top_hybrid": [
+      "acid-base-bn",
+      "heart-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "bn-07",
+     "kind": "bn",
+     "gold": "digestion-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.3448,
+     "top_hybrid": [
+      "digestion-bn",
+      "germination-bn",
+      "lever-bn"
+     ]
+    },
+    {
+     "id": "bn-08",
+     "kind": "bn",
+     "gold": "solar-system-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.3323,
+     "top_hybrid": [
+      "solar-system-bn",
+      "sound-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "bn-09",
+     "kind": "bn",
+     "gold": "fractions-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.3812,
+     "top_hybrid": [
+      "fractions-bn",
+      "digestion-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-10",
+     "kind": "bn",
+     "gold": "sound-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.3629,
+     "top_hybrid": [
+      "sound-bn",
+      "circuit-bn",
+      "germination-bn"
+     ]
+    },
+    {
+     "id": "bn-11",
+     "kind": "bn",
+     "gold": "vitamin-c-bn",
+     "rank_bm25": 1,
+     "rank_dense": 3,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.2354,
+     "top_hybrid": [
+      "vitamin-c-bn",
+      "water-cycle-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-12",
+     "kind": "bn",
+     "gold": "earthquake-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3396,
+     "top_hybrid": [
+      "earthquake-bn",
+      "water-cycle-bn",
+      "lever-bn"
+     ]
+    },
+    {
+     "id": "bn-13",
+     "kind": "bn",
+     "gold": "acid-base-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.3641,
+     "top_hybrid": [
+      "acid-base-bn",
+      "rainbow-bn",
+      "photosynthesis-bn"
+     ]
+    },
+    {
+     "id": "bn-14",
+     "kind": "bn",
+     "gold": "soil-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.4322,
+     "top_hybrid": [
+      "soil-bn",
+      "germination-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bn-15",
+     "kind": "bn",
+     "gold": "friction-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.333,
+     "best_dense": 0.3112,
+     "top_hybrid": [
+      "friction-bn",
+      "magnet-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bl-01",
+     "kind": "banglish",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": null,
+     "rank_dense": 13,
+     "rank_hybrid": 13,
+     "coverage": 0.0,
+     "best_dense": 0.1874,
+     "top_hybrid": [
+      "water-cycle-bn",
+      "circuit-bn",
+      "fractions-bn"
+     ]
+    },
+    {
+     "id": "bl-02",
+     "kind": "banglish",
+     "gold": "water-cycle-bn",
+     "rank_bm25": null,
+     "rank_dense": 9,
+     "rank_hybrid": 9,
+     "coverage": 0.0,
+     "best_dense": 0.1007,
+     "top_hybrid": [
+      "lever-bn",
+      "states-of-matter-bn",
+      "food-chain-bn"
+     ]
+    },
+    {
+     "id": "bl-03",
+     "kind": "banglish",
+     "gold": "lever-bn",
+     "rank_bm25": null,
+     "rank_dense": 4,
+     "rank_hybrid": 4,
+     "coverage": 0.0,
+     "best_dense": 0.0521,
+     "top_hybrid": [
+      "digestion-bn",
+      "photosynthesis-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bl-04",
+     "kind": "banglish",
+     "gold": "heart-bn",
+     "rank_bm25": null,
+     "rank_dense": 18,
+     "rank_hybrid": 18,
+     "coverage": 0.0,
+     "best_dense": 0.1199,
+     "top_hybrid": [
+      "food-chain-bn",
+      "water-cycle-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bl-05",
+     "kind": "banglish",
+     "gold": "rainbow-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.1139,
+     "top_hybrid": [
+      "rainbow-bn",
+      "circuit-bn",
+      "fractions-bn"
+     ]
+    },
+    {
+     "id": "bl-06",
+     "kind": "banglish",
+     "gold": "circuit-bn",
+     "rank_bm25": null,
+     "rank_dense": 4,
+     "rank_hybrid": 4,
+     "coverage": 0.0,
+     "best_dense": 0.0373,
+     "top_hybrid": [
+      "soil-bn",
+      "acid-base-bn",
+      "germination-bn"
+     ]
+    },
+    {
+     "id": "bl-07",
+     "kind": "banglish",
+     "gold": "germination-bn",
+     "rank_bm25": null,
+     "rank_dense": 17,
+     "rank_hybrid": 17,
+     "coverage": 0.0,
+     "best_dense": 0.0495,
+     "top_hybrid": [
+      "magnet-bn",
+      "vitamin-c-bn",
+      "heart-bn"
+     ]
+    },
+    {
+     "id": "bl-08",
+     "kind": "banglish",
+     "gold": "acid-base-bn",
+     "rank_bm25": null,
+     "rank_dense": 11,
+     "rank_hybrid": 11,
+     "coverage": 0.0,
+     "best_dense": 0.1375,
+     "top_hybrid": [
+      "friction-bn",
+      "fractions-bn",
+      "lever-bn"
+     ]
+    },
+    {
+     "id": "neg-01",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.3318,
+     "top_hybrid": [
+      "digestion-en",
+      "earthquake-en",
+      "fractions-en"
+     ]
+    },
+    {
+     "id": "neg-02",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.4371,
+     "top_hybrid": [
+      "digestion-en",
+      "solar-system-en",
+      "water-cycle-en"
+     ]
+    },
+    {
+     "id": "neg-03",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.266,
+     "top_hybrid": [
+      "states-of-matter-en",
+      "lever-en",
+      "food-chain-en"
+     ]
+    },
+    {
+     "id": "neg-04",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0863,
+     "top_hybrid": [
+      "solar-system-bn",
+      "water-cycle-bn",
+      "rainbow-bn"
+     ]
+    },
+    {
+     "id": "neg-05",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.333,
+     "best_dense": 0.2076,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "friction-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "neg-06",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1019,
+     "top_hybrid": [
+      "sound-bn",
+      "friction-bn",
+      "magnet-bn"
+     ]
+    },
+    {
+     "id": "neg-07",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.352,
+     "top_hybrid": [
+      "lever-en",
+      "germination-en",
+      "heart-en"
+     ]
+    }
+   ]
+  },
+  "text-embedding-3-small": {
+   "summary": {
+    "en": {
+     "bm25": {
+      "recall@1": 0.867,
+      "recall@3": 1.0,
+      "mrr": 0.922
+     },
+     "dense": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     },
+     "hybrid": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     }
+    },
+    "bn": {
+     "bm25": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     },
+     "dense": {
+      "recall@1": 0.733,
+      "recall@3": 0.933,
+      "mrr": 0.843
+     },
+     "hybrid": {
+      "recall@1": 0.933,
+      "recall@3": 1.0,
+      "mrr": 0.967
+     }
+    },
+    "banglish": {
+     "bm25": {
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "mrr": 0.0
+     },
+     "dense": {
+      "recall@1": 0.125,
+      "recall@3": 0.375,
+      "mrr": 0.305
+     },
+     "hybrid": {
+      "recall@1": 0.125,
+      "recall@3": 0.375,
+      "mrr": 0.305
+     }
+    },
+    "dense_similarity": {
+     "positives_min": 0.1858,
+     "positives_median": 0.4337,
+     "negatives_max": 0.3115,
+     "negatives": [
+      0.0991,
+      0.0913,
+      0.1526,
+      0.3115,
+      0.273,
+      0.1761,
+      0.1562
+     ]
+    }
+   },
+   "rows": [
+    {
+     "id": "en-01",
+     "kind": "en",
+     "gold": "water-cycle-en",
+     "rank_bm25": 2,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.5634,
+     "top_hybrid": [
+      "water-cycle-en",
+      "digestion-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-02",
+     "kind": "en",
+     "gold": "photosynthesis-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.6459,
+     "top_hybrid": [
+      "photosynthesis-en",
+      "germination-en",
+      "soil-en"
+     ]
+    },
+    {
+     "id": "en-03",
+     "kind": "en",
+     "gold": "states-of-matter-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.5095,
+     "top_hybrid": [
+      "states-of-matter-en",
+      "germination-en",
+      "water-cycle-en"
+     ]
+    },
+    {
+     "id": "en-04",
+     "kind": "en",
+     "gold": "lever-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5779,
+     "top_hybrid": [
+      "lever-en",
+      "digestion-en",
+      "magnet-en"
+     ]
+    },
+    {
+     "id": "en-05",
+     "kind": "en",
+     "gold": "magnet-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.333,
+     "best_dense": 0.5762,
+     "top_hybrid": [
+      "magnet-en",
+      "fractions-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-06",
+     "kind": "en",
+     "gold": "food-chain-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.662,
+     "top_hybrid": [
+      "food-chain-en",
+      "digestion-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-07",
+     "kind": "en",
+     "gold": "heart-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5999,
+     "top_hybrid": [
+      "heart-en",
+      "solar-system-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-08",
+     "kind": "en",
+     "gold": "digestion-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.6178,
+     "top_hybrid": [
+      "digestion-en",
+      "earthquake-en",
+      "soil-en"
+     ]
+    },
+    {
+     "id": "en-09",
+     "kind": "en",
+     "gold": "solar-system-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5592,
+     "top_hybrid": [
+      "solar-system-en",
+      "water-cycle-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-10",
+     "kind": "en",
+     "gold": "fractions-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5377,
+     "top_hybrid": [
+      "fractions-en",
+      "water-cycle-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-11",
+     "kind": "en",
+     "gold": "friction-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.376,
+     "top_hybrid": [
+      "friction-en",
+      "lever-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-12",
+     "kind": "en",
+     "gold": "soil-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5636,
+     "top_hybrid": [
+      "soil-en",
+      "food-chain-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-13",
+     "kind": "en",
+     "gold": "rainbow-en",
+     "rank_bm25": 3,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.5525,
+     "top_hybrid": [
+      "rainbow-en",
+      "water-cycle-en",
+      "acid-base-en"
+     ]
+    },
+    {
+     "id": "en-14",
+     "kind": "en",
+     "gold": "circuit-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.4257,
+     "top_hybrid": [
+      "circuit-en",
+      "sound-en",
+      "friction-en"
+     ]
+    },
+    {
+     "id": "en-15",
+     "kind": "en",
+     "gold": "germination-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.6991,
+     "top_hybrid": [
+      "germination-en",
+      "photosynthesis-en",
+      "digestion-en"
+     ]
+    },
+    {
+     "id": "bn-01",
+     "kind": "bn",
+     "gold": "water-cycle-bn",
+     "rank_bm25": 1,
+     "rank_dense": 2,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3211,
+     "top_hybrid": [
+      "water-cycle-bn",
+      "earthquake-bn",
+      "food-chain-bn"
+     ]
+    },
+    {
+     "id": "bn-02",
+     "kind": "bn",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": 1,
+     "rank_dense": 2,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3496,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "water-cycle-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-03",
+     "kind": "bn",
+     "gold": "states-of-matter-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.5261,
+     "top_hybrid": [
+      "states-of-matter-bn",
+      "sound-bn",
+      "vitamin-c-bn"
+     ]
+    },
+    {
+     "id": "bn-04",
+     "kind": "bn",
+     "gold": "magnet-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.4337,
+     "top_hybrid": [
+      "magnet-bn",
+      "friction-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bn-05",
+     "kind": "bn",
+     "gold": "food-chain-bn",
+     "rank_bm25": 1,
+     "rank_dense": 7,
+     "rank_hybrid": 2,
+     "coverage": 0.5,
+     "best_dense": 0.3187,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "food-chain-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bn-06",
+     "kind": "bn",
+     "gold": "heart-bn",
+     "rank_bm25": 1,
+     "rank_dense": 2,
+     "rank_hybrid": 1,
+     "coverage": 0.667,
+     "best_dense": 0.302,
+     "top_hybrid": [
+      "heart-bn",
+      "lever-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bn-07",
+     "kind": "bn",
+     "gold": "digestion-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5186,
+     "top_hybrid": [
+      "digestion-bn",
+      "germination-bn",
+      "magnet-bn"
+     ]
+    },
+    {
+     "id": "bn-08",
+     "kind": "bn",
+     "gold": "solar-system-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.3751,
+     "top_hybrid": [
+      "solar-system-bn",
+      "sound-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "bn-09",
+     "kind": "bn",
+     "gold": "fractions-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.4191,
+     "top_hybrid": [
+      "fractions-bn",
+      "digestion-bn",
+      "water-cycle-bn"
+     ]
+    },
+    {
+     "id": "bn-10",
+     "kind": "bn",
+     "gold": "sound-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.3829,
+     "top_hybrid": [
+      "sound-bn",
+      "digestion-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-11",
+     "kind": "bn",
+     "gold": "vitamin-c-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.4001,
+     "top_hybrid": [
+      "vitamin-c-bn",
+      "water-cycle-bn",
+      "circuit-bn"
+     ]
+    },
+    {
+     "id": "bn-12",
+     "kind": "bn",
+     "gold": "earthquake-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.405,
+     "top_hybrid": [
+      "earthquake-bn",
+      "food-chain-bn",
+      "lever-bn"
+     ]
+    },
+    {
+     "id": "bn-13",
+     "kind": "bn",
+     "gold": "acid-base-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.4779,
+     "top_hybrid": [
+      "acid-base-bn",
+      "photosynthesis-bn",
+      "magnet-bn"
+     ]
+    },
+    {
+     "id": "bn-14",
+     "kind": "bn",
+     "gold": "soil-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5236,
+     "top_hybrid": [
+      "soil-bn",
+      "digestion-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bn-15",
+     "kind": "bn",
+     "gold": "friction-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.333,
+     "best_dense": 0.5494,
+     "top_hybrid": [
+      "friction-bn",
+      "magnet-bn",
+      "acid-base-bn"
+     ]
+    },
+    {
+     "id": "bl-01",
+     "kind": "banglish",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": null,
+     "rank_dense": 6,
+     "rank_hybrid": 6,
+     "coverage": 0.0,
+     "best_dense": 0.1858,
+     "top_hybrid": [
+      "lever-bn",
+      "sound-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bl-02",
+     "kind": "banglish",
+     "gold": "water-cycle-bn",
+     "rank_bm25": null,
+     "rank_dense": 8,
+     "rank_hybrid": 8,
+     "coverage": 0.0,
+     "best_dense": 0.2323,
+     "top_hybrid": [
+      "sound-bn",
+      "states-of-matter-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bl-03",
+     "kind": "banglish",
+     "gold": "lever-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.222,
+     "top_hybrid": [
+      "lever-bn",
+      "fractions-bn",
+      "photosynthesis-bn"
+     ]
+    },
+    {
+     "id": "bl-04",
+     "kind": "banglish",
+     "gold": "heart-bn",
+     "rank_bm25": null,
+     "rank_dense": 3,
+     "rank_hybrid": 3,
+     "coverage": 0.0,
+     "best_dense": 0.2537,
+     "top_hybrid": [
+      "states-of-matter-bn",
+      "vitamin-c-bn",
+      "heart-bn"
+     ]
+    },
+    {
+     "id": "bl-05",
+     "kind": "banglish",
+     "gold": "rainbow-bn",
+     "rank_bm25": null,
+     "rank_dense": 4,
+     "rank_hybrid": 4,
+     "coverage": 0.0,
+     "best_dense": 0.2122,
+     "top_hybrid": [
+      "earthquake-bn",
+      "fractions-bn",
+      "lever-bn"
+     ]
+    },
+    {
+     "id": "bl-06",
+     "kind": "banglish",
+     "gold": "circuit-bn",
+     "rank_bm25": null,
+     "rank_dense": 3,
+     "rank_hybrid": 3,
+     "coverage": 0.0,
+     "best_dense": 0.2079,
+     "top_hybrid": [
+      "lever-bn",
+      "earthquake-bn",
+      "circuit-bn"
+     ]
+    },
+    {
+     "id": "bl-07",
+     "kind": "banglish",
+     "gold": "germination-bn",
+     "rank_bm25": null,
+     "rank_dense": 11,
+     "rank_hybrid": 11,
+     "coverage": 0.0,
+     "best_dense": 0.2432,
+     "top_hybrid": [
+      "earthquake-bn",
+      "lever-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "bl-08",
+     "kind": "banglish",
+     "gold": "acid-base-bn",
+     "rank_bm25": null,
+     "rank_dense": 7,
+     "rank_hybrid": 7,
+     "coverage": 0.0,
+     "best_dense": 0.2361,
+     "top_hybrid": [
+      "lever-bn",
+      "soil-bn",
+      "states-of-matter-bn"
+     ]
+    },
+    {
+     "id": "neg-01",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0991,
+     "top_hybrid": [
+      "solar-system-en",
+      "earthquake-en",
+      "water-cycle-en"
+     ]
+    },
+    {
+     "id": "neg-02",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0913,
+     "top_hybrid": [
+      "water-cycle-en",
+      "digestion-en",
+      "heart-en"
+     ]
+    },
+    {
+     "id": "neg-03",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1526,
+     "top_hybrid": [
+      "circuit-en",
+      "rainbow-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "neg-04",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.3115,
+     "top_hybrid": [
+      "earthquake-bn",
+      "acid-base-bn",
+      "magnet-bn"
+     ]
+    },
+    {
+     "id": "neg-05",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.333,
+     "best_dense": 0.273,
+     "top_hybrid": [
+      "magnet-bn",
+      "acid-base-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "neg-06",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1761,
+     "top_hybrid": [
+      "fractions-bn",
+      "rainbow-bn",
+      "photosynthesis-bn"
+     ]
+    },
+    {
+     "id": "neg-07",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1562,
+     "top_hybrid": [
+      "circuit-en",
+      "lever-en",
+      "food-chain-en"
+     ]
+    }
+   ]
+  },
+  "text-embedding-3-large": {
+   "summary": {
+    "en": {
+     "bm25": {
+      "recall@1": 0.867,
+      "recall@3": 1.0,
+      "mrr": 0.922
+     },
+     "dense": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     },
+     "hybrid": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     }
+    },
+    "bn": {
+     "bm25": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+     },
+     "dense": {
+      "recall@1": 0.8,
+      "recall@3": 0.8,
+      "mrr": 0.83
+     },
+     "hybrid": {
+      "recall@1": 0.867,
+      "recall@3": 1.0,
+      "mrr": 0.922
+     }
+    },
+    "banglish": {
+     "bm25": {
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "mrr": 0.0
+     },
+     "dense": {
+      "recall@1": 0.625,
+      "recall@3": 0.625,
+      "mrr": 0.668
+     },
+     "hybrid": {
+      "recall@1": 0.625,
+      "recall@3": 0.625,
+      "mrr": 0.668
+     }
+    },
+    "dense_similarity": {
+     "positives_min": 0.2209,
+     "positives_median": 0.4629,
+     "negatives_max": 0.2266,
+     "negatives": [
+      0.0751,
+      0.0743,
+      0.1184,
+      0.1875,
+      0.2266,
+      0.1451,
+      0.0923
+     ]
+    }
+   },
+   "rows": [
+    {
+     "id": "en-01",
+     "kind": "en",
+     "gold": "water-cycle-en",
+     "rank_bm25": 2,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.5154,
+     "top_hybrid": [
+      "water-cycle-en",
+      "germination-en",
+      "digestion-en"
+     ]
+    },
+    {
+     "id": "en-02",
+     "kind": "en",
+     "gold": "photosynthesis-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.6287,
+     "top_hybrid": [
+      "photosynthesis-en",
+      "germination-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-03",
+     "kind": "en",
+     "gold": "states-of-matter-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.4766,
+     "top_hybrid": [
+      "states-of-matter-en",
+      "friction-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-04",
+     "kind": "en",
+     "gold": "lever-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5771,
+     "top_hybrid": [
+      "lever-en",
+      "digestion-en",
+      "fractions-en"
+     ]
+    },
+    {
+     "id": "en-05",
+     "kind": "en",
+     "gold": "magnet-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.333,
+     "best_dense": 0.4823,
+     "top_hybrid": [
+      "magnet-en",
+      "rainbow-en",
+      "friction-en"
+     ]
+    },
+    {
+     "id": "en-06",
+     "kind": "en",
+     "gold": "food-chain-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5963,
+     "top_hybrid": [
+      "food-chain-en",
+      "digestion-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-07",
+     "kind": "en",
+     "gold": "heart-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.5672,
+     "top_hybrid": [
+      "heart-en",
+      "digestion-en",
+      "circuit-en"
+     ]
+    },
+    {
+     "id": "en-08",
+     "kind": "en",
+     "gold": "digestion-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.632,
+     "top_hybrid": [
+      "digestion-en",
+      "soil-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-09",
+     "kind": "en",
+     "gold": "solar-system-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.4917,
+     "top_hybrid": [
+      "solar-system-en",
+      "water-cycle-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-10",
+     "kind": "en",
+     "gold": "fractions-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5836,
+     "top_hybrid": [
+      "fractions-en",
+      "rainbow-en",
+      "acid-base-en"
+     ]
+    },
+    {
+     "id": "en-11",
+     "kind": "en",
+     "gold": "friction-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.3941,
+     "top_hybrid": [
+      "friction-en",
+      "lever-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "en-12",
+     "kind": "en",
+     "gold": "soil-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5346,
+     "top_hybrid": [
+      "soil-en",
+      "food-chain-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-13",
+     "kind": "en",
+     "gold": "rainbow-en",
+     "rank_bm25": 3,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.6129,
+     "top_hybrid": [
+      "rainbow-en",
+      "water-cycle-en",
+      "germination-en"
+     ]
+    },
+    {
+     "id": "en-14",
+     "kind": "en",
+     "gold": "circuit-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.4629,
+     "top_hybrid": [
+      "circuit-en",
+      "friction-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "en-15",
+     "kind": "en",
+     "gold": "germination-en",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.6638,
+     "top_hybrid": [
+      "germination-en",
+      "photosynthesis-en",
+      "digestion-en"
+     ]
+    },
+    {
+     "id": "bn-01",
+     "kind": "bn",
+     "gold": "water-cycle-bn",
+     "rank_bm25": 1,
+     "rank_dense": 6,
+     "rank_hybrid": 3,
+     "coverage": 0.5,
+     "best_dense": 0.2511,
+     "top_hybrid": [
+      "food-chain-bn",
+      "earthquake-bn",
+      "water-cycle-bn"
+     ]
+    },
+    {
+     "id": "bn-02",
+     "kind": "bn",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3038,
+     "top_hybrid": [
+      "photosynthesis-bn",
+      "friction-bn",
+      "sound-bn"
+     ]
+    },
+    {
+     "id": "bn-03",
+     "kind": "bn",
+     "gold": "states-of-matter-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.5368,
+     "top_hybrid": [
+      "states-of-matter-bn",
+      "acid-base-bn",
+      "sound-bn"
+     ]
+    },
+    {
+     "id": "bn-04",
+     "kind": "bn",
+     "gold": "magnet-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.4374,
+     "top_hybrid": [
+      "magnet-bn",
+      "friction-bn",
+      "sound-bn"
+     ]
+    },
+    {
+     "id": "bn-05",
+     "kind": "bn",
+     "gold": "food-chain-bn",
+     "rank_bm25": 1,
+     "rank_dense": 6,
+     "rank_hybrid": 2,
+     "coverage": 0.5,
+     "best_dense": 0.2209,
+     "top_hybrid": [
+      "acid-base-bn",
+      "food-chain-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-06",
+     "kind": "bn",
+     "gold": "heart-bn",
+     "rank_bm25": 1,
+     "rank_dense": 9,
+     "rank_hybrid": 1,
+     "coverage": 0.667,
+     "best_dense": 0.3112,
+     "top_hybrid": [
+      "heart-bn",
+      "lever-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-07",
+     "kind": "bn",
+     "gold": "digestion-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.5259,
+     "top_hybrid": [
+      "digestion-bn",
+      "solar-system-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-08",
+     "kind": "bn",
+     "gold": "solar-system-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.4483,
+     "top_hybrid": [
+      "solar-system-bn",
+      "sound-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "bn-09",
+     "kind": "bn",
+     "gold": "fractions-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.8,
+     "best_dense": 0.5355,
+     "top_hybrid": [
+      "fractions-bn",
+      "rainbow-bn",
+      "circuit-bn"
+     ]
+    },
+    {
+     "id": "bn-10",
+     "kind": "bn",
+     "gold": "sound-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.75,
+     "best_dense": 0.4654,
+     "top_hybrid": [
+      "sound-bn",
+      "circuit-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bn-11",
+     "kind": "bn",
+     "gold": "vitamin-c-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.405,
+     "top_hybrid": [
+      "vitamin-c-bn",
+      "heart-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bn-12",
+     "kind": "bn",
+     "gold": "earthquake-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.5,
+     "best_dense": 0.3734,
+     "top_hybrid": [
+      "earthquake-bn",
+      "food-chain-bn",
+      "heart-bn"
+     ]
+    },
+    {
+     "id": "bn-13",
+     "kind": "bn",
+     "gold": "acid-base-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.6,
+     "best_dense": 0.4168,
+     "top_hybrid": [
+      "acid-base-bn",
+      "rainbow-bn",
+      "photosynthesis-bn"
+     ]
+    },
+    {
+     "id": "bn-14",
+     "kind": "bn",
+     "gold": "soil-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 1.0,
+     "best_dense": 0.3951,
+     "top_hybrid": [
+      "soil-bn",
+      "water-cycle-bn",
+      "germination-bn"
+     ]
+    },
+    {
+     "id": "bn-15",
+     "kind": "bn",
+     "gold": "friction-bn",
+     "rank_bm25": 1,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.333,
+     "best_dense": 0.4873,
+     "top_hybrid": [
+      "friction-bn",
+      "acid-base-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bl-01",
+     "kind": "banglish",
+     "gold": "photosynthesis-bn",
+     "rank_bm25": null,
+     "rank_dense": 13,
+     "rank_hybrid": 13,
+     "coverage": 0.0,
+     "best_dense": 0.2883,
+     "top_hybrid": [
+      "fractions-bn",
+      "sound-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "bl-02",
+     "kind": "banglish",
+     "gold": "water-cycle-bn",
+     "rank_bm25": null,
+     "rank_dense": 6,
+     "rank_hybrid": 6,
+     "coverage": 0.0,
+     "best_dense": 0.2779,
+     "top_hybrid": [
+      "digestion-bn",
+      "food-chain-bn",
+      "fractions-bn"
+     ]
+    },
+    {
+     "id": "bl-03",
+     "kind": "banglish",
+     "gold": "lever-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.2492,
+     "top_hybrid": [
+      "lever-bn",
+      "fractions-bn",
+      "magnet-bn"
+     ]
+    },
+    {
+     "id": "bl-04",
+     "kind": "banglish",
+     "gold": "heart-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.2979,
+     "top_hybrid": [
+      "heart-bn",
+      "digestion-bn",
+      "fractions-bn"
+     ]
+    },
+    {
+     "id": "bl-05",
+     "kind": "banglish",
+     "gold": "rainbow-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.2556,
+     "top_hybrid": [
+      "rainbow-bn",
+      "fractions-bn",
+      "friction-bn"
+     ]
+    },
+    {
+     "id": "bl-06",
+     "kind": "banglish",
+     "gold": "circuit-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.3091,
+     "top_hybrid": [
+      "circuit-bn",
+      "friction-bn",
+      "sound-bn"
+     ]
+    },
+    {
+     "id": "bl-07",
+     "kind": "banglish",
+     "gold": "germination-bn",
+     "rank_bm25": null,
+     "rank_dense": 10,
+     "rank_hybrid": 10,
+     "coverage": 0.0,
+     "best_dense": 0.251,
+     "top_hybrid": [
+      "fractions-bn",
+      "solar-system-bn",
+      "states-of-matter-bn"
+     ]
+    },
+    {
+     "id": "bl-08",
+     "kind": "banglish",
+     "gold": "acid-base-bn",
+     "rank_bm25": null,
+     "rank_dense": 1,
+     "rank_hybrid": 1,
+     "coverage": 0.0,
+     "best_dense": 0.3084,
+     "top_hybrid": [
+      "acid-base-bn",
+      "states-of-matter-bn",
+      "digestion-bn"
+     ]
+    },
+    {
+     "id": "neg-01",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0751,
+     "top_hybrid": [
+      "food-chain-en",
+      "solar-system-en",
+      "earthquake-en"
+     ]
+    },
+    {
+     "id": "neg-02",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0743,
+     "top_hybrid": [
+      "digestion-en",
+      "water-cycle-en",
+      "photosynthesis-en"
+     ]
+    },
+    {
+     "id": "neg-03",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1184,
+     "top_hybrid": [
+      "states-of-matter-en",
+      "germination-en",
+      "rainbow-en"
+     ]
+    },
+    {
+     "id": "neg-04",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1875,
+     "top_hybrid": [
+      "magnet-bn",
+      "friction-bn",
+      "earthquake-bn"
+     ]
+    },
+    {
+     "id": "neg-05",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.333,
+     "best_dense": 0.2266,
+     "top_hybrid": [
+      "acid-base-bn",
+      "lever-bn",
+      "solar-system-bn"
+     ]
+    },
+    {
+     "id": "neg-06",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.1451,
+     "top_hybrid": [
+      "states-of-matter-bn",
+      "acid-base-bn",
+      "soil-bn"
+     ]
+    },
+    {
+     "id": "neg-07",
+     "kind": "negative",
+     "gold": null,
+     "rank_bm25": null,
+     "rank_dense": null,
+     "rank_hybrid": null,
+     "coverage": 0.0,
+     "best_dense": 0.0923,
+     "top_hybrid": [
+      "lever-en",
+      "food-chain-en",
+      "circuit-en"
+     ]
+    }
+   ]
+  }
+ },
+ "calibrated_min_dense_small": 0.1858,
+ "calibrated_min_dense_large": 0.2492,
+ "teacher": {
+  "summary": {
+   "questions": 45,
+   "paid_calls": 40,
+   "positives": 38,
+   "answered": 33,
+   "answered_citing_gold": 33,
+   "answered_verifier_supported": 33,
+   "answered_right_language": 33,
+   "unknown_citation_labels": 0,
+   "negatives": 7,
+   "negatives_abstained": 7,
+   "by_kind": {
+    "en": {
+     "questions": 15,
+     "answered": 15,
+     "citing_gold": 15,
+     "supported": 15
+    },
+    "bn": {
+     "questions": 15,
+     "answered": 15,
+     "citing_gold": 15,
+     "supported": 15
+    },
+    "banglish": {
+     "questions": 8,
+     "answered": 3,
+     "citing_gold": 3,
+     "supported": 3
+    }
+   }
+  },
+  "rows": [
+   {
+    "id": "en-01",
+    "kind": "en",
+    "gold": "water-cycle-en",
+    "retrieved": [
+     "water-cycle-en",
+     "digestion-en",
+     "germination-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "During evaporation, some water turns into water vapour and rises into the air.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 452,
+     "output_tokens": 56,
+     "raw": {
+      "input_tokens": 452,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 56,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 508
+     }
+    }
+   },
+   {
+    "id": "en-02",
+    "kind": "en",
+    "gold": "photosynthesis-en",
+    "retrieved": [
+     "photosynthesis-en",
+     "germination-en",
+     "soil-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "Green plants make glucose in their leaves by photosynthesis. The green pigment chlorophyll captures energy from sunlight.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Using that energy, the leaf combines carbon dioxide from the air with water taken up by the roots to make glucose, a kind of sugar.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Oxygen is released into the air as a by-product.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 449,
+     "output_tokens": 119,
+     "raw": {
+      "input_tokens": 449,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 119,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 568
+     }
+    }
+   },
+   {
+    "id": "en-03",
+    "kind": "en",
+    "gold": "states-of-matter-en",
+    "retrieved": [
+     "states-of-matter-en",
+     "germination-en",
+     "water-cycle-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "A liquid has a fixed volume but takes the shape of its container because its particles are not fixed in one shape like a solid.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 473,
+     "output_tokens": 67,
+     "raw": {
+      "input_tokens": 473,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 67,
+      "output_tokens_details": {
+       "reasoning_tokens": 11
+      },
+      "total_tokens": 540
+     }
+    }
+   },
+   {
+    "id": "en-04",
+    "kind": "en",
+    "gold": "lever-en",
+    "retrieved": [
+     "lever-en",
+     "digestion-en",
+     "magnet-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "The fulcrum is the fixed point that a lever turns about.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 436,
+     "output_tokens": 54,
+     "raw": {
+      "input_tokens": 436,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 54,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 490
+     }
+    }
+   },
+   {
+    "id": "en-05",
+    "kind": "en",
+    "gold": "magnet-en",
+    "retrieved": [
+     "magnet-en",
+     "fractions-en",
+     "rainbow-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "Like poles push each other away. So two north poles will repel each other.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 481,
+     "output_tokens": 56,
+     "raw": {
+      "input_tokens": 481,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 56,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 537
+     }
+    }
+   },
+   {
+    "id": "en-06",
+    "kind": "en",
+    "gold": "food-chain-en",
+    "retrieved": [
+     "food-chain-en",
+     "digestion-en",
+     "germination-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "A secondary consumer is an animal in a food chain that eats the primary consumer. In the example, the frog is the secondary consumer because it eats the grasshopper.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 449,
+     "output_tokens": 61,
+     "raw": {
+      "input_tokens": 449,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 61,
+      "output_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 510
+     }
+    }
+   },
+   {
+    "id": "en-07",
+    "kind": "en",
+    "gold": "heart-en",
+    "retrieved": [
+     "heart-en",
+     "solar-system-en",
+     "rainbow-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "The human heart has four chambers.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "These chambers are two upper chambers called atria and two lower chambers called ventricles.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 449,
+     "output_tokens": 73,
+     "raw": {
+      "input_tokens": 449,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 73,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 522
+     }
+    }
+   },
+   {
+    "id": "en-08",
+    "kind": "en",
+    "gold": "digestion-en",
+    "retrieved": [
+     "digestion-en",
+     "earthquake-en",
+     "soil-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "Most digestion and absorption happens in the small intestine.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 441,
+     "output_tokens": 50,
+     "raw": {
+      "input_tokens": 441,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 50,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 491
+     }
+    }
+   },
+   {
+    "id": "en-09",
+    "kind": "en",
+    "gold": "solar-system-en",
+    "retrieved": [
+     "solar-system-en",
+     "water-cycle-en",
+     "earthquake-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "Mercury is the closest planet to the Sun.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 456,
+     "output_tokens": 53,
+     "raw": {
+      "input_tokens": 456,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 53,
+      "output_tokens_details": {
+       "reasoning_tokens": 13
+      },
+      "total_tokens": 509
+     }
+    }
+   },
+   {
+    "id": "en-10",
+    "kind": "en",
+    "gold": "fractions-en",
+    "retrieved": [
+     "fractions-en",
+     "water-cycle-en",
+     "rainbow-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "To add two fractions with the same denominator, add the numerators and keep the denominator.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "So, 1/5 + 2/5 = 3/5.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 503,
+     "output_tokens": 84,
+     "raw": {
+      "input_tokens": 503,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 84,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 587
+     }
+    }
+   },
+   {
+    "id": "en-11",
+    "kind": "en",
+    "gold": "friction-en",
+    "retrieved": [
+     "friction-en",
+     "lever-en",
+     "earthquake-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "We put oil on moving machine parts to reduce friction. Friction between touching surfaces can wear out machine parts and produce heat.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 456,
+     "output_tokens": 65,
+     "raw": {
+      "input_tokens": 456,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 65,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 521
+     }
+    }
+   },
+   {
+    "id": "en-12",
+    "kind": "en",
+    "gold": "soil-en",
+    "retrieved": [
+     "soil-en",
+     "food-chain-en",
+     "germination-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "Loamy soil is the best soil for most crops.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Loamy soil is a mixture of sand, silt, clay and humus, so it holds enough water and air.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 459,
+     "output_tokens": 73,
+     "raw": {
+      "input_tokens": 459,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 73,
+      "output_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 532
+     }
+    }
+   },
+   {
+    "id": "en-13",
+    "kind": "en",
+    "gold": "rainbow-en",
+    "retrieved": [
+     "rainbow-en",
+     "water-cycle-en",
+     "acid-base-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "We can see a rainbow after rain because white sunlight is a mixture of many colours, and raindrops bend each colour by a slightly different amount. This spreading of light is called dispersion.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "The dispersed light forms a band of colours, which is a rainbow. It usually appears when the sun is behind you and rain is in front of you.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 471,
+     "output_tokens": 118,
+     "raw": {
+      "input_tokens": 471,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 118,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 589
+     }
+    }
+   },
+   {
+    "id": "en-14",
+    "kind": "en",
+    "gold": "circuit-en",
+    "retrieved": [
+     "circuit-en",
+     "sound-en",
+     "friction-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "When the switch is opened, the path is broken, so no electric current flows.",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "A bulb lights only when the circuit is complete; if the circuit is not complete, the bulb goes off.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 455,
+     "output_tokens": 88,
+     "raw": {
+      "input_tokens": 455,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 88,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 543
+     }
+    }
+   },
+   {
+    "id": "en-15",
+    "kind": "en",
+    "gold": "germination-en",
+    "retrieved": [
+     "germination-en",
+     "photosynthesis-en",
+     "digestion-en"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "A seed needs water, air, and a suitable temperature to begin to grow. This is called germination.",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 440,
+     "output_tokens": 68,
+     "raw": {
+      "input_tokens": 440,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 68,
+      "output_tokens_details": {
+       "reasoning_tokens": 16
+      },
+      "total_tokens": 508
+     }
+    }
+   },
+   {
+    "id": "bn-01",
+    "kind": "bn",
+    "gold": "water-cycle-bn",
+    "retrieved": [
+     "water-cycle-bn",
+     "earthquake-bn",
+     "food-chain-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "আকাশের উঁচুতে গিয়ে জলীয় বাষ্প ঠান্ডা হয়ে আবার ছোট ছোট পানির কণায় পরিণত হয় এবং মেঘ তৈরি করে। এই পরিবর্তনকে ঘনীভবন বলে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 618,
+     "output_tokens": 90,
+     "raw": {
+      "input_tokens": 618,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 90,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 708
+     }
+    }
+   },
+   {
+    "id": "bn-02",
+    "kind": "bn",
+    "gold": "photosynthesis-bn",
+    "retrieved": [
+     "photosynthesis-bn",
+     "water-cycle-bn",
+     "friction-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "সালোকসংশ্লেষণে অক্সিজেন বাতাসে মুক্ত হয়।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 609,
+     "output_tokens": 59,
+     "raw": {
+      "input_tokens": 609,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 59,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 668
+     }
+    }
+   },
+   {
+    "id": "bn-03",
+    "kind": "bn",
+    "gold": "states-of-matter-bn",
+    "retrieved": [
+     "states-of-matter-bn",
+     "sound-bn",
+     "vitamin-c-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "বায়বীয় পদার্থের নির্দিষ্ট আকার নেই।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "বায়বীয় পদার্থের নির্দিষ্ট আয়তনও নেই।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "এটি যেকোনো জায়গায় ছড়িয়ে পড়ে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 600,
+     "output_tokens": 115,
+     "raw": {
+      "input_tokens": 600,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 115,
+      "output_tokens_details": {
+       "reasoning_tokens": 17
+      },
+      "total_tokens": 715
+     }
+    }
+   },
+   {
+    "id": "bn-04",
+    "kind": "bn",
+    "gold": "magnet-bn",
+    "retrieved": [
+     "magnet-bn",
+     "friction-bn",
+     "digestion-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "চুম্বকের বিপরীত মেরু পরস্পরকে আকর্ষণ করে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 590,
+     "output_tokens": 60,
+     "raw": {
+      "input_tokens": 590,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 60,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 650
+     }
+    }
+   },
+   {
+    "id": "bn-05",
+    "kind": "bn",
+    "gold": "food-chain-bn",
+    "retrieved": [
+     "photosynthesis-bn",
+     "food-chain-bn",
+     "acid-base-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "ব্যাকটেরিয়া ও ছত্রাকের মতো জীবদের বিয়োজক বলে।",
+      "evidence": [
+       "E2"
+      ]
+     },
+     {
+      "text": "জীব মারা গেলে বিয়োজক সেগুলো পচিয়ে মাটিতে পুষ্টি ফিরিয়ে দেয়।",
+      "evidence": [
+       "E2"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 607,
+     "output_tokens": 97,
+     "raw": {
+      "input_tokens": 607,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 97,
+      "output_tokens_details": {
+       "reasoning_tokens": 13
+      },
+      "total_tokens": 704
+     }
+    }
+   },
+   {
+    "id": "bn-06",
+    "kind": "bn",
+    "gold": "heart-bn",
+    "retrieved": [
+     "heart-bn",
+     "lever-bn",
+     "acid-base-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "ধমনি হৃৎপিণ্ড থেকে রক্ত বাইরে নিয়ে যায়।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "শিরা রক্তকে হৃৎপিণ্ডে ফিরিয়ে আনে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 604,
+     "output_tokens": 92,
+     "raw": {
+      "input_tokens": 604,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 92,
+      "output_tokens_details": {
+       "reasoning_tokens": 17
+      },
+      "total_tokens": 696
+     }
+    }
+   },
+   {
+    "id": "bn-07",
+    "kind": "bn",
+    "gold": "digestion-bn",
+    "retrieved": [
+     "digestion-bn",
+     "germination-bn",
+     "magnet-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "বৃহদন্ত্র অবশিষ্ট অংশ থেকে পানি শোষণ করে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 573,
+     "output_tokens": 56,
+     "raw": {
+      "input_tokens": 573,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 56,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 629
+     }
+    }
+   },
+   {
+    "id": "bn-08",
+    "kind": "bn",
+    "gold": "solar-system-bn",
+    "retrieved": [
+     "solar-system-bn",
+     "sound-bn",
+     "soil-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "সৌরজগতের সবচেয়ে বড় গ্রহ হলো বৃহস্পতি।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 580,
+     "output_tokens": 58,
+     "raw": {
+      "input_tokens": 580,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 58,
+      "output_tokens_details": {
+       "reasoning_tokens": 11
+      },
+      "total_tokens": 638
+     }
+    }
+   },
+   {
+    "id": "bn-09",
+    "kind": "bn",
+    "gold": "fractions-bn",
+    "retrieved": [
+     "fractions-bn",
+     "digestion-bn",
+     "water-cycle-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "হর ভিন্ন হলে আগে দুটি ভগ্নাংশকে সাধারণ হরে প্রকাশ করতে হয়।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "তারপর একই হরের ভগ্নাংশগুলোর লব দুটি যোগ করতে হয়, আর হর একই থাকে।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "উদাহরণ: ১/২ + ১/৪ = ২/৪ + ১/৪ = ৩/৪।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 583,
+     "output_tokens": 141,
+     "raw": {
+      "input_tokens": 583,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 141,
+      "output_tokens_details": {
+       "reasoning_tokens": 19
+      },
+      "total_tokens": 724
+     }
+    }
+   },
+   {
+    "id": "bn-10",
+    "kind": "bn",
+    "gold": "sound-bn",
+    "retrieved": [
+     "sound-bn",
+     "digestion-bn",
+     "friction-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "শব্দ চলার জন্য বাতাস, পানি বা কঠিন পদার্থের মতো মাধ্যম দরকার।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "শব্দ শূন্যস্থানের মধ্য দিয়ে চলতে পারে না, কারণ সেখানে কোনো মাধ্যম নেই।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 562,
+     "output_tokens": 91,
+     "raw": {
+      "input_tokens": 562,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 91,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 653
+     }
+    }
+   },
+   {
+    "id": "bn-11",
+    "kind": "bn",
+    "gold": "vitamin-c-bn",
+    "retrieved": [
+     "vitamin-c-bn",
+     "water-cycle-bn",
+     "circuit-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "দীর্ঘদিন ভিটামিন সি-র অভাবে স্কার্ভি রোগ হয়।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 606,
+     "output_tokens": 63,
+     "raw": {
+      "input_tokens": 606,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 63,
+      "output_tokens_details": {
+       "reasoning_tokens": 11
+      },
+      "total_tokens": 669
+     }
+    }
+   },
+   {
+    "id": "bn-12",
+    "kind": "bn",
+    "gold": "earthquake-bn",
+    "retrieved": [
+     "earthquake-bn",
+     "food-chain-bn",
+     "lever-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "যেখানে শিলা ভাঙে তার ঠিক উপরে ভূপৃষ্ঠের বিন্দুকে উপকেন্দ্র বলে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 592,
+     "output_tokens": 65,
+     "raw": {
+      "input_tokens": 592,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 65,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 657
+     }
+    }
+   },
+   {
+    "id": "bn-13",
+    "kind": "bn",
+    "gold": "acid-base-bn",
+    "retrieved": [
+     "acid-base-bn",
+     "photosynthesis-bn",
+     "magnet-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "এসিড নীল লিটমাসকে লাল করে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 611,
+     "output_tokens": 60,
+     "raw": {
+      "input_tokens": 611,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 60,
+      "output_tokens_details": {
+       "reasoning_tokens": 16
+      },
+      "total_tokens": 671
+     }
+    }
+   },
+   {
+    "id": "bn-14",
+    "kind": "bn",
+    "gold": "soil-bn",
+    "retrieved": [
+     "soil-bn",
+     "digestion-bn",
+     "acid-base-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "এঁটেল মাটির কণা খুব সূক্ষ্ম।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "তাই এঁটেল মাটি অনেকক্ষণ পানি ধরে রাখে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 603,
+     "output_tokens": 80,
+     "raw": {
+      "input_tokens": 603,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 80,
+      "output_tokens_details": {
+       "reasoning_tokens": 10
+      },
+      "total_tokens": 683
+     }
+    }
+   },
+   {
+    "id": "bn-15",
+    "kind": "bn",
+    "gold": "friction-bn",
+    "retrieved": [
+     "friction-bn",
+     "magnet-bn",
+     "acid-base-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "ঘর্ষণ পরস্পরের সংস্পর্শে থাকা দুটি তলের মধ্যে কাজ করে এবং গতির বিরোধিতা করে।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "ঘর্ষণের জন্য আমরা পিছলে না পড়ে হাঁটতে পারি।",
+      "evidence": [
+       "E1"
+      ]
+     },
+     {
+      "text": "ঘর্ষণ ব্রেককে সাইকেল থামাতে সাহায্য করে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 613,
+     "output_tokens": 125,
+     "raw": {
+      "input_tokens": 613,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 125,
+      "output_tokens_details": {
+       "reasoning_tokens": 17
+      },
+      "total_tokens": 738
+     }
+    }
+   },
+   {
+    "id": "bl-01",
+    "kind": "banglish",
+    "gold": "photosynthesis-bn",
+    "retrieved": [
+     "lever-bn",
+     "sound-bn",
+     "digestion-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 542,
+     "output_tokens": 62,
+     "raw": {
+      "input_tokens": 542,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 62,
+      "output_tokens_details": {
+       "reasoning_tokens": 42
+      },
+      "total_tokens": 604
+     }
+    }
+   },
+   {
+    "id": "bl-02",
+    "kind": "banglish",
+    "gold": "water-cycle-bn",
+    "retrieved": [
+     "sound-bn",
+     "states-of-matter-bn",
+     "digestion-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 578,
+     "output_tokens": 67,
+     "raw": {
+      "input_tokens": 578,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 67,
+      "output_tokens_details": {
+       "reasoning_tokens": 47
+      },
+      "total_tokens": 645
+     }
+    }
+   },
+   {
+    "id": "bl-03",
+    "kind": "banglish",
+    "gold": "lever-bn",
+    "retrieved": [
+     "lever-bn",
+     "fractions-bn",
+     "photosynthesis-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "আলম্ব হলো লিভারের সেই স্থির বিন্দু, যার চারদিকে লিভার ঘোরে।",
+      "evidence": [
+       "E1"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 562,
+     "output_tokens": 72,
+     "raw": {
+      "input_tokens": 562,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 72,
+      "output_tokens_details": {
+       "reasoning_tokens": 17
+      },
+      "total_tokens": 634
+     }
+    }
+   },
+   {
+    "id": "bl-04",
+    "kind": "banglish",
+    "gold": "heart-bn",
+    "retrieved": [
+     "states-of-matter-bn",
+     "vitamin-c-bn",
+     "heart-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে।",
+      "evidence": [
+       "E3"
+      ]
+     },
+     {
+      "text": "উপরের দুটিকে অলিন্দ এবং নিচের দুটিকে নিলয় বলে।",
+      "evidence": [
+       "E3"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 626,
+     "output_tokens": 92,
+     "raw": {
+      "input_tokens": 626,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 92,
+      "output_tokens_details": {
+       "reasoning_tokens": 18
+      },
+      "total_tokens": 718
+     }
+    }
+   },
+   {
+    "id": "bl-05",
+    "kind": "banglish",
+    "gold": "rainbow-bn",
+    "retrieved": [
+     "earthquake-bn",
+     "fractions-bn",
+     "lever-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 577,
+     "output_tokens": 48,
+     "raw": {
+      "input_tokens": 577,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 48,
+      "output_tokens_details": {
+       "reasoning_tokens": 28
+      },
+      "total_tokens": 625
+     }
+    }
+   },
+   {
+    "id": "bl-06",
+    "kind": "banglish",
+    "gold": "circuit-bn",
+    "retrieved": [
+     "lever-bn",
+     "earthquake-bn",
+     "circuit-bn"
+    ],
+    "outcome": "answered",
+    "paid": true,
+    "claims": [
+     {
+      "text": "সুইচ খোলা বা বন্ধ না থাকলে বর্তনী সম্পূর্ণ থাকে না, তাই বিদ্যুৎ প্রবাহিত হয় না।",
+      "evidence": [
+       "E3"
+      ]
+     },
+     {
+      "text": "বিদ্যুৎ প্রবাহিত না হলে বাল্ব জ্বলে না।",
+      "evidence": [
+       "E3"
+      ]
+     }
+    ],
+    "cites_gold": true,
+    "unknown_labels": [],
+    "supported": true,
+    "language_ok": true,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 585,
+     "output_tokens": 84,
+     "raw": {
+      "input_tokens": 585,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 84,
+      "output_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 669
+     }
+    }
+   },
+   {
+    "id": "bl-07",
+    "kind": "banglish",
+    "gold": "germination-bn",
+    "retrieved": [
+     "earthquake-bn",
+     "lever-bn",
+     "soil-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 596,
+     "output_tokens": 76,
+     "raw": {
+      "input_tokens": 596,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 76,
+      "output_tokens_details": {
+       "reasoning_tokens": 56
+      },
+      "total_tokens": 672
+     }
+    }
+   },
+   {
+    "id": "bl-08",
+    "kind": "banglish",
+    "gold": "acid-base-bn",
+    "retrieved": [
+     "lever-bn",
+     "soil-bn",
+     "states-of-matter-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 603,
+     "output_tokens": 50,
+     "raw": {
+      "input_tokens": 603,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 50,
+      "output_tokens_details": {
+       "reasoning_tokens": 30
+      },
+      "total_tokens": 653
+     }
+    }
+   },
+   {
+    "id": "neg-01",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [],
+    "outcome": "abstained_by_retrieval",
+    "paid": false
+   },
+   {
+    "id": "neg-02",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [],
+    "outcome": "abstained_by_retrieval",
+    "paid": false
+   },
+   {
+    "id": "neg-03",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [],
+    "outcome": "abstained_by_retrieval",
+    "paid": false
+   },
+   {
+    "id": "neg-04",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [
+     "earthquake-bn",
+     "acid-base-bn",
+     "magnet-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 612,
+     "output_tokens": 35,
+     "raw": {
+      "input_tokens": 612,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 35,
+      "output_tokens_details": {
+       "reasoning_tokens": 15
+      },
+      "total_tokens": 647
+     }
+    }
+   },
+   {
+    "id": "neg-05",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [
+     "magnet-bn",
+     "acid-base-bn",
+     "friction-bn"
+    ],
+    "outcome": "abstained_by_model",
+    "paid": true,
+    "claims": [],
+    "cites_gold": false,
+    "unknown_labels": [],
+    "supported": false,
+    "language_ok": null,
+    "usage": {
+     "provider": "openai",
+     "model": "gpt-5.4-mini",
+     "input_tokens": 612,
+     "output_tokens": 39,
+     "raw": {
+      "input_tokens": 612,
+      "input_tokens_details": {
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+       },
+       "cached_tokens": 0
+      },
+      "output_tokens": 39,
+      "output_tokens_details": {
+       "reasoning_tokens": 19
+      },
+      "total_tokens": 651
+     }
+    }
+   },
+   {
+    "id": "neg-06",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [],
+    "outcome": "abstained_by_retrieval",
+    "paid": false
+   },
+   {
+    "id": "neg-07",
+    "kind": "negative",
+    "gold": null,
+    "retrieved": [],
+    "outcome": "abstained_by_retrieval",
+    "paid": false
+   }
+  ]
+ },
+ "calls_this_run": {
+  "count": 0,
+  "ok": 0,
+  "by_model": {}
+ },
+ "calls_all_runs": {
+  "count": 132,
+  "statuses": {
+   "ok": 132
+  }
+ }
+}

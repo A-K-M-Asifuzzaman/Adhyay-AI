@@ -1,0 +1,276 @@
+{
+  "checkpoint": "ios-final",
+  "checkpoints_started": [
+    "launch-auth",
+    "dashboard",
+    "catalogue",
+    "primary-navigation",
+    "reader-open-scroll",
+    "chapter-and-paper",
+    "teacher-submit-stream",
+    "teacher-evidence",
+    "practice-navigation",
+    "submission-result-analytics",
+    "appearance",
+    "pdf",
+    "pdf-return"
+  ],
+  "exit_code": 1,
+  "frame_samples": [
+    {
+      "frames": 2303,
+      "over_budget": 9,
+      "raster_ms": {
+        "mean": 4.263075119409465,
+        "p50": 4.359,
+        "p95": 5.813,
+        "p99": 6.61
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 514211840,
+      "step": "launch-auth",
+      "ui_ms": {
+        "mean": 2.2564455058619193,
+        "p50": 1.966,
+        "p95": 2.689,
+        "p99": 3.614
+      }
+    },
+    {
+      "frames": 14,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 2.5826428571428575,
+        "p50": 2.162,
+        "p95": 3.737,
+        "p99": 3.737
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 537509888,
+      "step": "dashboard",
+      "ui_ms": {
+        "mean": 3.2767142857142857,
+        "p50": 1.115,
+        "p95": 28.125,
+        "p99": 28.125
+      }
+    },
+    {
+      "frames": 44,
+      "over_budget": 4,
+      "raster_ms": {
+        "mean": 2.445068181818182,
+        "p50": 2.233,
+        "p95": 4.332,
+        "p99": 5.578
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 613220352,
+      "step": "catalogue",
+      "ui_ms": {
+        "mean": 5.390681818181818,
+        "p50": 1.749,
+        "p95": 19.437,
+        "p99": 68.724
+      }
+    },
+    {
+      "frames": 150,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 3.80492,
+        "p50": 3.878,
+        "p95": 5.178,
+        "p99": 5.857
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 628129792,
+      "step": "primary-navigation",
+      "ui_ms": {
+        "mean": 2.9733400000000003,
+        "p50": 2.284,
+        "p95": 4.655,
+        "p99": 39.325
+      }
+    },
+    {
+      "frames": 64,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 0.90640625,
+        "p50": 0.874,
+        "p95": 1.27,
+        "p99": 2.426
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 632881152,
+      "step": "reader-open-scroll",
+      "ui_ms": {
+        "mean": 1.719703125,
+        "p50": 1.143,
+        "p95": 3.675,
+        "p99": 26.591
+      }
+    },
+    {
+      "frames": 60,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 0.9367166666666666,
+        "p50": 0.816,
+        "p95": 1.486,
+        "p99": 1.693
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 646135808,
+      "step": "chapter-and-paper",
+      "ui_ms": {
+        "mean": 4.137816666666667,
+        "p50": 1.431,
+        "p95": 15.692,
+        "p99": 34.178
+      }
+    },
+    {
+      "frames": 23,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 3.241086956521739,
+        "p50": 2.959,
+        "p95": 4.993,
+        "p99": 5.738
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 643055616,
+      "step": "teacher-submit-stream",
+      "ui_ms": {
+        "mean": 9.112608695652174,
+        "p50": 8.712,
+        "p95": 24.198,
+        "p99": 33.539
+      }
+    },
+    {
+      "frames": 34,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 2.5863823529411767,
+        "p50": 2.588,
+        "p95": 4.374,
+        "p99": 5.596
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 654180352,
+      "step": "teacher-evidence",
+      "ui_ms": {
+        "mean": 2.7128823529411767,
+        "p50": 1.26,
+        "p95": 11.592,
+        "p99": 17.263
+      }
+    },
+    {
+      "frames": 60,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 3.3106166666666668,
+        "p50": 3.173,
+        "p95": 4.147,
+        "p99": 5.944
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 657342464,
+      "step": "practice-navigation",
+      "ui_ms": {
+        "mean": 3.8011500000000003,
+        "p50": 1.272,
+        "p95": 18.22,
+        "p99": 31.923
+      }
+    },
+    {
+      "frames": 42,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 3.430547619047619,
+        "p50": 3.269,
+        "p95": 6.197,
+        "p99": 6.262
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 662142976,
+      "step": "submission-result-analytics",
+      "ui_ms": {
+        "mean": 6.291642857142857,
+        "p50": 1.028,
+        "p95": 29.557,
+        "p99": 70.147
+      }
+    },
+    {
+      "frames": 76,
+      "over_budget": 10,
+      "raster_ms": {
+        "mean": 2.0446842105263157,
+        "p50": 1.084,
+        "p95": 8.268,
+        "p99": 8.812
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 680214528,
+      "step": "appearance",
+      "ui_ms": {
+        "mean": 8.314552631578946,
+        "p50": 2.669,
+        "p95": 59.86,
+        "p99": 88.133
+      }
+    },
+    {
+      "frames": 25,
+      "over_budget": 3,
+      "raster_ms": {
+        "mean": 0.93644,
+        "p50": 0.84,
+        "p95": 1.653,
+        "p99": 2.194
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 682426368,
+      "step": "pdf",
+      "ui_ms": {
+        "mean": 5.584239999999999,
+        "p50": 3.931,
+        "p95": 23.653,
+        "p99": 26.77
+      }
+    },
+    {
+      "frames": 14,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 0.855,
+        "p50": 0.809,
+        "p95": 1.079,
+        "p99": 1.079
+      },
+      "refresh_reported_hz": 60.0,
+      "rss_bytes_after_step": 682655744,
+      "step": "pdf-return",
+      "ui_ms": {
+        "mean": 5.1025,
+        "p50": 4.414,
+        "p95": 20.986,
+        "p99": 20.986
+      }
+    }
+  ],
+  "framework_error_checkpoints": [
+    "catalogue"
+  ],
+  "observed_tutor_partial_updates": 1,
+  "riverpod_build_assertion": true,
+  "runtime": "iOS 26.5, iPhone 17 simulator, Flutter debug",
+  "settled_idle_frames_in_two_seconds": 0,
+  "source_commit": "d3e61f1f364fdbfc5714602b3ba3e4e44ca1534c"
+}

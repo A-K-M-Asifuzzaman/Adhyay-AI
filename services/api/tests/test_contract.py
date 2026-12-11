@@ -208,11 +208,10 @@ def test_formative_mock_scoring_is_persisted_once_and_scoped(client, option, sco
     assert client.post(path, json=body, headers=headers(key="another-key")).status_code == 409
     assert client.get(f"/v1/attempts/{aid}/result", headers=headers("b")).status_code == 404
     mastery = client.get("/v1/learning/mastery", headers=headers()).json()["data"]["items"][0]
-    assert mastery["evidence_status"] == "mock"
-    assert mastery["observed_attempts"] == 1 and mastery["estimate"] == (1 + score) / 3
-    assert mastery["evidence_attempt_ids"] == [aid]
+    assert mastery["observed_answers"] == 1 and mastery["correct_answers"] == score
+    assert mastery["label"] == "insufficient_data"  # one answer is never a verdict
     other = client.get("/v1/learning/mastery", headers=headers("b")).json()["data"]["items"][0]
-    assert other["estimate"] is None and other["evidence_status"] == "no_evidence"
+    assert other["observed_answers"] == 0
 
 
 def test_bad_option_does_not_score(client):
@@ -264,3 +263,20 @@ def test_semantic_schema_guards():
 def test_unknown_scope_does_not_produce_fake_curriculum(client):
     body = {**REQUESTS["createSession"], "scope": {**SCOPE, "book_id": "invented-nctb-book"}}
     assert client.post("/v1/tutor/sessions", json=body, headers=headers()).status_code == 404
+
+
+def test_contract_documents_cite_only_existing_artifacts():
+    """F08: the integration contract once cited a nonexistent contracts/openapi.json."""
+    import re
+
+    for doc in ("contracts/INTEGRATION-CONTRACT.md", "contracts/README.md"):
+        text = (ROOT / doc).read_text()
+        for cited in re.findall(r"`(contracts/[\w./-]+)`", text):
+            assert (ROOT / cited).exists(), f"{doc} cites missing {cited}"
+
+
+def test_er_diagram_document_matches_the_models():
+    from contracts.er_diagram import diagram
+
+    text = (ROOT / "docs/data-model.md").read_text()
+    assert "```mermaid\n" + diagram() + "\n```" in text

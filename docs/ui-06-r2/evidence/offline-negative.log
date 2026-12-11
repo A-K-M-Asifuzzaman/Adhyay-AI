@@ -1,0 +1,27 @@
+00:00 +0: loading /private/tmp/adhyay-ui06r1.6n5o5ZzA/ui05/apps/mobile/test/security/offline_scan_lifetime_test.dart
+00:00 +0: offline inventory survives atomic publication of rights.json.part
+00:00 +0 -1: offline inventory survives atomic publication of rights.json.part [E]
+  PathNotFoundException: Cannot retrieve modification time, path = '/var/folders/gb/jr8j60jj3wngw7vjh6g_kg_m0000gn/T/offline-scan-XgqgNj/rights.json.part' (OS Error: No such file or directory, errno = 2)
+  dart:io                                                  _File.lastModified
+  package:adhyay/core/content/offline_library.dart 300:36  OfflineLibrary.entries
+  ===== asynchronous gap ===========================
+  dart:async                                               _CustomZone.registerUnaryCallback
+  package:adhyay/core/content/offline_library.dart 284:10  OfflineLibrary.entries
+  test/security/offline_scan_lifetime_test.dart 59:28      main.<fn>
+
+00:00 +0 -1: offline inventory survives atomic publication of demo@rev.older.part
+00:00 +0 -2: offline inventory survives atomic publication of demo@rev.older.part [E]
+  PathNotFoundException: Cannot retrieve modification time, path = '/var/folders/gb/jr8j60jj3wngw7vjh6g_kg_m0000gn/T/offline-scan-V5wqZ0/demo@rev.older.part' (OS Error: No such file or directory, errno = 2)
+  dart:io                                                  _File.lastModified
+  package:adhyay/core/content/offline_library.dart 300:36  OfflineLibrary.entries
+  ===== asynchronous gap ===========================
+  dart:async                                               _CustomZone.registerUnaryCallback
+  package:adhyay/core/content/offline_library.dart 284:10  OfflineLibrary.entries
+  test/security/offline_scan_lifetime_test.dart 59:28      main.<fn>
+
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  /private/tmp/adhyay-ui06r1.6n5o5ZzA/ui05/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of demo@rev.older.part
+  /private/tmp/adhyay-ui06r1.6n5o5ZzA/ui05/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of rights.json.part
+Process exit 1

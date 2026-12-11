@@ -1,0 +1,518 @@
+{
+ "about": "OCR configuration comparison against reference transcriptions of 6 NCTB page regions (2,062 characters, 24 digits). Reference text is NCTB content and stays outside the repository (nctb-data/ocr-gt/ground-truth.json); transcribed manually from 200-dpi renders and checked against the images - a person should re-check before treating it as gold.",
+ "samples": {
+  "S1": {
+   "token": "wwDdbxHoVkBRpPA",
+   "pdf_page_index": 30,
+   "box": [
+    0.154,
+    0.1713,
+    0.705,
+    0.3392
+   ],
+   "what": "Class 7 Science (Bangla): prose beside a figure",
+   "reference_chars": 413
+  },
+  "S2": {
+   "token": "h4caIbfzbyxWmNc",
+   "pdf_page_index": 40,
+   "box": [
+    0.1515,
+    0.1641,
+    0.8545,
+    0.2364
+   ],
+   "what": "Class 8 Mathematics (Bangla): example with Bangla numerals",
+   "reference_chars": 136
+  },
+  "S3": {
+   "token": "sDHVsdQgt7dVQzO",
+   "pdf_page_index": 69,
+   "box": [
+    0.1345,
+    0.2353,
+    0.9034,
+    0.3905
+   ],
+   "what": "Classes 9-10 Chemistry (Bangla): Latin digits and English terms",
+   "reference_chars": 353
+  },
+  "S4": {
+   "token": "6OfwhgP4Vhr6sox",
+   "pdf_page_index": 88,
+   "box": [
+    0.1202,
+    0.8129,
+    0.8879,
+    0.9371
+   ],
+   "what": "Class 7 Saptabarna (Bangla literature)",
+   "reference_chars": 352
+  },
+  "S5": {
+   "token": "TbhAtkiy9TtrVTb",
+   "pdf_page_index": 43,
+   "box": [
+    0.1765,
+    0.3691,
+    0.8647,
+    0.5123
+   ],
+   "what": "Class 8 Islam Shikkha (Bangla)",
+   "reference_chars": 426
+  },
+  "S6": {
+   "token": "AsEhiVkv4WoDdZO",
+   "pdf_page_index": 30,
+   "box": [
+    0.1466,
+    0.1605,
+    0.8552,
+    0.265
+   ],
+   "what": "Class 7 Bangladesh and Global Studies (Bangla)",
+   "reference_chars": 382
+  }
+ },
+ "summary": {
+  "ben+eng 300 (current)": {
+   "cer": 0.0641,
+   "wer": 0.1577,
+   "digit_error_rate": 0.2917
+  },
+  "ben 300": {
+   "cer": 0.0529,
+   "wer": 0.131,
+   "digit_error_rate": 0.4167
+  },
+  "ben+eng 400": {
+   "cer": 0.1253,
+   "wer": 0.1994,
+   "digit_error_rate": 0.2083
+  },
+  "ben 400": {
+   "cer": 0.1039,
+   "wer": 0.1756,
+   "digit_error_rate": 0.4583
+  },
+  "ben 300 binarized": {
+   "cer": 0.0539,
+   "wer": 0.122,
+   "digit_error_rate": 0.5
+  },
+  "ben+eng 300 + danda fix": {
+   "cer": 0.0563,
+   "wer": 0.1101,
+   "digit_error_rate": 0.2917
+  },
+  "ben 300 + danda fix": {
+   "cer": 0.0491,
+   "wer": 0.1071,
+   "digit_error_rate": 0.4167
+  },
+  "script-aware 300 + danda fix": {
+   "cer": 0.0491,
+   "wer": 0.1042,
+   "digit_error_rate": 0.2917
+  }
+ },
+ "rows": [
+  {
+   "sample": "S1",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.1825,
+   "wer": 0.2424,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben 300",
+   "cer": 0.1825,
+   "wer": 0.2424,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben+eng 400",
+   "cer": 0.0292,
+   "wer": 0.0909,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben 400",
+   "cer": 0.0146,
+   "wer": 0.0909,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben 300 binarized",
+   "cer": 0.1825,
+   "wer": 0.2273,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.1825,
+   "wer": 0.2424,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "ben 300 + danda fix",
+   "cer": 0.1825,
+   "wer": 0.2424,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S1",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.1825,
+   "wer": 0.2424,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S2",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.1111,
+   "wer": 0.45,
+   "digit_errors": 1,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben 300",
+   "cer": 0.037,
+   "wer": 0.25,
+   "digit_errors": 0,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben+eng 400",
+   "cer": 0.0815,
+   "wer": 0.25,
+   "digit_errors": 0,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben 400",
+   "cer": 0.0296,
+   "wer": 0.2,
+   "digit_errors": 0,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben 300 binarized",
+   "cer": 0.0444,
+   "wer": 0.25,
+   "digit_errors": 2,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.0667,
+   "wer": 0.15,
+   "digit_errors": 1,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "ben 300 + danda fix",
+   "cer": 0.0074,
+   "wer": 0.05,
+   "digit_errors": 0,
+   "digits": 8
+  },
+  {
+   "sample": "S2",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.0148,
+   "wer": 0.1,
+   "digit_errors": 1,
+   "digits": 8
+  },
+  {
+   "sample": "S3",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.0482,
+   "wer": 0.2,
+   "digit_errors": 6,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben 300",
+   "cer": 0.0595,
+   "wer": 0.2333,
+   "digit_errors": 10,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben+eng 400",
+   "cer": 0.0737,
+   "wer": 0.2167,
+   "digit_errors": 5,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben 400",
+   "cer": 0.0652,
+   "wer": 0.25,
+   "digit_errors": 11,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben 300 binarized",
+   "cer": 0.0595,
+   "wer": 0.2167,
+   "digit_errors": 10,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.0482,
+   "wer": 0.2,
+   "digit_errors": 6,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "ben 300 + danda fix",
+   "cer": 0.0595,
+   "wer": 0.2333,
+   "digit_errors": 10,
+   "digits": 10
+  },
+  {
+   "sample": "S3",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.0482,
+   "wer": 0.2,
+   "digit_errors": 6,
+   "digits": 10
+  },
+  {
+   "sample": "S4",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.0199,
+   "wer": 0.0645,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben 300",
+   "cer": 0.0057,
+   "wer": 0.0323,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben+eng 400",
+   "cer": 0.0369,
+   "wer": 0.1129,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben 400",
+   "cer": 0.0114,
+   "wer": 0.0484,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben 300 binarized",
+   "cer": 0.0085,
+   "wer": 0.0323,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.0142,
+   "wer": 0.0323,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "ben 300 + danda fix",
+   "cer": 0.0057,
+   "wer": 0.0323,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S4",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.0142,
+   "wer": 0.0323,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S5",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.0399,
+   "wer": 0.1429,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben 300",
+   "cer": 0.0117,
+   "wer": 0.0714,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben+eng 400",
+   "cer": 0.4601,
+   "wer": 0.5143,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben 400",
+   "cer": 0.4155,
+   "wer": 0.4429,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben 300 binarized",
+   "cer": 0.0141,
+   "wer": 0.0857,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.0211,
+   "wer": 0.0286,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "ben 300 + danda fix",
+   "cer": 0.0023,
+   "wer": 0.0143,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S5",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.0023,
+   "wer": 0.0143,
+   "digit_errors": 0,
+   "digits": 3
+  },
+  {
+   "sample": "S6",
+   "config": "ben+eng 300 (current)",
+   "cer": 0.0026,
+   "wer": 0.0345,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben 300",
+   "cer": 0.0026,
+   "wer": 0.0345,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben+eng 400",
+   "cer": 0.0,
+   "wer": 0.0,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben 400",
+   "cer": 0.0,
+   "wer": 0.0,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben 300 binarized",
+   "cer": 0.0,
+   "wer": 0.0,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben+eng 300 + danda fix",
+   "cer": 0.0026,
+   "wer": 0.0345,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "ben 300 + danda fix",
+   "cer": 0.0026,
+   "wer": 0.0345,
+   "digit_errors": 0,
+   "digits": 0
+  },
+  {
+   "sample": "S6",
+   "config": "script-aware 300 + danda fix",
+   "cer": 0.0026,
+   "wer": 0.0345,
+   "digit_errors": 0,
+   "digits": 0
+  }
+ ],
+ "production_before": {
+  "config": "ben+eng 300 for all Bangla-medium books",
+  "cer": 0.0641,
+  "wer": 0.1577,
+  "digit_error_rate": 0.2917
+ },
+ "production_after": {
+  "config": "ben 300 + danda fix for 78 Bangla-digit books; ben+eng 300 + danda fix for 17 mixed-script books; ben+ara for 4 Arabic books",
+  "cer": 0.051,
+  "wer": 0.1072,
+  "digit_error_rate": 0.2917
+ },
+ "book_rule": "Bangla-only OCR when the book's Latin-digit share (in Bangla lines) < 0.5 and Latin letters < 10% of letters; otherwise ben+eng. Arabic books keep ben+ara."
+}

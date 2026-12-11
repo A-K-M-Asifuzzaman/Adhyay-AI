@@ -1,0 +1,230 @@
+[
+ [
+  "M01 ambiguous grants allowed",
+  "KILLED",
+  226,
+  "FAILED services/api/tests/test_rights_conditions.py::test_absent_future_expired_revoked_ambiguous_and_mis_scoped_grants_all_deny"
+ ],
+ [
+  "M02 revocation ignored",
+  "KILLED",
+  55,
+  "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[revoked]"
+ ],
+ [
+  "M03 expiry ignored",
+  "KILLED",
+  47,
+  "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[expired]"
+ ],
+ [
+  "M04 audience not checked",
+  "KILLED",
+  48,
+  "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[wrong_audience]"
+ ],
+ [
+  "M05 incomplete display terms served",
+  "KILLED",
+  103,
+  "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_a_legacy_incomplete_grant_is_kept_but_never_served"
+ ],
+ [
+  "M06 attribution not required",
+  "KILLED",
+  12,
+  "FAILED services/api/tests/test_attribution_rights.py::test_an_external_book_without_valid_attribution_is_never_shown"
+ ],
+ [
+  "M07 PDF download ignores pdf_download term",
+  "KILLED",
+  22,
+  "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[redistribution1-expect1]"
+ ],
+ [
+  "M08 tutor post-generation recheck removed",
+  "KILLED",
+  190,
+  "FAILED services/api/tests/test_rights_conditions.py::test_a_revocation_during_a_turn_discards_the_answer"
+ ],
+ [
+  "M09 tutor replay skips issued-only filter",
+  "KILLED",
+  64,
+  "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_the_stated_allowance_and_period_govern"
+ ],
+ [
+  "M10 excerpt allowance not enforced",
+  "KILLED",
+  56,
+  "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_the_stated_allowance_and_period_govern"
+ ],
+ [
+  "M11 citation walk allowed",
+  "KILLED",
+  122,
+  "FAILED services/api/tests/test_rights_conditions.py::test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers"
+ ],
+ [
+  "M12 citation excerpt limit ignored",
+  "KILLED",
+  46,
+  "FAILED services/api/tests/test_citation_limits.py::test_getcitation_enforces_the_limit_below_at_and_above"
+ ],
+ [
+  "M13 PDF route skips may_download_pdf",
+  "KILLED",
+  13,
+  "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[None-expect0]"
+ ],
+ [
+  "M14 offline pack skips may_offline",
+  "KILLED",
+  13,
+  "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[None-expect0]"
+ ],
+ [
+  "M15 practice ownership not checked",
+  "KILLED",
+  130,
+  "FAILED services/api/tests/test_practice.py::test_learners_cannot_see_or_touch_each_others_practice"
+ ],
+ [
+  "M16 resubmission regrades",
+  "KILLED",
+  95,
+  "FAILED services/api/tests/test_practice.py::test_attempt_states_are_enforced"
+ ],
+ [
+  "M17 foreign option accepted",
+  "KILLED",
+  88,
+  "FAILED services/api/tests/test_practice.py::test_attempt_states_are_enforced"
+ ],
+ [
+  "M18 stored practice not rechecked",
+  "KILLED",
+  83,
+  "FAILED services/api/tests/test_practice_authorization.py::test_stored_practice_follows_the_permission_in_force_now[revoked]"
+ ],
+ [
+  "M19 progress shows withdrawn titles",
+  "KILLED",
+  165,
+  "FAILED services/api/tests/test_rights_remediation.py::test_progress_shows_no_titles_from_books_no_longer_visible"
+ ],
+ [
+  "M20 tutor session owner not checked",
+  "KILLED",
+  167,
+  "FAILED services/api/tests/test_slice.py::test_learners_cannot_access_each_others_objects"
+ ],
+ [
+  "M21 bearer whitespace accepted",
+  "KILLED",
+  102,
+  "FAILED services/api/tests/test_request_limit.py::test_bearer_tokens_with_whitespace_are_refused_before_verification[Bearer ok extra]"
+ ],
+ [
+  "M22 emulator allowed in production",
+  "KILLED",
+  75,
+  "FAILED services/api/tests/test_phase0e.py::test_emulator_settings_cannot_escape_environment[changes0]"
+ ],
+ [
+  "M23 emulator non-loopback clients allowed",
+  "KILLED",
+  75,
+  "FAILED services/api/tests/test_phase0e.py::test_emulator_backend_rejects_nonloopback_even_with_forwarded_headers[192.0.2.4]"
+ ],
+ [
+  "M24 emulator token lifetime unchecked",
+  "KILLED",
+  71,
+  "FAILED services/api/tests/test_phase0e.py::test_emulator_temporal_claims_are_checked[change0]"
+ ],
+ [
+  "M25 OpenAI without cap",
+  "KILLED",
+  89,
+  "FAILED services/api/tests/test_rag.py::test_paid_calls_need_key_cap_and_known_price[values3-False]"
+ ],
+ [
+  "M26 demo body limit removed",
+  "KILLED",
+  86,
+  "FAILED services/api/tests/test_production_capability.py::test_production_bounds_request_bodies_before_authentication"
+ ],
+ [
+  "M27 practice requires full pages removed",
+  "KILLED",
+  82,
+  "FAILED services/api/tests/test_practice_authorization.py::test_stored_practice_follows_the_permission_in_force_now[excerpts only now]"
+ ],
+ [
+  "M28 learning event visibility removed",
+  "KILLED",
+  5,
+  "FAILED services/api/tests/test_attribution_rights.py::test_an_external_book_without_valid_attribution_is_never_shown"
+ ],
+ [
+  "N01 test DB marker not required",
+  "KILLED",
+  43,
+  "FAILED services/api/tests/test_db_safety.py::test_a_database_with_data_and_no_marker_is_refused_and_untouched"
+ ],
+ [
+  "N02 test DB deny-list removed",
+  "KILLED",
+  43,
+  "FAILED services/api/tests/test_db_safety.py::test_unsafe_names_are_refused_without_connecting[adhyay_instructor_test]"
+ ],
+ [
+  "N03 claim negation check removed",
+  "KILLED",
+  42,
+  "FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]"
+ ],
+ [
+  "N04 claim opposite terms ignored",
+  "KILLED",
+  44,
+  "FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]"
+ ],
+ [
+  "N05 claim subject-object swap ignored",
+  "KILLED",
+  46,
+  "FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]"
+ ],
+ [
+  "N06 claim new vocabulary allowed",
+  "KILLED",
+  45,
+  "FAILED services/api/tests/test_claim_support.py::test_no_contradicted_or_unsupported_claim_is_accepted[dev.jsonl]"
+ ],
+ [
+  "N07 production learning routes without Firebase",
+  "SURVIVED",
+  224,
+  "671 passed, 4 warnings in 220.85s (0:03:40)"
+ ],
+ [
+  "N08 body limit demo-only again",
+  "KILLED",
+  89,
+  "FAILED services/api/tests/test_production_capability.py::test_production_bounds_request_bodies_before_authentication"
+ ],
+ [
+  "N09 tutor answers without a provider",
+  "KILLED",
+  84,
+  "FAILED services/api/tests/test_production_capability.py::test_learning_routes_keep_the_tutor_disabled_without_a_provider"
+ ],
+ [
+  "N10 capabilities claim a tutor",
+  "KILLED",
+  82,
+  "FAILED services/api/tests/test_production_capability.py::test_learning_routes_serve_only_rights_visible_content_without_demo"
+ ]
+]

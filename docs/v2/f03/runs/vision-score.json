@@ -1,0 +1,1854 @@
+{
+ "hybrid_rule": "local unless mean confidence < 80.0 or empty",
+ "hybrid_vision_share": 29,
+ "by_method": {
+  "local": {
+   "all": {
+    "n": 60,
+    "cer": 0.7341,
+    "wer": 0.8068,
+    "maths_exact": "7/20",
+    "solver_same_answer": "3/13",
+    "retrieval_hit": "20/43"
+   },
+   "printed_bn": {
+    "n": 6,
+    "cer": 0.0521,
+    "wer": 0.1181,
+    "retrieval_hit": "4/6"
+   },
+   "bn": {
+    "n": 23,
+    "cer": 0.513,
+    "wer": 0.6945,
+    "maths_exact": "0/3",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "7/20"
+   },
+   "printed_en": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "retrieval_hit": "6/6"
+   },
+   "en": {
+    "n": 34,
+    "cer": 0.914,
+    "wer": 0.9308,
+    "maths_exact": "5/15",
+    "solver_same_answer": "1/10",
+    "retrieval_hit": "13/22"
+   },
+   "mixed": {
+    "n": 6,
+    "cer": 0.2026,
+    "wer": 0.1726,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "1/4"
+   },
+   "bn+en": {
+    "n": 3,
+    "cer": 0.3919,
+    "wer": 0.2619,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "0/1"
+   },
+   "maths": {
+    "n": 6,
+    "cer": 0.7366,
+    "wer": 0.9167,
+    "maths_exact": "0/6",
+    "solver_same_answer": "0/5"
+   },
+   "handwritten": {
+    "n": 6,
+    "cer": 0.0487,
+    "wer": 0.196,
+    "maths_exact": "1/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "2/4"
+   },
+   "rotated": {
+    "n": 6,
+    "cer": 0.6348,
+    "wer": 0.8841,
+    "maths_exact": "0/2",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "0/4"
+   },
+   "low_light": {
+    "n": 6,
+    "cer": 0.3333,
+    "wer": 0.3333,
+    "maths_exact": "1/2",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "3/5"
+   },
+   "blurred": {
+    "n": 6,
+    "cer": 0.8596,
+    "wer": 0.881,
+    "maths_exact": "0/2",
+    "solver_same_answer": "0/2",
+    "retrieval_hit": "0/4"
+   },
+   "cropped": {
+    "n": 6,
+    "cer": 3.9843,
+    "wer": 3.9722,
+    "maths_exact": "1/2",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "0/4"
+   },
+   "table": {
+    "n": 3,
+    "cer": 0.5204,
+    "wer": 0.6419,
+    "maths_exact": "2/2",
+    "retrieval_hit": "3/3"
+   },
+   "diagram": {
+    "n": 3,
+    "cer": 0.4584,
+    "wer": 0.5455,
+    "retrieval_hit": "1/3"
+   }
+  },
+  "vision": {
+   "all": {
+    "n": 60,
+    "cer": 0.0308,
+    "wer": 0.0413,
+    "maths_exact": "19/20",
+    "solver_same_answer": "12/13",
+    "retrieval_hit": "35/43"
+   },
+   "printed_bn": {
+    "n": 6,
+    "cer": 0.0835,
+    "wer": 0.1574,
+    "retrieval_hit": "5/6"
+   },
+   "bn": {
+    "n": 23,
+    "cer": 0.0804,
+    "wer": 0.1077,
+    "maths_exact": "2/3",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "15/20"
+   },
+   "printed_en": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "retrieval_hit": "6/6"
+   },
+   "en": {
+    "n": 34,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "15/15",
+    "solver_same_answer": "10/10",
+    "retrieval_hit": "20/22"
+   },
+   "mixed": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "2/4"
+   },
+   "bn+en": {
+    "n": 3,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "0/1"
+   },
+   "maths": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "6/6",
+    "solver_same_answer": "5/5"
+   },
+   "handwritten": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "2/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "3/4"
+   },
+   "rotated": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "2/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "4/4"
+   },
+   "low_light": {
+    "n": 6,
+    "cer": 0.0476,
+    "wer": 0.0556,
+    "maths_exact": "1/2",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "4/5"
+   },
+   "blurred": {
+    "n": 6,
+    "cer": 0.1667,
+    "wer": 0.1667,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "3/4"
+   },
+   "cropped": {
+    "n": 6,
+    "cer": 0.0104,
+    "wer": 0.0333,
+    "maths_exact": "2/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "3/4"
+   },
+   "table": {
+    "n": 3,
+    "cer": 0.0,
+    "wer": 0.0,
+    "maths_exact": "2/2",
+    "retrieval_hit": "2/3"
+   },
+   "diagram": {
+    "n": 3,
+    "cer": 0.0,
+    "wer": 0.0,
+    "retrieval_hit": "3/3"
+   }
+  },
+  "hybrid": {
+   "all": {
+    "n": 60,
+    "cer": 0.0936,
+    "wer": 0.1168,
+    "maths_exact": "17/20",
+    "solver_same_answer": "12/13",
+    "retrieval_hit": "32/43"
+   },
+   "printed_bn": {
+    "n": 6,
+    "cer": 0.0521,
+    "wer": 0.1181,
+    "retrieval_hit": "4/6"
+   },
+   "bn": {
+    "n": 23,
+    "cer": 0.1314,
+    "wer": 0.1736,
+    "maths_exact": "1/3",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "12/20"
+   },
+   "printed_en": {
+    "n": 6,
+    "cer": 0.0,
+    "wer": 0.0,
+    "retrieval_hit": "6/6"
+   },
+   "en": {
+    "n": 34,
+    "cer": 0.0417,
+    "wer": 0.0656,
+    "maths_exact": "14/15",
+    "solver_same_answer": "10/10",
+    "retrieval_hit": "20/22"
+   },
+   "mixed": {
+    "n": 6,
+    "cer": 0.2026,
+    "wer": 0.1726,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "1/4"
+   },
+   "bn+en": {
+    "n": 3,
+    "cer": 0.3919,
+    "wer": 0.2619,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "0/1"
+   },
+   "maths": {
+    "n": 6,
+    "cer": 0.0595,
+    "wer": 0.0833,
+    "maths_exact": "5/6",
+    "solver_same_answer": "5/5"
+   },
+   "handwritten": {
+    "n": 6,
+    "cer": 0.0135,
+    "wer": 0.0571,
+    "maths_exact": "1/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "3/4"
+   },
+   "rotated": {
+    "n": 6,
+    "cer": 0.1891,
+    "wer": 0.2619,
+    "maths_exact": "2/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "2/4"
+   },
+   "low_light": {
+    "n": 6,
+    "cer": 0.0476,
+    "wer": 0.0556,
+    "maths_exact": "1/2",
+    "solver_same_answer": "0/1",
+    "retrieval_hit": "4/5"
+   },
+   "blurred": {
+    "n": 6,
+    "cer": 0.1667,
+    "wer": 0.1667,
+    "maths_exact": "2/2",
+    "solver_same_answer": "2/2",
+    "retrieval_hit": "3/4"
+   },
+   "cropped": {
+    "n": 6,
+    "cer": 0.0104,
+    "wer": 0.0333,
+    "maths_exact": "2/2",
+    "solver_same_answer": "1/1",
+    "retrieval_hit": "3/4"
+   },
+   "table": {
+    "n": 3,
+    "cer": 0.2113,
+    "wer": 0.2444,
+    "maths_exact": "2/2",
+    "retrieval_hit": "3/3"
+   },
+   "diagram": {
+    "n": 3,
+    "cer": 0.1768,
+    "wer": 0.1944,
+    "retrieval_hit": "3/3"
+   }
+  }
+ },
+ "items": [
+  {
+   "method": "local",
+   "id": "printed_bn-1",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_bn-2",
+   "category": "printed_bn",
+   "cer": 0.1818,
+   "wer": 0.1667,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "printed_bn-3",
+   "category": "printed_bn",
+   "cer": 0.0714,
+   "wer": 0.125,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_bn-4",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_bn-5",
+   "category": "printed_bn",
+   "cer": 0.0333,
+   "wer": 0.25,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_bn-6",
+   "category": "printed_bn",
+   "cer": 0.0263,
+   "wer": 0.1667,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "printed_en-1",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_en-2",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_en-3",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_en-4",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_en-5",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "printed_en-6",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "mixed-1",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "mixed-2",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "mixed-3",
+   "category": "mixed",
+   "cer": 0.5217,
+   "wer": 0.2857,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "local",
+   "id": "mixed-4",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "mixed-5",
+   "category": "mixed",
+   "cer": 0.6538,
+   "wer": 0.5,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "local",
+   "id": "mixed-6",
+   "category": "mixed",
+   "cer": 0.04,
+   "wer": 0.25,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "maths-1",
+   "category": "maths",
+   "cer": 0.9091,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "maths-2",
+   "category": "maths",
+   "cer": 0.7778,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "maths-3",
+   "category": "maths",
+   "cer": 0.8667,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "maths-4",
+   "category": "maths",
+   "cer": 0.3571,
+   "wer": 0.5,
+   "maths_exact": false
+  },
+  {
+   "method": "local",
+   "id": "maths-5",
+   "category": "maths",
+   "cer": 0.9091,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "maths-6",
+   "category": "maths",
+   "cer": 0.6,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "handwritten-1",
+   "category": "handwritten",
+   "cer": 0.1,
+   "wer": 0.3333,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "handwritten-2",
+   "category": "handwritten",
+   "cer": 0.1111,
+   "wer": 0.5,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "local",
+   "id": "handwritten-3",
+   "category": "handwritten",
+   "cer": 0.0286,
+   "wer": 0.1429,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "handwritten-4",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "handwritten-5",
+   "category": "handwritten",
+   "cer": 0.0526,
+   "wer": 0.2,
+   "maths_exact": false
+  },
+  {
+   "method": "local",
+   "id": "handwritten-6",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-1",
+   "category": "rotated",
+   "cer": 0.1714,
+   "wer": 0.5714,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-2",
+   "category": "rotated",
+   "cer": 0.4348,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-3",
+   "category": "rotated",
+   "cer": 1.0526,
+   "wer": 1.3333,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-4",
+   "category": "rotated",
+   "cer": 0.963,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-5",
+   "category": "rotated",
+   "cer": 0.9565,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "rotated-6",
+   "category": "rotated",
+   "cer": 0.2308,
+   "wer": 0.4,
+   "maths_exact": false
+  },
+  {
+   "method": "local",
+   "id": "low_light-1",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "low_light-2",
+   "category": "low_light",
+   "cer": 1.0,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "low_light-3",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "low_light-4",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "low_light-5",
+   "category": "low_light",
+   "cer": 1.0,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "low_light-6",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "blurred-1",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "blurred-2",
+   "category": "blurred",
+   "cer": 0.8846,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "blurred-3",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "blurred-4",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "blurred-5",
+   "category": "blurred",
+   "cer": 0.2727,
+   "wer": 0.2857,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "blurred-6",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-1",
+   "category": "cropped",
+   "cer": 3.32,
+   "wer": 4.8,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-2",
+   "category": "cropped",
+   "cer": 2.5625,
+   "wer": 4.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-3",
+   "category": "cropped",
+   "cer": 8.5,
+   "wer": 4.4,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-4",
+   "category": "cropped",
+   "cer": 2.3636,
+   "wer": 3.3333,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-5",
+   "category": "cropped",
+   "cer": 2.5484,
+   "wer": 3.5,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "cropped-6",
+   "category": "cropped",
+   "cer": 4.6111,
+   "wer": 3.8,
+   "maths_exact": true
+  },
+  {
+   "method": "local",
+   "id": "table-1",
+   "category": "table",
+   "cer": 0.2361,
+   "wer": 0.5,
+   "maths_exact": true,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "table-2",
+   "category": "table",
+   "cer": 0.6912,
+   "wer": 0.6923,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "table-3",
+   "category": "table",
+   "cer": 0.6338,
+   "wer": 0.7333,
+   "maths_exact": true,
+   "retrieval_hit": true
+  },
+  {
+   "method": "local",
+   "id": "diagram-1",
+   "category": "diagram",
+   "cer": 0.3448,
+   "wer": 0.4167,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "diagram-2",
+   "category": "diagram",
+   "cer": 0.5,
+   "wer": 0.6364,
+   "retrieval_hit": false
+  },
+  {
+   "method": "local",
+   "id": "diagram-3",
+   "category": "diagram",
+   "cer": 0.5303,
+   "wer": 0.5833,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-1",
+   "category": "printed_bn",
+   "cer": 0.0204,
+   "wer": 0.1111,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-2",
+   "category": "printed_bn",
+   "cer": 0.4545,
+   "wer": 0.6667,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-3",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-4",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-5",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_bn-6",
+   "category": "printed_bn",
+   "cer": 0.0263,
+   "wer": 0.1667,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-1",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-2",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-3",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-4",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-5",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "printed_en-6",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "mixed-1",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "mixed-2",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "mixed-3",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "mixed-4",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "mixed-5",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "mixed-6",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-1",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-2",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-3",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-4",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-5",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "maths-6",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-1",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-2",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-3",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-4",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-5",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "vision",
+   "id": "handwritten-6",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "rotated-1",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "rotated-2",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "rotated-3",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "rotated-4",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "rotated-5",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "rotated-6",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "vision",
+   "id": "low_light-1",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "low_light-2",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "low_light-3",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "low_light-4",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "low_light-5",
+   "category": "low_light",
+   "cer": 0.2857,
+   "wer": 0.3333,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "vision",
+   "id": "low_light-6",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "blurred-1",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "blurred-2",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "blurred-3",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "blurred-4",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "blurred-5",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "blurred-6",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "cropped-1",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "cropped-2",
+   "category": "cropped",
+   "cer": 0.0625,
+   "wer": 0.2,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "cropped-3",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "vision",
+   "id": "cropped-4",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "cropped-5",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "cropped-6",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "vision",
+   "id": "table-1",
+   "category": "table",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "table-2",
+   "category": "table",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "table-3",
+   "category": "table",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": false
+  },
+  {
+   "method": "vision",
+   "id": "diagram-1",
+   "category": "diagram",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "diagram-2",
+   "category": "diagram",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "vision",
+   "id": "diagram-3",
+   "category": "diagram",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-1",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-2",
+   "category": "printed_bn",
+   "cer": 0.1818,
+   "wer": 0.1667,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-3",
+   "category": "printed_bn",
+   "cer": 0.0714,
+   "wer": 0.125,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-4",
+   "category": "printed_bn",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-5",
+   "category": "printed_bn",
+   "cer": 0.0333,
+   "wer": 0.25,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_bn-6",
+   "category": "printed_bn",
+   "cer": 0.0263,
+   "wer": 0.1667,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-1",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-2",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-3",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-4",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-5",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "printed_en-6",
+   "category": "printed_en",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-1",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-2",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-3",
+   "category": "mixed",
+   "cer": 0.5217,
+   "wer": 0.2857,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-4",
+   "category": "mixed",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-5",
+   "category": "mixed",
+   "cer": 0.6538,
+   "wer": 0.5,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "mixed-6",
+   "category": "mixed",
+   "cer": 0.04,
+   "wer": 0.25,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-1",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-2",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-3",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-4",
+   "category": "maths",
+   "cer": 0.3571,
+   "wer": 0.5,
+   "maths_exact": false
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-5",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "maths-6",
+   "category": "maths",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-1",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-2",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-3",
+   "category": "handwritten",
+   "cer": 0.0286,
+   "wer": 0.1429,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-4",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-5",
+   "category": "handwritten",
+   "cer": 0.0526,
+   "wer": 0.2,
+   "maths_exact": false
+  },
+  {
+   "method": "hybrid",
+   "id": "handwritten-6",
+   "category": "handwritten",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-1",
+   "category": "rotated",
+   "cer": 0.1714,
+   "wer": 0.5714,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-2",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-3",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-4",
+   "category": "rotated",
+   "cer": 0.963,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-5",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "rotated-6",
+   "category": "rotated",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-1",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-2",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-3",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-4",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-5",
+   "category": "low_light",
+   "cer": 0.2857,
+   "wer": 0.3333,
+   "maths_exact": false,
+   "solver_same_answer": false
+  },
+  {
+   "method": "hybrid",
+   "id": "low_light-6",
+   "category": "low_light",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-1",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-2",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-3",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-4",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-5",
+   "category": "blurred",
+   "cer": 1.0,
+   "wer": 1.0,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "blurred-6",
+   "category": "blurred",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-1",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-2",
+   "category": "cropped",
+   "cer": 0.0625,
+   "wer": 0.2,
+   "retrieval_hit": false
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-3",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "solver_same_answer": true
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-4",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-5",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "cropped-6",
+   "category": "cropped",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true
+  },
+  {
+   "method": "hybrid",
+   "id": "table-1",
+   "category": "table",
+   "cer": 0.0,
+   "wer": 0.0,
+   "maths_exact": true,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "table-2",
+   "category": "table",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "table-3",
+   "category": "table",
+   "cer": 0.6338,
+   "wer": 0.7333,
+   "maths_exact": true,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "diagram-1",
+   "category": "diagram",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "diagram-2",
+   "category": "diagram",
+   "cer": 0.0,
+   "wer": 0.0,
+   "retrieval_hit": true
+  },
+  {
+   "method": "hybrid",
+   "id": "diagram-3",
+   "category": "diagram",
+   "cer": 0.5303,
+   "wer": 0.5833,
+   "retrieval_hit": true
+  }
+ ],
+ "latency_ms": {
+  "local": {
+   "p50": 257,
+   "p95": 622
+  },
+  "vision": {
+   "p50": 1498,
+   "p95": 3125
+  }
+ },
+ "vision_tokens": {
+  "input": 61749,
+  "output": 4385,
+  "estimated_image_tokens": 56779,
+  "failures": 0
+ }
+}

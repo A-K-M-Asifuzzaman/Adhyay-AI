@@ -1,0 +1,74 @@
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading <repo>/apps/mobile/test/features/photo_question_test.dart
+00:00 +0: <repo>/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of rights.json.part
+00:00 +1: <repo>/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of demo@rev.older.part
+00:00 +2: <repo>/apps/mobile/test/features/photo_question_test.dart: store saves a copy with its note; lists newest first; removes
+00:00 +3: <repo>/apps/mobile/test/security/rights_matrix_test.dart: classification and the downloaded copy 401 unauthenticated: copy never read
+00:00 +4: <repo>/apps/mobile/test/features/photo_question_test.dart: store a photo over the size limit is refused and nothing is kept
+00:00 +5: <repo>/apps/mobile/test/security/rights_matrix_test.dart: classification and the downloaded copy 403 forbidden: copy never read
+00:00 +6: <repo>/apps/mobile/test/security/rights_matrix_test.dart: classification and the downloaded copy 403 forbidden: copy never read
+00:00 +7: <repo>/apps/mobile/test/features/photo_question_test.dart: store each learner has a separate folder; another's is deleted
+00:00 +8: <repo>/apps/mobile/test/features/photo_question_test.dart: store each learner has a separate folder; another's is deleted
+00:00 +9: <repo>/apps/mobile/test/features/photo_question_test.dart: store each learner has a separate folder; another's is deleted
+00:00 +10: <repo>/apps/mobile/test/features/photo_question_test.dart: store each learner has a separate folder; another's is deleted
+00:00 +11: <repo>/apps/mobile/test/security/rights_matrix_test.dart: classification and the downloaded copy 504 timeout sent by the server: copy never read
+00:00 +12: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +13: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +14: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +15: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +16: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +17: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +18: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +19: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +20: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +21: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +22: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +23: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +24: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +25: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +26: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +27: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +28: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +29: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +30: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +31: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +32: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +33: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +34: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +35: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +36: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +37: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +38: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +39: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +40: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +41: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +42: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +43: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +44: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +45: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +46: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +47: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +48: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +49: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +50: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +51: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +52: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +53: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +54: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +55: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +56: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +57: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +57: <repo>/apps/mobile/test/security/withdrawal_integrity_test.dart: sign-out an interrupted sign-out keeps the folder closed until it finishes
+Sign-out: some downloaded files could not be deleted yet.
+00:00 +58: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:00 +59: <repo>/apps/mobile/test/features/photo_question_test.dart: screen capture, preview, retake, note, save: labelled and local
+00:02 +60: <repo>/apps/mobile/test/features/photo_question_test.dart: screen remove discards the photo; leaving discards an unsaved one
+00:03 +61: <repo>/apps/mobile/test/features/photo_question_test.dart: screen cancelling changes nothing and shows no error
+00:04 +62: <repo>/apps/mobile/test/features/photo_question_test.dart: screen denied: explained, library still offered
+00:04 +63: <repo>/apps/mobile/test/features/photo_question_test.dart: screen unavailable: explained, library still offered
+00:05 +64: <repo>/apps/mobile/test/features/photo_question_test.dart: screen failed: explained, library still offered
+00:06 +65: <repo>/apps/mobile/test/features/photo_question_test.dart: screen a photo the OS kept after ending the app is restored
+00:06 +66: <repo>/apps/mobile/test/features/photo_question_test.dart: screen 320dp at 200%: everything fits and is reachable
+00:07 +67: <repo>/apps/mobile/test/features/photo_question_test.dart: screen the composer offers it only where photos can be kept
+00:07 +68: <repo>/apps/mobile/test/features/photo_question_test.dart: no upload path exists: the photo code never touches the network
+00:07 +69: All tests passed!

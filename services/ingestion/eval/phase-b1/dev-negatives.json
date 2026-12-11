@@ -1,0 +1,13 @@
+{
+ "about": "DEVELOPMENT off-topic Banglish questions, used to fix the Banglish abstention gate.",
+ "questions": [
+  {"id": "dn-01", "kind": "negative", "scope": "bn", "q": "amar phone er charger kothay", "gold": null},
+  {"id": "dn-02", "kind": "negative", "scope": "bn", "q": "tumi ki gaan gaite paro", "gold": null},
+  {"id": "dn-03", "kind": "negative", "scope": "bn", "q": "ekhon koyta baje", "gold": null},
+  {"id": "dn-04", "kind": "negative", "scope": "bn", "q": "amader team ki jitbe", "gold": null},
+  {"id": "dn-05", "kind": "negative", "scope": "bn", "q": "ami kal kothay jabo", "gold": null},
+  {"id": "dn-06", "kind": "negative", "scope": "bn", "q": "bangladesh er rajdhani kothay", "gold": null},
+  {"id": "dn-07", "kind": "negative", "scope": "bn", "q": "tomar nam ki", "gold": null},
+  {"id": "dn-08", "kind": "negative", "scope": "bn", "q": "eid er chuti koto din", "gold": null}
+ ]
+}

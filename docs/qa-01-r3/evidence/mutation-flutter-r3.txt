@@ -1,0 +1,15 @@
+baseline 0 00:31 +485 ~4: All tests passed!
+F01 no cover when inactive KILLED-BY-TEST 37 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-
+F02 uncover before access answers KILLED-BY-TEST 36 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume nothing is shown before access is chec
+F03 refresh does not refetch catalogue KILLED-BY-TEST 40 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-
+F04 ledger trusts another installation KILLED-BY-TEST 35 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: an interrupted reconciliation keeps the restored copy untrusted; /Volumes/ssd(mac)2/Adhyay-
+F05 ledger trusts another account KILLED-BY-TEST 36 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: restored files of another account are not trusted
+F06 sign-out keeps downloads KILLED-BY-TEST 35 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/offline_reading_test.dart: each learner has their own folder; another account's is deleted; /Volumes/ssd(mac)2/Adhya
+F07 API client follows redirects KILLED-BY-TEST 35 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/redirect_test.dart: 301 to another origin: the destination receives nothing; /Volumes/ssd(mac)2/Adhyay-Workspace/Adh
+F08 access deadline effectively unbounded KILLED-BY-TEST 36 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends a hanging server cannot extend it past the deadl
+F09 reading place shared across accounts KILLED-BY-TEST 34 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens the home map ripple never
+F10 covered content still readable by screen readers KILLED-BY-TEST 35 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/design/aurora_motion_policy_test.dart: the privacy cover stops painting while retaining navigator subtree state; /Volumes/ssd
+F11 reading place not reloaded on account change KILLED-BY-TEST 69 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/reading_place_isolation_test.dart: learner B never sees learner A's reading place; /Volumes/ssd(mac)2/Adhyay-Workspa
+R2-F1 status bar fallback removed KILLED-BY-TEST 33 s | /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/app/status_bar_test.dart: TargetPlatform.android: warm-paper reader then dark tabs keep light icons; /Volumes/ssd(mac)2/Adhya
+worktree clean after: True
+exit=0

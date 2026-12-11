@@ -1,0 +1,17 @@
+# Public edge for Adhyay Connect: ONLY the AppLink callback paths reach the API.
+# Caddy obtains and renews a publicly trusted certificate (AppLink needs a valid chain).
+connect.example.org {
+	@applink path_regexp ^/applink/[A-Za-z0-9_-]{24,128}/(sms/receive|sms/report|ussd/receive|subscription/notify)$
+	handle @applink {
+		# Optional: restrict to AppLink's egress ranges once support confirms them.
+		# @notapplink not remote_ip <AppLink ranges>
+		# respond @notapplink 404
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy 127.0.0.1:8100
+	}
+	handle {
+		respond 404
+	}
+}

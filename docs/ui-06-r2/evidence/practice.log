@@ -1,0 +1,27 @@
+[Tail of verbose test output]
+00:02 +9: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: landscape result with exact counts and explanation outcomes
+00:02 +10: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: landscape result with exact counts and explanation outcomes
+00:02 +11: <repo>/apps/mobile/test/features/aurora_arena_test.dart: the opened original page follows result permission even when catalogue is readable
+00:03 +12: <repo>/apps/mobile/test/features/practice_test.dart: an attempt already submitted elsewhere shows its saved result
+00:03 +13: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: numbered source with the actual excerpt in a practice outcome
+00:03 +14: <repo>/apps/mobile/test/features/aurora_arena_test.dart: a revoked assessment disables an already open confirmation
+00:03 +15: <repo>/apps/mobile/test/features/practice_test.dart: phone at 200% text: question, review and result fit
+00:03 +16: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: authorized analytics report with exact topic bar and suggestions
+00:03 +17: <repo>/apps/mobile/test/features/aurora_arena_test.dart: submission stays pending, ignores a second activation and confirms once
+00:03 +18: <repo>/apps/mobile/test/features/practice_test.dart: 320dp at 200% text: question, review and result fit
+00:03 +19: <repo>/apps/mobile/test/features/practice_test.dart: 320dp at 200% text: question, review and result fit
+00:04 +20: <repo>/apps/mobile/test/features/aurora_arena_test.dart: history retains the recorded score after the authorization response strips its title
+00:04 +21: <repo>/apps/mobile/test/features/aurora_arena_test.dart: history retains the recorded score after the authorization response strips its title
+00:04 +22: <repo>/apps/mobile/test/features/practice_test.dart: tablet at 200% text: question, review and result fit
+00:04 +23: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: assessment access denied
+00:04 +24: <repo>/apps/mobile/test/features/aurora_arena_test.dart: keyboard focus reaches an option and Space selects it
+00:04 +25: <repo>/apps/mobile/test/features/practice_test.dart: progress: reading, scores and what to revise, without mastery claims
+00:04 +26: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: submitted answers waiting for the server
+00:04 +27: <repo>/apps/mobile/test/features/aurora_arena_test.dart: progress drops history, topics and revision links during refresh
+00:04 +28: <repo>/apps/mobile/test/features/practice_test.dart: a new learner on the device starts with none of the answers
+00:04 +29: <repo>/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result
+00:05 +30: <repo>/apps/mobile/test/features/practice_test.dart: reading records chapter opens once and completion on request
+00:05 +31: <repo>/apps/mobile/test/features/aurora_arena_test.dart: a zero-question result has no score percentage or score ring
+00:05 +32: <repo>/apps/mobile/test/features/practice_test.dart: without the backend, practice says it needs the server
+00:05 +33: All tests passed!
+Process exit 0

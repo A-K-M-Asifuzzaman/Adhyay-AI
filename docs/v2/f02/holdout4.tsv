@@ -1,0 +1,11 @@
+split	scope	pages	category	en	bn	banglish
+holdout4	science	-	premise	Why does saliva break down protein in the mouth?	মুখে লালা কেন আমিষ ভাঙে?	mukhe lala keno amish bhange?
+holdout4	science	-	premise	Why is a frog a primary consumer?	ব্যাঙ কেন প্রথম স্তরের খাদক?	byang keno prothom storer khadok?
+holdout4	science	-	premise	Why does friction help machine parts last longer?	ঘর্ষণ কেন যন্ত্রাংশকে বেশিদিন টিকতে সাহায্য করে?	ghorshon keno jontrangshoke beshidin tikte sahajjo kore?
+holdout4	science	-	premise	Why does the light of the Moon cause tides?	চাঁদের আলো কেন জোয়ার-ভাটা ঘটায়?	chander alo keno joar-bhata ghotay?
+holdout4	science	-	premise	Why does lava stay deep underground?	লাভা কেন মাটির গভীরে থেকে যায়?	lava keno matir govire theke jay?
+holdout4	science	21	concept	Why do fishermen plan their trips around the tides?	জেলেরা কেন জোয়ার-ভাটা দেখে মাছ ধরতে যায়?	jelera keno joar-bhata dekhe mach dhorte jay?
+holdout4	science	23	concept	How do floods make the land fertile?	বন্যা কীভাবে জমিকে উর্বর করে?	bonna kivabe jomike urbor kore?
+holdout4	science	18	concept	Why should we never taste unknown chemicals?	অজানা রাসায়নিক পদার্থের স্বাদ কেন কখনো নেওয়া উচিত নয়?	ojana rasayonik podarther shad keno kokhono newa uchit noy?
+holdout4	science	11	concept	What is humus, and how does it form?	হিউমাস কী এবং এটি কীভাবে তৈরি হয়?	humus ki ebong eti kivabe toiri hoy?
+holdout4	science	25	concept	Which machine changes the direction of a force, and how does it help?	কোন যন্ত্র বলের দিক পরিবর্তন করে এবং এটি কীভাবে সাহায্য করে?	kon jontro boler dik poriborton kore ebong eti kivabe sahajjo kore?

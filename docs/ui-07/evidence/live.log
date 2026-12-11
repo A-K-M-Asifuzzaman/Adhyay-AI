@@ -1,0 +1,8 @@
+Exit 0
+00:00 +0: loading <repo>/apps/mobile/test/live/live_rights_test.dart
+00:00 +0: <repo>/apps/mobile/test/live/live_rights_test.dart: S5 live: a grant revoked on the server is refused by the app, everywhere
+00:00 +1: loading <repo>/apps/mobile/test/live/live_isolation_test.dart
+00:01 +1: <repo>/apps/mobile/test/live/live_isolation_test.dart: F01 live: after A refreshed, disabled B cannot write through A's token
+00:01 +2: <repo>/apps/mobile/test/live/live_isolation_test.dart: F04 live: Stop before dispatch saves nothing; Stop after acceptance saves once
+00:03 +3: <repo>/apps/mobile/test/live/live_isolation_test.dart: F03 live: concurrent cold renders download the real PDF into one verified file
+00:03 +4: All tests passed!

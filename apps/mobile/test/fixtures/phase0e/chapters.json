@@ -1,0 +1,18 @@
+{
+  "status": "mock",
+  "request_id": "ed28cc3e-9a18-4382-ba37-d5683de1c293",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "items": [
+      {
+        "revision_id": "demo-water-r1",
+        "id": "demo-r1-changes",
+        "book_id": "demo-water",
+        "title": "DEMONSTRATION CONTENT - Changes of state",
+        "order": 0,
+        "mapping_status": "mock"
+      }
+    ],
+    "next_cursor": null
+  }
+}

@@ -1,0 +1,184 @@
+[
+  {
+    "id": "development-01",
+    "q": "chumboker dui merur tafat ki",
+    "gold": "magnet-bn",
+    "scope": "all",
+    "kind": "comparison"
+  },
+  {
+    "id": "development-02",
+    "q": "shokto ar torol er farak ki",
+    "gold": "states-of-matter-bn",
+    "scope": "all",
+    "kind": "comparison"
+  },
+  {
+    "id": "development-03",
+    "q": "bidduter tarer modhye tama keno",
+    "gold": "circuit-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "development-04",
+    "q": "mati te jol dhore rakhe ki",
+    "gold": "soil-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "development-05",
+    "q": "ghorshoner jonno brake ki kore",
+    "gold": "friction-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "development-06",
+    "q": "fusfuser bayutholir kaj ki",
+    "gold": "lungs-bn",
+    "scope": "all",
+    "kind": "inflection"
+  },
+  {
+    "id": "development-07",
+    "q": "ভগ্নাংশের numerator কীভাবে যোগ করি",
+    "gold": "fractions-bn",
+    "scope": "maths",
+    "kind": "mixed"
+  },
+  {
+    "id": "development-08",
+    "q": "পৃথিবীর gravity সমুদ্রকে কীভাবে টানে",
+    "gold": null,
+    "scope": "all",
+    "kind": "relation"
+  },
+  {
+    "id": "development-09",
+    "q": "চাঁদের gravity সমুদ্রকে কীভাবে টানে",
+    "gold": "tides-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "development-10",
+    "q": "ম্যাগমা surface এ পৌঁছালে কী হয়",
+    "gold": "volcano-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "development-11",
+    "q": "ami aj exam er result kothay pabo",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "development-12",
+    "q": "amar phone charge dey na",
+    "gold": null,
+    "scope": "all",
+    "kind": "collision"
+  },
+  {
+    "id": "development-13",
+    "q": "kaj korbo kivabe",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "development-14",
+    "q": "oxygen koto",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "development-15",
+    "q": "জোয়ার কবে আমার শহরে হবে",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "development-16",
+    "q": "chumbok ar bayutholi r tafat ki",
+    "gold": null,
+    "scope": "all",
+    "kind": "disjoint comparison"
+  },
+  {
+    "id": "development-17",
+    "q": "bayutholi hoy kivabe",
+    "gold": null,
+    "scope": "maths",
+    "kind": "wrong chapter"
+  },
+  {
+    "id": "development-18",
+    "q": "shotokora kivabe ber korbo",
+    "gold": null,
+    "scope": "science",
+    "kind": "wrong subject"
+  },
+  {
+    "id": "development-19",
+    "q": "tara observatory kokhon khole",
+    "gold": null,
+    "scope": "all",
+    "kind": "collision"
+  },
+  {
+    "id": "development-20",
+    "q": "মাপনীতে আলোকবিন্দুর দৈর্ঘ্য কত",
+    "gold": null,
+    "scope": "conflict",
+    "kind": "contradiction"
+  },
+  {
+    "id": "development-21",
+    "q": "alorong ki kore",
+    "gold": "rainbow-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "development-22",
+    "q": "balber cheye LED keno bhalo",
+    "gold": "electricity-saving-bn",
+    "scope": "all",
+    "kind": "mixed"
+  },
+  {
+    "id": "development-23",
+    "q": "lipstick keno shukay",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "development-24",
+    "q": "bogura te bike kothay pabo",
+    "gold": null,
+    "scope": "all",
+    "kind": "off-topic"
+  },
+  {
+    "id": "development-25",
+    "q": "koto second",
+    "gold": null,
+    "scope": "all",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "development-26",
+    "q": "pani keno gase porinoto hoy",
+    "gold": "water-cycle-bn",
+    "scope": "all",
+    "kind": "paraphrase"
+  }
+]

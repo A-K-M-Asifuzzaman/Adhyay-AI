@@ -1,0 +1,91 @@
+{
+ "baseline": {
+  "exit": 0,
+  "summary": "00:31 +485 ~4: All tests passed!"
+ },
+ "F01 no cover when inactive": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 37,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: app-switcher privacy a transient interruption (inactive only) is covered too",
+  "summary": "  ... and 2 more"
+ },
+ "F02 uncover before access answers": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 36,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume nothing is shown before access is checked",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume nothing is shown before access is checked"
+ },
+ "F03 refresh does not refetch catalogue": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 40,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart: choosing a subject resumes the covered Learn route",
+  "summary": "  ... and 13 more"
+ },
+ "F04 ledger trusts another installation": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 35,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: an interrupted reconciliation keeps the restored copy untrusted; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: an old backup with a stale record: nothing readable, offline included",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: an old backup with a stale record: nothing readable, offline included"
+ },
+ "F05 ledger trusts another account": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 36,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: restored files of another account are not trusted",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/restore_trust_test.dart: restored files of another account are not trusted"
+ },
+ "F06 sign-out keeps downloads": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 35,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/offline_reading_test.dart: each learner has their own folder; another account's is deleted; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/rights_matrix_test.dart: the rights ledger and cached PDFs sign-out deletes the learner's downloads, cache and record",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/withdrawal_integrity_test.dart: sign-out an interrupted sign-out keeps the folder closed until it finishes"
+ },
+ "F07 API client follows redirects": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 35,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/redirect_test.dart: 301 to another origin: the destination receives nothing; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/redirect_test.dart: 302 to another origin: the destination receives nothing",
+  "summary": "  ... and 5 more"
+ },
+ "F08 access deadline effectively unbounded": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 36,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends a hanging server cannot extend it past the deadline; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends an external answer whose replay hangs leaves within the deadline",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: the freshness policy is shorter and bounded"
+ },
+ "F09 reading place shared across accounts": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 34,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens the home map ripple never starts under reduced motion (first frames); /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/reader_journey_test.dart: saved reading position resumes after a restart",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/reading_place_isolation_test.dart: no notification shows A's place once the owner is someone else"
+ },
+ "F10 covered content still readable by screen readers": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 35,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/design/aurora_motion_policy_test.dart: the privacy cover stops painting while retaining navigator subtree state; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/exposure_and_privacy_test.dart: app-switcher privacy the reader"
+ },
+ "F11 reading place not reloaded on account change": {
+  "group": "original",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 69,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/reading_place_isolation_test.dart: learner B never sees learner A's reading place; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/reading_place_isolation_test.dart: no notification shows A's place once the owner is someone else",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/security/reading_place_isolation_test.dart: no notification shows A's place once the owner is someone else"
+ },
+ "R2-F1 status bar fallback removed": {
+  "group": "r2-independent",
+  "verdict": "KILLED-BY-TEST",
+  "seconds": 33,
+  "first_failure": "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/app/status_bar_test.dart: TargetPlatform.android: warm-paper reader then dark tabs keep light icons; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/app/status_bar_test.dart: TargetPlatform.iOS: warm-paper reader then dark tabs keep light icons",
+  "summary": "  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3-mut/apps/mobile/test/app/status_bar_test.dart: the light theme gets dark icons on screens without an app bar"
+ },
+ "worktree_clean_after": true
+}

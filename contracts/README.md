@@ -24,3 +24,15 @@ The draft must be reconciled with the selected product scope and reviewed by the
 ## Mock-only controls
 
 See `services/api/README.md`. Mock bearer tokens and `X-Mock-Scenario` are development controls and are **not** part of production Firebase authentication. No real student data belongs in this server. `examples/upload.json` describes a future wire shape, not an available upload service.
+
+## Phase 0C extension
+
+The S1 fixtures above remain unchanged. The PostgreSQL-backed development demonstration uses different, revision-scoped original content and real PDF bytes. Its additive wire fields, one binary route, explicit activation requirements, captured examples and limitations are documented in `contracts/INTEGRATION-CONTRACT.md`. The original in-memory contract mock is not the Phase 0C service. The shared contract remains provisional.
+
+## Phase F-01 library extension
+
+`GET /v1/catalog/editions` returns academic years and edition identifiers with learner-visible revisions. Filter the existing book and subject lists by the chosen edition.
+
+`GET /v1/catalog/books/{book_id}/page-search` takes an exact `revision_id`, a literal phrase `q`, and normal pagination fields. It returns the canonical section and page IDs and printed page label. Access requires full-page rights for that exact revision. No quotes are returned from search. Learners with excerpt-only access cannot use it as a phrase-membership check.
+
+An optional `page_id` in a tutor session scope constrains retrieval and replay to a single authorized page within the existing selected chapter set. Omitted page IDs keep the previous chapter semantics and idempotency fingerprint. Flutter opens an editable question from selected text and submits only on the learner's explicit action.

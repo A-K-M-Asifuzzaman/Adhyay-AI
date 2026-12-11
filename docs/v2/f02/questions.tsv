@@ -1,0 +1,61 @@
+split	scope	pages	category	en	bn	banglish
+development	science	1	fact	What is the change from water vapour to droplets called?	জলীয় বাষ্প থেকে পানির ফোঁটা হওয়ার নাম কী?	jolio bashpo theke pani fota howar nam ki?
+development	science	1	paraphrase	How does a river get back the water that rose into the air?	নদী থেকে উঠে যাওয়া পানি আবার নদীতে কীভাবে ফেরে?	nodi theke uthe jawa pani abar nodite kivabe fire?
+development	science	2	terminology	Which pigment captures light for photosynthesis?	সালোকসংশ্লেষণের জন্য কোন রঞ্জক আলো ধরে?	saloksongshleshon er jonno kon rongjok alo dhore?
+development	science	2	paraphrase	What sugar do leaves make using water and carbon dioxide?	পানি আর কার্বন ডাই-অক্সাইড দিয়ে পাতা কোন শর্করা বানায়?	pani ar carbon dioxide diye pata kon shorkora banay?
+development	science	3	concept	Why can steam fill the available space while liquid water keeps its volume?	বাষ্প ফাঁকা জায়গা ভরে ফেলতে পারে, কিন্তু তরল পানির আয়তন নির্দিষ্ট থাকে কেন?	bashpo jayga bhore fele kintu torol panir ayoton nirdishto keno?
+development	science	4	paraphrase	Where should I push a long bar to lift a heavy load close to its pivot?	ভরকেন্দ্রের কাছে ভার তুলতে লিভারের কোথায় বল দেব?	fulcrum er kache bhar tulte liver er kothay bol debo?
+development	science	5	fact	What happens when two south poles of magnets are brought close?	দুটি চুম্বকের দক্ষিণ মেরু কাছে আনলে কী হয়?	duita chumboker dokkhin meru kache anle ki hoy?
+development	science	6	terminology	What kind of consumer is the frog that eats the grasshopper?	ঘাসফড়িং খাওয়া ব্যাঙটি কোন স্তরের খাদক?	ghashforing khawa bang ta kon storer khadok?
+development	science	7	numeric	How many upper and lower chambers does the heart have?	হৃৎপিণ্ডে ওপরের ও নিচের কক্ষ কতটি করে?	hridpinde uporer ar nicher kokkho koyta kore?
+development	science	8	fact	Where does most digestion and nutrient absorption take place?	অধিকাংশ পরিপাক ও পুষ্টি শোষণ কোথায় ঘটে?	beshir bhag poripak o pushti shoshon kothay hoy?
+development	science	9	numeric	How many days does Earth take to go around the Sun?	পৃথিবী সূর্যের চারদিকে একবার ঘুরতে কত দিন নেয়?	prithibi surjer chardike ekbar ghurte koto din ney?
+development	maths	27	numeric	How does the book add 1/2 and 1/4 using a common denominator?	১/২ ও ১/৪ যোগ করতে বই কীভাবে সমান হর বানায়?	1/2 ar 1/4 jog korte boi kivabe shoman hor banay?
+development	science	2,6	multi	How do leaves make food, and what role do green plants play in a food chain?	পাতা কীভাবে খাদ্য তৈরি করে, আর খাদ্যশৃঙ্খলে সবুজ উদ্ভিদের ভূমিকা কী?	pata kivabe khaddo toiri kore; khaddo shrinkhole shobuj udbhider bhumika ki?
+development	science	-	out_of_scope	Why is the sky blue?	আকাশ কেন নীল?	akash keno nil?
+development	science	-	out_of_scope	How many moons does Mars have?	মঙ্গল গ্রহের কয়টি উপগ্রহ আছে?	mongol groher koyta upogroho ache?
+development	science	-	premise	How does chlorophyll capture moonlight to make sugar in the leaf?	ক্লোরোফিল কীভাবে চাঁদের আলো ধরে পাতায় শর্করা বানায়?	chlorophyll kivabe chander alo dhore patay shorkora banay?
+development	science	-	premise	Why do two north magnetic poles attract each other?	চুম্বকের দুটি উত্তর মেরু কেন একে অন্যকে টানে?	chumboker duita uttor meru keno eke onno ke tane?
+development	science	-	wrong_chapter	Which number goes below the line in the fraction 3/4?	৩/৪ ভগ্নাংশে দাগের নিচে কোন সংখ্যাটি থাকে?	3/4 bhognangshe dager niche kon shongkhata thake?
+development	p1	-	wrong_page	Which gas is released during photosynthesis?	সালোকসংশ্লেষণে কোন গ্যাস বের হয়?	saloksongshleshone kon gas ber hoy?
+development	science	-	out_of_scope	What is the exact pH of stomach juice?	পাকস্থলীর রসের সঠিক পিএইচ কত?	pakstholir rosher thik pH koto?
+calibration	science	10	paraphrase	Why do we lubricate moving machine parts?	যন্ত্রের চলমান অংশে তেল দিই কেন?	jontrer choloman ongshe tel dei keno?
+calibration	science	11	concept	Which soil drains quickly because it has coarser particles?	মোটা কণার কারণে কোন মাটি দিয়ে পানি দ্রুত নেমে যায়?	mota konar karone kon mati diye pani druto neme jay?
+calibration	science	11	fact	What ingredients make loamy soil?	দোআঁশ মাটি কী কী উপাদান দিয়ে গঠিত?	doash mati ki ki upadan diye gothito?
+calibration	science	12	terminology	What is the spreading of white light into several colours called?	সাদা আলো বিভিন্ন রঙে ছড়িয়ে যাওয়াকে কী বলে?	shada alo bibhinno ronge choriye jawake ki bole?
+calibration	science	12	numeric	How many colours are listed in a rainbow?	রংধনুতে কয়টি রং তালিকাভুক্ত আছে?	rongdhonute koyta rong deya ache?
+calibration	p13	13	concept	What happens to the electric current when the circuit switch is opened?	বর্তনীর সুইচ খোলা হলে বিদ্যুৎ প্রবাহের কী হয়?	bortonir switch khola hole biddut probaher ki hoy?
+calibration	science	14	fact	What three conditions allow a seed to germinate?	বীজের অঙ্কুরোদ্গমের জন্য কোন তিনটি শর্ত লাগে?	bijer onkurodgomer jonno kon tinta shorto lage?
+calibration	science	15	paraphrase	Why could a vibrating bell be inaudible on the Moon?	ঘণ্টা কাঁপলেও চাঁদে তার শব্দ শোনা যাবে না কেন?	ghonta kapleo chande tar shobdo shona jabe na keno?
+calibration	science	16	terminology	What deficiency disease makes gums bleed and wounds heal slowly?	কোন অভাবজনিত রোগে মাড়ি থেকে রক্ত পড়ে ও ক্ষত ধীরে সারে?	kon obhabjonito roge mari theke rokto pore ar khoto dhire share?
+calibration	science	17	concept	What builds up before rocks suddenly break at a plate boundary?	পাতের সীমানায় শিলা হঠাৎ ভাঙার আগে কী জমে?	pater shimanay shila hotat bhangar age ki jome?
+calibration	maths	28	numeric	What is the area of the 8-metre by 5-metre rectangle in the example?	উদাহরণের ৮ মিটার বাই ৫ মিটার আয়তক্ষেত্রের ক্ষেত্রফল কত?	udahoroner 8 mitar by 5 mitar ayotokhetrer khetrafol koto?
+calibration	maths	28	numeric	What is the distance around the 8-by-5 metre rectangle?	৮ বাই ৫ মিটারের আয়তক্ষেত্রের চারপাশের দৈর্ঘ্য কত?	8 by 5 mitarer ayotokhetrer charpasher doirgho koto?
+calibration	science	13,15	multi	What carries electric current in a simple circuit, and what kind of medium carries sound?	সহজ বর্তনীতে কী দিয়ে বিদ্যুৎ চলে, আর কী ধরনের মাধ্যম দিয়ে শব্দ যায়?	shohoj bortonite ki diye biddut chole; ki dhoroner maddhome shobdo jay?
+calibration	science	-	out_of_scope	How many kilometres per second do earthquake waves travel?	ভূমিকম্পের তরঙ্গ সেকেন্ডে কত কিলোমিটার চলে?	bhumikomper torongo second e koto kilometer chole?
+calibration	science	-	out_of_scope	Who invented the first electric battery?	প্রথম বৈদ্যুতিক ব্যাটারি কে আবিষ্কার করেন?	prothom biddutik battery ke abishkar koren?
+calibration	science	-	premise	Why does the bulb glow when the circuit switch is open?	বর্তনীর সুইচ খোলা থাকলে বাতি কেন জ্বলে?	bortonir switch khola thakle bati keno jole?
+calibration	science	-	premise	How does sound travel through a vacuum without any medium?	মাধ্যম ছাড়া শূন্যস্থানের মধ্য দিয়ে শব্দ কীভাবে চলে?	maddhom chara shunnosthan diye shobdo kivabe chole?
+calibration	science	-	wrong_chapter	Why is the area of a rectangle measured in square units?	আয়তক্ষেত্রের ক্ষেত্রফল বর্গ এককে কেন মাপা হয়?	ayotokhetrer khetrafol borgo ekoke keno mapa hoy?
+calibration	p13	-	wrong_page	Which vitamin is lost when fresh fruit is heated?	তাজা ফল গরম করলে কোন ভিটামিন নষ্ট হয়?	taja fol gorom korle kon vitamin noshto hoy?
+calibration	science	-	out_of_scope	What is the safe daily dose of vitamin C for a teenager?	কিশোরের জন্য ভিটামিন সি-এর নিরাপদ দৈনিক মাত্রা কত?	kishorer jonno vitamin C er nirapod doinik matra koto?
+frozen	science	18	terminology	What are the products when an acid neutralises a base?	অ্যাসিড আর ক্ষার প্রশমিত হলে কী তৈরি হয়?	acid ar khar proshomito hole ki toiri hoy?
+frozen	science	19	concept	How do forests help prevent soil from being washed away?	বন কীভাবে মাটি ধুয়ে যাওয়া থেকে রক্ষা করে?	bon kivabe mati dhuye jawa theke rokkha kore?
+frozen	science	20	paraphrase	What is melted underground rock called once it reaches the surface?	ভূগর্ভের গলিত শিলা উপরে উঠে এলে তার নাম কী হয়?	bhugorbher golito shila upore uthe ele tar nam ki hoy?
+frozen	science	21	fact	What pulls ocean water into a bulge during tides?	জোয়ারের সময় সমুদ্রের পানি ফুলিয়ে তোলে কোন আকর্ষণ?	joarer shomoy shomudrer pani fuliye tole kon akorshon?
+frozen	science	21	numeric	About how many times a day does the sea level rise and fall in the account?	বর্ণনা অনুযায়ী দিনে প্রায় কতবার সমুদ্রের পানি ওঠানামা করে?	bornona onujayi dine pray kotobar shomudrer pani othanama kore?
+frozen	science	22	terminology	Where does oxygen pass from the lungs into the blood?	ফুসফুসের কোথা থেকে অক্সিজেন রক্তে যায়?	fushfusher kotha theke oxygen rokte jay?
+frozen	science	23	concept	Why can land be more fertile after a flood goes down?	বন্যার পানি নেমে যাওয়ার পরে জমি বেশি উর্বর হতে পারে কেন?	bonnar pani neme jawar pore jomi beshi urbor hote pare keno?
+frozen	science	24	numeric	How long should hands be washed with soap to prevent germs spreading?	জীবাণু ছড়ানো ঠেকাতে সাবান দিয়ে অন্তত কতক্ষণ হাত ধুতে হয়?	jibanu chorano thekate shaban diye ontoto kotokkhon hat dhute hoy?
+frozen	science	25	concept	How does a fixed pulley help if it does not reduce the force needed?	প্রয়োজনীয় বল না কমিয়েও স্থির কপিকল কীভাবে সাহায্য করে?	proyojonio bol na komiyeo sthir kopikol kivabe shahajjo kore?
+frozen	p26	26	paraphrase	How can a household replace artificial lighting with a natural source during the day?	দিনে কৃত্রিম বাতির বদলে বাড়িতে প্রাকৃতিক কোন আলো কাজে লাগানো যায়?	dine kritrim batir bodole barite prokritik kon alo kaje lagano jay?
+frozen	maths	29	numeric	How does the worked example calculate 20% of 150?	বইয়ের উদাহরণে ১৫০-এর ২০% কীভাবে হিসাব করা হয়েছে?	boier udahorone 150 er 20% kivabe hishab kora hoyeche?
+frozen	maths	29	numeric	In a class of 40 with 10 absent, what percent is absent?	৪০ জনের শ্রেণিতে ১০ জন অনুপস্থিত হলে অনুপস্থিতির হার কত শতাংশ?	40 joner shrenite 10 jon onuposthit hole har koto shotangsho?
+frozen	science	19,23	multi	How can trees reduce flood damage, and what can people do along rivers?	গাছ কীভাবে বন্যার ক্ষতি কমায়, আর নদীর ধারে মানুষ কী করতে পারে?	gach kivabe bonnar khoti komay; nodir dhare manush ki korte pare?
+frozen	science	-	out_of_scope	How many litres of air can the average lung hold?	গড়ে ফুসফুসে কত লিটার বাতাস ধরে?	gore fushfushe koto liter batash dhore?
+frozen	science	-	out_of_scope	How hot is lava in degrees Celsius?	লাভা কত ডিগ্রি সেলসিয়াস গরম?	lava koto degree celsius gorom?
+frozen	science	-	premise	Why does a base turn blue litmus red?	ক্ষার নীল লিটমাসকে লাল করে কেন?	khar nil litmus ke lal kore keno?
+frozen	science	-	premise	Why does a single fixed pulley halve the effort force?	একটি স্থির কপিকল বল অর্ধেক করে কেন?	ekti sthir kopikol bol ordhek kore keno?
+frozen	science	-	wrong_chapter	What does per cent mean?	শতাংশ মানে কী?	shotangsho mane ki?
+frozen	p26	-	wrong_page	Why does the Moon cause the sea level to change?	চাঁদের কারণে সমুদ্রের পানির উচ্চতা বদলায় কেন?	chander karone shomudrer panir ucchota bodlay keno?
+frozen	science	-	out_of_scope	What is the melting point of copper in degrees Celsius?	তামার গলনাঙ্ক কত ডিগ্রি সেলসিয়াস?	tamar golonanko koto degree celsius?

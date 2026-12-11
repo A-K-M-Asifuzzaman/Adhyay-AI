@@ -1,0 +1,27 @@
+services/api/tests/fixtures/claim_support/heldout.jsonl: 49 cases, legacy validator, 0.74 ms/claim
+  supported     accepted 12/13
+  contradicted  accepted 20/27
+  insufficient  accepted 5/9
+  category causal               supported accepted 0/0  unsupported accepted 3/3
+  category comparison           supported accepted 1/1  unsupported accepted 4/4
+  category conditional          supported accepted 0/0  unsupported accepted 3/3
+  category date                 supported accepted 0/0  unsupported accepted 0/2
+  category entity               supported accepted 0/0  unsupported accepted 2/2
+  category fabricated_citation  supported accepted 0/0  unsupported accepted 0/2
+  category generalization       supported accepted 0/0  unsupported accepted 3/3
+  category mixed                supported accepted 0/0  unsupported accepted 1/1
+  category negation             supported accepted 1/2  unsupported accepted 6/6
+  category paraphrase           supported accepted 8/8  unsupported accepted 0/0
+  category partial              supported accepted 0/0  unsupported accepted 0/2
+  category quantity             supported accepted 1/1  unsupported accepted 1/4
+  category reversal             supported accepted 0/0  unsupported accepted 1/1
+  category subject_object       supported accepted 0/0  unsupported accepted 1/1
+  category synonym              supported accepted 1/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/2
+  lang     banglish             supported accepted 1/1  unsupported accepted 1/2
+  lang     bn                   supported accepted 3/4  unsupported accepted 9/14
+  lang     en                   supported accepted 8/8  unsupported accepted 15/20
+  confusion (gold \ verdict): ['rejected', 'supported']
+    supported     [1, 12]
+    contradicted  [7, 20]
+    insufficient  [4, 5]

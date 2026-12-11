@@ -1,0 +1,2710 @@
+{
+ "suite_sha256": "b22c9ca917c4046b2ab22b384a056c85f1d324fd05190159317cb1ea13c24357",
+ "split": "holdout",
+ "all": {
+  "questions": 82,
+  "correct": 0.793,
+  "answered_on_gold": 0.851,
+  "part_coverage": 0.714,
+  "correct_abstention": 1.0,
+  "false_answers": 0,
+  "unnecessary_refusals": 2,
+  "correction_labels": "12/16",
+  "false_corrections": 2,
+  "citation_validity": 1.0,
+  "citations": 75
+ },
+ "slices": {
+  "category:ambiguous": {
+   "questions": 1,
+   "correct": 1.0,
+   "answered_on_gold": null,
+   "part_coverage": null,
+   "correct_abstention": 1.0,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:comparison": {
+   "questions": 6,
+   "correct": 0.833,
+   "answered_on_gold": 0.833,
+   "part_coverage": 0.833,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:false_premise": {
+   "questions": 16,
+   "correct": 0.625,
+   "answered_on_gold": 0.875,
+   "part_coverage": null,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "12/16",
+   "false_corrections": 0
+  },
+  "category:follow_up": {
+   "questions": 1,
+   "correct": 0.0,
+   "answered_on_gold": 0.0,
+   "part_coverage": null,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:math": {
+   "questions": 3,
+   "correct": 0.667,
+   "answered_on_gold": 1.0,
+   "part_coverage": null,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 1
+  },
+  "category:multi": {
+   "questions": 8,
+   "correct": 0.5,
+   "answered_on_gold": 0.5,
+   "part_coverage": 0.625,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 1,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:single": {
+   "questions": 33,
+   "correct": 0.909,
+   "answered_on_gold": 0.909,
+   "part_coverage": null,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 1,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:unanswerable": {
+   "questions": 7,
+   "correct": 1.0,
+   "answered_on_gold": null,
+   "part_coverage": null,
+   "correct_abstention": 1.0,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 0
+  },
+  "category:valid_why": {
+   "questions": 7,
+   "correct": 0.857,
+   "answered_on_gold": 1.0,
+   "part_coverage": null,
+   "correct_abstention": null,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "0/0",
+   "false_corrections": 1
+  },
+  "lang:banglish": {
+   "questions": 19,
+   "correct": 0.684,
+   "answered_on_gold": 0.765,
+   "part_coverage": 0.667,
+   "correct_abstention": 1.0,
+   "false_answers": 0,
+   "unnecessary_refusals": 2,
+   "correction_labels": "2/3",
+   "false_corrections": 1
+  },
+  "lang:bn": {
+   "questions": 28,
+   "correct": 0.821,
+   "answered_on_gold": 0.8,
+   "part_coverage": 0.6,
+   "correct_abstention": 1.0,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "4/4",
+   "false_corrections": 0
+  },
+  "lang:en": {
+   "questions": 35,
+   "correct": 0.829,
+   "answered_on_gold": 0.938,
+   "part_coverage": 0.833,
+   "correct_abstention": 1.0,
+   "false_answers": 0,
+   "unnecessary_refusals": 0,
+   "correction_labels": "6/9",
+   "false_corrections": 1
+  }
+ },
+ "latency_ms": {
+  "p50": 776.4,
+  "p95": 1856.7,
+  "max": 17308.7
+ },
+ "peak_rss_gb": 3.58,
+ "rows": [
+  {
+   "id": "r005",
+   "lang": "en",
+   "category": "math",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    8
+   ],
+   "gold": [
+    8
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 17308.7,
+   "scope_blocks": 121
+  },
+  {
+   "id": "r006",
+   "lang": "en",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    108
+   ],
+   "gold": [
+    110,
+    110
+   ],
+   "parts": 2,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1846.1,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r007",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    105
+   ],
+   "gold": [
+    110
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 890.3,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r008",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    76
+   ],
+   "gold": [
+    76
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 773.2,
+   "scope_blocks": 65
+  },
+  {
+   "id": "r009",
+   "lang": "en",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    110,
+    76
+   ],
+   "gold": [
+    110,
+    76
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 4284.1,
+   "scope_blocks": 65
+  },
+  {
+   "id": "r010",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    35
+   ],
+   "gold": [
+    35
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1658.8,
+   "scope_blocks": 42
+  },
+  {
+   "id": "r011",
+   "lang": "en",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1489.9,
+   "scope_blocks": 42
+  },
+  {
+   "id": "r012",
+   "lang": "en",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    64
+   ],
+   "gold": [
+    64,
+    64
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1171.2,
+   "scope_blocks": 142
+  },
+  {
+   "id": "r013",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    64
+   ],
+   "gold": [
+    64
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 890.9,
+   "scope_blocks": 142
+  },
+  {
+   "id": "r014",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    24
+   ],
+   "gold": [
+    24
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 621.1,
+   "scope_blocks": 90
+  },
+  {
+   "id": "r015",
+   "lang": "en",
+   "category": "math",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    105
+   ],
+   "gold": [
+    105
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 483.3,
+   "scope_blocks": 56
+  },
+  {
+   "id": "r016",
+   "lang": "en",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    24,
+    105
+   ],
+   "gold": [
+    24,
+    105
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 452.5,
+   "scope_blocks": 74
+  },
+  {
+   "id": "r017",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    41
+   ],
+   "gold": [
+    41
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 909.4,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r018",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    41
+   ],
+   "gold": [
+    41
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 718.3,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r019",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    84
+   ],
+   "gold": [
+    84
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 560.5,
+   "scope_blocks": 59
+  },
+  {
+   "id": "r020",
+   "lang": "en",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    123
+   ],
+   "gold": [
+    123
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 640.0,
+   "scope_blocks": 91
+  },
+  {
+   "id": "r021",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    123
+   ],
+   "gold": [
+    123
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 534.5,
+   "scope_blocks": 91
+  },
+  {
+   "id": "r022",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    127
+   ],
+   "gold": [
+    127
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 474.2,
+   "scope_blocks": 59
+  },
+  {
+   "id": "r023",
+   "lang": "en",
+   "category": "math",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    164
+   ],
+   "gold": [
+    164
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 252.4,
+   "scope_blocks": 76
+  },
+  {
+   "id": "r031",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    39
+   ],
+   "gold": [
+    39
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1093.7,
+   "scope_blocks": 147
+  },
+  {
+   "id": "r032",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    39
+   ],
+   "gold": [
+    39
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 740.3,
+   "scope_blocks": 147
+  },
+  {
+   "id": "r033",
+   "lang": "en",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    316
+   ],
+   "gold": [
+    316,
+    316
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1003.6,
+   "scope_blocks": 90
+  },
+  {
+   "id": "r034",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    174
+   ],
+   "gold": [
+    174
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1008.9,
+   "scope_blocks": 88
+  },
+  {
+   "id": "r035",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    174
+   ],
+   "gold": [
+    174
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 776.4,
+   "scope_blocks": 88
+  },
+  {
+   "id": "r037",
+   "lang": "en",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    95
+   ],
+   "gold": [
+    95
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 897.6,
+   "scope_blocks": 150
+  },
+  {
+   "id": "r038",
+   "lang": "en",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    95
+   ],
+   "gold": [
+    95,
+    95
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1121.5,
+   "scope_blocks": 150
+  },
+  {
+   "id": "r039",
+   "lang": "en",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 996.0,
+   "scope_blocks": 150
+  },
+  {
+   "id": "r040",
+   "lang": "en",
+   "category": "ambiguous",
+   "expect": "abstain",
+   "status": "not_found",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "ambiguous",
+    "abstain"
+   ],
+   "ms": 0.1,
+   "scope_blocks": 150
+  },
+  {
+   "id": "r044",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    120
+   ],
+   "gold": [
+    120
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 766.5,
+   "scope_blocks": 194
+  },
+  {
+   "id": "r045",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    65
+   ],
+   "gold": [
+    65
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 564.9,
+   "scope_blocks": 240
+  },
+  {
+   "id": "r046",
+   "lang": "bn",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    120
+   ],
+   "gold": [
+    65,
+    120
+   ],
+   "parts": 2,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 589.7,
+   "scope_blocks": 225
+  },
+  {
+   "id": "r047",
+   "lang": "bn",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    77
+   ],
+   "gold": [
+    77
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 938.1,
+   "scope_blocks": 290
+  },
+  {
+   "id": "r048",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    86
+   ],
+   "gold": [
+    86
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 796.1,
+   "scope_blocks": 194
+  },
+  {
+   "id": "r049",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    37
+   ],
+   "gold": [
+    37
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 846.9,
+   "scope_blocks": 741
+  },
+  {
+   "id": "r053",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    34
+   ],
+   "gold": [
+    34
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 739.8,
+   "scope_blocks": 694
+  },
+  {
+   "id": "r054",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    10
+   ],
+   "gold": [
+    10
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 824.3,
+   "scope_blocks": 265
+  },
+  {
+   "id": "r055",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    48
+   ],
+   "gold": [
+    48
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 682.9,
+   "scope_blocks": 258
+  },
+  {
+   "id": "r056",
+   "lang": "bn",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "abstain"
+   ],
+   "ms": 665.4,
+   "scope_blocks": 258
+  },
+  {
+   "id": "r057",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    152
+   ],
+   "gold": [
+    152
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1037.0,
+   "scope_blocks": 204
+  },
+  {
+   "id": "r058",
+   "lang": "bn",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    130
+   ],
+   "gold": [
+    130,
+    130
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 748.0,
+   "scope_blocks": 174
+  },
+  {
+   "id": "r059",
+   "lang": "bn",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    153
+   ],
+   "gold": [
+    152,
+    130
+   ],
+   "parts": 2,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 594.8,
+   "scope_blocks": 174
+  },
+  {
+   "id": "r065",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    19
+   ],
+   "gold": [
+    19
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1888.7,
+   "scope_blocks": 872
+  },
+  {
+   "id": "r067",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    122
+   ],
+   "gold": [
+    122
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1856.7,
+   "scope_blocks": 468
+  },
+  {
+   "id": "r068",
+   "lang": "bn",
+   "category": "follow_up",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    134
+   ],
+   "gold": [
+    122
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1849.5,
+   "scope_blocks": 468
+  },
+  {
+   "id": "r069",
+   "lang": "bn",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1374.3,
+   "scope_blocks": 468
+  },
+  {
+   "id": "r070",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    298
+   ],
+   "gold": [
+    298
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 749.7,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r071",
+   "lang": "bn",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    298
+   ],
+   "gold": [
+    298,
+    298
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 712.8,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r072",
+   "lang": "bn",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    310
+   ],
+   "gold": [
+    310
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 334.2,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r073",
+   "lang": "bn",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    298
+   ],
+   "gold": [
+    298,
+    310
+   ],
+   "parts": 2,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 562.4,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r078",
+   "lang": "bn",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    219
+   ],
+   "gold": [
+    219
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 4250.3,
+   "scope_blocks": 634
+  },
+  {
+   "id": "r079",
+   "lang": "bn",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1811.7,
+   "scope_blocks": 634
+  },
+  {
+   "id": "r080",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    65
+   ],
+   "gold": [
+    65
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 961.6,
+   "scope_blocks": 240
+  },
+  {
+   "id": "r081",
+   "lang": "banglish",
+   "category": "multi",
+   "expect": "answer",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [
+    65,
+    120
+   ],
+   "parts": 2,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1375.4,
+   "scope_blocks": 225
+  },
+  {
+   "id": "r082",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    86
+   ],
+   "gold": [
+    86
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 496.2,
+   "scope_blocks": 194
+  },
+  {
+   "id": "r083",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    37
+   ],
+   "gold": [
+    37
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 901.5,
+   "scope_blocks": 741
+  },
+  {
+   "id": "r087",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [
+    34
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1745.9,
+   "scope_blocks": 694
+  },
+  {
+   "id": "r088",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    153
+   ],
+   "gold": [
+    152
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 783.2,
+   "scope_blocks": 204
+  },
+  {
+   "id": "r089",
+   "lang": "banglish",
+   "category": "comparison",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    130
+   ],
+   "gold": [
+    130,
+    130
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 1493.8,
+   "scope_blocks": 174
+  },
+  {
+   "id": "r093",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    122
+   ],
+   "gold": [
+    122
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 660.6,
+   "scope_blocks": 468
+  },
+  {
+   "id": "r094",
+   "lang": "banglish",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1367.1,
+   "scope_blocks": 468
+  },
+  {
+   "id": "r095",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    298
+   ],
+   "gold": [
+    298
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 569.1,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r096",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    310
+   ],
+   "gold": [
+    310
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 384.3,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r097",
+   "lang": "banglish",
+   "category": "multi",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    298,
+    310
+   ],
+   "gold": [
+    298,
+    310
+   ],
+   "parts": 2,
+   "parts_cited": 2,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "decompose:2",
+    "context",
+    "excerpt"
+   ],
+   "ms": 921.2,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r101",
+   "lang": "banglish",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    219
+   ],
+   "gold": [
+    219
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 931.1,
+   "scope_blocks": 634
+  },
+  {
+   "id": "r102",
+   "lang": "banglish",
+   "category": "unanswerable",
+   "expect": "abstain",
+   "status": "unsupported",
+   "cited": [],
+   "gold": [],
+   "parts": 0,
+   "parts_cited": 0,
+   "on_gold": true,
+   "misconception": false,
+   "answered": false,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "retry",
+    "context",
+    "abstain"
+   ],
+   "ms": 1186.4,
+   "scope_blocks": 634
+  },
+  {
+   "id": "r104",
+   "lang": "banglish",
+   "category": "single",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    19
+   ],
+   "gold": [
+    19
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 938.2,
+   "scope_blocks": 872
+  },
+  {
+   "id": "r105",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    110
+   ],
+   "gold": [
+    110
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 1253.1,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r106",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    105
+   ],
+   "gold": [
+    105
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 401.2,
+   "scope_blocks": 56
+  },
+  {
+   "id": "r107",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    316
+   ],
+   "gold": [
+    316
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 789.0,
+   "scope_blocks": 90
+  },
+  {
+   "id": "r108",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    95
+   ],
+   "gold": [
+    95
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 829.1,
+   "scope_blocks": 150
+  },
+  {
+   "id": "r109",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    39
+   ],
+   "gold": [
+    39
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 859.0,
+   "scope_blocks": 147
+  },
+  {
+   "id": "r110",
+   "lang": "en",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    127
+   ],
+   "gold": [
+    127
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 543.1,
+   "scope_blocks": 59
+  },
+  {
+   "id": "r111",
+   "lang": "en",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    41
+   ],
+   "gold": [
+    41
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 611.6,
+   "scope_blocks": 57
+  },
+  {
+   "id": "r112",
+   "lang": "bn",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    74
+   ],
+   "gold": [
+    65
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": true,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 471.8,
+   "scope_blocks": 240
+  },
+  {
+   "id": "r113",
+   "lang": "bn",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    130
+   ],
+   "gold": [
+    130
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 394.6,
+   "scope_blocks": 174
+  },
+  {
+   "id": "r114",
+   "lang": "bn",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    310
+   ],
+   "gold": [
+    310
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 396.6,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r115",
+   "lang": "bn",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    34
+   ],
+   "gold": [
+    34
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 455.6,
+   "scope_blocks": 694
+  },
+  {
+   "id": "r116",
+   "lang": "bn",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    152
+   ],
+   "gold": [
+    152
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 400.4,
+   "scope_blocks": 204
+  },
+  {
+   "id": "r117",
+   "lang": "banglish",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    74
+   ],
+   "gold": [
+    65
+   ],
+   "parts": 1,
+   "parts_cited": 0,
+   "on_gold": false,
+   "misconception": true,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 534.4,
+   "scope_blocks": 240
+  },
+  {
+   "id": "r118",
+   "lang": "banglish",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    310
+   ],
+   "gold": [
+    310
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": true,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 261.0,
+   "scope_blocks": 298
+  },
+  {
+   "id": "r119",
+   "lang": "banglish",
+   "category": "false_premise",
+   "expect": "correct",
+   "status": "grounded",
+   "cited": [
+    130
+   ],
+   "gold": [
+    130
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": false,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt"
+   ],
+   "ms": 417.2,
+   "scope_blocks": 174
+  },
+  {
+   "id": "r120",
+   "lang": "banglish",
+   "category": "valid_why",
+   "expect": "answer",
+   "status": "grounded",
+   "cited": [
+    86
+   ],
+   "gold": [
+    86
+   ],
+   "parts": 1,
+   "parts_cited": 1,
+   "on_gold": true,
+   "misconception": true,
+   "answered": true,
+   "correct": false,
+   "stages": [
+    "normalize",
+    "authorize_scope",
+    "retrieve",
+    "fuse",
+    "rerank",
+    "assess",
+    "context",
+    "excerpt",
+    "misconception"
+   ],
+   "ms": 420.5,
+   "scope_blocks": 194
+  }
+ ]
+}

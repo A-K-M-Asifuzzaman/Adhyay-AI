@@ -1,0 +1,11 @@
+== pub get
+Try `flutter pub outdated` for more information.
+== l10n
+
+l10n unchanged
+== format
+Formatted 151 files (0 changed) in 0.48 seconds.
+== analyze
+No issues found! (ran in 2.4s)
+== flutter test (all, goldens included)
+exit=0

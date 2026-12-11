@@ -1,0 +1,5 @@
+dev.jsonl              suppo acc 17/17  contr acc 0/34  insuf acc 0/11
+heldout.jsonl          suppo acc 11/13  contr acc 0/27  insuf acc 0/9
+r2_independent.jsonl   suppo acc 30/40  contr acc 1/64  insuf acc 0/22
+r3_consumed.jsonl      suppo acc 22/40  contr acc 2/46  insuf acc 0/16
+r4_dev.jsonl           suppo acc 13/19  contr acc 2/18  insuf acc 0/4

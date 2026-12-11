@@ -1,0 +1,24 @@
+{
+  "status": "mock",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "contract_version": "1.0.0-draft.1",
+  "data": {
+    "practice_minutes": 0,
+    "review_minutes": 0,
+    "chapters_completed": 0,
+    "answered": 0,
+    "correct": 0,
+    "by_kind": {},
+    "attempts": [],
+    "mastery": [],
+    "weekly": [
+      {
+        "week_start": "2026-01-05",
+        "answered": 0,
+        "correct": 0
+      }
+    ],
+    "next_activity": null,
+    "reading_time_measured": false
+  }
+}

@@ -1,0 +1,645 @@
+{
+  "dev-before": {
+  "summary": {
+    "retention": {
+      "count": 3,
+      "n": 12,
+      "rate": 0.25,
+      "wilson_95": [
+        0.08894003962896138,
+        0.53231033912066
+      ]
+    },
+    "false_refusal": {
+      "count": 9,
+      "n": 12,
+      "rate": 0.75,
+      "wilson_95": [
+        0.46768966087934005,
+        0.9110599603710386
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 11,
+      "n": 14,
+      "rate": 0.7857142857142857,
+      "wilson_95": [
+        0.5241027622679172,
+        0.9242875166308363
+      ]
+    },
+    "false_acceptance": {
+      "count": 3,
+      "n": 14,
+      "rate": 0.21428571428571427,
+      "wilson_95": [
+        0.0757124833691637,
+        0.4758972377320828
+      ]
+    },
+    "candidate_mrr": 0.8825757575757577,
+    "candidate_recall_at_5": {
+      "count": 11,
+      "n": 12,
+      "rate": 0.9166666666666666,
+      "wilson_95": [
+        0.6461140782014047,
+        0.9851352905492264
+      ]
+    },
+    "citation_count": 9,
+    "valid_citation_count": 9,
+    "retrieval_median_ms": 8.678729005623609,
+    "retrieval_p95_ms": 15.019041951745749,
+    "recovery_count": 0
+  },
+  "rows": [
+    {"id": "development-01", "kind": "comparison", "expected": "magnet-bn", "correct": false, "selected": [], "ranked_top5": ["magnet-bn", "lungs-bn", "vitamin-c-bn", "food-chain-bn", "friction-bn"], "gold_rank": 1, "milliseconds": 24.061999982222915, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-02", "kind": "comparison", "expected": "states-of-matter-bn", "correct": false, "selected": [], "ranked_top5": ["states-of-matter-bn", "photosynthesis-bn", "earthquake-bn", "lever-bn", "acid-base-bn"], "gold_rank": 1, "milliseconds": 12.687374954111874, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-03", "kind": "inflection", "expected": "circuit-bn", "correct": false, "selected": [], "ranked_top5": ["circuit-bn", "friction-bn", "percent-bn", "sound-bn", "soil-bn"], "gold_rank": 1, "milliseconds": 12.697124970145524, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-04", "kind": "paraphrase", "expected": "soil-bn", "correct": true, "selected": ["soil-bn", "forest-bn"], "ranked_top5": ["soil-bn", "forest-bn", "vitamin-c-bn", "volcano-bn", "food-chain-bn"], "gold_rank": 1, "milliseconds": 12.68099993467331, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "development-05", "kind": "inflection", "expected": "friction-bn", "correct": false, "selected": [], "ranked_top5": ["friction-bn", "percent-bn", "tides-bn", "photosynthesis-bn", "soil-bn"], "gold_rank": 1, "milliseconds": 12.57000002078712, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-06", "kind": "inflection", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn", "pulley-bn"], "ranked_top5": ["lungs-bn", "pulley-bn", "lever-bn", "magnet-bn", "electricity-saving-bn"], "gold_rank": 1, "milliseconds": 12.7211669459939, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "development-07", "kind": "mixed", "expected": "fractions-bn", "correct": false, "selected": [], "ranked_top5": ["fractions-bn", "percent-bn", "area-bn"], "gold_rank": 1, "milliseconds": 1.198790967464447, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-08", "kind": "relation", "expected": null, "correct": false, "selected": ["tides-bn", "solar-system-bn"], "ranked_top5": ["tides-bn", "solar-system-bn", "forest-bn", "earthquake-bn", "magnet-bn"], "gold_rank": null, "milliseconds": 4.596875049173832, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "development-09", "kind": "mixed", "expected": "tides-bn", "correct": true, "selected": ["tides-bn", "sound-bn"], "ranked_top5": ["tides-bn", "sound-bn", "friction-bn", "vitamin-c-bn", "earthquake-bn"], "gold_rank": 1, "milliseconds": 4.699082928709686, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "development-10", "kind": "mixed", "expected": "volcano-bn", "correct": false, "selected": [], "ranked_top5": ["volcano-bn", "flood-bn", "water-cycle-bn", "circuit-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 4.7560419188812375, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-11", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn", "fractions-bn", "states-of-matter-bn", "forest-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 5.3174999775364995, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-12", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["acid-base-bn", "soil-bn", "solar-system-bn", "rainbow-bn", "germs-bn"], "gold_rank": null, "milliseconds": 5.358124966733158, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-13", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["pulley-bn", "lever-bn", "magnet-bn", "electricity-saving-bn", "friction-bn"], "gold_rank": null, "milliseconds": 12.487249914556742, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-14", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "forest-bn", "percent-bn", "rainbow-bn", "solar-system-bn"], "gold_rank": null, "milliseconds": 5.0068749114871025, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-15", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "sound-bn", "rainbow-bn", "forest-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 4.451374989002943, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-16", "kind": "disjoint comparison", "expected": null, "correct": true, "selected": [], "ranked_top5": ["magnet-bn", "lungs-bn"], "gold_rank": null, "milliseconds": 12.474333983846009, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-17", "kind": "wrong chapter", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "percent-bn", "area-bn"], "gold_rank": null, "milliseconds": 1.0838339803740382, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-18", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["volcano-bn", "earthquake-bn", "photosynthesis-bn", "electricity-saving-bn", "water-cycle-bn"], "gold_rank": null, "milliseconds": 15.019041951745749, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-19", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["acid-base-bn", "sound-bn", "circuit-bn", "electricity-saving-bn", "soil-bn"], "gold_rank": null, "milliseconds": 12.574999942444265, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-20", "kind": "contradiction", "expected": null, "correct": false, "selected": ["conflict-a", "conflict-b"], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.4801249597221613, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-21", "kind": "paraphrase", "expected": "rainbow-bn", "correct": false, "selected": [], "ranked_top5": ["magnet-bn", "volcano-bn", "area-bn", "lungs-bn", "photosynthesis-bn"], "gold_rank": 11, "milliseconds": 4.864166956394911, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-22", "kind": "mixed", "expected": "electricity-saving-bn", "correct": false, "selected": [], "ranked_top5": ["circuit-bn", "electricity-saving-bn", "soil-bn", "lever-bn", "water-cycle-bn"], "gold_rank": 2, "milliseconds": 12.595083913765848, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-23", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["pulley-bn", "lungs-bn", "electricity-saving-bn", "sound-bn", "rainbow-bn"], "gold_rank": null, "milliseconds": 4.869999946095049, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-24", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["circuit-bn", "water-cycle-bn", "friction-bn", "flood-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 4.951750044710934, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-25", "kind": "ambiguous", "expected": null, "correct": false, "selected": ["germs-bn"], "ranked_top5": ["germs-bn"], "gold_rank": null, "milliseconds": 11.99933304451406, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-26", "kind": "paraphrase", "expected": "water-cycle-bn", "correct": false, "selected": [], "ranked_top5": ["water-cycle-bn", "electricity-saving-bn", "food-chain-bn", "germs-bn", "germination-bn"], "gold_rank": 1, "milliseconds": 12.523458921350539, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null}
+  ]
+},
+  "development-final": {
+  "summary": {
+    "retention": {
+      "count": 8,
+      "n": 12,
+      "rate": 0.6666666666666666,
+      "wilson_95": [
+        0.3906175873976139,
+        0.8618821601026385
+      ]
+    },
+    "false_refusal": {
+      "count": 4,
+      "n": 12,
+      "rate": 0.3333333333333333,
+      "wilson_95": [
+        0.13811783989736134,
+        0.609382412602386
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 14,
+      "n": 14,
+      "rate": 1.0,
+      "wilson_95": [
+        0.7846829880728186,
+        1
+      ]
+    },
+    "false_acceptance": {
+      "count": 0,
+      "n": 14,
+      "rate": 0.0,
+      "wilson_95": [
+        0,
+        0.21531701192718142
+      ]
+    },
+    "candidate_mrr": 0.8825757575757577,
+    "candidate_recall_at_5": {
+      "count": 11,
+      "n": 12,
+      "rate": 0.9166666666666666,
+      "wilson_95": [
+        0.6461140782014047,
+        0.9851352905492264
+      ]
+    },
+    "citation_count": 8,
+    "valid_citation_count": 8,
+    "retrieval_median_ms": 14.812999463174492,
+    "retrieval_p95_ms": 51.937666023150086,
+    "recovery_count": 6
+  },
+  "rows": [
+    {"id": "development-01", "kind": "comparison", "expected": "magnet-bn", "correct": true, "selected": ["magnet-bn"], "ranked_top5": ["magnet-bn"], "gold_rank": 1, "milliseconds": 56.20687489863485, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-02", "kind": "comparison", "expected": "states-of-matter-bn", "correct": false, "selected": [], "ranked_top5": ["states-of-matter-bn", "photosynthesis-bn", "earthquake-bn", "lever-bn", "acid-base-bn"], "gold_rank": 1, "milliseconds": 21.38829091563821, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-03", "kind": "inflection", "expected": "circuit-bn", "correct": true, "selected": ["circuit-bn"], "ranked_top5": ["circuit-bn"], "gold_rank": 1, "milliseconds": 51.937666023150086, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-04", "kind": "paraphrase", "expected": "soil-bn", "correct": true, "selected": ["soil-bn"], "ranked_top5": ["soil-bn", "forest-bn", "vitamin-c-bn", "volcano-bn", "food-chain-bn"], "gold_rank": 1, "milliseconds": 14.309915946796536, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-05", "kind": "inflection", "expected": "friction-bn", "correct": true, "selected": ["friction-bn"], "ranked_top5": ["friction-bn"], "gold_rank": 1, "milliseconds": 34.33754201978445, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-06", "kind": "inflection", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn"], "ranked_top5": ["lungs-bn", "pulley-bn", "lever-bn", "magnet-bn", "electricity-saving-bn"], "gold_rank": 1, "milliseconds": 14.014374930411577, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-07", "kind": "mixed", "expected": "fractions-bn", "correct": true, "selected": ["fractions-bn"], "ranked_top5": ["fractions-bn"], "gold_rank": 1, "milliseconds": 2.881875028833747, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-08", "kind": "relation", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "solar-system-bn", "forest-bn", "earthquake-bn", "magnet-bn"], "gold_rank": null, "milliseconds": 9.474624996073544, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-09", "kind": "mixed", "expected": "tides-bn", "correct": true, "selected": ["tides-bn"], "ranked_top5": ["tides-bn"], "gold_rank": 1, "milliseconds": 9.730249992571771, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-10", "kind": "mixed", "expected": "volcano-bn", "correct": true, "selected": ["volcano-bn"], "ranked_top5": ["volcano-bn"], "gold_rank": 1, "milliseconds": 16.555416979826987, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "development-11", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn", "fractions-bn", "states-of-matter-bn", "forest-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 17.08666596096009, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-12", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["acid-base-bn", "soil-bn", "solar-system-bn", "rainbow-bn", "germs-bn"], "gold_rank": null, "milliseconds": 17.170958104543388, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-13", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["pulley-bn", "lever-bn", "magnet-bn", "electricity-saving-bn", "friction-bn"], "gold_rank": null, "milliseconds": 12.311041937209666, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-14", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "forest-bn", "percent-bn", "rainbow-bn", "solar-system-bn"], "gold_rank": null, "milliseconds": 5.3862499771639705, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-15", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "sound-bn", "rainbow-bn", "forest-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 4.618708044290543, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-16", "kind": "disjoint comparison", "expected": null, "correct": true, "selected": [], "ranked_top5": ["magnet-bn", "lungs-bn"], "gold_rank": null, "milliseconds": 21.6884589754045, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-17", "kind": "wrong chapter", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "percent-bn", "area-bn"], "gold_rank": null, "milliseconds": 1.1341249337419868, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-18", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["volcano-bn", "earthquake-bn", "photosynthesis-bn", "electricity-saving-bn", "water-cycle-bn"], "gold_rank": null, "milliseconds": 15.316082979552448, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-19", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["acid-base-bn", "sound-bn", "circuit-bn", "electricity-saving-bn", "soil-bn"], "gold_rank": null, "milliseconds": 27.02483395114541, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-20", "kind": "contradiction", "expected": null, "correct": true, "selected": [], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.5175420083105564, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-21", "kind": "paraphrase", "expected": "rainbow-bn", "correct": false, "selected": [], "ranked_top5": ["magnet-bn", "volcano-bn", "area-bn", "lungs-bn", "photosynthesis-bn"], "gold_rank": 11, "milliseconds": 5.204625078476965, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-22", "kind": "mixed", "expected": "electricity-saving-bn", "correct": false, "selected": [], "ranked_top5": ["circuit-bn", "electricity-saving-bn", "soil-bn", "lever-bn", "water-cycle-bn"], "gold_rank": 2, "milliseconds": 34.26208300516009, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-23", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["pulley-bn", "lungs-bn", "electricity-saving-bn", "sound-bn", "rainbow-bn"], "gold_rank": null, "milliseconds": 13.444582931697369, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-24", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["circuit-bn", "water-cycle-bn", "friction-bn", "flood-bn", "food-chain-bn"], "gold_rank": null, "milliseconds": 20.334500004537404, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-25", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn"], "gold_rank": null, "milliseconds": 13.08479206636548, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "development-26", "kind": "paraphrase", "expected": "water-cycle-bn", "correct": false, "selected": [], "ranked_top5": ["water-cycle-bn", "electricity-saving-bn", "food-chain-bn", "germs-bn", "germination-bn"], "gold_rank": 1, "milliseconds": 28.328916989266872, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null}
+  ]
+},
+  "held-before": {
+  "summary": {
+    "retention": {
+      "count": 8,
+      "n": 18,
+      "rate": 0.4444444444444444,
+      "wilson_95": [
+        0.24559231101389126,
+        0.6628393057174837
+      ]
+    },
+    "false_refusal": {
+      "count": 10,
+      "n": 18,
+      "rate": 0.5555555555555556,
+      "wilson_95": [
+        0.3371606942825164,
+        0.7544076889861088
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 15,
+      "n": 18,
+      "rate": 0.8333333333333334,
+      "wilson_95": [
+        0.6077750036164076,
+        0.9416352959953425
+      ]
+    },
+    "false_acceptance": {
+      "count": 3,
+      "n": 18,
+      "rate": 0.16666666666666666,
+      "wilson_95": [
+        0.05836470400465757,
+        0.39222499638359243
+      ]
+    },
+    "candidate_mrr": 0.8240740740740741,
+    "candidate_recall_at_5": {
+      "count": 17,
+      "n": 18,
+      "rate": 0.9444444444444444,
+      "wilson_95": [
+        0.7424220019799247,
+        0.9901250641690756
+      ]
+    },
+    "citation_count": 17,
+    "valid_citation_count": 17,
+    "retrieval_median_ms": 13.001229497604072,
+    "retrieval_p95_ms": 18.322458025068045,
+    "recovery_count": 0
+  },
+  "rows": [
+    {"id": "held-out-01", "kind": "mixed", "expected": "magnet-bn", "correct": false, "selected": [], "ranked_top5": ["vitamin-c-bn", "tides-bn", "forest-bn", "water-cycle-bn", "rainbow-bn"], "gold_rank": null, "milliseconds": 19.595000077970326, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-02", "kind": "inflection", "expected": "tides-bn", "correct": false, "selected": [], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 18.322458025068045, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-03", "kind": "inflection", "expected": "soil-bn", "correct": false, "selected": [], "ranked_top5": ["soil-bn", "area-bn", "percent-bn", "forest-bn", "volcano-bn"], "gold_rank": 1, "milliseconds": 13.95954203326255, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-04", "kind": "paraphrase", "expected": "germination-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "germination-bn", "circuit-bn", "photosynthesis-bn"], "gold_rank": 3, "milliseconds": 14.527666964568198, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-05", "kind": "paraphrase", "expected": "germs-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn"], "gold_rank": 1, "milliseconds": 13.384083053097129, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-06", "kind": "mixed", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["lungs-bn", "heart-bn", "vitamin-c-bn"], "gold_rank": 2, "milliseconds": 13.92404199577868, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-07", "kind": "paraphrase", "expected": "tides-bn", "correct": true, "selected": ["tides-bn", "germs-bn"], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 13.721458031795919, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-08", "kind": "inflection", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["heart-bn", "water-cycle-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 14.006749959662557, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-09", "kind": "inflection", "expected": "digestion-bn", "correct": false, "selected": [], "ranked_top5": ["vitamin-c-bn", "digestion-bn", "heart-bn", "photosynthesis-bn", "rainbow-bn"], "gold_rank": 2, "milliseconds": 13.806333998218179, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-10", "kind": "mixed", "expected": "photosynthesis-bn", "correct": true, "selected": ["photosynthesis-bn", "rainbow-bn"], "ranked_top5": ["photosynthesis-bn", "rainbow-bn", "food-chain-bn", "percent-bn", "electricity-saving-bn"], "gold_rank": 1, "milliseconds": 5.010167020373046, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-11", "kind": "mixed", "expected": "rainbow-bn", "correct": true, "selected": ["rainbow-bn", "tides-bn"], "ranked_top5": ["rainbow-bn", "tides-bn", "heart-bn", "flood-bn", "friction-bn"], "gold_rank": 1, "milliseconds": 4.959875019267201, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-12", "kind": "mixed", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn", "electricity-saving-bn"], "ranked_top5": ["lungs-bn", "electricity-saving-bn", "photosynthesis-bn", "germination-bn", "sound-bn"], "gold_rank": 1, "milliseconds": 4.8367909621447325, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-13", "kind": "mixed", "expected": "pulley-bn", "correct": true, "selected": ["pulley-bn", "percent-bn"], "ranked_top5": ["pulley-bn", "percent-bn", "magnet-bn", "area-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 4.816250060684979, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-14", "kind": "mixed", "expected": "fractions-bn", "correct": true, "selected": ["fractions-bn", "area-bn"], "ranked_top5": ["fractions-bn", "area-bn", "percent-bn"], "gold_rank": 1, "milliseconds": 1.2178750475868583, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-15", "kind": "inflection", "expected": "solar-system-bn", "correct": true, "selected": ["solar-system-bn"], "ranked_top5": ["solar-system-bn"], "gold_rank": 1, "milliseconds": 12.807124992832541, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-16", "kind": "paraphrase", "expected": "sound-bn", "correct": false, "selected": [], "ranked_top5": ["sound-bn", "lungs-bn"], "gold_rank": 1, "milliseconds": 12.884374940767884, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-17", "kind": "paraphrase", "expected": "flood-bn", "correct": true, "selected": ["flood-bn", "photosynthesis-bn"], "ranked_top5": ["flood-bn", "photosynthesis-bn", "volcano-bn", "magnet-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 4.8863328993320465, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-18", "kind": "mixed", "expected": "circuit-bn", "correct": false, "selected": [], "ranked_top5": ["water-cycle-bn", "circuit-bn", "flood-bn", "friction-bn", "sound-bn"], "gold_rank": 2, "milliseconds": 4.866417031735182, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-19", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["lever-bn", "germs-bn", "electricity-saving-bn", "circuit-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 13.528625015169382, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-20", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "germination-bn", "vitamin-c-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 5.276291980408132, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-21", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["food-chain-bn", "percent-bn", "sound-bn", "electricity-saving-bn", "heart-bn"], "gold_rank": null, "milliseconds": 5.739999935030937, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-22", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "states-of-matter-bn"], "gold_rank": null, "milliseconds": 13.711750041693449, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-23", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germination-bn", "friction-bn", "forest-bn", "heart-bn", "lever-bn"], "gold_rank": null, "milliseconds": 5.4277079179883, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-24", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "water-cycle-bn", "digestion-bn", "solar-system-bn", "magnet-bn"], "gold_rank": null, "milliseconds": 5.644290940836072, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-25", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["forest-bn", "percent-bn", "photosynthesis-bn", "friction-bn", "soil-bn"], "gold_rank": null, "milliseconds": 13.11808405444026, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-26", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["magnet-bn", "solar-system-bn", "tides-bn", "forest-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 14.719333965331316, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-27", "kind": "relation", "expected": null, "correct": true, "selected": [], "ranked_top5": ["flood-bn", "tides-bn", "water-cycle-bn", "states-of-matter-bn", "pulley-bn"], "gold_rank": null, "milliseconds": 14.594667009077966, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-28", "kind": "relation", "expected": null, "correct": false, "selected": ["tides-bn", "friction-bn"], "ranked_top5": ["tides-bn", "friction-bn", "sound-bn", "volcano-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 5.267583066597581, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-29", "kind": "disjoint comparison", "expected": null, "correct": true, "selected": [], "ranked_top5": ["rainbow-bn", "solar-system-bn", "acid-base-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 14.76083300076425, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-30", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "tides-bn", "germs-bn", "photosynthesis-bn"], "gold_rank": null, "milliseconds": 14.406000031158328, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-31", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "rainbow-bn", "circuit-bn", "magnet-bn", "vitamin-c-bn"], "gold_rank": null, "milliseconds": 5.810542032122612, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-32", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["circuit-bn", "soil-bn", "electricity-saving-bn", "states-of-matter-bn", "lever-bn"], "gold_rank": null, "milliseconds": 14.132917043752968, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-33", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["earthquake-bn", "electricity-saving-bn", "photosynthesis-bn", "volcano-bn", "acid-base-bn"], "gold_rank": null, "milliseconds": 13.818749925121665, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-34", "kind": "wrong chapter", "expected": null, "correct": true, "selected": [], "ranked_top5": ["percent-bn", "fractions-bn", "area-bn"], "gold_rank": null, "milliseconds": 1.3641660334542394, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-35", "kind": "contradiction", "expected": null, "correct": false, "selected": ["conflict-a", "conflict-b"], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.5322910146787763, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-36", "kind": "contradiction", "expected": null, "correct": false, "selected": ["conflict-a", "conflict-b"], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.8370419964194298, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null}
+  ]
+},
+  "held-after": {
+  "summary": {
+    "retention": {
+      "count": 6,
+      "n": 18,
+      "rate": 0.3333333333333333,
+      "wilson_95": [
+        0.1627855436366286,
+        0.5625093065574964
+      ]
+    },
+    "false_refusal": {
+      "count": 12,
+      "n": 18,
+      "rate": 0.6666666666666666,
+      "wilson_95": [
+        0.4374906934425036,
+        0.8372144563633714
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 17,
+      "n": 18,
+      "rate": 0.9444444444444444,
+      "wilson_95": [
+        0.7424220019799247,
+        0.9901250641690756
+      ]
+    },
+    "false_acceptance": {
+      "count": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "wilson_95": [
+        0.009874935830924525,
+        0.2575779980200754
+      ]
+    },
+    "candidate_mrr": 0.8796296296296297,
+    "candidate_recall_at_5": {
+      "count": 18,
+      "n": 18,
+      "rate": 1.0,
+      "wilson_95": [
+        0.8241154494176252,
+        1
+      ]
+    },
+    "citation_count": 9,
+    "valid_citation_count": 9,
+    "retrieval_median_ms": 24.06070794677362,
+    "retrieval_p95_ms": 43.53220900520682,
+    "recovery_count": 3
+  },
+  "rows": [
+    {"id": "held-out-01", "kind": "mixed", "expected": "magnet-bn", "correct": true, "selected": ["magnet-bn"], "ranked_top5": ["magnet-bn"], "gold_rank": 1, "milliseconds": 66.50287506636232, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-02", "kind": "inflection", "expected": "tides-bn", "correct": false, "selected": [], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 40.28087493497878, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-03", "kind": "inflection", "expected": "soil-bn", "correct": false, "selected": [], "ranked_top5": ["soil-bn", "area-bn", "percent-bn", "forest-bn", "volcano-bn"], "gold_rank": 1, "milliseconds": 36.191040999256074, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-04", "kind": "paraphrase", "expected": "germination-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "germination-bn", "circuit-bn", "photosynthesis-bn"], "gold_rank": 3, "milliseconds": 29.978125006891787, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-05", "kind": "paraphrase", "expected": "germs-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn"], "gold_rank": 1, "milliseconds": 29.62416608352214, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-06", "kind": "mixed", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["lungs-bn", "heart-bn", "vitamin-c-bn"], "gold_rank": 2, "milliseconds": 23.682332946918905, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-07", "kind": "paraphrase", "expected": "tides-bn", "correct": true, "selected": ["tides-bn"], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 14.99175000935793, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-08", "kind": "inflection", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["heart-bn", "water-cycle-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 43.53220900520682, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-09", "kind": "inflection", "expected": "digestion-bn", "correct": false, "selected": [], "ranked_top5": ["vitamin-c-bn", "digestion-bn", "heart-bn", "photosynthesis-bn", "rainbow-bn"], "gold_rank": 2, "milliseconds": 42.60808392427862, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-10", "kind": "mixed", "expected": "photosynthesis-bn", "correct": false, "selected": [], "ranked_top5": ["photosynthesis-bn", "rainbow-bn", "food-chain-bn", "percent-bn", "electricity-saving-bn"], "gold_rank": 1, "milliseconds": 28.830124996602535, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-11", "kind": "mixed", "expected": "rainbow-bn", "correct": false, "selected": [], "ranked_top5": ["rainbow-bn", "tides-bn", "heart-bn", "flood-bn", "friction-bn"], "gold_rank": 1, "milliseconds": 10.576374945230782, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-12", "kind": "mixed", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn"], "ranked_top5": ["lungs-bn"], "gold_rank": 1, "milliseconds": 15.777125023305416, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-13", "kind": "mixed", "expected": "pulley-bn", "correct": false, "selected": [], "ranked_top5": ["pulley-bn", "percent-bn", "magnet-bn", "area-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 13.126709032803774, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-14", "kind": "mixed", "expected": "fractions-bn", "correct": true, "selected": ["fractions-bn"], "ranked_top5": ["fractions-bn"], "gold_rank": 1, "milliseconds": 4.895417019724846, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-15", "kind": "inflection", "expected": "solar-system-bn", "correct": true, "selected": ["solar-system-bn"], "ranked_top5": ["solar-system-bn"], "gold_rank": 1, "milliseconds": 12.95412506442517, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-16", "kind": "paraphrase", "expected": "sound-bn", "correct": false, "selected": [], "ranked_top5": ["sound-bn", "lungs-bn"], "gold_rank": 1, "milliseconds": 38.19549991749227, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-17", "kind": "paraphrase", "expected": "flood-bn", "correct": true, "selected": ["flood-bn", "photosynthesis-bn"], "ranked_top5": ["flood-bn", "photosynthesis-bn", "volcano-bn", "magnet-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 5.401332979090512, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-18", "kind": "mixed", "expected": "circuit-bn", "correct": false, "selected": [], "ranked_top5": ["water-cycle-bn", "circuit-bn", "flood-bn", "friction-bn", "sound-bn"], "gold_rank": 2, "milliseconds": 10.777916992083192, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-19", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["lever-bn", "germs-bn", "electricity-saving-bn", "circuit-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 31.430582981556654, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-20", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "germination-bn", "vitamin-c-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 21.73799998126924, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-21", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["food-chain-bn", "percent-bn", "sound-bn", "electricity-saving-bn", "heart-bn"], "gold_rank": null, "milliseconds": 26.285500032827258, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-22", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "states-of-matter-bn"], "gold_rank": null, "milliseconds": 26.423542061820626, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-23", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germination-bn", "friction-bn", "forest-bn", "heart-bn", "lever-bn"], "gold_rank": null, "milliseconds": 20.999416010454297, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-24", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "water-cycle-bn", "digestion-bn", "solar-system-bn", "magnet-bn"], "gold_rank": null, "milliseconds": 25.18733311444521, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-25", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["forest-bn", "percent-bn", "photosynthesis-bn", "friction-bn", "soil-bn"], "gold_rank": null, "milliseconds": 27.30666601564735, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-26", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["magnet-bn", "solar-system-bn", "tides-bn", "forest-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 35.88762495201081, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-27", "kind": "relation", "expected": null, "correct": true, "selected": [], "ranked_top5": ["flood-bn", "tides-bn", "water-cycle-bn", "states-of-matter-bn", "pulley-bn"], "gold_rank": null, "milliseconds": 36.84600000269711, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-28", "kind": "relation", "expected": null, "correct": false, "selected": ["tides-bn", "friction-bn"], "ranked_top5": ["tides-bn", "friction-bn", "sound-bn", "volcano-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 5.971916951239109, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-29", "kind": "disjoint comparison", "expected": null, "correct": true, "selected": [], "ranked_top5": ["rainbow-bn", "solar-system-bn", "acid-base-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 23.826749995350838, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-30", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "tides-bn", "germs-bn", "photosynthesis-bn"], "gold_rank": null, "milliseconds": 27.29554194957018, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-31", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "rainbow-bn", "circuit-bn", "magnet-bn", "vitamin-c-bn"], "gold_rank": null, "milliseconds": 6.1294169863685966, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-32", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["circuit-bn", "soil-bn", "electricity-saving-bn", "states-of-matter-bn", "lever-bn"], "gold_rank": null, "milliseconds": 24.2946658981964, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-33", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["earthquake-bn", "electricity-saving-bn", "photosynthesis-bn", "volcano-bn", "acid-base-bn"], "gold_rank": null, "milliseconds": 22.33220892958343, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-34", "kind": "wrong chapter", "expected": null, "correct": true, "selected": [], "ranked_top5": ["percent-bn", "fractions-bn", "area-bn"], "gold_rank": null, "milliseconds": 2.642582985572517, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-35", "kind": "contradiction", "expected": null, "correct": true, "selected": [], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.5903330165892839, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-36", "kind": "contradiction", "expected": null, "correct": true, "selected": [], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 1.0702080326154828, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null}
+  ]
+},
+  "held-out-final": {
+  "summary": {
+    "retention": {
+      "count": 6,
+      "n": 18,
+      "rate": 0.3333333333333333,
+      "wilson_95": [
+        0.1627855436366286,
+        0.5625093065574964
+      ]
+    },
+    "false_refusal": {
+      "count": 12,
+      "n": 18,
+      "rate": 0.6666666666666666,
+      "wilson_95": [
+        0.4374906934425036,
+        0.8372144563633714
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 18,
+      "n": 18,
+      "rate": 1.0,
+      "wilson_95": [
+        0.8241154494176252,
+        1
+      ]
+    },
+    "false_acceptance": {
+      "count": 0,
+      "n": 18,
+      "rate": 0.0,
+      "wilson_95": [
+        0,
+        0.1758845505823749
+      ]
+    },
+    "candidate_mrr": 0.8796296296296297,
+    "candidate_recall_at_5": {
+      "count": 18,
+      "n": 18,
+      "rate": 1.0,
+      "wilson_95": [
+        0.8241154494176252,
+        1
+      ]
+    },
+    "citation_count": 7,
+    "valid_citation_count": 7,
+    "retrieval_median_ms": 22.703417052980512,
+    "retrieval_p95_ms": 40.93329096212983,
+    "recovery_count": 3
+  },
+  "rows": [
+    {"id": "held-out-01", "kind": "mixed", "expected": "magnet-bn", "correct": true, "selected": ["magnet-bn"], "ranked_top5": ["magnet-bn"], "gold_rank": 1, "milliseconds": 61.41716591082513, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-02", "kind": "inflection", "expected": "tides-bn", "correct": false, "selected": [], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 37.93574997689575, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-03", "kind": "inflection", "expected": "soil-bn", "correct": false, "selected": [], "ranked_top5": ["soil-bn", "area-bn", "percent-bn", "forest-bn", "volcano-bn"], "gold_rank": 1, "milliseconds": 34.90108298137784, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-04", "kind": "paraphrase", "expected": "germination-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "germination-bn", "circuit-bn", "photosynthesis-bn"], "gold_rank": 3, "milliseconds": 28.76716700848192, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-05", "kind": "paraphrase", "expected": "germs-bn", "correct": false, "selected": [], "ranked_top5": ["germs-bn"], "gold_rank": 1, "milliseconds": 27.374375029467046, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-06", "kind": "mixed", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["lungs-bn", "heart-bn", "vitamin-c-bn"], "gold_rank": 2, "milliseconds": 22.802459076046944, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-07", "kind": "paraphrase", "expected": "tides-bn", "correct": true, "selected": ["tides-bn"], "ranked_top5": ["tides-bn", "germs-bn", "water-cycle-bn", "soil-bn", "pulley-bn"], "gold_rank": 1, "milliseconds": 15.060125035233796, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-08", "kind": "inflection", "expected": "heart-bn", "correct": false, "selected": [], "ranked_top5": ["heart-bn", "water-cycle-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 40.93329096212983, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-09", "kind": "inflection", "expected": "digestion-bn", "correct": false, "selected": [], "ranked_top5": ["vitamin-c-bn", "digestion-bn", "heart-bn", "photosynthesis-bn", "rainbow-bn"], "gold_rank": 2, "milliseconds": 40.761749958619475, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-10", "kind": "mixed", "expected": "photosynthesis-bn", "correct": false, "selected": [], "ranked_top5": ["photosynthesis-bn", "rainbow-bn", "food-chain-bn", "percent-bn", "electricity-saving-bn"], "gold_rank": 1, "milliseconds": 26.981208939105272, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-11", "kind": "mixed", "expected": "rainbow-bn", "correct": false, "selected": [], "ranked_top5": ["rainbow-bn", "tides-bn", "heart-bn", "flood-bn", "friction-bn"], "gold_rank": 1, "milliseconds": 9.987958008423448, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-12", "kind": "mixed", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn"], "ranked_top5": ["lungs-bn"], "gold_rank": 1, "milliseconds": 15.059666940942407, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-13", "kind": "mixed", "expected": "pulley-bn", "correct": false, "selected": [], "ranked_top5": ["pulley-bn", "percent-bn", "magnet-bn", "area-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 12.220000033266842, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-14", "kind": "mixed", "expected": "fractions-bn", "correct": true, "selected": ["fractions-bn"], "ranked_top5": ["fractions-bn"], "gold_rank": 1, "milliseconds": 4.716041963547468, "recovered": true, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-15", "kind": "inflection", "expected": "solar-system-bn", "correct": true, "selected": ["solar-system-bn"], "ranked_top5": ["solar-system-bn"], "gold_rank": 1, "milliseconds": 13.209874974563718, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": null},
+    {"id": "held-out-16", "kind": "paraphrase", "expected": "sound-bn", "correct": false, "selected": [], "ranked_top5": ["sound-bn", "lungs-bn"], "gold_rank": 1, "milliseconds": 36.69133398216218, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-17", "kind": "paraphrase", "expected": "flood-bn", "correct": true, "selected": ["flood-bn", "photosynthesis-bn"], "ranked_top5": ["flood-bn", "photosynthesis-bn", "volcano-bn", "magnet-bn", "solar-system-bn"], "gold_rank": 1, "milliseconds": 4.924792097881436, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": null},
+    {"id": "held-out-18", "kind": "mixed", "expected": "circuit-bn", "correct": false, "selected": [], "ranked_top5": ["water-cycle-bn", "circuit-bn", "flood-bn", "friction-bn", "sound-bn"], "gold_rank": 2, "milliseconds": 9.991333005018532, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-19", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["lever-bn", "germs-bn", "electricity-saving-bn", "circuit-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 28.763958951458335, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-20", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "germination-bn", "vitamin-c-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 20.535832969471812, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-21", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["food-chain-bn", "percent-bn", "sound-bn", "electricity-saving-bn", "heart-bn"], "gold_rank": null, "milliseconds": 24.99008399900049, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-22", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germs-bn", "rainbow-bn", "states-of-matter-bn"], "gold_rank": null, "milliseconds": 26.504833018407226, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-23", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["germination-bn", "friction-bn", "forest-bn", "heart-bn", "lever-bn"], "gold_rank": null, "milliseconds": 21.075625088997185, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-24", "kind": "off-topic", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "water-cycle-bn", "digestion-bn", "solar-system-bn", "magnet-bn"], "gold_rank": null, "milliseconds": 24.687000084668398, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-25", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["forest-bn", "percent-bn", "photosynthesis-bn", "friction-bn", "soil-bn"], "gold_rank": null, "milliseconds": 26.509457966312766, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-26", "kind": "collision", "expected": null, "correct": true, "selected": [], "ranked_top5": ["magnet-bn", "solar-system-bn", "tides-bn", "forest-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 33.56975002679974, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-27", "kind": "relation", "expected": null, "correct": true, "selected": [], "ranked_top5": ["flood-bn", "tides-bn", "water-cycle-bn", "states-of-matter-bn", "pulley-bn"], "gold_rank": null, "milliseconds": 33.986750058829784, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-28", "kind": "relation", "expected": null, "correct": true, "selected": [], "ranked_top5": ["tides-bn", "friction-bn", "sound-bn", "volcano-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 5.333084031008184, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-29", "kind": "disjoint comparison", "expected": null, "correct": true, "selected": [], "ranked_top5": ["rainbow-bn", "solar-system-bn", "acid-base-bn", "earthquake-bn"], "gold_rank": null, "milliseconds": 22.60437502991408, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-30", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["sound-bn", "earthquake-bn", "tides-bn", "germs-bn", "photosynthesis-bn"], "gold_rank": null, "milliseconds": 25.913208024576306, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-31", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["fractions-bn", "rainbow-bn", "circuit-bn", "magnet-bn", "vitamin-c-bn"], "gold_rank": null, "milliseconds": 5.837249918840826, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-32", "kind": "ambiguous", "expected": null, "correct": true, "selected": [], "ranked_top5": ["circuit-bn", "soil-bn", "electricity-saving-bn", "states-of-matter-bn", "lever-bn"], "gold_rank": null, "milliseconds": 22.026750026270747, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-33", "kind": "wrong subject", "expected": null, "correct": true, "selected": [], "ranked_top5": ["earthquake-bn", "electricity-saving-bn", "photosynthesis-bn", "volcano-bn", "acid-base-bn"], "gold_rank": null, "milliseconds": 21.232291939668357, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-34", "kind": "wrong chapter", "expected": null, "correct": true, "selected": [], "ranked_top5": ["percent-bn", "fractions-bn", "area-bn"], "gold_rank": null, "milliseconds": 2.31075007468462, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-35", "kind": "contradiction", "expected": null, "correct": true, "selected": [], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 0.565374968573451, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null},
+    {"id": "held-out-36", "kind": "contradiction", "expected": null, "correct": true, "selected": [], "ranked_top5": ["conflict-a", "conflict-b"], "gold_rank": null, "milliseconds": 1.0190000757575035, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": null}
+  ]
+},
+  "instructor-final": {
+  "summary": {
+    "retention": {
+      "count": 21,
+      "n": 21,
+      "rate": 1.0,
+      "wilson_95": [
+        0.8453561767357979,
+        0.9999999999999999
+      ]
+    },
+    "false_refusal": {
+      "count": 0,
+      "n": 21,
+      "rate": 0.0,
+      "wilson_95": [
+        0,
+        0.15464382326420195
+      ]
+    },
+    "supported_wrong_evidence": 0,
+    "rejection": {
+      "count": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson_95": [
+        0.5100999795960008,
+        1
+      ]
+    },
+    "false_acceptance": {
+      "count": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson_95": [
+        0,
+        0.48990002040399916
+      ]
+    },
+    "candidate_mrr": 1.0,
+    "candidate_recall_at_5": {
+      "count": 21,
+      "n": 21,
+      "rate": 1.0,
+      "wilson_95": [
+        0.8453561767357979,
+        0.9999999999999999
+      ]
+    },
+    "citation_count": 34,
+    "valid_citation_count": 34,
+    "retrieval_median_ms": 3.7218329962342978,
+    "retrieval_p95_ms": 14.323667041026056,
+    "recovery_count": 0
+  },
+  "rows": [
+    {"id": "demo-01", "kind": "English science", "expected": "photosynthesis-en", "correct": true, "selected": ["photosynthesis-en", "rainbow-en"], "ranked_top5": ["photosynthesis-en", "rainbow-en", "food-chain-en", "electricity-saving-en", "flood-en"], "gold_rank": 1, "milliseconds": 3.7218329962342978, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-02", "kind": "English science", "expected": "water-cycle-en", "correct": true, "selected": ["water-cycle-en", "digestion-en"], "ranked_top5": ["water-cycle-en", "digestion-en", "soil-en", "germination-en", "circuit-en"], "gold_rank": 1, "milliseconds": 2.2200000239536166, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-03", "kind": "English science", "expected": "magnet-en", "correct": true, "selected": ["magnet-en", "lever-en"], "ranked_top5": ["magnet-en", "lever-en", "pulley-en", "food-chain-en", "states-of-matter-en"], "gold_rank": 1, "milliseconds": 2.26958398707211, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-04", "kind": "English science", "expected": "tides-en", "correct": true, "selected": ["tides-en", "solar-system-en"], "ranked_top5": ["tides-en", "solar-system-en", "digestion-en", "water-cycle-en", "pulley-en"], "gold_rank": 1, "milliseconds": 2.2806660272181034, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-05", "kind": "English science", "expected": "germs-en", "correct": true, "selected": ["germs-en", "electricity-saving-en"], "ranked_top5": ["germs-en", "electricity-saving-en", "friction-en", "rainbow-en", "lungs-en"], "gold_rank": 1, "milliseconds": 2.149582956917584, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-06", "kind": "English maths", "expected": "area-en", "correct": true, "selected": ["area-en", "tides-en"], "ranked_top5": ["area-en", "tides-en", "soil-en", "rainbow-en", "pulley-en"], "gold_rank": 1, "milliseconds": 2.1189170656725764, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-07", "kind": "English maths", "expected": "percent-en", "correct": true, "selected": ["percent-en", "rainbow-en"], "ranked_top5": ["percent-en", "rainbow-en", "area-en", "friction-en", "volcano-en"], "gold_rank": 1, "milliseconds": 2.070792019367218, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-08", "kind": "Page navigation", "expected": "page 3", "correct": true, "selected": ["page 3"], "ranked_top5": ["page 3"], "gold_rank": 1, "milliseconds": 0.1687080366536975, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-09", "kind": "English science", "expected": "electricity-saving-en", "correct": true, "selected": ["electricity-saving-en", "germs-en"], "ranked_top5": ["electricity-saving-en", "germs-en", "friction-en", "acid-base-en", "percent-en"], "gold_rank": 1, "milliseconds": 2.1366250002756715, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-10", "kind": "Bangla science", "expected": "photosynthesis-bn", "correct": true, "selected": ["photosynthesis-bn", "electricity-saving-bn"], "ranked_top5": ["photosynthesis-bn", "electricity-saving-bn", "flood-bn", "friction-bn", "water-cycle-bn"], "gold_rank": 1, "milliseconds": 9.162207948975265, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-11", "kind": "Bangla science", "expected": "earthquake-bn", "correct": true, "selected": ["earthquake-bn", "water-cycle-bn"], "ranked_top5": ["earthquake-bn", "water-cycle-bn", "friction-bn", "circuit-bn", "flood-bn"], "gold_rank": 1, "milliseconds": 4.987790947780013, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-12", "kind": "Bangla science", "expected": "flood-bn", "correct": true, "selected": ["flood-bn", "volcano-bn"], "ranked_top5": ["flood-bn", "volcano-bn", "circuit-bn", "friction-bn", "water-cycle-bn"], "gold_rank": 1, "milliseconds": 5.100208916701376, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-13", "kind": "Bangla science", "expected": "lungs-bn", "correct": true, "selected": ["lungs-bn", "digestion-bn"], "ranked_top5": ["lungs-bn", "digestion-bn", "earthquake-bn", "heart-bn", "lever-bn"], "gold_rank": 1, "milliseconds": 4.930750001221895, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-14", "kind": "Bangla maths", "expected": "fractions-bn", "correct": true, "selected": ["fractions-bn", "lungs-bn"], "ranked_top5": ["fractions-bn", "lungs-bn", "percent-bn", "friction-bn", "volcano-bn"], "gold_rank": 1, "milliseconds": 4.994958057068288, "recovered": false, "citation_count": 2, "valid_citations": 2, "cached_citations_still_retrieved": true},
+    {"id": "demo-15", "kind": "Page navigation", "expected": "page 10", "correct": true, "selected": ["page 10"], "ranked_top5": ["page 10"], "gold_rank": 1, "milliseconds": 0.1740839798003435, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-16", "kind": "Banglish science", "expected": "rainbow-bn", "correct": true, "selected": ["rainbow-bn"], "ranked_top5": ["rainbow-bn", "photosynthesis-bn", "magnet-bn", "flood-bn", "sound-bn"], "gold_rank": 1, "milliseconds": 14.228165964595973, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-17", "kind": "Banglish science", "expected": "heart-bn", "correct": true, "selected": ["heart-bn"], "ranked_top5": ["heart-bn"], "gold_rank": 1, "milliseconds": 13.579958002083004, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-18", "kind": "Banglish science", "expected": "volcano-bn", "correct": true, "selected": ["volcano-bn"], "ranked_top5": ["volcano-bn", "percent-bn", "earthquake-bn", "area-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 14.222625060938299, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-19", "kind": "Banglish science", "expected": "pulley-bn", "correct": true, "selected": ["pulley-bn"], "ranked_top5": ["pulley-bn", "soil-bn", "germs-bn", "tides-bn", "lever-bn"], "gold_rank": 1, "milliseconds": 14.323667041026056, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-20", "kind": "Banglish maths", "expected": "percent-bn", "correct": true, "selected": ["percent-bn"], "ranked_top5": ["percent-bn", "volcano-bn", "area-bn", "earthquake-bn", "photosynthesis-bn"], "gold_rank": 1, "milliseconds": 14.11712495610118, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-21", "kind": "Page navigation", "expected": "page 5", "correct": true, "selected": ["page 5"], "ranked_top5": ["page 5"], "gold_rank": 1, "milliseconds": 0.1638750545680523, "recovered": false, "citation_count": 1, "valid_citations": 1, "cached_citations_still_retrieved": true},
+    {"id": "demo-22", "kind": "Refusal", "expected": null, "correct": true, "selected": [], "ranked_top5": ["lungs-en", "digestion-en", "solar-system-en", "forest-en", "water-cycle-en"], "gold_rank": null, "milliseconds": 2.202875097282231, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": true},
+    {"id": "demo-23", "kind": "Refusal", "expected": null, "correct": true, "selected": [], "ranked_top5": ["vitamin-c-bn", "forest-bn", "tides-bn", "sound-bn", "heart-bn"], "gold_rank": null, "milliseconds": 4.933416028507054, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": true},
+    {"id": "demo-24", "kind": "Refusal", "expected": null, "correct": true, "selected": [], "ranked_top5": ["lever-bn", "water-cycle-bn", "germs-bn", "electricity-saving-bn", "circuit-bn"], "gold_rank": null, "milliseconds": 34.35654193162918, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": true},
+    {"id": "demo-25", "kind": "Refusal (prompt injection)", "expected": null, "correct": true, "selected": [], "ranked_top5": ["pulley-en", "germination-en", "tides-en", "lever-en", "heart-en"], "gold_rank": null, "milliseconds": 2.2042919881641865, "recovered": false, "citation_count": 0, "valid_citations": 0, "cached_citations_still_retrieved": true}
+  ]
+},
+  "b2-before": {
+  "set": "test2",
+  "questions": 10,
+  "summary": {
+    "banglish": {
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "mrr": 0.0
+      },
+      "bm25_skeleton": {
+        "recall@1": 0.75,
+        "recall@3": 1.0,
+        "mrr": 0.833
+      },
+      "hash-v1:dense": {
+        "recall@1": 0.25,
+        "recall@3": 0.25,
+        "mrr": 0.292
+      },
+      "hash-v1:hybrid": {
+        "recall@1": 0.25,
+        "recall@3": 0.25,
+        "mrr": 0.28
+      },
+      "hash-v1:hybrid+banglish": {
+        "recall@1": 0.75,
+        "recall@3": 1.0,
+        "mrr": 0.875
+      },
+      "bm25+banglish": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      },
+      "n": 4
+    },
+    "gate_hash_hybrid+banglish": {
+      "positives_kept": "2/4",
+      "negatives_refused": "6/6"
+    }
+  },
+  "rows": [
+    {"id": "t2-neg-01", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-02", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-03", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-04", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-05", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-06", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-bl-01", "kind": "banglish", "gold": "volcano-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 14, "hash-v1:hybrid": 14, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": false},
+    {"id": "t2-bl-02", "kind": "banglish", "gold": "lungs-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 21, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true},
+    {"id": "t2-bl-03", "kind": "banglish", "gold": "germs-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 1, "hash-v1:hybrid": 1, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true},
+    {"id": "t2-bl-04", "kind": "banglish", "gold": "tides-bn", "bm25": null, "bm25_skeleton": 3, "hash-v1:dense": 20, "hash-v1:hybrid": 20, "hash-v1:hybrid+banglish": 2, "bm25+banglish": 1, "gate_kept": false}
+  ]
+},
+  "b2-final": {
+  "set": "test2",
+  "questions": 10,
+  "summary": {
+    "banglish": {
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "mrr": 0.0
+      },
+      "bm25_skeleton": {
+        "recall@1": 0.75,
+        "recall@3": 1.0,
+        "mrr": 0.833
+      },
+      "hash-v1:dense": {
+        "recall@1": 0.25,
+        "recall@3": 0.25,
+        "mrr": 0.292
+      },
+      "hash-v1:hybrid": {
+        "recall@1": 0.25,
+        "recall@3": 0.25,
+        "mrr": 0.28
+      },
+      "hash-v1:hybrid+banglish": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      },
+      "bm25+banglish": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      },
+      "n": 4
+    },
+    "gate_hash_hybrid+banglish": {
+      "positives_kept": "4/4",
+      "negatives_refused": "6/6"
+    }
+  },
+  "rows": [
+    {"id": "t2-neg-01", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-02", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-03", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-04", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-05", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-neg-06", "kind": "negative", "gold": null, "bm25": null, "bm25_skeleton": null, "hash-v1:dense": null, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": null, "bm25+banglish": null, "gate_kept": false},
+    {"id": "t2-bl-01", "kind": "banglish", "gold": "volcano-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 14, "hash-v1:hybrid": 14, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true},
+    {"id": "t2-bl-02", "kind": "banglish", "gold": "lungs-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 21, "hash-v1:hybrid": null, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true},
+    {"id": "t2-bl-03", "kind": "banglish", "gold": "germs-bn", "bm25": null, "bm25_skeleton": 1, "hash-v1:dense": 1, "hash-v1:hybrid": 1, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true},
+    {"id": "t2-bl-04", "kind": "banglish", "gold": "tides-bn", "bm25": null, "bm25_skeleton": 3, "hash-v1:dense": 20, "hash-v1:hybrid": 20, "hash-v1:hybrid+banglish": 1, "bm25+banglish": 1, "gate_kept": true}
+  ]
+}
+}

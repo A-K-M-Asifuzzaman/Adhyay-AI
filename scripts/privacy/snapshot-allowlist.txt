@@ -1,0 +1,5 @@
+# Exact text fragments that are NOT spend information, reviewed in Phase E-03. One per line.
+# services/api/tests/test_pilot_rehearsal.py: the ledger's rounding unit, not an amount spent.
+each call rounded up to $0.000001
+# services/api/tests/test_spending_authorization.py: synthetic placeholder inputs for a redaction test.
+"calls": [{"model": "m", "cost_usd": "1", "reserved_usd": "1"}]

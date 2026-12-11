@@ -1,0 +1,797 @@
+{
+ "model": "gpt-5.4-mini",
+ "prompt": "r4-claim-verifier-1",
+ "n": 380,
+ "configs": {
+  "rules_only": {
+   "all": {
+    "confusion": {
+     "supported": {
+      "supported": 93,
+      "insufficient": 24,
+      "contradicted": 12
+     },
+     "contradicted": {
+      "contradicted": 167,
+      "insufficient": 17,
+      "supported": 5
+     },
+     "insufficient": {
+      "insufficient": 49,
+      "contradicted": 13
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 0.9489795918367347,
+      "recall": 0.7209302325581395,
+      "f1": 0.8193832599118942,
+      "support": 129
+     },
+     "contradicted": {
+      "precision": 0.8697916666666666,
+      "recall": 0.8835978835978836,
+      "f1": 0.8766404199475065,
+      "support": 189
+     },
+     "insufficient": {
+      "precision": 0.5444444444444444,
+      "recall": 0.7903225806451613,
+      "f1": 0.644736842105263,
+      "support": 62
+     }
+    },
+    "macro_f1": 0.7802535073215546,
+    "weighted_f1": 0.8193662213401036,
+    "accepted": {
+     "supported": [
+      93,
+      129,
+      [
+       0.6379973966598246,
+       0.7910850594382651
+      ]
+     ],
+     "contradicted": [
+      5,
+      189,
+      [
+       0.011351617671279908,
+       0.06042542628604051
+      ]
+     ],
+     "insufficient": [
+      0,
+      62,
+      [
+       0.0,
+       0.05834609122500061
+      ]
+     ]
+    }
+   },
+   "en": {
+    "confusion": {
+     "supported": {
+      "supported": 51,
+      "insufficient": 21,
+      "contradicted": 8
+     },
+     "contradicted": {
+      "contradicted": 101,
+      "insufficient": 12
+     },
+     "insufficient": {
+      "insufficient": 32,
+      "contradicted": 10
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.6375,
+      "f1": 0.7786259541984732,
+      "support": 80
+     },
+     "contradicted": {
+      "precision": 0.8487394957983193,
+      "recall": 0.8938053097345132,
+      "f1": 0.8706896551724138,
+      "support": 113
+     },
+     "insufficient": {
+      "precision": 0.49230769230769234,
+      "recall": 0.7619047619047619,
+      "f1": 0.5981308411214953,
+      "support": 42
+     }
+    },
+    "macro_f1": 0.749148816830794,
+    "weighted_f1": 0.7906361816913338,
+    "accepted": {
+     "supported": [
+      51,
+      80,
+      [
+       0.5281059097698362,
+       0.7342936627574055
+      ]
+     ],
+     "contradicted": [
+      0,
+      113,
+      [
+       0.0,
+       0.03287870073672391
+      ]
+     ],
+     "insufficient": [
+      0,
+      42,
+      [
+       0.0,
+       0.08380161250916197
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "confusion": {
+     "supported": {
+      "supported": 31,
+      "insufficient": 3,
+      "contradicted": 4
+     },
+     "contradicted": {
+      "contradicted": 54,
+      "insufficient": 3,
+      "supported": 4
+     },
+     "insufficient": {
+      "insufficient": 15,
+      "contradicted": 3
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 0.8857142857142857,
+      "recall": 0.8157894736842105,
+      "f1": 0.8493150684931505,
+      "support": 38
+     },
+     "contradicted": {
+      "precision": 0.8852459016393442,
+      "recall": 0.8852459016393442,
+      "f1": 0.8852459016393442,
+      "support": 61
+     },
+     "insufficient": {
+      "precision": 0.7142857142857143,
+      "recall": 0.8333333333333334,
+      "f1": 0.7692307692307692,
+      "support": 18
+     }
+    },
+    "macro_f1": 0.8345972464544213,
+    "weighted_f1": 0.8557275764862697,
+    "accepted": {
+     "supported": [
+      31,
+      38,
+      [
+       0.6658083165848865,
+       0.907783515467425
+      ]
+     ],
+     "contradicted": [
+      4,
+      61,
+      [
+       0.02579328695767287,
+       0.15683021400467229
+      ]
+     ],
+     "insufficient": [
+      0,
+      18,
+      [
+       0.0,
+       0.1758845505823749
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "confusion": {
+     "supported": {
+      "supported": 11
+     },
+     "contradicted": {
+      "contradicted": 12,
+      "insufficient": 2,
+      "supported": 1
+     },
+     "insufficient": {
+      "insufficient": 2
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1": 0.9565217391304348,
+      "support": 11
+     },
+     "contradicted": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 15
+     },
+     "insufficient": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "support": 2
+     }
+    },
+    "macro_f1": 0.8373590982286635,
+    "weighted_f1": 0.8995859213250518,
+    "accepted": {
+     "supported": [
+      11,
+      11,
+      [
+       0.7411599827511859,
+       1.0
+      ]
+     ],
+     "contradicted": [
+      1,
+      15,
+      [
+       0.011866588606194856,
+       0.2981707755242399
+      ]
+     ],
+     "insufficient": [
+      0,
+      2,
+      [
+       0.0,
+       0.6576280471103807
+      ]
+     ]
+    }
+   }
+  },
+  "semantic_only": {
+   "all": {
+    "confusion": {
+     "supported": {
+      "insufficient": 10,
+      "supported": 119
+     },
+     "contradicted": {
+      "contradicted": 187,
+      "insufficient": 2
+     },
+     "insufficient": {
+      "supported": 2,
+      "insufficient": 55,
+      "contradicted": 5
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 0.9834710743801653,
+      "recall": 0.9224806201550387,
+      "f1": 0.9520000000000001,
+      "support": 129
+     },
+     "contradicted": {
+      "precision": 0.9739583333333334,
+      "recall": 0.9894179894179894,
+      "f1": 0.9816272965879265,
+      "support": 189
+     },
+     "insufficient": {
+      "precision": 0.8208955223880597,
+      "recall": 0.8870967741935484,
+      "f1": 0.8527131782945736,
+      "support": 62
+     }
+    },
+    "macro_f1": 0.9287801582941667,
+    "weighted_f1": 0.9505362529194256,
+    "accepted": {
+     "supported": [
+      119,
+      129,
+      [
+       0.8631754142460187,
+       0.9573506860117319
+      ]
+     ],
+     "contradicted": [
+      0,
+      189,
+      [
+       0.0,
+       0.019921012893483563
+      ]
+     ],
+     "insufficient": [
+      2,
+      62,
+      [
+       0.008891184997076397,
+       0.11020677131018222
+      ]
+     ]
+    }
+   },
+   "en": {
+    "confusion": {
+     "supported": {
+      "insufficient": 5,
+      "supported": 75
+     },
+     "contradicted": {
+      "contradicted": 111,
+      "insufficient": 2
+     },
+     "insufficient": {
+      "supported": 2,
+      "insufficient": 37,
+      "contradicted": 3
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 0.974025974025974,
+      "recall": 0.9375,
+      "f1": 0.9554140127388535,
+      "support": 80
+     },
+     "contradicted": {
+      "precision": 0.9736842105263158,
+      "recall": 0.9823008849557522,
+      "f1": 0.9779735682819383,
+      "support": 113
+     },
+     "insufficient": {
+      "precision": 0.8409090909090909,
+      "recall": 0.8809523809523809,
+      "f1": 0.8604651162790699,
+      "support": 42
+     }
+    },
+    "macro_f1": 0.9312842324332872,
+    "weighted_f1": 0.9492922090156947,
+    "accepted": {
+     "supported": [
+      75,
+      80,
+      [
+       0.8618967084664824,
+       0.9730110223020145
+      ]
+     ],
+     "contradicted": [
+      0,
+      113,
+      [
+       0.0,
+       0.03287870073672391
+      ]
+     ],
+     "insufficient": [
+      2,
+      42,
+      [
+       0.013157248639206365,
+       0.1579013531547973
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "confusion": {
+     "supported": {
+      "supported": 36,
+      "insufficient": 2
+     },
+     "contradicted": {
+      "contradicted": 61
+     },
+     "insufficient": {
+      "insufficient": 16,
+      "contradicted": 2
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.9473684210526315,
+      "f1": 0.972972972972973,
+      "support": 38
+     },
+     "contradicted": {
+      "precision": 0.9682539682539683,
+      "recall": 1.0,
+      "f1": 0.9838709677419354,
+      "support": 61
+     },
+     "insufficient": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8888888888888888,
+      "f1": 0.8888888888888888,
+      "support": 18
+     }
+    },
+    "macro_f1": 0.9485776098679324,
+    "weighted_f1": 0.9657188205575302,
+    "accepted": {
+     "supported": [
+      36,
+      38,
+      [
+       0.8271423311893115,
+       0.9854460975514631
+      ]
+     ],
+     "contradicted": [
+      0,
+      61,
+      [
+       0.0,
+       0.05924591620194442
+      ]
+     ],
+     "insufficient": [
+      0,
+      18,
+      [
+       0.0,
+       0.1758845505823749
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "confusion": {
+     "supported": {
+      "insufficient": 3,
+      "supported": 8
+     },
+     "contradicted": {
+      "contradicted": 15
+     },
+     "insufficient": {
+      "insufficient": 2
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.7272727272727273,
+      "f1": 0.8421052631578948,
+      "support": 11
+     },
+     "contradicted": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 15
+     },
+     "insufficient": {
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1": 0.5714285714285715,
+      "support": 2
+     }
+    },
+    "macro_f1": 0.8045112781954887,
+    "weighted_f1": 0.9073576799140709,
+    "accepted": {
+     "supported": [
+      8,
+      11,
+      [
+       0.4343497069897537,
+       0.9025411942607853
+      ]
+     ],
+     "contradicted": [
+      0,
+      15,
+      [
+       0.0,
+       0.20388926630434784
+      ]
+     ],
+     "insufficient": [
+      0,
+      2,
+      [
+       0.0,
+       0.6576280471103807
+      ]
+     ]
+    }
+   }
+  },
+  "hybrid": {
+   "all": {
+    "confusion": {
+     "supported": {
+      "supported": 116,
+      "contradicted": 12,
+      "insufficient": 1
+     },
+     "contradicted": {
+      "contradicted": 189
+     },
+     "insufficient": {
+      "insufficient": 46,
+      "contradicted": 16
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.8992248062015504,
+      "f1": 0.9469387755102041,
+      "support": 129
+     },
+     "contradicted": {
+      "precision": 0.8709677419354839,
+      "recall": 1.0,
+      "f1": 0.9310344827586207,
+      "support": 189
+     },
+     "insufficient": {
+      "precision": 0.9787234042553191,
+      "recall": 0.7419354838709677,
+      "f1": 0.8440366972477064,
+      "support": 62
+     }
+    },
+    "macro_f1": 0.9073366518388437,
+    "weighted_f1": 0.9222391960830353,
+    "accepted": {
+     "supported": [
+      116,
+      129,
+      [
+       0.835202307119764,
+       0.940157218811872
+      ]
+     ],
+     "contradicted": [
+      0,
+      189,
+      [
+       0.0,
+       0.019921012893483563
+      ]
+     ],
+     "insufficient": [
+      0,
+      62,
+      [
+       0.0,
+       0.05834609122500061
+      ]
+     ]
+    }
+   },
+   "en": {
+    "confusion": {
+     "supported": {
+      "supported": 71,
+      "contradicted": 8,
+      "insufficient": 1
+     },
+     "contradicted": {
+      "contradicted": 113
+     },
+     "insufficient": {
+      "insufficient": 30,
+      "contradicted": 12
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.8875,
+      "f1": 0.9403973509933775,
+      "support": 80
+     },
+     "contradicted": {
+      "precision": 0.849624060150376,
+      "recall": 1.0,
+      "f1": 0.9186991869918699,
+      "support": 113
+     },
+     "insufficient": {
+      "precision": 0.967741935483871,
+      "recall": 0.7142857142857143,
+      "f1": 0.821917808219178,
+      "support": 42
+     }
+    },
+    "macro_f1": 0.8936714487348084,
+    "weighted_f1": 0.9087886985308807,
+    "accepted": {
+     "supported": [
+      71,
+      80,
+      [
+       0.7998158913432244,
+       0.9396738130517298
+      ]
+     ],
+     "contradicted": [
+      0,
+      113,
+      [
+       0.0,
+       0.03287870073672391
+      ]
+     ],
+     "insufficient": [
+      0,
+      42,
+      [
+       0.0,
+       0.08380161250916197
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "confusion": {
+     "supported": {
+      "supported": 34,
+      "contradicted": 4
+     },
+     "contradicted": {
+      "contradicted": 61
+     },
+     "insufficient": {
+      "insufficient": 14,
+      "contradicted": 4
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 0.8947368421052632,
+      "f1": 0.9444444444444444,
+      "support": 38
+     },
+     "contradicted": {
+      "precision": 0.8840579710144928,
+      "recall": 1.0,
+      "f1": 0.9384615384615386,
+      "support": 61
+     },
+     "insufficient": {
+      "precision": 1.0,
+      "recall": 0.7777777777777778,
+      "f1": 0.8750000000000001,
+      "support": 18
+     }
+    },
+    "macro_f1": 0.9193019943019944,
+    "weighted_f1": 0.9306413908978013,
+    "accepted": {
+     "supported": [
+      34,
+      38,
+      [
+       0.7586916879980553,
+       0.9582981020673341
+      ]
+     ],
+     "contradicted": [
+      0,
+      61,
+      [
+       0.0,
+       0.05924591620194442
+      ]
+     ],
+     "insufficient": [
+      0,
+      18,
+      [
+       0.0,
+       0.1758845505823749
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "confusion": {
+     "supported": {
+      "supported": 11
+     },
+     "contradicted": {
+      "contradicted": 15
+     },
+     "insufficient": {
+      "insufficient": 2
+     }
+    },
+    "per_class": {
+     "supported": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 11
+     },
+     "contradicted": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 15
+     },
+     "insufficient": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 2
+     }
+    },
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "accepted": {
+     "supported": [
+      11,
+      11,
+      [
+       0.7411599827511859,
+       1.0
+      ]
+     ],
+     "contradicted": [
+      0,
+      15,
+      [
+       0.0,
+       0.20388926630434784
+      ]
+     ],
+     "insufficient": [
+      0,
+      2,
+      [
+       0.0,
+       0.6576280471103807
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "requests": 374,
+ "failed_requests": 7,
+ "served_models": {
+  "gpt-5.4-mini-2026-03-17": 374
+ },
+ "latency_ms": {
+  "median": 1007,
+  "p95": 1471
+ },
+ "input_tokens": 116727,
+ "output_tokens": 19886,
+ "reasoning_tokens": 9093,
+ "quote_validity": [
+  121,
+  121
+ ],
+ "no_judgment": 7
+}

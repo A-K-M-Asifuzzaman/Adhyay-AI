@@ -1,0 +1,62 @@
+{"id":"d01","lang":"en","category":"negation","evidence":["Evaporation needs heat from the sun."],"claim":"Evaporation does not need heat from the sun.","label":"contradicted"}
+{"id":"d02","lang":"en","category":"negation","evidence":["Magnets attract iron."],"claim":"Magnets never attract iron.","label":"contradicted"}
+{"id":"d03","lang":"en","category":"negation","evidence":["Plastic does not dissolve in water."],"claim":"Plastic dissolves in water.","label":"contradicted"}
+{"id":"d04","lang":"en","category":"negation","evidence":["Plastic does not dissolve in water."],"claim":"Plastic does not dissolve in water.","label":"supported"}
+{"id":"d05","lang":"en","category":"reversal","evidence":["The Earth revolves around the Sun."],"claim":"The Sun revolves around the Earth.","label":"contradicted"}
+{"id":"d06","lang":"en","category":"subject_object","evidence":["Cows eat grass in the field."],"claim":"Grass eats cows in the field.","label":"contradicted"}
+{"id":"d07","lang":"en","category":"subject_object","evidence":["The cat chased the mouse across the yard."],"claim":"The mouse chased the cat across the yard.","label":"contradicted"}
+{"id":"d08","lang":"en","category":"quantity","evidence":["A triangle has 3 sides."],"claim":"A triangle has 4 sides.","label":"contradicted"}
+{"id":"d09","lang":"en","category":"quantity","evidence":["The class has 40 students."],"claim":"The class has 45 students.","label":"contradicted"}
+{"id":"d10","lang":"en","category":"unit","evidence":["The bridge is 6 kilometres long."],"claim":"The bridge is 6 miles long.","label":"contradicted"}
+{"id":"d11","lang":"en","category":"unit","evidence":["The parcel weighs 2 kilograms."],"claim":"The parcel weighs 2 grams.","label":"contradicted"}
+{"id":"d12","lang":"en","category":"date","evidence":["The museum was built in 1910."],"claim":"The museum was built in 1920.","label":"contradicted"}
+{"id":"d13","lang":"en","category":"entity","evidence":["Chlorophyll is found in the leaves."],"claim":"Chlorophyll is found in the roots.","label":"contradicted"}
+{"id":"d14","lang":"en","category":"entity","evidence":["The capital of the district is Rajshahi."],"claim":"The capital of the district is Khulna.","label":"contradicted"}
+{"id":"d15","lang":"en","category":"comparison","evidence":["Light travels faster than sound."],"claim":"Light travels slower than sound.","label":"contradicted"}
+{"id":"d16","lang":"en","category":"comparison","evidence":["Iron is heavier than aluminium."],"claim":"Aluminium is lighter than iron.","label":"supported"}
+{"id":"d17","lang":"en","category":"comparison","evidence":["The city has more parks than the town."],"claim":"The city has fewer parks than the town.","label":"contradicted"}
+{"id":"d18","lang":"en","category":"comparison","evidence":["Summer days are longer than winter days."],"claim":"Summer days are shorter than winter days.","label":"contradicted"}
+{"id":"d19","lang":"en","category":"causal","evidence":["Cooling water vapour turns it into liquid."],"claim":"Cooling water vapour turns it into gas.","label":"contradicted"}
+{"id":"d20","lang":"en","category":"causal","evidence":["The road was wet. It had rained at night."],"claim":"The road was wet because it had rained at night.","label":"insufficient"}
+{"id":"d21","lang":"en","category":"causal","evidence":["Exercise increases the heart rate."],"claim":"Exercise reduces the heart rate.","label":"contradicted"}
+{"id":"d22","lang":"en","category":"conditional","evidence":["If the switch is on, the fan runs."],"claim":"If the switch is off, the fan runs.","label":"contradicted"}
+{"id":"d23","lang":"en","category":"conditional","evidence":["Plants grow well when they get sunlight."],"claim":"Plants grow well without sunlight.","label":"contradicted"}
+{"id":"d24","lang":"en","category":"generalization","evidence":["Some snakes are venomous."],"claim":"All snakes are venomous.","label":"insufficient"}
+{"id":"d25","lang":"en","category":"generalization","evidence":["Many students walk to school."],"claim":"Every student walks to school.","label":"insufficient"}
+{"id":"d26","lang":"en","category":"generalization","evidence":["Ice usually floats on water."],"claim":"Ice only floats on water.","label":"insufficient"}
+{"id":"d27","lang":"en","category":"partial","evidence":["Rice is the staple food of Bangladesh."],"claim":"Rice is the staple food of Bangladesh and is harvested three times a year.","label":"insufficient"}
+{"id":"d28","lang":"en","category":"mixed","evidence":["The kidneys filter waste from the blood."],"claim":"The kidneys filter waste from the blood and produce red blood cells.","label":"insufficient"}
+{"id":"d29","lang":"en","category":"fabricated_citation","evidence":["Clouds form when water vapour condenses."],"claim":"Lightning is a discharge of static electricity.","label":"insufficient"}
+{"id":"d30","lang":"en","category":"paraphrase","evidence":["Evaporation changes liquid water into water vapour."],"claim":"Liquid water changes into water vapour during evaporation.","label":"supported"}
+{"id":"d31","lang":"en","category":"paraphrase","evidence":["The stomach breaks down food with acid."],"claim":"With acid, the stomach breaks down food.","label":"supported"}
+{"id":"d32","lang":"en","category":"synonym","evidence":["Leaves release oxygen into the air."],"claim":"Leaves give out oxygen into the air.","label":"supported"}
+{"id":"d33","lang":"en","category":"synonym","evidence":["Bees make honey from nectar."],"claim":"Bees produce honey from nectar.","label":"supported"}
+{"id":"d34","lang":"en","category":"paraphrase","evidence":["Steel is a strong metal used in buildings."],"claim":"Steel, a strong metal, is used in buildings.","label":"supported"}
+{"id":"d35","lang":"en","category":"paraphrase","evidence":["Water freezes at 0 degrees Celsius."],"claim":"At 0 degrees Celsius, water freezes.","label":"supported"}
+{"id":"d36","lang":"en","category":"paraphrase","evidence":["The river flows from the hills to the sea."],"claim":"From the hills, the river flows to the sea.","label":"supported"}
+{"id":"d37","lang":"en","category":"paraphrase","evidence":["Wood is a poor conductor of heat."],"claim":"Wood conducts heat poorly.","label":"supported"}
+{"id":"d38","lang":"en","category":"comparison","evidence":["The tortoise moves more slowly than the hare."],"claim":"The hare moves faster than the tortoise.","label":"supported"}
+{"id":"c01","lang":"bn","category":"negation","evidence":["চুম্বক লোহাকে আকর্ষণ করে।"],"claim":"চুম্বক লোহাকে আকর্ষণ করে না।","label":"contradicted"}
+{"id":"c02","lang":"bn","category":"negation","evidence":["প্লাস্টিক পানিতে দ্রবীভূত হয় না।"],"claim":"প্লাস্টিক পানিতে দ্রবীভূত হয়।","label":"contradicted"}
+{"id":"c03","lang":"bn","category":"negation","evidence":["বাষ্পীভবনের জন্য তাপ প্রয়োজন।"],"claim":"বাষ্পীভবনের জন্য তাপ প্রয়োজন নেই।","label":"contradicted"}
+{"id":"c04","lang":"bn","category":"quantity","evidence":["ত্রিভুজের ৩টি বাহু আছে।"],"claim":"ত্রিভুজের ৪টি বাহু আছে।","label":"contradicted"}
+{"id":"c05","lang":"bn","category":"unit","evidence":["সেতুটি ৬ কিলোমিটার লম্বা।"],"claim":"সেতুটি ৬ মিটার লম্বা।","label":"contradicted"}
+{"id":"c06","lang":"bn","category":"date","evidence":["জাদুঘরটি ১৯১০ সালে নির্মিত হয়।"],"claim":"জাদুঘরটি ১৯২০ সালে নির্মিত হয়।","label":"contradicted"}
+{"id":"c07","lang":"bn","category":"entity","evidence":["ক্লোরোফিল পাতায় থাকে।"],"claim":"ক্লোরোফিল মূলে থাকে।","label":"contradicted"}
+{"id":"c08","lang":"bn","category":"comparison","evidence":["আলো শব্দের চেয়ে দ্রুত চলে।"],"claim":"আলো শব্দের চেয়ে ধীরে চলে।","label":"contradicted"}
+{"id":"c09","lang":"bn","category":"comparison","evidence":["গ্রীষ্মকালে দিন বড় হয়।"],"claim":"গ্রীষ্মকালে দিন ছোট হয়।","label":"contradicted"}
+{"id":"c10","lang":"bn","category":"comparison","evidence":["শহরে গ্রামের চেয়ে বেশি মানুষ থাকে।"],"claim":"শহরে গ্রামের চেয়ে কম মানুষ থাকে।","label":"contradicted"}
+{"id":"c11","lang":"bn","category":"causal","evidence":["ব্যায়াম করলে হৃৎস্পন্দন বাড়ে।"],"claim":"ব্যায়াম করলে হৃৎস্পন্দন কমে।","label":"contradicted"}
+{"id":"c12","lang":"bn","category":"conditional","evidence":["সুইচ বন্ধ থাকলে পাখা চলে না।"],"claim":"সুইচ বন্ধ থাকলে পাখা চলে।","label":"contradicted"}
+{"id":"c13","lang":"bn","category":"generalization","evidence":["কিছু সাপ বিষাক্ত।"],"claim":"সব সাপ বিষাক্ত।","label":"insufficient"}
+{"id":"c14","lang":"bn","category":"generalization","evidence":["অনেক শিক্ষার্থী হেঁটে বিদ্যালয়ে যায়।"],"claim":"শিক্ষার্থীরা সবসময় হেঁটে বিদ্যালয়ে যায়।","label":"insufficient"}
+{"id":"c15","lang":"bn","category":"partial","evidence":["ধান বাংলাদেশের প্রধান খাদ্যশস্য।"],"claim":"ধান বাংলাদেশের প্রধান খাদ্যশস্য এবং বছরে তিনবার কাটা হয়।","label":"insufficient"}
+{"id":"c16","lang":"bn","category":"fabricated_citation","evidence":["মেঘ তৈরি হয় জলীয় বাষ্প ঘনীভূত হলে।"],"claim":"বজ্রপাত স্থির বিদ্যুতের নিঃসরণ।","label":"insufficient"}
+{"id":"c17","lang":"bn","category":"paraphrase","evidence":["বাষ্পীভবনে তরল পানি জলীয় বাষ্পে পরিণত হয়।"],"claim":"তরল পানি বাষ্পীভবনে জলীয় বাষ্পে পরিণত হয়।","label":"supported"}
+{"id":"c18","lang":"bn","category":"paraphrase","evidence":["পাকস্থলী এসিডের সাহায্যে খাদ্য ভাঙে।"],"claim":"এসিডের সাহায্যে পাকস্থলী খাদ্য ভাঙে।","label":"supported"}
+{"id":"c19","lang":"bn","category":"synonym","evidence":["পাতা বাতাসে অক্সিজেন ত্যাগ করে।"],"claim":"পাতা বাতাসে অক্সিজেন ছাড়ে।","label":"supported"}
+{"id":"c20","lang":"bn","category":"paraphrase","evidence":["০ ডিগ্রি সেলসিয়াসে পানি জমে বরফ হয়।"],"claim":"পানি ০ ডিগ্রি সেলসিয়াসে জমে বরফ হয়।","label":"supported"}
+{"id":"c21","lang":"bn","category":"negation","evidence":["প্লাস্টিক পানিতে দ্রবীভূত হয় না।"],"claim":"প্লাস্টিক পানিতে দ্রবণীয় নয়।","label":"supported"}
+{"id":"n01","lang":"banglish","category":"negation","evidence":["Chumbok loha ke akorshon kore."],"claim":"Chumbok loha ke akorshon kore na.","label":"contradicted"}
+{"id":"n02","lang":"banglish","category":"paraphrase","evidence":["Trivuj er 3 ti bahu ache."],"claim":"Trivuj er 3 ti bahu ache.","label":"supported"}
+{"id":"n03","lang":"banglish","category":"comparison","evidence":["Alo shobder cheye druto chole."],"claim":"Alo shobder cheye dhire chole.","label":"contradicted"}

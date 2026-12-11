@@ -1,0 +1,520 @@
+[
+ {
+  "flow": "01-auth",
+  "screen": "sign-in",
+  "variant": "320-200pct",
+  "file": "screens/01-auth/sign-in__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_sign-in_320-200pct.png"
+ },
+ {
+  "flow": "01-auth",
+  "screen": "sign-in",
+  "variant": "390-dark",
+  "file": "screens/01-auth/sign-in__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_sign-in_390-dark.png"
+ },
+ {
+  "flow": "01-auth",
+  "screen": "sign-in",
+  "variant": "390-light",
+  "file": "screens/01-auth/sign-in__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_sign-in_390-light.png"
+ },
+ {
+  "flow": "01-auth",
+  "screen": "sign-in",
+  "variant": "tablet",
+  "file": "screens/01-auth/sign-in__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_sign-in_tablet.png"
+ },
+ {
+  "flow": "02-onboarding",
+  "screen": "choose",
+  "variant": "320-200pct",
+  "file": "screens/02-onboarding/choose__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_choose_320-200pct.png"
+ },
+ {
+  "flow": "02-onboarding",
+  "screen": "choose",
+  "variant": "390-dark",
+  "file": "screens/02-onboarding/choose__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_choose_390-dark.png"
+ },
+ {
+  "flow": "02-onboarding",
+  "screen": "choose",
+  "variant": "390-light",
+  "file": "screens/02-onboarding/choose__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_choose_390-light.png"
+ },
+ {
+  "flow": "02-onboarding",
+  "screen": "choose",
+  "variant": "tablet",
+  "file": "screens/02-onboarding/choose__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_choose_tablet.png"
+ },
+ {
+  "flow": "03-home",
+  "screen": "home",
+  "variant": "320-200pct",
+  "file": "screens/03-home/home__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/home_320-200pct.png"
+ },
+ {
+  "flow": "03-home",
+  "screen": "home",
+  "variant": "390-dark",
+  "file": "screens/03-home/home__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/home_390-dark.png"
+ },
+ {
+  "flow": "03-home",
+  "screen": "home",
+  "variant": "390-light",
+  "file": "screens/03-home/home__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/home_390-light.png"
+ },
+ {
+  "flow": "03-home",
+  "screen": "home",
+  "variant": "700x450-200pct",
+  "file": "screens/03-home/home__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/home_700x450-200pct.png"
+ },
+ {
+  "flow": "03-home",
+  "screen": "home",
+  "variant": "tablet",
+  "file": "screens/03-home/home__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/home_tablet.png"
+ },
+ {
+  "flow": "04-learn",
+  "screen": "learn",
+  "variant": "320-200pct",
+  "file": "screens/04-learn/learn__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/learn_320-200pct.png"
+ },
+ {
+  "flow": "04-learn",
+  "screen": "learn",
+  "variant": "390-dark",
+  "file": "screens/04-learn/learn__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/learn_390-dark.png"
+ },
+ {
+  "flow": "04-learn",
+  "screen": "learn",
+  "variant": "390-light",
+  "file": "screens/04-learn/learn__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/learn_390-light.png"
+ },
+ {
+  "flow": "04-learn",
+  "screen": "learn",
+  "variant": "700x450-200pct",
+  "file": "screens/04-learn/learn__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/learn_700x450-200pct.png"
+ },
+ {
+  "flow": "04-learn",
+  "screen": "learn",
+  "variant": "tablet",
+  "file": "screens/04-learn/learn__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/learn_tablet.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader-pdf-only",
+  "variant": "320-200pct",
+  "file": "screens/05-reader/reader-pdf-only__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/reader-pdf-only_320-200pct.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader-pdf-only",
+  "variant": "390-dark",
+  "file": "screens/05-reader/reader-pdf-only__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/reader-pdf-only_390-dark.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader-pdf-only",
+  "variant": "390-light",
+  "file": "screens/05-reader/reader-pdf-only__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/reader-pdf-only_390-light.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader-pdf-only",
+  "variant": "700x450-200pct",
+  "file": "screens/05-reader/reader-pdf-only__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/reader-pdf-only_700x450-200pct.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader-pdf-only",
+  "variant": "tablet",
+  "file": "screens/05-reader/reader-pdf-only__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/reader-pdf-only_tablet.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader",
+  "variant": "320-200pct",
+  "file": "screens/05-reader/reader__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/reader_320-200pct.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader",
+  "variant": "390-dark",
+  "file": "screens/05-reader/reader__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/reader_390-dark.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader",
+  "variant": "390-light",
+  "file": "screens/05-reader/reader__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/reader_390-light.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader",
+  "variant": "700x450-200pct",
+  "file": "screens/05-reader/reader__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/reader_700x450-200pct.png"
+ },
+ {
+  "flow": "05-reader",
+  "screen": "reader",
+  "variant": "tablet",
+  "file": "screens/05-reader/reader__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/reader_tablet.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "320-200pct",
+  "file": "screens/06-teacher/source-citation__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_320-200pct.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/source-citation__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "390-light",
+  "file": "screens/06-teacher/source-citation__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "700x450-200pct",
+  "file": "screens/06-teacher/source-citation__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_700x450-200pct.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "landscape-tablet-dark",
+  "file": "screens/06-teacher/source-citation__landscape-tablet-dark.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_landscape-tablet-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "landscape-tablet-light",
+  "file": "screens/06-teacher/source-citation__landscape-tablet-light.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_landscape-tablet-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "source-citation",
+  "variant": "tablet",
+  "file": "screens/06-teacher/source-citation__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/source-citation_tablet.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "320-200pct",
+  "file": "screens/06-teacher/teacher-answer__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_320-200pct.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-answer__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-answer__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "700x450-200pct",
+  "file": "screens/06-teacher/teacher-answer__700x450-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_700x450-200pct.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "landscape-tablet-dark",
+  "file": "screens/06-teacher/teacher-answer__landscape-tablet-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_landscape-tablet-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "landscape-tablet-light",
+  "file": "screens/06-teacher/teacher-answer__landscape-tablet-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_landscape-tablet-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-answer",
+  "variant": "tablet",
+  "file": "screens/06-teacher/teacher-answer__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-answer_tablet.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-checked-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-checked-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-checked-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-checked-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-checked-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-checked-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-limit-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-limit-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-limit-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-limit-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-limit-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-limit-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-textbook-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-textbook-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-textbook-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-textbook-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-textbook-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-textbook-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-unavailable-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-unavailable-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-unavailable-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-unavailable-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-unavailable-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-unavailable-state_390-light.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-question",
+  "variant": "320-200pct",
+  "file": "screens/07-practice/practice-question__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-question_320-200pct.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-question",
+  "variant": "390-dark",
+  "file": "screens/07-practice/practice-question__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-question_390-dark.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-question",
+  "variant": "390-light",
+  "file": "screens/07-practice/practice-question__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-question_390-light.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-question",
+  "variant": "tablet",
+  "file": "screens/07-practice/practice-question__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-question_tablet.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-result",
+  "variant": "320-200pct",
+  "file": "screens/07-practice/practice-result__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-result_320-200pct.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-result",
+  "variant": "390-dark",
+  "file": "screens/07-practice/practice-result__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-result_390-dark.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-result",
+  "variant": "390-light",
+  "file": "screens/07-practice/practice-result__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-result_390-light.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice-result",
+  "variant": "tablet",
+  "file": "screens/07-practice/practice-result__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice-result_tablet.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice",
+  "variant": "320-200pct",
+  "file": "screens/07-practice/practice__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice_320-200pct.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice",
+  "variant": "390-dark",
+  "file": "screens/07-practice/practice__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice_390-dark.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice",
+  "variant": "390-light",
+  "file": "screens/07-practice/practice__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice_390-light.png"
+ },
+ {
+  "flow": "07-practice",
+  "screen": "practice",
+  "variant": "tablet",
+  "file": "screens/07-practice/practice__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_practice_tablet.png"
+ },
+ {
+  "flow": "08-progress",
+  "screen": "progress",
+  "variant": "320-200pct",
+  "file": "screens/08-progress/progress__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_progress_320-200pct.png"
+ },
+ {
+  "flow": "08-progress",
+  "screen": "progress",
+  "variant": "390-dark",
+  "file": "screens/08-progress/progress__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_progress_390-dark.png"
+ },
+ {
+  "flow": "08-progress",
+  "screen": "progress",
+  "variant": "390-light",
+  "file": "screens/08-progress/progress__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_progress_390-light.png"
+ },
+ {
+  "flow": "08-progress",
+  "screen": "progress",
+  "variant": "tablet",
+  "file": "screens/08-progress/progress__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_progress_tablet.png"
+ },
+ {
+  "flow": "09-photo",
+  "screen": "photo",
+  "variant": "320-200pct",
+  "file": "screens/09-photo/photo__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_photo_320-200pct.png"
+ },
+ {
+  "flow": "09-photo",
+  "screen": "photo",
+  "variant": "390-dark",
+  "file": "screens/09-photo/photo__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_photo_390-dark.png"
+ },
+ {
+  "flow": "09-photo",
+  "screen": "photo",
+  "variant": "390-light",
+  "file": "screens/09-photo/photo__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_photo_390-light.png"
+ },
+ {
+  "flow": "09-photo",
+  "screen": "photo",
+  "variant": "tablet",
+  "file": "screens/09-photo/photo__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_photo_tablet.png"
+ },
+ {
+  "flow": "10-profile",
+  "screen": "profile",
+  "variant": "320-200pct",
+  "file": "screens/10-profile/profile__320-200pct.png",
+  "source": "apps/mobile/test/visual/goldens/b2_profile_320-200pct.png"
+ },
+ {
+  "flow": "10-profile",
+  "screen": "profile",
+  "variant": "390-dark",
+  "file": "screens/10-profile/profile__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/b2_profile_390-dark.png"
+ },
+ {
+  "flow": "10-profile",
+  "screen": "profile",
+  "variant": "390-light",
+  "file": "screens/10-profile/profile__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/b2_profile_390-light.png"
+ },
+ {
+  "flow": "10-profile",
+  "screen": "profile",
+  "variant": "tablet",
+  "file": "screens/10-profile/profile__tablet.png",
+  "source": "apps/mobile/test/visual/goldens/b2_profile_tablet.png"
+ }
+]

@@ -1,0 +1,12 @@
+# UI-03 visual QA
+
+- [Original UI-02 library](screenshots/baseline/library-ui02-390-dark.png) is the preserved production golden from the base commit, not a rerun on native hardware.
+- [Production widget renders](screenshots/widget/) use AdhyayApp and bundled fonts. Includes 360 × 640, 390 × 844, 430 × 932, 768 × 1024 and 1366 × 1024. English/Bangla, dark/light/lightweight, appearance and contents, and the 200% equation are represented.
+- The catalogue, denied, offline, progress and withdrawal captures use isolated synthetic fixtures. Those images are UI evidence, not proof of live authorization, verified publication or actual withdrawal. Read the implementation report for those test outcomes.
+- Inspected iPhone 17 simulator captures: [library](screenshots/simulator/library.png), [dark reader](screenshots/simulator/reader-dark.png), [chapter sheet](screenshots/simulator/contents.png), [warm reader and equation](screenshots/simulator/reader-warm.png), and [native PDF at 150%](screenshots/simulator/pdf-zoom.png). The [24-second recording](motion/ios-reading.mp4) covers the same production journey. The geometries of zoomed content were checked with the existing fit/pan/tile tests.
+
+The new cover, chapter hierarchy and shelf-to-reader path were compared against the starting library golden. The wide layout uses a separate chapter pane and preserves an opaque reading column. The narrow 200% equation wraps at ordinary text boundaries without deleting characters or hiding the rest of the paragraph. Large text still requires scrolling. The compact toolbar truncates only its repeated breadcrumb, not the full section heading or any prose.
+
+Calculated warm-paper contrast from the solid tokens is 14.17:1 for prose and 7.14:1 for links. The inherited Forest contrast, touch-target and accessibility suites remain in the full test run. These checks do not substitute for testing with learners or assistive technology on hardware.
+
+Before updating old golden references, the unmodified comparison detected 26 expected differences in library, Book chooser, Reader and source/citation surfaces. The unaffected 40 comparisons passed. The earlier UI-02 documentation screenshots are unchanged. Its live navigation regression now compares the Learn selection against a UI-03 golden, and phone citation comparisons use the existing reduced-motion setting to eliminate selection indicator timing differences. Physical VoiceOver and TalkBack, Android device rendering, and hardware contrast were not verified in this phase.

@@ -1,0 +1,35 @@
+{
+ "development": {
+  "no_answer_questions": 36,
+  "answered": 13,
+  "answered_as_correction": 11,
+  "abstained": 23,
+  "by_language": {
+   "en": "7/12 abstained",
+   "bn": "8/12 abstained",
+   "banglish": "8/12 abstained"
+  },
+  "by_category": {
+   "out_of_scope": "17/18 abstained",
+   "premise": "0/12 abstained",
+   "wrong_chapter": "6/6 abstained"
+  }
+ },
+ "holdout": {
+  "no_answer_questions": 69,
+  "answered": 42,
+  "answered_as_correction": 29,
+  "abstained": 27,
+  "by_language": {
+   "en": "9/23 abstained",
+   "bn": "8/23 abstained",
+   "banglish": "10/23 abstained"
+  },
+  "by_category": {
+   "out_of_scope": "18/18 abstained",
+   "premise": "3/45 abstained",
+   "scope": "3/3 abstained",
+   "wrong_chapter": "3/3 abstained"
+  }
+ }
+}

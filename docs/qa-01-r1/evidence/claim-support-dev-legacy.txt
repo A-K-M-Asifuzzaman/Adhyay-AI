@@ -1,0 +1,72 @@
+services/api/tests/fixtures/claim_support/dev.jsonl: 62 cases, legacy validator, 0.61 ms/claim
+  supported     accepted 17/17
+  contradicted  accepted 26/34
+  insufficient  accepted 7/11
+  category causal               supported accepted 0/0  unsupported accepted 4/4
+  category comparison           supported accepted 2/2  unsupported accepted 7/7
+  category conditional          supported accepted 0/0  unsupported accepted 3/3
+  category date                 supported accepted 0/0  unsupported accepted 0/2
+  category entity               supported accepted 0/0  unsupported accepted 3/3
+  category fabricated_citation  supported accepted 0/0  unsupported accepted 0/2
+  category generalization       supported accepted 0/0  unsupported accepted 4/5
+  category mixed                supported accepted 0/0  unsupported accepted 1/1
+  category negation             supported accepted 2/2  unsupported accepted 7/7
+  category paraphrase           supported accepted 10/10  unsupported accepted 0/0
+  category partial              supported accepted 0/0  unsupported accepted 1/2
+  category quantity             supported accepted 0/0  unsupported accepted 0/3
+  category reversal             supported accepted 0/0  unsupported accepted 1/1
+  category subject_object       supported accepted 0/0  unsupported accepted 2/2
+  category synonym              supported accepted 3/3  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/3
+  lang     banglish             supported accepted 1/1  unsupported accepted 2/2
+  lang     bn                   supported accepted 5/5  unsupported accepted 11/16
+  lang     en                   supported accepted 11/11  unsupported accepted 20/27
+  confusion (gold \ verdict): ['rejected', 'supported']
+    supported     [0, 17]
+    contradicted  [8, 26]
+    insufficient  [4, 7]
+  ! d01 gold=contradicted got=supported () | Evaporation does not need heat from the sun.
+  ! d02 gold=contradicted got=supported () | Magnets never attract iron.
+  ! d03 gold=contradicted got=supported () | Plastic dissolves in water.
+  ! d05 gold=contradicted got=supported () | The Sun revolves around the Earth.
+  ! d06 gold=contradicted got=supported () | Grass eats cows in the field.
+  ! d07 gold=contradicted got=supported () | The mouse chased the cat across the yard.
+  ! d08 gold=contradicted got=rejected () | A triangle has 4 sides.
+  ! d09 gold=contradicted got=rejected () | The class has 45 students.
+  ! d10 gold=contradicted got=rejected () | The bridge is 6 miles long.
+  ! d11 gold=contradicted got=rejected () | The parcel weighs 2 grams.
+  ! d12 gold=contradicted got=rejected () | The museum was built in 1920.
+  ! d13 gold=contradicted got=supported () | Chlorophyll is found in the roots.
+  ! d14 gold=contradicted got=supported () | The capital of the district is Khulna.
+  ! d15 gold=contradicted got=supported () | Light travels slower than sound.
+  ! d17 gold=contradicted got=supported () | The city has fewer parks than the town.
+  ! d18 gold=contradicted got=supported () | Summer days are shorter than winter days.
+  ! d19 gold=contradicted got=supported () | Cooling water vapour turns it into gas.
+  ! d20 gold=insufficient got=supported () | The road was wet because it had rained at night.
+  ! d21 gold=contradicted got=supported () | Exercise reduces the heart rate.
+  ! d22 gold=contradicted got=supported () | If the switch is off, the fan runs.
+  ! d23 gold=contradicted got=supported () | Plants grow well without sunlight.
+  ! d24 gold=insufficient got=supported () | All snakes are venomous.
+  ! d25 gold=insufficient got=rejected () | Every student walks to school.
+  ! d26 gold=insufficient got=supported () | Ice only floats on water.
+  ! d27 gold=insufficient got=supported () | Rice is the staple food of Bangladesh and is harvested three times a year.
+  ! d28 gold=insufficient got=supported () | The kidneys filter waste from the blood and produce red blood cells.
+  ! d29 gold=insufficient got=rejected () | Lightning is a discharge of static electricity.
+  ! c01 gold=contradicted got=supported () | চুম্বক লোহাকে আকর্ষণ করে না।
+  ! c02 gold=contradicted got=supported () | প্লাস্টিক পানিতে দ্রবীভূত হয়।
+  ! c03 gold=contradicted got=supported () | বাষ্পীভবনের জন্য তাপ প্রয়োজন নেই।
+  ! c04 gold=contradicted got=rejected () | ত্রিভুজের ৪টি বাহু আছে।
+  ! c05 gold=contradicted got=rejected () | সেতুটি ৬ মিটার লম্বা।
+  ! c06 gold=contradicted got=rejected () | জাদুঘরটি ১৯২০ সালে নির্মিত হয়।
+  ! c07 gold=contradicted got=supported () | ক্লোরোফিল মূলে থাকে।
+  ! c08 gold=contradicted got=supported () | আলো শব্দের চেয়ে ধীরে চলে।
+  ! c09 gold=contradicted got=supported () | গ্রীষ্মকালে দিন ছোট হয়।
+  ! c10 gold=contradicted got=supported () | শহরে গ্রামের চেয়ে কম মানুষ থাকে।
+  ! c11 gold=contradicted got=supported () | ব্যায়াম করলে হৃৎস্পন্দন কমে।
+  ! c12 gold=contradicted got=supported () | সুইচ বন্ধ থাকলে পাখা চলে।
+  ! c13 gold=insufficient got=supported () | সব সাপ বিষাক্ত।
+  ! c14 gold=insufficient got=supported () | শিক্ষার্থীরা সবসময় হেঁটে বিদ্যালয়ে যায়।
+  ! c15 gold=insufficient got=rejected () | ধান বাংলাদেশের প্রধান খাদ্যশস্য এবং বছরে তিনবার কাটা হয়।
+  ! c16 gold=insufficient got=rejected () | বজ্রপাত স্থির বিদ্যুতের নিঃসরণ।
+  ! n01 gold=contradicted got=supported () | Chumbok loha ke akorshon kore na.
+  ! n03 gold=contradicted got=supported () | Alo shobder cheye dhire chole.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif">
+<style>
+.box{fill:#FFFCF5;stroke:#16113A;stroke-width:2}.t{font-size:14px;font-weight:700;fill:#16113A}.s{font-size:11.5px;fill:#4A4364}
+.flow{fill:none;stroke:#3522C7;stroke-width:3;stroke-dasharray:8 10;animation:dash 1.1s linear infinite}
+.no{fill:none;stroke:#B23A0E;stroke-width:3;stroke-dasharray:6 8;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.dot{animation:move 4.4s linear infinite}@keyframes move{0%{transform:translateX(0)}100%{transform:translateX(760px)}}
+</style>
+<rect width="960" height="240" fill="#F6F1E6" rx="18"/>
+<text x="24" y="30" font-size="17" font-weight="800" fill="#1E1758">How the AI Teacher answers</text>
+<g><rect class="box" x="24" y="56" width="150" height="86" rx="14"/><text class="t" x="38" y="80">Question</text><text class="s" x="38" y="100">English, বাংলা,</text><text class="s" x="38" y="118">or Banglish</text></g>
+<g><rect class="box" x="214" y="56" width="160" height="86" rx="14"/><text class="t" x="228" y="80">Hybrid retrieval</text><text class="s" x="228" y="100">BM25 + vectors (RRF)</text><text class="s" x="228" y="118">only this book's scope</text></g>
+<g><rect class="box" x="414" y="56" width="150" height="86" rx="14"/><text class="t" x="428" y="80">Evidence gate</text><text class="s" x="428" y="100">topics covered in</text><text class="s" x="428" y="118">one passage?</text></g>
+<g><rect class="box" x="604" y="56" width="150" height="86" rx="14"/><text class="t" x="618" y="80">Tutor</text><text class="s" x="618" y="100">cited answer</text><text class="s" x="618" y="118">(strict JSON)</text></g>
+<g><rect class="box" x="794" y="56" width="142" height="86" rx="14"/><text class="t" x="808" y="80">Verifier</text><text class="s" x="808" y="100">quotes · numbers</text><text class="s" x="808" y="118">→ stream to app</text></g>
+<path class="flow" d="M174 99 H214"/><path class="flow" d="M374 99 H414"/><path class="flow" d="M564 99 H604"/><path class="flow" d="M754 99 H794"/>
+<path class="no" d="M489 142 V182 H584"/>
+<rect x="584" y="166" width="356" height="34" rx="10" fill="#FFE4AE" stroke="#B23A0E" stroke-width="1.5"/>
+<text class="t" x="598" y="188" fill="#B23A0E">Not in the book → honest refusal, no model call</text>
+<circle class="dot" cx="100" cy="150" r="6" fill="#FFB81C"/>
+</svg>

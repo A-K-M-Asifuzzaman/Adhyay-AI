@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Academic-demo build only (ADHYAY_BUILD=academic-demo): HTTPS everywhere with system CAs,
+     plus cleartext to this device's own loopback, where `adb reverse` tunnels the demo API
+     and the Firebase Auth Emulator over USB or the emulator bridge. Nothing on a network is
+     reachable in cleartext, and certificate validation is never relaxed. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
