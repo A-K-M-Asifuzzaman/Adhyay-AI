@@ -6,6 +6,7 @@ import '../core/auth/auth.dart';
 import '../core/navigation/routes.dart';
 import '../design/aurora/aurora_motion.dart';
 import '../design/aurora/aurora_v3_motion.dart';
+import '../features/account/presentation/onboarding_screen.dart';
 import '../features/account/presentation/profile_screen.dart';
 import '../features/account/presentation/sign_in_screen.dart';
 import '../features/curriculum/presentation/choose_book_screen.dart';
@@ -268,6 +269,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   key: state.pageKey,
                   child: const ProfileScreen(),
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'onboarding',
+                    pageBuilder: (_, state) =>
+                        _auroraPage(state, const StudentOnboardingScreen()),
+                  ),
+                ],
               ),
             ],
           ),
