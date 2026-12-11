@@ -225,6 +225,30 @@ Install the opt-in models group with `uv sync --group ml` (torch 2.14.0, transfo
 - **False-premise labels** 12/16.
 - **Docker Desktop automatic update** is on: the owner decides.
 
+## R-03 tutor services and learning intelligence (11 Dec 2026, branch `feature/v2-next-phase`)
+
+**Verdict: R03_PARTIAL.** Report: [r03/R03-REPORT.md](r03/R03-REPORT.md). Frontend handoff: [r03/FRONTEND-INTEGRATION.md](r03/FRONTEND-INTEGRATION.md).
+
+**Done:**
+- **Conversations:** list, open, turns, rename, delete (migration 0020; history re-verified under today's permissions).
+- **Feedback:** `POST/DELETE /v1/feedback`.
+- **Cancellation:** server-side (`POST /v1/tutor/sessions/{id}/cancel`, plus client disconnect).
+- **Modes:** `tutor_modes` in capabilities, modes per turn.
+- **Follow-ups:** answered from the previous answer's evidence.
+- **Mode fixes:** Guide Me never reveals early; Test Me keeps its question state.
+
+**Fresh suite** (101 questions, frozen in `4cba853`):
+- holdout 72.3% → 76.9% correct;
+- part coverage 100%;
+- citations 100% valid;
+- mode checks 5/10 → 8/10.
+
+**Open:**
+- **20-learner cold p95:** 7.4 s burst, 8.3 s sustained (P-01).
+- **False premises:** 4/7 labelled; 2 valid questions wrongly corrected.
+- **Bangla:** neighbouring-page citations.
+- **Docker automatic updates:** owner decision ([r03/OPERATIONS.md](r03/OPERATIONS.md)).
+
 ## How to run things (disposable, never the instructor stack)
 
 | Thing | How |
