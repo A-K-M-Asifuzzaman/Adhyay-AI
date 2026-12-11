@@ -3,6 +3,7 @@
 import asyncio
 import inspect
 import json
+import re
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -186,6 +187,41 @@ def related(plan, records, retrieved, question: str, limit: int = 2):
     return out
 
 
+# How the learner wants it said, not what about: left out of the search (R-03), so "explain
+# global warming in depth" retrieves like "global warming". The mode decides the "how".
+STYLE = re.compile(
+    r"\b(?:in\s+(?:depth|detail|details|simple\s+words|short|brief|my\s+own\s+words)"
+    r"|step\s+by\s+step|simply|briefly|deeply)\b"
+    r"|বিস্তারিতভাবে|বিস্তারিত|সহজভাবে|সংক্ষেপে|ধাপে\s+ধাপে"
+    r"|\b(?:bistarito(?:vabe|bhabe)?|shohoje|sohoje|songkhepe|dhape\s+dhape)\b",
+    re.I,
+)
+
+
+def searchable(question: str) -> str:
+    stripped = " ".join(STYLE.sub(" ", question).split())
+    return stripped if len(stripped) >= 3 else question
+
+
+async def statement_contradicted(retriever, statement: str, retrieved) -> bool:
+    """Correct My Understanding: does the book contradict the learner's own statement? Rules
+    first (negation, opposites, numbers); the entailment model only for a plain, non-negated
+    statement, as for question premises."""
+    from services.api.claim_check import Verdict, assess
+    from services.api.modes import SELF
+    from services.api.multilingual_rag import negated
+
+    claim = SELF.sub("", statement).strip(" ?।")
+    text = [e.page.original_text[e.block.span_start : e.block.span_end] for e in retrieved]
+    if assess(claim, text).verdict == Verdict.CONTRADICTED:
+        return True
+    entailment = getattr(retriever, "entailment", None)
+    if entailment is None or negated(claim) or not text:
+        return False
+    judged = await entailment.judge(text[0], claim)
+    return judged.contradiction >= retriever.gate.contradiction
+
+
 async def answer_turn(retriever, provider, question, language, records, prior, scope,
                       verifier=None, mode="explain", prior_answer=None):  # fmt: skip
     """One non-live AI Teacher turn: retrieve, draft from trusted evidence only, verify, then
@@ -212,7 +248,11 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
         plan, correction = None, False
         mode = override or mode
     else:
-        plan, retrieved, correction = await retrieve(retriever, question, records, prior)
+        plan, retrieved, correction = await retrieve(
+            retriever, searchable(question), records, prior
+        )
+    if mode == "correct_understanding" and retrieved and not correction:
+        correction = await statement_contradicted(retriever, question, retrieved)
     if mode in WHOLE_PAGE and retrieved:
         extra = related(plan, records, retrieved, question) if mode == "deep_dive" else []
         retrieved = page_neighbours(retrieved, records, WHOLE_PAGE[mode]) + extra

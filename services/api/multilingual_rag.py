@@ -1,6 +1,7 @@
 """Bounded multilingual retrieval for the offline educational tutor."""
 
 import asyncio
+from collections import Counter
 import json
 import re
 import unicodedata
@@ -299,6 +300,15 @@ def admissible(original: str, passage: str, premise_source: str = "") -> bool:
     return not any(unit.search(original) and not unit.search(passage) for unit in MEASUREMENT)
 
 
+POSSIBLE = re.compile(r"(?<!\S)(?:যায়|যাবে|পারে|পারি|পারবে|jay|jabe|pare|pari|parbe)(?=[\s?।.,]|$)")
+
+
+def negated(text: str) -> bool:
+    from services.api.claim_check import _negated
+
+    return _negated(text)
+
+
 def rule_contradicts(passage: str, premise_source: str) -> bool:
     premise = explicit_premise(premise_source)
     return bool(premise) and assess(premise, [passage]).verdict == Verdict.CONTRADICTED
@@ -315,6 +325,8 @@ def candidate_queries(question: str, vocab: set[str]) -> set[str]:
     for part in (q.strip(" ,?") for q in PARTS.split(query) if q.strip(" ,?")):
         alt = transformed(part, vocab)
         out |= {part, alt, " ".join(topical(part))}
+        if is_banglish(part):  # plan searches the Bangla-script reading first (R-02)
+            out.add(bangla_pivot(part, vocab))
     return {q for q in out if q}
 
 
@@ -334,6 +346,13 @@ class MultilingualRetriever:
             premise is None
             or self.entailment is None
             or CAN_PREMISE.match(normalize_query(premise_source).rstrip(" ?।"))
+            # A negated premise ("why can't X be measured with a ruler?") is checked by rule
+            # only (R-03): the model reads a later "there is a way to measure X" as a
+            # contradiction. A flipped negation is still caught by the rule above.
+            or negated(premise)
+            # ... and so is a Bangla/Banglish possibility ("পরিধি মাপা যায়", "mapa jay"), as
+            # English "why can X ...?" already is (R-01).
+            or POSSIBLE.search(premise)
         ):
             return False
         # Whole passage only: a sentence-by-sentence check with an entailment veto helped the
@@ -465,7 +484,10 @@ class MultilingualRetriever:
         if docs and len(question.encode()) <= MAX_CONTEXT_BYTES and 1 <= len(parts) <= MAX_PARTS:
             await self.index.ensure(docs)
             lexical = BM25([tokens(normalize_query(d.doc.text)) for d in docs])
-            vocab = {w for d in docs for w in tokens(d.doc.text) if not w.isascii()}
+            # Most frequent first (R-03): when two of the book's words sound alike in Banglish
+            # (ধনী, ধ্বনি: both "dhoni"), the pivot takes the one the scope actually uses more.
+            counts = Counter(w for d in docs for w in tokens(d.doc.text) if not w.isascii())
+            vocab = tuple(w for w, _ in sorted(counts.items(), key=lambda x: (-x[1], x[0])))
             stages += ["retrieve", "fuse", "rerank", "assess"]
             if len(parts) > 1:
                 stages.append(f"decompose:{len(parts)}")

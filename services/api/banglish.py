@@ -132,11 +132,15 @@ def romanize(word: str) -> str:
             prev_virama = i > 0 and word[i - 1] == VIRAMA
             # ব-ফলা and য-ফলা only double the consonant before them (জ্বলে, ম্যাগমা),
             # except ম্ব, where ব is spoken (আলম্ব). Their vowel sign still counts.
-            if prev_virama and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম")):
+            # After a reph (র্) the consonant is the spoken one, not a ফলা: উর্বর "urbor".
+            reph = word[i - 2 : i - 1] == "র"
+            if prev_virama and not reph and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম")):
                 i += 1
                 if i < len(word) and word[i] in SIGNS:
                     out.append(SIGNS[word[i]])
                     i += 1
+                elif i < len(word) and word[i] not in (VIRAMA, ANUSVARA, VISARGA, CHANDRABINDU):
+                    out.append("o")  # its inherent vowel is still spoken: ধ্বনি "dhoni" (R-03)
                 continue
             out.append(CONSONANTS[ch])
             if nxt in SIGNS:
@@ -231,7 +235,12 @@ def bangla_pivot(question: str, vocabulary: Sequence[str]) -> str:
     match is close enough; otherwise it stays as written. Used only to score candidate passages,
     never shown to the learner or treated as the learner's words.
     """
-    index = _phonetic_index(tuple(sorted(set(vocabulary))))
+    # An ordered vocabulary (most frequent first) decides ties between words that sound alike;
+    # an unordered one is sorted, so ties still resolve the same way every time.
+    ordered = isinstance(vocabulary, (list, tuple))
+    index = _phonetic_index(
+        tuple(dict.fromkeys(vocabulary)) if ordered else tuple(sorted(set(vocabulary)))
+    )
 
     def substitute(match):
         word = match[0].lower()
@@ -248,7 +257,7 @@ def bangla_pivot(question: str, vocabulary: Sequence[str]) -> str:
 @lru_cache(maxsize=32)
 def _phonetic_index(words: tuple[str, ...]) -> dict[str, str]:
     index: dict[str, str] = {}
-    for word in words:  # sorted, so ties resolve the same way every time
+    for word in words:  # the first word for a sound wins (see bangla_pivot)
         index.setdefault(_bangla_phonetic(word), word)
     return index
 
