@@ -23,6 +23,8 @@ class AppSettings {
     this.locale,
     this.lightweight = false,
     this.reduceMotion = false,
+    this.readerLargerText = false,
+    this.readerOpenSpacing = false,
   });
 
   final ThemeMode themeMode;
@@ -31,6 +33,8 @@ class AppSettings {
   final Locale? locale;
   final bool lightweight;
   final bool reduceMotion;
+  final bool readerLargerText;
+  final bool readerOpenSpacing;
 }
 
 class SettingsController extends Notifier<AppSettings> {
@@ -38,6 +42,8 @@ class SettingsController extends Notifier<AppSettings> {
   static const _localeKey = 'settings.locale';
   static const _lightweightKey = 'settings.lightweight';
   static const _motionKey = 'settings.reduce_motion';
+  static const _readerLargerKey = 'settings.reader.larger';
+  static const _readerSpacingKey = 'settings.reader.spacing';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -50,6 +56,8 @@ class SettingsController extends Notifier<AppSettings> {
       locale: language == null ? null : Locale(language),
       lightweight: _prefs.getBool(_lightweightKey) ?? false,
       reduceMotion: _prefs.getBool(_motionKey) ?? false,
+      readerLargerText: _prefs.getBool(_readerLargerKey) ?? false,
+      readerOpenSpacing: _prefs.getBool(_readerSpacingKey) ?? false,
     );
   }
 
@@ -59,6 +67,8 @@ class SettingsController extends Notifier<AppSettings> {
       locale: state.locale,
       lightweight: state.lightweight,
       reduceMotion: state.reduceMotion,
+      readerLargerText: state.readerLargerText,
+      readerOpenSpacing: state.readerOpenSpacing,
     );
     await _prefs.setString(_themeKey, mode.name);
   }
@@ -69,6 +79,8 @@ class SettingsController extends Notifier<AppSettings> {
       locale: locale,
       lightweight: state.lightweight,
       reduceMotion: state.reduceMotion,
+      readerLargerText: state.readerLargerText,
+      readerOpenSpacing: state.readerOpenSpacing,
     );
     if (locale == null) {
       await _prefs.remove(_localeKey);
@@ -83,6 +95,8 @@ class SettingsController extends Notifier<AppSettings> {
       locale: state.locale,
       lightweight: enabled,
       reduceMotion: state.reduceMotion,
+      readerLargerText: state.readerLargerText,
+      readerOpenSpacing: state.readerOpenSpacing,
     );
     await _prefs.setBool(_lightweightKey, enabled);
   }
@@ -93,8 +107,34 @@ class SettingsController extends Notifier<AppSettings> {
       locale: state.locale,
       lightweight: state.lightweight,
       reduceMotion: enabled,
+      readerLargerText: state.readerLargerText,
+      readerOpenSpacing: state.readerOpenSpacing,
     );
     await _prefs.setBool(_motionKey, enabled);
+  }
+
+  Future<void> setReaderLargerText(bool enabled) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      locale: state.locale,
+      lightweight: state.lightweight,
+      reduceMotion: state.reduceMotion,
+      readerLargerText: enabled,
+      readerOpenSpacing: state.readerOpenSpacing,
+    );
+    await _prefs.setBool(_readerLargerKey, enabled);
+  }
+
+  Future<void> setReaderOpenSpacing(bool enabled) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      locale: state.locale,
+      lightweight: state.lightweight,
+      reduceMotion: state.reduceMotion,
+      readerLargerText: state.readerLargerText,
+      readerOpenSpacing: enabled,
+    );
+    await _prefs.setBool(_readerSpacingKey, enabled);
   }
 }
 

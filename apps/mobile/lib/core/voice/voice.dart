@@ -267,9 +267,13 @@ class VoiceController extends Notifier<VoiceState> with WidgetsBindingObserver {
 
   void edit(String words) => state = state.copyWith(words: words);
 
+  Future<void> setAllowOnline(bool enabled) async {
+    (await SharedPreferences.getInstance()).setBool(_onlineKey, enabled);
+    if (ref.mounted) state = state.copyWith(allowOnline: enabled);
+  }
+
   Future<void> allowOnline() async {
-    (await SharedPreferences.getInstance()).setBool(_onlineKey, true);
-    state = state.copyWith(allowOnline: true);
+    await setAllowOnline(true);
     await start();
   }
 

@@ -23,18 +23,19 @@ final readerAppearanceProvider =
 
 class ReaderAppearanceController extends Notifier<ReaderAppearance> {
   static const _paper = 'settings.reader.paper';
-  static const _size = 'settings.reader.larger';
-  static const _spacing = 'settings.reader.spacing';
 
   @override
   ReaderAppearance build() {
     final prefs = ref.watch(sharedPreferencesProvider);
+    final textPrefs = ref.watch(
+      settingsProvider.select((s) => (s.readerLargerText, s.readerOpenSpacing)),
+    );
     return (
       paper:
           ReadingPaper.values.asNameMap()[prefs.getString(_paper)] ??
           ReadingPaper.followApp,
-      largerText: prefs.getBool(_size) ?? false,
-      openSpacing: prefs.getBool(_spacing) ?? false,
+      largerText: textPrefs.$1,
+      openSpacing: textPrefs.$2,
     );
   }
 
@@ -50,8 +51,14 @@ class ReaderAppearanceController extends Notifier<ReaderAppearance> {
     );
     final prefs = ref.read(sharedPreferencesProvider);
     if (paper != null) await prefs.setString(_paper, paper.name);
-    if (largerText != null) await prefs.setBool(_size, largerText);
-    if (openSpacing != null) await prefs.setBool(_spacing, openSpacing);
+    if (largerText != null) {
+      await ref.read(settingsProvider.notifier).setReaderLargerText(largerText);
+    }
+    if (openSpacing != null) {
+      await ref
+          .read(settingsProvider.notifier)
+          .setReaderOpenSpacing(openSpacing);
+    }
   }
 }
 
