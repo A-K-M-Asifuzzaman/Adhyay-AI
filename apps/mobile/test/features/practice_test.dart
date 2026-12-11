@@ -20,6 +20,7 @@ import '../helpers.dart';
 import 'backend_mode_test.dart' show WidgetBackend, routerOf, selection;
 import 'reader_journey_test.dart' show tapVisible;
 import 'package:adhyay/core/navigation/routes.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 
 const bank = {
   'q-1': ('What does evaporation change liquid water into?', 'vapour'),
@@ -251,7 +252,7 @@ Future<void> tapNav(WidgetTester tester, String label) async {
     find
         .descendant(
           of: find.byWidgetPredicate(
-            (w) => w is NavigationBar || w is NavigationRail,
+            (w) => w is AuroraV3NavigationBar || w is AuroraV3NavigationRail,
           ),
           matching: find.text(label),
         )

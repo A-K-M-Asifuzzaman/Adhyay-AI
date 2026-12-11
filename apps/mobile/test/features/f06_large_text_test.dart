@@ -3,6 +3,7 @@
 // Essential text keeps the full operating-system scale; nothing is shrunk to fit.
 import 'package:adhyay/app/app.dart';
 import 'package:adhyay/app/router.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 import 'package:adhyay/shared/widgets/notices.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -30,9 +31,9 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, size: smallPhone, textScale: 2, prefs: bn);
-    final bar = tester.getRect(find.byType(NavigationBar));
+    final bar = tester.getRect(find.byType(AuroraV3NavigationBar));
     final label = find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byType(AuroraV3NavigationBar),
       matching: find.text('এআই শিক্ষক'),
     );
     final text = tester.renderObject<RenderParagraph>(
@@ -43,9 +44,13 @@ void main() {
     expect(tester.getRect(label).bottom, lessThanOrEqualTo(bar.bottom));
   });
 
-  testWidgets('at normal size the bar keeps its 72dp height', (tester) async {
+  testWidgets('at normal size the bar keeps its compact base height', (
+    tester,
+  ) async {
     await pumpApp(tester, prefs: bn);
-    expect(tester.getSize(find.byType(NavigationBar)).height, 72);
+    final size = tester.getSize(find.byType(AuroraV3NavigationBar));
+    expect(size.height, greaterThanOrEqualTo(AuroraV3NavigationBar.baseHeight));
+    expect(size.height, lessThanOrEqualTo(96));
   });
 
   testWidgets(

@@ -190,7 +190,11 @@ void main() {
         reason: 'replaced photo deleted',
       );
       final note = find.byType(TextFormField);
-      await tester.scrollUntilVisible(note, 160);
+      await tester.scrollUntilVisible(
+        note,
+        160,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
       await tester.enterText(note, 'Exercise 3, page 12');
       await tapText(tester, 'Save photo question');
       await settleIO(

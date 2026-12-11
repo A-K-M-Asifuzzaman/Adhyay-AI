@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/settings/settings.dart';
 import '../../../design/aurora/aurora_motion.dart';
+import '../../../design/aurora/aurora_v3_motion.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 enum ReadingPaper { followApp, light, dark, warm }
@@ -21,18 +23,19 @@ final readerAppearanceProvider =
 
 class ReaderAppearanceController extends Notifier<ReaderAppearance> {
   static const _paper = 'settings.reader.paper';
-  static const _size = 'settings.reader.larger';
-  static const _spacing = 'settings.reader.spacing';
 
   @override
   ReaderAppearance build() {
     final prefs = ref.watch(sharedPreferencesProvider);
+    final textPrefs = ref.watch(
+      settingsProvider.select((s) => (s.readerLargerText, s.readerOpenSpacing)),
+    );
     return (
       paper:
           ReadingPaper.values.asNameMap()[prefs.getString(_paper)] ??
           ReadingPaper.followApp,
-      largerText: prefs.getBool(_size) ?? false,
-      openSpacing: prefs.getBool(_spacing) ?? false,
+      largerText: textPrefs.$1,
+      openSpacing: textPrefs.$2,
     );
   }
 
@@ -48,8 +51,14 @@ class ReaderAppearanceController extends Notifier<ReaderAppearance> {
     );
     final prefs = ref.read(sharedPreferencesProvider);
     if (paper != null) await prefs.setString(_paper, paper.name);
-    if (largerText != null) await prefs.setBool(_size, largerText);
-    if (openSpacing != null) await prefs.setBool(_spacing, openSpacing);
+    if (largerText != null) {
+      await ref.read(settingsProvider.notifier).setReaderLargerText(largerText);
+    }
+    if (openSpacing != null) {
+      await ref
+          .read(settingsProvider.notifier)
+          .setReaderOpenSpacing(openSpacing);
+    }
   }
 }
 
@@ -70,21 +79,22 @@ class _ReaderAppearanceSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final prefs = ref.watch(readerAppearanceProvider);
     final controller = ref.read(readerAppearanceProvider.notifier);
-    final labels = {
-      ReadingPaper.followApp: l10n.readerFollowApp,
-      ReadingPaper.light: l10n.themeLight,
-      ReadingPaper.dark: l10n.themeDark,
-      ReadingPaper.warm: l10n.readerWarmPaper,
-    };
+    final papers = [
+      (ReadingPaper.followApp, l10n.readerFollowApp, v3.canvas),
+      (ReadingPaper.light, l10n.themeLight, const Color(0xFFF6F8F3)),
+      (ReadingPaper.warm, l10n.readerWarmPaper, const Color(0xFFF7EEDB)),
+      (ReadingPaper.dark, l10n.themeDark, const Color(0xFF101815)),
+    ];
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          Space.gutter,
-          0,
-          Space.gutter,
-          Space.lg,
+          AuroraSpace.md,
+          AuroraSpace.xs,
+          AuroraSpace.md,
+          AuroraSpace.lg,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,39 +104,64 @@ class _ReaderAppearanceSheet extends ConsumerWidget {
               header: true,
               child: Text(
                 l10n.readerAppearance,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: v3.typography.headline.copyWith(color: v3.textPrimary),
               ),
             ),
-            const SizedBox(height: Space.md),
+            const SizedBox(height: AuroraSpace.md),
             Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
               children: [
-                for (final entry in labels.entries)
+                for (final (paper, label, swatch) in papers)
                   ChoiceChip(
-                    label: Text(entry.value),
-                    selected: prefs.paper == entry.key,
-                    labelStyle: chipLabel(context, prefs.paper == entry.key),
-                    onSelected: (_) => controller.change(paper: entry.key),
+                    avatar: ExcludeSemantics(
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: swatch,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: v3.borderStrong),
+                        ),
+                      ),
+                    ),
+                    label: Text(label),
+                    selected: prefs.paper == paper,
+                    labelStyle: chipLabel(context, prefs.paper == paper),
+                    onSelected: (_) {
+                      AuroraHaptics.trigger(AuroraHapticKind.selection);
+                      controller.change(paper: paper);
+                    },
                   ),
               ],
             ),
+            const SizedBox(height: AuroraSpace.sm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.readerLargerText),
               value: prefs.largerText,
-              onChanged: (value) => controller.change(largerText: value),
+              onChanged: (value) {
+                AuroraHaptics.trigger(AuroraHapticKind.selection);
+                controller.change(largerText: value);
+              },
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.readerOpenSpacing),
               value: prefs.openSpacing,
-              onChanged: (value) => controller.change(openSpacing: value),
+              onChanged: (value) {
+                AuroraHaptics.trigger(AuroraHapticKind.selection);
+                controller.change(openSpacing: value);
+              },
             ),
+            const SizedBox(height: AuroraSpace.xs),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                ),
                 child: Text(MaterialLocalizations.of(context).closeButtonLabel),
               ),
             ),

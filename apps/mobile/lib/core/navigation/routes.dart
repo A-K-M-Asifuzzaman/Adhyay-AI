@@ -5,6 +5,7 @@ abstract final class Routes {
   static const teacher = '/teacher';
   static const practice = '/practice';
   static const profile = '/profile';
+  static const onboarding = '/profile/onboarding';
   static const signIn = '/sign-in';
 
   /// Choose class, medium and subject (API mode).

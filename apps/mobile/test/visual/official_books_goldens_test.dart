@@ -1,6 +1,9 @@
 // N-01: the official books list in its real current state. Rows are the public Class 6 catalogue
 // (titles only); every book is "link only" because no NCTB book has a documented permission.
 // Written to docs/v2/nctb/screens/ as evidence.
+@Tags(['golden'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -28,7 +31,12 @@ List<OfficialBook> classSix(String version) {
   ].take(6).toList();
   // The three states the server reports: in this learner's library, processed and ready to
   // add (downloaded from NCTB's own share), and link only.
-  const states = ['available', 'add_to_library', 'add_to_library', 'official_link'];
+  const states = [
+    'available',
+    'add_to_library',
+    'add_to_library',
+    'official_link',
+  ];
   return [
     for (final (i, b) in rows.indexed)
       OfficialBook.fromJson({

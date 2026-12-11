@@ -21,6 +21,7 @@ Future<void> main() async {
   // Bundled fonts are OFL-licensed; list them on the in-app licences page.
   for (final (family, file) in [
     ('Anek Bangla', 'AnekBangla'),
+    ('Hind Siliguri', 'HindSiliguri'),
     ('Inter', 'Inter'),
     ('Noto Sans Bengali', 'NotoSansBengali'),
     ('Tiro Bangla', 'TiroBangla'),

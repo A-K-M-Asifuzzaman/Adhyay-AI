@@ -10,26 +10,33 @@ import '../../../app/theme/theme.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/scope.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
+import '../../../core/navigation/routes.dart';
+import '../../../core/progress/reader_marks.dart';
+import '../../../core/progress/reader_position.dart';
+import '../../../core/progress/reading_recorder.dart';
+import '../../../core/study/learning_repository.dart';
 import '../../../design/aurora/aurora_tokens.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_motion.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/section_tile.dart';
 import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
-import '../../../core/progress/reader_position.dart';
-import '../../../core/progress/reader_marks.dart';
-import '../../../shared/widgets/catalogue_problem.dart';
-import '../../../core/content/scope.dart';
-import '../../../core/progress/reading_recorder.dart';
-import '../../../core/navigation/routes.dart';
 import 'reader_appearance.dart';
+import 'source_page_screen.dart' show savePageNote;
 
-/// A section of the book as an editorial page: provenance first, then the structured
-/// blocks with links to each original page, then the way to ask about it.
+/// Immersive Aurora 3.0 textbook reader:
+/// authentic TiroBangla prose and undistorted PDF pages, distraction-free focus mode,
+/// live scroll-progress indicator, exact UTF-16 highlights, bookmarks, notes,
+/// chapter-to-AI Teacher handoff, and responsive tablet split-pane reading.
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({
     super.key,
@@ -47,7 +54,9 @@ class ReaderScreen extends ConsumerStatefulWidget {
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   late final ScrollController _scroll;
   late final String? _owner;
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
   bool _pinContents = false;
+  bool _focusMode = false;
 
   @override
   void initState() {
@@ -60,11 +69,21 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               saved?.chapterId == widget.chapterId
           ? saved!.offset
           : 0,
-    );
+    )..addListener(_updateProgress);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _save();
+      _updateProgress();
       if (mounted) _recordOpen(ref.read(currentOutlineProvider).asData?.value);
     });
+  }
+
+  void _updateProgress() {
+    if (!_scroll.hasClients) return;
+    final max = _scroll.position.maxScrollExtent;
+    final ratio = max <= 0 ? 0.0 : (_scroll.offset / max).clamp(0.0, 1.0);
+    if ((ratio - _scrollProgress.value).abs() > 0.01) {
+      _scrollProgress.value = ratio;
+    }
   }
 
   void _recordOpen(BookOutline? outline) {
@@ -77,7 +96,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   @override
   void dispose() {
+    _scroll.removeListener(_updateProgress);
     _scroll.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
@@ -97,6 +118,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
     final outline = ref.watch(currentOutlineProvider);
     final preferences = ref.watch(readerAppearanceProvider);
     final outer = Theme.of(context);
@@ -135,121 +157,177 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ) !=
             Credit.unavailable;
     final contextChapter = allowed ? displayed.chapter : null;
+    final v3 = theme.extension<AuroraV3Theme>() ?? AuroraV3Theme.of(context);
+
     return Theme(
       data: theme,
       child: Scaffold(
         backgroundColor: paper,
-        appBar: AppBar(
-          backgroundColor: paper,
-          title: Text(
-            contextChapter?.title ?? '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          actions: [
-            IconButton(
-              tooltip: l10n.readerAppearance,
-              onPressed: () => showReadingAppearance(context),
-              icon: const Icon(Icons.text_fields_rounded),
-            ),
-            if (allowed) ...[
-              IconButton(
-                tooltip: l10n.readerContents,
-                onPressed: _openContents,
-                icon: const Icon(Icons.list_alt_outlined),
-              ),
-              IconButton(
-                tooltip: l10n.readerAsk,
-                onPressed: () => _ask(displayed),
-                icon: const Icon(Icons.forum_outlined),
-              ),
-              if (ref.watch(usesApiProvider) &&
-                  displayed.book.revisionId != null)
-                _BookmarkButton(found: displayed),
-              if (displayed.section.sourcePageIds.isNotEmpty)
-                IconButton(
-                  tooltip: l10n.readerOpenOriginal,
-                  onPressed: () => context.push(
-                    Routes.page(displayed.section.sourcePageIds.first),
-                  ),
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
+        appBar: _focusMode
+            ? null
+            : AppBar(
+                backgroundColor: paper,
+                surfaceTintColor: Colors.transparent,
+                title: Text(
+                  contextChapter?.title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-            ],
+                bottom: allowed
+                    ? PreferredSize(
+                        preferredSize: const Size.fromHeight(3),
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: _scrollProgress,
+                          builder: (_, value, _) => SizedBox(
+                            height: 3,
+                            child: LinearProgressIndicator(
+                              value: value,
+                              backgroundColor: v3.borderSubtle.withValues(
+                                alpha: 0.45,
+                              ),
+                              color: v3.learningProgress.accent,
+                              minHeight: 3,
+                            ),
+                          ),
+                        ),
+                      )
+                    : null,
+                actions: [
+                  IconButton(
+                    tooltip: l10n.readerAppearance,
+                    onPressed: () => showReadingAppearance(context),
+                    icon: const Icon(Icons.text_fields_rounded),
+                  ),
+                  if (allowed) ...[
+                    IconButton(
+                      tooltip: l10n.readerContents,
+                      onPressed: _openContents,
+                      icon: const Icon(Icons.list_alt_outlined),
+                    ),
+                    IconButton(
+                      tooltip: l10n.readerAsk,
+                      onPressed: () => _ask(displayed),
+                      icon: const Icon(Icons.forum_outlined),
+                    ),
+                    if (ref.watch(usesApiProvider) &&
+                        displayed.book.revisionId != null)
+                      _BookmarkButton(found: displayed),
+                    if (displayed.section.sourcePageIds.isNotEmpty)
+                      IconButton(
+                        tooltip: l10n.readerOpenOriginal,
+                        onPressed: () => context.push(
+                          Routes.page(displayed.section.sourcePageIds.first),
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                      ),
+                    IconButton(
+                      tooltip: bn ? 'মনোযোগ মোড' : 'Focus mode',
+                      onPressed: () {
+                        AuroraHaptics.trigger(AuroraHapticKind.selection);
+                        setState(() => _focusMode = true);
+                      },
+                      icon: const Icon(Icons.fullscreen_rounded),
+                    ),
+                  ],
+                ],
+              ),
+        body: Stack(
+          children: [
+            switch (outline) {
+              AsyncData() when found == null => _Padded(
+                child: EmptyState(
+                  icon: Icons.search_off,
+                  title: l10n.readerMissingTitle,
+                  body: l10n.readerMissingBody,
+                  action: OutlinedButton(
+                    onPressed: () => context.go(Routes.learn),
+                    child: Text(l10n.readerBackToLibrary),
+                  ),
+                ),
+              ),
+              // The text shown is the section as the catalogue serves it now, never the cached
+              // outline's copy: opening a section (and every refresh) asks the server again.
+              AsyncData(:final value) => switch (confirmation) {
+                AsyncData() => LayoutBuilder(
+                  builder: (context, box) {
+                    final reading = NotificationListener<ScrollEndNotification>(
+                      onNotification: (_) {
+                        _save();
+                        return false;
+                      },
+                      child: _SectionBody(
+                        found: displayed!,
+                        controller: _scroll,
+                        onAsk: () => _ask(displayed),
+                        onAskPage: (page, question) =>
+                            _ask(displayed, pageId: page, question: question),
+                        onOpenContents: _openContents,
+                      ),
+                    );
+                    if (!_pinContents || !allowed || box.maxWidth < 960) {
+                      return reading;
+                    }
+                    return Row(
+                      children: [
+                        SizedBox(
+                          width: 280,
+                          child: Material(
+                            color: v3.surfaceElevated,
+                            child: _ReaderContents(
+                              outline: value,
+                              chapterId: widget.chapterId,
+                              sectionId: widget.sectionId,
+                              onSection: _openSection,
+                            ),
+                          ),
+                        ),
+                        VerticalDivider(width: 1, color: v3.borderSubtle),
+                        Expanded(child: reading),
+                      ],
+                    );
+                  },
+                ),
+                AsyncError(:final error) => _Padded(
+                  child:
+                      catalogueProblem(context, error) ??
+                      ErrorState(
+                        message: describeError(l10n, error),
+                        onRetry: () => retryCatalogue(ref),
+                      ),
+                ),
+                _ => LoadingState(label: l10n.readerOpening),
+              },
+              AsyncError(:final error) => _Padded(
+                child:
+                    catalogueProblem(context, error) ??
+                    ErrorState(
+                      message: describeError(l10n, error),
+                      onRetry: () => retryCatalogue(ref),
+                    ),
+              ),
+              _ => LoadingState(label: l10n.readerOpening),
+            },
+            if (_focusMode)
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + AuroraSpace.xs,
+                right: AuroraSpace.sm,
+                child: FilledButton.tonalIcon(
+                  onPressed: () {
+                    AuroraHaptics.trigger(AuroraHapticKind.selection);
+                    setState(() => _focusMode = false);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                    ),
+                  ),
+                  icon: const Icon(Icons.fullscreen_exit_rounded, size: 18),
+                  label: Text(bn ? 'বাহির' : 'Exit focus'),
+                ),
+              ),
           ],
         ),
-        body: switch (outline) {
-          AsyncData() when found == null => _Padded(
-            child: EmptyState(
-              icon: Icons.search_off,
-              title: l10n.readerMissingTitle,
-              body: l10n.readerMissingBody,
-              action: OutlinedButton(
-                onPressed: () => context.go(Routes.learn),
-                child: Text(l10n.readerBackToLibrary),
-              ),
-            ),
-          ),
-          // The text shown is the section as the catalogue serves it now, never the cached
-          // outline's copy: opening a section (and every refresh) asks the server again.
-          AsyncData(:final value) => switch (confirmation) {
-            AsyncData() => LayoutBuilder(
-              builder: (context, box) {
-                final reading = NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    _save();
-                    return false;
-                  },
-                  child: _SectionBody(
-                    found: displayed!,
-                    controller: _scroll,
-                    onAsk: () => _ask(displayed),
-                    onAskPage: (page, question) =>
-                        _ask(displayed, pageId: page, question: question),
-                  ),
-                );
-                if (!_pinContents || !allowed || box.maxWidth < 1000) {
-                  return reading;
-                }
-                return Row(
-                  children: [
-                    SizedBox(
-                      width: 268,
-                      child: Material(
-                        color: Theme.of(context).colorScheme.surfaceContainer,
-                        child: _ReaderContents(
-                          outline: value,
-                          chapterId: widget.chapterId,
-                          sectionId: widget.sectionId,
-                          onSection: _openSection,
-                        ),
-                      ),
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: reading),
-                  ],
-                );
-              },
-            ),
-            AsyncError(:final error) => _Padded(
-              child:
-                  catalogueProblem(context, error) ??
-                  ErrorState(
-                    message: describeError(l10n, error),
-                    onRetry: () => retryCatalogue(ref),
-                  ),
-            ),
-            _ => LoadingState(label: l10n.readerOpening),
-          },
-          AsyncError(:final error) => _Padded(
-            child:
-                catalogueProblem(context, error) ??
-                ErrorState(
-                  message: describeError(l10n, error),
-                  onRetry: () => retryCatalogue(ref),
-                ),
-          ),
-          _ => LoadingState(label: l10n.readerOpening),
-        },
       ),
     );
   }
@@ -273,7 +351,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   void _openContents() {
-    if (MediaQuery.sizeOf(context).width >= 1200) {
+    if (MediaQuery.sizeOf(context).width >= 960) {
       setState(() => _pinContents = !_pinContents);
       return;
     }
@@ -302,7 +380,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   ) !=
                   Credit.unavailable;
           return SizedBox(
-            height: MediaQuery.sizeOf(context).height * .67,
+            height: MediaQuery.sizeOf(context).height * .68,
             child: verified
                 ? _ReaderContents(
                     outline: outline,
@@ -330,7 +408,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             book: outline.book,
             chapter: chapter,
             section: sections[i],
+            previous: i > 0 ? sections[i - 1] : null,
             next: i + 1 < sections.length ? sections[i + 1] : null,
+            sectionIndex: i,
+            sectionCount: sections.length,
           );
         }
       }
@@ -367,37 +448,52 @@ class _ReaderContents extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final v3 = AuroraV3Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: const EdgeInsets.all(AuroraSpace.md),
       children: [
         Row(
           children: [
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(l10n.readerContents, style: text.headlineSmall),
+                child: Text(
+                  l10n.readerContents,
+                  style: v3.typography.headline.copyWith(color: v3.textPrimary),
+                ),
               ),
             ),
             if (onClose != null)
               IconButton(
                 onPressed: onClose,
                 tooltip: MaterialLocalizations.of(context).closeButtonLabel,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Icons.close_rounded),
               ),
           ],
         ),
         for (final (chapter, sections) in outline.chapters) ...[
-          const SizedBox(height: Space.lg),
+          const SizedBox(height: AuroraSpace.md),
+          AuroraBadge(
+            label: l10n.chapterLabel(localDigits(context, chapter.order + 1)),
+            tone: chapter.id == chapterId
+                ? v3.learningProgress
+                : v3.verifiedEvidence,
+          ),
+          const SizedBox(height: AuroraSpace.xxs),
           Semantics(
             header: true,
-            child: Text(chapter.title, style: text.titleMedium),
+            child: Text(
+              chapter.title,
+              style: v3.typography.title.copyWith(color: v3.textPrimary),
+            ),
           ),
-          for (final section in sections)
+          const SizedBox(height: AuroraSpace.xxs),
+          for (var i = 0; i < sections.length; i++)
             SectionTile(
-              section: section,
-              current: chapter.id == chapterId && section.id == sectionId,
-              onPressed: () => onSection(section),
+              section: sections[i],
+              current: chapter.id == chapterId && sections[i].id == sectionId,
+              indexLabel: localDigits(context, i + 1),
+              onPressed: () => onSection(sections[i]),
             ),
         ],
       ],
@@ -410,15 +506,28 @@ class _Found {
     required this.book,
     required this.chapter,
     required this.section,
+    this.previous,
     this.next,
+    this.sectionIndex = 0,
+    this.sectionCount = 1,
   });
   final Book book;
   final Chapter chapter;
   final Section section;
+  final Section? previous;
   final Section? next;
+  final int sectionIndex;
+  final int sectionCount;
 
-  _Found withSection(Section fresh) =>
-      _Found(book: book, chapter: chapter, section: fresh, next: next);
+  _Found withSection(Section fresh) => _Found(
+    book: book,
+    chapter: chapter,
+    section: fresh,
+    previous: previous,
+    next: next,
+    sectionIndex: sectionIndex,
+    sectionCount: sectionCount,
+  );
 }
 
 class _Padded extends StatelessWidget {
@@ -438,12 +547,14 @@ class _SectionBody extends ConsumerWidget {
     required this.controller,
     required this.onAsk,
     required this.onAskPage,
+    required this.onOpenContents,
   });
 
   final _Found found;
   final ScrollController controller;
   final VoidCallback onAsk;
   final void Function(String, String?) onAskPage;
+  final VoidCallback onOpenContents;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
@@ -453,8 +564,10 @@ class _SectionBody extends ConsumerWidget {
 
   Widget _layout(BuildContext context, WidgetRef ref, double available) {
     final l10n = AppLocalizations.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
     final text = Theme.of(context).textTheme;
     final p = context.palette;
+    final v3 = AuroraV3Theme.of(context);
     final preferences = ref.watch(readerAppearanceProvider);
     final prose = readingStyle(p).copyWith(
       fontSize: preferences.largerText ? 22 : 19,
@@ -462,6 +575,7 @@ class _SectionBody extends ConsumerWidget {
     );
     final glossary = ref.watch(glossaryProvider).value ?? const [];
     final api = ref.watch(usesApiProvider);
+    final hasLearning = ref.watch(learningRepositoryProvider) != null;
     final revision = found.book.revisionId;
     final section = found.section;
     final blocks = section.blocks;
@@ -491,15 +605,27 @@ class _SectionBody extends ConsumerWidget {
 
     final children = <Widget>[
       Wrap(
-        spacing: Space.sm,
-        runSpacing: Space.xs,
+        spacing: AuroraSpace.xs,
+        runSpacing: AuroraSpace.xxs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (found.book.isDemonstration) const DemoBadge(),
-          Text(
-            '${found.book.title}, ${l10n.chapterLabel(localDigits(context, found.chapter.order + 1))}',
-            style: text.labelMedium,
+          AuroraBadge(
+            label:
+                '${found.book.title}, ${l10n.chapterLabel(localDigits(context, found.chapter.order + 1))}',
+            tone: v3.verifiedEvidence,
           ),
+          if (found.sectionCount > 1)
+            AuroraBadge(
+              label:
+                  '${localDigits(context, found.sectionIndex + 1)} / ${localDigits(context, found.sectionCount)}',
+              tone: v3.learningProgress,
+            ),
+          if (found.book.offlineSince != null)
+            AuroraAvailabilityPill(
+              status: AuroraBookAccessStatus.localOnly,
+              label: l10n.offlineTitle,
+            ),
           // Raw edition/revision IDs sit behind the notice's details for a demonstration
           // book, so they don't push the lesson below the first screen.
           if (!found.book.isDemonstration)
@@ -536,8 +662,25 @@ class _SectionBody extends ConsumerWidget {
 
     if (blocks == null) {
       children.addAll([
-        Text(l10n.readerPdfOnlyTitle, style: text.titleMedium),
-        Text(l10n.readerPdfOnlyBody, style: text.bodyMedium),
+        AuroraLearningCard(
+          variant: AuroraCardVariant.tinted,
+          tone: v3.learningProgress,
+          padding: const EdgeInsets.all(AuroraSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.readerPdfOnlyTitle,
+                style: v3.typography.title.copyWith(color: v3.textPrimary),
+              ),
+              const SizedBox(height: AuroraSpace.xxs),
+              Text(
+                l10n.readerPdfOnlyBody,
+                style: v3.typography.body.copyWith(color: v3.textSecondary),
+              ),
+            ],
+          ),
+        ),
         if (!wide)
           for (final pageId in section.sourcePageIds) ...[
             const SizedBox(height: Space.lg),
@@ -556,6 +699,7 @@ class _SectionBody extends ConsumerWidget {
               ask: api && found.book.offlineSince == null
                   ? () => onAskPage(block.sourcePageId, null)
                   : null,
+              allowNote: api && hasLearning && found.book.offlineSince == null,
             ),
           );
         }
@@ -608,54 +752,148 @@ class _SectionBody extends ConsumerWidget {
 
     if (terms.isNotEmpty) {
       children.addAll([
-        const SizedBox(height: Space.sm),
-        Divider(color: p.border),
-        const SizedBox(height: Space.md),
-        Semantics(
-          header: true,
-          child: Text(l10n.readerGlossaryTitle, style: text.titleMedium),
-        ),
-        for (final t in terms)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.sm),
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: AuroraSpace.sm),
+        AuroraLearningCard(
+          variant: AuroraCardVariant.elevated,
+          padding: const EdgeInsets.all(AuroraSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    t.term,
-                    style: text.titleSmall!.copyWith(color: p.actionInk),
+                  Icon(
+                    Icons.translate_rounded,
+                    size: 18,
+                    color: v3.verifiedEvidence.foreground,
                   ),
-                  Text(t.definition, style: text.bodyMedium),
+                  const SizedBox(width: AuroraSpace.xs),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.readerGlossaryTitle,
+                        style: v3.typography.title.copyWith(
+                          color: v3.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: AuroraSpace.xs),
+              for (final t in terms)
+                Padding(
+                  padding: const EdgeInsets.only(top: AuroraSpace.sm),
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.term,
+                          style: v3.typography.title.copyWith(
+                            color: v3.actionText,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          t.definition,
+                          style: v3.typography.body.copyWith(
+                            color: v3.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
+        ),
       ]);
     }
 
     children.addAll([
-      const SizedBox(height: Space.xl),
-      Wrap(
-        spacing: Space.sm,
-        runSpacing: Space.sm,
-        children: [
-          FilledButton.icon(
-            onPressed: onAsk,
-            icon: const Icon(Icons.forum_outlined),
-            label: Text(l10n.readerAsk),
-          ),
-          if (found.next case final next?)
-            OutlinedButton(
-              onPressed: () =>
-                  context.go(Routes.section(next.chapterId, next.id)),
-              child: Text(l10n.readerNext),
-            )
-          else if (ref.watch(usesApiProvider))
-            _MarkRead(found: found),
-        ],
+      const SizedBox(height: AuroraSpace.xl),
+      AuroraLearningCard(
+        variant: AuroraCardVariant.elevated,
+        padding: const EdgeInsets.all(AuroraSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              children: [
+                FilledButton.icon(
+                  onPressed: onAsk,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                    ),
+                  ),
+                  icon: const Icon(Icons.forum_outlined, size: 18),
+                  label: Text(l10n.readerAsk),
+                ),
+                if (found.previous case final prev?)
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.section(prev.chapterId, prev.id)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chevron_left_rounded, size: 18),
+                    label: Text(bn ? 'আগের অংশ' : 'Previous'),
+                  ),
+                if (found.next case final next?)
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.section(next.chapterId, next.id)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chevron_right_rounded, size: 18),
+                    label: Text(l10n.readerNext),
+                  )
+                else if (ref.watch(usesApiProvider))
+                  _MarkRead(found: found),
+              ],
+            ),
+            if (api && hasLearning) ...[
+              const SizedBox(height: AuroraSpace.sm),
+              Divider(color: v3.borderSubtle, height: 1),
+              const SizedBox(height: AuroraSpace.xs),
+              Wrap(
+                spacing: AuroraSpace.xs,
+                runSpacing: AuroraSpace.xxs,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => context.go(Routes.practice),
+                    icon: const Icon(Icons.quiz_outlined, size: 18),
+                    label: Text(l10n.practiceWorkspace),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push(Routes.notes),
+                    icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
+                    label: Text(l10n.notesTitle),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push(Routes.cards),
+                    icon: const Icon(Icons.style_outlined, size: 18),
+                    label: Text(l10n.cardsTitle),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
-      const SizedBox(height: Space.xxl),
+      const SizedBox(height: AuroraSpace.xxxl + 48),
     ]);
 
     final reading = ListView(
@@ -671,11 +909,11 @@ class _SectionBody extends ConsumerWidget {
         Container(
           width: _panelWidth,
           decoration: BoxDecoration(
-            color: p.surfaceMuted,
-            border: Border(left: BorderSide(color: p.border)),
+            color: v3.surfaceSubtle,
+            border: Border(left: BorderSide(color: v3.borderSubtle)),
           ),
           child: ListView(
-            padding: const EdgeInsets.all(Space.lg),
+            padding: const EdgeInsets.all(AuroraSpace.md),
             children: [
               for (final pageId in section.sourcePageIds) ...[
                 _OriginalPageSlot(
@@ -683,7 +921,7 @@ class _SectionBody extends ConsumerWidget {
                   pageId: pageId,
                   caption: null,
                 ),
-                const SizedBox(height: Space.lg),
+                const SizedBox(height: AuroraSpace.md),
               ],
             ],
           ),
@@ -722,6 +960,7 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
       final synced = await ref
           .read(readingRecorderProvider)
           .completed(widget.found.book, widget.found.chapter.id);
+      AuroraHaptics.trigger(AuroraHapticKind.success);
       if (mounted) setState(() => _synced = synced);
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
@@ -733,12 +972,14 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     if (_synced case final synced?) {
       return Semantics(
         liveRegion: true,
-        child: Text(
-          synced ? l10n.readerMarkedRead : l10n.readerMarkedReadQueued,
-          style: Theme.of(context).textTheme.bodyMedium,
+        child: AuroraBadge(
+          label: synced ? l10n.readerMarkedRead : l10n.readerMarkedReadQueued,
+          tone: v3.verifiedEvidence,
+          icon: Icons.task_alt_rounded,
         ),
       );
     }
@@ -747,6 +988,12 @@ class _MarkReadState extends ConsumerState<_MarkRead> {
       children: [
         OutlinedButton.icon(
           onPressed: _busy ? null : _mark,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AuroraRadius.pill),
+            ),
+          ),
           icon: const Icon(Icons.task_alt),
           label: Text(l10n.readerMarkRead),
         ),
@@ -813,6 +1060,7 @@ class _BookmarkButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final revision = found.book.revisionId!;
     final section = found.section.id;
     final bookmarked = ref.watch(
@@ -822,10 +1070,16 @@ class _BookmarkButton extends ConsumerWidget {
     );
     return IconButton(
       tooltip: bookmarked ? l10n.readerRemoveBookmark : l10n.readerAddBookmark,
-      onPressed: () => ref
-          .read(readerMarksProvider.notifier)
-          .toggleBookmark(revision, section),
-      icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
+      onPressed: () {
+        AuroraHaptics.trigger(AuroraHapticKind.selection);
+        ref
+            .read(readerMarksProvider.notifier)
+            .toggleBookmark(revision, section);
+      },
+      icon: Icon(
+        bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        color: bookmarked ? v3.warning.foreground : null,
+      ),
     );
   }
 }
@@ -904,6 +1158,7 @@ class _SelectableParagraph extends ConsumerWidget {
                     owner != ref.read(sessionOwnerProvider)) {
                   return;
                 }
+                AuroraHaptics.trigger(AuroraHapticKind.selection);
                 ref.read(readerMarksProvider.notifier).setHighlight(
                   revision,
                   block.id,
@@ -973,43 +1228,88 @@ class _SelectableParagraph extends ConsumerWidget {
   }
 }
 
-/// Marks where a new original page begins and opens exactly that page.
+/// Marks where a new original page begins and opens exactly that page,
+/// asks the AI Teacher about that page, or saves a page note when supported.
 class _PageMarker extends ConsumerWidget {
-  const _PageMarker({required this.pageId, required this.book, this.ask});
+  const _PageMarker({
+    required this.pageId,
+    required this.book,
+    this.ask,
+    this.allowNote = false,
+  });
 
   final String pageId;
   final Book book;
   final VoidCallback? ask;
+  final bool allowNote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final page = ref
         .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
         .withoutRetainedData
         .asData
         ?.value;
     final label = page?.printedPageLabel;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        children: [
-          TextButton.icon(
-            onPressed: () => context.push(Routes.page(pageId)),
-            icon: const Icon(Icons.description_outlined, size: 18),
-            label: Text(
-              label == null
-                  ? l10n.readerOpenOriginal
-                  : l10n.readerOriginalPage(localDigits(context, label)),
-            ),
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: AuroraSpace.xs,
+        bottom: AuroraSpace.xs,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: v3.surfaceSubtle.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(AuroraRadius.md),
+          border: Border.all(color: v3.borderSubtle),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AuroraSpace.xs,
+            vertical: 2,
           ),
-          if (ask != null)
-            TextButton.icon(
-              onPressed: ask,
-              icon: const Icon(Icons.forum_outlined, size: 18),
-              label: Text(l10n.readerAskPage),
-            ),
-        ],
+          child: Wrap(
+            spacing: AuroraSpace.xxs,
+            runSpacing: 0,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton.icon(
+                onPressed: () => context.push(Routes.page(pageId)),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                  foregroundColor: v3.actionText,
+                ),
+                icon: const Icon(Icons.description_outlined, size: 17),
+                label: Text(
+                  label == null
+                      ? l10n.readerOpenOriginal
+                      : l10n.readerOriginalPage(localDigits(context, label)),
+                ),
+              ),
+              if (ask != null)
+                TextButton.icon(
+                  onPressed: ask,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                    foregroundColor: v3.aiContent.foreground,
+                  ),
+                  icon: const Icon(Icons.forum_outlined, size: 17),
+                  label: Text(l10n.readerAskPage),
+                ),
+              if (allowNote && page != null && page.revisionId != null)
+                IconButton(
+                  tooltip: l10n.notesSaveFromPage,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: v3.warning.foreground,
+                  ),
+                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                  onPressed: () => savePageNote(context, ref, page),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1031,8 +1331,7 @@ class _OriginalPageSlot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final p = context.palette;
-    final text = Theme.of(context).textTheme;
+    final v3 = AuroraV3Theme.of(context);
     final page = ref
         .watch(sourcePageProvider((id: pageId, revision: book.revisionId)))
         .withoutRetainedData
@@ -1043,34 +1342,47 @@ class _OriginalPageSlot extends ConsumerWidget {
       context,
       page?.printedPageLabel ?? ((index ?? 0) + 1),
     );
-    return Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: p.border),
-      ),
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.elevated,
+      padding: const EdgeInsets.all(AuroraSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.readerFallbackTitle, style: text.labelMedium),
-          const SizedBox(height: Space.sm),
+          AuroraBadge(
+            label: l10n.readerFallbackTitle,
+            tone: v3.verifiedEvidence,
+            icon: Icons.picture_as_pdf_outlined,
+          ),
+          const SizedBox(height: AuroraSpace.sm),
           if (page != null && index != null)
             Center(
-              child: PdfPageImage(page: page, pageName: name, maxWidth: 340),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                child: PdfPageImage(page: page, pageName: name, maxWidth: 340),
+              ),
             ),
           if (caption != null) ...[
-            const SizedBox(height: Space.md),
-            Text(l10n.readerFallbackText, style: text.titleSmall),
+            const SizedBox(height: AuroraSpace.md),
+            Text(
+              l10n.readerFallbackText,
+              style: v3.typography.label.copyWith(color: v3.textSecondary),
+            ),
+            const SizedBox(height: 2),
             Text(
               caption!,
-              style: text.bodyMedium!.copyWith(color: p.textPrimary),
+              style: v3.typography.body.copyWith(color: v3.textPrimary),
             ),
           ],
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: AuroraSpace.sm),
           OutlinedButton.icon(
             onPressed: () => context.push(Routes.page(pageId)),
-            icon: const Icon(Icons.open_in_full),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AuroraRadius.pill),
+              ),
+            ),
+            icon: const Icon(Icons.open_in_full_rounded, size: 18),
             label: Text(l10n.readerOpenOriginal),
           ),
         ],

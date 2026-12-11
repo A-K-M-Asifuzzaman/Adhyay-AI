@@ -13,10 +13,11 @@ import '../../../core/content/models.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
 import '../../../core/progress/practice_repository.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
-import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
@@ -272,34 +273,69 @@ class _SourceLayout extends StatelessWidget {
         ? utf16Range(page.originalText, citation!.spanStart, citation.spanEnd)
         : null;
     final pageName = _pageName(context, page);
+    final v3 = AuroraV3Theme.of(context);
     final details = <Widget>[
-      AdhyayCard(
-        emphasis: true,
-        child: _SourceHeader(book: book, page: page),
+      AuroraLearningCard(
+        variant: AuroraCardVariant.elevated,
+        padding: EdgeInsets.zero,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: v3.verifiedEvidence.accent.withValues(alpha: 0.75),
+                width: 3,
+              ),
+            ),
+          ),
+          padding: const EdgeInsets.all(AuroraSpace.md),
+          child: _SourceHeader(book: book, page: page),
+        ),
       ),
       if (credit == Credit.credited) ...[
-        const SizedBox(height: Space.md),
+        const SizedBox(height: AuroraSpace.sm),
         SourceCredit(page.attribution!),
       ],
       if (match != null) ...[
-        const SizedBox(height: Space.md),
+        const SizedBox(height: AuroraSpace.sm),
         _MatchBanner(match),
       ],
       if (citation != null) ...[
-        const SizedBox(height: Space.lg),
+        const SizedBox(height: AuroraSpace.md),
         _QuoteCard(citation: citation, matched: match == EvidenceMatch.matched),
       ],
     ];
     final image = page.pdfPageIndex == null
-        ? Text(l10n.sourceNoPdfPage)
+        ? AuroraLearningCard(
+            variant: AuroraCardVariant.outlined,
+            padding: const EdgeInsets.all(AuroraSpace.md),
+            child: Text(l10n.sourceNoPdfPage, style: v3.typography.body),
+          )
         : !pdfPermitted(page)
-        ? Text(l10n.sourcePdfNotPermitted)
+        ? AuroraLearningCard(
+            variant: AuroraCardVariant.outlined,
+            padding: const EdgeInsets.all(AuroraSpace.md),
+            child: Text(l10n.sourcePdfNotPermitted, style: v3.typography.body),
+          )
         : Column(
             children: [
-              PdfPageImage(page: page, pageName: pageName),
-              const SizedBox(height: Space.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AuroraRadius.md),
+                child: PdfPageImage(page: page, pageName: pageName),
+              ),
+              const SizedBox(height: AuroraSpace.xs),
               OutlinedButton.icon(
                 onPressed: onZoom,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(
+                    AuroraV3Theme.minTouchTarget,
+                    AuroraV3Theme.minTouchTarget,
+                  ),
+                  foregroundColor: v3.actionText,
+                  side: BorderSide(color: v3.borderStrong),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                  ),
+                ),
                 icon: const Icon(Icons.zoom_in),
                 label: Text(l10n.zoomOpen),
               ),
@@ -344,20 +380,23 @@ class _SourceLayout extends StatelessWidget {
             ],
           );
         }
-        return ListView(
+        return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             Space.gutter,
-            Space.md,
+            AuroraSpace.sm,
             Space.gutter,
             Space.xxl,
           ),
-          children: [
-            ...details,
-            const SizedBox(height: Space.lg),
-            Center(child: image),
-            const SizedBox(height: Space.lg),
-            pageText,
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...details,
+              const SizedBox(height: AuroraSpace.md),
+              Center(child: image),
+              const SizedBox(height: AuroraSpace.md),
+              pageText,
+            ],
+          ),
         );
       },
     );
@@ -430,24 +469,23 @@ class _MatchBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final p = context.palette;
-    final text = Theme.of(context).textTheme;
-    final (icon, color, title, note) = switch (match) {
+    final v3 = AuroraV3Theme.of(context);
+    final (icon, tone, title, note) = switch (match) {
       EvidenceMatch.matched => (
         Icons.verified_outlined,
-        p.success,
+        v3.verifiedEvidence,
         l10n.sourceMatched,
         l10n.sourceMatchedNote,
       ),
       EvidenceMatch.mismatched => (
         Icons.error_outline,
-        p.danger,
+        v3.mistake,
         l10n.sourceMismatch,
         null,
       ),
       EvidenceMatch.unverified => (
         Icons.help_outline,
-        p.textSecondary,
+        v3.warning,
         l10n.sourceUnverified,
         null,
       ),
@@ -455,23 +493,36 @@ class _MatchBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(Space.md),
+        padding: const EdgeInsets.all(AuroraSpace.md),
         decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(Radii.control),
-          border: Border.all(color: color),
+          color: tone.surface,
+          borderRadius: BorderRadius.circular(AuroraRadius.md),
+          border: Border.all(color: tone.border),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: color),
-            const SizedBox(width: Space.sm),
+            Icon(icon, color: tone.foreground, size: 22),
+            const SizedBox(width: AuroraSpace.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.titleSmall!.copyWith(color: color)),
-                  if (note != null) Text(note, style: text.bodySmall),
+                  Text(
+                    title,
+                    style: v3.typography.titleSmall.copyWith(
+                      color: tone.foreground,
+                    ),
+                  ),
+                  if (note != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      note,
+                      style: v3.typography.caption.copyWith(
+                        color: v3.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -491,26 +542,45 @@ class _QuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final p = context.palette;
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
           header: true,
-          child: Text(l10n.sourceQuoteTitle, style: text.titleMedium),
+          child: Text(l10n.sourceQuoteTitle, style: v3.typography.titleSmall),
         ),
-        const SizedBox(height: Space.xs),
-        Text.rich(
-          TextSpan(
-            text: citation.quote,
-            style: readingStyle(
-              p,
-            ).copyWith(backgroundColor: matched ? p.highlight : null),
+        const SizedBox(height: AuroraSpace.xs),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(
+            AuroraSpace.md,
+            AuroraSpace.xs,
+            AuroraSpace.md,
+            AuroraSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            color: v3.surface,
+            borderRadius: BorderRadius.circular(AuroraRadius.md),
+            border: Border(
+              left: BorderSide(
+                color: matched ? v3.verifiedEvidence.accent : v3.warning.accent,
+                width: 3,
+              ),
+            ),
+          ),
+          child: Text.rich(
+            TextSpan(
+              text: citation.quote,
+              style: readingStyle(
+                p,
+              ).copyWith(backgroundColor: matched ? p.highlight : null),
+            ),
           ),
         ),
-        const SizedBox(height: Space.xs),
-        Text(l10n.teacherEvidenceId(citation.id), style: text.bodySmall),
+        const SizedBox(height: AuroraSpace.xxs),
+        Text(l10n.teacherEvidenceId(citation.id), style: v3.typography.caption),
       ],
     );
   }
@@ -526,26 +596,24 @@ class _PageText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final p = context.palette;
-    final text = Theme.of(context).textTheme;
     final body = page.originalText;
     final range = highlight;
-    final style = readingStyle(p).copyWith(fontSize: 17);
-    return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: p.border),
-      ),
+    final style = readingStyle(p).copyWith(fontSize: 17, color: v3.textPrimary);
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.elevated,
+      padding: const EdgeInsets.all(AuroraSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             header: true,
-            child: Text(l10n.sourcePageTextTitle, style: text.titleMedium),
+            child: Text(l10n.sourcePageTextTitle, style: v3.typography.title),
           ),
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: AuroraSpace.sm),
+          Divider(color: v3.divider, height: 1),
+          const SizedBox(height: AuroraSpace.md),
           Text.rich(
             TextSpan(
               style: style,

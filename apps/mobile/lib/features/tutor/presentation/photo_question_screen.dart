@@ -5,23 +5,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/navigation/routes.dart';
 import '../../../core/photo/photo_questions.dart';
 import '../../../core/study/study_tools.dart';
-import '../../../design/aurora/aurora_backdrop.dart';
+import '../../../design/aurora/aurora_motion.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_motion.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_text_field.dart';
 import '../../../shared/widgets/states.dart';
 import '../application/teacher_controller.dart';
 
-/// Photograph a question (e.g. a textbook exercise) and keep it on the device. Only if the
-/// learner presses "Read the question" is the photo sent once to the Adhyay server for
-/// Bangla+English OCR (not stored there); the text comes back editable, to solve as maths
-/// or to ask the AI Teacher. Saved photos stay on the device.
+/// Guided Aurora 3.0 Snap & Solve workspace: photograph a textbook exercise and keep it
+/// on the device. Only if the learner explicitly presses "Read the question" is the photo
+/// sent once to the Adhyay server for Bangla+English OCR (never stored there); the text
+/// comes back editable to solve step-by-step or ask the AI Teacher.
 class PhotoQuestionScreen extends ConsumerWidget {
   const PhotoQuestionScreen({super.key});
 
@@ -45,6 +47,7 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   final _note = TextEditingController();
   final _read = TextEditingController();
   bool _reading = false, _readFailed = false, _hasRead = false;
+  double? _confidence;
 
   /// The image from the picker, in its temporary location, until saved or discarded.
   File? _picked;
@@ -88,7 +91,13 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
       if (!mounted) return _discard(file);
       if (file != null) {
         _discard(_picked); // retake replaces the previous one
-        setState(() => _picked = file);
+        setState(() {
+          _picked = file;
+          _hasRead = false;
+          _readFailed = false;
+          _confidence = null;
+          _read.clear();
+        });
       }
     } on PhotoException catch (e) {
       if (mounted) setState(() => _problem = e.problem);
@@ -101,6 +110,7 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
     final tools = ref.read(studyToolsProvider);
     final picked = _picked;
     if (tools == null || picked == null || _reading) return;
+    AuroraHaptics.trigger(AuroraHapticKind.light);
     setState(() {
       _reading = true;
       _readFailed = false;
@@ -110,8 +120,10 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
       final png = bytes.length > 4 && bytes[0] == 0x89 && bytes[1] == 0x50;
       final result = await tools.readPhoto(bytes, png: png);
       if (!mounted) return;
+      AuroraHaptics.trigger(AuroraHapticKind.success);
       setState(() {
         _read.text = result.text.trim();
+        _confidence = result.confidence;
         _hasRead = true;
       });
     } catch (_) {
@@ -124,6 +136,7 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   void _askTeacher() {
     final question = _read.text.trim();
     if (question.isEmpty) return;
+    AuroraHaptics.trigger(AuroraHapticKind.light);
     ref.read(teacherProvider.notifier).setDraft(question);
     context.go(Routes.teacher);
   }
@@ -133,6 +146,10 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
     setState(() {
       _picked = null;
       _problem = null;
+      _hasRead = false;
+      _readFailed = false;
+      _confidence = null;
+      _read.clear();
     });
   }
 
@@ -145,11 +162,16 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
       await store.save(picked, _note.text.trim());
       _discard(picked);
       if (!mounted) return;
+      AuroraHaptics.trigger(AuroraHapticKind.success);
       ref.invalidate(photoQuestionsProvider);
       setState(() {
         _picked = null;
         _saved = true;
+        _hasRead = false;
+        _readFailed = false;
+        _confidence = null;
         _note.clear();
+        _read.clear();
       });
     } on PhotoException catch (e) {
       if (mounted) setState(() => _problem = e.problem);
@@ -169,191 +191,397 @@ class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final p = context.palette;
+    final v3 = AuroraV3Theme.of(context);
     final side = math.max(
       Space.gutter,
       (MediaQuery.sizeOf(context).width - Space.maxContentWidth) / 2,
     );
     final picked = _picked;
+    final hasTools = ref.watch(studyToolsProvider) != null;
+
     return Scaffold(
+      backgroundColor: v3.canvas,
       appBar: AppBar(title: Text(l10n.photoTitle)),
-      body: AuroraBackdrop(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
-          children: [
-            AdhyayCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.phonelink_lock_outlined, color: p.actionInk),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l10n.photoLocalOnly,
-                            style: text.titleMedium,
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          side,
+          AuroraSpace.md,
+          side,
+          AuroraSpace.xxxl + 64,
+        ),
+        children: [
+          AuroraLearningCard(
+            variant: AuroraCardVariant.tinted,
+            tone: v3.verifiedEvidence,
+            padding: const EdgeInsets.all(AuroraSpace.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: v3.surface,
+                    borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                    border: Border.all(color: v3.verifiedEvidence.border),
+                  ),
+                  child: Icon(
+                    Icons.phonelink_lock_outlined,
+                    color: v3.verifiedEvidence.foreground,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AuroraSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.photoLocalOnly,
+                          style: v3.typography.title.copyWith(
+                            color: v3.verifiedEvidence.foreground,
                           ),
                         ),
-                        const SizedBox(height: Space.xs),
-                        Text(l10n.photoNotice, style: text.bodyMedium),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: AuroraSpace.xs),
+                      Text(
+                        l10n.photoNotice,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: v3.textPrimary),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AuroraSpace.lg),
+          if (_problem case final problem?) ...[
+            AuroraLearningCard(
+              variant: AuroraCardVariant.tinted,
+              tone: v3.mistake,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              child: Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.error_outline, color: v3.mistake.foreground),
+                    const SizedBox(width: AuroraSpace.sm),
+                    Expanded(
+                      child: Text(
+                        _message(l10n, problem),
+                        style: v3.typography.body.copyWith(
+                          color: v3.mistake.foreground,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: Space.lg),
-            if (_problem case final problem?) ...[
-              Semantics(
+            const SizedBox(height: AuroraSpace.md),
+          ],
+          if (_saved) ...[
+            AuroraLearningCard(
+              variant: AuroraCardVariant.tinted,
+              tone: v3.correct,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              child: Semantics(
                 liveRegion: true,
-                child: Text(
-                  _message(l10n, problem),
-                  style: text.bodyMedium!.copyWith(color: p.danger),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      color: v3.correct.foreground,
+                    ),
+                    const SizedBox(width: AuroraSpace.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.photoSaved,
+                        style: v3.typography.body.copyWith(
+                          color: v3.correct.foreground,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: Space.md),
-            ],
-            if (_saved) ...[
-              Semantics(
-                liveRegion: true,
-                child: Text(l10n.photoSaved, style: text.bodyMedium),
-              ),
-              const SizedBox(height: Space.md),
-            ],
-            if (picked == null) ...[
-              FilledButton.icon(
-                onPressed: _busy ? null : () => _take(camera: true),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(l10n.photoTake),
-              ),
-              const SizedBox(height: Space.sm),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => _take(camera: false),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Text(l10n.photoChoose),
-              ),
-            ] else ...[
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 360),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Radii.card),
-                  child: Image.file(
-                    picked,
-                    fit: BoxFit.contain,
-                    // Decoded at screen size, not the camera's full resolution.
-                    cacheWidth: 1080,
-                    semanticLabel: l10n.photoPreview,
-                    errorBuilder: (_, _, _) =>
-                        Text(l10n.photoFailed, style: text.bodyMedium),
-                  ),
-                ),
-              ),
-              const SizedBox(height: Space.sm),
-              Wrap(
-                spacing: Space.sm,
-                runSpacing: Space.sm,
+            ),
+            const SizedBox(height: AuroraSpace.md),
+          ],
+          if (picked == null)
+            AuroraLearningCard(
+              variant: AuroraCardVariant.elevated,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  OutlinedButton.icon(
+                  FilledButton.icon(
                     onPressed: _busy ? null : () => _take(camera: true),
-                    icon: const Icon(Icons.replay),
-                    label: Text(l10n.photoRetake),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                      ),
+                    ),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(l10n.photoTake),
                   ),
-                  TextButton.icon(
-                    onPressed: _busy ? null : _remove,
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l10n.photoRemove),
+                  const SizedBox(height: AuroraSpace.xs),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _take(camera: false),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                      ),
+                    ),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n.photoChoose),
                   ),
                 ],
               ),
-              if (ref.watch(studyToolsProvider) != null) ...[
-                const SizedBox(height: Space.md),
-                OutlinedButton.icon(
-                  onPressed: _busy || _reading ? null : _readText,
-                  icon: _reading
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.document_scanner_outlined),
-                  label: Text(l10n.photoRead),
-                ),
-                const SizedBox(height: Space.xs),
-                Text(l10n.photoReadNotice, style: text.bodySmall),
-                if (_readFailed)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      l10n.photoReadFailed,
-                      style: text.bodyMedium!.copyWith(color: p.danger),
+            )
+          else ...[
+            AuroraLearningCard(
+              variant: AuroraCardVariant.elevated,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 360),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AuroraRadius.md),
+                      child: Image.file(
+                        picked,
+                        fit: BoxFit.contain,
+                        // Decoded at screen size, not the camera's full resolution.
+                        cacheWidth: 1080,
+                        semanticLabel: l10n.photoPreview,
+                        errorBuilder: (_, _, _) =>
+                            Text(l10n.photoFailed, style: v3.typography.body),
+                      ),
                     ),
                   ),
-                if (_hasRead) ...[
-                  const SizedBox(height: Space.sm),
-                  AdhyayTextField(
-                    label: l10n.photoReadLabel,
-                    helper: l10n.photoReadHelper,
-                    controller: _read,
-                    maxLines: 4,
-                  ),
-                  const SizedBox(height: Space.sm),
+                  const SizedBox(height: AuroraSpace.sm),
                   Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.sm,
+                    spacing: AuroraSpace.xs,
+                    runSpacing: AuroraSpace.xs,
                     children: [
-                      FilledButton.icon(
-                        onPressed: () =>
-                            context.push(Routes.math, extra: _read.text.trim()),
-                        icon: const Icon(Icons.calculate_outlined),
-                        label: Text(l10n.mathSolve),
-                      ),
                       OutlinedButton.icon(
-                        onPressed: _askTeacher,
-                        icon: const Icon(Icons.forum_outlined),
-                        label: Text(l10n.photoAskTeacher),
+                        onPressed: _busy ? null : () => _take(camera: true),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(
+                            AuroraV3Theme.minTouchTarget,
+                            AuroraV3Theme.minTouchTarget,
+                          ),
+                        ),
+                        icon: const Icon(Icons.replay_rounded, size: 18),
+                        label: Text(l10n.photoRetake),
+                      ),
+                      TextButton.icon(
+                        onPressed: _busy ? null : _remove,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(
+                            AuroraV3Theme.minTouchTarget,
+                            AuroraV3Theme.minTouchTarget,
+                          ),
+                          foregroundColor: v3.mistake.foreground,
+                        ),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        label: Text(l10n.photoRemove),
                       ),
                     ],
                   ),
                 ],
-              ],
-              const SizedBox(height: Space.md),
-              AdhyayTextField(
-                label: l10n.photoNote,
-                controller: _note,
-                enabled: !_busy,
-                textInputAction: TextInputAction.done,
               ),
-              const SizedBox(height: Space.md),
-              FilledButton.icon(
-                onPressed: _busy ? null : _save,
-                icon: const Icon(Icons.save_outlined),
-                label: Text(l10n.photoSave),
-              ),
-            ],
-            const SizedBox(height: Space.xl),
-            Semantics(
-              header: true,
-              child: Text(l10n.photoSavedTitle, style: text.titleLarge),
             ),
-            const SizedBox(height: Space.sm),
-            AsyncValueView(
-              value: ref.watch(photoQuestionsProvider),
-              compact: true,
-              onRetry: () => ref.invalidate(photoQuestionsProvider),
-              data: (photos) => photos.isEmpty
-                  ? Text(l10n.photoNoneSaved, style: text.bodyMedium)
-                  : Column(
+            if (hasTools) ...[
+              const SizedBox(height: AuroraSpace.md),
+              AuroraLearningCard(
+                variant: AuroraCardVariant.elevated,
+                padding: const EdgeInsets.all(AuroraSpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
                       children: [
-                        for (final photo in photos) _SavedPhoto(photo: photo),
+                        Icon(
+                          Icons.document_scanner_outlined,
+                          size: 20,
+                          color: v3.aiContent.foreground,
+                        ),
+                        const SizedBox(width: AuroraSpace.xs),
+                        Expanded(
+                          child: Text(
+                            l10n.photoRead,
+                            style: v3.typography.titleSmall,
+                          ),
+                        ),
+                        if (_confidence != null)
+                          AuroraBadge(
+                            label:
+                                '${localDigits(context, _confidence!.round())}%',
+                            tone: v3.verifiedEvidence,
+                          ),
                       ],
                     ),
+                    const SizedBox(height: AuroraSpace.xs),
+                    Text(l10n.photoReadNotice, style: v3.typography.caption),
+                    const SizedBox(height: AuroraSpace.md),
+                    OutlinedButton.icon(
+                      onPressed: _busy || _reading ? null : _readText,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(
+                          AuroraV3Theme.minTouchTarget,
+                          AuroraV3Theme.minTouchTarget,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AuroraRadius.pill,
+                          ),
+                        ),
+                      ),
+                      icon: _reading
+                          ? SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                value: auroraLoadingValue(context),
+                              ),
+                            )
+                          : const Icon(Icons.document_scanner_outlined),
+                      label: Text(l10n.photoRead),
+                    ),
+                    if (_readFailed) ...[
+                      const SizedBox(height: AuroraSpace.sm),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.photoReadFailed,
+                          style: v3.typography.body.copyWith(
+                            color: v3.mistake.foreground,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (_hasRead) ...[
+                      const SizedBox(height: AuroraSpace.md),
+                      AdhyayTextField(
+                        label: l10n.photoReadLabel,
+                        helper: l10n.photoReadHelper,
+                        controller: _read,
+                        maxLines: 4,
+                      ),
+                      const SizedBox(height: AuroraSpace.md),
+                      Wrap(
+                        spacing: AuroraSpace.sm,
+                        runSpacing: AuroraSpace.sm,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: () => context.push(
+                              Routes.math,
+                              extra: _read.text.trim(),
+                            ),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(
+                                AuroraV3Theme.minTouchTarget,
+                                AuroraV3Theme.minTouchTarget,
+                              ),
+                            ),
+                            icon: const Icon(Icons.calculate_outlined),
+                            label: Text(l10n.mathSolve),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _askTeacher,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(
+                                AuroraV3Theme.minTouchTarget,
+                                AuroraV3Theme.minTouchTarget,
+                              ),
+                            ),
+                            icon: const Icon(Icons.forum_outlined),
+                            label: Text(l10n.photoAskTeacher),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: AuroraSpace.md),
+            AuroraLearningCard(
+              variant: AuroraCardVariant.elevated,
+              padding: const EdgeInsets.all(AuroraSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AdhyayTextField(
+                    label: l10n.photoNote,
+                    controller: _note,
+                    enabled: !_busy,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: AuroraSpace.md),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _save,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AuroraV3Theme.minTouchTarget, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                      ),
+                    ),
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(l10n.photoSave),
+                  ),
+                ],
+              ),
             ),
           ],
-        ),
+          const SizedBox(height: AuroraSpace.xl),
+          AuroraV3SectionHeader(title: l10n.photoSavedTitle),
+          const SizedBox(height: AuroraSpace.sm),
+          AsyncValueView(
+            value: ref.watch(photoQuestionsProvider),
+            compact: true,
+            onRetry: () => ref.invalidate(photoQuestionsProvider),
+            data: (photos) => photos.isEmpty
+                ? AuroraLearningCard(
+                    variant: AuroraCardVariant.outlined,
+                    padding: const EdgeInsets.all(AuroraSpace.md),
+                    child: Text(
+                      l10n.photoNoneSaved,
+                      style: v3.typography.body.copyWith(
+                        color: v3.textSecondary,
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final photo in photos)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AuroraSpace.xs,
+                          ),
+                          child: AuroraLearningCard(
+                            variant: AuroraCardVariant.elevated,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AuroraSpace.sm,
+                              vertical: AuroraSpace.xxs,
+                            ),
+                            child: _SavedPhoto(photo: photo),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -367,13 +595,14 @@ class _SavedPhoto extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final date = MaterialLocalizations.of(
       context,
     ).formatMediumDate(photo.savedAt.toLocal());
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(Radii.control),
+        borderRadius: BorderRadius.circular(AuroraRadius.sm),
         child: Image.file(
           photo.image,
           width: 56,
@@ -384,10 +613,22 @@ class _SavedPhoto extends ConsumerWidget {
           errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
         ),
       ),
-      title: Text(photo.note.isEmpty ? l10n.photoNoNote : photo.note),
-      subtitle: Text('${l10n.photoAwaiting} · $date'),
+      title: Text(
+        photo.note.isEmpty ? l10n.photoNoNote : photo.note,
+        style: v3.typography.titleSmall,
+      ),
+      subtitle: Text(
+        '${l10n.photoAwaiting} · $date',
+        style: v3.typography.caption,
+      ),
       trailing: IconButton(
         tooltip: l10n.photoDelete,
+        style: IconButton.styleFrom(
+          minimumSize: const Size(
+            AuroraV3Theme.minTouchTarget,
+            AuroraV3Theme.minTouchTarget,
+          ),
+        ),
         icon: const Icon(Icons.delete_outline),
         onPressed: () async {
           await ref.read(photoStoreProvider)?.remove(photo.id);

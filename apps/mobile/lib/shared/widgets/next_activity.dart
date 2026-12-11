@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/theme/palette.dart';
-import '../../app/theme/theme.dart';
 import '../../core/navigation/routes.dart';
 import '../../core/study/learning_repository.dart';
+import '../../design/aurora/aurora_v3_components.dart';
+import '../../design/aurora/aurora_v3_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../format.dart';
-import 'adhyay_card.dart';
 
 String recommendationText(
   AppLocalizations l10n,
@@ -50,31 +49,60 @@ class NextActivityCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final v3 = AuroraV3Theme.of(context);
     final recs = ref.watch(recommendationsProvider).asData?.value ?? const [];
     if (recs.isEmpty) return const SizedBox.shrink();
     final r = recs.first;
-    final card = AdhyayCard(
-      emphasis: true,
+    final (icon, tone) = switch (r.kind) {
+      'flashcards' => (Icons.style_rounded, v3.aiContent),
+      'read' => (Icons.menu_book_rounded, v3.verifiedEvidence),
+      'study_plan' => (Icons.event_note_rounded, v3.warning),
+      _ => (Icons.lightbulb_outline_rounded, v3.learningProgress),
+    };
+    final card = AuroraLearningCard(
+      variant: AuroraCardVariant.tinted,
+      tone: tone,
+      padding: const EdgeInsets.all(AuroraSpace.md),
       onTap: () => context.push(recommendationRoute(r)),
       semanticLabel: l10n.recTitle,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.lightbulb_outline, color: context.palette.actionInk),
-          const SizedBox(width: Space.md),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: v3.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.sm),
+              border: Border.all(color: tone.border),
+            ),
+            child: Icon(icon, color: tone.foreground, size: AuroraIconSize.md),
+          ),
+          const SizedBox(width: AuroraSpace.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.recTitle, style: text.labelLarge),
+                Text(
+                  l10n.recTitle,
+                  style: v3.typography.labelLarge.copyWith(
+                    color: tone.foreground,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   recommendationText(l10n, context, r),
-                  style: text.bodyMedium,
+                  style: v3.typography.body,
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right),
+          const SizedBox(width: AuroraSpace.xs),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: tone.foreground,
+            size: AuroraIconSize.md,
+          ),
         ],
       ),
     );

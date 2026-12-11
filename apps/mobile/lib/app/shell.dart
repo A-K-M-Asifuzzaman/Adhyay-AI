@@ -1,146 +1,215 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../design/aurora/aurora_glass.dart';
+import '../core/navigation/routes.dart';
 import '../design/aurora/aurora_motion.dart';
-import '../design/aurora/aurora_tokens.dart';
+import '../design/aurora/aurora_v3_components.dart';
+import '../design/aurora/aurora_v3_motion.dart';
+import '../design/aurora/aurora_v3_tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 
-/// Four primary destinations: a bottom bar on phones, a side rail from 600dp (tablets,
-/// landscape phones) so content keeps a comfortable reading width. Profile is reached from
-/// the profile button on every primary screen.
+/// Five primary destinations in the Aurora 3.0 application shell:
+/// Home | Learn | AI Teacher (central featured) | Practice | Profile.
+///
+/// Uses [AuroraV3NavigationBar] on phones and [AuroraV3NavigationRail] from 600dp
+/// (extended from 1120dp). Hides the bottom bar automatically when the keyboard is open
+/// or on full-focus timed exam attempts, and intercepts Android system back on non-Home
+/// tab roots to return smoothly to Home.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
   static const railBreakpoint = 600.0;
+  static const extendedRailBreakpoint = 1120.0;
+
+  static const _primaryRoots = <String>{
+    Routes.home,
+    Routes.learn,
+    Routes.teacher,
+    Routes.practice,
+    Routes.profile,
+  };
 
   final StatefulNavigationShell shell;
 
-  /// Tall enough for every label at the learner's text size. Bengali labels such as
-  /// "এআই শিক্ষক" wrap to two lines at large sizes; a fixed height clipped them. Labels are
-  /// never shrunk or capped: the bar grows instead (never below the theme's 72dp).
-  static double barHeight(BuildContext context, List<String> labels) {
-    final theme = Theme.of(context).navigationBarTheme;
-    final style = theme.labelTextStyle?.resolve({WidgetState.selected});
-    // Each destination gets an equal share of the width (measured: 80dp at 320dp).
-    final media = MediaQuery.of(context);
-    final width =
-        (media.size.width - media.padding.horizontal - 32) / labels.length - 8;
-    var tallest = 0.0;
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textScaler: MediaQuery.textScalerOf(context),
-        textDirection: Directionality.of(context),
-      )..layout(maxWidth: width.clamp(1, double.infinity).toDouble());
-      tallest = tallest < painter.height ? painter.height : tallest;
-      painter.dispose();
-    }
-    // Indicator (32) + gap (4) + label; the bar adds no padding of its own (measured: a
-    // one-line Bengali label is 36dp and fits the 72dp bar exactly).
-    final needed = 32 + 4 + tallest;
-    final base = theme.height ?? 72;
-    return needed > base ? needed : base;
+  void _select(int index) {
+    // Re-tapping the current tab returns that branch cleanly to its root.
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
   }
 
-  void _select(int index) =>
-      // Re-tapping the current tab returns it to its root.
-      shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  /// Context-aware visibility: never let the bottom bar crowd the keyboard/composer or
+  /// distract during a timed assessment attempt.
+  static bool hideBottomBarForPath(String path) => path.contains('/attempt/');
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final destinations = [
-      (Icons.home_outlined, Icons.home_rounded, l10n.tabHome),
-      (Icons.auto_stories_outlined, Icons.auto_stories, l10n.tabLearn),
-      (Icons.forum_outlined, Icons.forum, l10n.tabTeacher),
-      (Icons.quiz_outlined, Icons.quiz, l10n.tabPractice),
+    final v3 = AuroraV3Theme.of(context);
+    final currentPath = GoRouterState.of(context).uri.path;
+    final atNonHomeRoot =
+        shell.currentIndex != 0 && _primaryRoots.contains(currentPath);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final hideBottomBar = keyboardOpen || hideBottomBarForPath(currentPath);
+    final largeText = auroraLargeText(context);
+
+    final items = [
+      AuroraV3NavItem(
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+        label: l10n.tabHome,
+      ),
+      AuroraV3NavItem(
+        icon: Icons.auto_stories_outlined,
+        selectedIcon: Icons.auto_stories_rounded,
+        label: l10n.tabLearn,
+      ),
+      AuroraV3NavItem(
+        icon: Icons.auto_awesome_outlined,
+        selectedIcon: Icons.auto_awesome_rounded,
+        label: l10n.tabTeacher,
+        featured: true,
+      ),
+      AuroraV3NavItem(
+        icon: Icons.quiz_outlined,
+        selectedIcon: Icons.quiz_rounded,
+        label: l10n.tabPractice,
+      ),
+      AuroraV3NavItem(
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
+        label: l10n.profileTitle,
+        tooltip: l10n.profileOpen,
+      ),
     ];
-    final tokens = AuroraTokens.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= railBreakpoint;
-        return Scaffold(
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (wide)
-                SafeArea(
-                  right: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
-                    child: AuroraGlassPanel(
-                      level: AuroraSurface.primary,
-                      frosted: false,
-                      radius: tokens.radiusXl,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: SizedBox(
-                        width: auroraLargeText(context) ? 140 : 94,
-                        child: NavigationRail(
-                          backgroundColor: Colors.transparent,
-                          scrollable: true,
-                          selectedIndex: shell.currentIndex,
-                          onDestinationSelected: _select,
-                          labelType: NavigationRailLabelType.all,
-                          groupAlignment: -1,
-                          destinations: [
-                            for (final (icon, selected, label) in destinations)
-                              NavigationRailDestination(
-                                icon: Icon(icon),
-                                selectedIcon: Icon(selected),
-                                label: Text(label, textAlign: TextAlign.center),
-                              ),
-                          ],
-                        ),
+
+    return PopScope(
+      canPop: !atNonHomeRoot,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && atNonHomeRoot) {
+          AuroraHaptics.trigger(AuroraHapticKind.selection);
+          shell.goBranch(0);
+        }
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= railBreakpoint;
+          final extended =
+              constraints.maxWidth >= extendedRailBreakpoint && !largeText;
+
+          return Scaffold(
+            backgroundColor: v3.canvas,
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (wide)
+                  SafeArea(
+                    right: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AuroraSpace.sm,
+                        AuroraSpace.sm,
+                        AuroraSpace.xxs,
+                        AuroraSpace.sm,
+                      ),
+                      child: AuroraV3NavigationRail(
+                        items: items,
+                        selectedIndex: shell.currentIndex,
+                        onSelect: _select,
+                        extended: extended,
+                        header: _RailBrandMark(extended: extended),
                       ),
                     ),
                   ),
+                Expanded(
+                  key: const ValueKey('indexed-destinations'),
+                  child: shell,
                 ),
-              Expanded(
-                key: const ValueKey('indexed-destinations'),
-                child: shell,
+              ],
+            ),
+            bottomNavigationBar: wide || hideBottomBar
+                ? null
+                : AuroraV3NavigationBar(
+                    items: items,
+                    selectedIndex: shell.currentIndex,
+                    onSelect: _select,
+                  ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RailBrandMark extends StatelessWidget {
+  const _RailBrandMark({required this.extended});
+
+  final bool extended;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final dot = Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(
+        color: v3.learningProgress.accent,
+        shape: BoxShape.circle,
+      ),
+    );
+    if (!extended) {
+      return ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AuroraSpace.xxs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              dot,
+              const SizedBox(height: 4),
+              Text(
+                'অধ্যায়',
+                style: v3.typography.label.copyWith(
+                  color: v3.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
-          bottomNavigationBar:
-              wide || MediaQuery.viewInsetsOf(context).bottom > 0
-              ? null
-              : SafeArea(
-                  top: false,
-                  minimum: EdgeInsets.fromLTRB(
-                    16,
-                    0,
-                    16,
-                    auroraLargeText(context) ? 0 : 8,
-                  ),
-                  child: AuroraGlassPanel(
-                    level: AuroraSurface.primary,
-                    frosted: false,
-                    radius: tokens.radiusXl,
-                    padding: EdgeInsets.zero,
-                    child: NavigationBar(
-                      backgroundColor: Colors.transparent,
-                      animationDuration: AuroraMotion.navigation.duration(
-                        context,
-                      ),
-                      height: barHeight(context, [
-                        for (final (_, _, l) in destinations) l,
-                      ]),
-                      selectedIndex: shell.currentIndex,
-                      onDestinationSelected: _select,
-                      destinations: [
-                        for (final (icon, selected, label) in destinations)
-                          NavigationDestination(
-                            icon: Icon(icon),
-                            selectedIcon: Icon(selected),
-                            label: label,
-                          ),
-                      ],
-                    ),
-                  ),
+        ),
+      );
+    }
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AuroraSpace.sm,
+          vertical: AuroraSpace.xxs,
+        ),
+        child: Row(
+          children: [
+            dot,
+            const SizedBox(width: AuroraSpace.xs),
+            Flexible(
+              child: Text(
+                'অধ্যায়',
+                overflow: TextOverflow.ellipsis,
+                style: v3.typography.title.copyWith(
+                  color: v3.textPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
-        );
-      },
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Adhyay',
+                overflow: TextOverflow.ellipsis,
+                style: v3.typography.caption.copyWith(
+                  color: v3.textTertiary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

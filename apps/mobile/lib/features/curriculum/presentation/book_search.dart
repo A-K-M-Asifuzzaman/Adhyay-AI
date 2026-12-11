@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/navigation/routes.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/states.dart';
@@ -18,8 +18,17 @@ class BookSearchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextButton.icon(
-      icon: const Icon(Icons.search),
+    final v3 = AuroraV3Theme.of(context);
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+        foregroundColor: v3.actionText,
+        side: BorderSide(color: v3.borderStrong),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AuroraRadius.pill),
+        ),
+      ),
+      icon: const Icon(Icons.search_rounded, size: 18),
       label: Text(l10n.librarySearch),
       onPressed: () async {
         final hit = await showDialog<PageSearchHit>(
@@ -49,22 +58,31 @@ class _BookSearchState extends ConsumerState<_BookSearch> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final query = _query;
     final key = query == null
         ? null
         : (book: widget.book, query: query, cursor: _cursors.last);
     return AlertDialog(
-      title: Text(l10n.librarySearch),
+      backgroundColor: v3.surfaceElevated,
+      title: Text(
+        l10n.librarySearch,
+        style: v3.typography.headline.copyWith(color: v3.textPrimary),
+      ),
       scrollable: true,
       content: SizedBox(
         width: 480,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
               maxLength: 120,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(labelText: l10n.librarySearchWords),
+              decoration: InputDecoration(
+                labelText: l10n.librarySearchWords,
+                prefixIcon: const Icon(Icons.search_rounded),
+              ),
               onChanged: (text) => setState(() {
                 _text = text.trim();
                 _query = null;
@@ -72,30 +90,73 @@ class _BookSearchState extends ConsumerState<_BookSearch> {
               }),
               onSubmitted: (_) => _search(),
             ),
+            const SizedBox(height: AuroraSpace.xs),
             FilledButton(
               onPressed: _text.runes.length < 2 ? null : _search,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                ),
+              ),
               child: Text(l10n.librarySearch),
             ),
             if (key != null) ...[
-              const SizedBox(height: Space.md),
+              const SizedBox(height: AuroraSpace.md),
               AsyncValueView(
                 value: ref.watch(pageSearchProvider(key)).withoutRetainedData,
                 onRetry: () => ref.invalidate(pageSearchProvider(key)),
                 data: (result) => result.items.isEmpty && _cursors.length == 1
-                    ? Text(l10n.libraryNoSearchResults)
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AuroraSpace.sm,
+                        ),
+                        child: Text(
+                          l10n.libraryNoSearchResults,
+                          style: v3.typography.body.copyWith(
+                            color: v3.textSecondary,
+                          ),
+                        ),
+                      )
                     : Column(
                         children: [
                           for (final hit in result.items)
-                            ListTile(
-                              title: Text(
-                                l10n.readerOriginalPage(
-                                  localDigits(context, hit.pageLabel),
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AuroraSpace.xxs,
+                              ),
+                              child: Material(
+                                color: v3.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(
+                                  AuroraRadius.md,
+                                ),
+                                child: ListTile(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AuroraRadius.md,
+                                    ),
+                                  ),
+                                  leading: Icon(
+                                    Icons.description_outlined,
+                                    color: v3.actionText,
+                                  ),
+                                  title: Text(
+                                    l10n.readerOriginalPage(
+                                      localDigits(context, hit.pageLabel),
+                                    ),
+                                    style: v3.typography.title.copyWith(
+                                      color: v3.textPrimary,
+                                    ),
+                                  ),
+                                  trailing: const Icon(
+                                    Icons.chevron_right_rounded,
+                                  ),
+                                  onTap: () => Navigator.of(context).pop(hit),
                                 ),
                               ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigator.of(context).pop(hit),
                             ),
                           Wrap(
+                            spacing: AuroraSpace.xs,
                             children: [
                               if (_cursors.length > 1)
                                 TextButton(

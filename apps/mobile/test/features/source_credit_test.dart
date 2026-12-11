@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:adhyay/app/theme/palette.dart';
 import 'package:adhyay/app/theme/theme.dart';
 import 'package:adhyay/core/content/models.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 import 'package:adhyay/core/content/source_credit.dart';
 import 'package:adhyay/features/reader/presentation/reader_screen.dart';
 import 'package:adhyay/l10n/generated/app_localizations.dart';
@@ -278,7 +279,7 @@ void main() {
       // Tablets navigate with a rail rather than a bottom bar.
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationRail),
+          of: find.byType(AuroraV3NavigationRail),
           matching: find.text('Learn'),
         ),
       );

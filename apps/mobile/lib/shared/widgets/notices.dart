@@ -16,7 +16,7 @@ class ProfileButton extends StatelessWidget {
     final p = context.palette;
     return IconButton(
       tooltip: AppLocalizations.of(context).profileOpen,
-      onPressed: () => context.push('/profile'),
+      onPressed: () => context.go('/profile'),
       style: IconButton.styleFrom(
         backgroundColor: p.actionSoft,
         foregroundColor: p.actionInk,

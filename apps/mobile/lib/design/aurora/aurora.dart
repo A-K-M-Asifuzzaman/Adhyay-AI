@@ -11,3 +11,6 @@ export 'aurora_motion.dart';
 export 'aurora_navigation.dart';
 export 'aurora_text.dart';
 export 'aurora_tokens.dart';
+export 'aurora_v3_components.dart';
+export 'aurora_v3_motion.dart';
+export 'aurora_v3_tokens.dart';

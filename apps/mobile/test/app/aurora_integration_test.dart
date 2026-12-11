@@ -9,6 +9,7 @@ import 'package:adhyay/core/content/models.dart';
 import 'package:adhyay/core/progress/practice_repository.dart';
 import 'package:adhyay/design/aurora/aurora_content.dart';
 import 'package:adhyay/design/aurora/aurora_motion.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 import 'package:adhyay/features/reader/presentation/reader_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,7 @@ void main() {
       tester.view.physicalSize =
           const Size(1024, 768) * tester.view.devicePixelRatio;
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(AuroraV3NavigationRail), findsOneWidget);
       await tester.tap(find.text('Learn'));
       await tester.pumpAndSettle();
       expect(find.byType(ReaderScreen), findsOneWidget);

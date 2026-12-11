@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,15 +9,20 @@ import '../../../app/theme/theme.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
-import '../../../design/aurora/aurora_backdrop.dart';
+import '../../../core/content/offline_library.dart';
+import '../../../core/navigation/routes.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_motion.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
-import '../../../shared/widgets/adhyay_card.dart';
-import '../../../core/navigation/routes.dart';
+import 'personal_pdf.dart';
 
-/// Select a specific available revision from the learner-visible catalogue.
+/// My Library & Bookshelf: select a learner-visible textbook by class, language, academic
+/// year, and subject, browse as list or cover grid, inspect offline copies, and open
+/// private on-device personal PDFs.
 class ChooseBookScreen extends ConsumerStatefulWidget {
   const ChooseBookScreen({super.key});
 
@@ -27,6 +35,9 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
   String? _medium;
   String? _edition;
   String? _subject;
+  String _query = '';
+  bool _gridView = false;
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -38,6 +49,12 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
     _subject = current?.subjectId;
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _choose(Book book, ({int grade, String medium, String edition}) filter) {
     final current = ref
         .read(catalogueBooksProvider(filter))
@@ -47,6 +64,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
     if (current == null || !current.contains(book) || book.subjectId == null) {
       return;
     }
+    AuroraHaptics.trigger(AuroraHapticKind.selection);
     ref
         .read(catalogueSelectionProvider.notifier)
         .choose(
@@ -65,6 +83,8 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
     ref.listen(sessionOwnerProvider, (_, _) {
       final selection = ref.read(catalogueSelectionProvider);
       setState(() {
@@ -72,8 +92,11 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
         _medium = selection?.medium;
         _edition = selection?.editionId;
         _subject = selection?.subjectId;
+        _query = '';
+        _searchController.clear();
       });
     });
+
     final grade = _grade;
     final medium = _medium;
     final grades = ref.watch(gradesProvider).withoutRetainedData;
@@ -87,21 +110,56 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
     final filter = grade == null || medium == null || edition == null
         ? null
         : (grade: grade, medium: medium, edition: edition);
+
+    final offlineEntries =
+        ref.watch(offlineEntriesProvider).asData?.value ??
+        const <OfflineEntry>[];
+    final downloadedRevisions = {
+      for (final e in offlineEntries)
+        if (e.offline != null) e.revisionId,
+    };
+    final personalPdfs =
+        ref.watch(personalPdfsProvider).asData?.value ?? const <File>[];
+    final side = math.max(
+      AuroraSpace.md,
+      (MediaQuery.sizeOf(context).width - 820) / 2,
+    );
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.chooseTitle)),
-      body: AuroraBackdrop(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                Space.gutter,
-                Space.md,
-                Space.gutter,
-                Space.xxl,
-              ),
+      backgroundColor: v3.canvas,
+      appBar: AppBar(
+        title: Text(l10n.chooseTitle),
+        actions: [
+          IconButton(
+            tooltip: _gridView
+                ? (bn ? 'তালিকা দৃশ্য' : 'List view')
+                : (bn ? 'গ্রিড দৃশ্য' : 'Grid view'),
+            onPressed: () {
+              AuroraHaptics.trigger(AuroraHapticKind.selection);
+              setState(() => _gridView = !_gridView);
+            },
+            icon: Icon(
+              _gridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          side,
+          AuroraSpace.md,
+          side,
+          AuroraSpace.xxxl + 64,
+        ),
+        children: [
+          AuroraLearningCard(
+            variant: AuroraCardVariant.elevated,
+            padding: const EdgeInsets.all(AuroraSpace.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionHeader(l10n.chooseClass),
+                const SizedBox(height: AuroraSpace.xs),
                 AsyncValueView(
                   value: grades,
                   onRetry: () => ref.invalidate(gradesProvider),
@@ -112,8 +170,8 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                           body: l10n.chooseBody,
                         )
                       : Wrap(
-                          spacing: Space.sm,
-                          runSpacing: Space.sm,
+                          spacing: AuroraSpace.xs,
+                          runSpacing: AuroraSpace.xs,
                           children: [
                             for (final g in grades)
                               ChoiceChip(
@@ -124,19 +182,26 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                                 ),
                                 labelStyle: chipLabel(context, g == grade),
                                 selected: g == grade,
-                                onSelected: (_) => setState(() {
-                                  _grade = g;
-                                  _subject = null;
-                                }),
+                                onSelected: (_) {
+                                  AuroraHaptics.trigger(
+                                    AuroraHapticKind.selection,
+                                  );
+                                  setState(() {
+                                    _grade = g;
+                                    _subject = null;
+                                  });
+                                },
                               ),
                           ],
                         ),
                 ),
                 if (grades.asData?.value.isNotEmpty ?? false) ...[
+                  const SizedBox(height: AuroraSpace.md),
                   SectionHeader(l10n.chooseMedium),
+                  const SizedBox(height: AuroraSpace.xs),
                   Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.sm,
+                    spacing: AuroraSpace.xs,
+                    runSpacing: AuroraSpace.xs,
                     children: [
                       for (final (value, label) in [
                         ('bangla', l10n.mediumBangla),
@@ -146,22 +211,27 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                           label: Text(label),
                           labelStyle: chipLabel(context, value == medium),
                           selected: value == medium,
-                          onSelected: (_) => setState(() {
-                            _medium = value;
-                            _subject = null;
-                          }),
+                          onSelected: (_) {
+                            AuroraHaptics.trigger(AuroraHapticKind.selection);
+                            setState(() {
+                              _medium = value;
+                              _subject = null;
+                            });
+                          },
                         ),
                     ],
                   ),
+                  const SizedBox(height: AuroraSpace.md),
                   SectionHeader(l10n.libraryAcademicYear),
+                  const SizedBox(height: AuroraSpace.xs),
                   AsyncValueView(
                     value: editions,
                     onRetry: () => ref.invalidate(editionsProvider),
                     data: (items) => items.isEmpty
                         ? Text(l10n.chooseNoSubjects)
                         : Wrap(
-                            spacing: Space.sm,
-                            runSpacing: Space.sm,
+                            spacing: AuroraSpace.xs,
+                            runSpacing: AuroraSpace.xs,
                             children: [
                               for (final item in items)
                                 ChoiceChip(
@@ -180,28 +250,58 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                                     item.id == edition,
                                   ),
                                   selected: item.id == edition,
-                                  onSelected: (_) => setState(() {
-                                    _edition = item.id;
-                                    _subject = null;
-                                  }),
+                                  onSelected: (_) {
+                                    AuroraHaptics.trigger(
+                                      AuroraHapticKind.selection,
+                                    );
+                                    setState(() {
+                                      _edition = item.id;
+                                      _subject = null;
+                                    });
+                                  },
                                 ),
                             ],
                           ),
                   ),
-                  if (filter != null)
-                    AsyncValueView(
-                      value: ref
-                          .watch(catalogueBooksProvider(filter))
-                          .withoutRetainedData,
-                      onRetry: () =>
-                          ref.invalidate(catalogueBooksProvider(filter)),
-                      data: (books) => _availableBooks(context, books, filter),
-                    ),
                 ],
               ],
             ),
           ),
-        ),
+          const SizedBox(height: AuroraSpace.md),
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xs,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => context.push(Routes.official),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AuroraRadius.pill),
+                  ),
+                ),
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: Text(l10n.officialLink),
+              ),
+              const ImportPdfButton(),
+            ],
+          ),
+          if (filter != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            AsyncValueView(
+              value: ref
+                  .watch(catalogueBooksProvider(filter))
+                  .withoutRetainedData,
+              onRetry: () => ref.invalidate(catalogueBooksProvider(filter)),
+              data: (books) =>
+                  _availableBooks(context, books, filter, downloadedRevisions),
+            ),
+          ],
+          if (personalPdfs.isNotEmpty) ...[
+            const SizedBox(height: AuroraSpace.lg),
+            _PersonalPdfShelf(files: personalPdfs),
+          ],
+        ],
       ),
     );
   }
@@ -210,66 +310,362 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
     BuildContext context,
     List<Book> books,
     ({int grade, String medium, String edition}) filter,
+    Set<String> downloadedRevisions,
   ) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
     final subjects = {
       for (final book in books)
         if (book.subjectId != null) book.subjectId!,
     };
     final selected = subjects.contains(_subject) ? _subject : null;
     final current = ref.watch(catalogueSelectionProvider);
+    final normalizedQuery = _query.trim().toLowerCase();
+    final visibleBooks = [
+      for (final book in books)
+        if ((selected == null || book.subjectId == selected) &&
+            (normalizedQuery.isEmpty ||
+                book.title.toLowerCase().contains(normalizedQuery)))
+          book,
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (subjects.length > 1) ...[
           SectionHeader(l10n.chooseSubject),
+          const SizedBox(height: AuroraSpace.xs),
           AsyncValueView(
             value: ref
                 .watch(editionSubjectsProvider(filter))
                 .withoutRetainedData,
             onRetry: () => ref.invalidate(editionSubjectsProvider(filter)),
             data: (rows) => Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
               children: [
                 ChoiceChip(
                   label: Text(l10n.libraryAllSubjects),
+                  labelStyle: chipLabel(context, selected == null),
                   selected: selected == null,
                   onSelected: (_) => setState(() => _subject = null),
                 ),
                 for (final row in rows)
                   ChoiceChip(
                     label: Text(row.title),
+                    labelStyle: chipLabel(context, selected == row.id),
                     selected: selected == row.id,
                     onSelected: (_) => setState(() => _subject = row.id),
                   ),
               ],
             ),
           ),
+          const SizedBox(height: AuroraSpace.md),
         ],
-        SectionHeader(l10n.libraryBooks),
-        if (books.isEmpty) Text(l10n.chooseNoSubjects),
-        for (final book in books.where(
-          (b) => selected == null || b.subjectId == selected,
-        ))
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
-            child: AdhyayCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                minTileHeight: 56,
-                selected: book.revisionId == current?.revisionId,
-                leading: const Icon(Icons.auto_stories_outlined),
-                title: Text(book.title),
-                subtitle: books.where((b) => b.title == book.title).length > 1
-                    ? Text(book.revisionId!)
+        if (books.length > 1) ...[
+          TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: bn ? 'আপনার বই খুঁজুন…' : 'Search books in library…',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).deleteButtonTooltip,
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    )
+                  : null,
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: AuroraSpace.md),
+        ],
+        Row(
+          children: [
+            Expanded(child: SectionHeader(l10n.libraryBooks)),
+            if (visibleBooks.isNotEmpty)
+              AuroraBadge(
+                label: localDigits(context, visibleBooks.length),
+                tone: v3.learningProgress,
+              ),
+          ],
+        ),
+        const SizedBox(height: AuroraSpace.xs),
+        if (books.isEmpty)
+          AuroraLearningCard(
+            variant: AuroraCardVariant.elevated,
+            padding: const EdgeInsets.all(AuroraSpace.md),
+            child: Text(
+              l10n.chooseNoSubjects,
+              style: v3.typography.body.copyWith(color: v3.textSecondary),
+            ),
+          )
+        else if (visibleBooks.isEmpty)
+          EmptyState(
+            icon: Icons.search_off_rounded,
+            title: bn ? 'কোনো বই পাওয়া যায়নি' : 'No matching books',
+            body: bn
+                ? 'অন্য নাম লিখে চেষ্টা করুন বা অনুসন্ধান মুছুন।'
+                : 'Try another title or clear your search query.',
+          )
+        else if (_gridView)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 600 ? 3 : 2;
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visibleBooks.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: AuroraSpace.sm,
+                  mainAxisSpacing: AuroraSpace.sm,
+                  childAspectRatio: 0.78,
+                ),
+                itemBuilder: (context, index) {
+                  final book = visibleBooks[index];
+                  final isCurrent = book.revisionId == current?.revisionId;
+                  final isDownloaded =
+                      book.revisionId != null &&
+                      downloadedRevisions.contains(book.revisionId);
+                  return AuroraInteractiveCard(
+                    onTap: () => _choose(book, filter),
+                    selected: isCurrent,
+                    child: AuroraLearningCard(
+                      variant: isCurrent
+                          ? AuroraCardVariant.tinted
+                          : AuroraCardVariant.elevated,
+                      tone: isCurrent ? v3.learningProgress : null,
+                      padding: const EdgeInsets.all(AuroraSpace.sm),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AuroraBookJacket(
+                            subjectKey: book.subjectId ?? book.id,
+                            height: 86,
+                          ),
+                          const SizedBox(height: AuroraSpace.xs),
+                          Expanded(
+                            child: Text(
+                              book.title,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: v3.typography.title.copyWith(
+                                color: v3.textPrimary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AuroraSpace.xxs),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            children: [
+                              if (isCurrent)
+                                AuroraBadge(
+                                  label: bn ? 'চালু' : 'Active',
+                                  tone: v3.learningProgress,
+                                ),
+                              if (isDownloaded)
+                                AuroraBadge(
+                                  label: bn ? 'অফলাইন' : 'Offline',
+                                  tone: v3.verifiedEvidence,
+                                  icon: Icons.offline_pin_outlined,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          )
+        else
+          for (final book in visibleBooks)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+              child: AuroraLearningCard(
+                variant: book.revisionId == current?.revisionId
+                    ? AuroraCardVariant.tinted
+                    : AuroraCardVariant.elevated,
+                tone: book.revisionId == current?.revisionId
+                    ? v3.learningProgress
                     : null,
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _choose(book, filter),
+                padding: EdgeInsets.zero,
+                child: Material(
+                  type: MaterialType.transparency,
+                  borderRadius: BorderRadius.circular(AuroraRadius.lg),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    minTileHeight: 68,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AuroraSpace.sm,
+                      vertical: AuroraSpace.xxs,
+                    ),
+                    selected: book.revisionId == current?.revisionId,
+                    leading: AuroraBookJacket(
+                      subjectKey: book.subjectId ?? book.id,
+                      compact: true,
+                      height: 54,
+                      width: 42,
+                    ),
+                    title: Text(
+                      book.title,
+                      style: v3.typography.title.copyWith(
+                        color: v3.textPrimary,
+                      ),
+                    ),
+                    subtitle: _bookSubtitle(
+                      context,
+                      book,
+                      books,
+                      downloadedRevisions,
+                    ),
+                    trailing: Icon(
+                      book.revisionId == current?.revisionId
+                          ? Icons.check_circle_rounded
+                          : Icons.chevron_right_rounded,
+                      color: book.revisionId == current?.revisionId
+                          ? v3.learningProgress.foreground
+                          : v3.textTertiary,
+                    ),
+                    onTap: () => _choose(book, filter),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget? _bookSubtitle(
+    BuildContext context,
+    Book book,
+    List<Book> allBooks,
+    Set<String> downloadedRevisions,
+  ) {
+    final v3 = AuroraV3Theme.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
+    final duplicateTitle =
+        allBooks.where((b) => b.title == book.title).length > 1;
+    final isDownloaded =
+        book.revisionId != null &&
+        downloadedRevisions.contains(book.revisionId);
+    if (!duplicateTitle && !isDownloaded) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        spacing: AuroraSpace.xs,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (duplicateTitle && book.revisionId != null)
+            Text(
+              book.revisionId!,
+              style: v3.typography.caption.copyWith(color: v3.textSecondary),
+            ),
+          if (isDownloaded)
+            AuroraBadge(
+              label: bn ? 'অফলাইনে সংরক্ষিত' : 'Available offline',
+              tone: v3.verifiedEvidence,
+              icon: Icons.offline_pin_outlined,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PersonalPdfShelf extends StatelessWidget {
+  const _PersonalPdfShelf({required this.files});
+
+  final List<File> files;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final bn = Localizations.localeOf(context).languageCode == 'bn';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: SectionHeader(
+                bn ? 'ব্যক্তিগত পিডিএফ সংগ্রহ' : 'Personal PDF collection',
+              ),
+            ),
+            AuroraAvailabilityPill(
+              status: AuroraBookAccessStatus.localOnly,
+              label: l10n.importDeviceOnly,
+            ),
+          ],
+        ),
+        const SizedBox(height: AuroraSpace.xs),
+        for (final file in files)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+            child: AuroraLearningCard(
+              variant: AuroraCardVariant.elevated,
+              padding: EdgeInsets.zero,
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(AuroraRadius.lg),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  minTileHeight: 60,
+                  leading: Container(
+                    width: 40,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: v3.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                      border: Border.all(color: v3.borderSubtle),
+                    ),
+                    child: Icon(
+                      Icons.picture_as_pdf_outlined,
+                      color: v3.actionText,
+                    ),
+                  ),
+                  title: Text(
+                    _friendlyName(file, bn),
+                    style: v3.typography.title.copyWith(color: v3.textPrimary),
+                  ),
+                  subtitle: Text(
+                    l10n.importDeviceOnly,
+                    style: v3.typography.caption.copyWith(
+                      color: v3.textSecondary,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LocalPdfReader(
+                        file: file,
+                        title: _friendlyName(file, bn),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
       ],
     );
+  }
+
+  static String _friendlyName(File file, bool bn) {
+    final raw = file.uri.pathSegments.last.replaceAll('.pdf', '');
+    final short = raw.length > 10 ? raw.substring(0, 10) : raw;
+    return bn ? 'ব্যক্তিগত পিডিএফ · $short' : 'Personal PDF · $short';
   }
 }
