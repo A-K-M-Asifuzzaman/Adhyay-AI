@@ -44,11 +44,19 @@ async def run(a):
         reranker=LocalCrossEncoder(a.reranker, device="mps"),
         entailment=LocalEntailment(a.entailment, device="mps"),
     )  # fmt: skip
-    stats = defaultdict(lambda: {"turns": 0, "study": 0, "verified": 0, "items": Counter()})
+    stats = defaultdict(
+        lambda: {"turns": 0, "study": 0, "verified": 0, "on_gold": 0, "items": Counter()}
+    )
     grading = Counter()
     with make_sessions(a.database_url)() as db:
         books = Books(db)
-        rows = [r for r in load("dev") if r["expect"] == "answer" and not r["follow_up_of"]]
+        if a.suite == "r03":  # R-03: the fresh suite's single questions, both splits
+            from scripts.eval import r03_eval
+
+            rows = [r for sp in ("dev", "holdout") for r in r03_eval.load(sp)
+                    if r["category"] == "single"]  # fmt: skip
+        else:
+            rows = [r for r in load("dev") if r["expect"] == "answer" and not r["follow_up_of"]]
         hold(db, books, rows)
         for row in rows:
             r, chapters, records = books.scope(row)
@@ -59,6 +67,10 @@ async def run(a):
                                                  lang, records, (), scope, mode=mode)  # fmt: skip
                 s = stats[mode]
                 s["turns"] += 1
+                gold = {int(p) for p in row["parts"].split("|")}
+                s["on_gold"] += bool(answer.citations) and all(
+                    c.pdf_page_index in gold for c in answer.citations[:1]
+                )
                 if answer.study is None:
                     continue
                 s["study"] += 1
@@ -89,6 +101,7 @@ async def run(a):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--database-url", required=True)
+    p.add_argument("--suite", default="r02", choices=("r02", "r03"))
     p.add_argument("--qdrant-url", required=True)
     for name in ("blobs", "model", "reranker", "entailment", "out"):
         p.add_argument(f"--{name}", type=Path, required=True)
