@@ -16,7 +16,10 @@ from services.api.tutor import searchable
         ("Explain global warming in depth.", "Explain global warming ."),
         ("সালোকসংশ্লেষণ সহজভাবে বুঝিয়ে দাও", "সালোকসংশ্লেষণ বুঝিয়ে দাও"),
         ("photosynthesis shohoje bujhiye bolo", "photosynthesis"),
-        ("khor pani keno saban er sathe shohoje fena toiri kore?", "khor pani keno saban er sathe shohoje fena toiri kore?"),
+        (
+            "khor pani keno saban er sathe shohoje fena toiri kore?",
+            "khor pani keno saban er sathe shohoje fena toiri kore?",
+        ),
         ("What is global warming?", "What is global warming?"),
     ],
 )
