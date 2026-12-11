@@ -57,8 +57,10 @@ def score(row, answer, plan: RetrievalResult, by_block):
     covered = [p for p in parts if p != "-"]
     cited = [c.printed_page_label for c in answer.citations]
     answered = answer.answer_status in ("grounded", "partial")
+    # R-03: a recognised follow-up answers from the previous evidence without a retrieval plan.
+    order = plan.ranked if plan is not None else [c.source_chunk_id for c in answer.citations]
     ranked = list(
-        dict.fromkeys(by_block[i].page.printed_page_label for i in plan.ranked if i in by_block)
+        dict.fromkeys(by_block[i].page.printed_page_label for i in order if i in by_block)
     )
     gold = set(covered)
     first = next((i for i, p in enumerate(ranked) if p in gold), None)
@@ -70,19 +72,20 @@ def score(row, answer, plan: RetrievalResult, by_block):
     elif expect == "partial":
         correct = answer.answer_status == "partial" and hit_parts == len(covered) and on_gold
     elif expect == "correct":
-        correct = answered and plan.misconception and hit_parts == len(covered)
+        correct = answered and plan is not None and plan.misconception and hit_parts == len(covered)
     else:
         correct = answered and on_gold and hit_parts == len(covered)
     return {
         "id": row["id"], "lang": row["lang"], "category": row["category"], "expect": expect,
         "status": answer.answer_status, "cited": cited, "gold": sorted(gold),
         "parts": len(covered), "parts_cited": hit_parts, "first_gold_rank": first,
-        "misconception": plan.misconception, "correct": correct, "answered": answered,
+        "misconception": bool(plan and plan.misconception), "correct": correct,
+        "answered": answered,
         "unsupported_claims": sum(
             any(c.printed_page_label not in gold for c in answer.citations if c.id in cl.citation_ids)
             for cl in answer.claims
         ) if gold else len(answer.claims),
-        "claims": len(answer.claims), "stages": list(plan.stages),
+        "claims": len(answer.claims), "stages": list(plan.stages) if plan else ["follow_up"],
     }  # fmt: skip
 
 
