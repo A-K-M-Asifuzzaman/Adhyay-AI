@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,8 @@ import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/connect/connect_repository.dart';
+import '../../../design/aurora/aurora_backdrop.dart';
+import '../../../design/aurora/aurora_glass.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/states.dart';
@@ -44,10 +48,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PracticePage(
+    return _ConnectPage(
       title: l10n.connectTitle,
       children: [
-        ArenaIntro(
+        _ConnectIntro(
           title: l10n.connectTitle,
           description: l10n.connectIntro,
           icon: Icons.sms_outlined,
@@ -275,3 +279,86 @@ String outcomeText(AppLocalizations l10n, ConnectEvent e) =>
       'rejected' || 'transient_error' || 'link_failed' => l10n.connectFailed,
       final other => other,
     };
+
+/// Preserves the H-01 AppLink screen presentation unchanged during U-02D.
+class _ConnectPage extends StatelessWidget {
+  const _ConnectPage({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: AuroraBackdrop(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final measure = constraints.maxWidth >= Breakpoints.wide
+                ? Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn
+                : Space.maxContentWidth;
+            final side = math.max(
+              Space.gutter,
+              (constraints.maxWidth - measure) / 2,
+            );
+            return ListView(
+              padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
+              children: children,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectIntro extends StatelessWidget {
+  const _ConnectIntro({
+    required this.title,
+    required this.description,
+    required this.icon,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final text = Theme.of(context).textTheme;
+    return AuroraGlassPanel(
+      strong: true,
+      frosted: false,
+      padding: const EdgeInsets.all(Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.actionSoft,
+                borderRadius: BorderRadius.circular(Radii.control),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.sm),
+                child: Icon(icon, color: p.actionInk),
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.md),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: text.headlineMedium,
+              textScaler: headingScaler(context),
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          Text(description, style: text.bodyMedium),
+        ],
+      ),
+    );
+  }
+}

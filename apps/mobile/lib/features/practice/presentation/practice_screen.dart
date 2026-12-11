@@ -4,29 +4,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/api/idempotency.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
-import '../../../design/aurora/aurora_backdrop.dart';
-import '../../../design/aurora/aurora_glass.dart';
+import '../../../core/content/scope.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../design/aurora/aurora_motion.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_motion.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
-import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/catalogue_problem.dart';
+import '../../../shared/widgets/next_activity.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../data/practice_repository.dart';
 import 'study_screens.dart';
-import '../../../shared/widgets/next_activity.dart';
-import '../../../shared/widgets/catalogue_problem.dart';
-import '../../../core/content/scope.dart';
-import '../../../core/api/idempotency.dart';
-import '../../../core/navigation/routes.dart';
 
-/// A pushed practice page: scrolling, at reading width on tablets.
+/// Shared Aurora 3.0 frame for pushed Practice, Attempt, Result, Progress, and Study routes.
+/// Wide layouts get a generous two-column measure; phones keep crisp reading padding.
 class PracticePage extends StatelessWidget {
   const PracticePage({
     super.key,
@@ -41,26 +41,35 @@ class PracticePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      // Wide windows get a two-column measure; phones keep the reading width.
-      body: AuroraBackdrop(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final measure = constraints.maxWidth >= Breakpoints.wide
-                ? Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn
-                : Space.maxContentWidth;
-            final side = math.max(
-              Space.gutter,
-              (constraints.maxWidth - measure) / 2,
-            );
-            return ListView(
-              controller: controller,
-              padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
-              children: children,
-            );
-          },
-        ),
+      backgroundColor: v3.canvas,
+      appBar: AppBar(
+        backgroundColor: v3.canvas,
+        surfaceTintColor: Colors.transparent,
+        title: Text(title, style: v3.typography.titleLarge),
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final measure = constraints.maxWidth >= Breakpoints.wide
+              ? Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn
+              : Space.maxContentWidth;
+          final side = math.max(
+            Space.gutter,
+            (constraints.maxWidth - measure) / 2,
+          );
+          return ListView(
+            controller: controller,
+            padding: EdgeInsets.fromLTRB(
+              side,
+              AuroraSpace.md,
+              side,
+              bottom + AuroraSpace.xxxl,
+            ),
+            children: children,
+          );
+        },
       ),
     );
   }
@@ -79,200 +88,327 @@ Widget? practiceAccessProblem(BuildContext context, Object error) {
     return null;
   }
   final l10n = AppLocalizations.of(context);
-  return EmptyState(
-    icon: Icons.lock_outline,
+  return AuroraV3EmptyState(
+    icon: Icons.lock_outline_rounded,
     title: l10n.practiceHistoryUnavailable,
-    body: l10n.sourceUnavailableBody,
+    message: l10n.sourceUnavailableBody,
   );
 }
 
+/// Editorial Aurora 3.0 Deep Forest hero banner for Practice Arena and Study workspaces.
 class ArenaIntro extends StatelessWidget {
   const ArenaIntro({
     super.key,
     required this.title,
     required this.description,
     required this.icon,
+    this.badge,
+    this.meta,
+    this.trailing,
   });
 
   final String title;
   final String description;
   final IconData icon;
+  final String? badge;
+  final String? meta;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final text = Theme.of(context).textTheme;
-    return AuroraGlassPanel(
-      strong: true,
-      frosted: false,
-      padding: const EdgeInsets.all(Space.lg),
+    final v3 = AuroraV3Theme.of(context);
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.hero,
+      padding: const EdgeInsets.all(AuroraSpace.xl),
+      radius: AuroraRadius.xl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(
-            child: DecoratedBox(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: v3.heroAccent.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                  border: Border.all(
+                    color: v3.heroAccent.withValues(alpha: 0.36),
+                  ),
+                ),
+                child: Icon(icon, color: v3.heroAccent, size: 22),
+              ),
+              const SizedBox(width: AuroraSpace.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (badge != null) ...[
+                      AuroraBadge(label: badge!, onHero: true),
+                      const SizedBox(height: AuroraSpace.xs),
+                    ],
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: v3.typography.headline.copyWith(
+                          color: v3.heroText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: AuroraSpace.sm),
+                trailing!,
+              ],
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          Text(
+            description,
+            style: v3.typography.body.copyWith(color: v3.heroMuted),
+          ),
+          if (meta != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AuroraSpace.sm,
+                vertical: 6,
+              ),
               decoration: BoxDecoration(
-                color: p.actionSoft,
-                borderRadius: BorderRadius.circular(Radii.control),
+                color: v3.heroText.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                border: Border.all(color: v3.heroBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(Space.sm),
-                child: Icon(icon, color: p.actionInk),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.menu_book_rounded, size: 15, color: v3.heroAccent),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      meta!,
+                      style: v3.typography.caption.copyWith(
+                        color: v3.heroText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: Space.md),
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: text.headlineMedium,
-              textScaler: headingScaler(context),
-            ),
-          ),
-          const SizedBox(height: Space.xs),
-          Text(description, style: text.bodyMedium),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Practice: server-graded demonstration questions per chapter, and the learner's history.
+/// Aurora 3.0 Practice Arena: structured hub for chapter drills, timed examinations,
+/// recommended next steps, learning analytics, study planner, flashcards, and notes.
 class PracticeScreen extends ConsumerWidget {
   const PracticeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final p = context.palette;
-    final intro = ArenaIntro(
-      title: l10n.practiceArenaTitle,
-      description: l10n.practiceArenaIntro,
-      icon: Icons.fact_check_outlined,
-    );
-    if (!ref.watch(usesApiProvider)) {
-      // The bundled demonstration has no server to grade answers.
-      return TabPage(
-        title: l10n.practiceTitle,
-        atmospheric: true,
-        children: [
-          const SizedBox(height: Space.md),
-          AuroraReveal(child: intro),
-          EmptyState(
-            icon: Icons.quiz_outlined,
-            title: l10n.practiceEmptyTitle,
-            body: l10n.practiceEmptyBody,
-          ),
-        ],
-      );
-    }
+    final v3 = AuroraV3Theme.of(context);
+    final repository = ref.watch(practiceRepositoryProvider);
+    final outline = ref.watch(currentOutlineProvider);
+    final history = ref.watch(practiceHistoryProvider);
+    final activeBook = outline.asData?.value.book;
+    final recent = history.asData?.value ?? const <AttemptSummary>[];
+    final inProgress = recent
+        .where(
+          (a) =>
+              !a.submitted &&
+              a.chapterTitles.any((title) => title.trim().isNotEmpty),
+        )
+        .toList();
+
     return TabPage(
       title: l10n.practiceTitle,
-      atmospheric: true,
-      aside: [
-        const SizedBox(height: Space.lg),
-        AdhyayCard(
-          onTap: () => context.push(Routes.progress),
-          semanticLabel: l10n.practiceProgressLink,
-          child: Row(
+      children: [
+        ArenaIntro(
+          title: l10n.practiceArenaTitle,
+          description: l10n.practiceArenaIntro,
+          icon: Icons.quiz_rounded,
+          badge: activeBook == null || activeBook.grades.isEmpty
+              ? l10n.practiceWorkspace
+              : l10n.bookMeta(
+                  localDigits(context, activeBook.grades.first),
+                  localDigits(context, activeBook.editionYear),
+                ),
+          meta: activeBook?.title,
+        ),
+        if (repository == null) ...[
+          const SizedBox(height: AuroraSpace.lg),
+          AuroraV3EmptyState(
+            icon: Icons.quiz_outlined,
+            title: l10n.practiceEmptyTitle,
+            message: l10n.practiceEmptyBody,
+          ),
+        ] else ...[
+          const SizedBox(height: AuroraSpace.md),
+          DemoNotice(l10n.practiceDemoNotice),
+          const NextActivityCard(gap: AuroraSpace.md),
+          if (inProgress.isNotEmpty) ...[
+            const SizedBox(height: AuroraSpace.md),
+            _ContinuePracticeSpotlight(attempt: inProgress.first),
+          ],
+          const SizedBox(height: AuroraSpace.lg),
+          const StudyHub(),
+          const SizedBox(height: AuroraSpace.xl),
+          Wrap(
+            spacing: AuroraSpace.sm,
+            runSpacing: AuroraSpace.xs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(Icons.insights_outlined, color: p.actionInk),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.practiceProgressLink, style: text.titleMedium),
-                    Text(
-                      l10n.practiceProgressLinkBody,
-                      style: text.bodyMedium!.copyWith(
-                        color: context.palette.textSecondary,
-                      ),
-                    ),
-                  ],
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.practiceChaptersTitle,
+                  style: v3.typography.titleLarge,
                 ),
               ),
-              const Icon(Icons.chevron_right),
+              AuroraAnimatedButton(
+                label: l10n.practiceProgressLink,
+                icon: Icons.analytics_outlined,
+                style: AuroraAnimatedButtonStyle.secondary,
+                compact: true,
+                onPressed: () => context.push(Routes.progress),
+              ),
             ],
           ),
-        ),
-        const SizedBox(height: Space.lg),
-        Semantics(
-          header: true,
-          child: Text(l10n.practiceHistoryTitle, style: text.titleLarge),
-        ),
-        const SizedBox(height: Space.sm),
-        AsyncValueView(
-          value: ref.watch(practiceHistoryProvider).withoutRetainedData,
-          compact: true,
-          onRetry: () => ref.invalidate(practiceHistoryProvider),
-          data: (items) => items.isEmpty
-              ? Text(l10n.practiceHistoryEmpty, style: text.bodyMedium)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final a in items) AttemptTile(attempt: a)],
-                ),
-        ),
-        const SizedBox(height: Space.xxl),
-      ],
-      children: [
-        const SizedBox(height: Space.md),
-        AuroraReveal(child: intro),
-        const SizedBox(height: Space.md),
-        DemoNotice(l10n.practiceDemoNotice),
-        const NextActivityCard(gap: Space.md),
-        const SizedBox(height: Space.md),
-        const StudyHub(),
-        const SizedBox(height: Space.xl),
-        Semantics(
-          header: true,
-          child: Text(l10n.practiceChaptersTitle, style: text.titleLarge),
-        ),
-        const SizedBox(height: Space.sm),
-        AsyncValueView(
-          value: ref.watch(currentOutlineProvider),
-          onRetry: () => retryCatalogue(ref),
-          error: catalogueProblem,
-          data: (o) => o.book.offlineSince != null
-              ? ErrorState(
-                  message: describeError(
-                    l10n,
-                    const ApiException(ApiErrorCode.network),
-                  ),
-                  onRetry: () => retryCatalogue(ref),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Space.sm),
-                      child: Text(
-                        o.book.title,
-                        style: text.bodyMedium?.copyWith(
-                          color: p.textSecondary,
-                        ),
-                      ),
-                    ),
-                    for (final (index, (chapter, _)) in o.chapters.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.md),
-                        child: _ChapterPractice(
-                          key: ValueKey((
-                            o.book.id,
-                            o.book.revisionId,
-                            chapter.id,
-                          )),
-                          book: o.book,
+          const SizedBox(height: AuroraSpace.sm),
+          AsyncValueView(
+            value: outline,
+            error: catalogueProblem,
+            onRetry: () => ref.invalidate(currentOutlineProvider),
+            data: (data) => data.chapters.isEmpty
+                ? AuroraV3EmptyState(
+                    icon: Icons.menu_book_outlined,
+                    title: l10n.practiceEmptyTitle,
+                    message: l10n.practiceNoQuestions,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, (chapter, _))
+                          in data.chapters.indexed) ...[
+                        if (i > 0) const SizedBox(height: AuroraSpace.sm),
+                        _ChapterPractice(
+                          key: ValueKey(
+                            '${data.book.revisionId}:${chapter.id}',
+                          ),
+                          book: data.book,
                           chapter: chapter,
-                          first: index == 0,
+                          index: i + 1,
                         ),
-                      ),
-                  ],
-                ),
-        ),
+                      ],
+                    ],
+                  ),
+          ),
+          const SizedBox(height: AuroraSpace.xl),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.practiceHistoryTitle,
+              style: v3.typography.titleLarge,
+            ),
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          AsyncValueView(
+            value: history,
+            onRetry: () => ref.invalidate(practiceHistoryProvider),
+            data: (items) => items.isEmpty
+                ? AuroraV3EmptyState(
+                    icon: Icons.history_rounded,
+                    title: l10n.practiceHistoryTitle,
+                    message: l10n.practiceHistoryEmpty,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0) const SizedBox(height: AuroraSpace.xs),
+                        AttemptTile(attempt: items[i]),
+                      ],
+                    ],
+                  ),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _ContinuePracticeSpotlight extends StatelessWidget {
+  const _ContinuePracticeSpotlight({required this.attempt});
+
+  final AttemptSummary attempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final title = attempt.chapterTitles
+        .where((t) => t.trim().isNotEmpty)
+        .join(', ');
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.tinted,
+      tone: v3.warning,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      onTap: () =>
+          context.push(Routes.attempt(attempt.assessmentId, attempt.id)),
+      semanticLabel: '$title, ${l10n.practiceContinue}',
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: v3.surface,
+              borderRadius: BorderRadius.circular(AuroraRadius.sm),
+              border: Border.all(color: v3.warning.border),
+            ),
+            child: Icon(
+              Icons.play_arrow_rounded,
+              color: v3.warning.foreground,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: AuroraSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AuroraBadge(
+                  label: l10n.practiceInProgress,
+                  icon: Icons.pending_actions_rounded,
+                  tone: v3.warning,
+                ),
+                const SizedBox(height: 4),
+                Text(title, style: v3.typography.titleSmall),
+                Text(
+                  '${l10n.practiceQuestionCount(localDigits(context, attempt.total))} · ${l10n.practiceContinue}',
+                  style: v3.typography.caption,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AuroraSpace.xs),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: v3.warning.foreground,
+            size: AuroraIconSize.md,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -285,6 +421,7 @@ class AttemptTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
     final a = attempt;
     final available = a.chapterTitles.any((title) => title.trim().isNotEmpty);
     final status = a.submitted && a.correct != null
@@ -295,55 +432,108 @@ class AttemptTile extends StatelessWidget {
         : a.submitted
         ? l10n.practiceScoreUnavailable
         : l10n.practiceInProgress;
-    return Card(
-      color: context.palette.surface,
-      child: ListTile(
-        minTileHeight: 48,
-        leading: Icon(
-          a.submitted ? Icons.check_circle_outline : Icons.pending_outlined,
-        ),
-        title: Text(
-          available
-              ? a.chapterTitles.where((t) => t.trim().isNotEmpty).join(', ')
-              : l10n.practiceHistoryGeneric,
-        ),
-        subtitle: Text(
-          [
-            '$status · ${practiceDate(context, a.submittedAt ?? a.createdAt)}',
-            l10n.practiceQuestionCount(localDigits(context, a.total)),
-            if (available)
-              a.submitted ? l10n.practiceReviewAction : l10n.practiceContinue
-            else
-              l10n.practiceHistoryUnavailable,
-          ].join('\n'),
-        ),
-        trailing: available && !auroraLargeText(context)
-            ? const Icon(Icons.chevron_right)
-            : null,
-        onTap: !available
-            ? null
-            : () => context.push(
-                a.submitted
-                    ? Routes.practiceResult(a.assessmentId, a.id)
-                    : Routes.attempt(a.assessmentId, a.id),
+    final fraction = (a.submitted && a.correct != null && a.total > 0)
+        ? a.correct! / a.total
+        : null;
+    final tone = !a.submitted
+        ? v3.warning
+        : fraction == null
+        ? v3.learningProgress
+        : fraction >= 0.7
+        ? v3.correct
+        : fraction >= 0.5
+        ? v3.warning
+        : v3.mistake;
+    final title = available
+        ? a.chapterTitles.where((t) => t.trim().isNotEmpty).join(', ')
+        : l10n.practiceHistoryGeneric;
+    final subtitleLines = [
+      '$status · ${practiceDate(context, a.submittedAt ?? a.createdAt)}',
+      l10n.practiceQuestionCount(localDigits(context, a.total)),
+      if (available)
+        a.submitted ? l10n.practiceReviewAction : l10n.practiceContinue
+      else
+        l10n.practiceHistoryUnavailable,
+    ];
+
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.outlined,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      radius: AuroraRadius.md,
+      onTap: !available
+          ? null
+          : () => context.push(
+              a.submitted
+                  ? Routes.practiceResult(a.assessmentId, a.id)
+                  : Routes.attempt(a.assessmentId, a.id),
+            ),
+      semanticLabel: '$title. ${subtitleLines.join('. ')}',
+      child: Row(
+        children: [
+          if (fraction != null)
+            AuroraV3ProgressRing(
+              value: fraction,
+              label: status,
+              centerLabel: '${localDigits(context, (fraction * 100).round())}%',
+              size: 46,
+              strokeWidth: 4.5,
+              tone: tone,
+            )
+          else
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: tone.surface,
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                border: Border.all(color: tone.border),
               ),
+              child: Icon(
+                a.submitted
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.pending_outlined,
+                color: tone.foreground,
+                size: 20,
+              ),
+            ),
+          const SizedBox(width: AuroraSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: v3.typography.titleSmall),
+                const SizedBox(height: 2),
+                Text(subtitleLines.join('\n'), style: v3.typography.caption),
+              ],
+            ),
+          ),
+          if (available && !auroraLargeText(context)) ...[
+            const SizedBox(width: AuroraSpace.xs),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: v3.textSecondary,
+              size: AuroraIconSize.md,
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-/// Starts a new set for one chapter: the server picks the questions and keeps the key.
+/// Starts a new practice set or timed examination for one chapter:
+/// the server selects questions and keeps the answer key.
 class _ChapterPractice extends ConsumerStatefulWidget {
   const _ChapterPractice({
     super.key,
     required this.book,
     required this.chapter,
-    required this.first,
+    required this.index,
   });
 
   final Book book;
   final Chapter chapter;
-  final bool first;
+  final int index;
 
   @override
   ConsumerState<_ChapterPractice> createState() => _ChapterPracticeState();
@@ -351,6 +541,7 @@ class _ChapterPractice extends ConsumerStatefulWidget {
 
 class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
   bool _busy = false;
+  bool _showExamOverview = false;
   Object? _error;
 
   // One key per tap, kept across a retry of that tap's request.
@@ -389,8 +580,6 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
       }
       final attempt = await repository.start(set.id, _attemptKey!);
       _setKey = _attemptKey = null;
-      // Not awaited: the attempt route is later replaced by its result, so its future
-      // may never complete and the button would stay busy.
       if (mounted) {
         ref.invalidate(practiceHistoryProvider);
         context.push(Routes.attempt(set.id, attempt)).ignore();
@@ -405,78 +594,186 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final error = _error;
-    return AdhyayCard(
-      emphasis: widget.first,
-      padding: const EdgeInsets.all(Space.lg),
+    final v3 = AuroraV3Theme.of(context);
+    final examMins = localDigits(context, PracticeRepository.examMinutes);
+
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.elevated,
+      padding: const EdgeInsets.all(AuroraSpace.lg),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.chapterLabel(localDigits(context, widget.chapter.order + 1)),
-            style: text.labelLarge?.copyWith(color: context.palette.actionInk),
-          ),
-          Text(widget.chapter.title, style: text.titleMedium),
-          if (error != null) ...[
-            const SizedBox(height: Space.sm),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error is ApiException && error.code == ApiErrorCode.notFound
-                    ? (_selection == 'random'
-                          ? l10n.practiceNoQuestions
-                          : l10n.practiceNothingToReview)
-                    : describeError(l10n, error),
-                style: text.bodyMedium!.copyWith(color: context.palette.danger),
-              ),
-            ),
-          ],
-          const SizedBox(height: Space.md),
-          FilledButton.icon(
-            onPressed: _busy ? null : _start,
-            icon: _busy
-                ? SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      value: auroraLoadingValue(context),
-                    ),
-                  )
-                : const Icon(Icons.play_arrow),
-            label: Text(error == null ? l10n.practiceStart : l10n.retry),
-          ),
-          const SizedBox(height: Space.sm),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _start(exam: true),
-            icon: const Icon(Icons.timer_outlined),
-            label: Text(
-              l10n.practiceStartExam(
-                localDigits(context, PracticeRepository.examMinutes),
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.xs),
-          Wrap(
-            spacing: Space.xs,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextButton.icon(
-                onPressed: _busy ? null : () => _start(selection: 'adaptive'),
-                icon: const Icon(Icons.auto_awesome_outlined),
-                label: Text(l10n.practiceAdaptive),
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: v3.learningProgress.surface,
+                  borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                  border: Border.all(color: v3.learningProgress.border),
+                ),
+                child: Text(
+                  localDigits(context, widget.index),
+                  style: v3.typography.labelLarge.copyWith(
+                    color: v3.learningProgress.foreground,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
-              TextButton.icon(
-                onPressed: _busy ? null : () => _start(selection: 'weak'),
-                icon: const Icon(Icons.trending_up),
-                label: Text(l10n.practiceWeak),
+              const SizedBox(width: AuroraSpace.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.chapter.title, style: v3.typography.title),
+                    const SizedBox(height: 2),
+                    Text(widget.book.title, style: v3.typography.caption),
+                  ],
+                ),
               ),
-              TextButton.icon(
-                onPressed: _busy ? null : () => _start(selection: 'mistakes'),
-                icon: const Icon(Icons.replay),
-                label: Text(l10n.practiceMistakes),
+              IconButton(
+                tooltip: l10n.practiceStartExam(examMins),
+                onPressed: () {
+                  AuroraHaptics.trigger(AuroraHapticKind.selection);
+                  setState(() => _showExamOverview = !_showExamOverview);
+                },
+                icon: Icon(
+                  _showExamOverview
+                      ? Icons.expand_less_rounded
+                      : Icons.timer_outlined,
+                  color: _showExamOverview
+                      ? v3.warning.foreground
+                      : v3.textSecondary,
+                ),
               ),
             ],
           ),
+          const SizedBox(height: AuroraSpace.md),
+          Wrap(
+            spacing: AuroraSpace.sm,
+            runSpacing: AuroraSpace.sm,
+            children: [
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _start(),
+                icon: _busy && !_exam && _selection == 'random'
+                    ? SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          value: auroraLoadingValue(context),
+                        ),
+                      )
+                    : const Icon(Icons.play_arrow_rounded, size: 20),
+                label: Text(l10n.practiceStart),
+              ),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _start(exam: true),
+                icon: const Icon(Icons.timer_outlined, size: 18),
+                label: Text(l10n.practiceStartExam(examMins)),
+              ),
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xs,
+            children: [
+              ActionChip(
+                avatar: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 16,
+                  color: v3.aiContent.foreground,
+                ),
+                label: Text(l10n.practiceAdaptive),
+                onPressed: _busy ? null : () => _start(selection: 'adaptive'),
+              ),
+              ActionChip(
+                avatar: Icon(
+                  Icons.track_changes_rounded,
+                  size: 16,
+                  color: v3.warning.foreground,
+                ),
+                label: Text(l10n.practiceWeak),
+                onPressed: _busy ? null : () => _start(selection: 'weak'),
+              ),
+              ActionChip(
+                avatar: Icon(
+                  Icons.history_edu_rounded,
+                  size: 16,
+                  color: v3.mistake.foreground,
+                ),
+                label: Text(l10n.practiceMistakes),
+                onPressed: _busy ? null : () => _start(selection: 'mistakes'),
+              ),
+            ],
+          ),
+          if (_showExamOverview) ...[
+            const SizedBox(height: AuroraSpace.md),
+            AuroraLearningCard(
+              variant: AuroraCardVariant.tinted,
+              tone: v3.warning,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              radius: AuroraRadius.md,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: AuroraSpace.xs,
+                    runSpacing: AuroraSpace.xs,
+                    children: [
+                      AuroraBadge(
+                        label: l10n.insightsExam,
+                        icon: Icons.timer_rounded,
+                        tone: v3.warning,
+                      ),
+                      AuroraBadge(
+                        label: l10n.minutes(examMins),
+                        icon: Icons.schedule_rounded,
+                        tone: v3.learningProgress,
+                      ),
+                      AuroraBadge(
+                        label: l10n.practiceQuestionCount(
+                          localDigits(context, 10),
+                        ),
+                        icon: Icons.format_list_numbered_rounded,
+                        tone: v3.verifiedEvidence,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AuroraSpace.xs),
+                  Text(
+                    l10n.practiceResultNote,
+                    style: v3.typography.bodySmall.copyWith(
+                      color: v3.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AuroraSpace.xs),
+                  Text(
+                    l10n.practiceReviewUnanswered,
+                    style: v3.typography.caption,
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            AuroraV3ErrorState(
+              title: l10n.errorTitle,
+              message:
+                  _error is ApiException &&
+                      (_error! as ApiException).code == ApiErrorCode.notFound
+                  ? (_selection == 'mistakes'
+                        ? l10n.practiceNothingToReview
+                        : l10n.practiceNoQuestions)
+                  : describeError(l10n, _error!),
+              retryLabel: l10n.retry,
+              onRetry: () => _start(exam: _exam, selection: _selection),
+            ),
+          ],
         ],
       ),
     );

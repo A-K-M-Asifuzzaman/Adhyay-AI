@@ -5,21 +5,21 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/api/idempotency.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/source_credit.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../design/aurora/aurora_motion.dart';
+import '../../../design/aurora/aurora_v3_components.dart';
+import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
-import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/evidence_plate.dart';
-import '../../../shared/widgets/jamdani.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
-import '../../../core/api/idempotency.dart';
-import '../../../core/navigation/routes.dart';
 
 /// The server's grading of one attempt, with each answer's explanation and source page.
 class ResultScreen extends ConsumerWidget {
@@ -100,20 +100,24 @@ class _Result extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final v3 = AuroraV3Theme.of(context);
     final questions = {for (final q in set.questions) q.id: q};
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ScoreSummary(result: result),
-        const SizedBox(height: Space.md),
+        _ScoreSummary(result: result, isExam: set.timeLimitSeconds != null),
+        const SizedBox(height: AuroraSpace.md),
         DemoNotice(l10n.practiceDemoNotice),
-        const SizedBox(height: Space.lg),
+        const SizedBox(height: AuroraSpace.xl),
         Semantics(
           header: true,
-          child: Text(l10n.practiceOutcomeSummary, style: text.titleLarge),
+          child: Text(
+            l10n.practiceOutcomeSummary,
+            style: v3.typography.titleLarge,
+          ),
         ),
-        const SizedBox(height: Space.sm),
+        const SizedBox(height: AuroraSpace.sm),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns =
@@ -121,10 +125,11 @@ class _Result extends StatelessWidget {
                 ? 2
                 : 1;
             final width =
-                (constraints.maxWidth - Space.md * (columns - 1)) / columns;
+                (constraints.maxWidth - AuroraSpace.md * (columns - 1)) /
+                columns;
             return Wrap(
-              spacing: Space.md,
-              runSpacing: Space.md,
+              spacing: AuroraSpace.md,
+              runSpacing: AuroraSpace.md,
               children: [
                 for (final (i, item) in result.items.indexed)
                   if (questions[item.questionId] case final q?)
@@ -132,8 +137,8 @@ class _Result extends StatelessWidget {
                       width: width,
                       child: _Item(
                         number: i + 1,
-                        item: item,
                         question: q,
+                        item: item,
                         set: set,
                         attemptId: result.attemptId,
                       ),
@@ -142,230 +147,134 @@ class _Result extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: Space.md),
-        _Again(key: ValueKey(result.attemptId), assessmentId: assessmentId),
-        const SizedBox(height: Space.sm),
-        OutlinedButton(
-          onPressed: () => context.go(Routes.practice),
-          child: Text(l10n.practiceBack),
-        ),
+        const SizedBox(height: AuroraSpace.xl),
+        _Again(assessmentId: assessmentId),
       ],
     );
   }
 }
 
 class _ScoreSummary extends StatelessWidget {
-  const _ScoreSummary({required this.result});
+  const _ScoreSummary({required this.result, required this.isExam});
 
   final PracticeResult result;
+  final bool isExam;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final p = context.palette;
+    final v3 = AuroraV3Theme.of(context);
     final fraction = result.fraction;
-    final score = fraction == null
+    final unanswered = result.items.where((i) {
+      final hasOption = i.selected != null && i.selected!.isNotEmpty;
+      final hasTyped = i.given != null && i.given!.trim().isNotEmpty;
+      return !hasOption && !hasTyped;
+    }).length;
+    final incorrect = (result.total - result.correct - unanswered).clamp(
+      0,
+      result.total,
+    );
+    final ringTone = fraction == null
+        ? v3.learningProgress
+        : fraction >= 0.7
+        ? v3.correct
+        : fraction >= 0.45
+        ? v3.warning
+        : v3.mistake;
+    final pctLabel = fraction == null
+        ? null
+        : '${localDigits(context, (fraction * 100).round())}%';
+    final scoreHeadline = fraction == null
         ? l10n.practiceScoreUnavailable
         : l10n.practiceScore(
             localDigits(context, result.correct),
             localDigits(context, result.total),
           );
-    final label = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            score,
-            style: text.headlineMedium?.copyWith(color: p.onHero),
-            textScaler: headingScaler(context),
-          ),
-        ),
-        const SizedBox(height: Space.sm),
-        Text(
-          l10n.practiceResultNote,
-          style: text.bodyMedium?.copyWith(color: p.onHero),
-        ),
-        if (fraction != null) ...[
-          const SizedBox(height: Space.md),
-          Wrap(
-            spacing: Space.md,
-            runSpacing: Space.xs,
-            children: [
-              Text(
-                '${l10n.practiceCorrect} · ${localDigits(context, result.correct)}',
-                style: text.labelLarge?.copyWith(color: p.onHero),
-              ),
-              Text(
-                '${l10n.practiceIncorrect} · ${localDigits(context, result.total - result.correct)}',
-                style: text.labelLarge?.copyWith(color: p.onHero),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-    final duration = AuroraMotion.progress.duration(context);
-    Widget ring(double value) => TweenAnimationBuilder<double>(
-      tween: Tween(begin: duration == Duration.zero ? value : 0, end: value),
-      duration: duration,
-      curve: AuroraMotion.progress.curve(context),
-      builder: (context, progress, _) => SizedBox.square(
-        dimension: 82,
-        child: CircularProgressIndicator(
-          value: progress,
-          color: p.accent,
-          backgroundColor: p.onHero.withValues(alpha: .2),
-          strokeWidth: 6,
-        ),
-      ),
-    );
-    final graphic = fraction == null
-        ? null
-        : Stack(
-            alignment: Alignment.center,
-            children: [
-              ExcludeSemantics(child: ring(fraction)),
-              Text(
-                '${localDigits(context, (fraction * 100).round())}%',
-                style: text.titleMedium?.copyWith(color: p.onHero),
-              ),
-            ],
-          );
-    return HeroPanel(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (graphic == null) return label;
-          if (constraints.maxWidth < 420 || auroraLargeText(context)) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                graphic,
-                const SizedBox(height: Space.md),
-                label,
-              ],
-            );
-          }
-          return Row(
-            children: [
-              graphic,
-              const SizedBox(width: Space.xl),
-              Expanded(child: label),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
 
-class _Item extends StatelessWidget {
-  const _Item({
-    required this.number,
-    required this.item,
-    required this.question,
-    required this.set,
-    required this.attemptId,
-  });
-
-  final int number;
-  final GradedItem item;
-  final PracticeQuestion question;
-  final PracticeSet set;
-  final String attemptId;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final p = context.palette;
-    String option(String? id) =>
-        question.options.where((o) => o.id == id).firstOrNull?.text ?? '';
-    final answered = const {'mcq', 'true_false'}.contains(item.kind)
-        ? (item.selected == null ? null : option(item.selected))
-        : item.given;
-    final showEvidence = item.citations.every(
-      (citation) =>
-          evidenceCredit(citation, null) != Credit.unavailable &&
-          citation.bookId == set.bookId &&
-          citation.revisionId == set.revisionId,
-    );
-    return AdhyayCard(
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.hero,
+      padding: const EdgeInsets.all(AuroraSpace.xl),
+      radius: AuroraRadius.xl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(
-                item.correct ? Icons.check_circle : Icons.cancel,
-                color: item.correct ? p.success : p.danger,
-              ),
-              const SizedBox(width: Space.sm),
+              // Zero-question results must render no score ring or CircularProgressIndicator.
+              if (fraction != null) ...[
+                AuroraV3ProgressRing(
+                  value: fraction,
+                  label: scoreHeadline,
+                  centerLabel: pctLabel,
+                  size: 76,
+                  strokeWidth: 7,
+                  tone: ringTone,
+                  onHero: true,
+                ),
+                const SizedBox(width: AuroraSpace.lg),
+              ],
               Expanded(
-                child: Text(
-                  l10n.practiceQuestionLabel(localDigits(context, number)),
-                  style: text.labelLarge,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            item.correct ? l10n.practiceCorrect : l10n.practiceIncorrect,
-            style: text.labelLarge?.copyWith(
-              color: item.correct ? p.success : p.danger,
-            ),
-          ),
-          const SizedBox(height: Space.xs),
-          Text(question.prompt, style: text.titleMedium),
-          const SizedBox(height: Space.sm),
-          Text(
-            answered == null
-                ? l10n.practiceNotAnswered
-                : l10n.practiceYourAnswer(answered),
-            style: text.bodyMedium,
-          ),
-          if (!item.correct)
-            Text(
-              l10n.practiceCorrectAnswer(
-                const {'mcq', 'true_false'}.contains(item.kind)
-                    ? option(item.correctOption)
-                    : item.expected ?? '',
-              ),
-              style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
-            ),
-          const SizedBox(height: Space.sm),
-          if (!showEvidence)
-            const SourceUnavailable()
-          else ...[
-            Text(l10n.practiceExplanation, style: text.labelLarge),
-            Text(item.rationale, style: readingStyle(p)),
-            if (item.citations.isNotEmpty) ...[
-              const SizedBox(height: Space.md),
-              Text(l10n.practiceEvidenceTitle, style: text.labelLarge),
-            ],
-            for (final (index, citation) in item.citations.indexed)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.sm),
-                child: EvidencePlate(
-                  number: index + 1,
-                  citation: citation,
-                  onOpen: () => context.push(
-                    Routes.practiceSource(citation.id, attemptId: attemptId),
-                  ),
-                  openLabel: switch (citation.printedPageLabel ??
-                      (citation.pdfPageIndex == null
-                          ? null
-                          : citation.pdfPageIndex! + 1)) {
-                    final page? => l10n.practiceSource(
-                      localDigits(context, page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AuroraBadge(
+                      label: isExam ? l10n.insightsExam : l10n.insightsPractice,
+                      icon: isExam
+                          ? Icons.timer_rounded
+                          : Icons.fact_check_rounded,
+                      onHero: true,
                     ),
-                    _ => null,
-                  },
+                    const SizedBox(height: AuroraSpace.xs),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        scoreHeadline,
+                        style: v3.typography.headline.copyWith(
+                          color: v3.heroText,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          Text(
+            l10n.practiceResultNote,
+            style: v3.typography.body.copyWith(color: v3.heroMuted),
+          ),
+          if (fraction != null) ...[
+            const SizedBox(height: AuroraSpace.md),
+            Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              children: [
+                AuroraBreakdownPill(
+                  icon: Icons.check_circle_rounded,
+                  label:
+                      '${l10n.practiceCorrect} · ${localDigits(context, result.correct)}',
+                  tone: v3.correct,
+                  onHero: true,
+                ),
+                AuroraBreakdownPill(
+                  icon: Icons.cancel_rounded,
+                  label:
+                      '${l10n.practiceIncorrect} · ${localDigits(context, incorrect)}',
+                  tone: v3.mistake,
+                  onHero: true,
+                ),
+                if (unanswered > 0)
+                  AuroraBreakdownPill(
+                    icon: Icons.remove_circle_outline_rounded,
+                    label:
+                        '${l10n.practiceUnanswered} · ${localDigits(context, unanswered)}',
+                    tone: v3.warning,
+                    onHero: true,
+                  ),
+              ],
+            ),
           ],
         ],
       ),
@@ -373,9 +282,187 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// A new attempt on the same questions.
+class _Item extends ConsumerWidget {
+  const _Item({
+    required this.number,
+    required this.question,
+    required this.item,
+    required this.set,
+    required this.attemptId,
+  });
+
+  final int number;
+  final PracticeQuestion question;
+  final GradedItem item;
+  final PracticeSet set;
+  final String attemptId;
+
+  String? _optionText(String? id) {
+    if (id == null) return null;
+    for (final o in question.options) {
+      if (o.id == id) return o.text;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final chosen = question.typed
+        ? (item.given?.trim().isEmpty ?? true ? null : item.given!.trim())
+        : _optionText(item.selected);
+    final expected = question.typed
+        ? item.expected
+        : _optionText(item.correctOption);
+    final unanswered = chosen == null;
+    final tone = item.correct
+        ? v3.correct
+        : unanswered
+        ? v3.warning
+        : v3.mistake;
+    final statusIcon = item.correct
+        ? Icons.check_circle_rounded
+        : unanswered
+        ? Icons.help_outline_rounded
+        : Icons.cancel_rounded;
+    final statusText = item.correct
+        ? l10n.practiceCorrect
+        : l10n.practiceIncorrect;
+
+    final showEvidence = item.citations.every(
+      (citation) =>
+          evidenceCredit(citation, null) != Credit.unavailable &&
+          citation.bookId == set.bookId &&
+          citation.revisionId == set.revisionId,
+    );
+
+    return AuroraLearningCard(
+      variant: AuroraCardVariant.elevated,
+      padding: EdgeInsets.zero,
+      radius: AuroraRadius.lg,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: tone.accent, width: 4)),
+        ),
+        padding: const EdgeInsets.all(AuroraSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l10n.practiceQuestionLabel(localDigits(context, number)),
+                  style: v3.typography.titleSmall,
+                ),
+                AuroraBadge(label: statusText, icon: statusIcon, tone: tone),
+              ],
+            ),
+            const SizedBox(height: AuroraSpace.sm),
+            SelectionArea(
+              child: Text(
+                question.prompt,
+                style: v3.typography.title.copyWith(height: 1.38),
+              ),
+            ),
+            const SizedBox(height: AuroraSpace.md),
+            Container(
+              padding: const EdgeInsets.all(AuroraSpace.sm),
+              decoration: BoxDecoration(
+                color: tone.surface.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(AuroraRadius.sm),
+                border: Border.all(color: tone.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    chosen == null
+                        ? l10n.practiceNotAnswered
+                        : l10n.practiceYourAnswer(chosen),
+                    style: v3.typography.body.copyWith(
+                      color: v3.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (!item.correct && expected != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.practiceCorrectAnswer(expected),
+                      style: v3.typography.body.copyWith(
+                        color: v3.correct.foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AuroraSpace.md),
+            if (!showEvidence)
+              const SourceUnavailable()
+            else ...[
+              if (item.rationale.trim().isNotEmpty) ...[
+                Text(
+                  l10n.practiceExplanation,
+                  style: v3.typography.labelLarge.copyWith(
+                    color: v3.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SelectionArea(
+                  child: Text(
+                    item.rationale,
+                    style: readingStyle(context.palette),
+                  ),
+                ),
+              ],
+              if (item.citations.isNotEmpty) ...[
+                const SizedBox(height: AuroraSpace.md),
+                Divider(color: v3.divider, height: 1),
+                const SizedBox(height: AuroraSpace.sm),
+                Text(
+                  l10n.practiceEvidenceTitle,
+                  style: v3.typography.labelLarge.copyWith(
+                    color: v3.verifiedEvidence.foreground,
+                  ),
+                ),
+                const SizedBox(height: AuroraSpace.xs),
+                for (final (ci, citation) in item.citations.indexed) ...[
+                  if (ci > 0) const SizedBox(height: AuroraSpace.xs),
+                  EvidencePlate(
+                    number: ci + 1,
+                    citation: citation,
+                    onOpen: () => context.push(
+                      Routes.practiceSource(citation.id, attemptId: attemptId),
+                    ),
+                    openLabel: switch (citation.printedPageLabel ??
+                        (citation.pdfPageIndex == null
+                            ? null
+                            : localDigits(
+                                context,
+                                citation.pdfPageIndex! + 1,
+                              ))) {
+                      final page? => l10n.practiceSource(page),
+                      null => null,
+                    },
+                  ),
+                ],
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Again extends ConsumerStatefulWidget {
-  const _Again({super.key, required this.assessmentId});
+  const _Again({required this.assessmentId});
 
   final String assessmentId;
 
@@ -386,18 +473,19 @@ class _Again extends ConsumerStatefulWidget {
 class _AgainState extends ConsumerState<_Again> {
   bool _busy = false;
   Object? _error;
-  String? _key;
+  String? _attemptKey;
 
-  Future<void> _go() async {
+  Future<void> _retry() async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || _busy) return;
-    _key ??= newIdempotencyKey('attempt');
+    _attemptKey ??= newIdempotencyKey('attempt');
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final attempt = await repository.start(widget.assessmentId, _key!);
+      final attempt = await repository.start(widget.assessmentId, _attemptKey!);
+      _attemptKey = null;
       if (mounted) {
         ref.invalidate(practiceHistoryProvider);
         context.pushReplacement(Routes.attempt(widget.assessmentId, attempt));
@@ -415,18 +503,39 @@ class _AgainState extends ConsumerState<_Again> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_error case final error?)
-          Text(
-            describeError(l10n, error),
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium!.copyWith(color: context.palette.danger),
-          ),
-        FilledButton.icon(
-          onPressed: _busy ? null : _go,
-          icon: const Icon(Icons.replay),
-          label: Text(l10n.practiceAgain),
+        Wrap(
+          spacing: AuroraSpace.sm,
+          runSpacing: AuroraSpace.sm,
+          children: [
+            FilledButton.icon(
+              onPressed: _busy ? null : _retry,
+              icon: _busy
+                  ? SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        value: auroraLoadingValue(context),
+                      ),
+                    )
+                  : const Icon(Icons.replay_rounded, size: 18),
+              label: Text(l10n.practiceAgain),
+            ),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => context.go(Routes.practice),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: Text(l10n.practiceBack),
+            ),
+          ],
         ),
+        if (_error != null) ...[
+          const SizedBox(height: AuroraSpace.md),
+          AuroraV3ErrorState(
+            title: l10n.errorTitle,
+            message: describeError(l10n, _error!),
+            retryLabel: l10n.retry,
+            onRetry: _retry,
+          ),
+        ],
       ],
     );
   }
