@@ -197,7 +197,7 @@ def text_steps(answer, language, topics):
     return [item("step", s, [cid]) for cid, _, ss in _sources(answer)[:1] for s in ss[:6]]
 
 
-def guide_me(answer, language, topics, level: int = 2):
+def guide_me(answer, language, topics, level: int = 2, reveal: bool = False):
     """Progressive hints, never the answer first: the first turn gives the page and a guiding
     question; "another hint" adds a fill-in-the-blank sentence; "show the answer" (or a level
     past the last hint) adds the sentence itself."""
@@ -216,7 +216,7 @@ def guide_me(answer, language, topics, level: int = 2):
                               "hint_cloze"))  # fmt: skip
             answer_sentence = s
             break
-    if level <= len(hints):
+    if not reveal:  # never the answer unless asked for it, however few hints the page allows
         return hints[:level]
     return hints + [item("support", answer_sentence or defining[0], [cid])]
 
@@ -306,18 +306,20 @@ def answering(question: str, prior) -> bool:
     return any(i.template == "question" for i in asked) and (intent(question) or ("",))[0] != "test"
 
 
-def hint_level(question: str, prior) -> int:
-    """How many Guide Me hints to give: two at first, one more per "hint" follow-up, and
-    everything (with the answer) on "show the answer"."""
+def hint_level(question: str, prior) -> tuple[int, bool]:
+    """(how many Guide Me hints, whether to reveal the answer): two hints at first, one more
+    per "hint" follow-up, and the answer only on "show the answer" or once a "hint"
+    follow-up finds no hint left."""
     from services.api.followups import intent
 
     asked = intent(question)
     if asked and asked[0] == "reveal":
-        return 99
+        return 99, True
     study = getattr(prior, "study", None)
     if study is not None and study.mode == "guide_me" and asked and asked[0] == "hint":
-        return sum(i.kind == "hint" for i in study.items) + 1
-    return 2
+        given = sum(i.kind == "hint" for i in study.items)
+        return given + 1, False
+    return 2, False
 
 
 def study(mode, answer: Answer, question: str, language: str, topics=(), *,
@@ -347,7 +349,19 @@ def study(mode, answer: Answer, question: str, language: str, topics=(), *,
         # A follow-up ("another hint") keeps the term the previous hints were about.
         earlier = getattr(getattr(prior, "study", None), "items", None) or []
         topics = (*topics, *(_slot(i) for i in earlier if i.template == "hint_term"))
-        items = guide_me(answer, language, topics, hint_level(question, prior))
+        level, reveal = hint_level(question, prior)
+        items = guide_me(answer, language, topics, level, reveal)
+        if (
+            prior is not None
+            and not reveal
+            and items
+            and len(items)
+            <= sum(
+                i.kind == "hint"
+                for i in getattr(getattr(prior, "study", None), "items", None) or []
+            )
+        ):
+            items = guide_me(answer, language, topics, level, True)  # hints used up: answer
     elif mode == "correct_understanding":
         items = correct_understanding(answer, language, topics, question, misconception)
     else:

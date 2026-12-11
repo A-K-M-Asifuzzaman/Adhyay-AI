@@ -211,6 +211,10 @@ async def statement_contradicted(retriever, statement: str, retrieved) -> bool:
     from services.api.modes import SELF
     from services.api.multilingual_rag import negated
 
+    from services.api.query_parts import QWORD
+
+    if statement.strip().endswith(("?", "?")) or QWORD.search(" " + statement):
+        return False  # a question, not a statement: its premise was checked by the retriever
     claim = SELF.sub("", statement).strip(" ?।")
     text = [e.page.original_text[e.block.span_start : e.block.span_end] for e in retrieved]
     if assess(claim, text).verdict == Verdict.CONTRADICTED:

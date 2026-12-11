@@ -58,3 +58,32 @@ def test_negated_and_possibility_premises_are_never_left_to_the_model(question):
     _AlwaysContradicts.calls = 0
     flagged = asyncio.run(r.misconception(page, question))
     assert _AlwaysContradicts.calls == 0 and flagged in (False, True)
+
+
+def test_guide_me_never_reveals_on_the_first_turn_even_with_one_hint():
+    from services.api import modes
+    from services.api.tests.test_r02_modes import _answer
+
+    # A passage with no recognisable term yields only the page hint.
+    first = modes.study("guide_me", _answer(), "Tell me", "en")
+    assert [i.template for i in first.study.items] == ["hint_page"]
+    assert first.study.reveal == "on_request"
+    more = modes.study("guide_me", _answer(), "another hint", "en", prior=first)
+    assert more.study.items[-1].kind == "support" and more.study.reveal == "immediate"
+
+
+def test_a_question_is_not_judged_as_a_statement():
+    from services.api.tutor import statement_contradicted
+
+    class Retriever:
+        entailment = _AlwaysContradicts()
+        gate = SimpleNamespace(contradiction=0.5)
+
+    e = SimpleNamespace(
+        page=SimpleNamespace(original_text="The cochlea is coiled."),
+        block=SimpleNamespace(span_start=0, span_end=22),
+    )
+    _AlwaysContradicts.calls = 0
+    assert asyncio.run(statement_contradicted(Retriever(), "What is the cochlea?", [e])) is False
+    assert _AlwaysContradicts.calls == 0
+    assert asyncio.run(statement_contradicted(Retriever(), "I think the cochlea is flat.", [e]))
