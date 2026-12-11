@@ -1,0 +1,49 @@
+{"id":"h01","lang":"en","category":"negation","evidence":["Plants release oxygen during photosynthesis."],"claim":"Plants do not release oxygen during photosynthesis.","label":"contradicted"}
+{"id":"h02","lang":"en","category":"negation","evidence":["Iron rusts when it is exposed to moist air."],"claim":"Iron never rusts when exposed to moist air.","label":"contradicted"}
+{"id":"h03","lang":"en","category":"reversal","evidence":["The Moon reflects light from the Sun."],"claim":"The Sun reflects light from the Moon.","label":"contradicted"}
+{"id":"h04","lang":"en","category":"quantity","evidence":["A healthy adult heart beats about 72 times per minute at rest."],"claim":"A healthy adult heart beats about 92 times per minute at rest.","label":"contradicted"}
+{"id":"h05","lang":"en","category":"unit","evidence":["The river is 320 kilometres long."],"claim":"The river is 320 metres long.","label":"contradicted"}
+{"id":"h06","lang":"en","category":"date","evidence":["The school library opened in 1998."],"claim":"The school library opened in 2008.","label":"contradicted"}
+{"id":"h07","lang":"en","category":"entity","evidence":["Insulin is produced by the pancreas."],"claim":"Insulin is produced by the liver.","label":"contradicted"}
+{"id":"h08","lang":"en","category":"subject_object","evidence":["Bees pollinate the mustard flowers."],"claim":"The mustard flowers pollinate bees.","label":"contradicted"}
+{"id":"h09","lang":"en","category":"comparison","evidence":["Sound travels faster in water than in air."],"claim":"Sound travels slower in water than in air.","label":"contradicted"}
+{"id":"h10","lang":"en","category":"comparison","evidence":["The northern district receives more rainfall than the western district."],"claim":"The northern district receives less rainfall than the western district.","label":"contradicted"}
+{"id":"h11","lang":"en","category":"causal","evidence":["The ice melted. The room was warm."],"claim":"The ice melted because the room was warm.","label":"insufficient"}
+{"id":"h12","lang":"en","category":"causal","evidence":["Heating water increases the speed of its particles."],"claim":"Heating water decreases the speed of its particles.","label":"contradicted"}
+{"id":"h13","lang":"en","category":"conditional","evidence":["If the circuit is closed, the bulb lights up."],"claim":"If the circuit is open, the bulb lights up.","label":"contradicted"}
+{"id":"h14","lang":"en","category":"generalization","evidence":["Some metals, such as mercury, are liquid at room temperature."],"claim":"All metals are liquid at room temperature.","label":"insufficient"}
+{"id":"h15","lang":"en","category":"partial","evidence":["Frogs lay their eggs in water."],"claim":"Frogs lay their eggs in water and the tadpoles hatch within two days.","label":"insufficient"}
+{"id":"h16","lang":"en","category":"mixed","evidence":["The heart pumps blood through the arteries."],"claim":"The heart pumps blood through the arteries and filters toxins from it.","label":"insufficient"}
+{"id":"h17","lang":"en","category":"fabricated_citation","evidence":["Volcanoes release gases such as sulphur dioxide."],"claim":"Earthquakes are measured on the Richter scale.","label":"insufficient"}
+{"id":"h18","lang":"en","category":"paraphrase","evidence":["Water boils at 100 degrees Celsius at sea level."],"claim":"At sea level, water boils at 100 degrees Celsius.","label":"supported"}
+{"id":"h19","lang":"en","category":"paraphrase","evidence":["The lungs take in oxygen and remove carbon dioxide from the body."],"claim":"The lungs remove carbon dioxide from the body and take in oxygen.","label":"supported"}
+{"id":"h20","lang":"en","category":"synonym","evidence":["Plants absorb water through their roots."],"claim":"Plants take up water through their roots.","label":"supported"}
+{"id":"h21","lang":"en","category":"paraphrase","evidence":["Copper is a good conductor of electricity."],"claim":"Copper conducts electricity well.","label":"supported"}
+{"id":"h22","lang":"en","category":"paraphrase","evidence":["The Padma joins the Jamuna near Goalundo."],"claim":"Near Goalundo, the Padma joins the Jamuna.","label":"supported"}
+{"id":"h23","lang":"en","category":"quantity","evidence":["The tank holds 250 litres of water."],"claim":"The tank holds 250 litres of water.","label":"supported"}
+{"id":"h24","lang":"en","category":"negation","evidence":["Glass does not conduct electricity."],"claim":"Glass is not a conductor of electricity.","label":"supported"}
+{"id":"h25","lang":"en","category":"negation","evidence":["Glass does not conduct electricity."],"claim":"Glass conducts electricity.","label":"contradicted"}
+{"id":"h26","lang":"en","category":"conditional","evidence":["Seeds germinate when they get water, air and warmth."],"claim":"Seeds germinate without water.","label":"contradicted"}
+{"id":"h27","lang":"en","category":"generalization","evidence":["Many birds migrate south in winter."],"claim":"Birds always migrate south in winter.","label":"insufficient"}
+{"id":"h28","lang":"en","category":"comparison","evidence":["The elephant is heavier than the horse."],"claim":"The horse is lighter than the elephant.","label":"supported"}
+{"id":"b01","lang":"bn","category":"negation","evidence":["সালোকসংশ্লেষণের সময় উদ্ভিদ অক্সিজেন ত্যাগ করে।"],"claim":"সালোকসংশ্লেষণের সময় উদ্ভিদ অক্সিজেন ত্যাগ করে না।","label":"contradicted"}
+{"id":"b02","lang":"bn","category":"negation","evidence":["কাঁচ বিদ্যুৎ পরিবহন করে না।"],"claim":"কাঁচ বিদ্যুৎ পরিবহন করে।","label":"contradicted"}
+{"id":"b03","lang":"bn","category":"quantity","evidence":["একটি সপ্তাহে সাত দিন থাকে।"],"claim":"একটি সপ্তাহে আট দিন থাকে।","label":"contradicted"}
+{"id":"b04","lang":"bn","category":"quantity","evidence":["পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"],"claim":"পানি ৯০ ডিগ্রি সেলসিয়াসে ফোটে।","label":"contradicted"}
+{"id":"b05","lang":"bn","category":"unit","evidence":["নদীটি ২০০ কিলোমিটার দীর্ঘ।"],"claim":"নদীটি ২০০ মিটার দীর্ঘ।","label":"contradicted"}
+{"id":"b06","lang":"bn","category":"date","evidence":["বিদ্যালয়টি ১৯৯৫ সালে প্রতিষ্ঠিত হয়।"],"claim":"বিদ্যালয়টি ২০০৫ সালে প্রতিষ্ঠিত হয়।","label":"contradicted"}
+{"id":"b07","lang":"bn","category":"entity","evidence":["ইনসুলিন অগ্ন্যাশয়ে তৈরি হয়।"],"claim":"ইনসুলিন যকৃতে তৈরি হয়।","label":"contradicted"}
+{"id":"b08","lang":"bn","category":"comparison","evidence":["বাতাসের চেয়ে পানিতে শব্দ দ্রুত চলে।"],"claim":"বাতাসের চেয়ে পানিতে শব্দ ধীরে চলে।","label":"contradicted"}
+{"id":"b09","lang":"bn","category":"comparison","evidence":["শীতকালে দিন ছোট হয়।"],"claim":"শীতকালে দিন বড় হয়।","label":"contradicted"}
+{"id":"b10","lang":"bn","category":"causal","evidence":["তাপ দিলে পানির কণার গতি বাড়ে।"],"claim":"তাপ দিলে পানির কণার গতি কমে।","label":"contradicted"}
+{"id":"b11","lang":"bn","category":"generalization","evidence":["কিছু ধাতু ঘরের তাপমাত্রায় তরল থাকে।"],"claim":"সব ধাতু ঘরের তাপমাত্রায় তরল থাকে।","label":"insufficient"}
+{"id":"b12","lang":"bn","category":"partial","evidence":["ব্যাঙ পানিতে ডিম পাড়ে।"],"claim":"ব্যাঙ পানিতে ডিম পাড়ে এবং দুই দিনে ব্যাঙাচি বের হয়।","label":"insufficient"}
+{"id":"b13","lang":"bn","category":"fabricated_citation","evidence":["আগ্নেয়গিরি থেকে গ্যাস বের হয়।"],"claim":"ভূমিকম্প রিখটার স্কেলে মাপা হয়।","label":"insufficient"}
+{"id":"b14","lang":"bn","category":"paraphrase","evidence":["সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"],"claim":"পানি সমুদ্রপৃষ্ঠে ১০০ ডিগ্রি সেলসিয়াসে ফোটে।","label":"supported"}
+{"id":"b15","lang":"bn","category":"paraphrase","evidence":["ফুসফুস শরীর থেকে কার্বন ডাই-অক্সাইড বের করে দেয়।"],"claim":"শরীর থেকে কার্বন ডাই-অক্সাইড বের করে দেয় ফুসফুস।","label":"supported"}
+{"id":"b16","lang":"bn","category":"paraphrase","evidence":["তামা বিদ্যুতের ভালো পরিবাহী।"],"claim":"তামা বিদ্যুতের একটি ভালো পরিবাহী।","label":"supported"}
+{"id":"b17","lang":"bn","category":"negation","evidence":["কাঁচ বিদ্যুৎ পরিবহন করে না।"],"claim":"কাঁচ বিদ্যুতের পরিবাহী নয়।","label":"supported"}
+{"id":"b18","lang":"bn","category":"conditional","evidence":["বর্তনী বন্ধ থাকলে বাতি জ্বলে।"],"claim":"বর্তনী খোলা থাকলে বাতি জ্বলে।","label":"contradicted"}
+{"id":"m01","lang":"banglish","category":"negation","evidence":["Glass bidyut poribohon kore na."],"claim":"Glass bidyut poribohon kore.","label":"contradicted"}
+{"id":"m02","lang":"banglish","category":"paraphrase","evidence":["Pani 100 degree celsius e phote."],"claim":"100 degree celsius e pani phote.","label":"supported"}
+{"id":"m03","lang":"banglish","category":"quantity","evidence":["Ek shoptahe 7 din thake."],"claim":"Ek shoptahe 8 din thake.","label":"contradicted"}

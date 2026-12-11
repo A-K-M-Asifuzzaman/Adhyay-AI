@@ -1,0 +1,92 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.79 (1.4.0 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_ui 1.0.2 (1.1.7 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  firebase_auth 7.0.1 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.2 (9.2.0 available)
+  firebase_auth_web 6.3.2 (6.4.0 available)
+  firebase_core 5.1.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 4.1.0 (4.2.0 available)
+  go_router 18.1.0 (18.1.5 available)
+  image_picker_ios 0.8.13+10 (0.8.13+16 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.2.0 (1.12.0 available)
+  meta 1.18.0 (1.19.0 available)
+  path_provider_foundation 2.4.4 (2.6.0 available)
+  shared_preferences_android 2.4.28 (2.5.5 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart
+Running Gradle task 'assembleDebug'...                          
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing 
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Running Gradle task 'assembleDebug'...                             37.6s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          478ms
+00:00 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:launch-auth
+Mapping Auth Emulator host "127.0.0.1" to "10.0.2.2".
+ADHYAY_UI06_SAMPLE:{"step":"launch-auth","refresh_reported_hz":60.000003814697266,"frames":103,"ui_ms":{"mean":10.143679611650485,"p50":2.553,"p95":10.268,"p99":241.716},"raster_ms":{"mean":16.63455339805825,"p50":1.971,"p95":21.162,"p99":301.187},"over_budget":7,"rss_bytes_after_step":486367232}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "TextFormField": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.waitFor (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:118:7)
+<asynchronous suspension>
+#5      main.<anonymous closure>.createLearner (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:151:7)
+<asynchronous suspension>
+#6      main.<anonymous closure>.journey.<anonymous closure> (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:253:9)
+<asynchronous suspension>
+#7      main.<anonymous closure>.phase (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:95:11)
+<asynchronous suspension>
+#8      main.<anonymous closure>.journey (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:238:7)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart:536:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart line 118
+The test description was:
+  authorized Aurora motion and rendering journey
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +0 -1: authorized Aurora motion and rendering journey [E]
+  Test failed. See exception logs above.
+  The test description was: authorized Aurora motion and rendering journey
+  
+00:15 +0 -1: (tearDownAll)
+00:15 +0 -1: Some tests failed.
+
+Failing tests:
+  /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart: authorized Aurora motion and rendering journey
+exit=1

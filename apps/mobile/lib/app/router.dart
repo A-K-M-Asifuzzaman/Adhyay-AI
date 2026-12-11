@@ -41,9 +41,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       return atSignIn ? Routes.home : null;
     },
     routes: [
-      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: Routes.signIn,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const SignInScreen(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        // This root page can contain any authenticated branch during sign-out.
+        pageBuilder: (_, state, shell) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: AppShell(shell: shell),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -64,16 +74,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'chapter/:chapterId/section/:sectionId',
                     // Keyed by section: a new section is a new reader with its own scroll
                     // position, not the previous one's state reused.
-                    builder: (_, state) => ReaderScreen(
-                      key: ValueKey(state.matchedLocation),
-                      chapterId: state.pathParameters['chapterId']!,
-                      sectionId: state.pathParameters['sectionId']!,
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: ReaderScreen(
+                        key: ValueKey(state.matchedLocation),
+                        chapterId: state.pathParameters['chapterId']!,
+                        sectionId: state.pathParameters['sectionId']!,
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: 'page/:pageId',
-                    builder: (_, state) =>
-                        SourcePageScreen.page(state.pathParameters['pageId']!),
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: SourcePageScreen.page(
+                        state.pathParameters['pageId']!,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -87,13 +104,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'source/:citationId',
-                    builder: (_, state) => SourcePageScreen.citation(
-                      state.pathParameters['citationId']!,
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: SourcePageScreen.citation(
+                        state.pathParameters['citationId']!,
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: 'photo',
-                    builder: (_, _) => const PhotoQuestionScreen(),
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const PhotoQuestionScreen(),
+                    ),
                   ),
                 ],
               ),
@@ -107,26 +130,40 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'set/:assessmentId/attempt/:attemptId',
-                    builder: (_, state) => AttemptScreen(
-                      assessmentId: state.pathParameters['assessmentId']!,
-                      attemptId: state.pathParameters['attemptId']!,
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: AttemptScreen(
+                        assessmentId: state.pathParameters['assessmentId']!,
+                        attemptId: state.pathParameters['attemptId']!,
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: 'set/:assessmentId/result/:attemptId',
-                    builder: (_, state) => ResultScreen(
-                      assessmentId: state.pathParameters['assessmentId']!,
-                      attemptId: state.pathParameters['attemptId']!,
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: ResultScreen(
+                        assessmentId: state.pathParameters['assessmentId']!,
+                        attemptId: state.pathParameters['attemptId']!,
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: 'progress',
-                    builder: (_, _) => const ProgressScreen(),
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: const ProgressScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: 'source/:citationId',
-                    builder: (_, state) => SourcePageScreen.citation(
-                      state.pathParameters['citationId']!,
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: SourcePageScreen.citation(
+                        state.pathParameters['citationId']!,
+                        practice: true,
+                        practiceAttemptId: state.uri.queryParameters['attempt'],
+                      ),
                     ),
                   ),
                 ],
@@ -135,7 +172,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.profile,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const ProfileScreen(),
+        ),
+      ),
     ],
     // Unknown deep links land on Home rather than an error page.
     onException: (context, state, router) => router.go(Routes.home),

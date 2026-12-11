@@ -56,7 +56,9 @@
       "span_start": 86,
       "span_end": 137,
       "quote": "Evaporation changes liquid water into water vapour.",
-      "verification_status": "verified_excerpt"
+      "verification_status": "verified_excerpt",
+      "attribution": null,
+      "source_kind": "synthetic_fixture"
     }
   },
   {
@@ -83,7 +85,9 @@
       "span_start": 87,
       "span_end": 139,
       "quote": "Condensation changes water vapour into liquid water.",
-      "verification_status": "verified_excerpt"
+      "verification_status": "verified_excerpt",
+      "attribution": null,
+      "source_kind": "synthetic_fixture"
     }
   },
   {
@@ -159,7 +163,9 @@
           "span_start": 86,
           "span_end": 137,
           "quote": "Evaporation changes liquid water into water vapour.",
-          "verification_status": "verified_excerpt"
+          "verification_status": "verified_excerpt",
+          "attribution": null,
+          "source_kind": "synthetic_fixture"
         },
         {
           "revision_id": "demo-water-r1",
@@ -178,7 +184,9 @@
           "span_start": 87,
           "span_end": 139,
           "quote": "Condensation changes water vapour into liquid water.",
-          "verification_status": "verified_excerpt"
+          "verification_status": "verified_excerpt",
+          "attribution": null,
+          "source_kind": "synthetic_fixture"
         }
       ],
       "limitations": [

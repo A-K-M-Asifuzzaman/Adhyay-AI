@@ -18,17 +18,26 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 @immutable
 class AppSettings {
-  const AppSettings({this.themeMode = ThemeMode.system, this.locale});
+  const AppSettings({
+    this.themeMode = ThemeMode.system,
+    this.locale,
+    this.lightweight = false,
+    this.reduceMotion = false,
+  });
 
   final ThemeMode themeMode;
 
   /// Null follows the device language.
   final Locale? locale;
+  final bool lightweight;
+  final bool reduceMotion;
 }
 
 class SettingsController extends Notifier<AppSettings> {
   static const _themeKey = 'settings.theme_mode';
   static const _localeKey = 'settings.locale';
+  static const _lightweightKey = 'settings.lightweight';
+  static const _motionKey = 'settings.reduce_motion';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -39,21 +48,53 @@ class SettingsController extends Notifier<AppSettings> {
     return AppSettings(
       themeMode: theme ?? ThemeMode.system,
       locale: language == null ? null : Locale(language),
+      lightweight: _prefs.getBool(_lightweightKey) ?? false,
+      reduceMotion: _prefs.getBool(_motionKey) ?? false,
     );
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    state = AppSettings(themeMode: mode, locale: state.locale);
+    state = AppSettings(
+      themeMode: mode,
+      locale: state.locale,
+      lightweight: state.lightweight,
+      reduceMotion: state.reduceMotion,
+    );
     await _prefs.setString(_themeKey, mode.name);
   }
 
   Future<void> setLocale(Locale? locale) async {
-    state = AppSettings(themeMode: state.themeMode, locale: locale);
+    state = AppSettings(
+      themeMode: state.themeMode,
+      locale: locale,
+      lightweight: state.lightweight,
+      reduceMotion: state.reduceMotion,
+    );
     if (locale == null) {
       await _prefs.remove(_localeKey);
     } else {
       await _prefs.setString(_localeKey, locale.languageCode);
     }
+  }
+
+  Future<void> setLightweight(bool enabled) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      locale: state.locale,
+      lightweight: enabled,
+      reduceMotion: state.reduceMotion,
+    );
+    await _prefs.setBool(_lightweightKey, enabled);
+  }
+
+  Future<void> setReduceMotion(bool enabled) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      locale: state.locale,
+      lightweight: state.lightweight,
+      reduceMotion: enabled,
+    );
+    await _prefs.setBool(_motionKey, enabled);
   }
 }
 

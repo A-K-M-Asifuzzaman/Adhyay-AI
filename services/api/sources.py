@@ -18,6 +18,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     LargeBinary,
     String,
@@ -54,6 +55,11 @@ class RevisionRow(Base):
         ),
         CheckConstraint("medium IN ('bangla', 'english')", name="medium"),
         CheckConstraint("source_kind IN ('synthetic_fixture', 'official_pdf')", name="source_kind"),
+        CheckConstraint(
+            "technical_status IN ('discovered', 'downloaded', 'extracted', 'needs_review',"
+            " 'technically_validated')",
+            name="technical_status",
+        ),
         # pdf_text: page text equals the PDF's own text layer. ocr: text came from OCR of scans.
         # authored: the exact source text of a self-authored book (its PDF is a rendering of it).
         CheckConstraint("text_source IN ('pdf_text', 'ocr', 'authored')", name="text_source"),
@@ -83,7 +89,19 @@ class RevisionRow(Base):
         String(16), default="pdf_text", server_default="pdf_text"
     )
     origin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Publication switch. A revision reaches learners only when it is also technically
+    # validated and a current grant allows display (services.api.rights).
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Technical quality and legal authorisation are separate dimensions: an accurate book is
+    # not thereby licensed, and a licensed book is not thereby accurate.
+    technical_status: Mapped[str] = mapped_column(
+        String(32), default="needs_review", server_default="needs_review"
+    )
+
+
+# The team's own books are validated by construction; their rights are grants
+# (services.api.rights.self_authored), like every other book's.
+SELF_AUTHORED = dict(technical_status="technically_validated")
 
 
 class ChapterRow(Base):
@@ -166,6 +184,82 @@ class TutorTurnRow(Base):
     events: Mapped[list] = mapped_column(JSON)
     usage: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IssuedCitationRow(Base):
+    """A citation shown to one learner in one tutor turn. Where only excerpts are permitted,
+    a learner can open a citation only if it was issued to them, so citation IDs cannot be
+    enumerated to read a book piece by piece; the rows also meter the daily allowance."""
+
+    __tablename__ = "issued_citations"
+    __table_args__ = (
+        Index("ix_issued_citations_owner_citation", "owner_uid", "citation_id"),
+        Index("ix_issued_citations_owner_revision", "owner_uid", "revision_id", "issued_at"),
+    )
+    # Issuance belongs to its turn: deleting the turn deletes it.
+    turn_id: Mapped[str] = mapped_column(
+        ForeignKey("tutor_turns.id", ondelete="CASCADE"), primary_key=True
+    )
+    citation_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    owner_uid: Mapped[str] = mapped_column(String(128))
+    revision_id: Mapped[str] = mapped_column(String(128))
+    quote_chars: Mapped[int] = mapped_column(Integer)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReviewRow(Base):
+    """Append-only audit trail of human review: page decisions and changes to a revision's
+    technical status or rights. Never edits the PDF or the stored OCR text."""
+
+    __tablename__ = "source_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "action IN ('page_accept', 'page_correct', 'page_exclude', 'authorize')",
+            name="action",
+        ),
+        CheckConstraint("(action = 'authorize') = (pdf_page_index IS NULL)", name="page_scope"),
+        CheckConstraint("(action = 'page_correct') = (correction IS NOT NULL)", name="correction"),
+        CheckConstraint("role IS NULL OR role IN ('first', 'second', 'adjudicator')", name="role"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"), index=True)
+    pdf_page_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The reviewer's assignment for this page, when the page was assigned.
+    role: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # The page text the reviewer saw; a decision about other text is never applied.
+    page_text_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reviewer: Mapped[str] = mapped_column(String(200))
+    action: Mapped[str] = mapped_column(String(32))
+    correction: Mapped[str | None] = mapped_column(Text, nullable=True)
+    changes: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AssignmentRow(Base):
+    """Who reviews which page in which role. With assignments, only the assigned person may
+    record a decision in that role, and the roles on one page are held by different people."""
+
+    __tablename__ = "review_assignments"
+    __table_args__ = (
+        UniqueConstraint(
+            "revision_id", "pdf_page_index", "role", name="uq_review_assignments_page_role"
+        ),
+        UniqueConstraint(
+            "revision_id", "pdf_page_index", "reviewer", name="uq_review_assignments_page_reviewer"
+        ),
+        CheckConstraint("role IN ('first', 'second', 'adjudicator')", name="role"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("source_revisions.id"), index=True)
+    pdf_page_index: Mapped[int] = mapped_column(Integer)
+    reviewer: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(16))
+    stage: Mapped[str] = mapped_column(String(64))
+    assigned_by: Mapped[str] = mapped_column(String(200))
+    assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 @lru_cache(maxsize=4)

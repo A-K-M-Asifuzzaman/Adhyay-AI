@@ -1,0 +1,22 @@
+PASS cold start reaches ready
+PASS learner account created (WG4ET4IXG7PzlcMtPJH8K8iPfhuK)
+PASS repeated start reuses both PIDs
+PASS two concurrent starts: both 0, nothing duplicated
+PASS supervisor restored the API as a new process (95118 -> 95813)
+PASS emulator untouched (PID 95053)
+PASS same account signs in (no re-creation)
+PASS authenticated request succeeds after recovery
+PASS database rows and PDF hashes unchanged
+PASS hung API replaced
+PASS API recovered, emulator kept (PID 98030)
+PASS account still valid
+PASS stale and mismatched records pruned, no wrong PID signalled
+PASS API port held by another app: exit 4, other app left running
+PASS Auth port held by another app: exit 4, nothing started, other app left running
+PASS missing PDF: exit 5 before any service starts
+PASS PostgreSQL unavailable: exit 3, nothing started
+PASS accounts exported on graceful stop
+PASS same account after emulator restart
+PASS data unchanged after full restart
+PASS API ignores SIGHUP (nohup)
+RESULT pass=21 fail=0

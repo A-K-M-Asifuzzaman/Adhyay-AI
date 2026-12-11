@@ -1,0 +1,858 @@
+{
+ "sample_pages": 131,
+ "human_verified_pages": 0,
+ "note": "No page in this sample has a human transcription yet. Error rates here are digit-script errors in Bangla-digit books and agreement between configurations, not CER.",
+ "by_category": {
+  "mathematics": {
+   "pages": 26,
+   "configs": {
+    "ben": {
+     "pages": 15,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.867,
+     "mean_confidence": 77.8,
+     "digit_script_error_rate": 0.35,
+     "mean_difference_vs_stored": 0.094
+    },
+    "ben+eng": {
+     "pages": 15,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.933,
+     "mean_confidence": 83.0,
+     "digit_script_error_rate": 0.334,
+     "mean_difference_vs_stored": 0.029
+    },
+    "eng": {
+     "pages": 11,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.909,
+     "mean_confidence": 89.3,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 11,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.909,
+     "mean_confidence": 90.1,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.017
+    },
+    "script/Bengali": {
+     "pages": 15,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.867,
+     "mean_confidence": 82.4,
+     "digit_script_error_rate": 0.285,
+     "mean_difference_vs_stored": 0.113
+    },
+    "script/Latin": {
+     "pages": 11,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.909,
+     "mean_confidence": 89.2,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.034
+    }
+   }
+  },
+  "physics": {
+   "pages": 12,
+   "configs": {
+    "ben": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.875,
+     "mean_confidence": 85.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.043
+    },
+    "ben+eng": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 87.9,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.7,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.005
+    },
+    "script/Bengali": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 85.9,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.053
+    },
+    "script/Latin": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.4,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.013
+    }
+   }
+  },
+  "chemistry": {
+   "pages": 12,
+   "configs": {
+    "eng": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 93.3,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 93.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.007
+    },
+    "script/Latin": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 93.7,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.014
+    }
+   }
+  },
+  "biology": {
+   "pages": 10,
+   "configs": {
+    "ben": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.6,
+     "mean_confidence": 85.8,
+     "digit_script_error_rate": 0.495,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.8,
+     "mean_confidence": 86.8,
+     "digit_script_error_rate": 0.176,
+     "mean_difference_vs_stored": 0.041
+    },
+    "eng": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.6,
+     "mean_confidence": 94.9,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.6,
+     "mean_confidence": 95.0,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.002
+    },
+    "script/Bengali": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.4,
+     "mean_confidence": 85.5,
+     "digit_script_error_rate": 0.085,
+     "mean_difference_vs_stored": 0.05
+    },
+    "script/Latin": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.6,
+     "mean_confidence": 94.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.005
+    }
+   }
+  },
+  "science": {
+   "pages": 14,
+   "configs": {
+    "ben": {
+     "pages": 6,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.833,
+     "mean_confidence": 86.9,
+     "digit_script_error_rate": 0.157,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 6,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 87.6,
+     "digit_script_error_rate": 0.044,
+     "mean_difference_vs_stored": 0.04
+    },
+    "eng": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 94.2,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.004
+    },
+    "script/Bengali": {
+     "pages": 6,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.667,
+     "mean_confidence": 88.5,
+     "digit_script_error_rate": 0.036,
+     "mean_difference_vs_stored": 0.029
+    },
+    "script/Latin": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.625,
+     "mean_confidence": 94.0,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.01
+    }
+   }
+  },
+  "arabic": {
+   "pages": 12,
+   "configs": {
+    "ara": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.667,
+     "mean_confidence": 41.9,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.842
+    },
+    "ben+ara": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.833,
+     "mean_confidence": 66.5,
+     "digit_script_error_rate": 0.433,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.917,
+     "mean_confidence": 63.9,
+     "digit_script_error_rate": 0.393,
+     "mean_difference_vs_stored": 0.384
+    },
+    "script/Arabic": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.583,
+     "mean_confidence": 40.2,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.803
+    }
+   }
+  },
+  "pali": {
+   "pages": 8,
+   "configs": {
+    "ben": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 67.2,
+     "digit_script_error_rate": 0.145,
+     "mean_difference_vs_stored": 0.126
+    },
+    "ben+eng": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.875,
+     "mean_confidence": 69.6,
+     "digit_script_error_rate": 0.147,
+     "mean_difference_vs_stored": 0.025
+    },
+    "script/Bengali": {
+     "pages": 8,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 68.2,
+     "digit_script_error_rate": 0.058,
+     "mean_difference_vs_stored": 0.244
+    }
+   }
+  },
+  "sanskrit": {
+   "pages": 5,
+   "configs": {
+    "ben": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 74.3,
+     "digit_script_error_rate": 0.219,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 76.9,
+     "digit_script_error_rate": 0.193,
+     "mean_difference_vs_stored": 0.087
+    },
+    "ben+san": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 77.6,
+     "digit_script_error_rate": 0.257,
+     "mean_difference_vs_stored": 0.345
+    },
+    "script/Bengali": {
+     "pages": 5,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 76.4,
+     "digit_script_error_rate": 0.068,
+     "mean_difference_vs_stored": 0.101
+    }
+   }
+  },
+  "accounting_finance": {
+   "pages": 6,
+   "configs": {
+    "ben": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 87.6,
+     "digit_script_error_rate": 0.39,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 89.8,
+     "digit_script_error_rate": 0.103,
+     "mean_difference_vs_stored": 0.043
+    },
+    "eng": {
+     "pages": 2,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 91.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 2,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 92.7,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.009
+    },
+    "script/Bengali": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 89.8,
+     "digit_script_error_rate": 0.031,
+     "mean_difference_vs_stored": 0.05
+    },
+    "script/Latin": {
+     "pages": 2,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 91.9,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.015
+    }
+   }
+  },
+  "language": {
+   "pages": 10,
+   "configs": {
+    "ben": {
+     "pages": 10,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.8,
+     "mean_confidence": 58.0,
+     "digit_script_error_rate": 0.354,
+     "mean_difference_vs_stored": 0.531
+    },
+    "ben+eng": {
+     "pages": 10,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 87.8,
+     "digit_script_error_rate": 0.39,
+     "mean_difference_vs_stored": 0.043
+    },
+    "script/Bengali": {
+     "pages": 10,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 86.4,
+     "digit_script_error_rate": 0.221,
+     "mean_difference_vs_stored": 0.07
+    }
+   }
+  },
+  "humanities": {
+   "pages": 16,
+   "configs": {
+    "ben": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.667,
+     "mean_confidence": 82.6,
+     "digit_script_error_rate": 0.351,
+     "mean_difference_vs_stored": 0.029
+    },
+    "ben+eng": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.917,
+     "mean_confidence": 83.8,
+     "digit_script_error_rate": 0.201,
+     "mean_difference_vs_stored": 0.034
+    },
+    "eng": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 90.9,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 92.0,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.013
+    },
+    "script/Bengali": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 82.0,
+     "digit_script_error_rate": 0.185,
+     "mean_difference_vs_stored": 0.109
+    },
+    "script/Latin": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.25,
+     "mean_confidence": 92.0,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.026
+    }
+   }
+  }
+ },
+ "by_content_type": {
+  "prose": {
+   "pages": 38,
+   "configs": {
+    "ara": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.25,
+     "mean_confidence": 41.9,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.942
+    },
+    "ben": {
+     "pages": 22,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.409,
+     "mean_confidence": 80.8,
+     "digit_script_error_rate": 0.46,
+     "mean_difference_vs_stored": 0.069
+    },
+    "ben+ara": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 71.7,
+     "digit_script_error_rate": 0.445,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 26,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.769,
+     "mean_confidence": 82.4,
+     "digit_script_error_rate": 0.268,
+     "mean_difference_vs_stored": 0.069
+    },
+    "ben+san": {
+     "pages": 2,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 72.7,
+     "digit_script_error_rate": 0.071,
+     "mean_difference_vs_stored": 0.158
+    },
+    "eng": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.417,
+     "mean_confidence": 94.2,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.417,
+     "mean_confidence": 94.5,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.004
+    },
+    "script/Arabic": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.25,
+     "mean_confidence": 39.5,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.888
+    },
+    "script/Bengali": {
+     "pages": 22,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 84.9,
+     "digit_script_error_rate": 0.064,
+     "mean_difference_vs_stored": 0.057
+    },
+    "script/Latin": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.417,
+     "mean_confidence": 94.1,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.01
+    }
+   }
+  },
+  "table": {
+   "pages": 34,
+   "configs": {
+    "ara": {
+     "pages": 3,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 44.3,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.839
+    },
+    "ben": {
+     "pages": 19,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.947,
+     "mean_confidence": 80.9,
+     "digit_script_error_rate": 0.252,
+     "mean_difference_vs_stored": 0.062
+    },
+    "ben+ara": {
+     "pages": 3,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 57.5,
+     "digit_script_error_rate": 0.432,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 22,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.909,
+     "mean_confidence": 80.4,
+     "digit_script_error_rate": 0.273,
+     "mean_difference_vs_stored": 0.108
+    },
+    "ben+san": {
+     "pages": 1,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 82.3,
+     "digit_script_error_rate": 0.471,
+     "mean_difference_vs_stored": 0.447
+    },
+    "eng": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.417,
+     "mean_confidence": 93.5,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.006
+    },
+    "script/Arabic": {
+     "pages": 3,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.667,
+     "mean_confidence": 39.0,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.736
+    },
+    "script/Bengali": {
+     "pages": 19,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.842,
+     "mean_confidence": 83.1,
+     "digit_script_error_rate": 0.069,
+     "mean_difference_vs_stored": 0.093
+    },
+    "script/Latin": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.5,
+     "mean_confidence": 93.4,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.014
+    }
+   }
+  },
+  "formula": {
+   "pages": 26,
+   "configs": {
+    "ara": {
+     "pages": 1,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 44.9,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.769
+    },
+    "ben": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 65.3,
+     "digit_script_error_rate": 0.474,
+     "mean_difference_vs_stored": 0.281
+    },
+    "ben+ara": {
+     "pages": 1,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 59.9,
+     "digit_script_error_rate": 0.439,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 13,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 76.6,
+     "digit_script_error_rate": 0.384,
+     "mean_difference_vs_stored": 0.067
+    },
+    "eng": {
+     "pages": 13,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 90.6,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 13,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.923,
+     "mean_confidence": 91.4,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.014
+    },
+    "script/Arabic": {
+     "pages": 1,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 38.8,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.762
+    },
+    "script/Bengali": {
+     "pages": 12,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.917,
+     "mean_confidence": 75.2,
+     "digit_script_error_rate": 0.392,
+     "mean_difference_vs_stored": 0.199
+    },
+    "script/Latin": {
+     "pages": 13,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.923,
+     "mean_confidence": 91.1,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.027
+    }
+   }
+  },
+  "diagram": {
+   "pages": 33,
+   "configs": {
+    "ara": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 39.3,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.762
+    },
+    "ben": {
+     "pages": 20,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 76.8,
+     "digit_script_error_rate": 0.233,
+     "mean_difference_vs_stored": 0.117
+    },
+    "ben+ara": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 69.9,
+     "digit_script_error_rate": 0.419,
+     "mean_difference_vs_stored": 0.0
+    },
+    "ben+eng": {
+     "pages": 24,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 81.2,
+     "digit_script_error_rate": 0.247,
+     "mean_difference_vs_stored": 0.087
+    },
+    "ben+san": {
+     "pages": 2,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 80.2,
+     "digit_script_error_rate": 0.077,
+     "mean_difference_vs_stored": 0.482
+    },
+    "eng": {
+     "pages": 9,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 91.0,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.0
+    },
+    "eng+ben": {
+     "pages": 9,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 91.8,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.011
+    },
+    "script/Arabic": {
+     "pages": 4,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 0.75,
+     "mean_confidence": 42.0,
+     "digit_script_error_rate": 1.0,
+     "mean_difference_vs_stored": 0.779
+    },
+    "script/Bengali": {
+     "pages": 20,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 83.4,
+     "digit_script_error_rate": 0.156,
+     "mean_difference_vs_stored": 0.089
+    },
+    "script/Latin": {
+     "pages": 9,
+     "extraction_success": 1.0,
+     "pages_with_risk_flags": 1.0,
+     "mean_confidence": 91.3,
+     "digit_script_error_rate": null,
+     "mean_difference_vs_stored": 0.022
+    }
+   }
+  }
+ },
+ "strata": {
+  "6|bangla|mathematics": 4,
+  "6|english|mathematics": 4,
+  "7|bangla|mathematics": 4,
+  "7|english|mathematics": 4,
+  "8|bangla|mathematics": 3,
+  "8|english|mathematics": 3,
+  "9-10|bangla|mathematics": 4,
+  "9-10|bangla|physics": 8,
+  "9-10|english|physics": 4,
+  "9-10|english|chemistry": 12,
+  "9-10|bangla|biology": 5,
+  "9-10|english|biology": 5,
+  "6|bangla|science": 3,
+  "6|english|science": 4,
+  "7|bangla|science": 3,
+  "7|english|science": 4,
+  "6|bangla/english|arabic": 3,
+  "7|bangla/english|arabic": 3,
+  "8|bangla/english|arabic": 3,
+  "9-10|bangla/english|arabic": 3,
+  "6|bangla/english|pali": 3,
+  "7|bangla/english|pali": 3,
+  "8|bangla/english|pali": 2,
+  "6|bangla/english|sanskrit": 3,
+  "7|bangla/english|sanskrit": 2,
+  "9-10|bangla|accounting_finance": 4,
+  "9-10|english|accounting_finance": 2,
+  "6|bangla|language": 2,
+  "6|bangla/english|language": 4,
+  "7|bangla|language": 2,
+  "7|bangla/english|language": 2,
+  "6|bangla|humanities": 3,
+  "6|bangla/english|humanities": 4,
+  "6|english|humanities": 4,
+  "7|bangla|humanities": 4,
+  "7|bangla/english|humanities": 1
+ }
+}

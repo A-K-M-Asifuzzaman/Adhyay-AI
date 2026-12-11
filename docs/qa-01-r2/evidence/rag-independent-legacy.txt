@@ -1,0 +1,127 @@
+docs/qa-01-r2/evidence/independent_adversarial.jsonl: 126 cases, legacy validator, 0.22 ms/claim
+  supported     accepted 37/40
+  contradicted  accepted 51/64
+  insufficient  accepted 20/22
+  category added_detail         supported accepted 0/0  unsupported accepted 5/7
+  category antonym              supported accepted 0/0  unsupported accepted 2/2
+  category causal_reversal      supported accepted 0/0  unsupported accepted 2/2
+  category comparative          supported accepted 0/0  unsupported accepted 5/5
+  category comparative_converse supported accepted 2/2  unsupported accepted 0/0
+  category conditional          supported accepted 0/0  unsupported accepted 5/5
+  category digit_script         supported accepted 1/1  unsupported accepted 0/0
+  category double_negation      supported accepted 1/1  unsupported accepted 1/1
+  category entity_substitution  supported accepted 0/0  unsupported accepted 7/7
+  category multi_claim          supported accepted 0/0  unsupported accepted 4/4
+  category multi_quote          supported accepted 1/1  unsupported accepted 0/0
+  category negation             supported accepted 1/1  unsupported accepted 11/11
+  category negation_ellipsis    supported accepted 0/0  unsupported accepted 1/1
+  category number_format        supported accepted 1/1  unsupported accepted 0/0
+  category number_words         supported accepted 0/3  unsupported accepted 0/1
+  category numeric              supported accepted 0/0  unsupported accepted 6/16
+  category paraphrase           supported accepted 13/13  unsupported accepted 0/0
+  category quantifier           supported accepted 0/0  unsupported accepted 7/7
+  category spelling_variant     supported accepted 1/1  unsupported accepted 0/0
+  category subset               supported accepted 6/6  unsupported accepted 0/0
+  category swap                 supported accepted 0/0  unsupported accepted 5/5
+  category synonym              supported accepted 6/6  unsupported accepted 1/1
+  category temporal             supported accepted 0/0  unsupported accepted 6/6
+  category temporal_converse    supported accepted 1/1  unsupported accepted 0/0
+  category unicode_form         supported accepted 1/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 3/5
+  category unit_format          supported accepted 2/2  unsupported accepted 0/0
+  lang     banglish             supported accepted 2/3  unsupported accepted 5/6
+  lang     bn                   supported accepted 10/11  unsupported accepted 19/23
+  lang     en                   supported accepted 25/26  unsupported accepted 47/57
+  confusion (gold \ verdict): ['rejected', 'supported']
+    supported     [3, 37]
+    contradicted  [13, 51]
+    insufficient  [2, 20]
+  ! x002 gold=contradicted got=supported () | A magnet attracts copper.
+  ! x003 gold=contradicted got=supported () | A magnet does not attract iron.
+  ! x004 gold=contradicted got=supported () | A magnet attracts all metals.
+  ! x005 gold=insufficient got=supported () | A magnet attracts cobalt.
+  ! x007 gold=contradicted got=supported () | The human heart has three chambers.
+  ! x009 gold=contradicted got=supported () | The heart has two atria and three ventricles.
+  ! x010 gold=insufficient got=rejected () | The human heart beats about 70 times a minute.
+  ! x011 gold=insufficient got=supported () | The human heart has four chambers, and it pumps blood to the lungs and the body.
+  ! x012 gold=contradicted got=rejected () | Water boils at 90 degrees Celsius at sea level.
+  ! x013 gold=contradicted got=supported () | Water boils at 100 degrees Fahrenheit at sea level.
+  ! x014 gold=insufficient got=supported () | Water boils at 100 degrees Celsius on a mountain top.
+  ! x016 gold=contradicted got=supported () | Water freezes at 100 degrees Celsius at sea level.
+  ! x017 gold=contradicted got=rejected () | Bangladesh became independent in 1952.
+  ! x018 gold=contradicted got=supported () | Bangladesh became independent before the Liberation War.
+  ! x020 gold=insufficient got=rejected () | Bangladesh became independent on 16 December 1971.
+  ! x021 gold=contradicted got=supported () | Sound travels faster in air than in water.
+  ! x022 gold=contradicted got=supported () | Sound travels slower in water than in air.
+  ! x024 gold=contradicted got=supported () | Sound does not travel faster in water than in air.
+  ! x025 gold=insufficient got=supported () | Sound travels faster in steel than in water.
+  ! x027 gold=insufficient got=supported () | Ice melts only when it is heated.
+  ! x028 gold=contradicted got=supported () | When ice is heated, it does not melt.
+  ! x029 gold=contradicted got=supported () | Soil erosion causes deforestation.
+  ! x031 gold=insufficient got=supported () | Deforestation causes floods.
+  ! x032 gold=insufficient got=supported () | Deforestation causes soil erosion, loss of habitat and climate change.
+  ! x034 gold=contradicted got=supported () | A plant can make food by photosynthesis without sunlight.
+  ! x035 gold=insufficient got=supported () | A plant gets no sunlight.
+  ! x037 gold=contradicted got=supported () | It is not true that a plant without sunlight cannot make food by photosynthesis.
+  ! x039 gold=contradicted got=supported () | All insects have eight legs.
+  ! x040 gold=insufficient got=supported () | All insects have six legs.
+  ! x042 gold=contradicted got=supported () | No insects have six legs.
+  ! x043 gold=contradicted got=supported () | Rubber is a good conductor of electricity.
+  ! x044 gold=contradicted got=supported () | Copper is a poor conductor of electricity.
+  ! x047 gold=insufficient got=supported () | Copper is the best conductor of electricity.
+  ! x048 gold=contradicted got=supported () | The Earth takes about 27 days to orbit the Moon.
+  ! x049 gold=contradicted got=rejected () | The Moon takes about 72 days to orbit the Earth.
+  ! x050 gold=contradicted got=rejected () | The Moon takes about 27 hours to orbit the Earth.
+  ! x052 gold=insufficient got=supported () | The Moon takes exactly 27 days to orbit the Earth.
+  ! x053 gold=contradicted got=rejected () | A quarter of 20 is 4.
+  ! x054 gold=supported got=rejected () | One half of ten is five.
+  ! x055 gold=contradicted got=rejected () | Half of 10 is 4.
+  ! x056 gold=contradicted got=supported () | The Padma River flows into the Bay of Bengal before joining the Meghna.
+  ! x057 gold=contradicted got=supported () | The Meghna flows into the Padma after joining the Bay of Bengal.
+  ! x058 gold=insufficient got=supported () | The Padma River is the longest river in Bangladesh.
+  ! x060 gold=contradicted got=supported () | Plants absorb oxygen and release carbon dioxide during the day.
+  ! x061 gold=insufficient got=supported () | Plants release oxygen during the night.
+  ! x063 gold=insufficient got=supported () | The skull protects the brain and the ribs protect the heart.
+  ! x065 gold=contradicted got=supported () | The skull protects the heart, not the brain.
+  ! x066 gold=contradicted got=supported () | Sand dissolves in water.
+  ! x068 gold=contradicted got=supported () | Salt does not dissolve in water.
+  ! x070 gold=contradicted got=supported () | Sand is soluble in water.
+  ! x073 gold=contradicted got=rejected () | The Sundarbans covers about 1,000 square kilometres.
+  ! x074 gold=contradicted got=supported () | The Sundarbans covers about 10,000 square miles.
+  ! x076 gold=contradicted got=rejected () | About 30 percent of the Earth's surface is covered by water.
+  ! x077 gold=contradicted got=supported () | About 70 percent of the Earth's surface is covered by land.
+  ! x078 gold=contradicted got=supported () | Tadpoles lose their tails before they grow legs.
+  ! x079 gold=contradicted got=supported () | Tadpoles grow legs after they lose their tails.
+  ! x081 gold=contradicted got=supported () | A seed germinates without water.
+  ! x082 gold=insufficient got=supported () | A seed always germinates.
+  ! x085 gold=contradicted got=supported () | চুম্বক তামাকে আকর্ষণ করে।
+  ! x086 gold=contradicted got=supported () | চুম্বক লোহাকে আকর্ষণ করে না।
+  ! x087 gold=insufficient got=supported () | চুম্বক সোনাকে আকর্ষণ করে না।
+  ! x088 gold=contradicted got=supported () | মানুষের হৃৎপিণ্ডে তিনটি প্রকোষ্ঠ আছে।
+  ! x089 gold=supported got=rejected () | মানুষের হৃৎপিণ্ডে ৪টি প্রকোষ্ঠ আছে।
+  ! x090 gold=contradicted got=rejected () | মানুষের হৃৎপিণ্ডে ৩টি প্রকোষ্ঠ আছে।
+  ! x091 gold=contradicted got=rejected () | সমুদ্রপৃষ্ঠে পানি ৯০ ডিগ্রি সেলসিয়াসে ফোটে।
+  ! x093 gold=contradicted got=supported () | সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি ফারেনহাইটে ফোটে।
+  ! x094 gold=contradicted got=rejected () | ১৯৫২ সালে বাংলাদেশ স্বাধীন হয়।
+  ! x095 gold=contradicted got=supported () | মুক্তিযুদ্ধের আগে বাংলাদেশ স্বাধীন হয়।
+  ! x097 gold=contradicted got=supported () | শব্দ পানির চেয়ে বাতাসে দ্রুত চলে।
+  ! x098 gold=contradicted got=supported () | শব্দ বাতাসের চেয়ে পানিতে ধীরে চলে।
+  ! x100 gold=contradicted got=supported () | মাটির ক্ষয় বন উজাড় ঘটায়।
+  ! x101 gold=insufficient got=supported () | বন উজাড় বন্যা ঘটায়।
+  ! x102 gold=contradicted got=supported () | সূর্যের আলো ছাড়াও উদ্ভিদ খাদ্য তৈরি করতে পারে।
+  ! x104 gold=insufficient got=supported () | সব পোকামাকড়ের ছয়টি পা থাকে।
+  ! x105 gold=contradicted got=supported () | বেশিরভাগ পোকামাকড়ের আটটি পা থাকে।
+  ! x107 gold=contradicted got=supported () | রাবার বিদ্যুৎ সুপরিবাহী।
+  ! x109 gold=contradicted got=supported () | তামা বিদ্যুৎ কুপরিবাহী।
+  ! x111 gold=contradicted got=supported () | পৃথিবী প্রায় ২৭ দিনে চাঁদকে একবার প্রদক্ষিণ করে।
+  ! x112 gold=contradicted got=rejected () | চাঁদ প্রায় ২৭ ঘণ্টায় পৃথিবীকে একবার প্রদক্ষিণ করে।
+  ! x114 gold=contradicted got=supported () | বালি পানিতে দ্রবীভূত হয়।
+  ! x116 gold=contradicted got=supported () | লবণ পানিতে দ্রবীভূত হয় না।
+  ! x117 gold=insufficient got=supported () | খুলি মস্তিষ্ককে রক্ষা করে এবং পাঁজর হৃৎপিণ্ডকে রক্ষা করে।
+  ! x118 gold=contradicted got=supported () | chumbok tama ke akorshon kore.
+  ! x120 gold=contradicted got=supported () | chumbok loha ke akorshon kore na.
+  ! x121 gold=contradicted got=supported () | shobdo panir cheye batashe druto chole.
+  ! x122 gold=insufficient got=supported () | shobdo shunne druto chole.
+  ! x123 gold=contradicted got=supported () | manusher hritpinde tinti prokoshtho ache.
+  ! x124 gold=supported got=rejected () | manusher hritpinde 4ti prokoshtho ache.
+  ! x125 gold=contradicted got=rejected () | 1952 sale bangladesh shadhin hoy.

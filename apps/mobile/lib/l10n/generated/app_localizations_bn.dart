@@ -9,6 +9,44 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get libraryCollection => 'অরোরা পাঠসংগ্রহ';
+
+  @override
+  String get libraryNoClasses => 'এখন কোনো শ্রেণি পাওয়া যাচ্ছে না';
+
+  @override
+  String get libraryReadingPosition => 'তোমার সংরক্ষিত পড়ার অবস্থান';
+
+  @override
+  String get readerAppearance => 'পড়ার রূপ';
+
+  @override
+  String get readerContents => 'সূচিপত্র';
+
+  @override
+  String get readerFollowApp => 'অ্যাপের মতো';
+
+  @override
+  String get readerWarmPaper => 'উষ্ণ কাগজ';
+
+  @override
+  String get readerLargerText => 'পড়ার অক্ষর বড় করো';
+
+  @override
+  String get readerOpenSpacing => 'লাইনের ফাঁক বাড়াও';
+
+  @override
+  String get offlineRevalidate =>
+      'এই ডিভাইসের ডাউনলোড যাচাই করতে ইন্টারনেটে সংযোগ করো।';
+
+  @override
+  String get offlineWithdrawalPending =>
+      'অনুমতি প্রত্যাহার করা হয়েছে। স্থানীয় ফাইল সরানো এখনো বাকি।';
+
+  @override
+  String get offlineAccessWithdrawn => 'এই কপিটি এখন আর অফলাইনে পড়া যাবে না।';
+
+  @override
   String get appName => 'অধ্যায়';
 
   @override
@@ -30,7 +68,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loading => 'লোড হচ্ছে';
 
   @override
+  String get startupLoading => 'অধ্যায় চালু হচ্ছে…';
+
+  @override
+  String get startupSlow =>
+      'অধ্যায় চালু হতে বেশি সময় লাগছে। এমন থাকলে অ্যাপটি বন্ধ করে আবার খোলো।';
+
+  @override
+  String get startupFailed =>
+      'অধ্যায় চালু করা যায়নি। আবার চেষ্টা করো, অথবা অ্যাপটি বন্ধ করে আবার খোলো।';
+
+  @override
   String get homeHeadline => 'অনুমান নয়, বইয়ের পাতা থেকে শেখো।';
+
+  @override
+  String get homeDashboardTitle => 'তোমার পড়ার আঙিনা';
 
   @override
   String get homeSubtitle =>
@@ -38,6 +90,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeHowTitle => 'একটি পাঠ যেভাবে চলে';
+
+  @override
+  String get homeSubjectsTitle => 'বিষয়গুলো দেখো';
+
+  @override
+  String get homeBrowseCatalogue => 'বইয়ের তালিকা দেখো';
+
+  @override
+  String get homeTeacherService =>
+      'বাংলা বা ইংরেজিতে প্রশ্ন করো। আগে তৈরি প্রদর্শনী উত্তরে আলাদা চিহ্ন থাকে।';
+
+  @override
+  String get homeOverviewTitle => 'শেখার সারসংক্ষেপ';
 
   @override
   String get homeStepReadTitle => 'পৃষ্ঠাটি পড়ো';
@@ -74,6 +139,31 @@ class AppLocalizationsBn extends AppLocalizations {
   String get teacherTitle => 'এআই শিক্ষক';
 
   @override
+  String get teacherWorkspace => 'অরোরা ইন্টেলিজেন্স';
+
+  @override
+  String get teacherWorkspaceDemo => 'প্রদর্শনী: প্রস্তুত উত্তর, লাইভ নয়।';
+
+  @override
+  String get teacherContext => 'পাঠের প্রসঙ্গ';
+
+  @override
+  String get teacherChangeContext => 'অধ্যায় বদলাও';
+
+  @override
+  String get teacherCheckingAccess =>
+      'এই উত্তর দেখানোর অনুমতি যাচাই করা হচ্ছে…';
+
+  @override
+  String get teacherInspectEvidence => 'উদ্ধৃতি পড়ো';
+
+  @override
+  String get teacherFollowUp => 'আরও প্রশ্ন করো';
+
+  @override
+  String get photoLocalOnly => 'শুধু এই ডিভাইসে';
+
+  @override
   String get teacherEmptyTitle => 'যে পৃষ্ঠা পড়ছ তা নিয়ে প্রশ্ন করো';
 
   @override
@@ -85,6 +175,77 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get practiceTitle => 'অনুশীলন';
+
+  @override
+  String get practiceArenaTitle => 'অরোরা অনুশীলন অঙ্গন';
+
+  @override
+  String get practiceArenaIntro =>
+      'অনুশীলনের জন্য একটি অধ্যায় বেছে নাও। ফল দেখে ঠিক করো কোন অংশ আবার পড়বে।';
+
+  @override
+  String get practiceWorkspace => 'অধ্যায় অনুশীলন';
+
+  @override
+  String get practiceQuestionMap => 'প্রশ্নের তালিকা';
+
+  @override
+  String get practiceReviewUnanswered => 'উত্তর না দেওয়া প্রশ্ন';
+
+  @override
+  String get practiceSubmitting => 'উত্তর জমা হচ্ছে…';
+
+  @override
+  String get practiceHistoryGeneric => 'অনুশীলনের চেষ্টা';
+
+  @override
+  String get practiceHistoryUnavailable =>
+      'অনুশীলনের বিস্তারিত দেখা যাচ্ছে না।';
+
+  @override
+  String get practiceScoreUnavailable => 'স্কোর পাওয়া যায়নি';
+
+  @override
+  String get practiceReviewAction => 'ফল দেখো';
+
+  @override
+  String get practiceOutcomeSummary => 'প্রশ্নের ফল';
+
+  @override
+  String practiceQuestionCount(String count) {
+    return '$countটি প্রশ্ন';
+  }
+
+  @override
+  String get practiceEvidenceTitle => 'উৎসের প্রমাণ';
+
+  @override
+  String get practiceEvidenceRead => 'উদ্ধৃতি পড়ো';
+
+  @override
+  String get progressWorkspace => 'শেখার হিসাব';
+
+  @override
+  String get progressOverview => 'নথিভুক্ত শেখার কাজ';
+
+  @override
+  String get progressCompletedCount => 'পড়া হিসেবে চিহ্নিত অধ্যায়';
+
+  @override
+  String get progressAttemptCount => 'সাম্প্রতিক জমা দেওয়া অনুশীলন';
+
+  @override
+  String get progressEvidenceTitle => 'বিষয়ভিত্তিক প্রমাণ';
+
+  @override
+  String get progressNoEvidence => 'অনুশীলনের কোনো প্রমাণ এখনো নথিভুক্ত হয়নি।';
+
+  @override
+  String get progressNoRevision =>
+      'নথিভুক্ত অনুশীলনের জন্য কোনো বিষয় আবার পড়ার পরামর্শ নেই।';
+
+  @override
+  String get progressLimitedEvidence => 'একটি জমা দেওয়া অনুশীলনের প্রমাণ';
 
   @override
   String get practiceEmptyTitle => 'এখনো কোনো অনুশীলন সেট নেই';
@@ -105,6 +266,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appearanceTitle => 'থিম';
+
+  @override
+  String get appearanceLightweight => 'হালকা রূপ';
+
+  @override
+  String get appearanceLightweightDetails =>
+      'কম স্বচ্ছতা ও কম চলন ব্যবহার করো।';
+
+  @override
+  String get appearanceReduceMotion => 'চলন কমাও';
 
   @override
   String get themeSystem => 'সিস্টেম';
@@ -921,4 +1092,52 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get readerMarkedReadQueued =>
       'এই ডিভাইসে পড়া শেষ চিহ্নিত হয়েছে। অনলাইনে এলে তোমার অগ্রগতিতে যোগ হবে।';
+
+  @override
+  String get sourceCreditLabel => 'উৎসের স্বীকৃতি';
+
+  @override
+  String sourceCreditSemantics(String credit) {
+    return 'উৎসের স্বীকৃতি: $credit';
+  }
+
+  @override
+  String get sourceUnavailableTitle => 'এই উৎসটি দেখানো যাচ্ছে না';
+
+  @override
+  String get sourceUnavailableBody =>
+      'এর অনুমতিতে এখানে দেখানোর সুযোগ নেই, অথবা এর সঙ্গে যে স্বীকৃতি দিতে হয় তা নেই। তাই এর কোনো অংশ দেখানো হচ্ছে না।';
+
+  @override
+  String get sourcePdfNotPermitted =>
+      'এই বইয়ের অনুমতিতে মূল পৃষ্ঠার ছবি অন্তর্ভুক্ত নয়।';
+
+  @override
+  String get teacherKindChecked =>
+      'এআই ব্যাখ্যা, উদ্ধৃত পৃষ্ঠার সাথে মিলিয়ে দেখা';
+
+  @override
+  String get teacherKindCheckedDetail =>
+      'প্রতিটি বাক্য নিচের বইয়ের পৃষ্ঠার সাথে মেলানো হয়েছে। মেলানোর পরও ভুল থেকে যেতে পারে, তাই সন্দেহ হলে পৃষ্ঠাটি খুলে দেখো।';
+
+  @override
+  String get teacherKindTextbook => 'বইয়ের নিজের কথা';
+
+  @override
+  String get teacherKindTextbookDetail => 'নিচের পৃষ্ঠাগুলো থেকে হুবহু নেওয়া।';
+
+  @override
+  String get teacherKindUnavailable =>
+      'এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না';
+
+  @override
+  String get teacherKindUnavailableDetail =>
+      'বই-মোড চালু আছে: তাই বইয়ের নিজের কথা দেখানো হচ্ছে।';
+
+  @override
+  String get teacherKindLimit => 'এআই ব্যাখ্যার সীমা শেষ';
+
+  @override
+  String get teacherKindLimitDetail =>
+      'বই-মোড এখনও চালু আছে। পরে আবার এআই ব্যাখ্যা চাইতে পারো।';
 }

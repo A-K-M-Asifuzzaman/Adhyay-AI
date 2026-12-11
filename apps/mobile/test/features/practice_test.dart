@@ -55,6 +55,13 @@ class PracticeServer {
 
   /// Save the next submission but drop its response, like a lost connection.
   int dropSubmit = 0;
+  bool resultsAllowed = true;
+  bool assessmentAllowed = true;
+  bool historyTitlesAllowed = true;
+  bool progressAllowed = true;
+  Future<void>? submitGate;
+  Future<void>? resultGate;
+  Future<void>? progressGate;
   Map<String, Object?> progress = {
     'continue_reading': null,
     'completed_chapters': [],
@@ -106,12 +113,20 @@ class PracticeServer {
     'error': {'code': 'conflict', 'retryable': false},
   }, 409);
 
+  ResponseBody unavailable() => json({
+    'status': 'error',
+    'request_id': 'r',
+    'error': {'code': 'not_found', 'retryable': false},
+  }, 404);
+
   Future<ResponseBody> handle(RequestOptions o) async {
     requests.add(o);
     final path = o.uri.path;
     if (o.headers['Authorization'] is! String) return catalogue.handle(o);
     if (path == '/v1/assessments') return ok(set, 201);
-    if (path == '/v1/assessments/set-1') return ok(set);
+    if (path == '/v1/assessments/set-1') {
+      return assessmentAllowed ? ok(set) : unavailable();
+    }
     if (path == '/v1/attempts' && o.method == 'POST') {
       return ok({
         'id': 'attempt-${++attempts}',
@@ -128,7 +143,10 @@ class PracticeServer {
               'assessment_id': 'set-1',
               'state': 'submitted',
               'scope': set['scope'],
-              'chapter_titles': ['DEMONSTRATION CONTENT - Changes of state'],
+              'chapter_titles': [
+                if (historyTitlesAllowed)
+                  'DEMONSTRATION CONTENT - Changes of state',
+              ],
               'correct_count': value.result['correct_count'],
               'total_count': 3,
               'created_at': '2026-11-07T10:00:00+00:00',
@@ -139,7 +157,15 @@ class PracticeServer {
       });
     }
     final attempt = path.split('/').elementAtOrNull(3);
+    if (path.startsWith('/v1/attempts/') && path == '/v1/attempts/$attempt') {
+      return ok({
+        'id': attempt,
+        'assessment_id': 'set-1',
+        'state': submitted.containsKey(attempt) ? 'submitted' : 'in_progress',
+      });
+    }
     if (path.endsWith('/submit')) {
+      await submitGate;
       final key = o.headers['Idempotency-Key'] as String;
       if (submitted[attempt] case final saved?) {
         return saved.key == key ? ok(saved.result) : conflict();
@@ -176,10 +202,15 @@ class PracticeServer {
       return ok(result);
     }
     if (path.endsWith('/result')) {
+      await resultGate;
+      if (!resultsAllowed) return unavailable();
       final saved = submitted[attempt];
       return saved == null ? conflict() : ok(saved.result);
     }
-    if (path == '/v1/learning/progress') return ok(progress);
+    if (path == '/v1/learning/progress') {
+      await progressGate;
+      return progressAllowed ? ok(progress) : unavailable();
+    }
     if (path == '/v1/learning/events') {
       return ok({
         ...(o.data as Map).cast<String, Object?>(),

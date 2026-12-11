@@ -1,0 +1,175 @@
+{"config": "2-backend-demo", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": false, "no_token": 403, "bad_token": 403}
+{"config": "2-backend-demo", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 403, "bad_token": 403}
+{"config": "3a-production-default", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 401}
+{"config": "3a-production-default", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": true, "no_token": 401}
+{"config": "3a-production-default", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 401}
+{"config": "3b-production-learning-routes", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 500}
+{"config": "3b-production-learning-routes", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 401, "bad_token": 500}
+{"config": "x-test-env-no-verifier", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": false, "no_token": 401, "any_token": 503}
+{"config": "x-test-env-no-verifier", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 401, "any_token": 503}
+{"config": "4a-simulated-identity-granted", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4a-simulated-identity-granted", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4a-simulated-identity-granted", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4a-simulated-identity-granted", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4a-simulated-identity-granted", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4a-simulated-identity-granted", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4a-simulated-identity-granted", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4a-simulated-identity-granted", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4a-simulated-identity-granted", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4a-simulated-identity-granted", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4a-simulated-identity-granted", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 201}
+{"config": "4a-simulated-identity-granted", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4a-simulated-identity-granted", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4a-simulated-identity-granted", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "createAssessment", "method": "POST", "path": "/v1/assessments", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "getAssessment", "method": "GET", "path": "/v1/assessments/{assessment_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "listAttempts", "method": "GET", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "createAttempt", "method": "POST", "path": "/v1/attempts", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "getAttempt", "method": "GET", "path": "/v1/attempts/{attempt_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "getResult", "method": "GET", "path": "/v1/attempts/{attempt_id}/result", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "submitAttempt", "method": "POST", "path": "/v1/attempts/{attempt_id}/submit", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "getCapabilities", "method": "GET", "path": "/v1/capabilities", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "listBooks", "method": "GET", "path": "/v1/catalog/books", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "listChapters", "method": "GET", "path": "/v1/catalog/books/{book_id}/chapters", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "getOfflinePack", "method": "GET", "path": "/v1/catalog/books/{book_id}/offline", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "getSourcePdf", "method": "GET", "path": "/v1/catalog/books/{book_id}/source.pdf", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "listSections", "method": "GET", "path": "/v1/catalog/chapters/{chapter_id}/sections", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "getCitation", "method": "GET", "path": "/v1/catalog/citations/{citation_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "listGrades", "method": "GET", "path": "/v1/catalog/grades", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "getSourcePage", "method": "GET", "path": "/v1/catalog/pages/{page_id}", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "getRevisionAvailability", "method": "GET", "path": "/v1/catalog/revisions/{revision_id}/availability", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "listSubjects", "method": "GET", "path": "/v1/catalog/subjects", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "createFeedback", "method": "POST", "path": "/v1/feedback", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "recordLearningEvent", "method": "POST", "path": "/v1/learning/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "getMastery", "method": "GET", "path": "/v1/learning/mastery", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "getProgress", "method": "GET", "path": "/v1/learning/progress", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 200}
+{"config": "4b-simulated-identity-revoked", "op": "getStudyPlan", "method": "GET", "path": "/v1/learning/study-plan", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "getProfile", "method": "GET", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "updateProfile", "method": "PATCH", "path": "/v1/me", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-simulated-identity-revoked", "op": "createSession", "method": "POST", "path": "/v1/tutor/sessions", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "createTurn", "method": "POST", "path": "/v1/tutor/sessions/{session_id}/turns", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 422}
+{"config": "4b-simulated-identity-revoked", "op": "readTurnEvents", "method": "GET", "path": "/v1/tutor/turns/{turn_id}/events", "registered_as_disabled": false, "no_token": 401, "bad_token": 401, "valid": 404}
+{"config": "4b-simulated-identity-revoked", "op": "requestUpload", "method": "POST", "path": "/v1/uploads", "registered_as_disabled": true, "no_token": 401, "bad_token": 401, "valid": 503}
+{"config": "4b-listBooks-body-after-revocation", "books": {"items": [], "next_cursor": null}}

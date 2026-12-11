@@ -1,0 +1,13 @@
+Exit 0
+00:05 +22: <repo>/apps/mobile/test/features/practice_test.dart: tablet at 200% text: question, review and result fit
+00:05 +23: <repo>/apps/mobile/test/features/practice_test.dart: tablet at 200% text: question, review and result fit
+00:05 +24: <repo>/apps/mobile/test/features/aurora_arena_test.dart: keyboard focus reaches an option and Space selects it
+00:06 +25: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: submitted answers waiting for the server
+00:06 +26: <repo>/apps/mobile/test/visual/aurora_arena_goldens_test.dart: submitted answers waiting for the server
+00:06 +27: <repo>/apps/mobile/test/features/aurora_arena_test.dart: progress drops history, topics and revision links during refresh
+00:06 +28: <repo>/apps/mobile/test/features/practice_test.dart: a new learner on the device starts with none of the answers
+00:06 +29: <repo>/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result
+00:07 +30: <repo>/apps/mobile/test/features/practice_test.dart: reading records chapter opens once and completion on request
+00:07 +31: <repo>/apps/mobile/test/features/aurora_arena_test.dart: a zero-question result has no score percentage or score ring
+00:07 +32: <repo>/apps/mobile/test/features/practice_test.dart: without the backend, practice says it needs the server
+00:07 +33: All tests passed!

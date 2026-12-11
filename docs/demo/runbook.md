@@ -7,7 +7,7 @@
 - Android 16 emulator (or a phone over USB with `adb reverse`) for the main demo;
 - iPad simulator for the tablet layout.
 
-**Cost:** $0. No OpenAI call is possible in this configuration.
+No OpenAI call is possible in this configuration.
 
 ## Say which kind of answer the audience is seeing
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | **Prepared demonstration answer** (everything in this demo) | The deterministic tutor quotes the retrieved passages word for word; no language model | "Demonstration" badge and "Prepared demonstration answer, not generated live" | "Retrieval and verification are real; the wording is quoted, not generated" |
 | **Live OpenAI generation** | `gpt-5.4-mini` via the server, only with an approved spend cap | No prepared label; notes say "AI-generated wording" | **Not shown today.** No new paid calls are authorised |
-| **Recorded live evaluation** | 2026-11-28: 30 real calls, $0.023668, 25/25 expected behaviours | Slides only | "Recorded evidence, not live": show `docs/rag/PHASE-B2-LIVE-EVALUATION.md` |
+| **Recorded live evaluation** | 2026-11-28: 30 real calls, 25/25 expected behaviours | Slides only | "Recorded evidence, not live": show `docs/rag/PHASE-B2-LIVE-EVALUATION.md` |
 
 All book content is **self-authored demonstration material, not NCTB**, and every page says so.
 

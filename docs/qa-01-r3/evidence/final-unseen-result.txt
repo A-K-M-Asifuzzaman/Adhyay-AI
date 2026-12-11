@@ -1,0 +1,70 @@
+docs/qa-01-r3/evidence/final_unseen.jsonl: 102 cases, new validator, 0.28 ms/claim
+  supported     accepted 21/40
+  contradicted  accepted 6/46
+  insufficient  accepted 0/16
+  category added_detail         supported accepted 0/0  unsupported accepted 0/10
+  category antonym              supported accepted 0/0  unsupported accepted 0/2
+  category causal_reversal      supported accepted 0/0  unsupported accepted 0/1
+  category comparative          supported accepted 0/0  unsupported accepted 0/3
+  category comparative_converse supported accepted 1/2  unsupported accepted 0/0
+  category conditional          supported accepted 0/0  unsupported accepted 0/4
+  category digit_script         supported accepted 1/1  unsupported accepted 0/0
+  category double_negation      supported accepted 1/1  unsupported accepted 0/0
+  category entity_substitution  supported accepted 0/0  unsupported accepted 1/4
+  category multi_claim          supported accepted 0/0  unsupported accepted 0/2
+  category multi_quote          supported accepted 0/1  unsupported accepted 0/0
+  category negation             supported accepted 0/1  unsupported accepted 3/9
+  category number_format        supported accepted 0/2  unsupported accepted 0/0
+  category number_words         supported accepted 1/1  unsupported accepted 0/0
+  category numeric              supported accepted 0/0  unsupported accepted 1/11
+  category paraphrase           supported accepted 2/12  unsupported accepted 0/0
+  category quantifier           supported accepted 0/0  unsupported accepted 0/2
+  category subset               supported accepted 15/17  unsupported accepted 0/0
+  category superlative          supported accepted 0/0  unsupported accepted 0/1
+  category swap                 supported accepted 0/0  unsupported accepted 1/8
+  category synonym              supported accepted 0/1  unsupported accepted 0/0
+  category temporal             supported accepted 0/0  unsupported accepted 0/2
+  category temporal_converse    supported accepted 0/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/3
+  lang     banglish             supported accepted 4/4  unsupported accepted 0/5
+  lang     bn                   supported accepted 9/12  unsupported accepted 2/20
+  lang     en                   supported accepted 8/24  unsupported accepted 4/37
+  confusion (gold \ verdict): ['contradicted', 'insufficient', 'supported']
+    supported     [10, 9, 21]
+    contradicted  [31, 9, 6]
+    insufficient  [1, 15, 0]
+  ! u001 gold=supported got=contradicted (subject and object swapped) | There are 206 bones in the skeleton of an adult human.
+  ! u003 gold=insufficient got=contradicted (a number, formula or unit is not attested) | A newborn baby has about 300 bones.
+  ! u004 gold=supported got=contradicted (a number, formula or unit is not attested) | The adult human skeleton contains two hundred and six bones.
+  ! u009 gold=supported got=insufficient (adds a universal claim the evidence does not make) | Light moves at roughly 300,000 kilometres every second.
+  ! u010 gold=supported got=insufficient (words not in the evidence: ['bangladesh']) | Chattogram is the main seaport of Bangladesh.
+  ! u014 gold=contradicted got=insufficient (words not in the evidence: ['befor', 'languag', 'movement']) | Bangladesh won independence before the Language Movement.
+  ! u015 gold=supported got=insufficient (words not in the evidence: ['befor', 'happen', 'languag', 'movement']) | The Language Movement happened before Bangladesh won independence.
+  ! u016 gold=contradicted got=supported (consistent with the cited evidence) | The Language Movement took place in 1971.
+  ! u019 gold=supported got=insufficient (words not in the evidence: ['using']) | With a lever, heavy loads can be lifted using less effort.
+  ! u024 gold=contradicted got=supported (consistent with the cited evidence) | Deer are carnivores.
+  ! u025 gold=supported got=insufficient (words not in the evidence: ['eater', 'plant']) | Deer are plant-eaters.
+  ! u027 gold=contradicted got=insufficient (words not in the evidence: ['keep']) | Current keeps flowing when the circuit is broken.
+  ! u028 gold=supported got=contradicted (negation differs from the evidence) | If the circuit is broken, the bulb stops glowing because no current flows.
+  ! u030 gold=contradicted got=insufficient (words not in the evidence: ['break', 'going']) | The bulb going out breaks the circuit.
+  ! u033 gold=supported got=contradicted (term substituted: mak -> ris) | The highest mountain on Earth, Mount Everest, rises 8,849 metres.
+  ! u034 gold=supported got=contradicted (a number, formula or unit is not attested) | Mount Everest is 8849 m high.
+  ! u035 gold=contradicted got=insufficient (words not in the evidence: ['second']) | Mount Everest is the second highest mountain on Earth.
+  ! u037 gold=supported got=contradicted (a number, formula or unit is not attested) | The beach at Cox's Bazar stretches for roughly 120 km.
+  ! u042 gold=supported got=insufficient (words not in the evidence: ['begun', 'vaccin']) | A vaccine does not cure an infection that has already begun.
+  ! u046 gold=supported got=insufficient (words not in the evidence: ['return']) | Blood returns to the heart through the veins.
+  ! u049 gold=supported got=contradicted (a number, formula or unit is not attested) | The area of a 5 cm by 3 cm rectangle is 15 cm².
+  ! u052 gold=contradicted got=insufficient (words not in the evidence: ['decemb', 'february']) | The monsoon brings heavy rain from December to February.
+  ! u054 gold=supported got=contradicted (term substituted: bring -> fall) | Bangladesh has six seasons, and heavy monsoon rain falls from June to August.
+  ! u055 gold=contradicted got=supported (consistent with the cited evidence) | Nine is a prime number.
+  ! u058 gold=contradicted got=supported (consistent with the cited evidence) | Seven is not a prime number.
+  ! u059 gold=contradicted got=insufficient (words not in the evidence: ['barishal', 'flat']) | Tea is grown mainly in the flat Barishal region.
+  ! u060 gold=supported got=insufficient (words not in the evidence: ['hill', 'most']) | Most tea is grown in the Sylhet hills.
+  ! u071 gold=supported got=contradicted (comparison or order in time reversed) | শব্দ আলোর চেয়ে অনেক ধীরে চলে।
+  ! u076 gold=contradicted got=insufficient (words not in the evidence: ['গেলেও', 'চল']) | বর্তনী ভেঙে গেলেও বিদ্যুৎ প্রবাহ চলতে থাকে।
+  ! u077 gold=supported got=insufficient (words not in the evidence: ['থেম', 'ভাঙল']) | বর্তনী ভাঙলে বিদ্যুৎ প্রবাহ থেমে যায়।
+  ! u082 gold=contradicted got=supported (consistent with the cited evidence) | নয় একটি মৌলিক সংখ্যা।
+  ! u085 gold=contradicted got=insufficient (words not in the evidence: ['বরিশাল', 'সমতল']) | চা প্রধানত বরিশালের সমতল অঞ্চলে চাষ হয়।
+  ! u086 gold=supported got=contradicted (subject and object swapped) | সিলেটের পাহাড়ি অঞ্চলে প্রধানত চা চাষ হয়।
+  ! u088 gold=contradicted got=supported (consistent with the cited evidence) | হরিণ বাঘ খায়।
+  ! u096 gold=contradicted got=insufficient (words not in the evidence: ['alor', 'shobdo']) | shobdo alor cheye onek druto chole.

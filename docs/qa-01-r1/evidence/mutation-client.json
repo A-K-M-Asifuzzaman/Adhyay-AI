@@ -1,0 +1,68 @@
+[
+ [
+  "F01 no cover when inactive",
+  "KILLED",
+  47,
+  "test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; test/security/exposure_and_privacy_test.dart: app-switcher privacy a transient interruption (inactive only) is covered too; test/security/exposure_and_privacy_test.dart: app-switcher privacy the AI Teacher and its citations"
+ ],
+ [
+  "F02 uncover before access answers",
+  "KILLED",
+  40,
+  "test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume nothing is shown before access is checked"
+ ],
+ [
+  "F03 refresh does not refetch catalogue",
+  "KILLED",
+  74,
+  "test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; test/features/catalogue_overlay_lifecycle_test.dart: choosing a subject resumes the covered Learn route; test/features/open_session_test.dart: a download the server no longer allows is withdrawn in the running app"
+ ],
+ [
+  "F04 ledger trusts another installation",
+  "KILLED",
+  123,
+  "test/security/restore_trust_test.dart: an interrupted reconciliation keeps the restored copy untrusted; test/security/restore_trust_test.dart: an old backup with a stale record: nothing readable, offline included"
+ ],
+ [
+  "F05 ledger trusts another account",
+  "KILLED",
+  78,
+  "test/security/restore_trust_test.dart: restored files of another account are not trusted"
+ ],
+ [
+  "F06 sign-out keeps downloads",
+  "KILLED",
+  70,
+  "test/features/offline_reading_test.dart: each learner has their own folder; another account's is deleted; test/security/rights_matrix_test.dart: the rights ledger and cached PDFs sign-out deletes the learner's downloads, cache and record; test/security/withdrawal_integrity_test.dart: sign-out an interrupted sign-out keeps the folder closed until it finishes"
+ ],
+ [
+  "F07 API client follows redirects",
+  "KILLED",
+  65,
+  "test/security/redirect_test.dart: 301 to another origin: the destination receives nothing; test/security/redirect_test.dart: 302 to another origin: the destination receives nothing; test/security/redirect_test.dart: 303 to another origin: the destination receives nothing"
+ ],
+ [
+  "F08 access deadline effectively unbounded",
+  "KILLED",
+  55,
+  "test/security/exposure_and_privacy_test.dart: measured exposure after access ends a hanging server cannot extend it past the deadline; test/security/exposure_and_privacy_test.dart: measured exposure after access ends an external answer whose replay hangs leaves within the deadline; test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume with a hanging server the cover lifts at the deadline"
+ ],
+ [
+  "F09 reading place shared across accounts",
+  "KILLED",
+  60,
+  "test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens the home map ripple never starts under reduced motion (first frames); test/features/reader_journey_test.dart: saved reading position resumes after a restart; test/security/reading_place_isolation_test.dart: learner B never sees learner A's reading place"
+ ],
+ [
+  "F10 covered content still readable by screen readers",
+  "KILLED",
+  50,
+  "test/design/aurora_motion_policy_test.dart: the privacy cover stops painting while retaining navigator subtree state; test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; test/security/exposure_and_privacy_test.dart: app-switcher privacy the AI Teacher and its citations"
+ ],
+ [
+  "F11 reading place not reloaded on account change",
+  "KILLED",
+  70,
+  "test/security/reading_place_isolation_test.dart: learner B never sees learner A's reading place; test/security/reading_place_isolation_test.dart: no notification shows A's place once the owner is someone else"
+ ]
+]

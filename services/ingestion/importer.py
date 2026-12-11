@@ -6,8 +6,9 @@
 The PDF goes to the content-addressed blob store; pages keep their OCR text, its hash, the
 printed page number and the OCR method; blocks are the page-accurate chunks. A block that
 fails the evidence quality gate is stored as `pdf_fallback`, and a page with any such block is
-shown as its original image. Nothing is approved for learners unless asked, and an existing
-revision is never silently replaced.
+shown as its original image. Nothing is approved for learners unless asked, an existing
+revision is never silently replaced, and nothing is imported without a current local-processing
+grant for that exact file (services.api.rights).
 """
 
 import argparse
@@ -19,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from services.api import catalog, sources  # noqa: F401  (catalog registers grades)
+from services.api.rights import grant_for
 from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, digest, store_blob
 from services.ingestion.nctb import (
     CHUNK_TOKENS,
@@ -95,11 +97,14 @@ def import_book(
     import tiktoken
 
     enc = tiktoken.get_encoding(ENCODING)
+    book_id = f"nctb-{EDITION}-{meta['token']}"
+    # Importing is local processing of this exact file: it needs a current grant for it.
+    if grant_for(db, book_id, digest(pdf), "local_processing") is None:
+        raise ValueError(f"{book_id}: no current local-processing grant for this exact file")
     sha = store_blob(pdf)
     page_count = sources.check_book_pdf(pdf)
     if len(pages) != page_count:
         raise ValueError("OCR pages do not match the PDF")
-    book_id = f"nctb-{EDITION}-{meta['token']}"
     revision_id = f"{book_id}-{sha[:12]}"
     if db.get(RevisionRow, revision_id) or db.scalar(
         select(RevisionRow).where(RevisionRow.book_id == book_id)
@@ -123,6 +128,9 @@ def import_book(
         text_source="ocr",
         origin_url=meta["egov_url"],
         approved=approved,
+        # Unreviewed OCR: invisible to learners whatever `approved` says, and every use other
+        # than local processing still needs its own grant.
+        technical_status="needs_review",
     )
     db.add(revision)
     db.flush()
@@ -144,7 +152,8 @@ def import_book(
         i, text = page["pdf_page_index"], page["text"]
         spans = chunk_page(text, CHUNK_TOKENS, enc)
         gates = [
-            gate(meta["token"], page["mean_confidence"], ocr["lang"], text[s:e]) for s, e in spans
+            gate(meta["token"], page["mean_confidence"], ocr["lang"], text[s:e], meta["title"])
+            for s, e in spans
         ]
         page_id = f"{revision_id}-p{i}"
         db.add(

@@ -1,0 +1,13 @@
+00-reader-warm-paper.png       background~239 brightest~239 darkest~ 46 -> DARK text
+00-reader.png                  background~ 27 brightest~211 darkest~ 27 -> LIGHT text
+00-start.png                   background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+01-teacher.png                 background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+02-focused-keyboard.png        background~ 68 brightest~216 darkest~ 31 -> LIGHT text
+03-typed.png                   background~ 68 brightest~216 darkest~ 31 -> LIGHT text
+04-answer-keyboard-closed.png  background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+05-evidence.png                background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+06-home.png                    background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+07-teacher-again.png           background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+09-theme-light.png             background~232 brightest~243 darkest~ 46 -> DARK text
+10-theme-dark.png              background~ 40 brightest~212 darkest~ 20 -> LIGHT text
+11-resumed.png                 background~ 39 brightest~250 darkest~ 20 -> LIGHT text

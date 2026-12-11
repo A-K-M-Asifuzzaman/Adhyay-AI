@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design/aurora/aurora_glass.dart';
+import '../design/aurora/aurora_motion.dart';
+import '../design/aurora/aurora_tokens.dart';
 import '../l10n/generated/app_localizations.dart';
-import 'theme/palette.dart';
 
 /// Four primary destinations: a bottom bar on phones, a side rail from 600dp (tablets,
 /// landscape phones) so content keeps a comfortable reading width. Profile is reached from
@@ -21,14 +23,16 @@ class AppShell extends StatelessWidget {
     final theme = Theme.of(context).navigationBarTheme;
     final style = theme.labelTextStyle?.resolve({WidgetState.selected});
     // Each destination gets an equal share of the width (measured: 80dp at 320dp).
-    final width = MediaQuery.sizeOf(context).width / labels.length;
+    final media = MediaQuery.of(context);
+    final width =
+        (media.size.width - media.padding.horizontal - 32) / labels.length - 8;
     var tallest = 0.0;
     for (final label in labels) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
         textScaler: MediaQuery.textScalerOf(context),
         textDirection: Directionality.of(context),
-      )..layout(maxWidth: width);
+      )..layout(maxWidth: width.clamp(1, double.infinity).toDouble());
       tallest = tallest < painter.height ? painter.height : tallest;
       painter.dispose();
     }
@@ -52,55 +56,91 @@ class AppShell extends StatelessWidget {
       (Icons.forum_outlined, Icons.forum, l10n.tabTeacher),
       (Icons.quiz_outlined, Icons.quiz, l10n.tabPractice),
     ];
-    final wide = MediaQuery.sizeOf(context).width >= railBreakpoint;
-
-    if (wide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            SafeArea(
-              right: false,
-              child: NavigationRail(
-                selectedIndex: shell.currentIndex,
-                onDestinationSelected: _select,
-                labelType: NavigationRailLabelType.all,
-                groupAlignment: -0.85,
-                destinations: [
-                  for (final (icon, selected, label) in destinations)
-                    NavigationRailDestination(
-                      icon: Icon(icon),
-                      selectedIcon: Icon(selected),
-                      label: Text(label),
+    final tokens = AuroraTokens.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= railBreakpoint;
+        return Scaffold(
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (wide)
+                SafeArea(
+                  right: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+                    child: AuroraGlassPanel(
+                      level: AuroraSurface.primary,
+                      frosted: false,
+                      radius: tokens.radiusXl,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: SizedBox(
+                        width: auroraLargeText(context) ? 140 : 94,
+                        child: NavigationRail(
+                          backgroundColor: Colors.transparent,
+                          scrollable: true,
+                          selectedIndex: shell.currentIndex,
+                          onDestinationSelected: _select,
+                          labelType: NavigationRailLabelType.all,
+                          groupAlignment: -1,
+                          destinations: [
+                            for (final (icon, selected, label) in destinations)
+                              NavigationRailDestination(
+                                icon: Icon(icon),
+                                selectedIcon: Icon(selected),
+                                label: Text(label, textAlign: TextAlign.center),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
-                ],
+                  ),
+                ),
+              Expanded(
+                key: const ValueKey('indexed-destinations'),
+                child: shell,
               ),
-            ),
-            VerticalDivider(width: 1, color: context.palette.border),
-            Expanded(child: shell),
-          ],
-        ),
-      );
-    }
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: context.palette.border)),
-        ),
-        child: NavigationBar(
-          height: barHeight(context, [for (final (_, _, l) in destinations) l]),
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _select,
-          destinations: [
-            for (final (icon, selected, label) in destinations)
-              NavigationDestination(
-                icon: Icon(icon),
-                selectedIcon: Icon(selected),
-                label: label,
-              ),
-          ],
-        ),
-      ),
+            ],
+          ),
+          bottomNavigationBar:
+              wide || MediaQuery.viewInsetsOf(context).bottom > 0
+              ? null
+              : SafeArea(
+                  top: false,
+                  minimum: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    auroraLargeText(context) ? 0 : 8,
+                  ),
+                  child: AuroraGlassPanel(
+                    level: AuroraSurface.primary,
+                    frosted: false,
+                    radius: tokens.radiusXl,
+                    padding: EdgeInsets.zero,
+                    child: NavigationBar(
+                      backgroundColor: Colors.transparent,
+                      animationDuration: AuroraMotion.navigation.duration(
+                        context,
+                      ),
+                      height: barHeight(context, [
+                        for (final (_, _, l) in destinations) l,
+                      ]),
+                      selectedIndex: shell.currentIndex,
+                      onDestinationSelected: _select,
+                      destinations: [
+                        for (final (icon, selected, label) in destinations)
+                          NavigationDestination(
+                            icon: Icon(icon),
+                            selectedIcon: Icon(selected),
+                            label: label,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 }

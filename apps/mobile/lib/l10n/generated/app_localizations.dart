@@ -98,6 +98,78 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @libraryCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora reading collection'**
+  String get libraryCollection;
+
+  /// No description provided for @libraryNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes available'**
+  String get libraryNoClasses;
+
+  /// No description provided for @libraryReadingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved reading position'**
+  String get libraryReadingPosition;
+
+  /// No description provided for @readerAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading appearance'**
+  String get readerAppearance;
+
+  /// No description provided for @readerContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents'**
+  String get readerContents;
+
+  /// No description provided for @readerFollowApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow app'**
+  String get readerFollowApp;
+
+  /// No description provided for @readerWarmPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm paper'**
+  String get readerWarmPaper;
+
+  /// No description provided for @readerLargerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger reading text'**
+  String get readerLargerText;
+
+  /// No description provided for @readerOpenSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'More space between lines'**
+  String get readerOpenSpacing;
+
+  /// No description provided for @offlineRevalidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to verify downloads on this device.'**
+  String get offlineRevalidate;
+
+  /// No description provided for @offlineWithdrawalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Access has been withdrawn. Removal of local files is pending.'**
+  String get offlineWithdrawalPending;
+
+  /// No description provided for @offlineAccessWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy is no longer available offline.'**
+  String get offlineAccessWithdrawn;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
@@ -140,11 +212,35 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get loading;
 
+  /// No description provided for @startupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Adhyay…'**
+  String get startupLoading;
+
+  /// No description provided for @startupSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay is taking longer to start. Close and reopen the app if this continues.'**
+  String get startupSlow;
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhyay couldn’t start. Try again, or close and reopen the app.'**
+  String get startupFailed;
+
   /// No description provided for @homeHeadline.
   ///
   /// In en, this message translates to:
   /// **'Learn from the page, not from guesses.'**
   String get homeHeadline;
+
+  /// No description provided for @homeDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your study grove'**
+  String get homeDashboardTitle;
 
   /// No description provided for @homeSubtitle.
   ///
@@ -157,6 +253,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How a lesson works'**
   String get homeHowTitle;
+
+  /// No description provided for @homeSubjectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore subjects'**
+  String get homeSubjectsTitle;
+
+  /// No description provided for @homeBrowseCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the catalogue'**
+  String get homeBrowseCatalogue;
+
+  /// No description provided for @homeTeacherService.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in Bangla or English. Prepared demo answers are labelled.'**
+  String get homeTeacherService;
+
+  /// No description provided for @homeOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning overview'**
+  String get homeOverviewTitle;
 
   /// No description provided for @homeStepReadTitle.
   ///
@@ -218,16 +338,64 @@ abstract class AppLocalizations {
   /// **'AI Teacher'**
   String get teacherTitle;
 
+  /// No description provided for @teacherWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora Intelligence'**
+  String get teacherWorkspace;
+
+  /// No description provided for @teacherWorkspaceDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: prepared answers, no live AI.'**
+  String get teacherWorkspaceDemo;
+
+  /// No description provided for @teacherContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning context'**
+  String get teacherContext;
+
+  /// No description provided for @teacherChangeContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Change chapter'**
+  String get teacherChangeContext;
+
+  /// No description provided for @teacherCheckingAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking access to this answer…'**
+  String get teacherCheckingAccess;
+
+  /// No description provided for @teacherInspectEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the excerpt'**
+  String get teacherInspectEvidence;
+
+  /// No description provided for @teacherFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a follow-up'**
+  String get teacherFollowUp;
+
+  /// No description provided for @photoLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Private on this device'**
+  String get photoLocalOnly;
+
   /// No description provided for @teacherEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask about a page you are reading'**
+  /// **'What are you curious about?'**
   String get teacherEmptyTitle;
 
   /// No description provided for @teacherEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Answers will cite the textbook page they come from. When the book does not cover a question, your teacher will say so.'**
+  /// **'Ask about your chapter and follow the answer back to the book. If the chapter doesn’t cover it, your teacher will say so.'**
   String get teacherEmptyBody;
 
   /// No description provided for @teacherComposerLabel.
@@ -241,6 +409,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Practice'**
   String get practiceTitle;
+
+  /// No description provided for @practiceArenaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora Learning Arena'**
+  String get practiceArenaTitle;
+
+  /// No description provided for @practiceArenaIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chapter to practise, then use your results to decide what to revisit.'**
+  String get practiceArenaIntro;
+
+  /// No description provided for @practiceWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter practice'**
+  String get practiceWorkspace;
+
+  /// No description provided for @practiceQuestionMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Question map'**
+  String get practiceQuestionMap;
+
+  /// No description provided for @practiceReviewUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered questions'**
+  String get practiceReviewUnanswered;
+
+  /// No description provided for @practiceSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting answers…'**
+  String get practiceSubmitting;
+
+  /// No description provided for @practiceHistoryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice attempt'**
+  String get practiceHistoryGeneric;
+
+  /// No description provided for @practiceHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessment details are unavailable.'**
+  String get practiceHistoryUnavailable;
+
+  /// No description provided for @practiceScoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No score available'**
+  String get practiceScoreUnavailable;
+
+  /// No description provided for @practiceReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review result'**
+  String get practiceReviewAction;
+
+  /// No description provided for @practiceOutcomeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Question outcomes'**
+  String get practiceOutcomeSummary;
+
+  /// No description provided for @practiceQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String practiceQuestionCount(String count);
+
+  /// No description provided for @practiceEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source evidence'**
+  String get practiceEvidenceTitle;
+
+  /// No description provided for @practiceEvidenceRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the excerpt'**
+  String get practiceEvidenceRead;
+
+  /// No description provided for @progressWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic Intelligence'**
+  String get progressWorkspace;
+
+  /// No description provided for @progressOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded learning activity'**
+  String get progressOverview;
+
+  /// No description provided for @progressCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters marked as read'**
+  String get progressCompletedCount;
+
+  /// No description provided for @progressAttemptCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent submitted attempts'**
+  String get progressAttemptCount;
+
+  /// No description provided for @progressEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic evidence'**
+  String get progressEvidenceTitle;
+
+  /// No description provided for @progressNoEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No assessment evidence recorded yet.'**
+  String get progressNoEvidence;
+
+  /// No description provided for @progressNoRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'No revision topics were suggested for the recorded attempts.'**
+  String get progressNoRevision;
+
+  /// No description provided for @progressLimitedEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence from a single submitted attempt'**
+  String get progressLimitedEvidence;
 
   /// No description provided for @practiceEmptyTitle.
   ///
@@ -277,6 +577,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get appearanceTitle;
+
+  /// No description provided for @appearanceLightweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightweight appearance'**
+  String get appearanceLightweight;
+
+  /// No description provided for @appearanceLightweightDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Use less transparency and motion.'**
+  String get appearanceLightweightDetails;
+
+  /// No description provided for @appearanceReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get appearanceReduceMotion;
 
   /// No description provided for @themeSystem.
   ///
@@ -1693,6 +2011,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marked as read on this device. It will be saved to your progress when you\'re online.'**
   String get readerMarkedReadQueued;
+
+  /// No description provided for @sourceCreditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source credit'**
+  String get sourceCreditLabel;
+
+  /// No description provided for @sourceCreditSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Source credit: {credit}'**
+  String sourceCreditSemantics(String credit);
+
+  /// No description provided for @sourceUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This source can\'t be shown'**
+  String get sourceUnavailableTitle;
+
+  /// No description provided for @sourceUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.'**
+  String get sourceUnavailableBody;
+
+  /// No description provided for @sourcePdfNotPermitted.
+  ///
+  /// In en, this message translates to:
+  /// **'The original page image isn\'t part of this book\'s permission.'**
+  String get sourcePdfNotPermitted;
+
+  /// No description provided for @teacherKindChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation, checked against the cited pages'**
+  String get teacherKindChecked;
+
+  /// No description provided for @teacherKindCheckedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.'**
+  String get teacherKindCheckedDetail;
+
+  /// No description provided for @teacherKindTextbook.
+  ///
+  /// In en, this message translates to:
+  /// **'The textbook\'s own words'**
+  String get teacherKindTextbook;
+
+  /// No description provided for @teacherKindTextbookDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted directly from the pages below.'**
+  String get teacherKindTextbookDetail;
+
+  /// No description provided for @teacherKindUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation unavailable right now'**
+  String get teacherKindUnavailable;
+
+  /// No description provided for @teacherKindUnavailableDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbook mode still works: the book\'s own words are shown instead.'**
+  String get teacherKindUnavailableDetail;
+
+  /// No description provided for @teacherKindLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanation limit reached'**
+  String get teacherKindLimit;
+
+  /// No description provided for @teacherKindLimitDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Textbook mode is still available. You can ask for an AI explanation again later.'**
+  String get teacherKindLimitDetail;
 }
 
 class _AppLocalizationsDelegate

@@ -21,7 +21,12 @@ import '../core/backend_contract_test.dart' show scope;
 
 const live = bool.fromEnvironment('ADHYAY_LIVE');
 const auth = 'http://127.0.0.1:9099';
-const database = 'adhyay_phase0e_live';
+
+/// The database the server under test uses; a disposable copy can be named instead.
+const database = String.fromEnvironment(
+  'ADHYAY_LIVE_DB',
+  defaultValue: 'adhyay_phase0e_live',
+);
 
 class RealHttp extends HttpOverrides {}
 
@@ -38,6 +43,36 @@ Future<void> disable(String uid) => wire.post<Object?>(
   data: {'localId': uid, 'disableUser': true},
   options: Options(headers: {'Authorization': 'Bearer owner'}),
 );
+
+/// QA-01 L03: these tests write to [database] with psql (grant revocation, row checks), so
+/// it must be a disposable database: named `adhyay_*test*` or `adhyay_*_live`, not an
+/// instructor, demo or development database, and marked with the disposable-test comment
+/// (`python -m services.api.tests.db_safety mark --erase-everything-in <url>` or
+/// `COMMENT ON DATABASE <db> IS 'adhyay-disposable-test-database'`).
+Future<void> requireDisposableDatabase() async {
+  final name = RegExp(r'^adhyay_[a-z0-9_]*(test|_live)[a-z0-9_]*$');
+  final deny = RegExp(
+    r'^adhyay_(instructor|demo|dev|prod|production|books)([_a-z0-9]*)?$',
+  );
+  if (!name.hasMatch(database) || deny.hasMatch(database)) {
+    throw StateError(
+      'ADHYAY_LIVE_DB=$database is not a disposable test database name',
+    );
+  }
+  final r = await Process.run('psql', [
+    '-d',
+    database,
+    '-tAc',
+    "SELECT shobj_description(oid, 'pg_database') FROM pg_database "
+        'WHERE datname = current_database()',
+  ]);
+  if (r.exitCode != 0 ||
+      '${r.stdout}'.trim() != 'adhyay-disposable-test-database') {
+    throw StateError(
+      'ADHYAY_LIVE_DB=$database is not marked as a disposable test database; refusing',
+    );
+  }
+}
 
 /// Rows the server saved, read directly from PostgreSQL.
 Future<int> rows(String sql) async {
@@ -98,6 +133,7 @@ class EmulatorGateway implements AuthGateway {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  if (live) setUpAll(requireDisposableDatabase);
   late EmulatorGateway gateway;
   late ProviderContainer container;
 

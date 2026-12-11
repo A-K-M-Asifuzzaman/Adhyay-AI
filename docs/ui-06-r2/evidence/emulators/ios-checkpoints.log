@@ -1,0 +1,41 @@
+Source 2c9d39284b2e0711026784d31cd12cd8abbedd03
+Process exit 0
+ADHYAY_UI06_STEP:launch-auth
+ADHYAY_UI06_STEP:dashboard
+ADHYAY_UI06_STEP:catalogue
+ADHYAY_UI06_SHOT:library
+ADHYAY_UI06_STEP:primary-navigation
+ADHYAY_UI06_SHOT:dashboard
+ADHYAY_UI06_SHOT:practice
+ADHYAY_UI06_SHOT:teacher
+ADHYAY_UI06_STEP:reader-open-scroll
+ADHYAY_UI06_SHOT:reader
+ADHYAY_UI06_STEP:chapter-and-paper
+ADHYAY_UI06_SHOT:chapter-sheet
+ADHYAY_UI06_STEP:teacher-submit-stream
+ADHYAY_UI06_SHOT:teacher-keyboard
+ADHYAY_UI06_SHOT:teacher-answer
+ADHYAY_UI06_STEP:teacher-evidence
+ADHYAY_UI06_SHOT:teacher-evidence
+ADHYAY_UI06_STEP:practice-navigation
+ADHYAY_UI06_SHOT:practice-choice
+ADHYAY_UI06_SHOT:practice-review
+ADHYAY_UI06_STEP:submission-result-analytics
+ADHYAY_UI06_SHOT:practice-result
+ADHYAY_UI06_SHOT:progress
+ADHYAY_UI06_STEP:appearance
+ADHYAY_UI06_SHOT:light
+ADHYAY_UI06_SHOT:reduced-motion
+ADHYAY_UI06_SHOT:lightweight
+ADHYAY_UI06_SHOT:lightweight-dashboard
+ADHYAY_UI06_STEP:pdf
+ADHYAY_UI06_SHOT:pdf-zoom
+ADHYAY_UI06_STEP:pdf-return
+ADHYAY_UI06_STEP:background-and-resume
+ADHYAY_UI06_REQUEST_BACKGROUND
+ADHYAY_UI06_BACKGROUND
+ADHYAY_UI06_SHOT:authenticated-resume
+ADHYAY_UI06_STEP:sign-out-and-isolation
+ADHYAY_UI06_IDLE:0
+ADHYAY_UI06_STREAM_UPDATES:1
+03:37 +1: All tests passed!

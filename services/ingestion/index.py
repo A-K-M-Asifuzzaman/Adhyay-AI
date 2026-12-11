@@ -7,17 +7,24 @@
 Qdrant runs embedded with on-disk storage (--qdrant-path); --qdrant-url targets a server
 instead. Point IDs come from chunk ID + text hash, so a re-run skips everything already
 stored and an interrupted run resumes where it stopped; a changed chunk gets a new point.
-`--verify` checks that every chunk is present exactly once with its current text hash and
-the right vector size, and that no orphan points remain.
+A chunk whose text is unchanged but whose quality flags or provenance changed keeps its
+vector and gets its payload rewritten, so a quality-gate change never needs re-embedding.
+`--prune` deletes points no chunk in the file produces any more. `--verify` checks that every
+chunk is present exactly once with its current text hash, payload and vector size, and that no
+orphan points remain. Duplicate chunk IDs stop the run.
 
-Paid embedding (--embedder openai) needs --ledger-url and --cap-usd and goes through the same
-fail-closed spend ledger as the app. Phase B (full-corpus paid indexing) is not approved.
+`--database-url` limits indexing to books whose revision allows the use: local processing for
+the local hash embedder, third-party AI processing for OpenAI. NCTB chunks (they carry their
+official link) are never indexed without it. Paid embedding (--embedder
+openai) always needs it, plus --ledger-url and --cap-usd, and goes through the same
+fail-closed spend ledger as the app. Full-corpus paid indexing is not approved.
 """
 
 import argparse
 import asyncio
 import hashlib
 import json
+import os
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -29,13 +36,49 @@ BATCH = 256
 
 
 def load_chunks(path: Path, limit: int | None = None) -> list[dict]:
-    out = []
+    out, seen = [], set()
     with path.open() as f:
         for line in f:
-            out.append(json.loads(line))
+            c = json.loads(line)
+            if c["id"] in seen:
+                raise ValueError(f"duplicate chunk id {c['id']}")
+            seen.add(c["id"])
+            out.append(c)
             if limit and len(out) >= limit:
                 break
     return out
+
+
+def authorized_tokens(database_url: str, use: str, files: set[tuple[str, str]]) -> set[tuple]:
+    """The (token, source SHA-256) pairs with a current grant for `use` ('local' or
+    'third_party_ai', the latter for OpenAI). Read fresh from the database on every call."""
+    from services.api import catalog, rights  # noqa: F401  (registers tables)
+    from services.api.db import make_sessions
+    from services.ingestion.nctb import book_id
+
+    name = "local_processing" if use == "local" else use
+    with make_sessions(database_url)() as db:
+        return {
+            (token, sha)
+            for token, sha in files
+            if sha
+            and rights.grant_for(db, book_id(token), sha, name, processor="openai") is not None
+        }
+
+
+def select_chunks(a, use: str) -> tuple[list[dict], int]:
+    """The file's chunks, less those of books not authorised for this use."""
+    chunks = load_chunks(a.chunks, a.limit)
+    url = getattr(a, "database_url", None)
+    if url is None:
+        if use == "third_party_ai":
+            raise SystemExit("sending text to an external embedder needs --database-url")
+        if any("egov_url" in c for c in chunks):  # official NCTB chunks
+            raise SystemExit("indexing NCTB chunks needs --database-url (local-processing right)")
+        return chunks, 0
+    allowed = authorized_tokens(url, use, {(c["token"], c.get("source_sha256")) for c in chunks})
+    kept = [c for c in chunks if (c["token"], c.get("source_sha256")) in allowed]
+    return kept, len(chunks) - len(kept)
 
 
 def text_hash(text: str) -> str:
@@ -64,25 +107,43 @@ def payload(c: dict) -> dict:
         "printed_page": c["printed_page"],
         "verified_eligible": c["verified_eligible"],
         "quality_flags": c["quality_flags"],
+        "source_sha256": c.get("source_sha256"),
+        "page_text_sha256": c.get("page_text_sha256"),
+        "ocr_lang": c.get("ocr_lang"),
+        "ocr_post": c.get("ocr_post"),
     }
 
 
 async def index(a, embedder) -> dict:
     from qdrant_client import models
 
-    chunks = load_chunks(a.chunks, a.limit)
+    use = "third_party_ai" if getattr(embedder, "external", False) else "local"
+    chunks, unauthorized = select_chunks(a, use)
     client = client_for(a)
     name = collection_name(a.chunks, embedder.model)
-    added = skipped = 0
+    added = skipped = relabelled = withdrawn = 0
     started = time.monotonic()
     for i in range(0, len(chunks), BATCH):
         batch = chunks[i : i + BATCH]
         ids = [point_id(Doc(c["id"], c["text"])) for c in batch]
-        have = set()
+        have = {}
         if client.collection_exists(name):
-            have = {str(p.id) for p in client.retrieve(name, ids, with_payload=False)}
+            have = {str(p.id): p.payload for p in client.retrieve(name, ids, with_payload=True)}
         todo = [(pid, c) for pid, c in zip(ids, batch) if pid not in have]
+        for pid, c in zip(ids, batch):
+            if pid in have and have[pid] != payload(c):
+                client.overwrite_payload(name, payload(c), points=[pid])
+                relabelled += 1
         skipped += len(batch) - len(todo)
+        if todo and use == "third_party_ai":
+            # Re-checked before every paid batch: a grant revoked or expired mid-run stops
+            # its book's text from being sent, whatever the run started with.
+            still = authorized_tokens(
+                a.database_url, use, {(c["token"], c.get("source_sha256")) for _, c in todo}
+            )
+            kept = [(pid, c) for pid, c in todo if (c["token"], c.get("source_sha256")) in still]
+            withdrawn += len(todo) - len(kept)
+            todo = kept
         if not todo:
             continue
         vectors = await embedder.embed([c["text"] for _, c in todo])
@@ -101,18 +162,40 @@ async def index(a, embedder) -> dict:
             ],
         )
         added += len(todo)
+    pruned = prune(client, name, {point_id(Doc(c["id"], c["text"])) for c in chunks}) if (
+        getattr(a, "prune", False)
+    ) else 0  # fmt: skip
     client.close()
     return {
         "collection": name,
         "chunks": len(chunks),
+        "excluded_unauthorized": unauthorized,
+        "withdrawn_during_run": withdrawn,
         "added": added,
         "skipped_already_indexed": skipped,
+        "payload_updated": relabelled,
+        "pruned": pruned,
         "seconds": round(time.monotonic() - started, 1),
     }
 
 
-def verify(a, model: str, dim: int) -> dict:
-    chunks = load_chunks(a.chunks, a.limit)
+def prune(client, name: str, keep: set[str]) -> int:
+    """Delete points that no current chunk produces (edited or removed chunks)."""
+    if not client.collection_exists(name):
+        return 0
+    gone, offset = [], None
+    while True:
+        points, offset = client.scroll(name, limit=1024, offset=offset, with_payload=False)
+        gone += [p.id for p in points if str(p.id) not in keep]
+        if offset is None:
+            break
+    if gone:
+        client.delete(name, points_selector=gone)
+    return len(gone)
+
+
+def verify(a, model: str, dim: int, use: str = "local") -> dict:
+    chunks, _ = select_chunks(a, use)
     expected = {point_id(Doc(c["id"], c["text"])): c for c in chunks}
     client = client_for(a)
     name = collection_name(a.chunks, model)
@@ -130,10 +213,7 @@ def verify(a, model: str, dim: int) -> dict:
             if c is None:
                 orphans.append(p.payload.get("chunk_id"))
                 continue
-            if (
-                p.payload.get("text_sha256") != text_hash(c["text"])
-                or p.payload.get("chunk_id") != c["id"]
-            ):
+            if p.payload != payload(c):
                 stale.append(c["id"])
             if len(p.vector) != dim:
                 dims_bad += 1
@@ -182,6 +262,8 @@ def main(argv=None) -> None:
     p.add_argument("--estimate", action="store_true")
     p.add_argument("--ledger-url")
     p.add_argument("--cap-usd", type=Decimal)
+    p.add_argument("--database-url", help="index only books whose rights allow this use")
+    p.add_argument("--prune", action="store_true", help="delete points no chunk produces")
     a = p.parse_args(argv)
     if a.estimate:
         print(json.dumps(estimate(a), indent=1))
@@ -191,8 +273,14 @@ def main(argv=None) -> None:
     if a.embedder == "hash":
         embedder, dim = HashEmbedder(), HashEmbedder().dim
     else:
-        if not a.ledger_url or not a.cap_usd or a.cap_usd <= 0:
+        if not a.ledger_url:
             raise SystemExit("paid indexing needs --ledger-url and a positive --cap-usd")
+        from services.ingestion.spending import authorized_cap
+
+        # Explicit owner activation, as for every other paid tool: no ceiling, no paid call.
+        a.cap_usd = authorized_cap(a.cap_usd, "ADHYAY_INDEX_APPROVED_CAP_USD", os.environ)
+        if not a.database_url:
+            raise SystemExit("sending text to an external embedder needs --database-url")
         from services.api.db import make_sessions
         from services.api.openai_tutor import Budget
         from services.api.retrieval import OpenAIEmbedder
@@ -202,7 +290,8 @@ def main(argv=None) -> None:
         embedder = OpenAIEmbedder(key, a.model, Budget(make_sessions(a.ledger_url), a.cap_usd))
         dim = {"text-embedding-3-small": 1536, "text-embedding-3-large": 3072}[a.model]
     if a.verify:
-        result = verify(a, embedder.model, dim)
+        use = "third_party_ai" if getattr(embedder, "external", False) else "local"
+        result = verify(a, embedder.model, dim, use)
     else:
         result = asyncio.run(index(a, embedder))
     print(json.dumps(result, indent=1))

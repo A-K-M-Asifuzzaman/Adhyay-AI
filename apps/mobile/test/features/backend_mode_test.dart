@@ -90,6 +90,18 @@ class WidgetBackend {
       return json(raw('books'));
     }
     if (path.endsWith('/chapters')) return json(raw('chapters'));
+    if (path == '/v1/learning/progress') {
+      return json({
+        ...raw('books'),
+        'data': {
+          'completed_chapters': [],
+          'recent_scores': [],
+          'weak_chapters': [],
+          'suggestions': [],
+          'history': [],
+        },
+      });
+    }
     if (path.endsWith('/sections')) return json(raw('sections'));
     if (path.contains('/pages/')) {
       return json(raw(path.endsWith('page-1') ? 'page-1' : 'page-0'));
@@ -151,6 +163,7 @@ Future<FakeAuthGateway> pumpBackend(
   bool chosen = true,
   FakePdfRenderer? pdf,
   Size size = phone,
+  double textScale = 1,
 }) async {
   final auth = FakeAuthGateway(signedInAs: signedInAs);
   await pumpApp(
@@ -158,6 +171,7 @@ Future<FakeAuthGateway> pumpBackend(
     apiMode: true,
     pdf: pdf,
     size: size,
+    textScale: textScale,
     prefs: {
       if (chosen && signedInAs != null)
         'private.uid-$signedInAs.catalogue': selection,

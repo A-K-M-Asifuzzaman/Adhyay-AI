@@ -1,0 +1,76 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.79 (1.4.0 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_ui 1.0.2 (1.1.7 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  firebase_auth 7.0.1 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.2 (9.2.0 available)
+  firebase_auth_web 6.3.2 (6.4.0 available)
+  firebase_core 5.1.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 4.1.0 (4.2.0 available)
+  go_router 18.1.0 (18.1.5 available)
+  image_picker_ios 0.8.13+10 (0.8.13+16 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.2.0 (1.12.0 available)
+  meta 1.18.0 (1.19.0 available)
+  path_provider_foundation 2.4.4 (2.6.0 available)
+  shared_preferences_android 2.4.28 (2.5.5 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart
+Running Xcode build...                                          
+Xcode build done.                                           25.8s
+00:00 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:launch-auth
+ADHYAY_UI06_STEP:dashboard
+ADHYAY_UI06_STEP:catalogue
+ADHYAY_UI06_STEP:primary-navigation
+ADHYAY_UI06_STEP:reader-open-scroll
+ADHYAY_UI06_STEP:chapter-and-paper
+ADHYAY_UI06_STEP:teacher-submit-stream
+ADHYAY_UI06_STEP:teacher-evidence
+ADHYAY_UI06_STEP:practice-navigation
+ADHYAY_UI06_STEP:submission-result-analytics
+ADHYAY_UI06_STEP:appearance
+ADHYAY_UI06_STEP:pdf
+ADHYAY_UI06_STEP:pdf-return
+ADHYAY_UI06_STEP:background-and-resume
+ADHYAY_UI06_REQUEST_BACKGROUND
+01:46 +0: loading /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart
+ADHYAY_UI06_BACKGROUND
+01:48 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:sign-out-and-isolation
+ADHYAY_UI06_SAMPLE:{"step":"launch-auth","refresh_reported_hz":60.0,"frames":2303,"ui_ms":{"mean":2.3626009552757274,"p50":2.038,"p95":2.826,"p99":6.853},"raster_ms":{"mean":4.6641107251411205,"p50":4.674,"p95":5.869,"p99":6.467},"over_budget":10,"rss_bytes_after_step":497287168}
+ADHYAY_UI06_SAMPLE:{"step":"dashboard","refresh_reported_hz":60.0,"frames":14,"ui_ms":{"mean":3.4897142857142858,"p50":1.441,"p95":28.948,"p99":28.948},"raster_ms":{"mean":2.940714285714286,"p50":2.792,"p95":4.095,"p99":4.095},"over_budget":1,"rss_bytes_after_step":524615680}
+ADHYAY_UI06_SAMPLE:{"step":"catalogue","refresh_reported_hz":60.0,"frames":40,"ui_ms":{"mean":5.939325,"p50":1.761,"p95":18.29,"p99":67.027},"raster_ms":{"mean":3.508075,"p50":3.291,"p95":5.899,"p99":8.121},"over_budget":4,"rss_bytes_after_step":609353728}
+ADHYAY_UI06_SAMPLE:{"step":"primary-navigation","refresh_reported_hz":60.0,"frames":150,"ui_ms":{"mean":3.17756,"p50":2.217,"p95":5.485,"p99":42.971},"raster_ms":{"mean":4.605293333333333,"p50":4.758,"p95":5.931,"p99":6.537},"over_budget":3,"rss_bytes_after_step":608501760}
+ADHYAY_UI06_SAMPLE:{"step":"reader-open-scroll","refresh_reported_hz":60.0,"frames":64,"ui_ms":{"mean":2.478734375,"p50":1.257,"p95":6.237,"p99":34.945},"raster_ms":{"mean":1.20859375,"p50":1.091,"p95":1.743,"p99":3.086},"over_budget":2,"rss_bytes_after_step":611680256}
+ADHYAY_UI06_SAMPLE:{"step":"chapter-and-paper","refresh_reported_hz":60.0,"frames":60,"ui_ms":{"mean":5.6292333333333335,"p50":1.764,"p95":31.312,"p99":33.759},"raster_ms":{"mean":1.1239833333333333,"p50":1.093,"p95":1.638,"p99":2.014},"over_budget":6,"rss_bytes_after_step":633962496}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-submit-stream","refresh_reported_hz":60.0,"frames":22,"ui_ms":{"mean":11.782545454545454,"p50":10.729,"p95":28.533,"p99":35.497},"raster_ms":{"mean":4.814818181818182,"p50":3.044,"p95":14.944,"p99":18.915},"over_budget":6,"rss_bytes_after_step":521797632}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-evidence","refresh_reported_hz":60.0,"frames":30,"ui_ms":{"mean":5.038133333333334,"p50":2.208,"p95":33.466,"p99":36.336},"raster_ms":{"mean":3.3664333333333336,"p50":3.077,"p95":6.04,"p99":6.345},"over_budget":3,"rss_bytes_after_step":528449536}
+ADHYAY_UI06_SAMPLE:{"step":"practice-navigation","refresh_reported_hz":60.0,"frames":61,"ui_ms":{"mean":4.55455737704918,"p50":1.407,"p95":22.156,"p99":43.843},"raster_ms":{"mean":3.32472131147541,"p50":3.273,"p95":3.955,"p99":6.972},"over_budget":6,"rss_bytes_after_step":541245440}
+ADHYAY_UI06_SAMPLE:{"step":"submission-result-analytics","refresh_reported_hz":60.0,"frames":48,"ui_ms":{"mean":6.1876875,"p50":1.142,"p95":24.578,"p99":54.684},"raster_ms":{"mean":3.2580625,"p50":3.255,"p95":5.241,"p99":6.493},"over_budget":7,"rss_bytes_after_step":549076992}
+ADHYAY_UI06_SAMPLE:{"step":"appearance","refresh_reported_hz":60.0,"frames":75,"ui_ms":{"mean":8.36488,"p50":2.533,"p95":58.823,"p99":72.363},"raster_ms":{"mean":1.7894933333333334,"p50":1.074,"p95":6.095,"p99":7.384},"over_budget":10,"rss_bytes_after_step":571867136}
+ADHYAY_UI06_SAMPLE:{"step":"pdf","refresh_reported_hz":60.0,"frames":25,"ui_ms":{"mean":5.86552,"p50":4.412,"p95":23.559,"p99":31.224},"raster_ms":{"mean":0.85368,"p50":0.839,"p95":1.521,"p99":2.246},"over_budget":2,"rss_bytes_after_step":578306048}
+ADHYAY_UI06_SAMPLE:{"step":"pdf-return","refresh_reported_hz":60.0,"frames":17,"ui_ms":{"mean":4.526,"p50":3.803,"p95":20.685,"p99":20.685},"raster_ms":{"mean":0.8192352941176471,"p50":0.849,"p95":1.062,"p99":1.062},"over_budget":1,"rss_bytes_after_step":577634304}
+ADHYAY_UI06_SAMPLE:{"step":"background-and-resume","refresh_reported_hz":60.0,"frames":1,"ui_ms":{"mean":18.304,"p50":18.304,"p95":18.304,"p99":18.304},"raster_ms":{"mean":1.596,"p50":1.596,"p95":1.596,"p99":1.596},"over_budget":1,"rss_bytes_after_step":464175104}
+ADHYAY_UI06_SAMPLE:{"step":"sign-out-and-isolation","refresh_reported_hz":60.0,"frames":2408,"ui_ms":{"mean":1.4846503322259137,"p50":1.373,"p95":2.436,"p99":6.809},"raster_ms":{"mean":4.370631644518273,"p50":4.514,"p95":5.876,"p99":6.668},"over_budget":11,"rss_bytes_after_step":451706880}
+ADHYAY_UI06_IDLE:0
+ADHYAY_UI06_STREAM_UPDATES:1
+03:11 +1: (tearDownAll)
+03:11 +1: All tests passed!
+exit=0

@@ -1,0 +1,1330 @@
+[
+ {
+  "id": "R001",
+  "token": "8DLCm943XS8vu3L",
+  "pdf_page_index": 150,
+  "pdf_page_number": 151,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R002",
+  "token": "8DLCm943XS8vu3L",
+  "pdf_page_index": 90,
+  "pdf_page_number": 91,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R003",
+  "token": "8DLCm943XS8vu3L",
+  "pdf_page_index": 4,
+  "pdf_page_number": 5,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R004",
+  "token": "8DLCm943XS8vu3L",
+  "pdf_page_index": 60,
+  "pdf_page_number": 61,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "table"
+ },
+ {
+  "id": "R005",
+  "token": "cki7TWa2jYikkJq",
+  "pdf_page_index": 145,
+  "pdf_page_number": 146,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R006",
+  "token": "cki7TWa2jYikkJq",
+  "pdf_page_index": 37,
+  "pdf_page_number": 38,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R007",
+  "token": "cki7TWa2jYikkJq",
+  "pdf_page_index": 137,
+  "pdf_page_number": 138,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R008",
+  "token": "cki7TWa2jYikkJq",
+  "pdf_page_index": 81,
+  "pdf_page_number": 82,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "table"
+ },
+ {
+  "id": "R009",
+  "token": "oMoHb1etKy5MuwX",
+  "pdf_page_index": 2,
+  "pdf_page_number": 3,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R010",
+  "token": "oMoHb1etKy5MuwX",
+  "pdf_page_index": 79,
+  "pdf_page_number": 80,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R011",
+  "token": "oMoHb1etKy5MuwX",
+  "pdf_page_index": 154,
+  "pdf_page_number": 155,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R012",
+  "token": "oMoHb1etKy5MuwX",
+  "pdf_page_index": 13,
+  "pdf_page_number": 14,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "table"
+ },
+ {
+  "id": "R013",
+  "token": "uO0Rvg3Aa6sHPRh",
+  "pdf_page_index": 180,
+  "pdf_page_number": 181,
+  "grade": "7",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R014",
+  "token": "uO0Rvg3Aa6sHPRh",
+  "pdf_page_index": 117,
+  "pdf_page_number": 118,
+  "grade": "7",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R015",
+  "token": "uO0Rvg3Aa6sHPRh",
+  "pdf_page_index": 118,
+  "pdf_page_number": 119,
+  "grade": "7",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R016",
+  "token": "uO0Rvg3Aa6sHPRh",
+  "pdf_page_index": 119,
+  "pdf_page_number": 120,
+  "grade": "7",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "table"
+ },
+ {
+  "id": "R017",
+  "token": "h4caIbfzbyxWmNc",
+  "pdf_page_index": 128,
+  "pdf_page_number": 129,
+  "grade": "8",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R018",
+  "token": "h4caIbfzbyxWmNc",
+  "pdf_page_index": 3,
+  "pdf_page_number": 4,
+  "grade": "8",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R019",
+  "token": "h4caIbfzbyxWmNc",
+  "pdf_page_index": 163,
+  "pdf_page_number": 164,
+  "grade": "8",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গণিত",
+  "category": "mathematics",
+  "content_type": "table"
+ },
+ {
+  "id": "R020",
+  "token": "ZfnMbBttCHDze03",
+  "pdf_page_index": 82,
+  "pdf_page_number": 83,
+  "grade": "8",
+  "versions": [
+   "english"
+  ],
+  "title": "Mathematics",
+  "category": "mathematics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R021",
+  "token": "NOp6JPqoDa0OJss",
+  "pdf_page_index": 56,
+  "pdf_page_number": 57,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "ইসলাম শিক্ষা",
+  "category": "humanities",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R022",
+  "token": "THoU8CHhhNUz7Jr",
+  "pdf_page_index": 77,
+  "pdf_page_number": 78,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "গার্হস্থ্যবিজ্ঞান",
+  "category": "humanities",
+  "content_type": "prose"
+ },
+ {
+  "id": "R023",
+  "token": "J8CA97UXlVzuHtj",
+  "pdf_page_index": 91,
+  "pdf_page_number": 92,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "কৃষিশিক্ষা",
+  "category": "humanities",
+  "content_type": "table"
+ },
+ {
+  "id": "R024",
+  "token": "xmfxFlpYISgdzXC",
+  "pdf_page_index": 61,
+  "pdf_page_number": 62,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংগীত",
+  "category": "humanities",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R025",
+  "token": "xmfxFlpYISgdzXC",
+  "pdf_page_index": 76,
+  "pdf_page_number": 77,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংগীত",
+  "category": "humanities",
+  "content_type": "formula"
+ },
+ {
+  "id": "R026",
+  "token": "xmfxFlpYISgdzXC",
+  "pdf_page_index": 23,
+  "pdf_page_number": 24,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংগীত",
+  "category": "humanities",
+  "content_type": "prose"
+ },
+ {
+  "id": "R027",
+  "token": "xmfxFlpYISgdzXC",
+  "pdf_page_index": 65,
+  "pdf_page_number": 66,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংগীত",
+  "category": "humanities",
+  "content_type": "table"
+ },
+ {
+  "id": "R028",
+  "token": "V9eeVTUtw2uRFKq",
+  "pdf_page_index": 1,
+  "pdf_page_number": 2,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Hindu Religion Studies",
+  "category": "humanities",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R029",
+  "token": "atmEdAMYmjg7Qum",
+  "pdf_page_index": 74,
+  "pdf_page_number": 75,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Physical Education and Health",
+  "category": "humanities",
+  "content_type": "formula"
+ },
+ {
+  "id": "R030",
+  "token": "qpkeRKH4Mw8Muz0",
+  "pdf_page_index": 47,
+  "pdf_page_number": 48,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Christian Religion Studies",
+  "category": "humanities",
+  "content_type": "prose"
+ },
+ {
+  "id": "R031",
+  "token": "b2wtiEC3VFT5NJp",
+  "pdf_page_index": 46,
+  "pdf_page_number": 47,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Islamic Studies",
+  "category": "humanities",
+  "content_type": "table"
+ },
+ {
+  "id": "R032",
+  "token": "5u3mqVAhhFSF9JC",
+  "pdf_page_index": 26,
+  "pdf_page_number": 27,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "ইসলাম শিক্ষা",
+  "category": "humanities",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R033",
+  "token": "5JjvBBFtHh0inIe",
+  "pdf_page_index": 22,
+  "pdf_page_number": 23,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R034",
+  "token": "5JjvBBFtHh0inIe",
+  "pdf_page_index": 19,
+  "pdf_page_number": 20,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "prose"
+ },
+ {
+  "id": "R035",
+  "token": "5JjvBBFtHh0inIe",
+  "pdf_page_index": 11,
+  "pdf_page_number": 12,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "table"
+ },
+ {
+  "id": "R036",
+  "token": "ojRXlXHmXP5JifY",
+  "pdf_page_index": 24,
+  "pdf_page_number": 25,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Science",
+  "category": "science",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R037",
+  "token": "ojRXlXHmXP5JifY",
+  "pdf_page_index": 97,
+  "pdf_page_number": 98,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Science",
+  "category": "science",
+  "content_type": "formula"
+ },
+ {
+  "id": "R038",
+  "token": "ojRXlXHmXP5JifY",
+  "pdf_page_index": 83,
+  "pdf_page_number": 84,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Science",
+  "category": "science",
+  "content_type": "prose"
+ },
+ {
+  "id": "R039",
+  "token": "ojRXlXHmXP5JifY",
+  "pdf_page_index": 109,
+  "pdf_page_number": 110,
+  "grade": "6",
+  "versions": [
+   "english"
+  ],
+  "title": "Science",
+  "category": "science",
+  "content_type": "table"
+ },
+ {
+  "id": "R040",
+  "token": "wwDdbxHoVkBRpPA",
+  "pdf_page_index": 137,
+  "pdf_page_number": 138,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R041",
+  "token": "wwDdbxHoVkBRpPA",
+  "pdf_page_index": 78,
+  "pdf_page_number": 79,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "prose"
+ },
+ {
+  "id": "R042",
+  "token": "wwDdbxHoVkBRpPA",
+  "pdf_page_index": 7,
+  "pdf_page_number": 8,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বিজ্ঞান",
+  "category": "science",
+  "content_type": "table"
+ },
+ {
+  "id": "R043",
+  "token": "lCmgQketjBzgGWD",
+  "pdf_page_index": 67,
+  "pdf_page_number": 68,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+  "category": "language",
+  "content_type": "prose"
+ },
+ {
+  "id": "R044",
+  "token": "lCmgQketjBzgGWD",
+  "pdf_page_index": 40,
+  "pdf_page_number": 41,
+  "grade": "6",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+  "category": "language",
+  "content_type": "table"
+ },
+ {
+  "id": "R045",
+  "token": "oqujd6cAV44N5xM",
+  "pdf_page_index": 6,
+  "pdf_page_number": 7,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English Grammar and Composition",
+  "category": "language",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R046",
+  "token": "00PDZJDuOCv9ttL",
+  "pdf_page_index": 74,
+  "pdf_page_number": 75,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English For Today",
+  "category": "language",
+  "content_type": "formula"
+ },
+ {
+  "id": "R047",
+  "token": "00PDZJDuOCv9ttL",
+  "pdf_page_index": 82,
+  "pdf_page_number": 83,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English For Today",
+  "category": "language",
+  "content_type": "prose"
+ },
+ {
+  "id": "R048",
+  "token": "oqujd6cAV44N5xM",
+  "pdf_page_index": 67,
+  "pdf_page_number": 68,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English Grammar and Composition",
+  "category": "language",
+  "content_type": "table"
+ },
+ {
+  "id": "R049",
+  "token": "AsEhiVkv4WoDdZO",
+  "pdf_page_index": 45,
+  "pdf_page_number": 46,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+  "category": "language",
+  "content_type": "prose"
+ },
+ {
+  "id": "R050",
+  "token": "AsEhiVkv4WoDdZO",
+  "pdf_page_index": 69,
+  "pdf_page_number": 70,
+  "grade": "7",
+  "versions": [
+   "bangla"
+  ],
+  "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+  "category": "language",
+  "content_type": "table"
+ },
+ {
+  "id": "R051",
+  "token": "li2wmtWuUyc0qRP",
+  "pdf_page_index": 46,
+  "pdf_page_number": 47,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English Grammar and Composition",
+  "category": "language",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R052",
+  "token": "gL2i3wNhvieyZbQ",
+  "pdf_page_index": 93,
+  "pdf_page_number": 94,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "English For Today",
+  "category": "language",
+  "content_type": "formula"
+ },
+ {
+  "id": "R053",
+  "token": "KOdI1T0gyhPiFRz",
+  "pdf_page_index": 187,
+  "pdf_page_number": 188,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "পদার্থবিজ্ঞান",
+  "category": "physics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R054",
+  "token": "KOdI1T0gyhPiFRz",
+  "pdf_page_index": 260,
+  "pdf_page_number": 261,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "পদার্থবিজ্ঞান",
+  "category": "physics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R055",
+  "token": "KOdI1T0gyhPiFRz",
+  "pdf_page_index": 236,
+  "pdf_page_number": 237,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "পদার্থবিজ্ঞান",
+  "category": "physics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R056",
+  "token": "KOdI1T0gyhPiFRz",
+  "pdf_page_index": 206,
+  "pdf_page_number": 207,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "পদার্থবিজ্ঞান",
+  "category": "physics",
+  "content_type": "table"
+ },
+ {
+  "id": "R057",
+  "token": "IFbKj1wuaOQgoSP",
+  "pdf_page_index": 272,
+  "pdf_page_number": 273,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Physics",
+  "category": "physics",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R058",
+  "token": "IFbKj1wuaOQgoSP",
+  "pdf_page_index": 141,
+  "pdf_page_number": 142,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Physics",
+  "category": "physics",
+  "content_type": "formula"
+ },
+ {
+  "id": "R059",
+  "token": "IFbKj1wuaOQgoSP",
+  "pdf_page_index": 95,
+  "pdf_page_number": 96,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Physics",
+  "category": "physics",
+  "content_type": "prose"
+ },
+ {
+  "id": "R060",
+  "token": "IFbKj1wuaOQgoSP",
+  "pdf_page_index": 93,
+  "pdf_page_number": 94,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Physics",
+  "category": "physics",
+  "content_type": "table"
+ },
+ {
+  "id": "R061",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 136,
+  "pdf_page_number": 137,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "formula"
+ },
+ {
+  "id": "R062",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 64,
+  "pdf_page_number": 65,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "prose"
+ },
+ {
+  "id": "R063",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 23,
+  "pdf_page_number": 24,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "table"
+ },
+ {
+  "id": "R064",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 61,
+  "pdf_page_number": 62,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "formula"
+ },
+ {
+  "id": "R065",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 17,
+  "pdf_page_number": 18,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "prose"
+ },
+ {
+  "id": "R066",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 94,
+  "pdf_page_number": 95,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "table"
+ },
+ {
+  "id": "R067",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 103,
+  "pdf_page_number": 104,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "formula"
+ },
+ {
+  "id": "R068",
+  "token": "NKhK1DeslyIovOV",
+  "pdf_page_index": 208,
+  "pdf_page_number": 209,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Chemistry",
+  "category": "chemistry",
+  "content_type": "prose"
+ },
+ {
+  "id": "R069",
+  "token": "MCyVlYL9pnrc5gy",
+  "pdf_page_index": 163,
+  "pdf_page_number": 164,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "জীববিজ্ঞান",
+  "category": "biology",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R070",
+  "token": "MCyVlYL9pnrc5gy",
+  "pdf_page_index": 182,
+  "pdf_page_number": 183,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "জীববিজ্ঞান",
+  "category": "biology",
+  "content_type": "prose"
+ },
+ {
+  "id": "R071",
+  "token": "MCyVlYL9pnrc5gy",
+  "pdf_page_index": 192,
+  "pdf_page_number": 193,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "জীববিজ্ঞান",
+  "category": "biology",
+  "content_type": "table"
+ },
+ {
+  "id": "R072",
+  "token": "o5DpxuZF9Pt1qjU",
+  "pdf_page_index": 101,
+  "pdf_page_number": 102,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Biology",
+  "category": "biology",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R073",
+  "token": "o5DpxuZF9Pt1qjU",
+  "pdf_page_index": 111,
+  "pdf_page_number": 112,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Biology",
+  "category": "biology",
+  "content_type": "formula"
+ },
+ {
+  "id": "R074",
+  "token": "o5DpxuZF9Pt1qjU",
+  "pdf_page_index": 54,
+  "pdf_page_number": 55,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Biology",
+  "category": "biology",
+  "content_type": "prose"
+ },
+ {
+  "id": "R075",
+  "token": "o5DpxuZF9Pt1qjU",
+  "pdf_page_index": 258,
+  "pdf_page_number": 259,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Biology",
+  "category": "biology",
+  "content_type": "table"
+ },
+ {
+  "id": "R076",
+  "token": "MCyVlYL9pnrc5gy",
+  "pdf_page_index": 325,
+  "pdf_page_number": 326,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "জীববিজ্ঞান",
+  "category": "biology",
+  "content_type": "prose"
+ },
+ {
+  "id": "R077",
+  "token": "RpYB68BI9Vz8D24",
+  "pdf_page_index": 5,
+  "pdf_page_number": 6,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সচিত্র আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R078",
+  "token": "RpYB68BI9Vz8D24",
+  "pdf_page_index": 82,
+  "pdf_page_number": 83,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সচিত্র আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "prose"
+ },
+ {
+  "id": "R079",
+  "token": "RpYB68BI9Vz8D24",
+  "pdf_page_index": 34,
+  "pdf_page_number": 35,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সচিত্র আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "table"
+ },
+ {
+  "id": "R080",
+  "token": "4FMDRZQyGEPcpI7",
+  "pdf_page_index": 40,
+  "pdf_page_number": 41,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সহজ আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R081",
+  "token": "4FMDRZQyGEPcpI7",
+  "pdf_page_index": 22,
+  "pdf_page_number": 23,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সহজ আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "prose"
+ },
+ {
+  "id": "R082",
+  "token": "4FMDRZQyGEPcpI7",
+  "pdf_page_index": 68,
+  "pdf_page_number": 69,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সহজ আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "table"
+ },
+ {
+  "id": "R083",
+  "token": "laWSuTFzbLZnTEy",
+  "pdf_page_index": 127,
+  "pdf_page_number": 128,
+  "grade": "8",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সহজ আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R084",
+  "token": "laWSuTFzbLZnTEy",
+  "pdf_page_index": 84,
+  "pdf_page_number": 85,
+  "grade": "8",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সহজ আরবি পাঠ",
+  "category": "arabic",
+  "content_type": "prose"
+ },
+ {
+  "id": "R085",
+  "token": "UuTGj68tQ3XULvD",
+  "pdf_page_index": 2,
+  "pdf_page_number": 3,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R086",
+  "token": "UuTGj68tQ3XULvD",
+  "pdf_page_index": 59,
+  "pdf_page_number": 60,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "prose"
+ },
+ {
+  "id": "R087",
+  "token": "UuTGj68tQ3XULvD",
+  "pdf_page_index": 25,
+  "pdf_page_number": 26,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "table"
+ },
+ {
+  "id": "R088",
+  "token": "HjIjv0lM02ZfHv7",
+  "pdf_page_index": 89,
+  "pdf_page_number": 90,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R089",
+  "token": "HjIjv0lM02ZfHv7",
+  "pdf_page_index": 100,
+  "pdf_page_number": 101,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "formula"
+ },
+ {
+  "id": "R090",
+  "token": "HjIjv0lM02ZfHv7",
+  "pdf_page_index": 19,
+  "pdf_page_number": 20,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "পালি",
+  "category": "pali",
+  "content_type": "prose"
+ },
+ {
+  "id": "R091",
+  "token": "IxTLwFRfjGP6AO4",
+  "pdf_page_index": 66,
+  "pdf_page_number": 67,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "হিসাববিজ্ঞান",
+  "category": "accounting_finance",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R092",
+  "token": "hMQenv7qpYI7A9k",
+  "pdf_page_index": 46,
+  "pdf_page_number": 47,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "ফিন্যান্স ও ব্যাংকিং",
+  "category": "accounting_finance",
+  "content_type": "formula"
+ },
+ {
+  "id": "R093",
+  "token": "IxTLwFRfjGP6AO4",
+  "pdf_page_index": 48,
+  "pdf_page_number": 49,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "হিসাববিজ্ঞান",
+  "category": "accounting_finance",
+  "content_type": "prose"
+ },
+ {
+  "id": "R094",
+  "token": "IxTLwFRfjGP6AO4",
+  "pdf_page_index": 62,
+  "pdf_page_number": 63,
+  "grade": "9-10",
+  "versions": [
+   "bangla"
+  ],
+  "title": "হিসাববিজ্ঞান",
+  "category": "accounting_finance",
+  "content_type": "table"
+ },
+ {
+  "id": "R095",
+  "token": "QC62y2VoHFWojGF",
+  "pdf_page_index": 64,
+  "pdf_page_number": 65,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Accounting",
+  "category": "accounting_finance",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R096",
+  "token": "QC62y2VoHFWojGF",
+  "pdf_page_index": 121,
+  "pdf_page_number": 122,
+  "grade": "9-10",
+  "versions": [
+   "english"
+  ],
+  "title": "Accounting",
+  "category": "accounting_finance",
+  "content_type": "formula"
+ },
+ {
+  "id": "R097",
+  "token": "3cnILGxDh25rewK",
+  "pdf_page_index": 25,
+  "pdf_page_number": 26,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংস্কৃত",
+  "category": "sanskrit",
+  "content_type": "diagram"
+ },
+ {
+  "id": "R098",
+  "token": "3cnILGxDh25rewK",
+  "pdf_page_index": 15,
+  "pdf_page_number": 16,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংস্কৃত",
+  "category": "sanskrit",
+  "content_type": "prose"
+ },
+ {
+  "id": "R099",
+  "token": "3cnILGxDh25rewK",
+  "pdf_page_index": 34,
+  "pdf_page_number": 35,
+  "grade": "6",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংস্কৃত",
+  "category": "sanskrit",
+  "content_type": "table"
+ },
+ {
+  "id": "R100",
+  "token": "xRgmGxWxI2VLw2F",
+  "pdf_page_index": 48,
+  "pdf_page_number": 49,
+  "grade": "7",
+  "versions": [
+   "bangla",
+   "english"
+  ],
+  "title": "সংস্কৃত",
+  "category": "sanskrit",
+  "content_type": "diagram"
+ }
+]

@@ -96,6 +96,19 @@ class ProfileScreen extends ConsumerWidget {
             (ThemeMode.dark, l10n.themeDark),
           ],
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.appearanceLightweight),
+          subtitle: Text(l10n.appearanceLightweightDetails),
+          value: settings.lightweight,
+          onChanged: controller.setLightweight,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.appearanceReduceMotion),
+          value: settings.reduceMotion,
+          onChanged: controller.setReduceMotion,
+        ),
         SectionHeader(l10n.languageTitle),
         _Choice<String>(
           selected: settings.locale?.languageCode ?? 'system',

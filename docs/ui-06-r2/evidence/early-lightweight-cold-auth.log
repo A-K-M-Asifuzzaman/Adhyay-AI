@@ -1,0 +1,27 @@
+[Tail of verbose test output]
+#8      main.<anonymous closure>.journey (file://<audit>/r1/apps/mobile/integration_test/aurora_motion_journey_test.dart:223:7)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file://<audit>/r1/apps/mobile/integration_test/aurora_motion_journey_test.dart:479:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://<audit>/r1/apps/mobile/integration_test/aurora_motion_journey_test.dart line 120
+The test description was:
+  authorized Aurora motion and rendering journey
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +0 -1: authorized Aurora motion and rendering journey [E]
+  Test failed. See exception logs above.
+  The test description was: authorized Aurora motion and rendering journey
+
+00:15 +0 -1: (tearDownAll)
+00:15 +0 -1: Some tests failed.
+
+Failing tests:
+  <audit>/r1/apps/mobile/integration_test/aurora_motion_journey_test.dart: authorized Aurora motion and rendering journey
+Process exit 1

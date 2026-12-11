@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/palette.dart';
 import '../../app/theme/theme.dart';
 import '../../core/api/api_client.dart';
+import '../../design/aurora/aurora_motion.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'adhyay_button.dart';
 
@@ -43,8 +44,8 @@ class _StateIcon extends StatelessWidget {
         decoration: BoxDecoration(
           color: background ?? p.hero,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: p.ink, width: 1.5),
-          boxShadow: inkShadow(p, depth: 3),
+          border: Border.all(color: p.border),
+          boxShadow: surfaceShadow(context),
         ),
         child: Icon(icon, size: 30, color: color ?? p.accent),
       ),
@@ -175,7 +176,12 @@ class LoadingState extends StatelessWidget {
     final text = label ?? AppLocalizations.of(context).loading;
     final spinner = SizedBox.square(
       dimension: compact ? 18 : 28,
-      child: const CircularProgressIndicator(strokeWidth: 2.5),
+      child: ExcludeSemantics(
+        child: CircularProgressIndicator(
+          strokeWidth: 2.5,
+          value: auroraLoadingValue(context),
+        ),
+      ),
     );
     return Semantics(
       label: text,

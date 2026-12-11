@@ -17,6 +17,10 @@ class Settings(BaseModel):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     demo_enabled: bool = False
+    # Serve the authenticated learning API (catalogue, reader, practice, progress, tutor
+    # sessions) without demo mode. Every route still requires a verified identity and stays
+    # default-deny on content rights; the AI Teacher answers only if a provider is configured.
+    learning_routes: bool = False
     auth_mode: Literal["disabled", "firebase", "firebase_emulator"] = "disabled"
     firebase_project_id: str | None = None
     auth_emulator_host: str | None = None
@@ -28,31 +32,93 @@ class Settings(BaseModel):
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-5.4-mini"
     openai_embedding_model: str = "text-embedding-3-small"
+    # Claim verification for generated answers (QA-01-R4): "rules" is free and offline; "hybrid"
+    # adds a paid semantic check of each generated claim (OpenAI), only inside live answers.
+    claim_verifier: Literal["rules", "hybrid"] = "rules"
+    openai_verifier_model: str = "gpt-5.4-mini"
     openai_monthly_cap_usd: Decimal | None = None
+    # Live AI answers (Phase E-02). Off unless every limit below is set, activation is approved
+    # and an independent review is referenced. Values come from the private environment only.
+    live_activation: Literal["off", "approved"] = "off"
+    independent_review_ref: str | None = None
+    openai_total_cap_usd: Decimal | None = None
+    # Per-learner rolling 24-hour limit (historically named "session"): the learner's spend over
+    # the last 24 hours, whatever their client sessions (server-defined; see ai_ledger).
+    openai_session_cap_usd: Decimal | None = None
+    ai_answers_per_learner_per_day: int | None = None
+    ai_concurrent_answers: int | None = None
+    openai_max_input_tokens: int | None = None
     qdrant_path: str | None = None
     # Evidence passages per question (hybrid retrieval). Fewer reads cleaner in a demo.
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
     blob_dir: str | None = None
+    # Who this deployment serves. A source is shown only under a display grant whose audience
+    # covers it; unset means the widest audience, so only grants for all learners apply.
+    audience: Literal["project_team", "pilot_testers", "all_learners"] = "all_learners"
 
     @model_validator(mode="after")
     def paid_calls_are_capped(self):
         from services.api.openai_tutor import PRICING
 
-        paid = self.tutor == "openai" or self.embedder == "openai"
+        paid = (
+            self.tutor == "openai" or self.embedder == "openai" or self.claim_verifier == "hybrid"
+        )
         if paid:
             if self.openai_api_key is None or not self.openai_api_key.get_secret_value():
                 raise ValueError("OpenAI requires ADHYAY_OPENAI_API_KEY")
             if self.openai_monthly_cap_usd is None or self.openai_monthly_cap_usd <= 0:
                 raise ValueError("OpenAI requires a positive ADHYAY_OPENAI_MONTHLY_CAP_USD")
-            for model in (self.openai_model, self.openai_embedding_model):
+            models = [self.openai_model, self.openai_embedding_model]
+            if self.claim_verifier == "hybrid":
+                models.append(self.openai_verifier_model)
+            for model in models:
                 if model not in PRICING:
                     raise ValueError(f"No verified price for {model}")
         elif self.openai_api_key is not None:
             raise ValueError("OpenAI key set but no OpenAI feature enabled")
+        if self.claim_verifier == "hybrid" and self.tutor != "openai":
+            raise ValueError(
+                "The hybrid claim verifier checks generated answers: it needs ADHYAY_TUTOR=openai"
+            )
         if self.tutor == "openai" and self.retrieval != "hybrid":
             raise ValueError("The OpenAI tutor needs hybrid retrieval")
+        if paid:
+            # RC3: every paid path (generation, claim verification, embeddings) needs the full
+            # live gate: activation, an independent review reference and every limit. Embeddings
+            # never pass it (live answers use the evaluated hash embedder).
+            self.live_limits()
         return self
+
+    def live_limits(self):
+        """The validated runtime limits for live answers; any gap refuses paid execution."""
+        from services.api.ai_ledger import Limits
+
+        if self.live_activation != "approved" or not (self.independent_review_ref or "").strip():
+            raise ValueError(
+                "Live AI answers need ADHYAY_LIVE_ACTIVATION=approved and ADHYAY_INDEPENDENT_REVIEW_REF"
+            )
+        if self.embedder != "hash":
+            raise ValueError("Live AI answers use the evaluated retrieval (hash embedder)")
+        caps = (self.openai_total_cap_usd, self.openai_monthly_cap_usd, self.openai_session_cap_usd)
+        counts = (self.ai_answers_per_learner_per_day, self.ai_concurrent_answers,
+                  self.openai_max_input_tokens)  # fmt: skip
+        if any(v is None or v <= 0 for v in caps + counts):
+            raise ValueError("Live AI answers need every spending limit set to a positive value")
+        total, monthly, session = caps
+        if not session <= monthly <= total:
+            raise ValueError("Spending limits must satisfy session <= monthly <= total")
+        limits = Limits(
+            total_usd=total, monthly_usd=monthly, session_usd=session,
+            answers_per_day=self.ai_answers_per_learner_per_day,
+            concurrent=self.ai_concurrent_answers, max_input_tokens=self.openai_max_input_tokens,
+            generation_model=self.openai_model, generation_output_tokens=800,
+            verifier_model=self.openai_verifier_model if self.claim_verifier == "hybrid" else None,
+            verifier_output_tokens=200,
+        )  # fmt: skip
+        if limits.answer_worst_case() > session:
+            raise ValueError("The session limit cannot cover one answer's worst case")
+        return limits
 
     @model_validator(mode="after")
     def identity_environment(self):
@@ -76,6 +142,15 @@ class Settings(BaseModel):
                 raise ValueError("Auth Emulator must be an explicit IPv4 loopback host:port")
         elif self.auth_emulator_host is not None:
             raise ValueError("Emulator configuration forbidden outside emulator authentication")
+        return self
+
+    @model_validator(mode="after")
+    def learning_routes_need_identity(self):
+        # Automated tests inject a verifier instead (create_app allows that only in env=test).
+        if self.learning_routes and self.auth_mode == "disabled" and self.env != "test":
+            raise ValueError("Learning routes require configured authentication")
+        if self.learning_routes and self.env == "production" and self.auth_mode != "firebase":
+            raise ValueError("Production learning routes require Firebase authentication")
         return self
 
     @model_validator(mode="after")

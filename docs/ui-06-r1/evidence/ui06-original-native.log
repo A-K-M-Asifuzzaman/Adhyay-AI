@@ -1,0 +1,382 @@
+00:00 +0: loading <audit>/ui06/apps/mobile/integration_test/aurora_motion_journey_test.dart
+Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
+  Fetching from https://github.com/google/abseil-cpp-binary.git (cached)...
+  Fetching from https://github.com/google/interop-ios-for-google-sdks.git (cached)...
+  Fetching from https://github.com/google/promises.git (cached)...
+  Fetching from https://github.com/google/grpc-binary.git (cached)...
+  Fetching from https://github.com/google/GoogleDataTransport.git (cached)...
+  Fetching from https://github.com/firebase/firebase-ios-sdk (cached)...
+  Fetching from https://github.com/firebase/nanopb.git (cached)...
+  Fetching from https://github.com/google/GoogleUtilities.git (cached)...
+  Fetching from https://github.com/google/app-check.git (cached)...
+  Fetching from https://github.com/firebase/leveldb.git (cached)...
+  Fetching from https://github.com/google/GoogleAppMeasurement.git (cached)...
+  Fetching from https://github.com/google/gtm-session-fetcher.git (cached)...
+  Fetching from https://github.com/googleads/google-ads-on-device-conversion-ios-sdk (cached)...
+Running Xcode build...
+Xcode build done.                                           38.6s
+00:00 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:launch-auth
+ADHYAY_UI06_STEP:dashboard
+ADHYAY_UI06_STEP:catalogue
+ADHYAY_R1_ORIGIN:catalogue-subject: setState() or markNeedsBuild() called during build.
+This UncontrolledProviderScope widget cannot be marked as needing to build because the framework is already in the process of building widgets. A widget can be marked as needing to be built during the build phase only if one of its ancestors is currently building. This exception is allowed because the framework builds parent widgets before children, which means a dirty descendant will always be built. Otherwise, the framework might not visit this widget during this build phase.
+The widget on which setState() or markNeedsBuild() was called was:
+  UncontrolledProviderScope
+The widget which was currently being built when the offending call was made was:
+  _OverlayEntryWidget-[LabeledGlobalKey<_OverlayEntryWidgetState>#0942c]
+ADHYAY_R1_STACK: #0      Element.markNeedsBuild.<anonymous closure> (package:flutter/src/widgets/framework.dart:5373:9)
+#1      Element.markNeedsBuild (package:flutter/src/widgets/framework.dart:5385:6)
+#2      State.setState (package:flutter/src/widgets/framework.dart:1219:15)
+#3      _UncontrolledProviderScopeState.scheduleRefresh (package:flutter_riverpod/src/core/provider_scope.dart:318:5)
+#4      ProviderScheduler._scheduleRefreshTask (package:riverpod/src/core/scheduler.dart:150:18)
+#5      ProviderScheduler._scheduleTaskWithVsyncs (package:riverpod/src/core/scheduler.dart:139:31)
+#6      ProviderScheduler._scheduleTask (package:riverpod/src/core/scheduler.dart:123:19)
+#7      ProviderScheduler.scheduleProviderRefresh (package:riverpod/src/core/scheduler.dart:87:5)
+#8      ProviderElement.invalidateSelf (package:riverpod/src/core/element.dart:837:27)
+#9      Ref._invalidateSelf (package:riverpod/src/core/ref.dart:349:14)
+#10     Ref.watch.<anonymous closure> (package:riverpod/src/core/ref.dart:728:24)
+#11     InternalProviderContainer.runBinaryGuarded (package:riverpod/src/core/provider_container.dart:812:9)
+#12     ProviderSubscriptionImpl._notifyData (package:riverpod/src/core/provider_subscription.dart:203:32)
+#13     ProviderElementProxy._addListener.<anonymous closure> (package:riverpod/src/core/proxy_provider_listenable.dart:118:27)
+#14     _ValueListenable._notifyValue.<anonymous closure> (package:riverpod/src/common/listenable.dart:387:52)
+#15     _ValueListenable._notifyListeners (package:riverpod/src/common/listenable.dart:329:17)
+#16     _ValueListenable._notifyValue (package:riverpod/src/common/listenable.dart:387:5)
+#17     _ValueListenable.unlockNotification (package:riverpod/src/common/listenable.dart:137:9)
+#18     ProviderElement._performRebuild.<anonymous closure> (package:riverpod/src/core/element.dart:640:20)
+#19     ElementWithFuture.visitListenables (package:riverpod/src/core/element.dart:350:22)
+#20     ProviderElement._performRebuild (package:riverpod/src/core/element.dart:639:7)
+#21     ProviderElement.flush (package:riverpod/src/core/element.dart:710:9)
+#22     ProviderElement._maybeRebuildDependencies.<anonymous closure> (package:riverpod/src/core/element.dart:726:41)
+#23     ProviderElement.visitAncestors (package:riverpod/src/core/element.dart:1411:16)
+#24     ProviderElement._maybeRebuildDependencies (package:riverpod/src/core/element.dart:726:5)
+#25     ProviderElement.flush (package:riverpod/src/core/element.dart:707:7)
+#26     ProviderSubscriptionImpl.resume (package:riverpod/src/core/provider_subscription.dart:173:22)
+#27     ConsumerStatefulElement._updateTickerMode (package:flutter_riverpod/src/core/consumer.dart:426:15)
+#28     ChangeNotifier.notifyListeners (package:flutter/src/foundation/change_notifier.dart:435:24)
+#29     ValueNotifier.value= (package:flutter/src/foundation/change_notifier.dart:563:5)
+#30     _TickerModeState._updateEffectiveMode (package:flutter/src/widgets/ticker_provider.dart:241:20)
+#31     _TickerModeState.didUpdateWidget (package:flutter/src/widgets/ticker_provider.dart:228:5)
+#32     StatefulElement.update (package:flutter/src/widgets/framework.dart:5991:55)
+#33     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#34     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#35     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#36     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#37     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#38     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#39     Element.updateChildren (package:flutter/src/widgets/framework.dart:4255:32)
+#40     MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7295:17)
+#41     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#42     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#43     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#44     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#45     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#46     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#47     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#48     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#49     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#50     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#51     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#52     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#53     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#54     _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#55     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#56     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#57     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#58     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#59     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#60     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#61     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#62     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#63     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#64     _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#65     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#66     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#67     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#68     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#69     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#70     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#71     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#72     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#73     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#74     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#75     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#76     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#77     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#78     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#79     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#80     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#81     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#82     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#83     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#84     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#85     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#86     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#87     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#88     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#89     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#90     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#91     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#92     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#93     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#94     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#95     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#96     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#97     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#98     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#99     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#100    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#101    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#102    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#103    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#104    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#105    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#106    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#107    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#108    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#109    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#110    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#111    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#112    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#113    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#114    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#115    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#116    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#117    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#118    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#119    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#120    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#121    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#122    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#123    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#124    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#125    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#126    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#127    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#128    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#129    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#130    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#131    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#132    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#133    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#134    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#135    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#136    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#137    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#138    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#139    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#140    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#141    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#142    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#143    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#144    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#145    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#146    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#147    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#148    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#149    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#150    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#151    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#152    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#153    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#154    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#155    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#156    Element.updateChildren (package:flutter/src/widgets/framework.dart:4191:32)
+#157    MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7295:17)
+#158    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#159    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#160    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#161    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#162    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#163    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#164    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#165    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#166    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#167    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#168    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#169    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#170    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#171    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#172    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#173    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#174    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#175    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#176    Element.updateChildren (package:flutter/src/widgets/framework.dart:4191:32)
+#177    MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7295:17)
+#178    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#179    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#180    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#181    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#182    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#183    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#184    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#185    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#186    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#187    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#188    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#189    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#190    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#191    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#192    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#193    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#194    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#195    Element.updateChildren (package:flutter/src/widgets/framework.dart:4191:32)
+#196    MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7295:17)
+#197    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#198    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#199    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#200    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#201    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#202    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#203    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#204    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#205    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#206    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#207    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#208    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#209    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#210    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#211    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#212    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#213    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#214    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#215    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#216    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#217    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#218    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#219    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#220    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#221    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#222    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#223    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#224    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#225    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#226    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#227    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#228    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#229    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#230    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#231    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#232    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#233    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#234    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#235    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#236    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#237    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#238    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#239    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#240    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#241    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#242    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#243    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#244    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#245    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#246    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#247    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#248    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#249    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#250    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#251    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#252    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#253    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#254    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#255    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#256    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#257    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#258    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#259    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#260    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#261    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#262    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#263    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#264    _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:247:18)
+#265    BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3101:19)
+#266    _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#267    RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#268    RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4302:33)
+#269    RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3026:17)
+#270    PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#271    RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3025:14)
+#272    RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4302:5)
+#273    _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#274    RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2755:7)
+#275    PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#276    PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#277    RendererBinding.drawFrame (package:flutter/src/rendering/binding.dart:643:23)
+#278    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1573:13)
+#279    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5)
+#280    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#281    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#282    LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2811:13)
+#283    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#284    _rootRun (dart:async/zone_root.dart:35:13)
+#285    _CustomZone.run (dart:async/zone.dart:726:19)
+#286    _CustomZone.runGuarded (dart:async/zone.dart:625:7)
+#287    _invoke (dart:ui/hooks.dart:425:10)
+#288    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5)
+#289    _drawFrame (dart:ui/hooks.dart:395:31)
+
+ADHYAY_UI06_FRAMEWORK_ERROR:catalogue
+ADHYAY_UI06_STEP:primary-navigation
+ADHYAY_UI06_STEP:reader-open-scroll
+ADHYAY_UI06_STEP:chapter-and-paper
+ADHYAY_UI06_STEP:teacher-submit-stream
+ADHYAY_UI06_STEP:teacher-evidence
+ADHYAY_UI06_STEP:practice-navigation
+ADHYAY_UI06_STEP:submission-result-analytics
+ADHYAY_UI06_STEP:appearance
+ADHYAY_UI06_STEP:pdf
+ADHYAY_UI06_STEP:pdf-return
+ADHYAY_UI06_SAMPLE:{"step":"launch-auth","refresh_reported_hz":60.0,"frames":2301,"ui_ms":{"mean":2.238438504997827,"p50":1.994,"p95":2.636,"p99":4.171},"raster_ms":{"mean":4.927986962190352,"p50":4.976,"p95":6.176,"p99":6.504},"over_budget":10,"rss_bytes_after_step":539656192}
+ADHYAY_UI06_SAMPLE:{"step":"dashboard","refresh_reported_hz":60.0,"frames":16,"ui_ms":{"mean":2.116125,"p50":0.846,"p95":19.719,"p99":19.719},"raster_ms":{"mean":4.3685625,"p50":2.968,"p95":27.608,"p99":27.608},"over_budget":2,"rss_bytes_after_step":536379392}
+ADHYAY_UI06_SAMPLE:{"step":"catalogue","refresh_reported_hz":60.0,"frames":41,"ui_ms":{"mean":4.922975609756097,"p50":1.745,"p95":17.194,"p99":63.381},"raster_ms":{"mean":2.9680243902439023,"p50":2.886,"p95":4.791,"p99":5.022},"over_budget":3,"rss_bytes_after_step":601391104}
+ADHYAY_UI06_SAMPLE:{"step":"primary-navigation","refresh_reported_hz":60.0,"frames":151,"ui_ms":{"mean":2.9406953642384104,"p50":2.108,"p95":4.839,"p99":43.306},"raster_ms":{"mean":4.222609271523179,"p50":4.325,"p95":5.831,"p99":6.62},"over_budget":3,"rss_bytes_after_step":611237888}
+ADHYAY_UI06_SAMPLE:{"step":"reader-open-scroll","refresh_reported_hz":60.0,"frames":64,"ui_ms":{"mean":2.51246875,"p50":0.824,"p95":5.71,"p99":53.344},"raster_ms":{"mean":0.99321875,"p50":0.688,"p95":1.721,"p99":2.891},"over_budget":2,"rss_bytes_after_step":616792064}
+ADHYAY_UI06_SAMPLE:{"step":"chapter-and-paper","refresh_reported_hz":60.0,"frames":60,"ui_ms":{"mean":5.611333333333333,"p50":2.101,"p95":29.294,"p99":45.42},"raster_ms":{"mean":0.9233,"p50":0.831,"p95":1.495,"p99":1.783},"over_budget":6,"rss_bytes_after_step":631848960}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-submit-stream","refresh_reported_hz":60.0,"frames":22,"ui_ms":{"mean":11.35840909090909,"p50":9.557,"p95":30.561,"p99":56.649},"raster_ms":{"mean":3.4429545454545454,"p50":2.979,"p95":6.313,"p99":6.37},"over_budget":5,"rss_bytes_after_step":610910208}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-evidence","refresh_reported_hz":60.0,"frames":32,"ui_ms":{"mean":3.26415625,"p50":1.948,"p95":14.122,"p99":28.116},"raster_ms":{"mean":3.044625,"p50":3.499,"p95":4.796,"p99":5.08},"over_budget":1,"rss_bytes_after_step":608681984}
+ADHYAY_UI06_SAMPLE:{"step":"practice-navigation","refresh_reported_hz":60.0,"frames":58,"ui_ms":{"mean":3.2774655172413794,"p50":1.439,"p95":15.214,"p99":26.896},"raster_ms":{"mean":2.876827586206897,"p50":2.592,"p95":4.833,"p99":8.09},"over_budget":2,"rss_bytes_after_step":588120064}
+ADHYAY_UI06_SAMPLE:{"step":"submission-result-analytics","refresh_reported_hz":60.0,"frames":50,"ui_ms":{"mean":4.69972,"p50":1.559,"p95":20.554,"p99":45.549},"raster_ms":{"mean":2.87196,"p50":2.875,"p95":3.96,"p99":5.357},"over_budget":4,"rss_bytes_after_step":524353536}
+ADHYAY_UI06_SAMPLE:{"step":"appearance","refresh_reported_hz":60.0,"frames":73,"ui_ms":{"mean":7.313082191780822,"p50":1.922,"p95":56.067,"p99":74.358},"raster_ms":{"mean":1.4573013698630137,"p50":0.752,"p95":4.964,"p99":6.005},"over_budget":8,"rss_bytes_after_step":524189696}
+ADHYAY_UI06_SAMPLE:{"step":"pdf","refresh_reported_hz":60.0,"frames":25,"ui_ms":{"mean":4.09272,"p50":2.705,"p95":17.065,"p99":22.365},"raster_ms":{"mean":0.7103200000000001,"p50":0.599,"p95":1.641,"p99":1.785},"over_budget":2,"rss_bytes_after_step":507904000}
+ADHYAY_UI06_SAMPLE:{"step":"pdf-return","refresh_reported_hz":60.0,"frames":13,"ui_ms":{"mean":4.251769230769231,"p50":3.559,"p95":13.516,"p99":13.516},"raster_ms":{"mean":0.6555384615384615,"p50":0.68,"p95":0.824,"p99":0.824},"over_budget":0,"rss_bytes_after_step":509247488}
+ADHYAY_UI06_IDLE:0
+ADHYAY_UI06_STREAM_UPDATES:1
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<setState() or markNeedsBuild() called during build.
+          This UncontrolledProviderScope widget cannot be marked as needing to build because the
+framework is already in the process of building widgets. A widget can be marked as needing to be
+built during the build phase only if one of its ancestors is currently building. This exception is
+allowed because the framework builds parent widgets before children, which means a dirty descendant
+will always be built. Otherwise, the framework might not visit this widget during this build phase.
+          The widget on which setState() or markNeedsBuild() was called was:
+            UncontrolledProviderScope
+          The widget which was currently being built when the offending call was made was:
+            _OverlayEntryWidget-[LabeledGlobalKey<_OverlayEntryWidgetState>#0942c]>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://<audit>/ui06/apps/mobile/integration_test/aurora_motion_journey_test.dart:369:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://<audit>/ui06/apps/mobile/integration_test/aurora_motion_journey_test.dart line 369
+The test description was:
+  authorized Aurora motion and rendering journey
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:44 +0 -1: authorized Aurora motion and rendering journey [E]
+  Test failed. See exception logs above.
+  The test description was: authorized Aurora motion and rendering journey
+
+01:44 +0 -1: (tearDownAll)
+01:45 +0 -1: Some tests failed.
+
+Failing tests:
+  <audit>/ui06/apps/mobile/integration_test/aurora_motion_journey_test.dart: authorized Aurora motion and rendering journey

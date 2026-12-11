@@ -3,11 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/palette.dart';
+import '../../../design/aurora/aurora_motion.dart';
 
 /// The Living Atlas hero: contour terrain, the book's river and one waypoint per section.
 ///
 /// Static geometry is painted once into a raster-cacheable layer; only the small ripple
-/// around the current waypoint animates, three times, then rests. Reduced motion shows the
+/// around the current waypoint animates once, then rests. Reduced motion shows the
 /// resting map. The map is decorative overview: the chapter list beside it is the
 /// accessible way to navigate, so callers give it a single summary label.
 class AtlasMap extends StatefulWidget {
@@ -43,21 +44,18 @@ class _AtlasMapState extends State<AtlasMap>
   @override
   void initState() {
     super.initState();
-    _ripple = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    );
+    _ripple = AnimationController(vsync: this, duration: AuroraMotion.mapPulse);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!auroraMotionActive(context)) {
       _ripple.stop();
       _ripple.value = 0;
     } else if (!_played && widget.current != null) {
       _played = true;
-      _ripple.repeat(count: 3);
+      _ripple.forward();
     }
   }
 

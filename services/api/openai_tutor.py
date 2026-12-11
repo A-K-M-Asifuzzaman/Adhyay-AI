@@ -199,6 +199,8 @@ def output_text(body: dict) -> str:
 class OpenAITutor:
     URL = "https://api.openai.com/v1/responses"
     timeout_seconds = 30.0
+    # Sends source text to a third party: only for revisions licensed for that use.
+    external = True
 
     def __init__(
         self,
@@ -222,7 +224,8 @@ class OpenAITutor:
         note = [self.source_note] if self.source_note else []
         return note + [
             f"AI-generated wording ({self.model}) based only on the cited textbook excerpts. "
-            "Each sentence was checked for word overlap with its excerpts, not reviewed by a teacher."
+            "Each sentence was checked against its excerpts before being shown; it was not "
+            "reviewed by a teacher, and the check can still miss mistakes."
         ]
 
     def abstain(self, usage: Usage | None = None, *, language: str = "en") -> Answer:

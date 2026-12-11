@@ -1,0 +1,252 @@
+{
+  "checkpoint": "android",
+  "checkpoints_started": [
+    "launch-auth",
+    "dashboard",
+    "catalogue",
+    "primary-navigation",
+    "reader-open-scroll",
+    "chapter-and-paper",
+    "teacher-submit-stream",
+    "teacher-evidence",
+    "practice-navigation",
+    "submission-result-analytics",
+    "appearance",
+    "pdf"
+  ],
+  "exit_code": 1,
+  "frame_samples": [
+    {
+      "frames": 2286,
+      "over_budget": 76,
+      "raster_ms": {
+        "mean": 3.272937445319335,
+        "p50": 1.413,
+        "p95": 4.79,
+        "p99": 30.841
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 482238464,
+      "step": "launch-auth",
+      "ui_ms": {
+        "mean": 1.8806714785651792,
+        "p50": 1.336,
+        "p95": 2.25,
+        "p99": 5.621
+      }
+    },
+    {
+      "frames": 22,
+      "over_budget": 1,
+      "raster_ms": {
+        "mean": 3.065590909090909,
+        "p50": 1.145,
+        "p95": 15.939,
+        "p99": 16.294
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 478924800,
+      "step": "dashboard",
+      "ui_ms": {
+        "mean": 2.1344545454545454,
+        "p50": 0.843,
+        "p95": 2.801,
+        "p99": 25.01
+      }
+    },
+    {
+      "frames": 60,
+      "over_budget": 5,
+      "raster_ms": {
+        "mean": 4.726116666666667,
+        "p50": 1.414,
+        "p95": 13.083,
+        "p99": 138.366
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 490852352,
+      "step": "catalogue",
+      "ui_ms": {
+        "mean": 3.863516666666667,
+        "p50": 0.947,
+        "p95": 16.219,
+        "p99": 58.449
+      }
+    },
+    {
+      "frames": 167,
+      "over_budget": 99,
+      "raster_ms": {
+        "mean": 19.226395209580836,
+        "p50": 19.535,
+        "p95": 50.041,
+        "p99": 62.704
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 503922688,
+      "step": "primary-navigation",
+      "ui_ms": {
+        "mean": 3.3218622754491016,
+        "p50": 1.959,
+        "p95": 5.493,
+        "p99": 51.636
+      }
+    },
+    {
+      "frames": 54,
+      "over_budget": 15,
+      "raster_ms": {
+        "mean": 10.985407407407408,
+        "p50": 15.7,
+        "p95": 17.539,
+        "p99": 34.216
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 523186176,
+      "step": "reader-open-scroll",
+      "ui_ms": {
+        "mean": 2.251259259259259,
+        "p50": 1.159,
+        "p95": 7.696,
+        "p99": 29.501
+      }
+    },
+    {
+      "frames": 87,
+      "over_budget": 7,
+      "raster_ms": {
+        "mean": 1.3509770114942528,
+        "p50": 1.155,
+        "p95": 3.193,
+        "p99": 4.017
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 543227904,
+      "step": "chapter-and-paper",
+      "ui_ms": {
+        "mean": 4.601965517241379,
+        "p50": 1.044,
+        "p95": 25.488,
+        "p99": 37.169
+      }
+    },
+    {
+      "frames": 23,
+      "over_budget": 8,
+      "raster_ms": {
+        "mean": 18.374434782608695,
+        "p50": 1.621,
+        "p95": 91.145,
+        "p99": 200.409
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 583114752,
+      "step": "teacher-submit-stream",
+      "ui_ms": {
+        "mean": 12.243478260869566,
+        "p50": 2.764,
+        "p95": 37.629,
+        "p99": 48.661
+      }
+    },
+    {
+      "frames": 49,
+      "over_budget": 4,
+      "raster_ms": {
+        "mean": 3.099530612244898,
+        "p50": 1.443,
+        "p95": 15.33,
+        "p99": 19.756
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 525701120,
+      "step": "teacher-evidence",
+      "ui_ms": {
+        "mean": 3.2563673469387755,
+        "p50": 1.403,
+        "p95": 15.582,
+        "p99": 26.089
+      }
+    },
+    {
+      "frames": 79,
+      "over_budget": 17,
+      "raster_ms": {
+        "mean": 5.787759493670887,
+        "p50": 1.744,
+        "p95": 25.164,
+        "p99": 33.743
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 519045120,
+      "step": "practice-navigation",
+      "ui_ms": {
+        "mean": 4.098101265822785,
+        "p50": 1.29,
+        "p95": 24.09,
+        "p99": 43.529
+      }
+    },
+    {
+      "frames": 46,
+      "over_budget": 12,
+      "raster_ms": {
+        "mean": 4.597695652173913,
+        "p50": 2.02,
+        "p95": 19.192,
+        "p99": 40.569
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 526340096,
+      "step": "submission-result-analytics",
+      "ui_ms": {
+        "mean": 8.342717391304348,
+        "p50": 1.812,
+        "p95": 32.214,
+        "p99": 72.482
+      }
+    },
+    {
+      "frames": 95,
+      "over_budget": 10,
+      "raster_ms": {
+        "mean": 1.6468526315789476,
+        "p50": 1.105,
+        "p95": 3.884,
+        "p99": 19.436
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 548532224,
+      "step": "appearance",
+      "ui_ms": {
+        "mean": 7.049368421052631,
+        "p50": 1.064,
+        "p95": 61.178,
+        "p99": 91.022
+      }
+    },
+    {
+      "frames": 33,
+      "over_budget": 2,
+      "raster_ms": {
+        "mean": 1.118030303030303,
+        "p50": 0.96,
+        "p95": 1.978,
+        "p99": 3.649
+      },
+      "refresh_reported_hz": 60.000003814697266,
+      "rss_bytes_after_step": 527405056,
+      "step": "pdf",
+      "ui_ms": {
+        "mean": 3.7406969696969696,
+        "p50": 1.241,
+        "p95": 20.352,
+        "p99": 21.395
+      }
+    }
+  ],
+  "observed_tutor_partial_updates": 1,
+  "riverpod_build_assertion": true,
+  "runtime": "Android API 36 arm64 emulator, Flutter debug",
+  "settled_idle_frames_in_two_seconds": 0
+}

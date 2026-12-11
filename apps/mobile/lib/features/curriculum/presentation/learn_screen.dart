@@ -6,12 +6,13 @@ import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../design/aurora/aurora_glass.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
-import '../../../shared/widgets/jamdani.dart';
+import '../../../shared/widgets/adhyay_card.dart';
 import 'offline_card.dart';
 import '../../../shared/widgets/section_tile.dart';
 import '../../../core/progress/reader_position.dart';
@@ -25,58 +26,145 @@ class LearnScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final outline = ref.watch(bookOutlineProvider);
+    final outline = ref.watch(currentOutlineProvider);
     final position = ref.watch(readerPositionProvider);
+    final api = ref.watch(usesApiProvider);
     return TabPage(
       title: l10n.learnTitle,
+      atmospheric: true,
+      maxContentWidth: 1100,
+      eyebrow: Text(
+        l10n.libraryCollection,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
       children: [
         const SizedBox(height: Space.lg),
+        if (api && !outline.hasValue) const OfflineLibraryNotice(),
         AsyncValueView(
           value: outline,
           onRetry: () => retryCatalogue(ref),
-          error: catalogueProblem,
-          data: (o) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              BookIdentity(book: o.book),
-              if (ref.watch(usesApiProvider)) ...[
-                const SizedBox(height: Space.lg),
-                OfflineCard(book: o.book),
-              ],
-              if (ref.watch(usesApiProvider))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => context.push(Routes.choose),
-                    icon: const Icon(Icons.swap_horiz),
-                    label: Text(l10n.chooseChange),
-                  ),
+          error: (context, error) => AdhyayCard(
+            child:
+                catalogueProblem(context, error) ??
+                ErrorState(
+                  message: describeError(l10n, error),
+                  onRetry: () => retryCatalogue(ref),
                 ),
-              for (final (chapter, sections) in o.chapters) ...[
-                const SizedBox(height: Space.xl),
-                Text(
-                  l10n.chapterLabel(localDigits(context, chapter.order + 1)),
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    chapter.title,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textScaler: headingScaler(context),
-                  ),
-                ),
-                const SizedBox(height: Space.sm),
-                for (final s in sections)
-                  SectionTile(section: s, current: s.id == position?.sectionId),
-              ],
-              const SizedBox(height: Space.xl),
-              Text(
-                l10n.learnMoreBooks,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
           ),
+          data: (o) {
+            final sections = o.chapters.expand((chapter) => chapter.$2);
+            final resume = sections
+                .where(
+                  (s) =>
+                      s.id == position?.sectionId &&
+                      s.chapterId == position?.chapterId,
+                )
+                .firstOrNull;
+            final next = resume ?? sections.firstOrNull;
+            final identity = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BookIdentity(book: o.book),
+                if (next != null) ...[
+                  const SizedBox(height: Space.lg),
+                  if (resume != null)
+                    Text(
+                      l10n.libraryReadingPosition,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  FilledButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.section(next.chapterId, next.id)),
+                    icon: const Icon(Icons.bookmark_outline),
+                    label: Text(
+                      resume != null
+                          ? l10n.homeContinueAction
+                          : l10n.homeStartAction,
+                    ),
+                  ),
+                ],
+                if (api) ...[
+                  const SizedBox(height: Space.lg),
+                  OfflineCard(book: o.book),
+                ],
+                if (api)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => context.push(Routes.choose),
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(l10n.chooseChange),
+                    ),
+                  ),
+              ],
+            );
+            final contents = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (chapter, sections) in o.chapters)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.md),
+                    child: AdhyayCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.chapterLabel(
+                              localDigits(context, chapter.order + 1),
+                            ),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              chapter.title,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ),
+                          const SizedBox(height: Space.sm),
+                          for (final section in sections)
+                            SectionTile(
+                              section: section,
+                              current:
+                                  section.id == resume?.id &&
+                                  section.chapterId == resume?.chapterId,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                AdhyayCard(
+                  child: Text(
+                    l10n.learnMoreBooks,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            );
+            return LayoutBuilder(
+              builder: (context, box) {
+                if (box.maxWidth >= 610 &&
+                    MediaQuery.textScalerOf(context).scale(16) <= 22) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 5, child: identity),
+                      const SizedBox(width: Space.xl),
+                      Expanded(flex: 6, child: contents),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    identity,
+                    const SizedBox(height: Space.xl),
+                    contents,
+                  ],
+                );
+              },
+            );
+          },
         ),
       ],
     );
@@ -93,23 +181,20 @@ class BookIdentity extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final p = context.palette;
-    final wide = MediaQuery.sizeOf(context).width >= 380;
-    final cover = HeroPanel(
-      padding: EdgeInsets.all(wide ? Space.xl : Space.lg),
+    final cover = AuroraGlassPanel(
+      level: AuroraSurface.primary,
+      frosted: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _BookCover(book: book),
+          const SizedBox(height: Space.lg),
           Wrap(
             spacing: Space.sm,
             runSpacing: Space.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                book.title,
-                style: text.headlineSmall!.copyWith(color: p.onHero),
-                textScaler: headingScaler(context),
-              ),
+              Text(book.title, style: text.headlineSmall),
               if (book.isDemonstration) const DemoBadge(),
             ],
           ),
@@ -119,17 +204,18 @@ class BookIdentity extends StatelessWidget {
               localDigits(context, book.grades.join(', ')),
               localDigits(context, book.editionYear),
             ),
-            style: text.bodyMedium!.copyWith(
-              color: p.onHero.withValues(alpha: 0.86),
-            ),
+            style: text.bodyMedium,
           ),
+          if (book.medium == 'bangla' || book.medium == 'english')
+            Text(
+              book.medium == 'bangla' ? l10n.mediumBangla : l10n.mediumEnglish,
+              style: text.bodyMedium,
+            ),
           if (!book.isDemonstration)
             if (book.revisionId case final revision?)
               Text(
                 l10n.readerRevision(book.editionId, revision),
-                style: text.bodySmall!.copyWith(
-                  color: p.onHero.withValues(alpha: 0.86),
-                ),
+                style: text.bodySmall,
               ),
         ],
       ),
@@ -146,4 +232,74 @@ class BookIdentity extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A decorative, procedural jacket. Never a substitute for an official cover.
+class _BookCover extends StatelessWidget {
+  const _BookCover({required this.book});
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final category = book.subjectId ?? book.id;
+    final pigment =
+        palette.regions[category.codeUnits.fold(0, (sum, unit) => sum + unit) %
+            palette.regions.length];
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: 112,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _JacketPainter(palette.hero, pigment, palette.onHero),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JacketPainter extends CustomPainter {
+  const _JacketPainter(this.ground, this.pigment, this.rule);
+  final Color ground, pigment, rule;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final jacket = RRect.fromRectAndRadius(bounds, const Radius.circular(14));
+    canvas.clipRRect(jacket);
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [
+            ground,
+            Color.alphaBlend(pigment.withValues(alpha: .45), ground),
+          ],
+        ).createShader(bounds),
+    );
+    final line = Paint()
+      ..color = rule.withValues(alpha: .32)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (var ring = 0; ring < 9; ring++) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width * .76, size.height * .76),
+          width: 24 + ring * 21,
+          height: 14 + ring * 16,
+        ),
+        line,
+      );
+    }
+    canvas.drawLine(const Offset(15, 0), Offset(15, size.height), line);
+    canvas.drawLine(const Offset(20, 0), Offset(20, size.height), line);
+  }
+
+  @override
+  bool shouldRepaint(_JacketPainter oldDelegate) =>
+      ground != oldDelegate.ground ||
+      pigment != oldDelegate.pigment ||
+      rule != oldDelegate.rule;
 }

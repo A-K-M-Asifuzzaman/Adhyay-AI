@@ -1,6 +1,6 @@
 """OCR evidence quality: which chunks may back a verified answer, and which stay unverified.
 
-Built from the manual OCR audit (docs/rag/CORPUS-COST-REPORT.md §4). Each risk names a
+Built from the manual OCR audit (docs/rag/CORPUS-REPORT.md §4). Each risk names a
 specific way OCR corrupts meaning, shown there on real pages:
 
 - mixed_digit_scripts: Bangla and Latin digits on one line. Tesseract swaps ৪ (four) and 8,
@@ -18,17 +18,61 @@ specific way OCR corrupts meaning, shown there on real pages:
   where Tesseract read Bangla words as Latin garbage.
 - diagram_labels: many short label-like lines. Labels are read, but which part each one points
   to is lost.
+- latin_digit_in_bangla_digit_book: a Latin digit in a book that prints only Bangla digits
+  (bangla-digit-books.json: the books the audit found to print no Latin script). Tesseract
+  misreads ৪ as 8 and ০ as 0, so such a digit is almost always an OCR error.
+- danda_between_digits: "৩।৫": a decimal point read as a danda.
+- table_values: four or more lines carrying two or more numbers each. Column alignment is lost.
+- numeric_unreviewed: in mathematics, physics, chemistry and accounting books, any line with a
+  number and an operator, or three or more numbers in the chunk. A wrong digit there changes
+  the answer, and machine checks cannot prove a digit right, so a person must review it first.
+- equation_unreviewed: an equation-like line ("x = 5", "v = u + at") in any book.
 
 A flagged chunk is still searchable (so "page 10 problem 2" finds its page), but it is never
 verified evidence: answers built on it must send the learner to the original page.
 """
 
+import json
 import re
+import unicodedata
+from pathlib import Path
 
 LOW_CONFIDENCE = 60.0
 # Official scan too coarse for OCR (72 ppi on 109 of 114 pages; the Google Drive mirror is the
 # byte-identical file). Excluded until a better source exists.
 SOURCE_LIMITED = {"HjIjv0lM02ZfHv7": "Class 7 Pali: 72 ppi scan"}
+
+BANGLA_DIGIT_BOOKS = frozenset(
+    json.loads((Path(__file__).parent / "bangla-digit-books.json").read_text())
+)
+# Book categories by title, most specific first ("উচ্চতর গণিত" before "গণিত").
+CATEGORIES = [
+    ("mathematics", ["গণিত", "Mathematics", "উচ্চতর গণিত", "Higher Mathematics"]),
+    ("physics", ["পদার্থবিজ্ঞান", "Physics"]),
+    ("chemistry", ["রসায়ন", "Chemistry"]),
+    ("biology", ["জীববিজ্ঞান", "Biology"]),
+    ("science", ["বিজ্ঞান", "Science"]),
+    ("arabic", ["আরবি"]),
+    ("pali", ["পালি"]),
+    ("sanskrit", ["সংস্কৃত"]),
+    ("accounting_finance", ["হিসাববিজ্ঞান", "Accounting", "ফিন্যান্স", "Finance"]),
+    ("language", ["বাংলা", "English", "আনন্দপাঠ", "চারুপাঠ", "সপ্তবর্ণা", "সাহিত্য-কণিকা"]),
+]
+NUMERIC_SUBJECTS = {"mathematics", "physics", "chemistry", "accounting_finance"}
+
+
+def category(title: str) -> str:
+    # NFC: "য়" is one code point in some titles and য + nukta in others.
+    title = unicodedata.normalize("NFC", title)
+    for name, keys in CATEGORIES:
+        for k in sorted((unicodedata.normalize("NFC", k) for k in keys), key=len, reverse=True):
+            if k in title and not (
+                name == "science"
+                and any(x in title for x in ("পদার্থ", "জীব", "গার্হস্থ্য", "হিসাব", "Home", "Political"))
+            ):
+                return name
+    return "humanities"
+
 
 BN_DIGIT = re.compile(r"[০-৯]")
 LATIN_DIGIT = re.compile(r"[0-9]")
@@ -42,6 +86,9 @@ LETTER_DIGITS = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{1,2}\d+(?:[A-Za-z]{1,2}\d*
 NUMBER_LINE = re.compile(r"^[\s0-9০-৯.,_=+\-–—]*[0-9০-৯][\s0-9০-৯.,_=+\-–—]*$")
 MATH_OPERATOR = re.compile(r"[=+×÷−]")
 LOST_SUBSCRIPT = re.compile(r"(?<![A-Za-z])[A-Z][a-z]?[,.'`][A-Z]")
+NUMBER = re.compile(r"[0-9০-৯]+(?:[.,][0-9০-৯]+)*")
+DANDA_DIGITS = re.compile(r"[0-9০-৯]\s?।\s?[0-9০-৯]")
+EQUATION = re.compile(r"[\w)\]]\s*=\s*[-\w(√]")
 LATIN_CAPS = re.compile(r"(?<![A-Za-z])[A-Z]{2,7}(?![A-Za-z])")
 # Real Latin in Bangla books: acronyms, and geometry point labels (distinct letters A-H).
 ACRONYMS = set(
@@ -74,6 +121,12 @@ def risks(text: str) -> list[str]:
             found.add("lost_subscript")
         if BANGLA_LETTERS.search(line) and any(map(is_noise, LATIN_CAPS.findall(line))):
             found.add("latin_noise_in_bangla")
+        if DANDA_DIGITS.search(line):
+            found.add("danda_between_digits")
+        if EQUATION.search(line):
+            found.add("equation_unreviewed")
+    if sum(1 for line in lines if len(NUMBER.findall(line)) >= 2) >= 4:
+        found.add("table_values")
     numbers_only = sum(1 for line in lines if NUMBER_LINE.match(line))
     if numbers_only >= 2 or (numbers_only and MATH_OPERATOR.search(text)):
         found.add("detached_numbers")
@@ -85,9 +138,21 @@ def risks(text: str) -> list[str]:
     return sorted(found)
 
 
-def gate(token: str, page_confidence: float | None, ocr_lang: str, text: str) -> dict:
+def numeric_unreviewed(text: str) -> bool:
+    lines = [line for line in text.splitlines() if line.strip()]
+    with_operator = any(NUMBER.search(line) and MATH_OPERATOR.search(line) for line in lines)
+    return with_operator or len(NUMBER.findall(text)) >= 3
+
+
+def gate(
+    token: str, page_confidence: float | None, ocr_lang: str, text: str, title: str = ""
+) -> dict:
     """Quality flags for one chunk, and whether it may be verified evidence."""
     flags = risks(text)
+    if token in BANGLA_DIGIT_BOOKS and LATIN_DIGIT.search(text):
+        flags.append("latin_digit_in_bangla_digit_book")
+    if category(title) in NUMERIC_SUBJECTS and numeric_unreviewed(text):
+        flags.append("numeric_unreviewed")
     if page_confidence is None or page_confidence < LOW_CONFIDENCE:
         flags.append("low_confidence_page")
     if token in SOURCE_LIMITED:

@@ -1,0 +1,287 @@
+[
+  {
+    "step": "launch-auth",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 2281,
+    "ui_ms": {
+      "mean": 2.1798864533099516,
+      "p50": 1.372,
+      "p95": 2.744,
+      "p99": 7.495
+    },
+    "raster_ms": {
+      "mean": 4.5199723805348535,
+      "p50": 1.432,
+      "p95": 25.369,
+      "p99": 43.507
+    },
+    "over_budget": 158,
+    "rss_bytes_after_step": 492679168
+  },
+  {
+    "step": "dashboard",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 22,
+    "ui_ms": {
+      "mean": 2.7192272727272724,
+      "p50": 0.978,
+      "p95": 3.417,
+      "p99": 31.853
+    },
+    "raster_ms": {
+      "mean": 3.2037272727272725,
+      "p50": 1.236,
+      "p95": 15.409,
+      "p99": 20.221
+    },
+    "over_budget": 2,
+    "rss_bytes_after_step": 490057728
+  },
+  {
+    "step": "catalogue",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 56,
+    "ui_ms": {
+      "mean": 6.250678571428572,
+      "p50": 1.575,
+      "p95": 25.401,
+      "p99": 77.161
+    },
+    "raster_ms": {
+      "mean": 5.061,
+      "p50": 1.602,
+      "p95": 16.209,
+      "p99": 130.332
+    },
+    "over_budget": 6,
+    "rss_bytes_after_step": 492453888
+  },
+  {
+    "step": "primary-navigation",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 163,
+    "ui_ms": {
+      "mean": 3.6137177914110428,
+      "p50": 2.003,
+      "p95": 6.392,
+      "p99": 67.253
+    },
+    "raster_ms": {
+      "mean": 22.742944785276077,
+      "p50": 27.984,
+      "p95": 57.877,
+      "p99": 78.765
+    },
+    "over_budget": 95,
+    "rss_bytes_after_step": 520163328
+  },
+  {
+    "step": "reader-open-scroll",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 54,
+    "ui_ms": {
+      "mean": 2.5053703703703705,
+      "p50": 1.167,
+      "p95": 7.75,
+      "p99": 34.16
+    },
+    "raster_ms": {
+      "mean": 1.454351851851852,
+      "p50": 1.109,
+      "p95": 3.086,
+      "p99": 7.924
+    },
+    "over_budget": 2,
+    "rss_bytes_after_step": 515649536
+  },
+  {
+    "step": "chapter-and-paper",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 79,
+    "ui_ms": {
+      "mean": 4.809164556962025,
+      "p50": 0.996,
+      "p95": 26.911,
+      "p99": 41.417
+    },
+    "raster_ms": {
+      "mean": 1.2987088607594937,
+      "p50": 1.16,
+      "p95": 2.097,
+      "p99": 4.93
+    },
+    "over_budget": 8,
+    "rss_bytes_after_step": 545718272
+  },
+  {
+    "step": "teacher-submit-stream",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 32,
+    "ui_ms": {
+      "mean": 12.5985625,
+      "p50": 3.163,
+      "p95": 57.814,
+      "p99": 86.103
+    },
+    "raster_ms": {
+      "mean": 14.5691875,
+      "p50": 3.933,
+      "p95": 63.19,
+      "p99": 102.179
+    },
+    "over_budget": 12,
+    "rss_bytes_after_step": 552599552
+  },
+  {
+    "step": "teacher-evidence",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 48,
+    "ui_ms": {
+      "mean": 4.214895833333333,
+      "p50": 1.601,
+      "p95": 18.768,
+      "p99": 45.484
+    },
+    "raster_ms": {
+      "mean": 4.112833333333333,
+      "p50": 1.721,
+      "p95": 18.273,
+      "p99": 20.626
+    },
+    "over_budget": 7,
+    "rss_bytes_after_step": 534515712
+  },
+  {
+    "step": "practice-navigation",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 81,
+    "ui_ms": {
+      "mean": 3.4967901234567904,
+      "p50": 1.145,
+      "p95": 18.267,
+      "p99": 30.103
+    },
+    "raster_ms": {
+      "mean": 4.024037037037037,
+      "p50": 1.682,
+      "p95": 17.247,
+      "p99": 40.35
+    },
+    "over_budget": 10,
+    "rss_bytes_after_step": 527466496
+  },
+  {
+    "step": "submission-result-analytics",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 50,
+    "ui_ms": {
+      "mean": 6.99036,
+      "p50": 1.547,
+      "p95": 36.796,
+      "p99": 53.641
+    },
+    "raster_ms": {
+      "mean": 4.99078,
+      "p50": 1.672,
+      "p95": 25.504,
+      "p99": 38.92
+    },
+    "over_budget": 13,
+    "rss_bytes_after_step": 532074496
+  },
+  {
+    "step": "appearance",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 92,
+    "ui_ms": {
+      "mean": 7.949021739130435,
+      "p50": 1.04,
+      "p95": 58.49,
+      "p99": 129.154
+    },
+    "raster_ms": {
+      "mean": 2.024891304347826,
+      "p50": 1.157,
+      "p95": 2.691,
+      "p99": 30.833
+    },
+    "over_budget": 11,
+    "rss_bytes_after_step": 543813632
+  },
+  {
+    "step": "pdf",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 32,
+    "ui_ms": {
+      "mean": 3.8673125,
+      "p50": 1.122,
+      "p95": 21.359,
+      "p99": 24.046
+    },
+    "raster_ms": {
+      "mean": 1.32534375,
+      "p50": 0.993,
+      "p95": 2.558,
+      "p99": 5.78
+    },
+    "over_budget": 2,
+    "rss_bytes_after_step": 531759104
+  },
+  {
+    "step": "pdf-return",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 19,
+    "ui_ms": {
+      "mean": 4.617578947368421,
+      "p50": 3.565,
+      "p95": 17.596,
+      "p99": 17.596
+    },
+    "raster_ms": {
+      "mean": 1.2012105263157893,
+      "p50": 1.112,
+      "p95": 2.236,
+      "p99": 2.236
+    },
+    "over_budget": 1,
+    "rss_bytes_after_step": 540663808
+  },
+  {
+    "step": "background-and-resume",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 1,
+    "ui_ms": {
+      "mean": 19.239,
+      "p50": 19.239,
+      "p95": 19.239,
+      "p99": 19.239
+    },
+    "raster_ms": {
+      "mean": 21.328,
+      "p50": 21.328,
+      "p95": 21.328,
+      "p99": 21.328
+    },
+    "over_budget": 1,
+    "rss_bytes_after_step": 533114880
+  },
+  {
+    "step": "sign-out-and-isolation",
+    "refresh_reported_hz": 60.000003814697266,
+    "frames": 2484,
+    "ui_ms": {
+      "mean": 1.484756843800322,
+      "p50": 1.15,
+      "p95": 2.04,
+      "p99": 7.727
+    },
+    "raster_ms": {
+      "mean": 2.8501066827697263,
+      "p50": 1.492,
+      "p95": 9.767,
+      "p99": 29.65
+    },
+    "over_budget": 89,
+    "rss_bytes_after_step": 538509312
+  }
+]

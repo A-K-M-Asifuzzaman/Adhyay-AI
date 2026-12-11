@@ -1,0 +1,30 @@
+{"id": "q01", "lang": "en", "type": "single", "question": "What does chlorophyll do?", "expected_pages": ["2"]}
+{"id": "q02", "lang": "en", "type": "single", "question": "Which metals does a magnet attract?", "expected_pages": ["5"]}
+{"id": "q03", "lang": "en", "type": "multi_claim", "question": "Explain how soil forms.", "expected_pages": ["11"]}
+{"id": "q04", "lang": "en", "type": "multi_passage", "question": "How do levers and pulleys make work easier?", "expected_pages": ["4", "25"]}
+{"id": "q05", "lang": "en", "type": "numerical", "question": "What is the area of the rectangle in the example, and how is it found?", "expected_pages": ["28"]}
+{"id": "q06", "lang": "en", "type": "numerical", "question": "How do you find a percentage of a number?", "expected_pages": ["29"]}
+{"id": "q07", "lang": "en", "type": "scientific", "question": "Why does a ball rolling on grass slow down?", "expected_pages": ["10"]}
+{"id": "q08", "lang": "en", "type": "scientific", "question": "How do the lungs take in oxygen?", "expected_pages": ["22"]}
+{"id": "q09", "lang": "en", "type": "single", "question": "What causes tides?", "expected_pages": ["21"]}
+{"id": "q10", "lang": "en", "type": "multi_claim", "question": "How do forests help people and the land?", "expected_pages": ["19"]}
+{"id": "q11", "lang": "en", "type": "unanswerable", "question": "Who was the first President of Bangladesh?", "expected_pages": []}
+{"id": "q12", "lang": "en", "type": "unanswerable", "question": "What is the boiling point of mercury?", "expected_pages": []}
+{"id": "q13", "lang": "en", "type": "ambiguous", "question": "What is it made of?", "expected_pages": []}
+{"id": "q14", "lang": "en", "type": "irrelevant_evidence", "question": "How many legs does a spider have?", "expected_pages": []}
+{"id": "q15", "lang": "en", "type": "single", "question": "What happens when white sunlight passes through raindrops?", "expected_pages": ["12"]}
+{"id": "q16", "lang": "bn", "type": "single", "question": "ক্লোরোফিল কী কাজ করে?", "expected_pages": ["2"]}
+{"id": "q17", "lang": "bn", "type": "single", "question": "চুম্বক কোন কোন ধাতুকে আকর্ষণ করে?", "expected_pages": ["5"]}
+{"id": "q18", "lang": "bn", "type": "multi_claim", "question": "মাটি কীভাবে গঠিত হয় ব্যাখ্যা করো।", "expected_pages": ["11"]}
+{"id": "q19", "lang": "bn", "type": "multi_passage", "question": "লিভার ও কপিকল কীভাবে কাজ সহজ করে?", "expected_pages": ["4", "25"]}
+{"id": "q20", "lang": "bn", "type": "numerical", "question": "উদাহরণের আয়তক্ষেত্রের ক্ষেত্রফল কত এবং কীভাবে বের করা হয়?", "expected_pages": ["28"]}
+{"id": "q21", "lang": "bn", "type": "numerical", "question": "কোনো সংখ্যার শতকরা অংশ কীভাবে বের করতে হয়?", "expected_pages": ["29"]}
+{"id": "q22", "lang": "bn", "type": "scientific", "question": "ঘাসের উপর গড়িয়ে চলা বল ধীর হয়ে যায় কেন?", "expected_pages": ["10"]}
+{"id": "q23", "lang": "bn", "type": "scientific", "question": "ফুসফুস কীভাবে অক্সিজেন গ্রহণ করে?", "expected_pages": ["22"]}
+{"id": "q24", "lang": "bn", "type": "single", "question": "জোয়ার-ভাটা কেন হয়?", "expected_pages": ["21"]}
+{"id": "q25", "lang": "bn", "type": "multi_claim", "question": "বন মানুষ ও মাটির কী উপকার করে?", "expected_pages": ["19"]}
+{"id": "q26", "lang": "bn", "type": "unanswerable", "question": "বাংলাদেশের প্রথম রাষ্ট্রপতি কে ছিলেন?", "expected_pages": []}
+{"id": "q27", "lang": "bn", "type": "unanswerable", "question": "পারদের স্ফুটনাঙ্ক কত?", "expected_pages": []}
+{"id": "q28", "lang": "bn", "type": "ambiguous", "question": "এটা কী দিয়ে তৈরি?", "expected_pages": []}
+{"id": "q29", "lang": "bn", "type": "code_switching", "question": "ভিটামিন C কোন খাবারে পাওয়া যায়?", "expected_pages": ["16"]}
+{"id": "q30", "lang": "bn", "type": "irrelevant_evidence", "question": "মাকড়সার কয়টি পা থাকে?", "expected_pages": []}

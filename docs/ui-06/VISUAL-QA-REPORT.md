@@ -1,0 +1,19 @@
+# Visual and motion QA
+
+The capture subject is the production Flutter app, using the self-authored demo edition and local service setup. iPhone recordings come from `simctl io recordVideo`. Android screen evidence comes from `adb` on an isolated API 36 arm64 emulator configured at 390 × 844 logical pixels. These are debug native emulator runs. Golden images exercise widget rendering separately.
+
+[iPhone motion journey](motion/ios-primary-motion-journey.mp4) is a contiguous excerpt from the paired subject recording, starting as the selected book loads. The screenshot set includes the [dashboard](screenshots/ios/dashboard.png), [library](screenshots/ios/library.png), [reader](screenshots/ios/reader.png), [contents](screenshots/ios/chapter-sheet.png), [150% native PDF](screenshots/ios/pdf-zoom.png), [tutor keyboard](screenshots/ios/teacher-keyboard.png), [answer](screenshots/ios/teacher-answer.png), [expanded evidence](screenshots/ios/teacher-evidence.png), [assessment review](screenshots/ios/practice-review.png), [server-scored result](screenshots/ios/practice-result.png), [progress](screenshots/ios/progress.png), [light](screenshots/ios/light.png), [reduced motion](screenshots/ios/reduced-motion.png) and [lightweight Home](screenshots/ios/lightweight-dashboard.png). The settings screenshots show a generated audit learner using a reserved example domain.
+
+The examined phone stills show a readable toolbar, clear active tab, actual IME on the iPhone, page anchors on the two evidence plates, and the learner's review state. Zoom deliberately crops the page at 150% and retains panning and Fit page. The score is zero for the recorded choice sequence and is authoritative fixture data. The progress panel accurately describes its small sample. The timeline measured slow frames on appearance, practice and tutor transitions, so the short recording cannot support a blanket smoothness claim.
+
+| Surface | QA evidence |
+| --- | --- |
+| Dashboard, library and primary navigation | Active destination, selected book, reused branch, and overview to reader |
+| Reader | Open and scroll, chapter contents, paper appearance and original PDF zoom |
+| AI Teacher | Composer, actual demo events, visible question and answer, numbered source and exact original excerpt |
+| Practice | Choice, next, edit through review, submit, authoritative result and progress |
+| Appearance | Standard dark and light, reduced-motion and lightweight control states |
+
+High text scale, small portrait, landscape, tablet and Bangla are exercised by widget suites rather than the English phone recording. Native keyboard appearance depends on the simulator IME and the test harness. This phase makes no VoiceOver, TalkBack or assistive hardware claim. System settings on owner devices were not changed.
+
+The Android authenticated run reached the [library](screenshots/android/library.png), [reader](screenshots/android/reader.png), [tutor evidence](screenshots/android/teacher-evidence.png), [assessment result](screenshots/android/practice-result.png), [appearance comparison](screenshots/android/lightweight-dashboard.png) and [PDF zoom](screenshots/android/pdf-zoom.png). The run exited 1 on the retained framework assertion. Its test-runner restart was inconclusive because `am start` timed out at the splash screen. The later exact-source standalone APK smoke independently observed [cold app start](screenshots/android/standalone-foreground.png), [Android Launcher after Home](screenshots/android/standalone-background.png), [the resumed app](screenshots/android/standalone-resumed.png), and [real soft-keyboard input](screenshots/android/standalone-keyboard.png). An Android activity dump confirmed both foreground packages in sequence and the input-method dump confirmed `mInputShown=true`. The standalone run used the bundled demo. Authenticated foreground authorization and native app-switcher capture remain different checks.

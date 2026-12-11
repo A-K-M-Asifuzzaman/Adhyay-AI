@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
+import '../../../core/api/api_client.dart';
+import '../../../core/content/content_repository.dart';
+import '../../../design/aurora/aurora_motion.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_card.dart';
@@ -14,7 +17,7 @@ import '../../../core/navigation/routes.dart';
 
 /// Answering one attempt: one question at a time, a review of what is unanswered, and a
 /// confirmed submission. Nothing here decides a score; the server grades the submission.
-class AttemptScreen extends ConsumerWidget {
+class AttemptScreen extends ConsumerStatefulWidget {
   const AttemptScreen({
     super.key,
     required this.assessmentId,
@@ -25,28 +28,84 @@ class AttemptScreen extends ConsumerWidget {
   final String attemptId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    ref.listen(attemptProvider(attemptId).select((s) => s.result), (_, result) {
-      if (result != null) {
-        context.pushReplacement(Routes.practiceResult(assessmentId, attemptId));
-      }
+  ConsumerState<AttemptScreen> createState() => _AttemptScreenState();
+}
+
+class _AttemptScreenState extends ConsumerState<AttemptScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _openResult() {
+    if (mounted &&
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true) {
+      context.pushReplacement(
+        Routes.practiceResult(widget.assessmentId, widget.attemptId),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = attemptProvider(widget.attemptId);
+    ref.listen(provider.select((s) => s.result), (_, result) {
+      if (result != null) _openResult();
+    });
+    ref.listen(provider.select((s) => (s.index, s.reviewing)), (_, _) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
     });
     return PracticePage(
-      title: l10n.practiceTitle,
-      children: [
-        AsyncValueView(
-          value: ref.watch(practiceSetProvider(assessmentId)),
-          onRetry: () => ref.invalidate(practiceSetProvider(assessmentId)),
-          data: (set) => set.questions.isEmpty
-              ? EmptyState(
-                  icon: Icons.quiz_outlined,
-                  title: l10n.practiceNoQuestions,
-                  body: l10n.practiceDemoNotice,
-                )
-              : _Attempt(set: set, attemptId: attemptId),
-        ),
-      ],
+      title: AppLocalizations.of(context).practiceTitle,
+      controller: _scroll,
+      children: [Consumer(builder: _buildContent)],
+    );
+  }
+
+  Widget _buildContent(BuildContext context, WidgetRef ref, Widget? child) {
+    final l10n = AppLocalizations.of(context);
+    final attemptId = widget.attemptId;
+    final assessmentId = widget.assessmentId;
+    final attempt = ref
+        .watch(practiceAttemptProvider(attemptId))
+        .withoutRetainedData;
+    final set = ref
+        .watch(practiceSetProvider(assessmentId))
+        .withoutRetainedData;
+    final matching = attempt.asData?.value.assessmentId == assessmentId;
+    if (matching && attempt.asData!.value.submitted && set.asData != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openResult());
+    }
+    final available = switch ((attempt, set)) {
+      (AsyncError(:final error, :final stackTrace), _) ||
+      (
+        _,
+        AsyncError(:final error, :final stackTrace),
+      ) => AsyncError<PracticeSet>(error, stackTrace),
+      (AsyncData(), AsyncData()) when !matching => AsyncError<PracticeSet>(
+        const ApiException(ApiErrorCode.notFound),
+        StackTrace.current,
+      ),
+      (AsyncData(), AsyncData()) when !attempt.asData!.value.submitted => set,
+      _ => const AsyncLoading<PracticeSet>(),
+    };
+    return AsyncValueView(
+      value: available,
+      error: practiceAccessProblem,
+      onRetry: () => ref
+        ..invalidate(practiceAttemptProvider(attemptId))
+        ..invalidate(practiceSetProvider(assessmentId)),
+      data: (set) => set.questions.isEmpty
+          ? EmptyState(
+              icon: Icons.quiz_outlined,
+              title: l10n.practiceNoQuestions,
+              body: l10n.practiceDemoNotice,
+            )
+          : _Attempt(set: set, attemptId: attemptId),
     );
   }
 }
@@ -64,7 +123,7 @@ class _Attempt extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Wide: the review is a live navigator beside the question, always visible.
-        if (constraints.maxWidth >= Breakpoints.wide) {
+        if (constraints.maxWidth >= 600 && !auroraLargeText(context)) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -78,7 +137,7 @@ class _Attempt extends ConsumerWidget {
               ),
               const SizedBox(width: Space.xxl),
               SizedBox(
-                width: Breakpoints.asideColumn,
+                width: constraints.maxWidth >= Breakpoints.wide ? 328 : 238,
                 child: AdhyayCard(
                   emphasis: true,
                   child: _Review(
@@ -123,9 +182,18 @@ class _Question extends StatelessWidget {
     final index = state.index.clamp(0, total - 1);
     final q = set.questions[index];
     final last = index == total - 1;
+    final answered = set.questions
+        .where((question) => state.answers.containsKey(question.id))
+        .length;
+    final p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          l10n.practiceWorkspace,
+          style: text.titleSmall?.copyWith(color: p.actionInk),
+        ),
+        const SizedBox(height: Space.xs),
         Semantics(
           header: true,
           child: Text(
@@ -138,14 +206,25 @@ class _Question extends StatelessWidget {
         ),
         const SizedBox(height: Space.xs),
         LinearProgressIndicator(
-          value: (index + 1) / total,
-          semanticsLabel: l10n.practiceQuestionCounter(
-            localDigits(context, index + 1),
+          value: answered / total,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(6),
+          backgroundColor: p.actionSoft,
+          semanticsLabel: l10n.practiceAnsweredCount(
+            localDigits(context, answered),
             localDigits(context, total),
           ),
         ),
         const SizedBox(height: Space.lg),
-        Text(q.prompt, style: text.titleMedium),
+        Semantics(
+          header: true,
+          child: Text(
+            q.prompt,
+            key: ValueKey(q.id),
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
+        ),
         const SizedBox(height: Space.md),
         RadioGroup<String>(
           groupValue: state.answers[q.id],
@@ -166,6 +245,12 @@ class _Question extends StatelessWidget {
                         : null,
                     child: RadioListTile<String>(
                       value: o.id,
+                      enabled: !state.submitting,
+                      selected: state.answers[q.id] == o.id,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: Space.sm,
+                        vertical: Space.xs,
+                      ),
                       title: Text(o.text, style: text.bodyLarge),
                     ),
                   ),
@@ -180,7 +265,9 @@ class _Question extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           children: [
             OutlinedButton.icon(
-              onPressed: index == 0 ? null : () => controller.goTo(index - 1),
+              onPressed: state.submitting || index == 0
+                  ? null
+                  : () => controller.goTo(index - 1),
               icon: const Icon(Icons.chevron_left),
               label: Text(l10n.practicePrevious),
             ),
@@ -192,7 +279,9 @@ class _Question extends StatelessWidget {
               )
             else if (!last)
               FilledButton.icon(
-                onPressed: () => controller.goTo(index + 1),
+                onPressed: state.submitting
+                    ? null
+                    : () => controller.goTo(index + 1),
                 icon: const Icon(Icons.chevron_right),
                 label: Text(l10n.practiceNext),
               ),
@@ -213,7 +302,7 @@ class _Question extends StatelessWidget {
   }
 }
 
-class _Review extends StatelessWidget {
+class _Review extends ConsumerWidget {
   const _Review({
     required this.set,
     required this.state,
@@ -228,7 +317,7 @@ class _Review extends StatelessWidget {
   final AttemptState state;
   final AttemptController controller;
 
-  Future<void> _confirm(BuildContext context) async {
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final total = set.questions.length;
     final answered = set.questions
@@ -236,35 +325,76 @@ class _Review extends StatelessWidget {
         .length;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        // At large text the whole dialog scrolls, title and buttons included.
-        scrollable: true,
-        title: Text(l10n.practiceConfirmTitle),
-        content: Text(
-          answered == total
-              ? l10n.practiceConfirmAll(localDigits(context, total))
-              : l10n.practiceConfirmUnanswered(
-                  localDigits(context, answered),
-                  localDigits(context, total),
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.practiceCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.practiceSubmit),
-          ),
-        ],
+      // Submission can mount the result as soon as this route pops.
+      animationStyle: AnimationStyle.noAnimation,
+      builder: (context) => Consumer(
+        builder: (context, ref, _) {
+          final setAccess = ref
+              .watch(practiceSetProvider(set.id))
+              .withoutRetainedData;
+          final attempt = ref
+              .watch(practiceAttemptProvider(controller.attemptId))
+              .withoutRetainedData
+              .asData
+              ?.value;
+          final permitted =
+              setAccess.asData != null &&
+              attempt?.assessmentId == set.id &&
+              attempt?.submitted == false;
+          return AlertDialog(
+            // At large text the whole dialog scrolls, title and buttons included.
+            scrollable: true,
+            title: Text(l10n.practiceConfirmTitle),
+            content: Text(
+              !permitted
+                  ? l10n.practiceHistoryUnavailable
+                  : answered == total
+                  ? l10n.practiceConfirmAll(localDigits(context, total))
+                  : l10n.practiceConfirmUnanswered(
+                      localDigits(context, answered),
+                      localDigits(context, total),
+                    ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.practiceCancel),
+              ),
+              FilledButton(
+                onPressed: permitted
+                    ? () => Navigator.pop(context, true)
+                    : null,
+                child: Text(l10n.practiceSubmit),
+              ),
+            ],
+          );
+        },
       ),
     );
-    if (ok == true) await controller.submit();
+    if (ok != true ||
+        !context.mounted ||
+        !TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
+    final attempt = ref
+        .read(practiceAttemptProvider(controller.attemptId))
+        .withoutRetainedData
+        .asData
+        ?.value;
+    final authorized = ref
+        .read(practiceSetProvider(set.id))
+        .withoutRetainedData
+        .asData;
+    if (authorized != null &&
+        attempt?.assessmentId == set.id &&
+        attempt?.submitted == false) {
+      await controller.submit();
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final p = context.palette;
@@ -275,6 +405,11 @@ class _Review extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (beside)
+          Text(
+            l10n.practiceQuestionMap,
+            style: text.labelLarge?.copyWith(color: p.actionInk),
+          ),
         Semantics(
           header: true,
           child: Text(l10n.practiceReviewTitle, style: text.titleLarge),
@@ -286,12 +421,17 @@ class _Review extends StatelessWidget {
           ),
           style: text.bodyMedium,
         ),
+        Text(
+          '${l10n.practiceReviewUnanswered} · ${localDigits(context, total - answered)}',
+          style: text.bodySmall?.copyWith(color: p.textSecondary),
+        ),
         const SizedBox(height: Space.md),
         for (final (i, q) in set.questions.indexed)
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: Space.xs),
             // Beside the question, the one on screen is marked.
-            selected: beside && i == state.index,
+            minTileHeight: 48,
+            selected: i == state.index,
             selectedTileColor: p.actionSoft,
             selectedColor: p.textPrimary,
             shape: RoundedRectangleBorder(
@@ -325,14 +465,23 @@ class _Review extends StatelessWidget {
         ],
         const SizedBox(height: Space.lg),
         FilledButton.icon(
-          onPressed: state.submitting ? null : () => _confirm(context),
+          onPressed: state.submitting ? null : () => _confirm(context, ref),
           icon: state.submitting
-              ? const SizedBox.square(
+              ? SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    value: auroraLoadingValue(context),
+                  ),
                 )
               : const Icon(Icons.send),
-          label: Text(state.error == null ? l10n.practiceSubmit : l10n.retry),
+          label: Text(
+            state.submitting
+                ? l10n.practiceSubmitting
+                : state.error == null
+                ? l10n.practiceSubmit
+                : l10n.retry,
+          ),
         ),
         if (!beside) ...[
           const SizedBox(height: Space.sm),

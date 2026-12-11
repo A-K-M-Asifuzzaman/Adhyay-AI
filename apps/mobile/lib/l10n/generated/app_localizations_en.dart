@@ -9,6 +9,45 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get libraryCollection => 'Aurora reading collection';
+
+  @override
+  String get libraryNoClasses => 'No classes available';
+
+  @override
+  String get libraryReadingPosition => 'Your saved reading position';
+
+  @override
+  String get readerAppearance => 'Reading appearance';
+
+  @override
+  String get readerContents => 'Table of contents';
+
+  @override
+  String get readerFollowApp => 'Follow app';
+
+  @override
+  String get readerWarmPaper => 'Warm paper';
+
+  @override
+  String get readerLargerText => 'Larger reading text';
+
+  @override
+  String get readerOpenSpacing => 'More space between lines';
+
+  @override
+  String get offlineRevalidate =>
+      'Connect to the internet to verify downloads on this device.';
+
+  @override
+  String get offlineWithdrawalPending =>
+      'Access has been withdrawn. Removal of local files is pending.';
+
+  @override
+  String get offlineAccessWithdrawn =>
+      'This copy is no longer available offline.';
+
+  @override
   String get appName => 'Adhyay';
 
   @override
@@ -30,7 +69,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading';
 
   @override
+  String get startupLoading => 'Starting Adhyay…';
+
+  @override
+  String get startupSlow =>
+      'Adhyay is taking longer to start. Close and reopen the app if this continues.';
+
+  @override
+  String get startupFailed =>
+      'Adhyay couldn’t start. Try again, or close and reopen the app.';
+
+  @override
   String get homeHeadline => 'Learn from the page, not from guesses.';
+
+  @override
+  String get homeDashboardTitle => 'Your study grove';
 
   @override
   String get homeSubtitle =>
@@ -38,6 +91,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHowTitle => 'How a lesson works';
+
+  @override
+  String get homeSubjectsTitle => 'Explore subjects';
+
+  @override
+  String get homeBrowseCatalogue => 'Browse the catalogue';
+
+  @override
+  String get homeTeacherService =>
+      'Ask in Bangla or English. Prepared demo answers are labelled.';
+
+  @override
+  String get homeOverviewTitle => 'Learning overview';
 
   @override
   String get homeStepReadTitle => 'Read the page';
@@ -73,17 +139,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teacherTitle => 'AI Teacher';
 
   @override
-  String get teacherEmptyTitle => 'Ask about a page you are reading';
+  String get teacherWorkspace => 'Aurora Intelligence';
+
+  @override
+  String get teacherWorkspaceDemo => 'Demo: prepared answers, no live AI.';
+
+  @override
+  String get teacherContext => 'Learning context';
+
+  @override
+  String get teacherChangeContext => 'Change chapter';
+
+  @override
+  String get teacherCheckingAccess => 'Checking access to this answer…';
+
+  @override
+  String get teacherInspectEvidence => 'Read the excerpt';
+
+  @override
+  String get teacherFollowUp => 'Ask a follow-up';
+
+  @override
+  String get photoLocalOnly => 'Private on this device';
+
+  @override
+  String get teacherEmptyTitle => 'What are you curious about?';
 
   @override
   String get teacherEmptyBody =>
-      'Answers will cite the textbook page they come from. When the book does not cover a question, your teacher will say so.';
+      'Ask about your chapter and follow the answer back to the book. If the chapter doesn’t cover it, your teacher will say so.';
 
   @override
   String get teacherComposerLabel => 'Your question';
 
   @override
   String get practiceTitle => 'Practice';
+
+  @override
+  String get practiceArenaTitle => 'Aurora Learning Arena';
+
+  @override
+  String get practiceArenaIntro =>
+      'Choose a chapter to practise, then use your results to decide what to revisit.';
+
+  @override
+  String get practiceWorkspace => 'Chapter practice';
+
+  @override
+  String get practiceQuestionMap => 'Question map';
+
+  @override
+  String get practiceReviewUnanswered => 'Unanswered questions';
+
+  @override
+  String get practiceSubmitting => 'Submitting answers…';
+
+  @override
+  String get practiceHistoryGeneric => 'Practice attempt';
+
+  @override
+  String get practiceHistoryUnavailable =>
+      'Assessment details are unavailable.';
+
+  @override
+  String get practiceScoreUnavailable => 'No score available';
+
+  @override
+  String get practiceReviewAction => 'Review result';
+
+  @override
+  String get practiceOutcomeSummary => 'Question outcomes';
+
+  @override
+  String practiceQuestionCount(String count) {
+    return '$count questions';
+  }
+
+  @override
+  String get practiceEvidenceTitle => 'Source evidence';
+
+  @override
+  String get practiceEvidenceRead => 'Read the excerpt';
+
+  @override
+  String get progressWorkspace => 'Academic Intelligence';
+
+  @override
+  String get progressOverview => 'Recorded learning activity';
+
+  @override
+  String get progressCompletedCount => 'Chapters marked as read';
+
+  @override
+  String get progressAttemptCount => 'Recent submitted attempts';
+
+  @override
+  String get progressEvidenceTitle => 'Topic evidence';
+
+  @override
+  String get progressNoEvidence => 'No assessment evidence recorded yet.';
+
+  @override
+  String get progressNoRevision =>
+      'No revision topics were suggested for the recorded attempts.';
+
+  @override
+  String get progressLimitedEvidence =>
+      'Evidence from a single submitted attempt';
 
   @override
   String get practiceEmptyTitle => 'No practice sets yet';
@@ -104,6 +266,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLightweight => 'Lightweight appearance';
+
+  @override
+  String get appearanceLightweightDetails =>
+      'Use less transparency and motion.';
+
+  @override
+  String get appearanceReduceMotion => 'Reduce motion';
 
   @override
   String get themeSystem => 'System';
@@ -930,4 +1102,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get readerMarkedReadQueued =>
       'Marked as read on this device. It will be saved to your progress when you\'re online.';
+
+  @override
+  String get sourceCreditLabel => 'Source credit';
+
+  @override
+  String sourceCreditSemantics(String credit) {
+    return 'Source credit: $credit';
+  }
+
+  @override
+  String get sourceUnavailableTitle => 'This source can\'t be shown';
+
+  @override
+  String get sourceUnavailableBody =>
+      'Its permission doesn\'t allow it to be shown here, or the credit that must go with it is missing. Nothing from it is shown.';
+
+  @override
+  String get sourcePdfNotPermitted =>
+      'The original page image isn\'t part of this book\'s permission.';
+
+  @override
+  String get teacherKindChecked =>
+      'AI explanation, checked against the cited pages';
+
+  @override
+  String get teacherKindCheckedDetail =>
+      'Each sentence was compared with the textbook pages below. Checks can miss mistakes, so open a page if you are unsure.';
+
+  @override
+  String get teacherKindTextbook => 'The textbook\'s own words';
+
+  @override
+  String get teacherKindTextbookDetail =>
+      'Quoted directly from the pages below.';
+
+  @override
+  String get teacherKindUnavailable => 'AI explanation unavailable right now';
+
+  @override
+  String get teacherKindUnavailableDetail =>
+      'Textbook mode still works: the book\'s own words are shown instead.';
+
+  @override
+  String get teacherKindLimit => 'AI explanation limit reached';
+
+  @override
+  String get teacherKindLimitDetail =>
+      'Textbook mode is still available. You can ask for an AI explanation again later.';
 }

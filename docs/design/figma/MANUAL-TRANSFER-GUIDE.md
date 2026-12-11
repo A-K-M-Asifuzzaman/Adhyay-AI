@@ -1,5 +1,7 @@
 # Building the Adhyay Figma file (manual steps for the team)
 
+> **Updated in Phase E-02 for the current design, Aurora Forest.** Tokens are in `tokens/aurora-forest.tokens.json` (exported from the running theme); the screen inventory, colours, type, components and the AI Teacher states are in [DESIGN-SPECIFICATION.md](DESIGN-SPECIFICATION.md). Where this guide still names Jamdani-only elements (woven band, diamond tally, hero diamond field, marigold/indigo colours), follow the specification instead: the app no longer draws those. The diamond knot is still used for section and map markers (`vectors/diamond-knot-*`, Aurora colours).
+
 CSE 464 §7.2 requires a **real Figma file with a shareable View link**, containing:
 
 - all major screens;
@@ -14,7 +16,7 @@ Estimated effort: 3–5 hours for one person.
 
 ## 0. Prepare
 
-1. Create a free Figma account (or a student or education plan) and a new design file named **"Adhyay AI – Jamdani (CSE 464)"**.
+1. Create a free Figma account (or a student or education plan) and a new design file named **"Adhyay AI – Aurora Forest (CSE 464)"**.
 2. Install the fonts locally so text stays editable: Anek Bangla, Inter, Noto Sans Bengali and Tiro Bangla. All are free on Google Fonts, and the same OFL files are in `apps/mobile/assets/fonts/`.
 3. Create pages: `Cover`, `Foundations`, `Components`, `Screens – Day`, `Screens – Night`, `Tablet`, `Flows`.
 
@@ -23,15 +25,15 @@ Estimated effort: 3–5 hours for one person.
 **Option A: Tokens Studio plugin (recommended).**
 
 1. Install *Tokens Studio for Figma*.
-2. Choose **Load from file**, then load `tokens/jamdani.day.tokens.json` as set `Day` and `tokens/jamdani.night.tokens.json` as set `Night`.
+2. Choose **Load from file**, then load `tokens/aurora-forest.tokens.json` (groups `palette.day`/`aurora.day` as set `Day`, `palette.night`/`aurora.night` as set `Night`); the old per-mode files as set `Night`.
 3. Create **Themes** `Day` and `Night`.
-4. Use **Styles & Variables → Create variables** to make one variable collection, *Jamdani*, with modes Day and Night.
+4. Use **Styles & Variables → Create variables** to make one variable collection, *Aurora Forest*, with modes Day and Night.
 5. Then **Create styles** for the 13 typography tokens.
 
 **Option B: by hand.**
 
-1. Create a variable collection *Jamdani* with modes `Day` and `Night`.
-2. Add the 28 colour variables from the table in `README.md §1`.
+1. Create a variable collection *Aurora Forest* with modes `Day` and `Night`.
+2. Add the colour variables from the tables in `DESIGN-SPECIFICATION.md §2`.
 3. Create text styles from `README.md §2`.
 
 **Check:** switching a frame's variable mode from Day to Night must change every colour. That gives the required dark designs without redrawing.
@@ -46,8 +48,7 @@ Build these as Figma components with variants:
 | Input | Default / Focused / Error / Disabled. Stroke 1.5, radius 16 |
 | Chip | Selected / Unselected |
 | Card | Plain / Signature (ink stroke 1.5 plus drop shadow: x 0, y 4, blur 0, colour `ink`) |
-| HeroPanel | Use `vectors/hero-diamond-field.svg` as the background |
-| WovenBand, DiamondKnot (filled and open) | From `vectors/*.svg` |
+| HeroPanel | Gradient fill from `hero` (see the sign-in render) |
 | NavigationBar (4 items) and NavigationRail | — |
 | DemoNotice | — |
 | SourceCard | — |
@@ -87,7 +88,7 @@ Add the 7 annotations in `README.md §7` next to their screens, using Figma's an
 
 ## Done when
 
-- [ ] The variable collection has Day and Night modes, with all 28 colours bound.
+- [ ] The variable collection has Day and Night modes, with every colour from the specification bound.
 - [ ] 13 text styles exist.
 - [ ] Components have variants.
 - [ ] 13 phone screens in Day and Night, plus 2 tablet screens, are rebuilt (not pasted images).

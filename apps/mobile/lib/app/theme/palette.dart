@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../design/aurora/aurora_concepts.dart';
+import '../../design/aurora/aurora_tokens.dart';
+
 /// Adhyay colour tokens. Widgets read these through `context.palette`, never raw hex.
 ///
-/// Identity: **Jamdani**, after Bangladesh's hand-woven muslin: indigo grounds woven with
-/// marigold and terracotta thread. Jamdani Day is cotton paper and indigo ink; Jamdani
-/// Night is an indigo dark where marigold carries the action. Contrast of every text and
-/// boundary pair is enforced by `test/theme/contrast_test.dart`.
+/// Identity: **Aurora Forest** (chosen in UI-01): emerald depths, mint light and a warm
+/// academic gold. These are the Forest design tokens (`lib/design/aurora`) expressed for
+/// opaque surfaces, so every screen shares one design language with the glass shell.
+/// Contrast of every text and boundary pair is enforced by `test/theme/contrast_test.dart`.
 @immutable
 class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   const AdhyayPalette({
@@ -84,73 +87,65 @@ class AdhyayPalette extends ThemeExtension<AdhyayPalette> {
   /// Subject region hues for illustration, in catalogue order. Fills only.
   final List<Color> regions;
 
-  /// Jamdani Day: cotton paper, indigo ink.
-  static const light = AdhyayPalette(
-    canvas: Color(0xFFF6F1E6),
-    surface: Color(0xFFFFFCF5),
-    surfaceMuted: Color(0xFFEDE5D3),
-    border: Color(0xFFD9CDB6),
-    outlineStrong: Color(0xFF7A6C55),
-    textPrimary: Color(0xFF16113A),
-    textSecondary: Color(0xFF4A4364),
-    action: Color(0xFF3522C7),
-    onAction: Color(0xFFFFFFFF),
-    actionSoft: Color(0xFFE3DEFF),
-    actionInk: Color(0xFF2E1CB0),
-    science: Color(0xFFE59A00),
-    signal: Color(0xFFB23A0E),
-    onSignal: Color(0xFFFFFFFF),
-    highlight: Color(0xFFFFE4AE),
-    danger: Color(0xFFB3261E),
-    success: Color(0xFF1C6E46),
-    ink: Color(0xFF16113A),
-    accent: Color(0xFFFFB81C),
-    onAccent: Color(0xFF16113A),
-    hero: Color(0xFF1E1758),
-    onHero: Color(0xFFFFFCF5),
-    regions: [
-      Color(0xFF3522C7),
-      Color(0xFFB23A0E),
-      Color(0xFFE59A00),
-      Color(0xFF0E7C78),
-      Color(0xFF8E2E8C),
-      Color(0xFF2F6FDB),
-    ],
+  static final light = fromForest(
+    auroraTokens(AuroraConcept.forest, Brightness.light),
+  );
+  static final dark = fromForest(
+    auroraTokens(AuroraConcept.forest, Brightness.dark),
   );
 
-  /// Jamdani Night: indigo dark, marigold action.
-  static const dark = AdhyayPalette(
-    canvas: Color(0xFF0E0B22),
-    surface: Color(0xFF18143A),
-    surfaceMuted: Color(0xFF221D4B),
-    border: Color(0xFF352E66),
-    outlineStrong: Color(0xFF8C84C4),
-    textPrimary: Color(0xFFF5F2FF),
-    textSecondary: Color(0xFFBDB6DE),
-    action: Color(0xFFFFC23A),
-    onAction: Color(0xFF1A1200),
-    actionSoft: Color(0xFF3A3165),
-    actionInk: Color(0xFFFFD271),
-    science: Color(0xFF8C7BFF),
-    signal: Color(0xFFFF8F63),
-    onSignal: Color(0xFF2A0A00),
-    highlight: Color(0xFF4D3A12),
-    danger: Color(0xFFFF8E85),
-    success: Color(0xFF6EDB9E),
-    ink: Color(0xFF000000),
-    accent: Color(0xFFFFC23A),
-    onAccent: Color(0xFF1A1200),
-    hero: Color(0xFF2A2170),
-    onHero: Color(0xFFF5F2FF),
-    regions: [
-      Color(0xFF9C8CFF),
-      Color(0xFFFF8F63),
-      Color(0xFFFFC23A),
-      Color(0xFF4FD1C5),
-      Color(0xFFE48AE2),
-      Color(0xFF7FB2FF),
-    ],
-  );
+  /// Opaque reading and form colours share the shell's ink and accent tokens.
+  static AdhyayPalette fromForest(AuroraTokens t) => !t.dark
+      ? AdhyayPalette(
+          canvas: t.canvas,
+          surface: t.glassSolid.withValues(alpha: 1),
+          surfaceMuted: Color(0xFFDDEAE2),
+          border: Color(0xFFC2D5CA),
+          outlineStrong: Color(0xFF5B7869),
+          textPrimary: t.ink,
+          textSecondary: t.inkMuted,
+          action: t.accent,
+          onAction: t.onAccent,
+          actionSoft: Color(0xFFCFE8DB),
+          actionInk: t.accent,
+          science: t.chart[2],
+          signal: Color(0xFF8A4B00),
+          onSignal: Color(0xFFFFFFFF),
+          highlight: Color(0xFFF5E2B0),
+          danger: t.danger,
+          success: t.success,
+          ink: t.ink,
+          accent: Color(0xFFE2B45C),
+          onAccent: Color(0xFF1E1600),
+          hero: Color(0xFF0B3A2C),
+          onHero: Color(0xFFF3F8F4),
+          regions: t.chart,
+        )
+      : AdhyayPalette(
+          canvas: t.canvas,
+          surface: Color(0xFF0D2219),
+          surfaceMuted: Color(0xFF132E24),
+          border: Color(0xFF24473A),
+          outlineStrong: Color(0xFF7FA594),
+          textPrimary: t.ink,
+          textSecondary: t.inkMuted,
+          action: t.accent,
+          onAction: t.onAccent,
+          actionSoft: Color(0xFF1D4A3B),
+          actionInk: Color(0xFF9AEBCB),
+          science: t.chart[2],
+          signal: t.highlight,
+          onSignal: Color(0xFF241800),
+          highlight: Color(0xFF3B3216),
+          danger: t.danger,
+          success: t.success,
+          ink: Color(0xFF000000),
+          accent: t.highlight,
+          onAccent: Color(0xFF241800),
+          hero: Color(0xFF10402F),
+          onHero: t.ink,
+          regions: t.chart,
+        );
 
   @override
   AdhyayPalette copyWith() => this;

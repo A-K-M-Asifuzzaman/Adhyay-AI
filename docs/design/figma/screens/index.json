@@ -294,6 +294,62 @@
   "source": "apps/mobile/test/visual/goldens/teacher-answer_tablet.png"
  },
  {
+  "flow": "06-teacher",
+  "screen": "teacher-checked-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-checked-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-checked-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-checked-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-checked-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-checked-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-limit-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-limit-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-limit-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-limit-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-limit-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-limit-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-textbook-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-textbook-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-textbook-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-textbook-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-textbook-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-textbook-state_390-light.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-unavailable-state",
+  "variant": "390-dark",
+  "file": "screens/06-teacher/teacher-unavailable-state__390-dark.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-unavailable-state_390-dark.png"
+ },
+ {
+  "flow": "06-teacher",
+  "screen": "teacher-unavailable-state",
+  "variant": "390-light",
+  "file": "screens/06-teacher/teacher-unavailable-state__390-light.png",
+  "source": "apps/mobile/test/visual/goldens/teacher-unavailable-state_390-light.png"
+ },
+ {
   "flow": "07-practice",
   "screen": "practice-question",
   "variant": "320-200pct",

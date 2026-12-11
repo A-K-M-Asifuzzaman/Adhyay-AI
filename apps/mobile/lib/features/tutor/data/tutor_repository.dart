@@ -88,6 +88,12 @@ class TutorCompleted extends TutorEvent {
 abstract interface class TutorRepository {
   /// Runs or resumes [attempt]. Errors arrive as [ApiException] on the stream.
   Stream<TutorEvent> ask(TutorAttempt attempt);
+
+  /// The answer to [attempt] as the server would show it now: its stored turn replayed
+  /// under the permission and display terms in force today (expiry, audience, excerpt
+  /// limits, attribution). Throws [ApiException] when it may no longer be shown (404) or
+  /// cannot be confirmed. Null when there is no server to ask (the bundled demo).
+  Future<TutorAnswer?> recheck(TutorAttempt attempt);
 }
 
 /// Deterministic demonstration tutor over the bundled demo book. Exact catalogue questions
@@ -98,6 +104,9 @@ class DemoTutorRepository implements TutorRepository {
     this._bundle, {
     this.step = const Duration(milliseconds: 450),
   });
+
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
 
   final Future<DemoBundle> Function() _bundle;
   final Duration step;
@@ -150,10 +159,23 @@ class DemoTutorRepository implements TutorRepository {
   }
 
   /// Prepared questions to offer as suggestions.
-  static Future<List<String>> suggestions(DemoBundle bundle) async => [
-    for (final s in (bundle.tutor['suggestions'] as List? ?? const []))
-      s as String,
-  ];
+  static List<String> suggestions(DemoBundle bundle, String chapterId) {
+    final pages = {
+      for (final section in bundle.sections)
+        if (section.chapterId == chapterId) ...section.sourcePageIds,
+    };
+    final examples = (bundle.tutor['questions'] as List).map(asJson);
+    if (!examples.any((entry) {
+      final answer = TutorAnswer.fromJson(asJson(entry['answer']));
+      return answer.citations.isNotEmpty &&
+          answer.citations.every(
+            (citation) => pages.contains(citation.sourcePageId),
+          );
+    })) {
+      return const [];
+    }
+    return (bundle.tutor['suggestions'] as List? ?? const []).cast<String>();
+  }
 }
 
 /// Contract tutor flow: create (or reuse) a session for the scope, post the turn, then read
@@ -252,6 +274,48 @@ class ApiTutorRepository implements TutorRepository {
     return out.stream;
   }
 
+  /// Completes as soon as the replay's final event arrives. The stream is then cancelled
+  /// without waiting for the connection to close: a slow close must never make a
+  /// permitted answer miss its access deadline.
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt a) {
+    final path = a.eventsPath;
+    if (path == null) return Future.value();
+    final done = Completer<TutorAnswer?>();
+    late final StreamSubscription<Map<String, Object?>> events;
+    void finish(Object result) {
+      if (done.isCompleted) return;
+      result is TutorAnswer
+          ? done.complete(result)
+          : done.completeError(result);
+      events.cancel().ignore();
+    }
+
+    var expected = 1;
+    events = _api
+        .events(path)
+        .listen(
+          (event) {
+            if (event['sequence'] != expected++ ||
+                event['turn_id'] != a.turnId ||
+                event['event'] == 'error') {
+              finish(const ApiException(ApiErrorCode.badResponse));
+            } else if (event['event'] == 'complete') {
+              try {
+                finish(TutorAnswer.fromJson(asJson(event['data'])));
+              } on Object {
+                finish(const ApiException(ApiErrorCode.badResponse));
+              }
+            }
+          },
+          onError: (Object e) => finish(e),
+          // Ended without its final event: unconfirmed.
+          onDone: () =>
+              finish(const ApiException(ApiErrorCode.network, retryable: true)),
+        );
+    return done.future;
+  }
+
   Stream<TutorEvent> _run(TutorAttempt a, CancelToken cancel) async* {
     if (a.eventsPath == null) await _accept(a, cancel);
     a._throwIfStopped();
@@ -303,9 +367,11 @@ final tutorRepositoryProvider = Provider<TutorRepository>((ref) {
   return DemoTutorRepository(() => ref.read(demoBundleProvider.future));
 });
 
-final tutorSuggestionsProvider = FutureProvider<List<String>>((ref) async {
-  if (ref.watch(usesApiProvider)) return const [];
-  return DemoTutorRepository.suggestions(
-    await ref.watch(demoBundleProvider.future),
-  );
-});
+final tutorSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<String>, String>((ref, chapterId) async {
+      if (ref.watch(usesApiProvider)) return const [];
+      return DemoTutorRepository.suggestions(
+        await ref.watch(demoBundleProvider.future),
+        chapterId,
+      );
+    });

@@ -135,7 +135,7 @@ class _FieldPainter extends CustomPainter {
       old.color != color || old.accent != accent || old.cell != cell;
 }
 
-/// The indigo hero panel: woven ground, ink edge, hard shadow. Text inside uses the
+/// The opaque Forest hero panel. Text inside uses the
 /// panel's own colours ([AdhyayPalette.onHero]), set through a local text theme.
 class HeroPanel extends StatelessWidget {
   const HeroPanel({
@@ -158,43 +158,29 @@ class HeroPanel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
-        boxShadow: inkShadow(p, depth: 5),
+        boxShadow: surfaceShadow(context),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Radii.card),
-        child: Container(
-          color: p.hero,
-          // The outline is drawn over the weave, so no thread crosses it.
-          foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: p.ink, width: 1.5),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                p.hero,
+                Color.alphaBlend(p.ink.withValues(alpha: .22), p.hero),
+              ],
+            ),
           ),
           child: Stack(
             children: [
-              // The weave rises from the lower trailing corner, clear of the text.
-              Positioned.fill(
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (rect) => const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0x00000000),
-                      Color(0x33000000),
-                      Color(0xFF000000),
-                    ],
-                    stops: [0.25, 0.55, 1],
-                  ).createShader(rect),
-                  child: JamdaniPattern(color: p.onHero, accent: p.accent),
-                ),
-              ),
               Padding(
                 padding: padding,
                 child: Theme(
                   data: theme.copyWith(
                     textTheme: text,
                     iconTheme: theme.iconTheme.copyWith(color: p.onHero),
-                    // On indigo the primary action is marigold; secondary is a light outline.
                     filledButtonTheme: FilledButtonThemeData(
                       style: theme.filledButtonTheme.style!.copyWith(
                         backgroundColor: WidgetStatePropertyAll(p.accent),

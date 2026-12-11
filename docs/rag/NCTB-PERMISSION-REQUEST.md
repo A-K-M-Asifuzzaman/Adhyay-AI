@@ -4,15 +4,15 @@
 
 ## Who to address
 
-These contacts were taken from NCTB's official officers directory, https://nctb.gov.bd/pages/officers, retrieved 2026-11-28. Confirm them again before sending.
+These contacts come from NCTB's official officers directory, https://nctb.gov.bd/pages/officers. They were read on 2026-11-28 and re-read on 2026-11-28 for this final version, with the same names, emails and phones both times. Confirm them again on the day of sending.
 
 | Role | Name | Official email | Office phone |
 |---|---|---|---|
-| **To:** Chairman (চেয়ারম্যান) | Professor Mohammad Fakhrul Mawla | chairman@nctb.gov.bd | 2233-85432 (room 501) |
+| **To:** Chairman (চেয়ারম্যান), Chairman's office | Professor Mohammad Fakhrul Mawla | chairman@nctb.gov.bd | 2233-85432 (room 501) |
 | **Cc:** Member (Textbook) wing (সদস্য, পাঠ্যপুস্তক) | Professor Mohammad Abu Naser Tuku | membertext@nctb.gov.bd | 2233-80805 (room 301) |
-| Possible Cc: Chief Editor, Education and Editing Branch (acting) | Professor Md. Riazul Islam | chiefeditor@nctb.gov.bd | 2233-81874 |
+| Possible Cc: Chief Editor, Education and Editing Branch (প্রধান সম্পাদক, acting / অ.দা.) | Professor Md. Riazul Islam | chiefeditor@nctb.gov.bd | 2233-81874 (room 401) |
 
-A printed copy can also go by post to the Chairman, National Curriculum and Textbook Board, Dhaka. Confirm the postal address on nctb.gov.bd before sending.
+The directory page does not show a postal address. A printed copy can go to the Chairman, National Curriculum and Textbook Board, Dhaka, once the address has been confirmed from an official NCTB source.
 
 ## Letter
 
@@ -31,27 +31,33 @@ We respectfully request NCTB's permission for the specific uses described below.
 
 **2. What we would like to do**
 
+We ask about four uses separately, because each is a different kind of use. NCTB may allow some and not others, and the app enforces each one separately: a book is shown, sent for AI processing or offered for download only when the matching permission is recorded for it.
+
 | | Use | Details |
 |---|---|---|
-| a | **Local processing** | Convert the scanned pages to text with offline character recognition on our project computer, and index that text so the app can find the relevant page for a student's question. |
-| b | **AI processing by a third party** | Send short excerpts (a few paragraphs per question, never whole books) to OpenAI's API to produce the search index and to write an explanation grounded in those excerpts. Each request is made from our server with data storage switched off (`store: false`); OpenAI's API terms say it does not train on such data by default, which we will confirm before any use. No student's personal data is sent. |
-| c | **Display in the app** | Show the cited excerpt with the page number, and the original page image from the official PDF, so students can check every answer against the book. We will not alter the text, and every quotation will name the book, class and page and credit NCTB. |
-| d | **Offline reading** | Let a student who opens a book keep a copy of that official PDF on their own phone for offline reading. |
+| A | **Local processing** | Convert the scanned pages to text with offline character recognition on our project computer, check that text for recognition errors, and index it locally so the app can find the relevant page for a student's question. Nothing leaves our computer. |
+| B | **Processing by a third-party AI service (OpenAI)** | Send the recognised text, in passages of about 400 words, to OpenAI's API, once to build the search index (embeddings) and then, for each question, a few passages to write an explanation grounded in them. No page images are sent. Requests come only from our server with storage switched off (`store: false`), and no student's personal data is sent. Before any use we will confirm OpenAI's current API terms on training and data retention, and we will follow any stricter condition NCTB sets. |
+| C | **Display to students** | Show the cited excerpt with its page number, and the original page image from the official PDF, so students can check every answer against the book. We will not alter the text, and every quotation will name the book, class and page and credit NCTB. |
+| D | **Redistribution** | Let a student download the official PDF of a book they open, or keep it on their own phone for offline reading. We would not offer the files anywhere else. |
+
+**A pilot first.** If NCTB prefers to start small, we propose a pilot: up to three books (for example Class 8 Science, Class 6 Mathematics and Class 9–10 Chemistry, Bangla version), our team and instructor plus at most 20 test users, for the rest of the course term, followed by a short report to NCTB on how the text was used and what errors we found.
 
 **3. Scope and access**
 
 - The app is a **non-commercial university project**. It is not on any app store. It is used only by our team, our course instructor and a small number of test users, on private test builds.
 - We will **not** charge for it, show advertisements, sell data, or redistribute the PDFs outside the app.
-- If NCTB later permits wider public use, we will ask again before any public release.
+- Any public release, for example on an app store, would be a new use. We would write to NCTB again first and would not rely on this permission for it.
 
 **4. Data handling and retention**
 
 - Textbook files, extracted text and the search index are stored only on the project's computer and our private server, with access restricted to the development team.
-- We will delete any or all of this material promptly at NCTB's request, and at the end of the project unless NCTB permits continued use.
+- Our source code repository is private and holds none of this material; it is never uploaded to build or test services.
+- Text sent to OpenAI under use B is sent only to answer a question or build the index, and nowhere else.
+- We will delete any or all of this material promptly at NCTB's request, and at the end of the project unless NCTB permits continued use. We will confirm the deletion in writing.
 
 **5. What we ask**
 
-We would be grateful for NCTB's written answer on each of uses (a) to (d), together with any conditions NCTB wishes to set, such as attribution wording, limits on excerpt length, restrictions on third-party processing, or a time limit. We will follow them fully. If NCTB prefers that we use only links to the official PDFs, we will do so.
+We would be grateful for NCTB's written answer on each of uses A to D (or on the pilot), together with any conditions NCTB wishes to set, such as attribution wording, limits on excerpt length, restrictions on third-party processing, or a time limit. We will follow them fully. If NCTB prefers that we use only links to the official PDFs, we will do so.
 
 We would also welcome any guidance on NCTB's process for educational technology projects.
 
@@ -71,10 +77,12 @@ Supervisor: `[name, designation, email]`
 
 এনসিটিবির ওয়েবসাইটে প্রকাশিত ২০২৬ সালের মাধ্যমিক পাঠ্যবইগুলো (১৬২টি ফাইল) নিচের কাজে ব্যবহারের জন্য আমরা লিখিত অনুমতি চাই:
 
-- স্থানীয়ভাবে লেখা শনাক্তকরণ ও সূচি তৈরি;
-- প্রশ্নের উত্তর তৈরির জন্য ছোট অংশ OpenAI-এর সেবায় পাঠানো;
-- অ্যাপে উদ্ধৃতি ও মূল পৃষ্ঠা দেখানো;
-- অফলাইনে পড়ার সুবিধা।
+- (ক) আমাদের কম্পিউটারে স্থানীয়ভাবে লেখা শনাক্তকরণ ও সূচি তৈরি;
+- (খ) সূচি তৈরি ও প্রশ্নের উত্তর লেখার জন্য লেখার অংশ OpenAI-এর সেবায় পাঠানো (পৃষ্ঠার ছবি নয়);
+- (গ) শিক্ষার্থীদের অ্যাপে উদ্ধৃতি ও মূল পৃষ্ঠা দেখানো;
+- (ঘ) শিক্ষার্থীর ফোনে মূল PDF নামানো বা অফলাইনে রাখা।
+
+চাইলে প্রথমে তিনটি বই ও সর্বোচ্চ ২০ জন পরীক্ষক নিয়ে একটি পরীক্ষামূলক অনুমতিও দেওয়া যায়।
 
 অ্যাপটি কোনো অ্যাপ স্টোরে নেই, কেবল দল, শিক্ষক ও অল্প কয়েকজন পরীক্ষক ব্যবহার করেন। এনসিটিবি যে শর্ত দেবে, আমরা তা মেনে চলব। অনুরোধ পেলেই সব উপাদান মুছে ফেলব।
 
@@ -86,3 +94,4 @@ Supervisor: `[name, designation, email]`
 - [ ] Confirm OpenAI's current API data-use terms, and that `store: false` stays set.
 - [ ] Confirm the app's actual distribution (private test builds only).
 - [ ] Keep a copy of the sent letter and any reply in the project records.
+- [ ] When a reply arrives, record each granted use for each book with `python -m services.ingestion.review authorize` (it requires the reviewer's name and written evidence, and keeps an audit row). Until then every NCTB book stays `pending` for all four uses.

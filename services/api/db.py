@@ -27,6 +27,7 @@ def make_sessions(url: str) -> sessionmaker[Session]:
 def get_db(request: Request) -> Iterator[Session]:
     """One transaction per request: commit on success, roll back on any exception."""
     with request.app.state.sessions() as db, db.begin():
+        db.info["audience"] = getattr(request.app.state, "audience", None)
         if request.app.state.demo_enabled:
             db.execute(text("SET LOCAL statement_timeout = '1500ms'"))
             db.execute(text("SET LOCAL lock_timeout = '500ms'"))

@@ -1,0 +1,240 @@
+{
+ "backend": [
+  [
+   "M01 ambiguous grants allowed",
+   "KILLED",
+   137,
+   "FAILED services/api/tests/test_rights_conditions.py::test_absent_future_expired_revoked_ambiguous_and_mis_scoped_grants_all_deny"
+  ],
+  [
+   "M02 revocation ignored",
+   "KILLED",
+   39,
+   "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[revoked]"
+  ],
+  [
+   "M03 expiry ignored",
+   "KILLED",
+   24,
+   "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[expired]"
+  ],
+  [
+   "M04 audience not checked",
+   "KILLED",
+   29,
+   "FAILED services/api/tests/test_attribution_rights.py::test_whole_book_routes_close_in_every_unauthorised_state[wrong_audience]"
+  ],
+  [
+   "M05 incomplete display terms served",
+   "KILLED",
+   50,
+   "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_a_legacy_incomplete_grant_is_kept_but_never_served"
+  ],
+  [
+   "M06 attribution not required",
+   "KILLED",
+   7,
+   "FAILED services/api/tests/test_attribution_rights.py::test_an_external_book_without_valid_attribution_is_never_shown"
+  ],
+  [
+   "M07 PDF download ignores pdf_download term",
+   "KILLED",
+   17,
+   "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[redistribution1-expect1]"
+  ],
+  [
+   "M08 tutor post-generation recheck removed",
+   "KILLED",
+   167,
+   "FAILED services/api/tests/test_rights_conditions.py::test_a_revocation_during_a_turn_discards_the_answer"
+  ],
+  [
+   "M09 tutor replay skips issued-only filter",
+   "KILLED",
+   60,
+   "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_the_stated_allowance_and_period_govern"
+  ],
+  [
+   "M10 excerpt allowance not enforced",
+   "KILLED",
+   69,
+   "FAILED services/api/tests/test_explicit_excerpt_terms.py::test_the_stated_allowance_and_period_govern"
+  ],
+  [
+   "M11 citation walk allowed",
+   "KILLED",
+   158,
+   "FAILED services/api/tests/test_rights_conditions.py::test_excerpt_limits_cover_the_whole_answer_and_govern_stored_answers"
+  ],
+  [
+   "M12 citation excerpt limit ignored",
+   "SURVIVED",
+   210,
+   "615 passed, 4 warnings in 206.99s (0:03:26)"
+  ],
+  [
+   "M13 PDF route skips may_download_pdf",
+   "KILLED",
+   12,
+   "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[None-expect0]"
+  ],
+  [
+   "M14 offline pack skips may_offline",
+   "KILLED",
+   12,
+   "FAILED services/api/tests/test_attribution_rights.py::test_offline_packs_and_pdf_download_are_permitted_separately[None-expect0]"
+  ],
+  [
+   "M15 practice ownership not checked",
+   "KILLED",
+   78,
+   "FAILED services/api/tests/test_practice.py::test_learners_cannot_see_or_touch_each_others_practice"
+  ],
+  [
+   "M16 resubmission regrades",
+   "KILLED",
+   77,
+   "FAILED services/api/tests/test_practice.py::test_attempt_states_are_enforced"
+  ],
+  [
+   "M17 foreign option accepted",
+   "KILLED",
+   77,
+   "FAILED services/api/tests/test_practice.py::test_attempt_states_are_enforced"
+  ],
+  [
+   "M18 stored practice not rechecked",
+   "KILLED",
+   77,
+   "FAILED services/api/tests/test_practice_authorization.py::test_stored_practice_follows_the_permission_in_force_now[revoked]"
+  ],
+  [
+   "M19 progress shows withdrawn titles",
+   "KILLED",
+   154,
+   "FAILED services/api/tests/test_rights_remediation.py::test_progress_shows_no_titles_from_books_no_longer_visible"
+  ],
+  [
+   "M20 tutor session owner not checked",
+   "KILLED",
+   158,
+   "FAILED services/api/tests/test_slice.py::test_learners_cannot_access_each_others_objects"
+  ],
+  [
+   "M21 bearer whitespace accepted",
+   "SURVIVED",
+   202,
+   "615 passed, 4 warnings in 199.31s (0:03:19)"
+  ],
+  [
+   "M22 emulator allowed in production",
+   "KILLED",
+   65,
+   "FAILED services/api/tests/test_phase0e.py::test_emulator_settings_cannot_escape_environment[changes0]"
+  ],
+  [
+   "M23 emulator non-loopback clients allowed",
+   "KILLED",
+   62,
+   "FAILED services/api/tests/test_phase0e.py::test_emulator_backend_rejects_nonloopback_even_with_forwarded_headers[192.0.2.4]"
+  ],
+  [
+   "M24 emulator token lifetime unchecked",
+   "KILLED",
+   64,
+   "FAILED services/api/tests/test_phase0e.py::test_emulator_temporal_claims_are_checked[change0]"
+  ],
+  [
+   "M25 OpenAI without cap",
+   "KILLED",
+   75,
+   "FAILED services/api/tests/test_rag.py::test_paid_calls_need_key_cap_and_known_price[values3-False]"
+  ],
+  [
+   "M26 demo body limit removed",
+   "SURVIVED",
+   198,
+   "615 passed, 4 warnings in 195.59s (0:03:15)"
+  ],
+  [
+   "M27 practice requires full pages removed",
+   "KILLED",
+   75,
+   "FAILED services/api/tests/test_practice_authorization.py::test_stored_practice_follows_the_permission_in_force_now[excerpts only now]"
+  ],
+  [
+   "M28 learning event visibility removed",
+   "KILLED",
+   5,
+   "FAILED services/api/tests/test_attribution_rights.py::test_an_external_book_without_valid_attribution_is_never_shown"
+  ]
+ ],
+ "client": [
+  [
+   "F01 no cover when inactive",
+   "KILLED",
+   44,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: app-switcher privacy a transient interruption (inactive only) is covered too; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: app-switcher privacy the AI Teacher and its citations"
+  ],
+  [
+   "F02 uncover before access answers",
+   "KILLED",
+   49,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume nothing is shown before access is checked"
+  ],
+  [
+   "F03 refresh does not refetch catalogue",
+   "KILLED",
+   43,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart: choosing a subject resumes the covered Learn route; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/open_session_test.dart: a download the server no longer allows is withdrawn in the running app"
+  ],
+  [
+   "F04 ledger trusts another installation",
+   "KILLED",
+   45,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/restore_trust_test.dart: an interrupted reconciliation keeps the restored copy untrusted; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/restore_trust_test.dart: an old backup with a stale record: nothing readable, offline included"
+  ],
+  [
+   "F05 ledger trusts another account",
+   "KILLED",
+   42,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/restore_trust_test.dart: restored files of another account are not trusted"
+  ],
+  [
+   "F06 sign-out keeps downloads",
+   "KILLED",
+   40,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/offline_reading_test.dart: each learner has their own folder; another account's is deleted; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/rights_matrix_test.dart: the rights ledger and cached PDFs sign-out deletes the learner's downloads, cache and record; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/withdrawal_integrity_test.dart: sign-out an interrupted sign-out keeps the folder closed until it finishes"
+  ],
+  [
+   "F07 API client follows redirects",
+   "KILLED",
+   48,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/redirect_test.dart: 301 to another origin: the destination receives nothing; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/redirect_test.dart: 302 to another origin: the destination receives nothing; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/redirect_test.dart: 303 to another origin: the destination receives nothing"
+  ],
+  [
+   "F08 access deadline effectively unbounded",
+   "KILLED",
+   44,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends a hanging server cannot extend it past the deadline; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends an external answer whose replay hangs leaves within the deadline; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: measured exposure after access ends on resume with a hanging server the cover lifts at the deadline"
+  ],
+  [
+   "F09 reading place shared across accounts",
+   "KILLED",
+   38,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/journey_accessibility_test.dart: F5: reduced motion, checked on separately mounted screens the home map ripple never starts under reduced motion (first frames); /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/reader_journey_test.dart: saved reading position resumes after a restart"
+  ],
+  [
+   "F10 covered content still readable by screen readers",
+   "KILLED",
+   49,
+   "/Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/design/aurora_motion_policy_test.dart: the privacy cover stops painting while retaining navigator subtree state; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/features/aurora_arena_test.dart: background covers an open excerpt and resume rechecks the result; /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01/apps/mobile/test/security/exposure_and_privacy_test.dart: app-switcher privacy the AI Teacher and its citations"
+  ],
+  [
+   "F11 reading place not reloaded on account change",
+   "SURVIVED",
+   57,
+   ""
+  ]
+ ]
+}

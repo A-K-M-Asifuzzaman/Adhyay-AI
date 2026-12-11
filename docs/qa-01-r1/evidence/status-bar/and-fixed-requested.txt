@@ -1,0 +1,13 @@
+00-reader statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+00-reader-warm-paper statusBarBrightness=Brightness.light statusBarIconBrightness=Brightness.dark
+00-start statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+01-teacher statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+02-focused-keyboard statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+03-typed statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+04-answer-keyboard-closed statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+05-evidence statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+06-home statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+07-teacher-again statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+09-theme-light statusBarBrightness=Brightness.light statusBarIconBrightness=Brightness.dark
+10-theme-dark statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light
+11-resumed statusBarBrightness=Brightness.dark statusBarIconBrightness=Brightness.light

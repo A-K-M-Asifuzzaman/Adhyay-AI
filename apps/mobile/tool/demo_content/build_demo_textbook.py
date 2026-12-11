@@ -31,7 +31,9 @@ BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
 # Each page: printed label (None for the title page) and ordered blocks (kind, text).
 # kind is one of the draft ContentBlock kinds: heading, paragraph, pdf_fallback.
-FIGURE_CAPTION = "চিত্র ১.১: পাতায় আলো, পানি ও কার্বন ডাইঅক্সাইড ঢোকে; তৈরি হয় গ্লুকোজ, আর অক্সিজেন বাতাসে বেরিয়ে যায়।"
+FIGURE_CAPTION = (
+    "চিত্র ১.১: পাতায় আলো, পানি ও কার্বন ডাইঅক্সাইড ঢোকে; তৈরি হয় গ্লুকোজ, আর অক্সিজেন বাতাসে বেরিয়ে যায়।"
+)
 TABLE_TEXT = (
     "সারণি ২.১: উদ্ভিদের অংশ ও তাদের কাজ। "
     "মূল: মাটি থেকে পানি ও খনিজ লবণ শোষণ করে। "
@@ -72,7 +74,10 @@ PAGES = [
                 "সবুজ উদ্ভিদ আলোর শক্তি ব্যবহার করে পানি ও কার্বন ডাইঅক্সাইড থেকে গ্লুকোজ তৈরি করে। "
                 "এই প্রক্রিয়ার নাম সালোকসংশ্লেষণ। এতে অক্সিজেন উৎপন্ন হয় এবং বাতাসে মুক্ত হয়।",
             ),
-            ("paragraph", "সংক্ষেপে লিখলে: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (আলো ও ক্লোরোফিলের উপস্থিতিতে)।"),
+            (
+                "paragraph",
+                "সংক্ষেপে লিখলে: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (আলো ও ক্লোরোফিলের উপস্থিতিতে)।",
+            ),
             ("pdf_fallback", FIGURE_CAPTION),
         ],
     },
@@ -107,7 +112,11 @@ PAGES = [
 
 # Chapters and sections: section -> page indices it covers.
 CHAPTERS = [
-    ("demo-ch-1", "উদ্ভিদের খাদ্য তৈরি", [("demo-sec-1-1", 1), ("demo-sec-1-2", 2), ("demo-sec-1-3", 3)]),
+    (
+        "demo-ch-1",
+        "উদ্ভিদের খাদ্য তৈরি",
+        [("demo-sec-1-1", 1), ("demo-sec-1-2", 2), ("demo-sec-1-3", 3)],
+    ),
     ("demo-ch-2", "উদ্ভিদের দেহে পরিবহন", [("demo-sec-2-1", 4)]),
 ]
 
@@ -180,7 +189,7 @@ def page_html(index: int, page) -> str:
         if kind == "heading":
             parts.append(f'<h1 class="{"title" if index == 0 else ""}">{esc}</h1>')
         elif kind == "pdf_fallback" and text == FIGURE_CAPTION:
-            parts.append(f'<figure>{figure_svg()}<figcaption>{esc}</figcaption></figure>')
+            parts.append(f"<figure>{figure_svg()}<figcaption>{esc}</figcaption></figure>")
         elif kind == "pdf_fallback":
             rows = [r.strip() for r in text.split("। ") if r.strip()]
             caption, rows = rows[0], rows[1:]
@@ -241,9 +250,16 @@ def main() -> None:
         source = pathlib.Path(tmp) / "book.html"
         source.write_text(build_html(root / "assets" / "fonts"), encoding="utf-8")
         subprocess.run(
-            [args.chromium, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-             f"--print-to-pdf={pdf_path}", source.as_uri()],
-            check=True, capture_output=True,
+            [
+                args.chromium,
+                "--headless",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                f"--print-to-pdf={pdf_path}",
+                source.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
         )
     pdf = pdf_path.read_bytes()
     pdf_sha = sha(pdf)
@@ -256,31 +272,61 @@ def main() -> None:
         start, end = find_span(text, quote)
         assert text[start:end] == quote
         return {
-            "id": cid, "source_chunk_id": chunk, "source_page_id": page_ids[page_index],
-            "book_id": BOOK_ID, "edition_id": EDITION_ID, "source_sha256": pdf_sha,
-            "page_text_sha256": sha(text.encode("utf-8")), "pdf_page_index": page_index,
-            "printed_page_label": PAGES[page_index]["label"], "span_start": start, "span_end": end,
-            "quote": quote, "verification_status": "verified_excerpt",
+            "id": cid,
+            "source_chunk_id": chunk,
+            "source_page_id": page_ids[page_index],
+            "book_id": BOOK_ID,
+            "edition_id": EDITION_ID,
+            "source_sha256": pdf_sha,
+            "page_text_sha256": sha(text.encode("utf-8")),
+            "pdf_page_index": page_index,
+            "printed_page_label": PAGES[page_index]["label"],
+            "span_start": start,
+            "span_end": end,
+            "quote": quote,
+            "verification_status": "verified_excerpt",
             # Proposed Phase 0C fields (draft, not yet in contract 1.0.0-draft.1).
-            "revision_id": REVISION_ID, "offset_unit": "unicode_code_points",
+            "revision_id": REVISION_ID,
+            "offset_unit": "unicode_code_points",
             "highlight_mode": "text_span_beside_pdf",
         }
 
     for i, page in enumerate(PAGES):
         text = page_text(page)
-        pages.append({
-            "id": page_ids[i], "book_id": BOOK_ID, "edition_id": EDITION_ID,
-            "source_kind": "synthetic_fixture", "pdf_page_index": i, "printed_page_label": page["label"],
-            "original_text": text, "text_sha256": sha(text.encode("utf-8")), "source_sha256": pdf_sha,
-            "origin_url": None, "provenance_status": "mock",
-            "revision_id": REVISION_ID, "offset_unit": "unicode_code_points",
-            "representation": "structured" if any(k != "pdf_fallback" for k, _ in page["blocks"][1:]) else "pdf_fallback",
-            "extraction_method": "authored_with_pdf", "extraction_confidence": 1.0,
-        })
+        pages.append(
+            {
+                "id": page_ids[i],
+                "book_id": BOOK_ID,
+                "edition_id": EDITION_ID,
+                "source_kind": "synthetic_fixture",
+                "pdf_page_index": i,
+                "printed_page_label": page["label"],
+                "original_text": text,
+                "text_sha256": sha(text.encode("utf-8")),
+                "source_sha256": pdf_sha,
+                "origin_url": None,
+                "provenance_status": "mock",
+                "revision_id": REVISION_ID,
+                "offset_unit": "unicode_code_points",
+                "representation": "structured"
+                if any(k != "pdf_fallback" for k, _ in page["blocks"][1:])
+                else "pdf_fallback",
+                "extraction_method": "authored_with_pdf",
+                "extraction_confidence": 1.0,
+            }
+        )
 
     for order, (chapter_id, title, secs) in enumerate(CHAPTERS):
-        chapters.append({"id": chapter_id, "book_id": BOOK_ID, "title": title, "order": order,
-                         "mapping_status": "mock", "revision_id": REVISION_ID})
+        chapters.append(
+            {
+                "id": chapter_id,
+                "book_id": BOOK_ID,
+                "title": title,
+                "order": order,
+                "mapping_status": "mock",
+                "revision_id": REVISION_ID,
+            }
+        )
         for section_id, page_index in secs:
             blocks = []
             for b, (kind, text) in enumerate(PAGES[page_index]["blocks"]):
@@ -288,13 +334,28 @@ def main() -> None:
                 cid = f"demo-cit-{block_id}"
                 citations[cid] = citation(cid, page_index, text, block_id)
                 start, end = citations[cid]["span_start"], citations[cid]["span_end"]
-                blocks.append({"id": block_id, "order": b, "kind": kind, "text": text,
-                               "source_page_id": page_ids[page_index], "span_start": start,
-                               "span_end": end, "citation_id": cid})
-            sections.append({"id": section_id, "chapter_id": chapter_id,
-                             "title": PAGES[page_index]["blocks"][0][1],
-                             "source_page_ids": [page_ids[page_index]],
-                             "revision_id": REVISION_ID, "blocks": blocks})
+                blocks.append(
+                    {
+                        "id": block_id,
+                        "order": b,
+                        "kind": kind,
+                        "text": text,
+                        "source_page_id": page_ids[page_index],
+                        "span_start": start,
+                        "span_end": end,
+                        "citation_id": cid,
+                    }
+                )
+            sections.append(
+                {
+                    "id": section_id,
+                    "chapter_id": chapter_id,
+                    "title": PAGES[page_index]["blocks"][0][1],
+                    "source_page_ids": [page_ids[page_index]],
+                    "revision_id": REVISION_ID,
+                    "blocks": blocks,
+                }
+            )
 
     def sentence_page(sentence):
         hits = [i for i, p in enumerate(PAGES) if sentence in page_text(p)]
@@ -308,23 +369,47 @@ def main() -> None:
             cid = f"demo-cit-q{q + 1}-{c + 1}"
             cit = citation(cid, sentence_page(sentence), sentence, f"demo-q{q + 1}")
             answer_citations.append(cit)
-            answer_claims.append({"text": sentence, "citation_ids": [cid], "support_status": "excerpt_only"})
-        tutor.append({"question": question, "answer": {
-            "answer_status": "grounded", "text": " ".join(claims), "claims": answer_claims,
-            "citations": answer_citations, "limitations": [],
-        }})
+            answer_claims.append(
+                {"text": sentence, "citation_ids": [cid], "support_status": "excerpt_only"}
+            )
+        tutor.append(
+            {
+                "question": question,
+                "answer": {
+                    "answer_status": "grounded",
+                    "text": " ".join(claims),
+                    "claims": answer_claims,
+                    "citations": answer_citations,
+                    "limitations": [],
+                },
+            }
+        )
 
     bundle = {
         "status": "mock",
         "contract_version": "1.0.0-draft.1",
         "notice": {"bn": NOTICE_BN, "en": NOTICE_EN},
-        "subject": {"id": "demo-subject-science", "title": "বিজ্ঞান (প্রদর্শনী)", "provenance_status": "mock"},
+        "subject": {
+            "id": "demo-subject-science",
+            "title": "বিজ্ঞান (প্রদর্শনী)",
+            "provenance_status": "mock",
+        },
         "book": {
-            "id": BOOK_ID, "subject_id": "demo-subject-science", "title": BOOK_TITLE,
-            "edition_id": EDITION_ID, "edition_year": 2026, "grades": [7], "medium": "bangla",
-            "track": "general_secondary", "origin_url": None, "source_sha256": pdf_sha,
-            "provenance_status": "mock", "rights_status": "synthetic", "ingestion_status": "mock",
-            "pdf_page_count": len(PAGES), "revision_id": REVISION_ID,
+            "id": BOOK_ID,
+            "subject_id": "demo-subject-science",
+            "title": BOOK_TITLE,
+            "edition_id": EDITION_ID,
+            "edition_year": 2026,
+            "grades": [7],
+            "medium": "bangla",
+            "track": "general_secondary",
+            "origin_url": None,
+            "source_sha256": pdf_sha,
+            "provenance_status": "mock",
+            "rights_status": "synthetic",
+            "ingestion_status": "mock",
+            "pdf_page_count": len(PAGES),
+            "revision_id": REVISION_ID,
         },
         "chapters": chapters,
         "sections": sections,
@@ -336,16 +421,21 @@ def main() -> None:
             "questions": tutor,
             "suggestions": [q for q, _ in QUESTIONS] + [ABSTAIN_EXAMPLE],
             "not_found": {
-                "answer_status": "not_found", "text": "যাচাই করা পাঠ্যসূত্র পাওয়া যায়নি।",
-                "claims": [], "citations": [],
+                "answer_status": "not_found",
+                "text": "যাচাই করা পাঠ্যসূত্র পাওয়া যায়নি।",
+                "claims": [],
+                "citations": [],
                 "limitations": ["প্রদর্শনী বইয়ে এই প্রশ্নের উত্তর নেই।"],
             },
         },
     }
     (out / "demo_textbook.json").write_text(
-        json.dumps(bundle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"pdf {len(pdf)} bytes sha256 {pdf_sha}; {len(pages)} pages, {len(sections)} sections, "
-          f"{len(citations)} block citations, {len(tutor)} tutor answers")
+        json.dumps(bundle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    print(
+        f"pdf {len(pdf)} bytes sha256 {pdf_sha}; {len(pages)} pages, {len(sections)} sections, "
+        f"{len(citations)} block citations, {len(tutor)} tutor answers"
+    )
 
 
 if __name__ == "__main__":

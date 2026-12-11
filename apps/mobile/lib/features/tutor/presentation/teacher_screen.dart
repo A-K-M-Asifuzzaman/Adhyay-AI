@@ -7,74 +7,117 @@ import '../../../app/theme/theme.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/source_credit.dart';
 import '../../../core/photo/photo_questions.dart';
+import '../../../design/aurora/aurora_motion.dart';
+import '../../../design/aurora/aurora_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/adhyay_button.dart';
+import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/evidence_plate.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../application/teacher_controller.dart';
 import '../data/tutor_repository.dart';
+
+export '../../../shared/widgets/evidence_plate.dart' show EvidencePlate;
 import '../../../core/progress/reader_position.dart';
 import '../../../shared/widgets/catalogue_problem.dart';
 import '../../../core/content/scope.dart';
 import '../../../core/navigation/routes.dart';
 
-/// The AI teacher: a scoped question, staged progress, and an answer whose every claim
-/// points at a source plate that opens the exact original page.
-class TeacherScreen extends ConsumerWidget {
+/// A scoped question and its current answer, with the evidence beside it on tablets.
+class TeacherScreen extends ConsumerStatefulWidget {
   const TeacherScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TeacherScreen> createState() => _TeacherScreenState();
+}
+
+class _TeacherScreenState extends ConsumerState<TeacherScreen> {
+  final _composerFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _composerFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final state = ref.watch(teacherProvider);
-    final outline = ref.watch(bookOutlineProvider);
+    final largeText = auroraLargeText(context);
+    final demoNotice = ref.watch(usesApiProvider)
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: DemoNotice(
+              l10n.teacherWorkspaceDemo,
+              details: l10n.teacherDemoNotice,
+            ),
+          );
+    final (chosen, checkingAnswer, answerUnavailable) = ref.watch(
+      teacherProvider.select(
+        (s) => (s.scope, s.checkingAnswer, s.answerUnavailable),
+      ),
+    );
+    final turn = ref.watch(
+      teacherProvider.select(
+        (s) => switch (s.turn) {
+          TurnSending(:final attempt, :final stage) => (attempt, stage),
+          final turn => turn,
+        },
+      ),
+    );
+    final outline = ref.watch(currentOutlineProvider);
     final position = ref.watch(readerPositionProvider);
-    final scope = switch (outline) {
-      AsyncData(:final value) => _scopeIn(ref, value, state.scope, position),
-      _ => null,
-    };
-    // Wide: the sources of an answer sit beside it; phones keep them below.
-    final sources = switch (state.turn) {
-      TurnAnswered(:final answer, :final book) when answer.hasClaims => [
-        _AnswerSources(answer: answer, book: book),
-      ],
+    final available = outline.asData?.value;
+    final scope = available == null
+        ? null
+        : _scopeIn(ref, available, chosen, position);
+    final sources = switch (turn) {
+      TurnAnswered(:final answer, :final book, :final attempt)
+          when !checkingAnswer &&
+              answer.hasClaims &&
+              !_withheld(answer, book) =>
+        [
+          _AnswerSources(
+            key: ObjectKey(attempt ?? answer),
+            answer: answer,
+            book: book,
+          ),
+        ],
       _ => const <Widget>[],
     };
     return TabPage(
       title: l10n.teacherTitle,
-      bottom: _Composer(scope: scope),
+      atmospheric: true,
+      maxContentWidth: Breakpoints.mainColumn,
+      bottom: _Composer(scope: scope, focusNode: _composerFocus),
       aside: sources,
       children: [
-        if (!ref.watch(usesApiProvider)) ...[
-          const SizedBox(height: Space.lg),
-          DemoNotice(l10n.teacherDemoShort, details: l10n.teacherDemoNotice),
-        ],
+        if (answerUnavailable) const SourceUnavailable(),
+        if (turn is TurnIdle && !largeText && !answerUnavailable)
+          const _Intro(),
+        ?demoNotice,
         if (outline case AsyncError(:final error))
           ?catalogueProblem(context, error),
-        if (scope != null) ...[
+        if (scope != null && available != null) ...[
           const SizedBox(height: Space.md),
-          Row(
-            children: [
-              Icon(
-                Icons.travel_explore,
-                size: 20,
-                color: context.palette.actionInk,
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Text(
-                  l10n.teacherScope(_scopeName(scope)),
-                  style: text.bodyMedium,
-                ),
-              ),
-            ],
+          _LearningContext(
+            key: ValueKey((scope.book.id, scope.book.revisionId)),
+            scope: scope,
+            chapters: available.chapters.map((entry) => entry.$1),
           ),
         ],
-        if (position != null)
+        if (position != null &&
+            available != null &&
+            available.chapters.any(
+              (entry) => entry.$1.id == position.chapterId,
+            ))
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
@@ -83,11 +126,30 @@ class TeacherScreen extends ConsumerWidget {
               label: Text(l10n.teacherBackToReading),
             ),
           ),
+        if (turn is TurnIdle && largeText && !answerUnavailable) const _Intro(),
         const SizedBox(height: Space.md),
-        switch (state.turn) {
-          TurnIdle() => const _Intro(),
-          TurnSending(:final question, :final stage, :final partial) =>
-            _Sending(question: question, stage: stage, partial: partial),
+        switch (turn) {
+          TurnIdle() when scope?.book.isDemonstration == true => _Suggestions(
+            chapterId: scope!.chapter.id,
+          ),
+          TurnIdle() => const SizedBox.shrink(),
+          (TutorAttempt attempt, String? stage) => _Sending(
+            attempt: attempt,
+            stage: stage,
+          ),
+          TurnAnswered(:final question) when checkingAnswer => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _QuestionHeading(question),
+              Semantics(
+                liveRegion: true,
+                child: Text(l10n.teacherCheckingAccess),
+              ),
+            ],
+          ),
+          TurnAnswered(:final question, :final answer, :final book)
+              when answer.hasClaims && _withheld(answer, book) =>
+            _Withheld(question: question),
           TurnAnswered(
             :final question,
             :final answer,
@@ -100,16 +162,19 @@ class TeacherScreen extends ConsumerWidget {
               answer: answer,
               isMock: isMock,
               book: book,
+              onFollowUp: scope == null ? null : _composerFocus.requestFocus,
             ),
-          TurnAnswered(:final question, :final answer) => _Abstained(
-            question: question,
-            answer: answer,
-            scopeName: scope == null ? '' : _scopeName(scope),
-          ),
+          TurnAnswered(:final question, :final answer, :final attempt) =>
+            _Abstained(
+              question: question,
+              answer: answer,
+              scope: attempt?.scope == scope ? scope : null,
+            ),
           TurnFailed(:final attempt, :final error) => _Failed(
             attempt: attempt,
             error: error,
           ),
+          _ => const SizedBox.shrink(),
         },
       ],
     );
@@ -128,7 +193,9 @@ TutorScope? _scopeIn(
   if (chosen != null &&
       chosen.book.id == book.id &&
       chosen.book.revisionId == book.revisionId) {
-    return chosen;
+    for (final (chapter, _) in outline.chapters) {
+      if (chapter.id == chosen.chapter.id) return scopeFor(ref, book, chapter);
+    }
   }
   if (outline.chapters.isEmpty) return null;
   final (chapter, _) = outline.chapters.firstWhere(
@@ -140,6 +207,63 @@ TutorScope? _scopeIn(
 
 String _scopeName(TutorScope scope) =>
     '${scope.book.title}, ${scope.chapter.title}';
+
+class _LearningContext extends ConsumerWidget {
+  const _LearningContext({
+    super.key,
+    required this.scope,
+    required this.chapters,
+  });
+
+  final TutorScope scope;
+  final Iterable<Chapter> chapters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    final text = Theme.of(context).textTheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Radii.card),
+      side: BorderSide(color: p.border),
+    );
+    return ExpansionTile(
+      expansionAnimationStyle: AuroraMotion.feedback.style(context),
+      shape: shape,
+      collapsedShape: shape,
+      backgroundColor: p.surface,
+      collapsedBackgroundColor: p.surface,
+      leading: auroraLargeText(context)
+          ? null
+          : Icon(Icons.menu_book_outlined, color: p.actionInk),
+      title: Text(l10n.teacherContext, style: text.labelLarge),
+      subtitle: Text(_scopeName(scope), style: text.bodySmall),
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(l10n.teacherChangeContext, style: text.labelMedium),
+          ),
+        ),
+        for (final chapter in chapters)
+          ListTile(
+            minTileHeight: 48,
+            title: Text(chapter.title),
+            selected: chapter.id == scope.chapter.id,
+            trailing: chapter.id == scope.chapter.id
+                ? const Icon(Icons.check_circle_outline)
+                : null,
+            onTap: () {
+              ref
+                  .read(teacherProvider.notifier)
+                  .setScope(scopeFor(ref, scope.book, chapter));
+            },
+          ),
+      ],
+    );
+  }
+}
 
 class _QuestionHeading extends StatelessWidget {
   const _QuestionHeading(this.question);
@@ -153,7 +277,10 @@ class _QuestionHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.teacherComposerLabel, style: text.labelMedium),
+        Text(
+          l10n.teacherComposerLabel,
+          style: text.labelMedium?.copyWith(color: context.palette.actionInk),
+        ),
         Semantics(
           header: true,
           child: Text(
@@ -175,30 +302,94 @@ class _Intro extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.teacherEmptyTitle, style: text.titleLarge),
+    final p = context.palette;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: Space.md),
+      padding: const EdgeInsets.all(Space.lg),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topEnd,
+          end: AlignmentDirectional.bottomStart,
+          colors: [p.surfaceMuted, p.surface, p.surface],
         ),
-        const SizedBox(height: Space.sm),
-        Text(l10n.teacherEmptyBody, style: text.bodyMedium),
-        const SizedBox(height: Space.lg),
-        const _Suggestions(),
-      ],
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RepaintBoundary(child: AuroraReveal(child: _AssistantOrb())),
+          ),
+          const SizedBox(height: Space.md),
+          Text(
+            l10n.teacherWorkspace,
+            style: text.labelLarge?.copyWith(color: p.actionInk),
+          ),
+          const SizedBox(height: Space.xs),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.teacherEmptyTitle,
+              style: text.headlineMedium,
+              textScaler: headingScaler(context),
+            ),
+          ),
+          const SizedBox(height: Space.sm),
+          Text(l10n.teacherEmptyBody, style: text.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _AssistantOrb extends StatelessWidget {
+  const _AssistantOrb();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final tokens = Theme.of(context).extension<AuroraTokens>();
+    return ExcludeSemantics(
+      child: Container(
+        width: 74,
+        height: 74,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: p.outlineStrong),
+        ),
+        padding: const EdgeInsets.all(6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              center: const Alignment(-.38, -.46),
+              radius: 1.02,
+              colors: [p.signal, tokens?.accent ?? p.actionInk, p.canvas],
+              stops: const [0, .37, 1],
+            ),
+          ),
+          child: Icon(Icons.auto_awesome_outlined, color: p.canvas, size: 26),
+        ),
+      ),
     );
   }
 }
 
 /// Prepared demo questions (two answered by the book, one it cannot answer).
 class _Suggestions extends ConsumerWidget {
-  const _Suggestions();
+  const _Suggestions({required this.chapterId});
+
+  final String chapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final suggestions = ref.watch(tutorSuggestionsProvider).value ?? const [];
+    final suggestions =
+        ref.watch(tutorSuggestionsProvider(chapterId)).asData?.value ??
+        const [];
     if (suggestions.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,34 +399,31 @@ class _Suggestions extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleSmall,
         ),
         const SizedBox(height: Space.sm),
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.sm,
-          children: [
-            for (final s in suggestions)
-              ActionChip(
-                label: Text(s),
-                onPressed: () => ref.read(teacherProvider.notifier).setDraft(s),
-              ),
-          ],
-        ),
+        for (final s in suggestions)
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            onPressed: () => ref.read(teacherProvider.notifier).setDraft(s),
+            child: Row(
+              children: [
+                Expanded(child: Text(s)),
+                const SizedBox(width: Space.sm),
+                const Icon(Icons.north_east, size: 18),
+              ],
+            ),
+          ),
       ],
     );
   }
 }
 
 class _Sending extends ConsumerWidget {
-  const _Sending({
-    required this.question,
-    required this.stage,
-    required this.partial,
-  });
+  const _Sending({required this.attempt, required this.stage});
 
-  final String question;
+  final TutorAttempt attempt;
   final String? stage;
-
-  /// Streamed text before the answer completes: shown as an unchecked draft only.
-  final String? partial;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,7 +444,10 @@ class _Sending extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _QuestionHeading(question),
+          AuroraReveal(
+            key: ObjectKey(attempt),
+            child: _QuestionHeading(attempt.question),
+          ),
           for (var i = 0; i < labels.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: Space.md),
@@ -271,9 +462,7 @@ class _Sending extends ConsumerWidget {
                           ? CircularProgressIndicator(
                               strokeWidth: 2.5,
                               // Reduced motion: a static ring instead of a spinner.
-                              value: MediaQuery.disableAnimationsOf(context)
-                                  ? 0.4
-                                  : null,
+                              value: auroraLoadingValue(context),
                             )
                           : Icon(
                               Icons.radio_button_unchecked,
@@ -294,25 +483,68 @@ class _Sending extends ConsumerWidget {
                 ),
               ),
             ),
-          if (partial case final draft? when draft.isNotEmpty) ...[
-            Text(l10n.teacherPartial, style: text.labelMedium),
-            const SizedBox(height: Space.xs),
-            Text(
-              draft,
-              style: readingStyle(p).copyWith(color: p.textSecondary),
-            ),
-            const SizedBox(height: Space.md),
-          ],
           AdhyayButton(
             label: l10n.teacherStop,
             icon: Icons.stop_circle_outlined,
             variant: AdhyayButtonVariant.secondary,
             onPressed: () => ref.read(teacherProvider.notifier).cancel(),
           ),
+          if (attempt.scope.book.rightsStatus == 'synthetic')
+            const _UncheckedDraft(),
         ],
       ),
     );
   }
+}
+
+class _UncheckedDraft extends ConsumerWidget {
+  const _UncheckedDraft();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(
+      teacherProvider.select(
+        (s) => switch (s.turn) {
+          TurnSending(:final partial) => partial,
+          _ => null,
+        },
+      ),
+    );
+    if (draft == null || draft.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.teacherPartial,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: Space.xs),
+          Text(draft, style: readingStyle(p).copyWith(color: p.textSecondary)),
+        ],
+      ),
+    );
+  }
+}
+
+/// An answer built on external text that arrived without its required credit is withheld
+/// whole: its claims quote that text.
+bool _withheld(TutorAnswer answer, Book? book) =>
+    answer.citations.any((c) => evidenceCredit(c, book) == Credit.unavailable);
+
+class _Withheld extends StatelessWidget {
+  const _Withheld({required this.question});
+
+  final String question;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [_QuestionHeading(question), const SourceUnavailable()],
+  );
 }
 
 class _Answer extends ConsumerWidget {
@@ -321,11 +553,13 @@ class _Answer extends ConsumerWidget {
     required this.answer,
     required this.isMock,
     required this.book,
+    required this.onFollowUp,
   });
 
   final String question;
   final TutorAnswer answer;
   final bool isMock;
+  final VoidCallback? onFollowUp;
 
   /// The book the answer is about, which may no longer be the selected one.
   final Book? book;
@@ -341,7 +575,8 @@ class _Answer extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _QuestionHeading(question),
-        if (isMock)
+        // A notice means the server chose the textbook instead of AI: it is not a demo answer.
+        if (isMock && answer.notice == null)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
             // Wrap, not Row: at large text the label flows under the badge.
@@ -355,44 +590,141 @@ class _Answer extends ConsumerWidget {
               ],
             ),
           ),
-        Text(
-          pages == 1
-              ? l10n.teacherAnswerFromOne
-              : l10n.teacherAnswerFrom(localDigits(context, pages)),
-          style: text.labelMedium!.copyWith(color: p.success),
-        ),
-        const SizedBox(height: Space.sm),
-        for (final claim in answer.claims)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.md),
-            child: Text.rich(
-              TextSpan(
-                style: readingStyle(p),
-                children: [
-                  TextSpan(text: claim.text),
-                  for (final id in claim.citationIds)
-                    if (order.indexOf(id) case final i when i >= 0)
-                      // A reference mark, not a control: the plate below is the action.
-                      TextSpan(
-                        text: '⁠ [${localDigits(context, i + 1)}]',
-                        semanticsLabel:
-                            ' ${l10n.teacherSourceMark(localDigits(context, i + 1))}',
-                        style: text.labelLarge!.copyWith(color: p.signal),
-                      ),
-                ],
+        AdhyayCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!isMock || answer.notice != null) ...[
+                AnswerKindNote(kind: answer.kind),
+                const SizedBox(height: Space.sm),
+              ],
+              Text(
+                pages == 1
+                    ? l10n.teacherAnswerFromOne
+                    : l10n.teacherAnswerFrom(localDigits(context, pages)),
+                style: text.labelMedium!.copyWith(color: p.actionInk),
               ),
-            ),
+              const Divider(),
+              const SizedBox(height: Space.sm),
+              for (final claim in answer.claims)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.md),
+                  child: Text.rich(
+                    TextSpan(
+                      style: readingStyle(p),
+                      children: [
+                        TextSpan(text: claim.text),
+                        for (final id in claim.citationIds)
+                          if (order.indexOf(id) case final i when i >= 0)
+                            // A reference mark, not a control: the plate below is the action.
+                            TextSpan(
+                              text: '⁠ [${localDigits(context, i + 1)}]',
+                              semanticsLabel:
+                                  ' ${l10n.teacherSourceMark(localDigits(context, i + 1))}',
+                              style: text.labelLarge!.copyWith(color: p.signal),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+              for (final limitation in answer.limitations)
+                Text(limitation, style: text.bodyMedium),
+            ],
           ),
-        for (final limitation in answer.limitations)
-          Text(limitation, style: text.bodyMedium),
-        TextButton.icon(
-          onPressed: () =>
-              ref.read(teacherProvider.notifier).editLastQuestion(),
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(l10n.teacherEditQuestion),
+        ),
+        const SizedBox(height: Space.xs),
+        Wrap(
+          spacing: Space.sm,
+          children: [
+            if (onFollowUp != null)
+              TextButton.icon(
+                onPressed: onFollowUp,
+                icon: const Icon(Icons.arrow_upward),
+                label: Text(l10n.teacherFollowUp),
+              ),
+            TextButton.icon(
+              onPressed: () =>
+                  ref.read(teacherProvider.notifier).editLastQuestion(),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l10n.teacherEditQuestion),
+            ),
+          ],
         ),
         const SizedBox(height: Space.md),
       ],
+    );
+  }
+}
+
+/// What kind of answer this is (Phase E-02): an AI explanation that passed the checks, the
+/// textbook's own words, or textbook mode because AI is unavailable or the limit is reached.
+/// Icon and colour repeat the text; they never carry meaning alone.
+class AnswerKindNote extends StatelessWidget {
+  const AnswerKindNote({super.key, required this.kind});
+
+  final AnswerKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    final text = Theme.of(context).textTheme;
+    final (icon, title, detail) = switch (kind) {
+      AnswerKind.checkedExplanation => (
+        Icons.fact_check_outlined,
+        l10n.teacherKindChecked,
+        l10n.teacherKindCheckedDetail,
+      ),
+      AnswerKind.textbookExcerpt => (
+        Icons.menu_book_outlined,
+        l10n.teacherKindTextbook,
+        l10n.teacherKindTextbookDetail,
+      ),
+      AnswerKind.explanationUnavailable => (
+        Icons.cloud_off_outlined,
+        l10n.teacherKindUnavailable,
+        l10n.teacherKindUnavailableDetail,
+      ),
+      AnswerKind.usageLimitReached => (
+        Icons.hourglass_bottom_outlined,
+        l10n.teacherKindLimit,
+        l10n.teacherKindLimitDetail,
+      ),
+      AnswerKind.insufficientEvidence => (
+        Icons.search_off,
+        l10n.teacherAbstainTitle,
+        null,
+      ),
+    };
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: detail == null ? title : '$title. $detail',
+      child: ExcludeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: p.actionInk),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: text.labelLarge!.copyWith(color: p.actionInk),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      style: text.bodySmall!.copyWith(color: p.textSecondary),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -414,7 +746,7 @@ class _Answer extends ConsumerWidget {
 /// The answer's sources, each a plate that opens its original page. Below the answer on
 /// phones; beside it on wide screens.
 class _AnswerSources extends StatelessWidget {
-  const _AnswerSources({required this.answer, required this.book});
+  const _AnswerSources({super.key, required this.answer, required this.book});
 
   final TutorAnswer answer;
   final Book? book;
@@ -437,6 +769,7 @@ class _AnswerSources extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: Space.md),
             child: EvidencePlate(
+              key: ValueKey(order[i]),
               number: i + 1,
               citation: byId[order[i]]!,
               book: book,
@@ -447,140 +780,16 @@ class _AnswerSources extends StatelessWidget {
   }
 }
 
-/// One source: where it is, what it says, whether it was matched, and the way to open it.
-class EvidencePlate extends ConsumerWidget {
-  const EvidencePlate({
-    super.key,
-    required this.number,
-    required this.citation,
-    this.book,
-  });
-
-  final int number;
-  final Citation citation;
-
-  /// The answer's book; its title is shown only when the citation belongs to it.
-  final Book? book;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final p = context.palette;
-    final text = Theme.of(context).textTheme;
-    final book = this.book;
-    final n = localDigits(context, number);
-    final printed = citation.printedPageLabel;
-    final index = citation.pdfPageIndex;
-    final page = localDigits(
-      context,
-      printed ?? (index == null ? '?' : index + 1),
-    );
-    final where = [
-      if (printed != null) l10n.pageLabel(localDigits(context, printed)),
-      if (index != null) l10n.pdfPageLabel(localDigits(context, index + 1)),
-    ].join(', ');
-    final matched = citation.isVerifiedExcerpt;
-    return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: p.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.sm,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.signal,
-                    borderRadius: BorderRadius.circular(Radii.control),
-                  ),
-                  child: Text(
-                    n,
-                    semanticsLabel: l10n.teacherSourceMark(n),
-                    style: text.labelLarge!.copyWith(color: p.onSignal),
-                  ),
-                ),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        where.isEmpty ? l10n.sourceNoPdfPage : where,
-                        style: text.titleSmall,
-                      ),
-                      Text(
-                        book != null &&
-                                book.id == citation.bookId &&
-                                book.revisionId == citation.revisionId
-                            ? book.title
-                            : citation.bookId,
-                        style: text.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.sm),
-          Text(citation.quote, style: readingStyle(p).copyWith(fontSize: 17)),
-          const SizedBox(height: Space.sm),
-          Row(
-            children: [
-              Icon(
-                matched ? Icons.verified_outlined : Icons.help_outline,
-                size: 18,
-                color: matched ? p.success : p.textSecondary,
-              ),
-              const SizedBox(width: Space.xs),
-              Expanded(
-                child: Text(
-                  matched
-                      ? l10n.teacherStatusMatched
-                      : l10n.teacherStatusUnverified,
-                  style: text.bodySmall!.copyWith(
-                    color: matched ? p.success : p.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Text(l10n.teacherEvidenceId(citation.id), style: text.bodySmall),
-          const SizedBox(height: Space.sm),
-          OutlinedButton.icon(
-            onPressed: () => context.push(Routes.citation(citation.id)),
-            icon: const Icon(Icons.description_outlined),
-            label: Text(
-              l10n.teacherOpenPage(page),
-              semanticsLabel: l10n.teacherOpenPageSemantics(n, page),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Abstained extends ConsumerWidget {
   const _Abstained({
     required this.question,
     required this.answer,
-    required this.scopeName,
+    required this.scope,
   });
 
   final String question;
   final TutorAnswer answer;
-  final String scopeName;
+  final TutorScope? scope;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -592,11 +801,19 @@ class _Abstained extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _QuestionHeading(question),
+          if (answer.notice != null) ...[
+            AnswerKindNote(kind: answer.kind),
+            const SizedBox(height: Space.md),
+          ],
           Icon(Icons.search_off, size: 32, color: context.palette.textPrimary),
           const SizedBox(height: Space.sm),
           Text(l10n.teacherAbstainTitle, style: text.titleLarge),
           const SizedBox(height: Space.xs),
-          Text(l10n.teacherAbstainBody(scopeName), style: text.bodyMedium),
+          if (scope case final current?)
+            Text(
+              l10n.teacherAbstainBody(_scopeName(current)),
+              style: text.bodyMedium,
+            ),
           for (final limitation in answer.limitations)
             Text(limitation, style: text.bodyMedium),
           const SizedBox(height: Space.md),
@@ -608,7 +825,8 @@ class _Abstained extends ConsumerWidget {
                 ref.read(teacherProvider.notifier).editLastQuestion(),
           ),
           const SizedBox(height: Space.lg),
-          const _Suggestions(),
+          if (scope case final current?)
+            _Suggestions(chapterId: current.chapter.id),
         ],
       ),
     );
@@ -695,11 +913,12 @@ class _Failed extends ConsumerWidget {
 }
 
 /// The question box. Its text mirrors the controller's draft both ways, so the draft
-/// survives tab switches, reader round trips and restarts.
+/// survives tab switches and reader round trips for the current learner.
 class _Composer extends ConsumerStatefulWidget {
-  const _Composer({required this.scope});
+  const _Composer({required this.scope, required this.focusNode});
 
   final TutorScope? scope;
+  final FocusNode focusNode;
 
   @override
   ConsumerState<_Composer> createState() => _ComposerState();
@@ -742,14 +961,15 @@ class _ComposerState extends ConsumerState<_Composer> {
         );
       }
     });
-    final state = ref.watch(teacherProvider);
-    final canSend =
-        state.draft.trim().isNotEmpty &&
-        widget.scope != null &&
-        state.turn is! TurnSending;
+    final ready = ref.watch(
+      teacherProvider.select(
+        (s) => s.draft.trim().isNotEmpty && s.turn is! TurnSending,
+      ),
+    );
+    final canSend = ready && widget.scope != null;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: p.canvas,
+        color: p.surface,
         border: Border(top: BorderSide(color: p.border)),
       ),
       child: Padding(
@@ -762,15 +982,13 @@ class _ComposerState extends ConsumerState<_Composer> {
         // On wide screens the composer keeps the page's measure, under the conversation.
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth:
-                  Breakpoints.mainColumn + Space.xxl + Breakpoints.asideColumn,
-            ),
+            constraints: const BoxConstraints(maxWidth: Breakpoints.mainColumn),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
                   child: TextField(
+                    focusNode: widget.focusNode,
                     controller: _text,
                     minLines: 1,
                     maxLines: 4,
@@ -779,7 +997,7 @@ class _ComposerState extends ConsumerState<_Composer> {
                     decoration: InputDecoration(
                       labelText: l10n.teacherComposerLabel,
                       hintText: l10n.teacherComposerHint,
-                      hintMaxLines: 1,
+                      hintMaxLines: 2,
                     ),
                   ),
                 ),

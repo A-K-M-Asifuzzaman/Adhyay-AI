@@ -193,6 +193,7 @@ class OpenAIEmbedder:
     """
 
     URL = "https://api.openai.com/v1/embeddings"
+    external = True  # sends text to a third party: needs that right for every book
     BATCH = 256
 
     def __init__(self, api_key: str, model: str, budget, client: httpx.AsyncClient | None = None):
@@ -227,6 +228,7 @@ class OpenAIEmbedder:
 class Doc:
     id: str
     text: str
+    revision_id: str = ""  # stored with the vector, so a source's vectors can be removed
 
 
 def point_id(doc: Doc) -> str:
@@ -270,10 +272,24 @@ class VectorIndex:
         self.client.upsert(
             self.collection,
             [
-                models.PointStruct(id=i, vector=v, payload={"doc_id": d.id})
+                models.PointStruct(
+                    id=i, vector=v, payload={"doc_id": d.id, "revision_id": d.revision_id}
+                )
                 for (i, d), v in zip(todo, vectors)
             ],
         )
+
+    def count(self, revision_id: str) -> int:
+        from qdrant_client import models
+
+        if not self.client.collection_exists(self.collection):
+            return 0
+        flt = models.Filter(
+            must=[
+                models.FieldCondition(key="revision_id", match=models.MatchValue(value=revision_id))
+            ]
+        )
+        return self.client.count(self.collection, count_filter=flt, exact=True).count
 
     async def search(self, query: str, docs: Sequence[Doc], limit: int) -> list[tuple[str, float]]:
         from qdrant_client import models
@@ -356,7 +372,11 @@ async def hybrid_rank(
         return [docs[i].id for i in order[:depth]]
 
     lexical = BM25([tokens(d.text) for d in docs])
-    rankings = [ranked(lexical.scores(query))]
+    # Function words carry no topic. Scoring them let "the"/"of" outrank the only passages
+    # that share a content word with the question (QA-01-R3: "Describe the two changes of
+    # state" retrieved an unrelated sentence first). Short Bangla words are content.
+    topical = [t for t in query if t not in STOP and (len(t) >= 3 or not t.isascii())]
+    rankings = [ranked(lexical.scores(topical or query))]
     dense = await index.search(question, docs, depth)
     if extra:
         # A Banglish question is ranked by two lexical views: its words expanded to the scope's
@@ -437,6 +457,7 @@ def retrieval_documents(evidence: Sequence[Evidence]) -> list[Doc]:
                 titles.get(e.page.id, [])
                 + [e.page.original_text[e.block.span_start : e.block.span_end]]
             ),
+            getattr(getattr(e, "revision", None), "id", ""),
         )
         for e in evidence
         if e.block.kind != "heading" or e.page.id not in body_pages

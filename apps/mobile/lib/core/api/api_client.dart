@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth.dart';
+import '../config/build_profile.dart';
 
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
@@ -56,6 +57,14 @@ class ApiException implements Exception {
 
   /// Server request ID, shown to users only as a support reference.
   final String? requestId;
+
+  /// No HTTP response arrived: the connection or name lookup failed, or the client gave
+  /// up waiting. Only this may fall back to a downloaded copy. A response of any status
+  /// never counts, whatever its error code says: a server-sent 504 `timeout` means the
+  /// server is reachable, and 401, 403, 404 and 5xx are its answer.
+  bool get serverUnreachable =>
+      statusCode == null &&
+      (code == ApiErrorCode.network || code == ApiErrorCode.timeout);
 
   /// Maps transport failures and v1 error envelopes to a typed exception.
   /// Server `message` text is deliberately not surfaced: the UI shows localized copy per code.
@@ -425,16 +434,15 @@ const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
 
 /// API origin. Debug builds default to the local dev server on loopback; Android emulators
 /// reach it through `adb reverse tcp:8000 tcp:8000`, because the development backend only
-/// accepts loopback peers. Release builds require an explicit HTTPS origin.
-final apiBaseUrlProvider = Provider<String?>((ref) {
-  if (_configuredBaseUrl.isNotEmpty) {
-    return kReleaseMode && !_configuredBaseUrl.startsWith('https://')
-        ? null
-        : _configuredBaseUrl;
-  }
-  if (kReleaseMode) return null;
-  return 'http://127.0.0.1:8000';
-});
+/// accepts loopback peers. Normal release builds require an explicit HTTPS origin; only the
+/// academic-demo build may use plain HTTP, and only to loopback (build_profile.dart).
+final apiBaseUrlProvider = Provider<String?>(
+  (ref) => resolveApiBaseUrl(
+    _configuredBaseUrl,
+    release: kReleaseMode,
+    academicDemo: academicDemoBuild,
+  ),
+);
 
 /// The HTTP transport; null uses Dio's platform adapter. Tests substitute an in-process one.
 final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);

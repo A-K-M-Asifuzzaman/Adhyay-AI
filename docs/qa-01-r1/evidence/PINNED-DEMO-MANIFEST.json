@@ -1,0 +1,19 @@
+{
+  "purpose": "Instructor demonstration package: exact sources and data identities it must run.",
+  "application_and_backend_commit": "0af21ce5eb7e30caba31091b7b1da902c093a0ff",
+  "runtime_verified_identical_to_commit": "516 tracked files, byte-identical (QA-01-R1, 2026-12-02)",
+  "launcher": {"script": "runtime/scripts/demo/demo-service.sh", "from_commit": "6158b79fdc003c73feaa5f5a619d2e2b003f4958", "note": "launcher only; application and backend code unchanged"},
+  "python_lock_sha256": "8baa510e161e0f22ba9e66b9528711b8129146e9bc4eb1116f9c2791e85b21c7",
+  "flutter_lock_sha256": "8e0a79e98d38093e4b358811d978bdb2b9bcb1dcfc9313390347bb93381085e6",
+  "builds_sha256": {"builds/Adhyay-demo-debug.apk": "9eb39fdec56fd55af8c602ec31693be15098655a09a69a747e3e6ea5cbf9b4b4", "builds/Runner.app/Runner": "ed5387ec5b65af112708aa7457eb9d0ab9b3e3fb2a218ee8b67a7788976fdbbc", "provenance": "reported built from 0af21ce by UI-06-R3/UI-07; not rebuilt in QA-01-R1"},
+  "database": {"name": "adhyay_instructor_ui06r3", "socket": "/tmp", "alembic_head": "0012"},
+  "content": [
+    {"revision": "demo-water-r1", "store": "inline", "sha256_prefix": "c7d30a0cc0e35a4a"},
+    {"revision": "demo-selfauthored-en-542de1719c0e", "store": "blob", "sha256_prefix": "542de1719c0e5b58"},
+    {"revision": "demo-selfauthored-bn-8d5fa0bf28be", "store": "blob", "sha256_prefix": "8d5fa0bf28bea53b"}
+  ],
+  "blobs": "runtime/.demo-run/instructor/blobs",
+  "ports": {"api": 8016, "auth_emulator": 9199, "emulator_hub": 4411, "emulator_logging": 4511},
+  "auth_project": "demo-adhyay-instructor",
+  "runtime_config": {"ADHYAY_ENV": "development", "ADHYAY_DEMO_ENABLED": "true", "ADHYAY_AUTH_MODE": "firebase_emulator", "ADHYAY_RETRIEVAL": "hybrid", "ADHYAY_EMBEDDER": "hash", "ADHYAY_TUTOR": "demo", "ADHYAY_RETRIEVAL_K": "2", "paid_ai": "disabled (no key passed)"}
+}

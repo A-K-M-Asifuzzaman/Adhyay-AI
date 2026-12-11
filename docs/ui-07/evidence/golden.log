@@ -1,0 +1,13 @@
+Exit 0
+00:35 +179: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: a denied citation renders the unavailable source route
+00:35 +180: <repo>/apps/mobile/test/visual/journey_goldens_test.dart: source-citation 700x450-200pct
+00:35 +181: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: profile tablet
+00:35 +182: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:36 +183: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:36 +184: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: permission withdrawal removes an answer and its open evidence
+00:37 +185: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 390-dark
+00:37 +186: <repo>/apps/mobile/test/visual/aurora_teacher_goldens_test.dart: bundled source renders the original chemical equation
+00:38 +187: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo 320-200pct
+00:38 +188: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: photo tablet
+00:38 +189: <repo>/apps/mobile/test/visual/b2_goldens_test.dart: (tearDownAll)
+00:38 +189: All tests passed!

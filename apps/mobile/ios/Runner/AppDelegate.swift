@@ -16,6 +16,46 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AdhyayPdfPage") {
       PdfPageChannel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AdhyayStorage") {
+      StorageChannel.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AdhyayAppearance") {
+      let channel = FlutterMethodChannel(
+        name: "adhyay/appearance", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        if call.method == "reduceTransparency" {
+          result(UIAccessibility.isReduceTransparencyEnabled)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    }
+  }
+}
+
+/// Keeps a directory out of iCloud and computer backups (`adhyay/storage` →
+/// `excludeFromBackup`). Used for downloaded books, their PDFs and the rights record: a
+/// restored copy would come back without the server's current permission.
+enum StorageChannel {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "adhyay/storage", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "excludeFromBackup" else { return result(FlutterMethodNotImplemented) }
+      guard let path = call.arguments as? String, path.hasPrefix("/") else {
+        return result(FlutterError(code: "bad_arguments", message: nil, details: nil))
+      }
+      do {
+        try FileManager.default.createDirectory(
+          atPath: path, withIntermediateDirectories: true)
+        var url = URL(fileURLWithPath: path, isDirectory: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+        result(nil)
+      } catch {
+        result(FlutterError(code: "backup", message: error.localizedDescription, details: nil))
+      }
+    }
   }
 }
 

@@ -189,9 +189,14 @@ void main() {
         isFalse,
         reason: 'replaced photo deleted',
       );
-      await tester.enterText(find.byType(TextFormField), 'Exercise 3, page 12');
+      final note = find.byType(TextFormField);
+      await tester.scrollUntilVisible(note, 160);
+      await tester.enterText(note, 'Exercise 3, page 12');
       await tapText(tester, 'Save photo question');
-      await settleIO(tester, until: find.text('Saved on this device.'));
+      await settleIO(
+        tester,
+        until: find.widgetWithText(ListTile, 'Exercise 3, page 12'),
+      );
       expect(find.text('Saved on this device.'), findsOneWidget);
       expect(find.text('Exercise 3, page 12'), findsOneWidget);
       expect(

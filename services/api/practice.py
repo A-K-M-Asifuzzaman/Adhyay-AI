@@ -29,9 +29,11 @@ from services.api.grounding import Evidence, make_citation, verify_citation
 from services.api.reader import validate_scope
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
+from services.api.rights import display_terms, full_pages, presented, student_visible
 from services.api.schemas import (
     AssessmentCreate,
     AttemptCreate,
+    Citation,
     ErrorCode,
     Id,
     Scope,
@@ -138,6 +140,23 @@ def under_quota(db, model, uid: str, limit: int) -> None:
         raise ApiError(429, ErrorCode.quota_exceeded, "Daily practice limit reached.")
 
 
+def practice_shown(r) -> bool:
+    """May practice from this revision be shown now? Practice quotes whole source blocks
+    and states questions written from the book, outside any excerpt allowance, so it needs
+    the book visible to this deployment's learners with whole pages permitted. Checked on
+    every route, so a stored assessment or result follows the permission in force now."""
+    return r is not None and student_visible(r) and full_pages(r)
+
+
+def shown_revision(db, assessment: "AssessmentRow"):
+    """The assessment's revision if its practice may be shown now; otherwise 404, as for a
+    reader record or a stored answer of a book no longer available."""
+    r = db.get(RevisionRow, assessment.revision_id)
+    if not practice_shown(r):
+        missing()
+    return r
+
+
 def owned(db, model, uid: str, object_id: str):
     row = db.get(model, object_id)
     if row is None or row.owner_uid != uid:
@@ -156,8 +175,11 @@ def create_assessment(
         )
     )
     if previous:
+        shown_revision(db, previous)  # a replay shows the questions again
         return replay(previous, fp, 201)
     r, scope = validate_scope(db, body.scope)
+    if not practice_shown(r):
+        missing()
     under_quota(db, AssessmentRow, user.uid, MAX_ASSESSMENTS_PER_DAY)
     bank = db.scalars(
         select(QuestionRow)
@@ -208,7 +230,9 @@ def create_assessment(
 
 
 def get_assessment(request: Request, user: User, db: DB, assessment_id: Id):
-    return envelope(request, owned(db, AssessmentRow, user.uid, assessment_id).response["data"])
+    assessment = owned(db, AssessmentRow, user.uid, assessment_id)
+    shown_revision(db, assessment)
+    return envelope(request, assessment.response["data"])
 
 
 def attempt_payload(a: AttemptRow) -> dict:
@@ -226,6 +250,7 @@ def create_attempt(request: Request, user: User, db: DB, body: AttemptCreate, id
     if previous:
         return replay(previous, fp, 201)
     assessment = owned(db, AssessmentRow, user.uid, body.assessment_id)
+    shown_revision(db, assessment)
     under_quota(db, AttemptRow, user.uid, MAX_ATTEMPTS_PER_DAY)
     row = AttemptRow(
         id=str(uuid4()),
@@ -309,6 +334,7 @@ def submit_attempt(
 ):
     owner_lock(db, user.uid)  # serializes concurrent submits of the same attempt
     attempt = owned(db, AttemptRow, user.uid, attempt_id)
+    shown_revision(db, db.get(AssessmentRow, attempt.assessment_id))
     fp = fingerprint(body)
     if attempt.state == "submitted":
         if attempt.submit_key == idempotency_key:
@@ -317,7 +343,7 @@ def submit_attempt(
                     409, ErrorCode.conflict, "Idempotency key reused with different input."
                 )
             return JSONResponse(
-                attempt.result, headers={"X-Request-ID": attempt.result["request_id"]}
+                shown_result(db, attempt), headers={"X-Request-ID": attempt.result["request_id"]}
             )
         raise ApiError(409, ErrorCode.conflict, "This attempt was already submitted.")
     result = envelope(request, grade(db, attempt, body))
@@ -328,17 +354,45 @@ def submit_attempt(
     attempt.submit_fingerprint = fp
     attempt.submitted_at = now()
     db.flush()
-    return result
+    return shown_result(db, attempt)
 
 
 def get_result(request: Request, user: User, db: DB, attempt_id: Id):
     attempt = owned(db, AttemptRow, user.uid, attempt_id)
     if attempt.state != "submitted":
         raise ApiError(409, ErrorCode.conflict, "Submit the attempt to see its result.")
-    return envelope(request, attempt.result["data"])
+    return envelope(request, shown_result(db, attempt)["data"])
+
+
+def shown_result(db, attempt: "AttemptRow") -> dict:
+    """The stored result as the permission in force now lets it be shown: 404 when the
+    book's practice may no longer be shown, or when a quoted block is longer than today's
+    excerpt limit; otherwise each citation with today's attribution and PDF link. The
+    stored result itself is never changed."""
+    r = shown_revision(db, db.get(AssessmentRow, attempt.assessment_id))
+    terms = display_terms(r)
+    stored = attempt.result
+    items = []
+    for item in stored["data"]["items"]:
+        citations = []
+        for c in item["citations"]:
+            citation = Citation.model_validate(c)
+            if (
+                terms.max_excerpt_chars is not None
+                and len(citation.quote) > terms.max_excerpt_chars
+            ):
+                missing()
+            citations.append(presented(citation, r).model_dump(mode="json"))
+        items.append(item | {"citations": citations})
+    return stored | {"data": stored["data"] | {"items": items}}
 
 
 def summaries(db, rows: list[tuple[AttemptRow, AssessmentRow]]) -> list[dict]:
+    """The learner's own history. Scores stay; chapter titles (textbook text) are shown only
+    while the book's practice may be shown."""
+    shown = {
+        rid: practice_shown(db.get(RevisionRow, rid)) for rid in {s.revision_id for _, s in rows}
+    }
     chapter_ids = {c for _, s in rows for c in s.scope["chapter_ids"]}
     titles = dict(
         db.execute(select(ChapterRow.id, ChapterRow.title).where(ChapterRow.id.in_(chapter_ids)))
@@ -351,7 +405,9 @@ def summaries(db, rows: list[tuple[AttemptRow, AssessmentRow]]) -> list[dict]:
             "assessment_id": a.assessment_id,
             "state": a.state,
             "scope": s.scope,
-            "chapter_titles": [titles.get(c, "") for c in s.scope["chapter_ids"]],
+            "chapter_titles": [titles.get(c, "") for c in s.scope["chapter_ids"]]
+            if shown[s.revision_id]
+            else [],
             "correct_count": a.correct_count,
             "total_count": a.total_count,
             "created_at": stamp(a.created_at),

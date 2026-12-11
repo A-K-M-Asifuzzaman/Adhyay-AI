@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
+import '../../../core/auth/auth.dart';
 import '../../../core/photo/photo_questions.dart';
+import '../../../design/aurora/aurora_backdrop.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/adhyay_card.dart';
 import '../../../shared/widgets/adhyay_text_field.dart';
@@ -15,15 +17,26 @@ import '../../../shared/widgets/states.dart';
 /// Photograph a question (e.g. a textbook exercise) and keep it on the device. Adhyay
 /// cannot read images yet: nothing is uploaded and no answer is pretended; each photo is
 /// labelled as awaiting AI image support.
-class PhotoQuestionScreen extends ConsumerStatefulWidget {
+class PhotoQuestionScreen extends ConsumerWidget {
   const PhotoQuestionScreen({super.key});
 
   @override
-  ConsumerState<PhotoQuestionScreen> createState() =>
-      _PhotoQuestionScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owner = ref.watch(sessionOwnerProvider);
+    return owner == null
+        ? const SizedBox.shrink()
+        : _PhotoWorkspace(key: ValueKey(owner));
+  }
 }
 
-class _PhotoQuestionScreenState extends ConsumerState<PhotoQuestionScreen> {
+class _PhotoWorkspace extends ConsumerStatefulWidget {
+  const _PhotoWorkspace({super.key});
+
+  @override
+  ConsumerState<_PhotoWorkspace> createState() => _PhotoQuestionScreenState();
+}
+
+class _PhotoQuestionScreenState extends ConsumerState<_PhotoWorkspace> {
   final _note = TextEditingController();
 
   /// The image from the picker, in its temporary location, until saved or discarded.
@@ -38,6 +51,8 @@ class _PhotoQuestionScreenState extends ConsumerState<PhotoQuestionScreen> {
     ref.read(photoSourceProvider).recover().then((file) {
       if (file != null && mounted && _picked == null) {
         setState(() => _picked = file);
+      } else {
+        _discard(file);
       }
     }, onError: (Object _) {});
   }
@@ -90,14 +105,13 @@ class _PhotoQuestionScreenState extends ConsumerState<PhotoQuestionScreen> {
     try {
       await store.save(picked, _note.text.trim());
       _discard(picked);
+      if (!mounted) return;
       ref.invalidate(photoQuestionsProvider);
-      if (mounted) {
-        setState(() {
-          _picked = null;
-          _saved = true;
-          _note.clear();
-        });
-      }
+      setState(() {
+        _picked = null;
+        _saved = true;
+        _note.clear();
+      });
     } on PhotoException catch (e) {
       if (mounted) setState(() => _problem = e.problem);
     } finally {
@@ -125,115 +139,132 @@ class _PhotoQuestionScreenState extends ConsumerState<PhotoQuestionScreen> {
     final picked = _picked;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.photoTitle)),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
-        children: [
-          AdhyayCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline),
-                const SizedBox(width: Space.md),
-                Expanded(child: Text(l10n.photoNotice, style: text.bodyMedium)),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.lg),
-          if (_problem case final problem?) ...[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _message(l10n, problem),
-                style: text.bodyMedium!.copyWith(color: p.danger),
-              ),
-            ),
-            const SizedBox(height: Space.md),
-          ],
-          if (_saved) ...[
-            Semantics(
-              liveRegion: true,
-              child: Text(l10n.photoSaved, style: text.bodyMedium),
-            ),
-            const SizedBox(height: Space.md),
-          ],
-          if (picked == null) ...[
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _take(camera: true),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(l10n.photoTake),
-            ),
-            const SizedBox(height: Space.sm),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : () => _take(camera: false),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(l10n.photoChoose),
-            ),
-          ] else ...[
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 360),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.card),
-                child: Image.file(
-                  picked,
-                  fit: BoxFit.contain,
-                  // Decoded at screen size, not the camera's full resolution.
-                  cacheWidth: 1080,
-                  semanticLabel: l10n.photoPreview,
-                  errorBuilder: (_, _, _) =>
-                      Text(l10n.photoFailed, style: text.bodyMedium),
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.sm),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _take(camera: true),
-                  icon: const Icon(Icons.replay),
-                  label: Text(l10n.photoRetake),
-                ),
-                TextButton.icon(
-                  onPressed: _busy ? null : _remove,
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.photoRemove),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.md),
-            AdhyayTextField(
-              label: l10n.photoNote,
-              controller: _note,
-              enabled: !_busy,
-              textInputAction: TextInputAction.done,
-            ),
-            const SizedBox(height: Space.md),
-            FilledButton.icon(
-              onPressed: _busy ? null : _save,
-              icon: const Icon(Icons.save_outlined),
-              label: Text(l10n.photoSave),
-            ),
-          ],
-          const SizedBox(height: Space.xl),
-          Semantics(
-            header: true,
-            child: Text(l10n.photoSavedTitle, style: text.titleLarge),
-          ),
-          const SizedBox(height: Space.sm),
-          AsyncValueView(
-            value: ref.watch(photoQuestionsProvider),
-            compact: true,
-            onRetry: () => ref.invalidate(photoQuestionsProvider),
-            data: (photos) => photos.isEmpty
-                ? Text(l10n.photoNoneSaved, style: text.bodyMedium)
-                : Column(
-                    children: [
-                      for (final photo in photos) _SavedPhoto(photo: photo),
-                    ],
+      body: AuroraBackdrop(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xxl),
+          children: [
+            AdhyayCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.phonelink_lock_outlined, color: p.actionInk),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l10n.photoLocalOnly,
+                            style: text.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(height: Space.xs),
+                        Text(l10n.photoNotice, style: text.bodyMedium),
+                      ],
+                    ),
                   ),
-          ),
-        ],
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.lg),
+            if (_problem case final problem?) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _message(l10n, problem),
+                  style: text.bodyMedium!.copyWith(color: p.danger),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+            ],
+            if (_saved) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(l10n.photoSaved, style: text.bodyMedium),
+              ),
+              const SizedBox(height: Space.md),
+            ],
+            if (picked == null) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _take(camera: true),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(l10n.photoTake),
+              ),
+              const SizedBox(height: Space.sm),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _take(camera: false),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(l10n.photoChoose),
+              ),
+            ] else ...[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 360),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(Radii.card),
+                  child: Image.file(
+                    picked,
+                    fit: BoxFit.contain,
+                    // Decoded at screen size, not the camera's full resolution.
+                    cacheWidth: 1080,
+                    semanticLabel: l10n.photoPreview,
+                    errorBuilder: (_, _, _) =>
+                        Text(l10n.photoFailed, style: text.bodyMedium),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.sm),
+              Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.sm,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _take(camera: true),
+                    icon: const Icon(Icons.replay),
+                    label: Text(l10n.photoRetake),
+                  ),
+                  TextButton.icon(
+                    onPressed: _busy ? null : _remove,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n.photoRemove),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.md),
+              AdhyayTextField(
+                label: l10n.photoNote,
+                controller: _note,
+                enabled: !_busy,
+                textInputAction: TextInputAction.done,
+              ),
+              const SizedBox(height: Space.md),
+              FilledButton.icon(
+                onPressed: _busy ? null : _save,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.photoSave),
+              ),
+            ],
+            const SizedBox(height: Space.xl),
+            Semantics(
+              header: true,
+              child: Text(l10n.photoSavedTitle, style: text.titleLarge),
+            ),
+            const SizedBox(height: Space.sm),
+            AsyncValueView(
+              value: ref.watch(photoQuestionsProvider),
+              compact: true,
+              onRetry: () => ref.invalidate(photoQuestionsProvider),
+              data: (photos) => photos.isEmpty
+                  ? Text(l10n.photoNoneSaved, style: text.bodyMedium)
+                  : Column(
+                      children: [
+                        for (final photo in photos) _SavedPhoto(photo: photo),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

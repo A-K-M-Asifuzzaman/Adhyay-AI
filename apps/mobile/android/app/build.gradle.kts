@@ -1,9 +1,27 @@
+import java.util.Base64
 import java.util.Properties
 
 val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+
+// Phase E-03: the academic-demo build is selected by the same switch the Dart code reads,
+// --dart-define=ADHYAY_BUILD=academic-demo (Flutter passes dart-defines to Gradle base64-encoded).
+// It gets its own application ID and label, and a network policy that permits cleartext to the
+// device's loopback only (the demo backend is tunnelled with `adb reverse`). Every other build
+// keeps the normal HTTPS-only policy.
+val dartDefines: Map<String, String> = run {
+    val out = mutableMapOf<String, String>()
+    for (item in (findProperty("dart-defines") as String? ?: "").split(",")) {
+        if (item.isBlank()) continue
+        val decoded = String(Base64.getDecoder().decode(item))
+        val eq = decoded.indexOf('=')
+        if (eq > 0) out[decoded.substring(0, eq)] = decoded.substring(eq + 1)
+    }
+    out
+}
+val academicDemo = dartDefines["ADHYAY_BUILD"] == "academic-demo"
 
 plugins {
     id("com.android.application")
@@ -22,11 +40,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "bd.adhyay.adhyay"
+        applicationId = if (academicDemo) "bd.adhyay.adhyay.academicdemo" else "bd.adhyay.adhyay"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = flutter.versionName + if (academicDemo) "-academic-demo" else ""
+        manifestPlaceholders["appLabel"] = if (academicDemo) "Adhyay Academic Demo" else "Adhyay"
+        manifestPlaceholders["networkSecurityConfig"] =
+            if (academicDemo) "@xml/network_academic_demo" else "@xml/network_production"
     }
 
     // Release signing comes only from android/key.properties (git-ignored, owner-held key).
@@ -36,14 +57,20 @@ android {
         if (keyProps.isNotEmpty()) {
             create("release") {
                 keyAlias = keyProps.getProperty("keyAlias")
-                keyPassword = keyProps.getProperty("keyPassword")
+                // The password may be left out of key.properties: scripts/release/build-academic-demo.sh
+                // supplies it from the macOS Keychain for one build (ADHYAY_SIGNING_PASSWORD).
+                keyPassword = keyProps.getProperty("keyPassword") ?: System.getenv("ADHYAY_SIGNING_PASSWORD")
                 storeFile = file(keyProps.getProperty("storeFile"))
-                storePassword = keyProps.getProperty("storePassword")
+                storePassword = keyProps.getProperty("storePassword") ?: System.getenv("ADHYAY_SIGNING_PASSWORD")
             }
         }
     }
 
     buildTypes {
+        debug {
+            // Unchanged debug behaviour: cleartext to the local development server.
+            manifestPlaceholders["networkSecurityConfig"] = "@xml/network_debug"
+        }
         release {
             signingConfig = when {
                 keyProps.isNotEmpty() -> signingConfigs.getByName("release")

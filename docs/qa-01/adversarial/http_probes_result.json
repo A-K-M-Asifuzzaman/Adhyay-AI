@@ -1,0 +1,120 @@
+[
+ {
+  "id": "P01",
+  "probe": "no bearer token",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P02",
+  "probe": "wrong auth scheme",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P03",
+  "probe": "token containing whitespace",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P04",
+  "probe": "oversized token",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P05",
+  "probe": "unsigned token for another Firebase project",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P06",
+  "probe": "expired unsigned token",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P07",
+  "probe": "unsigned token for a uid unknown to the emulator",
+  "result": "PASS",
+  "detail": 401
+ },
+ {
+  "id": "P08",
+  "probe": "unsigned token naming an existing emulator user (emulator mode)",
+  "result": "OBSERVED",
+  "detail": "status 401"
+ },
+ {
+  "id": "P09",
+  "probe": "assessment never carries the answer key",
+  "result": "PASS",
+  "detail": "3 questions"
+ },
+ {
+  "id": "P10",
+  "probe": "10 concurrent creates with one idempotency key",
+  "result": "PASS",
+  "detail": "statuses=[201] ids=1 rows=1"
+ },
+ {
+  "id": "P11",
+  "probe": "option from another question",
+  "result": "PASS",
+  "detail": 422
+ },
+ {
+  "id": "P12",
+  "probe": "another learner reads or submits the attempt",
+  "result": "PASS",
+  "detail": [
+   404,
+   404,
+   404
+  ]
+ },
+ {
+  "id": "P13",
+  "probe": "12 concurrent submits with different keys",
+  "result": "PASS",
+  "detail": "200x1 409x11 answer_rows=3"
+ },
+ {
+  "id": "P14",
+  "probe": "prompt injection in the question",
+  "result": "PASS",
+  "detail": "status=unsupported citations=0"
+ },
+ {
+  "id": "P15",
+  "probe": "unanswerable question abstains without citations",
+  "result": "PASS",
+  "detail": "status=unsupported"
+ },
+ {
+  "id": "P16",
+  "probe": "another learner replays the turn",
+  "result": "PASS",
+  "detail": 404
+ },
+ {
+  "id": "P17",
+  "probe": "stream cursor beyond the final event",
+  "result": "PASS",
+  "detail": 409
+ },
+ {
+  "id": "P18",
+  "probe": "request body over 16 KiB",
+  "result": "PASS",
+  "detail": 422
+ },
+ {
+  "id": "P19",
+  "probe": "withdrawal closes every stored route",
+  "result": "PASS",
+  "detail": "before=200 after={'turn replay': 404, 'result': 404, 'assessment': 404, 'new turn': 404, 'pdf': 404, 'availability': False}"
+ }
+]

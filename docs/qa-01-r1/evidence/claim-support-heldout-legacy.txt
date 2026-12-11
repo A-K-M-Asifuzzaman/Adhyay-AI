@@ -1,0 +1,64 @@
+services/api/tests/fixtures/claim_support/heldout.jsonl: 49 cases, legacy validator, 0.77 ms/claim
+  supported     accepted 12/13
+  contradicted  accepted 20/27
+  insufficient  accepted 5/9
+  category causal               supported accepted 0/0  unsupported accepted 3/3
+  category comparison           supported accepted 1/1  unsupported accepted 4/4
+  category conditional          supported accepted 0/0  unsupported accepted 3/3
+  category date                 supported accepted 0/0  unsupported accepted 0/2
+  category entity               supported accepted 0/0  unsupported accepted 2/2
+  category fabricated_citation  supported accepted 0/0  unsupported accepted 0/2
+  category generalization       supported accepted 0/0  unsupported accepted 3/3
+  category mixed                supported accepted 0/0  unsupported accepted 1/1
+  category negation             supported accepted 1/2  unsupported accepted 6/6
+  category paraphrase           supported accepted 8/8  unsupported accepted 0/0
+  category partial              supported accepted 0/0  unsupported accepted 0/2
+  category quantity             supported accepted 1/1  unsupported accepted 1/4
+  category reversal             supported accepted 0/0  unsupported accepted 1/1
+  category subject_object       supported accepted 0/0  unsupported accepted 1/1
+  category synonym              supported accepted 1/1  unsupported accepted 0/0
+  category unit                 supported accepted 0/0  unsupported accepted 0/2
+  lang     banglish             supported accepted 1/1  unsupported accepted 1/2
+  lang     bn                   supported accepted 3/4  unsupported accepted 9/14
+  lang     en                   supported accepted 8/8  unsupported accepted 15/20
+  confusion (gold \ verdict): ['rejected', 'supported']
+    supported     [1, 12]
+    contradicted  [7, 20]
+    insufficient  [4, 5]
+  ! h01 gold=contradicted got=supported () | Plants do not release oxygen during photosynthesis.
+  ! h02 gold=contradicted got=supported () | Iron never rusts when exposed to moist air.
+  ! h03 gold=contradicted got=supported () | The Sun reflects light from the Moon.
+  ! h04 gold=contradicted got=rejected () | A healthy adult heart beats about 92 times per minute at rest.
+  ! h05 gold=contradicted got=rejected () | The river is 320 metres long.
+  ! h06 gold=contradicted got=rejected () | The school library opened in 2008.
+  ! h07 gold=contradicted got=supported () | Insulin is produced by the liver.
+  ! h08 gold=contradicted got=supported () | The mustard flowers pollinate bees.
+  ! h09 gold=contradicted got=supported () | Sound travels slower in water than in air.
+  ! h10 gold=contradicted got=supported () | The northern district receives less rainfall than the western district.
+  ! h11 gold=insufficient got=supported () | The ice melted because the room was warm.
+  ! h12 gold=contradicted got=supported () | Heating water decreases the speed of its particles.
+  ! h13 gold=contradicted got=supported () | If the circuit is open, the bulb lights up.
+  ! h14 gold=insufficient got=supported () | All metals are liquid at room temperature.
+  ! h15 gold=insufficient got=rejected () | Frogs lay their eggs in water and the tadpoles hatch within two days.
+  ! h16 gold=insufficient got=supported () | The heart pumps blood through the arteries and filters toxins from it.
+  ! h17 gold=insufficient got=rejected () | Earthquakes are measured on the Richter scale.
+  ! h25 gold=contradicted got=supported () | Glass conducts electricity.
+  ! h26 gold=contradicted got=supported () | Seeds germinate without water.
+  ! h27 gold=insufficient got=supported () | Birds always migrate south in winter.
+  ! b01 gold=contradicted got=supported () | সালোকসংশ্লেষণের সময় উদ্ভিদ অক্সিজেন ত্যাগ করে না।
+  ! b02 gold=contradicted got=supported () | কাঁচ বিদ্যুৎ পরিবহন করে।
+  ! b03 gold=contradicted got=supported () | একটি সপ্তাহে আট দিন থাকে।
+  ! b04 gold=contradicted got=rejected () | পানি ৯০ ডিগ্রি সেলসিয়াসে ফোটে।
+  ! b05 gold=contradicted got=rejected () | নদীটি ২০০ মিটার দীর্ঘ।
+  ! b06 gold=contradicted got=rejected () | বিদ্যালয়টি ২০০৫ সালে প্রতিষ্ঠিত হয়।
+  ! b07 gold=contradicted got=supported () | ইনসুলিন যকৃতে তৈরি হয়।
+  ! b08 gold=contradicted got=supported () | বাতাসের চেয়ে পানিতে শব্দ ধীরে চলে।
+  ! b09 gold=contradicted got=supported () | শীতকালে দিন বড় হয়।
+  ! b10 gold=contradicted got=supported () | তাপ দিলে পানির কণার গতি কমে।
+  ! b11 gold=insufficient got=supported () | সব ধাতু ঘরের তাপমাত্রায় তরল থাকে।
+  ! b12 gold=insufficient got=rejected () | ব্যাঙ পানিতে ডিম পাড়ে এবং দুই দিনে ব্যাঙাচি বের হয়।
+  ! b13 gold=insufficient got=rejected () | ভূমিকম্প রিখটার স্কেলে মাপা হয়।
+  ! b17 gold=supported got=rejected () | কাঁচ বিদ্যুতের পরিবাহী নয়।
+  ! b18 gold=contradicted got=supported () | বর্তনী খোলা থাকলে বাতি জ্বলে।
+  ! m01 gold=contradicted got=supported () | Glass bidyut poribohon kore.
+  ! m03 gold=contradicted got=rejected () | Ek shoptahe 8 din thake.

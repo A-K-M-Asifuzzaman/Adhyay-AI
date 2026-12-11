@@ -1,15 +1,15 @@
 # Testing
 
-All results below are from the 2026-11-28 runs, with their actual exit codes.
+Rows marked QA-01-R1 are from the QA-01-R1 verification (see `docs/qa-01-r1/FINAL-REGRESSION-VERIFICATION.md`); the other results are from the 2026-11-28 runs. All show their actual exit codes.
 
 ## Automated suites
 
 | Suite | Command | Result | Exit |
 |---|---|---|---|
-| Backend (pytest, isolated PostgreSQL database `adhyay_b4_regression`) | `ADHYAY_TEST_DATABASE_URL=… pytest -q` | **460 passed**, 3 pre-existing deprecation warnings | 0 |
+| Backend (pytest, disposable PostgreSQL database marked by `db_safety`) | `ADHYAY_TEST_DATABASE_URL=… pytest -q -rs` | **671 passed**, 0 skipped (QA-01-R1) | 0 |
 | Ruff lint and format | `ruff check` / `ruff format --check` on `services/` and `contracts/` | clean | 0 |
 | Flutter static analysis | `flutter analyze` | No issues found | 0 |
-| Flutter unit, widget and golden tests | `flutter test` | **335 passed, 3 skipped** (opt-in live tests) | 0 |
+| Flutter unit, widget and golden tests | `flutter test` | **674 passed, 4 skipped** (the opt-in live tests); the 189 macOS goldens are included in the 674 (QA-01-R1) | 0 |
 
 **Golden baselines were not regenerated.** All goldens compared equal against the committed images.
 
@@ -23,7 +23,7 @@ All results below are from the 2026-11-28 runs, with their actual exit codes.
 | Offline reading | `test_offline_pack.py` | `offline_reading_test`; device feature steps 11–13 with the API stopped |
 | Account isolation | `test_learners_cannot_access_each_others_objects`, `test_other_user_cannot_submit_turn`, cross-user SSE replay (3), practice isolation | `auth_isolation_test`, `live_isolation_test` (opt-in); device step 11 (second learner sees nothing) |
 | Banglish regression | `test_banglish.py` (21), `test_phase_b3.py` (8), `test_terminology.py` (6) | — |
-| API spending controls | 25 tests matching budget/spend/cap/ledger (reserve-before-call, fail closed, unknown-usage halt) | — |
+| API usage controls | 25 tests (reserve-before-call, fail closed, unknown-usage halt) | — |
 | Idempotency and SSE | 32 idempotency tests | `stop_lifecycle_test`; device steps 09–10 (backend restart, Try again) |
 | Responsive layout | — | Goldens at 320 dp with 200% text, 390 light and dark, 700×450 at 200%, tablet portrait and landscape; device small-screen check (below) |
 | Accessibility | — | `journey_accessibility_test`, `f06_large_text_test`, `contrast_test`, semantics guideline checks in 9 files, reduced motion in 3 files |

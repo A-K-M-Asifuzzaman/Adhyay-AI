@@ -72,6 +72,15 @@ class Profile(Wire):
     role: Literal["student", "teacher", "admin"]
 
 
+class RevisionAvailability(Wire):
+    """Whether an exact revision is still available to the learner, and whether a copy of it
+    may stay on their device. The same answer for an unknown revision as for a hidden one."""
+
+    revision_id: Id
+    available: bool
+    offline_copy: bool
+
+
 class Capabilities(Wire):
     catalog: bool
     tutor: bool
@@ -133,6 +142,11 @@ class ContentBlock(Wire):
 
 class Section(Wire):
     revision_id: Id | None = None
+    # Self-authored demonstration content, or a book from an external rights holder (which is
+    # shown only with its attribution).
+    source_kind: Literal["official_pdf", "synthetic_fixture"] | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     blocks: list[ContentBlock] | None = None
     id: Id
     chapter_id: Id
@@ -142,6 +156,8 @@ class Section(Wire):
 
 class SourcePage(Wire):
     revision_id: Id | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     extraction_method: str | None = None
     extraction_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
     representation: Literal["structured", "pdf_fallback"] | None = None
@@ -172,6 +188,11 @@ class SourcePage(Wire):
 
 class Citation(Wire):
     revision_id: Id | None = None
+    # Self-authored demonstration content, or a book from an external rights holder (which is
+    # shown only with its attribution).
+    source_kind: Literal["official_pdf", "synthetic_fixture"] | None = None
+    # Credit the rights holder requires wherever this text is shown (None: none required).
+    attribution: str | None = None
     pdf_asset_path: str | None = None
     offset_unit: Literal["unicode_code_points"] | None = None
     highlight_mode: Literal["text_span_beside_pdf"] | None = None
@@ -250,7 +271,8 @@ class Usage(Wire):
     model: str | None = None
     input_tokens: Annotated[int, Field(ge=0)] = 0
     output_tokens: Annotated[int, Field(ge=0)] = 0
-    cost_usd: Annotated[str, Field(pattern=r"^[0-9]+(\.[0-9]+)?$")] = "0"
+    # Withheld (null) in answers sent to learners; the server keeps the amount in its ledger.
+    cost_usd: Annotated[str, Field(pattern=r"^[0-9]+(\.[0-9]+)?$")] | None = "0"
     pricing_version: str = "demo-zero-v1"
 
     @model_validator(mode="after")
@@ -268,6 +290,9 @@ class Usage(Wire):
 
 class Answer(Wire):
     usage: Usage | None = None
+    # Phase E-02: set when a live AI explanation was not attempted or not completed and the
+    # textbook's own words (or an abstention) are shown instead.
+    notice: Literal["ai_unavailable", "usage_limit"] | None = None
     answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
     text: str
     claims: list[Claim]

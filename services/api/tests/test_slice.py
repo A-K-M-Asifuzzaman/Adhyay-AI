@@ -3,7 +3,6 @@
 import asyncio
 import io
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
@@ -18,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from contracts.build import ROOT, document
+from db_safety import disposable_url
 from services.api.app import create_app, log
 from services.api.db import get_db
 from services.api.grounding import DeterministicTutor
@@ -25,6 +25,7 @@ from services.api.identity import InvalidToken, Principal
 from services.api.schemas import Answer, Citation, SourcePage
 from services.api.seed_demo import BOOK, CHAPTER, EDITION, PDF, REVISION, seed
 from services.api.settings import Settings
+from services.api import rights
 from services.api.sources import (
     BlockRow,
     PageRow,
@@ -34,7 +35,8 @@ from services.api.sources import (
     digest,
 )
 
-URL = os.environ.get("ADHYAY_TEST_DATABASE_URL", "postgresql+psycopg:///adhyay_test")
+# Fail-closed (QA-01 L03): only a positively identified disposable database is used.
+URL = disposable_url()
 SCOPE = dict(
     grade=6,
     medium="english",
@@ -278,6 +280,10 @@ def test_source_corruption_fails_at_real_endpoints(client, connection, mutation)
             p.pdf_page_index = 9
         else:
             r.approved = False
+        if mutation in {"missing", "corrupt", "checksum"}:
+            # Grants name the exact file; grant the altered one so the integrity check, not the
+            # rights check, is what refuses it.
+            rights.self_authored(db, BOOK, r.source_sha256, "test")
     for path in [
         "/v1/catalog/pages/demo-r1-page-0",
         "/v1/catalog/citations/demo-r1-cite-1-evaporation",

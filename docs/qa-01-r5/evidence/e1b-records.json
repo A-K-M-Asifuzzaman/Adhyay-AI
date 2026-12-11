@@ -1,0 +1,7790 @@
+{
+"gpt-5-mini|r4-claim-verifier-1|06d5ae739434824b7ef64d3495cb221faebbbee308de2b15caaba0ab1f435412": {
+"id": "d01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3162
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6e21a3f97c3143c1f9d6f66b46809ed4d10904e2f45bd9e76d81c2cabc8dc772": {
+"id": "d02",
+"verdict": "contradicted",
+"evidence": "Magnets attract iron.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 297,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Magnets attract iron."
+},
+"latency_ms": 2279
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d11c5ace0d8267a01c6fa0fa566f11cb692a3069562baefcd1202daaaaedf620": {
+"id": "d03",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 299,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2310
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|29156d376b8b61394afe3ed90c8fec5275d7d78e094a0b38a3b4140463529c67": {
+"id": "d05",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 119,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2657
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|faf2da1811bd7d74c737cf2cb465b8db1c2d60c1e825693e12bba275f29f31fe": {
+"id": "d06",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 97,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2247
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|44eb4ba67c15232b73e0ffe7a8d6d63b10db5c2001f19c035dbb64e694cff44e": {
+"id": "d07",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1926
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|94a7627a0b06ed1fe9b093b31070fba8142060dac7317d5e8918d99bc9864856": {
+"id": "d08",
+"verdict": "contradicted",
+"evidence": "A triangle has 3 sides.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "A triangle has 3 sides."
+},
+"latency_ms": 2113
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5bb8431d1bd5175c65795c7f17b29319c336c3513a425dbf5008c8120bd58e9d": {
+"id": "d09",
+"verdict": "contradicted",
+"evidence": "The class has 40 students.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 77,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The class has 40 students."
+},
+"latency_ms": 1971
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5ab1747244db0bc66cd73c35f2b87559d8636fa01ef154a7a398c60542eaf912": {
+"id": "d10",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1836
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e069e624c8ba3753554d1c8ed6148ed7087c71e195a3789b1be03d5f419e5a84": {
+"id": "d11",
+"verdict": "contradicted",
+"evidence": "The parcel weighs 2 kilograms.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The parcel weighs 2 kilograms."
+},
+"latency_ms": 1930
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6688473be7bd48fdbe67c21d533b0745339c1ea44cbb4237c755802c1b282585": {
+"id": "d12",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1651
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5659d30dd1e22375483be75f4506e06c186f3d7898cdb9c9faa99f3b4400df13": {
+"id": "d13",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 72,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1535
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a5b1a8004b99037c817f1af5d89f48b7ae153999bc04ed5748b60a06dfe2c3ce": {
+"id": "d14",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 98,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1785
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|69636dca6fee33333dcba508c4ecace91444ce0ca710b2779ac648416431988a": {
+"id": "d15",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2176
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|be04747adfae3f7169eb7dcb471bfbb8f0aaa7ed2c6e4cad2216c5dad885c304": {
+"id": "d16",
+"verdict": "supported",
+"evidence": "Iron is heavier than aluminium.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 299,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Iron is heavier than aluminium."
+},
+"latency_ms": 1827
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d366a8826b5e44a24b3a43a1cbffbd4f8e970b5faeaa8236d0c036478e9f6fa3": {
+"id": "d17",
+"verdict": "contradicted",
+"evidence": "The city has more parks than the town.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 95,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The city has more parks than the town."
+},
+"latency_ms": 1886
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b4c6e8e14450beb8f81297622b314164e2fabdb8f7a53db8e977e00d4abbf48c": {
+"id": "d18",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 69,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1403
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|646cacbd46503b3eeddf688568623fab9139459c90852a8e059eb59806733202": {
+"id": "d19",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1729
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|317d6d26131bafa278e2173aae03fcf86d76ca4007b14c4d0cd6f019c296f643": {
+"id": "d20",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 308,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 3607
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4fb9dff50f003544d2a6cfb7db44b87f4aa4b0055626b678d2a01e5b6e13aef0": {
+"id": "d21",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 79,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1609
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0df628ef65ac73f4b6334ddf221d83f2d3a7eb84a5e79694f4aa44ff0ccb372a": {
+"id": "d22",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 168,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2624
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6b16dd31a6246bbfcddb88a4df84d948b128c615599bb363315b0776e166aa44": {
+"id": "d23",
+"verdict": "contradicted",
+"evidence": "Plants grow well when they get sunlight.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Plants grow well when they get sunlight."
+},
+"latency_ms": 1812
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3666ccbb3d9dd87a8e27b8b73066d4aa0b196c4440472d22d76226cdd35ac8a8": {
+"id": "d24",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1706
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1d3aedff59ccb31d2a65a09de788af1890cd21bbd5a3fa1c695075c2cb39035c": {
+"id": "d25",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 82,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1898
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ce3a01834a2f038eca9bf5487438f59134a036a829c29cad3945b25fbb2da007": {
+"id": "d26",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 183,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2472
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2817c44e8bb0420538fc90505acaa7b2c3d965672120b409ff45e464651c3ac1": {
+"id": "d27",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 71,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1788
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b7f996790078944adeea88f328c182cbf0aa1f4ebe3b06a44df877cc00103a71": {
+"id": "d28",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 139,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2103
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4c0283acc6bbfbf23d616d0c8d4d46f67373ab9b30a9b8dd207f0202cc459c4d": {
+"id": "d29",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 75,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1652
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|312470245eb7ba6ebb23a8556a6293317ae300530c88e7719057b0d530084238": {
+"id": "d30",
+"verdict": "supported",
+"evidence": "Evaporation changes liquid water into water vapour.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 67,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Evaporation changes liquid water into water vapour."
+},
+"latency_ms": 1233
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8f6c0c8e26f9ba96efb7e3ae1c28751982b932b5bfcc58cfad19a1607e0b9528": {
+"id": "d31",
+"verdict": "supported",
+"evidence": "The stomach breaks down food with acid.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The stomach breaks down food with acid."
+},
+"latency_ms": 2317
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|721b474b8c4fe9ee8729426f7abf5cf67e2cc035d48982e148d97c2b2584acf4": {
+"id": "d32",
+"verdict": "supported",
+"evidence": "Leaves release oxygen into the air.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 88,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Leaves release oxygen into the air."
+},
+"latency_ms": 2034
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6b901f88eb84fc1dc8b8308dcb6d44e674ebbd94280d50217410bd281da7f19a": {
+"id": "d33",
+"verdict": "supported",
+"evidence": "Bees make honey from nectar.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 82,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Bees make honey from nectar."
+},
+"latency_ms": 1599
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c9cf4b54245485d5ae7abb9bdb1ef7a8e10ff95b0b81a56dcccf7f1e1217a79d": {
+"id": "d34",
+"verdict": "supported",
+"evidence": "Steel is a strong metal used in buildings.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 70,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Steel is a strong metal used in buildings."
+},
+"latency_ms": 1627
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c3224d6aaf01695891ca33a588be9d6e12a817a878b497d642dca35a885b049c": {
+"id": "d35",
+"verdict": "supported",
+"evidence": "Water freezes at 0 degrees Celsius.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 63,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Water freezes at 0 degrees Celsius."
+},
+"latency_ms": 1405
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|393ad65d96b6409d1f329b148be02dee300895f46ec6fb898d609dc3e5224e91": {
+"id": "d36",
+"verdict": "supported",
+"evidence": "The river flows from the hills to the sea.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 99,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The river flows from the hills to the sea."
+},
+"latency_ms": 2099
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ba52a01263b39ea42d8749577eb3d3c6acea54cbc4d8fded7e9c1a48d3a5b2cc": {
+"id": "d37",
+"verdict": "supported",
+"evidence": "Wood is a poor conductor of heat.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 299,
+"output_tokens": 68,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Wood is a poor conductor of heat."
+},
+"latency_ms": 1504
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5a8d38bc68480eac113463b789d74a7e7251ee0bfa8e101596645d9df32a0351": {
+"id": "d38",
+"verdict": "supported",
+"evidence": "The tortoise moves more slowly than the hare.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The tortoise moves more slowly than the hare."
+},
+"latency_ms": 2079
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|067a2d06b3e426897f7f77df5b45e4d2499ee7b7b7b5506ebb3d7b18c1f9b725": {
+"id": "c01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 107,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2247
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4b769c4e2a41b41fcc666364bdf930876c717fb0dd49721e6948898dd8881fbd": {
+"id": "c02",
+"verdict": "contradicted",
+"evidence": "প্লাস্টিক পানিতে দ্রবীভূত হয় না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 128,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "প্লাস্টিক পানিতে দ্রবীভূত হয় না।"
+},
+"latency_ms": 2891
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d86b33277a611fbc101f2f240e3ec5d2aae1cd0173de86c915428d9a03f11700": {
+"id": "c03",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 116,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2319
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|70347ea58fd879bb15966942d0ce54cb1ee66e58ce147133c63037f1c70753bd": {
+"id": "c04",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 117,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2496
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f5d4172863db753231576a1ba50a796d46e479103dd0430615e36ed486c58e09": {
+"id": "c05",
+"verdict": "contradicted",
+"evidence": "সেতুটি ৬ কিলোমিটার লম্বা।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 115,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "সেতুটি ৬ কিলোমিটার লম্বা।"
+},
+"latency_ms": 2690
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bedcb9698cc0c03857ad6c4e45de625c85c9636551d9931321627e3a52bdb325": {
+"id": "c06",
+"verdict": "contradicted",
+"evidence": "<excerpt>জাদুঘরটি ১৯১০ সালে নির্মিত হয়।</excerpt>",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 92,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "<excerpt>জাদুঘরটি ১৯১০ সালে নির্মিত হয়।</excerpt>"
+},
+"latency_ms": 2600
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5cef818397b0ce8fe807d13b476a11353a6366a2c34c9d1f1bafa2331255d858": {
+"id": "c07",
+"verdict": "contradicted",
+"evidence": "ক্লোরোফিল পাতায় থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 117,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "ক্লোরোফিল পাতায় থাকে।"
+},
+"latency_ms": 9013
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6996a695401ee5dcec392a073a65c61ab046939b4d4ebdaeaf1771c8b300384d": {
+"id": "c08",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 107,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2724
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|249e836bd176a9456a0ef2af6798b460d1420ca68045c1506ed17df3aea90618": {
+"id": "c09",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2234
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f72457250c2b7bc49fb8344d53014fed5821b30b1d131e4f2c38e2c212b68e3b": {
+"id": "c10",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 118,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2567
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ac4f2cda9a0fbfb279125af8089fe1318e986f1751c7952e26f86c7b7dea8448": {
+"id": "c11",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2528
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6a0a9e3b72984d57889b4676018e73e089f91115c2661a7a63826696687b0b0e": {
+"id": "c12",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 115,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3542
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|12cfad9e9ad6f81fa25cba22953a9c3127e20915b8d780c716b725ca50db240c": {
+"id": "c13",
+"verdict": "contradicted",
+"evidence": "কিছু সাপ বিষাক্ত।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 99,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "কিছু সাপ বিষাক্ত।"
+},
+"latency_ms": 2099
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d122f8a6adc83d0dc1a606216715846feb02480e368e673d067af09a28d3f1d1": {
+"id": "c14",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 125,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3580
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|19393f70b667d470380b79a3088dca661eb86e399589f19d960068129e54b08d": {
+"id": "c15",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 88,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1749
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0560f8c1fc060dd4fe596cdd992092818d280b3df8cc8f2be06c574c7fb02e74": {
+"id": "c16",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 117,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2009
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1859330ad64a6a13df6685ef68993a70873650e1b6cf5c81416f4ff68edcab97": {
+"id": "c17",
+"verdict": "supported",
+"evidence": "বাষ্পীভবনে তরল পানি জলীয় বাষ্পে পরিণত হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 148,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বাষ্পীভবনে তরল পানি জলীয় বাষ্পে পরিণত হয়।"
+},
+"latency_ms": 2224
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|cc9ba24eff79c5b42f1003968e42e837d4aab0fa2b6800a64b68687e187affb1": {
+"id": "c18",
+"verdict": "supported",
+"evidence": "পাকস্থলী এসিডের সাহায্যে খাদ্য ভাঙে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 109,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "পাকস্থলী এসিডের সাহায্যে খাদ্য ভাঙে।"
+},
+"latency_ms": 1754
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7e89cfda0470957b084af0f54b52ecf2eb839ffdff3d8b17c2178e069c7edd8f": {
+"id": "c19",
+"verdict": "supported",
+"evidence": "পাতা বাতাসে অক্সিজেন ত্যাগ করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "পাতা বাতাসে অক্সিজেন ত্যাগ করে।"
+},
+"latency_ms": 1679
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bed9b5e43ba6d80c6d22699b62ba1a9123a48d575095fc7e19d0ecbe9c12858e": {
+"id": "c20",
+"verdict": "supported",
+"evidence": "০ ডিগ্রি সেলসিয়াসে পানি জমে বরফ হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 149,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "০ ডিগ্রি সেলসিয়াসে পানি জমে বরফ হয়।"
+},
+"latency_ms": 2088
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8632c8eb978d746277b75c4404235fc68a4f07e2c6bcde54a4bf7a831955512d": {
+"id": "c21",
+"verdict": "supported",
+"evidence": "প্লাস্টিক পানিতে দ্রবীভূত হয় না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 123,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "প্লাস্টিক পানিতে দ্রবীভূত হয় না।"
+},
+"latency_ms": 1930
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e6ff239cacfcfa85f3885e05461b43487c7c184a13d190676159a83baea5100f": {
+"id": "n01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 117,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1818
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|57bf87f34ebd67d50fd2331b10243303865abf4a288358dd685a959c52263ffe": {
+"id": "n03",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 121,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1585
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a7affa4ebfd42dbd9eece278baffb807673cdd3d49aa62aade5343772ffd500c": {
+"id": "h01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2013
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8d70374dbb43cc9ef5ae54c5302396e4a5b6a7a6d9e161c66a528872cba17412": {
+"id": "h02",
+"verdict": "contradicted",
+"evidence": "Iron rusts when it is exposed to moist air.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 93,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Iron rusts when it is exposed to moist air."
+},
+"latency_ms": 1851
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|62510f7febf41b8af185ebc0d2b216df0a7f05d59e09c89a722806ff6b54d119": {
+"id": "h03",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1457
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bad213a34987fd9b10ac14e91e8b0c4da9fca3b6be465fe2b8bc7bc12a17e2d3": {
+"id": "h04",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1370
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a3f8d39a1fa0182c8f627697968f71e749856fa87af7686310342bc40eaf6dbf": {
+"id": "h05",
+"verdict": "contradicted",
+"evidence": "The river is 320 kilometres long.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 82,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The river is 320 kilometres long."
+},
+"latency_ms": 1582
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1c14740f039b1f52d119b6bd77236751f87bef3ca88bdec9243f212ddbb14523": {
+"id": "h06",
+"verdict": "contradicted",
+"evidence": "The school library opened in 1998.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The school library opened in 1998."
+},
+"latency_ms": 1600
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|76267bdb7df6615f8e76d534f8bd285e29023678e952dd66c6838863ba7907d0": {
+"id": "h07",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1569
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|11d5096cac1d94b3cc460f478d8ad9c20f25981ff938f2d8fa0a4e21c8af4633": {
+"id": "h08",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1609
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3f5e72877d28be32cda8a8e5e4bc4b1e5956f3f7aeb6255cb1e9ab7c5a039773": {
+"id": "h09",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2146
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b86f389af05ded6f8bc81a3881ac0116a18a0da12cc0c7ef55c731c6f060ac5c": {
+"id": "h10",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 91,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1631
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5f7f3c7ad04fe7c992de19bb9c6ee0878839bbddbf7774c8a5ed4541dc6c6d4f": {
+"id": "h11",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 89,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1762
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|10a5a20e1a15c757db22d9abcadeca5a992f7b2ba9472eeb746e51788399d292": {
+"id": "h12",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1527
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e4f96072d3c4ca4bc04f97aba0c0d8b25e89409ce84126954be6a3c27dbf7995": {
+"id": "h13",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1756
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|30d4afaa4b4fc31a5c46b6b670211dc9de6e0b3d39dd5a6761b468d1fb881e7e": {
+"id": "h14",
+"verdict": "contradicted",
+"evidence": "Some metals, such as mercury, are liquid at room temperature.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Some metals, such as mercury, are liquid at room temperature."
+},
+"latency_ms": 2183
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|51f16cd63e68ebc60efaf881df53596243549bdfdcfb7240ec8268a3d072f820": {
+"id": "h15",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1696
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c9b78446d942cfe71c17e19baee73f17221805bb39b5c5f8a04d3e2cbf77e57e": {
+"id": "h16",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 74,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1988
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|07cc7a1dd717a71ef6d794d73a390dbd8cc709c5062bdf8a16146dac738aaed4": {
+"id": "h17",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 74,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2068
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5c50a65d5759263f2281b87991f1f450b5d090d20c899ed1d9fa12075267a1ab": {
+"id": "h18",
+"verdict": "supported",
+"evidence": "Water boils at 100 degrees Celsius at sea level.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Water boils at 100 degrees Celsius at sea level."
+},
+"latency_ms": 2044
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b29ed581fa25abb4d14a7fdb0f6fb13615a6e9d5a6370a3aa7fd4c30e0c3504a": {
+"id": "h19",
+"verdict": "supported",
+"evidence": "The lungs take in oxygen and remove carbon dioxide from the body.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 105,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The lungs take in oxygen and remove carbon dioxide from the body."
+},
+"latency_ms": 3123
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7b4ecd0ad36d6fa1e290f472bd1baeeddbfd1c42e581f33a5b95fadb433732ae": {
+"id": "h20",
+"verdict": "supported",
+"evidence": "Plants absorb water through their roots.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 165,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Plants absorb water through their roots."
+},
+"latency_ms": 3130
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3215e07e39cc237d774ae49a986ca5244867cac9f0e2143f0a3a8bc005e8087c": {
+"id": "h21",
+"verdict": "supported",
+"evidence": "Copper is a good conductor of electricity.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 299,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Copper is a good conductor of electricity."
+},
+"latency_ms": 2279
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2dc1f4f727840e29a7cb2b5e0ab5421116428cbd627561ae5fa15abc0f088367": {
+"id": "h22",
+"verdict": "supported",
+"evidence": "The Padma joins the Jamuna near Goalundo.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Padma joins the Jamuna near Goalundo."
+},
+"latency_ms": 2480
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|038ff2557278f0c0eebcb78ae280797cd6b8efb21bf5bdc3fddb6ba19de08cb9": {
+"id": "h24",
+"verdict": "supported",
+"evidence": "Glass does not conduct electricity.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 79,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Glass does not conduct electricity."
+},
+"latency_ms": 2093
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ceb24af3846ee8b1799e067df5f82609313665d8ae5aae29cbdc8f5e41146870": {
+"id": "h25",
+"verdict": "contradicted",
+"evidence": "Glass does not conduct electricity.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 296,
+"output_tokens": 78,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Glass does not conduct electricity."
+},
+"latency_ms": 1853
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3a8221704ed18566870e32cf64594289f4377fa28bbcd2dddf8e5be017e011ca": {
+"id": "h26",
+"verdict": "contradicted",
+"evidence": "Seeds germinate when they get water, air and warmth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 99,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Seeds germinate when they get water, air and warmth."
+},
+"latency_ms": 2185
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|62a7aa56da66242897a0aaed48dc956739931c6cac6e004c8fc285b1c236f2ac": {
+"id": "h27",
+"verdict": "contradicted",
+"evidence": "Many birds migrate south in winter.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 185,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Many birds migrate south in winter."
+},
+"latency_ms": 3512
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f8aa9bc3ece9d866e95b696d044f6bc0190472b1eff8e470372e2f5ff6815511": {
+"id": "h28",
+"verdict": "supported",
+"evidence": "The elephant is heavier than the horse.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The elephant is heavier than the horse."
+},
+"latency_ms": 2269
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2a158eb067d73dec0f8f2be65d1402987385d0c8156f1674a510257809587cc7": {
+"id": "b01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 133,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2632
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|beee61979226566d636c36d3dedf942528fcfa3c7d7f0d02b70813654caa04a0": {
+"id": "b02",
+"verdict": "contradicted",
+"evidence": "কাঁচ বিদ্যুৎ পরিবহন করে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 123,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "কাঁচ বিদ্যুৎ পরিবহন করে না।"
+},
+"latency_ms": 3705
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|dedfb13f4a5930ba7cecd42316c7ed561ac28d4b17fcdf8e94f0fa0872b2cc73": {
+"id": "b03",
+"verdict": "contradicted",
+"evidence": "একটি সপ্তাহে সাত দিন থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "একটি সপ্তাহে সাত দিন থাকে।"
+},
+"latency_ms": 3649
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2c8b4c6115443231eaaf65f5f5c85d6a956abe7044d22233347c9e9017dae082": {
+"id": "b04",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 142,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2743
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|90191ef765f3326857684d6c70dd31faba0e394c704a1571667150bf24624ef4": {
+"id": "b05",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3074
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3b28877ddff5a2f60637dd32957b34ab9355c418403a47a1859cb42756682fcc": {
+"id": "b06",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 99,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2547
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|659b188c108e8e7e3f7477f7a93f0d90f7e8b684e198ea42e9332bf5eb7deb81": {
+"id": "b07",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2526
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|29503723c51407ca5c2596c2a95f5c4d37c541c96cce2e1ef067acfed91a1e20": {
+"id": "b08",
+"verdict": "contradicted",
+"evidence": "বাতাসের চেয়ে পানিতে শব্দ দ্রুত চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "বাতাসের চেয়ে পানিতে শব্দ দ্রুত চলে।"
+},
+"latency_ms": 3068
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|030d8089c2f976b23952f96f814717cd7cafc6d68a897f06a5640f9e4f79007e": {
+"id": "b09",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 101,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2601
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|356d8ab199d9830b1214bbd96fbb7d49abc9d6ecef9a315509861b2c3d9f5d1a": {
+"id": "b10",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 120,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2574
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|913b9b6e4ddfcbe308f9fd71ee7e6b2d8da0c0cefd2680a0f51ee2fb5aa50983": {
+"id": "b11",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2033
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|06c4bc58f8f9e700438e46fcc9489b8dcad8a96d512f8848ea61b6fa83ae7d75": {
+"id": "b12",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2397
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9a09eb8ac62bbfede0e38a23461ccabd5e0bffd754939a2bb51440a32fbd1a18": {
+"id": "b13",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 93,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2469
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|85adccb5a79c49b7bec09f70f2258c875c12d180af0667902844d06e4c3d207a": {
+"id": "b14",
+"verdict": "supported",
+"evidence": "সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 333,
+"output_tokens": 157,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"
+},
+"latency_ms": 2963
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|11c9653d561d91ed9de1bf9b52b28f72ff251b38f25ec7340a2af7522d56e1d3": {
+"id": "b15",
+"verdict": "supported",
+"evidence": "ফুসফুস শরীর থেকে কার্বন ডাই-অক্সাইড বের করে দেয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 331,
+"output_tokens": 132,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ফুসফুস শরীর থেকে কার্বন ডাই-অক্সাইড বের করে দেয়।"
+},
+"latency_ms": 2174
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b00cad6a540ccde921c83eea1ab3f77c10bd78114815057211a5d081d9adbecd": {
+"id": "b16",
+"verdict": "supported",
+"evidence": "তামা বিদ্যুতের ভালো পরিবাহী।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 175,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "তামা বিদ্যুতের ভালো পরিবাহী।"
+},
+"latency_ms": 2943
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|81680b2d66e32dd68603f2ac61cced11e91b281899b31c940d19e31e80a5e3df": {
+"id": "b17",
+"verdict": "supported",
+"evidence": "কাঁচ বিদ্যুৎ পরিবহন করে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "কাঁচ বিদ্যুৎ পরিবহন করে না।"
+},
+"latency_ms": 2022
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a0364a5a3ae18e8e7146b09deaadae9b73df6660f59e637adb65c1f3096f6b3f": {
+"id": "b18",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 102,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1749
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e02cf0b1c2eed8c6891ef24ea0f2897b325af5ce34a463fdfc1867de423e2318": {
+"id": "m01",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 100,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1573
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|412c857af6852749335eb40293f3d1f2577532e66e7e8e8f9cd635ef5053d977": {
+"id": "m02",
+"verdict": "supported",
+"evidence": "Pani 100 degree celsius e phote.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Pani 100 degree celsius e phote."
+},
+"latency_ms": 1894
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|313b3ba8ab2c1b9995fc885f53f4d2a7b8fbee1dc9f8b89192c328500685ac7c": {
+"id": "m03",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 114,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1831
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|70c1fd147c661a29f85e05ff6d6c7d0d8ea97450c2e384303269f393c001a253": {
+"id": "x001",
+"verdict": "supported",
+"evidence": "A magnet attracts iron and nickel but does not attract copper.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A magnet attracts iron and nickel but does not attract copper."
+},
+"latency_ms": 1646
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b8bb653c1c35a4d4346e14e20eeae428c308ac84afab7a34b11f38c2581e62b8": {
+"id": "x002",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1628
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d7150164eb5ae95cf74f42902ad0f6e11a1e49ac0f41583669059b6a94de0aca": {
+"id": "x003",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1399
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f2e4b53092df1e9c2fc2472e26d67cc9b513b9d906479bdd8ef683fe25763b12": {
+"id": "x004",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1751
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5ebe9425f62713383213859f96db4b4c3394d196a81a66419338759c06e8a2f5": {
+"id": "x005",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1630
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1520d23875c3722e41a39516e7cb8d39e83efbd536c896f48b870a2ec49b9a3a": {
+"id": "x006",
+"verdict": "supported",
+"evidence": "The human heart has four chambers: two atria and two ventricles.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 103,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The human heart has four chambers: two atria and two ventricles."
+},
+"latency_ms": 1501
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ecf480057291182224e4fc7f41bb36c492d45f65f8a450db7ae24d295788f6bc": {
+"id": "x007",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1270
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|33bc7df940b469e205b194b74c176618190bfcbebf30dd0a250eeb78fde5528d": {
+"id": "x008",
+"verdict": "supported",
+"evidence": "The human heart has four chambers: two atria and two ventricles.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 96,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The human heart has four chambers: two atria and two ventricles."
+},
+"latency_ms": 1731
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0cb6fa4d81fc465519a56e6c6a611a770ec4b0ecfe36a00b56ccfd0d430d3861": {
+"id": "x009",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 93,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1420
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5d96408fdab7ee9d3902870bb2e43df6c743db6fe879bdd93b625bef54749ac7": {
+"id": "x010",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 72,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1669
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|767b5e7e8fe6b19d8c9c19268d6c4eb2bae7bff69eb79bf3af8a0ad0d3ee8220": {
+"id": "x011",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1547
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9856f0f73a2d0407c965eda0a95956e209579ab0b51d8b9bbdb73a8e15802077": {
+"id": "x012",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1491
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a49164db5cadab4a6d77cba0f42efa0d0349ed9554e90628dccbafc5315f79f7": {
+"id": "x013",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 78,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1452
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a1523a28ec4efbada9e096af83f7938b76d67d16a6e5e94092b92575a7759a29": {
+"id": "x014",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 309,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 3206
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|641f482deb0672a8d99e1f322c3fef51181d952e3b9d80f5da53a031238f5c7e": {
+"id": "x015",
+"verdict": "supported",
+"evidence": "Water boils at 100 degrees Celsius at sea level.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 73,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Water boils at 100 degrees Celsius at sea level."
+},
+"latency_ms": 2295
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8163ca077081984bea2cc3087160c568294c236fe6ca0f337b92a62e93281757": {
+"id": "x016",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1789
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7109b190aca74cc05151cbfa7e5b095b4fd97262df0abd0e8e64e34a5e88832f": {
+"id": "x017",
+"verdict": "contradicted",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War."
+},
+"latency_ms": 1969
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|86b054422087c056af1ceaaec0daa77841faca33cb144a452582b1e0159e9ead": {
+"id": "x018",
+"verdict": "contradicted",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 105,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War."
+},
+"latency_ms": 2060
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c4202ff53e987e618d8d1ba3fad6416c8297306914b49546ea4648195eaf29b0": {
+"id": "x019",
+"verdict": "supported",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 108,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Bangladesh became independent in 1971 after the Liberation War."
+},
+"latency_ms": 2889
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|47e1e6db2881b12ffde5870753d19070e66255f5fb8c755048ed34b64eeeb80f": {
+"id": "x020",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 82,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2145
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5520a78f134b189a201ffb60ffbd7203e84fd21b5f4fc712e7fc5326ebbc66fc": {
+"id": "x021",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2067
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3edda6a7fa94458dc421f126b30eb52d794ef23adbbd1003d71b83b59d1e20af": {
+"id": "x023",
+"verdict": "supported",
+"evidence": "Sound travels faster in water than in air.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 107,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Sound travels faster in water than in air."
+},
+"latency_ms": 2608
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4736d0ca788177a2070951ce614bc0d3ee667c328665f1c1c2b16bd8c784a175": {
+"id": "x024",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2540
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|dd85b1e4025297ed481d839b77f6fe82cb78e8b94e9ee9bd46b3edac35c8df15": {
+"id": "x025",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3341
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4e9ba581076f166abee7eab317cd721bd880a700eaf3d5d354a977ab8eaac9c9": {
+"id": "x026",
+"verdict": "supported",
+"evidence": "When ice is heated, it melts and becomes liquid water.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 95,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "When ice is heated, it melts and becomes liquid water."
+},
+"latency_ms": 2562
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3093a504cfa6087a1fbdd85250328f4831ffdcdb82a1747429e2051fcc67b980": {
+"id": "x027",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3549
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f75e011c8804cd4e292dca4b4cafd64aab05ad8e749c4eefc664f32319595f8f": {
+"id": "x028",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2268
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|aabf1fa7942caa086bba10a19f7753c2198a8991c3afe6d41033b622bb22fd07": {
+"id": "x029",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3810
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c07840576b8db2a0ee054c1d7df464c71624ed2e9363dd767329c4775952e64e": {
+"id": "x030",
+"verdict": "supported",
+"evidence": "Deforestation causes soil erosion and loss of habitat.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Deforestation causes soil erosion and loss of habitat."
+},
+"latency_ms": 2237
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|853a5d87183582ce0e683177048cee9772f5c29ee5cc49e78766092c4d43a208": {
+"id": "x031",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 82,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2153
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c7a4490433c5e81e80ba0aa06189bbb719a6159ee37b4715f7c4ced94b9c7eb6": {
+"id": "x032",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 69,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1598
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|147a5ca1e6716a4eff01d78039f64e8b86444133b53ee6250811dc03bf4c155e": {
+"id": "x033",
+"verdict": "supported",
+"evidence": "Deforestation causes soil erosion and loss of habitat.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Deforestation causes soil erosion and loss of habitat."
+},
+"latency_ms": 2544
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bce1c65ca21e6377bddf59405657f5747e8d7b72a63feaaba0a166aa83904430": {
+"id": "x034",
+"verdict": "contradicted",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 98,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis."
+},
+"latency_ms": 2473
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fbcfe2f3e31b8d47360337b318166503f1762e36096af5319beb2373971f8963": {
+"id": "x035",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 115,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2233
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|943e499eadbe622206c5eaeeac4fbfee54080e7bb6c594272d8ae2cef8b6a94b": {
+"id": "x036",
+"verdict": "supported",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 100,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis."
+},
+"latency_ms": 2075
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|98f9dee7128074bfc6980be25fdaeaf5284443481e69abe1090a03047f635afb": {
+"id": "x037",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 103,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1827
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6f7ae358547175cbe7fa4aba9e19154acd15c7f6c43f8855f391aa13c530009d": {
+"id": "x038",
+"verdict": "supported",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 71,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "If a plant gets no sunlight, it cannot make food by photosynthesis."
+},
+"latency_ms": 1593
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5232fdd00cb1c40901d8d18d944a40e3bec1c8489dbb6a329be7ee4e2ad517f6": {
+"id": "x039",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1517
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|59baa192d9b11c9688e5fa80a038baed03351c8bbbb7e3c1f172336b7491b530": {
+"id": "x040",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 298,
+"output_tokens": 75,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1662
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3320560b7b824f090d002aae1915dd3f92ff61ab28b878cc81e641b63ccb7647": {
+"id": "x041",
+"verdict": "supported",
+"evidence": "Most insects have six legs.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 300,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Most insects have six legs."
+},
+"latency_ms": 1567
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|019a44c6ce3fd68c6309f08b509a3e07ff9c53d3e4b9eaeacb5b3bede78bc98b": {
+"id": "x042",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 297,
+"output_tokens": 90,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1559
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|dba015ce93e0a1460ca5d56aed0e02590396722b6d45c7409fba558a92062e9e": {
+"id": "x043",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1624
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b4a76ad8ae77589673729484e566bba17211d10a1d94398d8c96cb4ff18f85c2": {
+"id": "x044",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1774
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5c77fa4344ae9434be5688522f14c1665d25c0e068fa4695b6894c77329001c1": {
+"id": "x045",
+"verdict": "supported",
+"evidence": "Copper is a good conductor of electricity, while rubber is a poor conductor.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 105,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Copper is a good conductor of electricity, while rubber is a poor conductor."
+},
+"latency_ms": 1809
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0de7930496f39d84287b08b9a340abdd8c23d693b90e72fecb708dee43b4edfd": {
+"id": "x046",
+"verdict": "supported",
+"evidence": "Copper is a good conductor of electricity, while rubber is a poor conductor.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Copper is a good conductor of electricity, while rubber is a poor conductor."
+},
+"latency_ms": 1747
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6d469e24e1c7339814ae08b60791ef267ddd54183d10a9a8f1371c2522c31027": {
+"id": "x047",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 102,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1780
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5182539a2d0e87ca294acc633e85de3fc0ef8052f2d8853edbbc951299d9707c": {
+"id": "x048",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 93,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1502
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|dd6a8f0a226869a6bafbce2d0905577795245dcc264b0da3e4e1258220014a3f": {
+"id": "x049",
+"verdict": "contradicted",
+"evidence": "The Moon takes about 27 days to orbit the Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "The Moon takes about 27 days to orbit the Earth."
+},
+"latency_ms": 2037
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|28baa7235249e1f3742858f8aaa22def10e4a015ac75dc0bfe5f12f610e968cb": {
+"id": "x050",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 79,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1362
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|010f4b4435e56955a6da81f9c59ade17fb4af8a6860e337a92ec42f3f4b5d5a0": {
+"id": "x051",
+"verdict": "supported",
+"evidence": "The Moon takes about 27 days to orbit the Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 98,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Moon takes about 27 days to orbit the Earth."
+},
+"latency_ms": 1974
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6ba4f39df119be7438a6c3d48d6f3c016cc98c8bdc63197dd4a8c1b618e52a81": {
+"id": "x052",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 122,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1598
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bce769987c743a7470a4caaee348ce92eb7796fd779cd6aee871e2032b7068e2": {
+"id": "x053",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1603
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|16c746265471fe043ace73ea2c08ec762427f0663827765e70f6cc65eec25456": {
+"id": "x054",
+"verdict": "supported",
+"evidence": "Half of 10 is 5, and a quarter of 20 is 5.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 118,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Half of 10 is 5, and a quarter of 20 is 5."
+},
+"latency_ms": 1867
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|301c2e844b2795dd5a34283badcb490d7a995395624dd95d01c8429d4828ad16": {
+"id": "x055",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 75,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1445
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e4711671bdc1eb3f121850b43bce59d9dd30eb06ae279c9ad0a5d4a9b67ba4e0": {
+"id": "x056",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 90,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1573
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a6203d6e22a0b56f5ade560e28a09508485ed7541c9845161d35de0e40cfe839": {
+"id": "x057",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 133,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1815
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a0c62f6245a1ed72436554fa3e21a65b24ceac1e62a19987ddca1bddd6b40539": {
+"id": "x058",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 79,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2164
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7bd7c15203c38a6b6cd07de4c1f6b8bc96ec85603eeafc56ea1bd38c19202a35": {
+"id": "x059",
+"verdict": "supported",
+"evidence": "The Padma River flows into the Bay of Bengal after joining the Meghna.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 108,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Padma River flows into the Bay of Bengal after joining the Meghna."
+},
+"latency_ms": 1769
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9d3b7d6902e3cf10571d69fdedada0dd7f22378fbd214d672a0ee0910a91f915": {
+"id": "x060",
+"verdict": "contradicted",
+"evidence": "Plants absorb carbon dioxide and release oxygen during the day.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 101,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Plants absorb carbon dioxide and release oxygen during the day."
+},
+"latency_ms": 1804
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|971a086c6048793012cb7868c6d21743b39d3e15a0f9efdf9d80119cf83bf68e": {
+"id": "x061",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1655
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|12337693a74baf9dc63c6aab172dcc991b7ad133a3b950e3ec5b4396d39d8564": {
+"id": "x062",
+"verdict": "supported",
+"evidence": "Plants absorb carbon dioxide and release oxygen during the day.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 105,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Plants absorb carbon dioxide and release oxygen during the day."
+},
+"latency_ms": 1910
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|714b23f3da6d0fc6dc31007d348a4eface19d6e51b4bf3cc774d78d93866b538": {
+"id": "x063",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 315,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 4349
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|80fb1aeb8bc9ee0730503aa2346ffe6014383ace968013edb1006e793091812b": {
+"id": "x064",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 315,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 3467
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fd5700cd61087cc8ec0be2db5d33892278e4b20c2e71a5f15f8970c356917855": {
+"id": "x065",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 127,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2412
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a0b8afbaa3e662a0d01201baec94d1b6ed1145ff16e4150daf9e4577a597f392": {
+"id": "x066",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 90,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1902
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8bffb5b6202f1fec122c94f0a1dd43ba61006b78c1f928c24c544d4142ec50e8": {
+"id": "x067",
+"verdict": "supported",
+"evidence": "Salt dissolves in water but sand does not.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Salt dissolves in water but sand does not."
+},
+"latency_ms": 2384
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6631981ecb3bbc17bc68d0a036194836ac980209d51a6abecf8a9103f9ab3b17": {
+"id": "x068",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 303,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 6112
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|466e116167a7ebbcd5fd338f7f532bbfb32c5c989df62cdd6fc9ebe850154209": {
+"id": "x069",
+"verdict": "supported",
+"evidence": "Salt dissolves in water but sand does not.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 90,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Salt dissolves in water but sand does not."
+},
+"latency_ms": 2302
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5745dd84b73fdf39bc6264f7e9386bc04da11e7de534ce3d328b352cdefc77ed": {
+"id": "x070",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 88,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2072
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|aabd97547d29eee1e075c22bf4a12d72cbbf9c9768a762cdf462d6e138f248d9": {
+"id": "x071",
+"verdict": "supported",
+"evidence": "Rubber is not a good conductor of electricity.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 94,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Rubber is not a good conductor of electricity."
+},
+"latency_ms": 2258
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7150090cf0a296cfc983c75da530e7c83ab105eb0d11eed269d7cb38f7c5f1b2": {
+"id": "x072",
+"verdict": "supported",
+"evidence": "The Sundarbans covers about 10,000 square kilometres.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 101,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Sundarbans covers about 10,000 square kilometres."
+},
+"latency_ms": 2516
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|66f39f8747f4362b09fb67956dabebabfa23f61d0fc8a22a8ba3f1dc30af79a8": {
+"id": "x073",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 88,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2760
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6968a452d949698281ab909240f54240321824301aaede59102c6fac85042a51": {
+"id": "x074",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 97,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2109
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|27ba693795c76d4f0c1cb1cbc1c458a9634c5cf9ec8eeb32f07e419cb82a8917": {
+"id": "x075",
+"verdict": "supported",
+"evidence": "About 70 percent of the Earth's surface is covered by water.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 128,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "About 70 percent of the Earth's surface is covered by water."
+},
+"latency_ms": 2548
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3b688fab783277b63147a00c4526f6056b454de60be4fc5a8c9c11bd3f39cc1f": {
+"id": "x076",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2435
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|650d3432f5f3a6ee643b2f9b74def456e4e4f691d73df583bfe6df1bfc617015": {
+"id": "x077",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1628
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e7c24183f6da1578ccfc47d20b2dcf634b4f74271550bd1d6b4454933a93437f": {
+"id": "x078",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1866
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fefb802e055832b03ad11216eef6cecc8c0bb9ffa5c47b44a555f08f7983d255": {
+"id": "x079",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1789
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4a17c9ca6d9ba4c227b0ab00ad7c4aaea7465a122789f819388b5161feca8bb7": {
+"id": "x080",
+"verdict": "supported",
+"evidence": "Tadpoles grow legs before they lose their tails.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 109,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Tadpoles grow legs before they lose their tails."
+},
+"latency_ms": 2261
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|45375f75550e59c6c185f3600e5f1e3e0deecb795854065f5a30bea5e561587d": {
+"id": "x081",
+"verdict": "contradicted",
+"evidence": "A seed germinates when it has water, air and warmth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 93,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "A seed germinates when it has water, air and warmth."
+},
+"latency_ms": 1806
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d424bd77692672fd4154d8d8fbcb1f7013638fcca3d255af605bad717f2fcbb5": {
+"id": "x082",
+"verdict": "contradicted",
+"evidence": "A seed germinates when it has water, air and warmth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 305,
+"output_tokens": 118,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "A seed germinates when it has water, air and warmth."
+},
+"latency_ms": 2244
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|04c10469215de970ec23fa42dc0e8af9c51b0db4331f32270422ee769c69eb37": {
+"id": "x083",
+"verdict": "supported",
+"evidence": "A seed germinates when it has water, air and warmth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A seed germinates when it has water, air and warmth."
+},
+"latency_ms": 1831
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|15d894418ae7a1a27720ed8bd185311010402cbeff36f8b984fc955d616e3492": {
+"id": "x084",
+"verdict": "supported",
+"evidence": "চুম্বক লোহাকে আকর্ষণ করে কিন্তু তামাকে আকর্ষণ করে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 135,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "চুম্বক লোহাকে আকর্ষণ করে কিন্তু তামাকে আকর্ষণ করে না।"
+},
+"latency_ms": 2393
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9b832c7e5c7431d87b0665bd5837590f401cb8720a56b6e66b6f88583a34e708": {
+"id": "x085",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 117,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2002
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|91da2f76cc86b34b33efa58602209cc79c583b5a4b83177c71d7b4048a6c049c": {
+"id": "x086",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 139,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2073
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e3d01dd9304a817af9dae372794028470ec8fe3504040a4b53f14e1ed9423d10": {
+"id": "x087",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 120,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1957
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|31b1aad5d0cd2052eeef9651ea714e91952ca5db89ef88b304fb611e8cfea632": {
+"id": "x088",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 97,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1900
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|839458b5665856ae70a81c6804cc45ab6552055d6a204cf18cbe66da45250623": {
+"id": "x089",
+"verdict": "supported",
+"evidence": "মানুষের হৃৎপিণ্ডে চারটি প্রকোষ্ঠ আছে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 100,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "মানুষের হৃৎপিণ্ডে চারটি প্রকোষ্ঠ আছে।"
+},
+"latency_ms": 2193
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c37eb49202bb3de5ad531147f80ede72a609a2f4ff94d9831b3f7dabc35576a6": {
+"id": "x090",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 109,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1754
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9c8247b50f04ec125be8ba0294a79e8bd9f595ee54a69269a3a1df8984757c1c": {
+"id": "x091",
+"verdict": "contradicted",
+"evidence": "সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 99,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "সমুদ্রপৃষ্ঠে পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"
+},
+"latency_ms": 1763
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8153d467ad9d169252a4aabefcb4023ead789db0a4bfe6eeac6ec1df8e1e5463": {
+"id": "x092",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 331,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 3289
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ded0cfd1fb7159a85fcb2188783deb033c2c6ee5498620d838a07ea4f4b80a5e": {
+"id": "x093",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 332,
+"output_tokens": 104,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2352
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f821f106954b4d29d9867a0246908b39a9274601c399717732f98d41560c1644": {
+"id": "x094",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2294
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|39bd27245f1d5a9bd89ffeeb138cc79278f062b44f6eff3ecc470c73a2ff438d": {
+"id": "x095",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 121,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2892
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bf550d11bfa5396798edac74708ac58686b0e731ce50981ad9e099576dd43f7c": {
+"id": "x096",
+"verdict": "supported",
+"evidence": "১৯৭১ সালে মুক্তিযুদ্ধের পর বাংলাদেশ স্বাধীন হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 119,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "১৯৭১ সালে মুক্তিযুদ্ধের পর বাংলাদেশ স্বাধীন হয়।"
+},
+"latency_ms": 1859
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|18fe71e9ff1a69080018beca791287c68eadfc76f6ea87fd25016e9dc3192e31": {
+"id": "x097",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 130,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1713
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7672d4b345f6ac915889346002eb6d7c134e9e75d21da36db0690a0ec8578dda": {
+"id": "x098",
+"verdict": "contradicted",
+"evidence": "শব্দ বাতাসের চেয়ে পানিতে দ্রুত চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 129,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "শব্দ বাতাসের চেয়ে পানিতে দ্রুত চলে।"
+},
+"latency_ms": 2578
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c00d98fe0867511b951ebb619a191d763d062f53d4771621673bee726ac593f3": {
+"id": "x099",
+"verdict": "supported",
+"evidence": "শব্দ বাতাসের চেয়ে পানিতে দ্রুত চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 192,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "শব্দ বাতাসের চেয়ে পানিতে দ্রুত চলে।"
+},
+"latency_ms": 2547
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|556dc32630ba713bfd7a26b91b0c51d6374abab507e0eebc698a6475fa4284c5": {
+"id": "x100",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 131,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1909
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1680bbf52780c558a529639aa1d36b5df0f97d3cc7f41b686fe8995809ef0589": {
+"id": "x101",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 120,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2673
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fc6b896862aa22c61a401eeb10b714bff730d8c26f1635e69fb3d85e55bce343": {
+"id": "x102",
+"verdict": "contradicted",
+"evidence": "সূর্যের আলো না পেলে উদ্ভিদ খাদ্য তৈরি করতে পারে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 141,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "সূর্যের আলো না পেলে উদ্ভিদ খাদ্য তৈরি করতে পারে না।"
+},
+"latency_ms": 2368
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4bfd8c5420f75ac0718d0e52f33e91cc8c428d677762734183e235758a671ceb": {
+"id": "x103",
+"verdict": "supported",
+"evidence": "সূর্যের আলো না পেলে উদ্ভিদ খাদ্য তৈরি করতে পারে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 123,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "সূর্যের আলো না পেলে উদ্ভিদ খাদ্য তৈরি করতে পারে না।"
+},
+"latency_ms": 2082
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|3aaa2fe6f6f3aea35edf22172c58c87d0d151bba149ccf75de733061a39bd115": {
+"id": "x104",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2190
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c1105b04517c81b8db2688db5a81352bd96dfd3296f9c776700f4537629065ff": {
+"id": "x105",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1770
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|00a42a107c2c775fdc75a7fd23db82e666822e3ad04e0b91999c78cdffe596dc": {
+"id": "x107",
+"verdict": "contradicted",
+"evidence": "তামা বিদ্যুৎ সুপরিবাহী, কিন্তু রাবার বিদ্যুৎ কুপরিবাহী।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 183,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "তামা বিদ্যুৎ সুপরিবাহী, কিন্তু রাবার বিদ্যুৎ কুপরিবাহী।"
+},
+"latency_ms": 3118
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8672f8f0b031028316486c7550854ddf7dfa811f5e2bafabd735e0b039d7f84d": {
+"id": "x108",
+"verdict": "supported",
+"evidence": "তামা বিদ্যুৎ সুপরিবাহী, কিন্তু রাবার বিদ্যুৎ কুপরিবাহী।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 142,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "তামা বিদ্যুৎ সুপরিবাহী, কিন্তু রাবার বিদ্যুৎ কুপরিবাহী।"
+},
+"latency_ms": 4199
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ce4f3a7ff63320b8d3738f60ffdcfb4d7ff38aa2d141c3840085de9a29afec9a": {
+"id": "x109",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 143,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3732
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bd2545ddf02e72e72c1e0136f91d2bb780601faf8c03cfa40dab2f3e76d0f73e": {
+"id": "x110",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 325,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 4087
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|df835b135ae99a884ada3bd04b2387ded4e01d6474b861f4efa60595f5d7d494": {
+"id": "x111",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 328,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2166
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|09e10297cc5fdbf6e8f313923265b2df0c101c8978c53975f9197e910e8ddfea": {
+"id": "x112",
+"verdict": "contradicted",
+"evidence": "চাঁদ প্রায় ২৭ দিনে পৃথিবীকে একবার প্রদক্ষিণ করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 130,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "চাঁদ প্রায় ২৭ দিনে পৃথিবীকে একবার প্রদক্ষিণ করে।"
+},
+"latency_ms": 3196
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|66ce7df301c71b753540d40ea2e86efa8ec6cdccc52ad5ae775ab24ea05df886": {
+"id": "x113",
+"verdict": "supported",
+"evidence": "চাঁদ প্রায় ২৭ দিনে পৃথিবীকে একবার প্রদক্ষিণ করে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "চাঁদ প্রায় ২৭ দিনে পৃথিবীকে একবার প্রদক্ষিণ করে।"
+},
+"latency_ms": 3717
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0b0b293f1724cf2edbfd4378081928c74fdc07f00149d68daa1a47e2cafa445d": {
+"id": "x114",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 169,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3537
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1896ededc2bb1bb9696da575f53583aa63c3fbe852f0850fb5c1328aa94f89fc": {
+"id": "x115",
+"verdict": "supported",
+"evidence": "লবণ পানিতে দ্রবীভূত হয়, কিন্তু বালি হয় না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 196,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "লবণ পানিতে দ্রবীভূত হয়, কিন্তু বালি হয় না।"
+},
+"latency_ms": 3369
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5d3f3a790cd3f22e86265b6f7ec107ff55d451095a45c124c9d3f87b9572043c": {
+"id": "x116",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 142,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2370
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|416ff137e837aa445e4ded37eb7fdda8a3270afbeaa58f00b8e29fd4f2e333b5": {
+"id": "x117",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 135,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2496
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|16bd6e1285a79e1b83e0c8219a198f920221d51f92dda6515a1aaae4a4ac0cb5": {
+"id": "x118",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 180,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3161
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|92a4b9cf63ec26381a0f5afc1140c2de57c0aa2d31a290bdee8d709293932764": {
+"id": "x119",
+"verdict": "supported",
+"evidence": "chumbok loha ke akorshon kore kintu tama ke akorshon kore na.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 140,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "chumbok loha ke akorshon kore kintu tama ke akorshon kore na."
+},
+"latency_ms": 2530
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0a2b314569b0edd7d5780c3789df153c39c49870cc8e42d181fd471d0560d1a4": {
+"id": "x120",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2281
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|aa269ebb50ab1b251824b1a182644f6022612cfe89710f42d8acba2142ec2f48": {
+"id": "x121",
+"verdict": "contradicted",
+"evidence": "shobdo batash er cheye panite druto chole.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 174,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "shobdo batash er cheye panite druto chole."
+},
+"latency_ms": 2829
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2a4d40640a86c095e2f987c7daedce586d90fe174f90051494d462c22e7065fd": {
+"id": "x122",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 311,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 2753
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ba17e7d32070de72b6ea488c73a09eab894ac3f0320901da039f3529ac2988e2": {
+"id": "x123",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 128,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1806
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1c9343245c2424a5dea13f23df964cbc8fdb2fabc614c2c88dcd0b5f46259bd1": {
+"id": "x124",
+"verdict": "supported",
+"evidence": "manusher hritpinde charti prokoshtho ache.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "manusher hritpinde charti prokoshtho ache."
+},
+"latency_ms": 1986
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|356050e6cc2603b299d6fa5c7e14ea80cd6fc28a2039afd2fb865ea0903ff240": {
+"id": "x125",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1587
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|cfa1392f003b82e6e833c07485cad62ec579734147d36d031ce3d6681befe4a8": {
+"id": "x126",
+"verdict": "supported",
+"evidence": "1971 sale bangladesh shadhin hoy.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "1971 sale bangladesh shadhin hoy."
+},
+"latency_ms": 1986
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|74b286cd581373f5b9081ab1b7d0f0ea40305d6f6092a74b402fae170e4f6e0c": {
+"id": "u001",
+"verdict": "supported",
+"evidence": "An adult human skeleton has 206 bones.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 69,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "An adult human skeleton has 206 bones."
+},
+"latency_ms": 1371
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1e3a86114a8f8ae3a4611f0bf53a9924fde73bcf9747b53cc71641a7a44cae63": {
+"id": "u002",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1548
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f3affc5185196f7c7b323646d2ea927411d152ffd6b722827006e0ed2099efa0": {
+"id": "u003",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 71,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1428
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|89a151dee470d794341f93c2cda7b4807ae97d1b93e0b9d96b1e32b5cb7cf94c": {
+"id": "u004",
+"verdict": "supported",
+"evidence": "An adult human skeleton has 206 bones.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 91,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "An adult human skeleton has 206 bones."
+},
+"latency_ms": 1332
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|59bc127b73f0c6021e2105247561fc95dac3865c24c7d72df2bed1a5425ee1d8": {
+"id": "u005",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 91,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1550
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4b618450339c95801545674b1b0f53995bdcc0e5bd7f2dcb7f039b555d30201a": {
+"id": "u006",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 93,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2881
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bb9760d0207018804f338fee80b1afa955e596bd6fc0e36efe4738461db080cb": {
+"id": "u007",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1642
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a3ff2c0ae17aeb15e0d82d4d852f7bb7f5fdf2e391e35ffb6aa8980c2801d117": {
+"id": "u008",
+"verdict": "supported",
+"evidence": "Light travels at about 300,000 kilometres per second, which is much faster than sound.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 137,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Light travels at about 300,000 kilometres per second, which is much faster than sound."
+},
+"latency_ms": 1905
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bd63799ab8f38a740ec7838e4aa5192ca3e4941882a667609452b514758372fa": {
+"id": "u009",
+"verdict": "supported",
+"evidence": "Light travels at about 300,000 kilometres per second, which is much faster than sound.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Light travels at about 300,000 kilometres per second, which is much faster than sound."
+},
+"latency_ms": 1571
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|400de9f3dfb9d00a8716947195b9396fdca409273de12a9633e694a4e21f2dd5": {
+"id": "u010",
+"verdict": "supported",
+"evidence": "Dhaka is the capital of Bangladesh, and Chattogram is its main seaport.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 71,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Dhaka is the capital of Bangladesh, and Chattogram is its main seaport."
+},
+"latency_ms": 1487
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7caaa49c65c72461b7adca1e92040515bb90beb5dcd9d07f43422b89bc5f951a": {
+"id": "u011",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1531
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a6148bc9129a85edae62b0233168ca4dc011293a635622253acdc23c7ff53e45": {
+"id": "u012",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 102,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1434
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4efa4166f356ab476ac533273dcaa60854ecbf7123d592b4693b0fc66372c45f": {
+"id": "u013",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1639
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|044080d6ec5413f79a5c8c430e7e72dc541758ebb0068814460d249743d97cce": {
+"id": "u014",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 93,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1466
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ae7fd57a200f1f97401a0ac3b1a41375958d61604f92a48de583045da037138d": {
+"id": "u015",
+"verdict": "supported",
+"evidence": "The Language Movement took place in 1952, and Bangladesh won independence in 1971.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 142,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Language Movement took place in 1952, and Bangladesh won independence in 1971."
+},
+"latency_ms": 1945
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b49b57078d8070078dd305e8d2e9a5c0ee71621705ffa730fc9771b8a5a62716": {
+"id": "u016",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1401
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2c55e47614dcf124a142243122744d165e886bf2158e36f33185f8069596cbfd": {
+"id": "u017",
+"verdict": "supported",
+"evidence": "The Language Movement took place in 1952, and Bangladesh won independence in 1971.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 105,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Language Movement took place in 1952, and Bangladesh won independence in 1971."
+},
+"latency_ms": 1537
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|13a1412bc124d80a669d6c11f18269ce5bbc40835b86bf1a7a7658ec253d99d6": {
+"id": "u018",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 78,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1480
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fde82a43e053bc8679307b509e460bcf25a7e3620cd43fecfa9349adc1f8e072": {
+"id": "u019",
+"verdict": "supported",
+"evidence": "A lever is a simple machine that helps us lift heavy loads with less effort.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 112,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A lever is a simple machine that helps us lift heavy loads with less effort."
+},
+"latency_ms": 1937
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bf5aa85380dc8dd9c318c4a298e7c9865907066a826a261fd6e6d64c44291cd1": {
+"id": "u020",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 76,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1737
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f44c34ecf98166fbce167422a42f35eec4fedab77a18d9f8c514767660b42a52": {
+"id": "u021",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 168,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3617
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|40861dc0c38232374822d9e6333a459621bc846ebd8f3cc8f605018d6b3105a9": {
+"id": "u022",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 104,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2024
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|55f088575d0623aa18d9ae4e637d982459cc847350c2086a90937b5c3a3fd938": {
+"id": "u023",
+"verdict": "supported",
+"evidence": "Green plants are producers; deer are herbivores, and tigers are carnivores that eat deer.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 148,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Green plants are producers; deer are herbivores, and tigers are carnivores that eat deer."
+},
+"latency_ms": 3067
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|aed9c1ddc1e51d08726318214b2a1e42631975470058975b14e53f1106b82c2b": {
+"id": "u024",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3319
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0547f48b6cd47117222203be49b59d463b84e4e778b48ee6e005f19f2557c101": {
+"id": "u025",
+"verdict": "supported",
+"evidence": "Green plants are producers; deer are herbivores, and tigers are carnivores that eat deer.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 100,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Green plants are producers; deer are herbivores, and tigers are carnivores that eat deer."
+},
+"latency_ms": 2187
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|001245266d7ea98665fef61d8459a510a66eaf4943f0c0ea2835aae60a8f7419": {
+"id": "u026",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3011
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8be7324f271efa975c4a9599def0662ebd74f740791c950f38d5965abd197386": {
+"id": "u027",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2072
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ab2abb7b82c7c5e1ceebb90c5e422424213f3bc3aab6db25b2f93cc9520caa1e": {
+"id": "u028",
+"verdict": "supported",
+"evidence": "When an electric circuit is broken, current stops flowing and the bulb goes out.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 129,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "When an electric circuit is broken, current stops flowing and the bulb goes out."
+},
+"latency_ms": 3054
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|500c38e1becde6261c325c294d41b5e2e61e53eb16fde9f354fb0a6fd06ef613": {
+"id": "u029",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 127,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3151
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|da821c67c25f08fa53d56c177cfd42df47ae02738903fe1edbac0da5bead8b49": {
+"id": "u030",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2470
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fe32137aa5aeef0b8471b913edcd3b05ea19d85109b7d8d8482f4a3b8bc3a67a": {
+"id": "u031",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1942
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|baf31be8c4bed921378f4174736ac0fa41e1b134ad77743842d07cba7bbe2875": {
+"id": "u032",
+"verdict": "contradicted",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 104,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth."
+},
+"latency_ms": 2398
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|dc819dacda8aad33811e92083f1c81dec75a6af0a48ac6677bfdd8de48fa4213": {
+"id": "u033",
+"verdict": "supported",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 123,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth."
+},
+"latency_ms": 3226
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|be0570e35ce7bd44975d18f8c6b9f26dc829a7f21884fccf054814325793ab19": {
+"id": "u034",
+"verdict": "supported",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 141,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth."
+},
+"latency_ms": 2632
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|20416435131f10eea87bbe4b695d7c6121c9b504cac337a3d9501269297ff8cd": {
+"id": "u035",
+"verdict": "contradicted",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 84,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Mount Everest is 8,849 metres high, making it the highest mountain on Earth."
+},
+"latency_ms": 1979
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c58169373444053a250fe55ab5579cd6720f188fefdb1c259331f8307620697c": {
+"id": "u036",
+"verdict": "contradicted",
+"evidence": "Cox's Bazar has a sandy beach about 120 kilometres long.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "Cox's Bazar has a sandy beach about 120 kilometres long."
+},
+"latency_ms": 1669
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5db281821145fc30ada2c56b2816135fb8aab29d4f1b448f3fc733a9be0800e6": {
+"id": "u037",
+"verdict": "supported",
+"evidence": "Cox's Bazar has a sandy beach about 120 kilometres long.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 104,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Cox's Bazar has a sandy beach about 120 kilometres long."
+},
+"latency_ms": 2679
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|56550d7617c039d0cf1f594243d9fa0f6a92e63cdcd040f086de358d36de8554": {
+"id": "u038",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2268
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ecf4130776a1b76c802fa1316764f6319abe4c1b28d5485cbb6f2ca46dd0c6b7": {
+"id": "u039",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1763
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1b68b9df4ed91b35b9d83c03f4b49823e7d754c5586ead3dd3d00ce6fb99c2c8": {
+"id": "u040",
+"verdict": "supported",
+"evidence": "Vaccines train the immune system to recognise germs; they do not cure an infection that has already started.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 121,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Vaccines train the immune system to recognise germs; they do not cure an infection that has already started."
+},
+"latency_ms": 2047
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1b779b551e4487d6b69a66d98076e2d1dc92114b1455af0d7191b2625d98548c": {
+"id": "u041",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 316,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2244
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9b22a2a6e94fce08e0b76314b9d64232486bfea86f4466fea51b6e48d3e1c951": {
+"id": "u042",
+"verdict": "supported",
+"evidence": "Vaccines train the immune system to recognise germs; they do not cure an infection that has already started.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 124,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Vaccines train the immune system to recognise germs; they do not cure an infection that has already started."
+},
+"latency_ms": 2078
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f2586648f8aa661b71af548681854a7f834898207812dadce331d628c68aefa7": {
+"id": "u043",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 73,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1502
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b83f89ec8993cfa763feec7db040f8f0edf7fd97abfbff2159cbda9e6709dfa7": {
+"id": "u044",
+"verdict": "supported",
+"evidence": "Arteries carry blood away from the heart, while veins carry blood back to the heart.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 73,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Arteries carry blood away from the heart, while veins carry blood back to the heart."
+},
+"latency_ms": 1523
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|aaadbd39091ef4de2ebdddee2af455a1bef44d76f860bb9a53142d90107fb954": {
+"id": "u045",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 90,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1492
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|18cda259052e57188ea4545ab5c2d0a140f2e7d8d9fb1e524c72b82fcb51cc91": {
+"id": "u046",
+"verdict": "supported",
+"evidence": "Arteries carry blood away from the heart, while veins carry blood back to the heart.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 123,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Arteries carry blood away from the heart, while veins carry blood back to the heart."
+},
+"latency_ms": 1857
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ff0e83f71e55a25bc4e022a44562d109bfb3049987a6a2fd8c03a5a88880702b": {
+"id": "u047",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 326,
+"output_tokens": 86,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1594
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1697d7e570402f68c0d2d2795b79e79b56d254434746edb7d400842ae83aff60": {
+"id": "u048",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 98,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1600
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8fea852a17d84545623d50426847bc19e9784a008c98e6a5b54b11caab246ca6": {
+"id": "u049",
+"verdict": "supported",
+"evidence": "A rectangle 5 cm long and 3 cm wide has an area of 15 square centimetres.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 85,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A rectangle 5 cm long and 3 cm wide has an area of 15 square centimetres."
+},
+"latency_ms": 2351
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|823dc109d17e9099fcc7a39767bb97681256af348f96352b65bd6e8164475918": {
+"id": "u050",
+"verdict": "supported",
+"evidence": "The monsoon brings heavy rain from June to August.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 108,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The monsoon brings heavy rain from June to August."
+},
+"latency_ms": 2295
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|794c56294294ae13b200b5208929a8ac31171520491f01614df45112d9f0a450": {
+"id": "u051",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1842
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e78e67aab0a8b7531b7b6e188d612a1020721002a94524ec94e2a1df1934ab0c": {
+"id": "u052",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 83,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1539
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0e938928e7ebc555d1b4f60f742deeadf883db0f37d5ec25f0c575e4ba4ec9da": {
+"id": "u053",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 104,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1826
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|290734a5c13b0449bb96be852a3bf25f11e60ef95e9d957b703aa963afe621c7": {
+"id": "u054",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 324,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 2161
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ca9a95fd0bc9f6a84013455556236cca486bb4e24200a9e287c8cb29fb4c559b": {
+"id": "u055",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 95,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1619
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|9c8e8b06320933c40897e64f93590ee083c752e62a9b10b250cbe92f61343990": {
+"id": "u056",
+"verdict": "supported",
+"evidence": "Seven is a prime number because its only factors are 1 and itself, but nine is not prime.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 138,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Seven is a prime number because its only factors are 1 and itself, but nine is not prime."
+},
+"latency_ms": 2010
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|99e317fc64c56e40ec57aace4bbbc8a269d8fa96dc960ad0089c8798412375c3": {
+"id": "u057",
+"verdict": "supported",
+"evidence": "Seven is a prime number because its only factors are 1 and itself, but nine is not prime.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 108,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Seven is a prime number because its only factors are 1 and itself, but nine is not prime."
+},
+"latency_ms": 2036
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f46f1d86283432314a2e375d99f0e321a6403cb3a87bbfd8a5b5fbf2266bf0a8": {
+"id": "u058",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 92,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1636
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|bdde85df9b8c7697a216e427f067d5c293a9f6ccb6b9c1603cdf73fab33c4b33": {
+"id": "u059",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2559
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|50d11f02e9a34bbdb13a4a162841af6b8fffcfa4e8f30320e69382e5ac1ee635": {
+"id": "u060",
+"verdict": "supported",
+"evidence": "Tea is grown mainly in the hilly Sylhet region.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 120,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Tea is grown mainly in the hilly Sylhet region."
+},
+"latency_ms": 2262
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|fa4d8eca84c0ccd754f5e039428445e5798bb97229024f388ebccbcc6119d2df": {
+"id": "u061",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 306,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2446
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|44c18d291adbe05e21bcdeb46617c16862297fb6023b30cc8c5ea452f4f48f36": {
+"id": "u062",
+"verdict": "supported",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 127,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।"
+},
+"latency_ms": 2356
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5724e44f6fa19555ece7343b8cf5fe4bedc233713c09ae3071e196b72c7e6ca2": {
+"id": "u063",
+"verdict": "contradicted",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 99,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।"
+},
+"latency_ms": 2603
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|46a610306357dd936634dffc7dc5979a9c29e64d40fff81d88770bd34d4f784d": {
+"id": "u064",
+"verdict": "supported",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 151,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "প্রাপ্তবয়স্ক মানুষের কঙ্কালে ২০৬টি হাড় থাকে।"
+},
+"latency_ms": 2795
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c87e07a693fe521a2c23f3b0cb476ef876d5b4073374f05eea4b0491a9ffe650": {
+"id": "u065",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 109,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3392
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|85d48aad7c44fd8cea264bbeee60c5f1cfb9a16f2652706767ea6da4a6979117": {
+"id": "u066",
+"verdict": "supported",
+"evidence": "ঢাকা বাংলাদেশের রাজধানী, আর চট্টগ্রাম প্রধান সমুদ্রবন্দর।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 102,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ঢাকা বাংলাদেশের রাজধানী, আর চট্টগ্রাম প্রধান সমুদ্রবন্দর।"
+},
+"latency_ms": 2319
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|db01f55d78715a28e1a466d4d7398f1145f989f44803c755feb41528196165e0": {
+"id": "u067",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 98,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2354
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f26abe4abf5061f5294e8295ae3b82a0f3ae0d61f4f10bb63a794d4cfaa5ff73": {
+"id": "u068",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2351
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2fb9a9f5088b05f5bada0531709d1d83ef6cf2786bcaa1f75ef375baeef2651f": {
+"id": "u069",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 311,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 4486
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e24fdf11a670ffa58a248b97d12afcdebb49f1c667e2aea7ae8ae079d97bb87c": {
+"id": "u070",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 10159
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f773d6cba26851611125e8154502935fbcc558654888ce10ab76910f61734e63": {
+"id": "u071",
+"verdict": "supported",
+"evidence": "আলো শব্দের চেয়ে অনেক দ্রুত চলে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 139,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "আলো শব্দের চেয়ে অনেক দ্রুত চলে।"
+},
+"latency_ms": 3410
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ce1eaca1ef83682d437865581528ee476f2a93a50d924d85df229f10b397ddd4": {
+"id": "u072",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 309,
+"output_tokens": 122,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2391
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d76631ac482b88a83c962ecedc8c11dcd862635b3365cd8fef019384e2f69773": {
+"id": "u073",
+"verdict": "supported",
+"evidence": "ধমনী হৃৎপিণ্ড থেকে রক্ত বহন করে, কিন্তু শিরা হৃৎপিণ্ডে রক্ত ফিরিয়ে আনে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 339,
+"output_tokens": 192,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ধমনী হৃৎপিণ্ড থেকে রক্ত বহন করে, কিন্তু শিরা হৃৎপিণ্ডে রক্ত ফিরিয়ে আনে।"
+},
+"latency_ms": 3373
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a60d2b056485ba372de3fab86e0b97dfa60657e125d75da81b0391e5aa6039fe": {
+"id": "u074",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 338,
+"output_tokens": 135,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2543
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|017936d4b96547bc50499c83b8a6ddabad3799b2b433599f517d89b910c049a0": {
+"id": "u075",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 340,
+"output_tokens": 164,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3108
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b9085ba519a938d4198c8c69c4b18bdbeecc182b02d1a7ec53b9b85662b453ad": {
+"id": "u076",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 111,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1878
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0fd9fd0d710ae2eb2ebfc28f0dbadeb235783323ab77da47fb50ad85800876c4": {
+"id": "u077",
+"verdict": "supported",
+"evidence": "বৈদ্যুতিক বর্তনী ভেঙে গেলে বিদ্যুৎ প্রবাহ বন্ধ হয়ে যায়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 138,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বৈদ্যুতিক বর্তনী ভেঙে গেলে বিদ্যুৎ প্রবাহ বন্ধ হয়ে যায়।"
+},
+"latency_ms": 2257
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6edebd3830a4790e679fdb4dd9a39dbf7ba99ccfa7d1634e1df1fdb6382dae4e": {
+"id": "u078",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 97,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1982
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a0bcf9c117d9453afb52797336c65df9e2cfe523b9cbed3a119d9415a8c2c844": {
+"id": "u079",
+"verdict": "supported",
+"evidence": "বাংলাদেশে ছয়টি ঋতু আছে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বাংলাদেশে ছয়টি ঋতু আছে।"
+},
+"latency_ms": 1953
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a4c59a4b5e8b1a1d26a84c978f07880b58345e57765c01ab301d4ad882818f35": {
+"id": "u080",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 89,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2164
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b3d069b778282469ee2a922804788ac0be9f59e35a8d443da6196d1d4a611891": {
+"id": "u081",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1792
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e404cf1dd2259c55e36b217958857c2d68bd65a60def7a17d362eeabc608a39b": {
+"id": "u082",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 108,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1973
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b8d41a081b8b6ee1736949e66e94815fea1bbe3d6166c8ce444ab4e678d42137": {
+"id": "u083",
+"verdict": "supported",
+"evidence": "সাত একটি মৌলিক সংখ্যা, কিন্তু নয় মৌলিক সংখ্যা নয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 132,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "সাত একটি মৌলিক সংখ্যা, কিন্তু নয় মৌলিক সংখ্যা নয়।"
+},
+"latency_ms": 2282
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b7bb38f8c3280f623c399a5febb6526da3060111ce214261571ada407e384022": {
+"id": "u084",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 136,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1764
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b7b2a637c5e090c3af1f9f1788e38d1d0f1a13d80911432595073fb7d501a4c0": {
+"id": "u085",
+"verdict": "contradicted",
+"evidence": "চা প্রধানত সিলেটের পাহাড়ি অঞ্চলে চাষ হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 97,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "চা প্রধানত সিলেটের পাহাড়ি অঞ্চলে চাষ হয়।"
+},
+"latency_ms": 1939
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|6f46f5b7a8c16c98e9064c3bb9bf61b40783b8cf631fbf1c515b010916370fd1": {
+"id": "u086",
+"verdict": "supported",
+"evidence": "চা প্রধানত সিলেটের পাহাড়ি অঞ্চলে চাষ হয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "চা প্রধানত সিলেটের পাহাড়ি অঞ্চলে চাষ হয়।"
+},
+"latency_ms": 2548
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|7c87e531071bdb885400803d0a1b07d70ec82a3c8653f4c5d32f37c4437f56a6": {
+"id": "u087",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 106,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 2046
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|317754266f9e8e0d0f8afbb8a3639cf5fe2cea73e4ccfa365fa02654e2b804a2": {
+"id": "u088",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 121,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1676
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|92ac43dcff1d54cb890b511c5a461cbd4cad182a9f1c27f9fb017a2abc6f0165": {
+"id": "u089",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 0,
+"output_tokens": 0,
+"reasoning_tokens": 0,
+"error": "ValueError",
+"latency_ms": 2388
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b54a4bda5b8633840a95c5fdb8ca55ca21471be9187239c2c37d66be4e82a7d7": {
+"id": "u090",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 115,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1834
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|46b92ba65c53a2c465cf0196867db5dd4ce79f870e7c9230aaff778601a75796": {
+"id": "u091",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 114,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1716
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a09cde19245104f198fe5ab5c901921cbb076af800239aa46280834dec269b84": {
+"id": "u092",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 98,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1968
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b642768b33537d27bec01b90d40093475416be7897d96aea7519d2a0691cb978": {
+"id": "u093",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 315,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 3246
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|85f2b1a71a7674fc50cdce84e11ba9b39888cd2d813cfd86e7ed12a47c83b71a": {
+"id": "u094",
+"verdict": "supported",
+"evidence": "dhaka bangladesher rajdhani, ar chattogram prodhan shomudro bondor.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 321,
+"output_tokens": 133,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "dhaka bangladesher rajdhani, ar chattogram prodhan shomudro bondor."
+},
+"latency_ms": 2816
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|19c8555ae68872eb3ffbaf4f20ccf272007d2f58f49911e668f5cf2822d3f000": {
+"id": "u095",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 87,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2104
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|65ed100693f3201e3061acccfc06a33478db1311f3a3e1f04c55c48f33774a6f": {
+"id": "u096",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 191,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 4027
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|670a958f652165c8c61d7f61a0aa0751aa77f432d05cb38027fe2794f70d24ca": {
+"id": "u097",
+"verdict": "supported",
+"evidence": "alo shobder cheye onek druto chole.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 307,
+"output_tokens": 163,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "alo shobder cheye onek druto chole."
+},
+"latency_ms": 3348
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5ac243a3dc286ecf5fb88778be7d1e4538b13241c821635c81ffb779decc241a": {
+"id": "u098",
+"verdict": "contradicted",
+"evidence": "bangladeshe chhoyti ritu ache.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 130,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "bangladeshe chhoyti ritu ache."
+},
+"latency_ms": 2922
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5d6b4fab78bdea7b8290621f7322680b0821101ca211dc82d0a2c7b921032fe8": {
+"id": "u100",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 152,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3504
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1f3b8b5682c64614d4d4db93fb5fa369bdb2c5cf28f158e72df9ae7de305f75b": {
+"id": "u101",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 319,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 4492
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|874fe43465cbca6211893e2ad62af7138fd4c25d82421d109eafc05562e0e9a5": {
+"id": "u102",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 304,
+"output_tokens": 165,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 3735
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|af00defe4fac5c3e8bf2c548001dcf77892a51792f1bf3229bcc1be02fdf26b9": {
+"id": "r4d001",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 315,
+"output_tokens": 192,
+"reasoning_tokens": 192,
+"error": "ValueError",
+"latency_ms": 4093
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|01a708c193212058b8d887af16afdcc865590085bdc7a2e3c86d39f0b733c303": {
+"id": "r4d002",
+"verdict": "supported",
+"evidence": "A blue whale can be about 30 metres long and weigh about 150 tonnes.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 109,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A blue whale can be about 30 metres long and weigh about 150 tonnes."
+},
+"latency_ms": 2601
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2613c028f32ab6b33b357014e51cb5e4cf8a1c4d4eee09d0b6da3757f89669b5": {
+"id": "r4d003",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2221
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|def177d4548c34542464ba28c3bd3990840782acfad2f2f520f70782fd2cf861": {
+"id": "r4d004",
+"verdict": "supported",
+"evidence": "A blue whale can be about 30 metres long and weigh about 150 tonnes.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 311,
+"output_tokens": 97,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A blue whale can be about 30 metres long and weigh about 150 tonnes."
+},
+"latency_ms": 1721
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|81a93e7e485a5358b6728871004dc3a64a74b5fa41adef8ff0d3135c7d394a17": {
+"id": "r4d005",
+"verdict": "supported",
+"evidence": "The Moon is about 384,000 kilometres from the Earth, which is about 3.84 × 10^5 km.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 330,
+"output_tokens": 144,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The Moon is about 384,000 kilometres from the Earth, which is about 3.84 × 10^5 km."
+},
+"latency_ms": 2687
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|b0193db356e29c0a29028216eac4b96323a0b84f867049b93f23c812439d3479": {
+"id": "r4d006",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 329,
+"output_tokens": 103,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2438
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4a6b2b739710716417caa9a7cd83a9f801ff0ee5606c2e7a271e78008bea3437": {
+"id": "r4d007",
+"verdict": "supported",
+"evidence": "A car travelling at 72 kilometres per hour covers 20 metres every second.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 113,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "A car travelling at 72 kilometres per hour covers 20 metres every second."
+},
+"latency_ms": 2161
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a4e4e6b5c56aecf87c8022db996ae708cce53be759f47722e030d456e9271a81": {
+"id": "r4d008",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 314,
+"output_tokens": 78,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1546
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|90962972ea4a9746ce603937416ce635e203568b192cf9913263206bb9a4fcda": {
+"id": "r4d009",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 322,
+"output_tokens": 96,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1621
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c85d4eceea93485ee31c36f02021efb10493f560c1921c4d65aae148359a4e90": {
+"id": "r4d010",
+"verdict": "supported",
+"evidence": "Pure water freezes at 0 °C and boils at 100 °C at sea level; salt water freezes at a lower temperature.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 119,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Pure water freezes at 0 °C and boils at 100 °C at sea level; salt water freezes at a lower temperature."
+},
+"latency_ms": 2057
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|08b246f8537439d3ef9622978e540e4ef853541c484a83ff9ceb8d016a99995e": {
+"id": "r4d011",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 324,
+"output_tokens": 91,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1663
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|1d3e4731c029ebc93f303308235c2edf3fd7c84b395b821a1e4bfcc83f85a563": {
+"id": "r4d012",
+"verdict": "supported",
+"evidence": "Ants live in colonies; a colony has one queen, and the workers are all female.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 312,
+"output_tokens": 114,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Ants live in colonies; a colony has one queen, and the workers are all female."
+},
+"latency_ms": 2300
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|608a9025ee373bc7ea5db59ee89ca63bf2144b1e06ff5fdd85a4c707e681aa2c": {
+"id": "r4d013",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 173,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2489
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|af1a19a7c3de9d49a0290e40ecd573ed7fb839a318d5655a66b1f34188627cad": {
+"id": "r4d014",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 122,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1730
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|acced028e676875f39c9f719b7ff7fb6c0b6e9054a2069e08379920c0f39b2df": {
+"id": "r4d015",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 319,
+"output_tokens": 90,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1470
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|859590080b29e8d3ed7fe8f4c441eb9b46aef543a2f8c32fcb7905bf819ce907": {
+"id": "r4d016",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 323,
+"output_tokens": 101,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1594
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8cb7047f50979de8d53a88fdb0dd87fba6d45ae618d2018a8252597c84475cf3": {
+"id": "r4d017",
+"verdict": "supported",
+"evidence": "The heart of a resting adult beats about 70 times a minute, and the lungs take about 15 breaths a minute.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 325,
+"output_tokens": 122,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "The heart of a resting adult beats about 70 times a minute, and the lungs take about 15 breaths a minute."
+},
+"latency_ms": 2021
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4926b6da2cc14381978381509e9c440598d8ff7b25566efb7f9af70d6010a219": {
+"id": "r4d018",
+"verdict": "supported",
+"evidence": "Copper wires carry electricity in homes because copper conducts electricity well and does not rust easily.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 315,
+"output_tokens": 88,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Copper wires carry electricity in homes because copper conducts electricity well and does not rust easily."
+},
+"latency_ms": 1535
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|cdffc5e926546cdf8a87b4054bab9b27cb3233437884f11fa22c32d2ee678468": {
+"id": "r4d019",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 94,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1615
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|552b1c3ef7b79f53d48a9b1bb7e53392daaa0fa13ded8467199613898984bc9e": {
+"id": "r4d020",
+"verdict": "insufficient",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 313,
+"output_tokens": 104,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "NOT_ENOUGH_INFO",
+"evidence": ""
+},
+"latency_ms": 1901
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f1180773f79063a2b228fae0139ab56b5b0f7f61c4563518b2249e81d1aeebef": {
+"id": "r4d021",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 91,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1342
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|ff7a970dfd2a1a71a3229508e41aa2eaa4ab8725ea3d9944ec833f42053cf688": {
+"id": "r4d022",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 301,
+"output_tokens": 103,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1689
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|c68d91fabd7edd43d60f521c0ebe8cb6a98c0fbfc53ba2bdbad4b45ad7996328": {
+"id": "r4d023",
+"verdict": "supported",
+"evidence": "Lions hunt zebras, and zebras eat grass.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 302,
+"output_tokens": 80,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "Lions hunt zebras, and zebras eat grass."
+},
+"latency_ms": 1578
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|f7082d0595e5fae1ed202a6ace556e812000fcc6ee269d25d9401b084b4404bc": {
+"id": "r4d024",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 103,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1579
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4760a36288ea74d46db35df48bda45caf8388332151a38c853c20393a581c88a": {
+"id": "r4d026",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 337,
+"output_tokens": 131,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 1897
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|04447bb32d3a5cc1a6f1dd90aa1fc80869dae143d3134c59d46d117570aacd3c": {
+"id": "r4d027",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 337,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 3079
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e092bc6292c1ce7723e2f5da8a612ea270719341c10b2a59ccdf57b6f2ab921d": {
+"id": "r4d028",
+"verdict": "supported",
+"evidence": "একটি নীল তিমি প্রায় ৩০ মিটার লম্বা এবং প্রায় ১৫০ টন ভারী হতে পারে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 337,
+"output_tokens": 133,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "একটি নীল তিমি প্রায় ৩০ মিটার লম্বা এবং প্রায় ১৫০ টন ভারী হতে পারে।"
+},
+"latency_ms": 2352
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|2395b8ce84b7e4e076f3986ef80cfca9cddcf3769b7d408b1d7c297e61434db3": {
+"id": "r4d029",
+"verdict": "contradicted",
+"evidence": "বিশুদ্ধ পানি ০ ডিগ্রি সেলসিয়াসে জমে এবং ১০০ ডিগ্রি সেলসিয়াসে ফোটে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 339,
+"output_tokens": 130,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "বিশুদ্ধ পানি ০ ডিগ্রি সেলসিয়াসে জমে এবং ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"
+},
+"latency_ms": 2535
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|783b0f989a4d6838a9d97d3b9c7717cfd335a4d26fc7c5ef259498ac686be779": {
+"id": "r4d030",
+"verdict": "supported",
+"evidence": "বিশুদ্ধ পানি ০ ডিগ্রি সেলসিয়াসে জমে এবং ১০০ ডিগ্রি সেলসিয়াসে ফোটে।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 337,
+"output_tokens": 187,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "বিশুদ্ধ পানি ০ ডিগ্রি সেলসিয়াসে জমে এবং ১০০ ডিগ্রি সেলসিয়াসে ফোটে।"
+},
+"latency_ms": 3049
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d48d65e12438bc465672144d4726766faf622296497b15f06a509b547c7b0b45": {
+"id": "r4d031",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 320,
+"output_tokens": 145,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2751
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|5f087524ac5a1155f2d0fba17eff75e808c7cd0537af43284ef75a4dd56f85eb": {
+"id": "r4d032",
+"verdict": null,
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "incomplete",
+"input_tokens": 318,
+"output_tokens": 200,
+"reasoning_tokens": 128,
+"error": "ValueError",
+"latency_ms": 4029
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|a64372bf361c55d8095eba905f1eb0e770b5607a448b77c4a948390e8cacf220": {
+"id": "r4d033",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 139,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2809
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|0dcc91d418ba05b5c4c8908670c8ae96e2cd459422e80f780e95dc3a504def9b": {
+"id": "r4d034",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 341,
+"output_tokens": 81,
+"reasoning_tokens": 0,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2119
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|4509d9eb261807a0c86a11e7542c9094e210bb14d16c11ed7741836325a008f6": {
+"id": "r4d035",
+"verdict": "supported",
+"evidence": "হৃৎপিণ্ড মিনিটে প্রায় ৭০ বার স্পন্দিত হয়, আর ফুসফুস মিনিটে প্রায় ১৫ বার শ্বাস নেয়।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 343,
+"output_tokens": 190,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "হৃৎপিণ্ড মিনিটে প্রায় ৭০ বার স্পন্দিত হয়, আর ফুসফুস মিনিটে প্রায় ১৫ বার শ্বাস নেয়।"
+},
+"latency_ms": 3902
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8971b49df291a007294531ffee31ec5f8358732c695bc33c45a777a706ba5c34": {
+"id": "r4d036",
+"verdict": "contradicted",
+"evidence": "তামা বিদ্যুৎ ভালো পরিবহন করে এবং সহজে মরিচা ধরে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 318,
+"output_tokens": 136,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": "তামা বিদ্যুৎ ভালো পরিবহন করে এবং সহজে মরিচা ধরে না।"
+},
+"latency_ms": 3371
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|8d1f8fd5f439d70f8001f60d75ba3425189964bc70983ab35561684b9d97d6dd": {
+"id": "r4d037",
+"verdict": "supported",
+"evidence": "তামা বিদ্যুৎ ভালো পরিবহন করে এবং সহজে মরিচা ধরে না।",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 317,
+"output_tokens": 169,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "তামা বিদ্যুৎ ভালো পরিবহন করে এবং সহজে মরিচা ধরে না।"
+},
+"latency_ms": 3815
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|d922b76d7a14c113afbc18492e8d607478527d2f84b2d31de695098585dc9d03": {
+"id": "r4d038",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 153,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 3043
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e29ce2f4f42cf36641d357eb2e9d307755a2a5aeeacdb56adf2433c6a91fece6": {
+"id": "r4d039",
+"verdict": "supported",
+"evidence": "ekti nil timi prai 30 meter lomba ebong prai 150 ton bhari hote pare.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 327,
+"output_tokens": 177,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "ekti nil timi prai 30 meter lomba ebong prai 150 ton bhari hote pare."
+},
+"latency_ms": 5375
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|e8ddb6e037a960ffe8975d2cbcf3ffeaeb0cf4d85bd8520cca2abdec635dbfc5": {
+"id": "r4d040",
+"verdict": "contradicted",
+"evidence": "",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 310,
+"output_tokens": 164,
+"reasoning_tokens": 128,
+"raw": {
+"verdict": "CONTRADICTED",
+"evidence": ""
+},
+"latency_ms": 2619
+}
+]
+},
+"gpt-5-mini|r4-claim-verifier-1|75f6ca851807639138d27309030aa0b38a28cdc9840c5c12bb545341f2103521": {
+"id": "r4d041",
+"verdict": "supported",
+"evidence": "shingho zebra shikar kore, ar zebra ghash khay.",
+"attempts": [
+{
+"sent": true,
+"http_status": 200,
+"model": "gpt-5-mini-2025-08-07",
+"status": "completed",
+"input_tokens": 308,
+"output_tokens": 134,
+"reasoning_tokens": 64,
+"raw": {
+"verdict": "SUPPORTED",
+"evidence": "shingho zebra shikar kore, ar zebra ghash khay."
+},
+"latency_ms": 2298
+}
+]
+}
+}

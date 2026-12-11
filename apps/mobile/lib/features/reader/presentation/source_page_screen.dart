@@ -7,10 +7,14 @@ import '../../../core/api/api_client.dart';
 import '../../../core/content/cited_sources.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
+import '../../../core/progress/practice_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../../../shared/widgets/notices.dart';
+import '../../../shared/widgets/adhyay_card.dart';
+import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import 'pdf_page_image.dart';
 import 'pdf_zoom_viewer.dart';
@@ -39,63 +43,144 @@ typedef _Source = ({
 /// whichever class or book is selected now. Its canonical record is fetched from the
 /// authenticated catalogue for comparison. The book is shown only when it is the book the
 /// answer was about (or the active one) and matches the page exactly.
-final _sourceProvider = FutureProvider.autoDispose.family<_Source, (String?, String?)>((
-  ref,
-  key,
-) async {
-  final (pageId, citationId) = key;
-  final repository = ref.watch(contentRepositoryProvider);
-  if (citationId == null) {
-    // An original page opened from the reader, which only shows the active book.
-    final active = await ref.watch(activeBookProvider.future);
-    final page = await ref.watch(
-      sourcePageProvider((id: pageId!, revision: active.revisionId)).future,
-    );
-    return (page: page, cited: null, canonical: null, book: active);
-  }
-  final answered = _citedInAnswer(ref, citationId);
-  final canonical = await repository.citation(
-    citationId,
-    answered?.cited.revisionId,
-  );
-  final page = await repository.page(
-    (answered?.cited ?? canonical).sourcePageId,
-    (answered?.cited ?? canonical).revisionId,
-  );
-  // Only current data: in error, `.value` would still hold the previous class's book.
-  final active = switch (ref.read(activeBookProvider)) {
-    AsyncData(:final value) => value,
-    _ => null,
-  };
-  return (
-    page: page,
-    cited: answered?.cited ?? canonical,
-    canonical: canonical,
-    book: _holds(answered?.book, page)
-        ? answered!.book
-        : (_holds(active, page) ? active : null),
-  );
-});
+final _sourceProvider = FutureProvider.autoDispose
+    .family<_Source, (String?, String?, bool, String?)>((ref, key) async {
+      final (pageId, citationId, practice, attemptId) = key;
+      final repository = ref.watch(contentRepositoryProvider);
+      // Fetched from the catalogue on every open and refresh: never a cached page.
+      ref.watch(catalogueEpochProvider);
+      if (citationId == null) {
+        // An original page opened from the reader, which only shows the active book.
+        final active = await ref.watch(activeBookProvider.future);
+        final page = await repository.page(pageId!, active.revisionId);
+        if (!_holds(active, page)) {
+          throw const ApiException(ApiErrorCode.versionMismatch);
+        }
+        return (page: page, cited: null, canonical: null, book: active);
+      }
+      final answered = practice ? null : _citedInAnswer(ref, citationId);
+      Citation? practiceCitation;
+      if (attemptId != null) {
+        final result = await ref.watch(
+          practiceResultProvider(attemptId).future,
+        );
+        practiceCitation = result.items
+            .expand((item) => item.citations)
+            .where((citation) => citation.id == citationId)
+            .firstOrNull;
+        if (practiceCitation == null ||
+            creditFor(
+                  sourceKind: practiceCitation.sourceKind,
+                  attribution: practiceCitation.attribution,
+                ) ==
+                Credit.unavailable) {
+          throw const ApiException(ApiErrorCode.notFound);
+        }
+      }
+      final cited = practiceCitation ?? answered?.cited;
+      final canonical = await repository.citation(
+        citationId,
+        cited?.revisionId,
+      );
+      final page = await repository.page(
+        (cited ?? canonical).sourcePageId,
+        (cited ?? canonical).revisionId,
+      );
+      if (practiceCitation != null &&
+          (canonical.id != practiceCitation.id ||
+              canonical.revisionId != practiceCitation.revisionId ||
+              page.id != practiceCitation.sourcePageId ||
+              page.bookId != practiceCitation.bookId ||
+              page.revisionId != practiceCitation.revisionId ||
+              page.sourceSha256 != practiceCitation.sourceSha256)) {
+        throw const ApiException(ApiErrorCode.versionMismatch);
+      }
+      // Only current data: in error, `.value` would still hold the previous class's book.
+      final active = switch (ref.read(activeBookProvider).withoutRetainedData) {
+        AsyncData(:final value) => value,
+        _ => null,
+      };
+      return (
+        page: page,
+        cited: cited ?? canonical,
+        canonical: canonical,
+        book: _holds(answered?.book, page)
+            ? answered!.book
+            : (_holds(active, page) ? active : null),
+      );
+    });
 
 /// The original page: the rendered PDF page beside its text, with the cited span
 /// highlighted only when the quote really is that span of this page.
 class SourcePageScreen extends ConsumerWidget {
   const SourcePageScreen.page(String this.pageId, {super.key})
-    : citationId = null;
-  const SourcePageScreen.citation(String this.citationId, {super.key})
-    : pageId = null;
+    : citationId = null,
+      practice = false,
+      practiceAttemptId = null;
+  const SourcePageScreen.citation(
+    String this.citationId, {
+    super.key,
+    this.practice = false,
+    this.practiceAttemptId,
+  }) : pageId = null;
 
   final String? pageId;
   final String? citationId;
+  final bool practice;
+  final String? practiceAttemptId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final key = (pageId, citationId);
+    final key = (pageId, citationId, practice, practiceAttemptId);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sourceTitle)),
-      body: switch (ref.watch(_sourceProvider(key))) {
-        AsyncData(:final value) => _SourceLayout(source: value),
+      body: switch (ref.watch(_sourceProvider(key)).withoutRetainedData) {
+        AsyncData(:final value) => _SourceLayout(
+          source: value,
+          onZoom: () {
+            final initial = value.page;
+            Navigator.of(context, rootNavigator: true).push(
+              PageRouteBuilder<void>(
+                fullscreenDialog: true,
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: Duration.zero,
+                pageBuilder: (_, _, _) => Consumer(
+                  builder: (context, ref, _) {
+                    final current = ref
+                        .watch(_sourceProvider(key))
+                        .withoutRetainedData;
+                    final source = current.asData?.value;
+                    final page = source?.page;
+                    if (page != null &&
+                        source != null &&
+                        _samePage(initial, page) &&
+                        pdfPermitted(page) &&
+                        _sourceCredit(source) != Credit.unavailable) {
+                      return PdfZoomViewer(
+                        page: page,
+                        pageName: _pageName(context, page),
+                        showDemo: _sourceCredit(source) == Credit.demonstration,
+                        attribution: _sourceCredit(source) == Credit.credited
+                            ? page.attribution
+                            : null,
+                      );
+                    }
+                    return Scaffold(
+                      appBar: AppBar(title: Text(l10n.sourceTitle)),
+                      body: current.isLoading
+                          ? LoadingState(label: l10n.sourceRendering)
+                          : const SingleChildScrollView(
+                              padding: EdgeInsets.all(Space.gutter),
+                              child: SourceUnavailable(),
+                            ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        ),
         AsyncError(:final error) => SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
           child:
@@ -125,28 +210,61 @@ class SourcePageScreen extends ConsumerWidget {
   }
 }
 
+bool _samePage(SourcePage before, SourcePage now) =>
+    before.id == now.id &&
+    before.bookId == now.bookId &&
+    before.editionId == now.editionId &&
+    before.revisionId == now.revisionId &&
+    before.sourceSha256 == now.sourceSha256 &&
+    before.pdfPageIndex == now.pdfPageIndex;
+
+String _pageName(BuildContext context, SourcePage page) => localDigits(
+  context,
+  page.printedPageLabel ?? ((page.pdfPageIndex ?? 0) + 1),
+);
+
+Credit _sourceCredit(_Source source) => creditFor(
+  sourceKind: source.page.sourceKind,
+  attribution: source.page.attribution,
+  demonstrationBook:
+      (source.book?.isDemonstration ?? false) ||
+      source.page.provenanceStatus == 'mock',
+);
+
 class _SourceLayout extends StatelessWidget {
-  const _SourceLayout({required this.source});
+  const _SourceLayout({required this.source, required this.onZoom});
 
   final _Source source;
+  final VoidCallback onZoom;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (:book, :page, cited: citation, :canonical) = source;
+    // The credit is the page's own, read from the catalogue now, not the answer's copy.
+    final credit = _sourceCredit(source);
+    if (credit == Credit.unavailable) {
+      return const SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: Space.gutter),
+        child: SourceUnavailable(),
+      );
+    }
     final match = citation == null
         ? null
         : checkEvidence(citation, page, canonical: canonical!);
     final highlight = match == EvidenceMatch.matched
         ? utf16Range(page.originalText, citation!.spanStart, citation.spanEnd)
         : null;
-    final printed = page.printedPageLabel;
-    final pageName = localDigits(
-      context,
-      printed ?? ((page.pdfPageIndex ?? 0) + 1),
-    );
+    final pageName = _pageName(context, page);
     final details = <Widget>[
-      _SourceHeader(book: book, page: page),
+      AdhyayCard(
+        emphasis: true,
+        child: _SourceHeader(book: book, page: page),
+      ),
+      if (credit == Credit.credited) ...[
+        const SizedBox(height: Space.md),
+        SourceCredit(page.attribution!),
+      ],
       if (match != null) ...[
         const SizedBox(height: Space.md),
         _MatchBanner(match),
@@ -158,19 +276,14 @@ class _SourceLayout extends StatelessWidget {
     ];
     final image = page.pdfPageIndex == null
         ? Text(l10n.sourceNoPdfPage)
+        : !pdfPermitted(page)
+        ? Text(l10n.sourcePdfNotPermitted)
         : Column(
             children: [
               PdfPageImage(page: page, pageName: pageName),
               const SizedBox(height: Space.sm),
               OutlinedButton.icon(
-                onPressed: () =>
-                    Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute<void>(
-                        fullscreenDialog: true,
-                        builder: (_) =>
-                            PdfZoomViewer(page: page, pageName: pageName),
-                      ),
-                    ),
+                onPressed: onZoom,
                 icon: const Icon(Icons.zoom_in),
                 label: Text(l10n.zoomOpen),
               ),

@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../auth/auth.dart';
 import '../settings/settings.dart';
+import 'access_policy.dart';
 import 'models.dart';
 import 'offline_library.dart';
+import 'pdf_page_renderer.dart';
 
 /// Where book content comes from. The demo adapter reads the bundled, self-authored
 /// demonstration textbook; the API adapter reads the backend catalogue over Dio. Every
@@ -221,11 +223,105 @@ class ApiContentRepository implements ContentRepository {
     this._api, {
     required this.selection,
     this.editionId = catalogueEditionId,
-  });
+    this.library,
+    this.onRefused,
+    PdfCache? pdfCache,
+  }) : _pdfCache = library?.render ?? pdfCache ?? PdfCache.shared;
 
   final ApiClient _api;
   final CatalogueSelection? selection;
   final String editionId;
+
+  /// Where pages viewed online keep their PDF while it is being rendered.
+  final PdfCache _pdfCache;
+
+  /// The learner's downloads, cached PDFs and rights record, which own every withdrawal
+  /// (none in a build without storage: then the index below lasts for the session only).
+  final OfflineLibrary? library;
+
+  /// Told when the server refuses a revision: whatever depends on it must be cleared.
+  final void Function(String revisionId)? onRefused;
+
+  /// revision -> (book, PDF), as read in this session.
+  final _pdfOf = <String, (String, String)>{};
+
+  void _remember(String? bookId, String? revisionId, String? sha256) {
+    if (bookId == null || revisionId == null || sha256 == null) return;
+    _pdfOf[revisionId] = (bookId, sha256);
+    library?.ledger.recordPdf(sha256, bookId, revisionId);
+  }
+
+  /// When the server refuses a revision (its permission was revoked, ended or narrowed),
+  /// every local copy of it is withdrawn and the refusal is reported. Serving it again for
+  /// display lifts nothing: a downloaded copy comes back only through a new download that
+  /// the server authorizes for offline use.
+  Future<T> _checked<T>(String? revisionId, Future<T> Function() read) async {
+    try {
+      // Bounded end to end: a hanging request never keeps content on screen past it.
+      return await withinAccessDeadline(read());
+    } on ApiException catch (e) {
+      if (revisionId != null &&
+          (e.code == ApiErrorCode.notFound ||
+              e.code == ApiErrorCode.forbidden)) {
+        await refuse(revisionId);
+      }
+      rethrow;
+    }
+  }
+
+  /// [revisionId] may no longer be read: the offline library withdraws it (downloads,
+  /// their PDFs and PDFs kept for rendering, found on disk), then the refusal is reported.
+  Future<void> refuse(String revisionId) async {
+    final known = _pdfOf[revisionId];
+    if (library case final library?) {
+      await library.withdraw(
+        revisionId,
+        bookId: known?.$1,
+        pdfSha256: known?.$2,
+      );
+    } else if (known != null) {
+      await _pdfCache.evict(known.$2);
+    }
+    onRefused?.call(revisionId);
+  }
+
+  /// Whether [revisionId] is still available to this learner, and may be kept offline.
+  Future<({bool available, bool offlineCopy})> availability(
+    String revisionId,
+  ) async {
+    final data = (await _api.get(
+      '/v1/catalog/revisions/${Uri.encodeComponent(revisionId)}/availability',
+      (data) => asJson(data),
+    )).data;
+    if (data['revision_id'] != revisionId) {
+      throw const ApiException(ApiErrorCode.badResponse);
+    }
+    return (
+      available: data['available'] == true,
+      offlineCopy: data['offline_copy'] == true,
+    );
+  }
+
+  /// Deletes the copy of a PDF kept for rendering (a withdrawn download's book).
+  Future<bool> evictPdf(String? sha256) => _pdfCache.evict(sha256);
+
+  /// A page or citation of an external book that no longer links its PDF: the PDF is not
+  /// part of its permission now, so no copy is kept.
+  Future<void> _settle(
+    String? bookId,
+    String? revisionId,
+    String? sha,
+    String? kind,
+    String? asset,
+  ) async {
+    if (kind == 'official_pdf' && asset == null) {
+      if (await _pdfCache.evict(sha) && sha != null) {
+        library?.ledger.forgetPdf(sha);
+      }
+      return;
+    }
+    _remember(bookId, revisionId, sha);
+  }
 
   static String _q(String path, Map<String, Object?> query) {
     final params = {
@@ -274,7 +370,9 @@ class ApiContentRepository implements ContentRepository {
   );
 
   @override
-  Future<Book> activeBook() async {
+  Future<Book> activeBook() => withinAccessDeadline(_activeBook());
+
+  Future<Book> _activeBook() async {
     final choice = selection;
     if (editionId.isEmpty) {
       throw const ApiException(ApiErrorCode.notConfigured);
@@ -287,6 +385,9 @@ class ApiContentRepository implements ContentRepository {
       'medium': choice.medium,
       'edition_id': editionId,
     }, Book.fromJson);
+    for (final b in books) {
+      _remember(b.id, b.revisionId, b.sourceSha256);
+    }
     // The server already filters; re-check so a different edition is never shown in its place.
     for (final b in books) {
       if (b.subjectId == choice.subjectId &&
@@ -301,35 +402,63 @@ class ApiContentRepository implements ContentRepository {
   }
 
   @override
-  Future<List<Chapter>> chapters(String bookId, String? revisionId) async =>
-      (await _all('/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters', {
-        'revision_id': revisionId,
-      }, Chapter.fromJson))..sort((a, z) => a.order.compareTo(z.order));
-
-  @override
-  Future<List<Section>> sections(String chapterId, String? revisionId) => _all(
-    '/v1/catalog/chapters/${Uri.encodeComponent(chapterId)}/sections',
-    {'revision_id': revisionId},
-    Section.fromJson,
+  Future<List<Chapter>> chapters(String bookId, String? revisionId) => _checked(
+    revisionId,
+    () async => (await _all(
+      '/v1/catalog/books/${Uri.encodeComponent(bookId)}/chapters',
+      {'revision_id': revisionId},
+      Chapter.fromJson,
+    ))..sort((a, z) => a.order.compareTo(z.order)),
   );
 
   @override
-  Future<SourcePage> page(String pageId, String? revisionId) async =>
-      (await _api.get(
-        _q('/v1/catalog/pages/${Uri.encodeComponent(pageId)}', {
-          'revision_id': revisionId,
-        }),
-        (data) => SourcePage.fromJson(asJson(data)),
-      )).data;
+  Future<List<Section>> sections(String chapterId, String? revisionId) =>
+      _checked(
+        revisionId,
+        () => _all(
+          '/v1/catalog/chapters/${Uri.encodeComponent(chapterId)}/sections',
+          {'revision_id': revisionId},
+          Section.fromJson,
+        ),
+      );
 
   @override
-  Future<Citation> citation(String citationId, String? revisionId) async =>
-      (await _api.get(
-        _q('/v1/catalog/citations/${Uri.encodeComponent(citationId)}', {
-          'revision_id': revisionId,
-        }),
-        (data) => Citation.fromJson(asJson(data)),
-      )).data;
+  Future<SourcePage> page(String pageId, String? revisionId) =>
+      _checked(revisionId, () async {
+        final page = (await _api.get(
+          _q('/v1/catalog/pages/${Uri.encodeComponent(pageId)}', {
+            'revision_id': revisionId,
+          }),
+          (data) => SourcePage.fromJson(asJson(data)),
+        )).data;
+        await _settle(
+          page.bookId,
+          page.revisionId,
+          page.sourceSha256,
+          page.sourceKind,
+          page.pdfAssetPath,
+        );
+        return page;
+      });
+
+  @override
+  Future<Citation> citation(String citationId, String? revisionId) =>
+      _checked(revisionId, () async {
+        final cited = (await _api.get(
+          _q('/v1/catalog/citations/${Uri.encodeComponent(citationId)}', {
+            'revision_id': revisionId,
+          }),
+          (data) => Citation.fromJson(asJson(data)),
+        )).data;
+        await _settle(
+          cited.bookId,
+          cited.revisionId,
+          cited.sourceSha256,
+          cited.sourceKind,
+          cited.pdfAssetPath,
+        );
+        return cited;
+      });
 
   @override
   Future<Uint8List> sourcePdf(String assetPath) {
@@ -363,17 +492,60 @@ class ApiContentRepository implements ContentRepository {
   }
 }
 
+/// Bumped whenever access must be checked again: the app resumed, the freshness interval
+/// passed, or the server refused a revision. Every catalogue provider watches it, so the
+/// whole chain (book, chapters, sections, pages) is fetched again together.
+class CatalogueEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final catalogueEpochProvider = NotifierProvider<CatalogueEpoch, int>(
+  CatalogueEpoch.new,
+);
+
+/// Revisions the server refused in this session. Answers and citations from them are taken
+/// off the screen. Emptied with the learner.
+class RefusedRevisions extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.watch(sessionOwnerProvider);
+    return const {};
+  }
+
+  /// True when [revisionId] was not already refused.
+  bool add(String revisionId) {
+    if (state.contains(revisionId)) return false;
+    state = {...state, revisionId};
+    return true;
+  }
+}
+
+final refusedRevisionsProvider =
+    NotifierProvider<RefusedRevisions, Set<String>>(RefusedRevisions.new);
+
 /// Rebuilt when the learner or their class choice changes, which drops every cached
 /// catalogue response with it.
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   ref.watch(sessionOwnerProvider);
   if (ref.watch(usesApiProvider)) {
+    final library = ref.watch(offlineLibraryProvider);
+    void refused(String revisionId) => Future.microtask(() {
+      // Only a newly refused revision refreshes the catalogue, so a refusal that repeats
+      // on the refetch cannot loop.
+      if (ref.read(refusedRevisionsProvider.notifier).add(revisionId)) {
+        ref.read(catalogueEpochProvider.notifier).bump();
+      }
+    });
     final api = ApiContentRepository(
       ref.watch(apiClientProvider),
       selection: ref.watch(catalogueSelectionProvider),
       editionId: ref.watch(catalogueEditionProvider),
+      library: library,
+      onRefused: refused,
     );
-    final library = ref.watch(offlineLibraryProvider);
     if (library == null) return api;
     // Watching the future (not its value) rebuilds only when a download or removal
     // invalidates the entries, never merely because the read finished.
@@ -381,6 +553,8 @@ final contentRepositoryProvider = Provider<ContentRepository>((ref) {
       api,
       library,
       ref.watch(offlineEntriesProvider.future),
+      // A copy deleted because its permission ended disappears from the library too.
+      onWithdrawn: () => ref.invalidate(offlineEntriesProvider),
     );
   }
   return DemoContentRepository(() => ref.read(demoBundleProvider.future));
@@ -393,40 +567,69 @@ ApiContentRepository? _apiRepository(Ref ref) =>
       _ => null,
     };
 
-final gradesProvider = FutureProvider<List<int>>(
-  (ref) async => await _apiRepository(ref)?.grades() ?? const [],
-);
+final gradesProvider = FutureProvider<List<int>>((ref) async {
+  ref.watch(catalogueEpochProvider);
+  return await _apiRepository(ref)?.grades() ?? const [];
+});
 
 final subjectsProvider =
     FutureProvider.family<
       List<({String id, String title})>,
       ({int grade, String medium})
-    >(
-      (ref, key) async =>
-          await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
-          const [],
-    );
+    >((ref, key) async {
+      ref.watch(catalogueEpochProvider);
+      return await _apiRepository(ref)?.subjects(key.grade, key.medium) ??
+          const [];
+    });
 
-final activeBookProvider = FutureProvider<Book>(
-  (ref) => ref.watch(contentRepositoryProvider).activeBook(),
-);
+final activeBookProvider = FutureProvider<Book>((ref) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).activeBook();
+});
 
 /// A record id pinned to the revision it was read from.
 typedef Pinned = ({String id, String? revision});
 
-final chaptersProvider = FutureProvider.family<List<Chapter>, Pinned>(
-  (ref, key) =>
-      ref.watch(contentRepositoryProvider).chapters(key.id, key.revision),
-);
+final chaptersProvider = FutureProvider.family<List<Chapter>, Pinned>((
+  ref,
+  key,
+) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).chapters(key.id, key.revision);
+});
 
-final sectionsProvider = FutureProvider.family<List<Section>, Pinned>(
-  (ref, key) =>
-      ref.watch(contentRepositoryProvider).sections(key.id, key.revision),
-);
+final sectionsProvider = FutureProvider.family<List<Section>, Pinned>((
+  ref,
+  key,
+) {
+  ref.watch(catalogueEpochProvider);
+  return ref.watch(contentRepositoryProvider).sections(key.id, key.revision);
+});
 
-final sourcePageProvider = FutureProvider.family<SourcePage, Pinned>(
-  (ref, key) => ref.watch(contentRepositoryProvider).page(key.id, key.revision),
-);
+/// A page, fetched again whenever it is opened anew (nothing listens once it is closed).
+final sourcePageProvider = FutureProvider.autoDispose
+    .family<SourcePage, Pinned>((ref, key) {
+      ref.watch(catalogueEpochProvider);
+      return ref.watch(contentRepositoryProvider).page(key.id, key.revision);
+    });
+
+/// The section the reader shows, fetched from the catalogue each time the reader opens it
+/// (and again on every refresh), so cached text is never revealed without the server
+/// confirming access. The book outline is used only to navigate.
+final freshSectionProvider = FutureProvider.autoDispose
+    .family<Section, ({String chapter, String section, String? revision})>((
+      ref,
+      key,
+    ) async {
+      ref.watch(catalogueEpochProvider);
+      final sections = await ref
+          .watch(contentRepositoryProvider)
+          .sections(key.chapter, key.revision);
+      for (final s in sections) {
+        if (s.id == key.section) return s;
+      }
+      throw const ApiException(ApiErrorCode.notFound);
+    });
 
 final glossaryProvider = FutureProvider<List<GlossaryEntry>>(
   (ref) => ref.watch(contentRepositoryProvider).glossary(),
@@ -452,6 +655,40 @@ final bookOutlineProvider = FutureProvider<BookOutline>((ref) async {
         ),
     ],
   );
+});
+
+/// Riverpod can retain data inside a loading state during an explicit refresh.
+extension CurrentAuthorization<T> on AsyncValue<T> {
+  AsyncValue<T> get withoutRetainedData =>
+      isLoading ? const AsyncLoading() : this;
+}
+
+/// Presentation join only. The existing repository remains the authorization authority.
+final currentOutlineProvider = Provider<AsyncValue<BookOutline>>((ref) {
+  final owner = ref.watch(sessionOwnerProvider);
+  final gateway = ref.watch(usesApiProvider)
+      ? ref.watch(authGatewayProvider)
+      : null;
+  final active = ref.watch(activeBookProvider).withoutRetainedData;
+  final outline = ref.watch(bookOutlineProvider).withoutRetainedData;
+  if (owner == null || (gateway != null && gateway.currentUid != owner)) {
+    return const AsyncLoading();
+  }
+  if (active case AsyncError(:final error, :final stackTrace)) {
+    return AsyncError(error, stackTrace);
+  }
+  if (active.isLoading) return const AsyncLoading();
+  if (outline.isLoading || outline.hasError) return outline;
+  final book = active.asData?.value;
+  final match = outline.asData?.value.book;
+  if (book == null ||
+      match == null ||
+      book.id != match.id ||
+      book.revisionId != match.revisionId ||
+      book.offlineSince != match.offlineSince) {
+    return const AsyncLoading();
+  }
+  return outline;
 });
 
 /// "Try again" for anything built on the catalogue: drops the whole chain, including the

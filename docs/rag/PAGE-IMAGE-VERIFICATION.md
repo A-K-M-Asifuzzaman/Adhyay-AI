@@ -2,7 +2,7 @@
 
 ## Why
 
-The OCR audit (`CORPUS-COST-REPORT.md` §4) found that OCR is unreliable on:
+The OCR audit (`CORPUS-REPORT.md` §4) found that OCR is unreliable on:
 
 - numbers (Bangla ৪ ↔ Latin 8);
 - exponents and subscripts;
@@ -30,5 +30,5 @@ The quality gate (`services/ingestion/quality.py`) marks those chunks unverified
 
 ## To decide before step 4
 
-- **Model and price:** verify current image-input pricing for the chosen model, then estimate it per page. The math- and figure-heavy pages are roughly the 34.9% of chunks flagged; the estimate is per page, not per chunk.
+- **Model:** choose an image-capable model and confirm its terms first. The math- and figure-heavy pages are roughly the 34.9% of chunks flagged; the estimate is per page, not per chunk.
 - **Which pages:** start with Mathematics and Science for Classes 6–8. Those are the demo scope.

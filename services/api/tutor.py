@@ -7,24 +7,95 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import uuid4
 
+import httpx
 from fastapi import Header, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
-from services.api.grounding import UncertainEvidence, uncertain, uncertain_answer, verify_answer
+from services.api.semantic_verifier import judge_claims
+from services.api.grounding import (
+    UncertainEvidence,
+    extractive_answer,
+    uncertain,
+    uncertain_answer,
+    verify_answer,
+)
+from services.api.ai_ledger import CURRENT, LimitReached
 from services.api.openai_tutor import BudgetExceeded
 from services.api.reader import evidence, validate_scope
+from services.api.rights import (
+    allowance_note,
+    apply_display_terms,
+    excerpt_allowance,
+    display_terms,
+    issued_note,
+    keep_within,
+    may_download_pdf,
+    may_retrieve,
+    may_send_to_ai,
+)
 from services.api.requests import DB, Key, User, fingerprint, missing, owner_lock, replay
 from services.api.responses import ApiError, envelope
 from services.api.schemas import ErrorCode, Id, SessionCreate, StreamEvent, TurnCreate, Usage
-from services.api.sources import TutorSessionRow, TutorTurnRow, checked_pdf
+from services.api.sources import (
+    IssuedCitationRow,
+    RevisionRow,
+    TutorSessionRow,
+    TutorTurnRow,
+    checked_pdf,
+)
 from pydantic import TypeAdapter
 
 MAX_TURNS_PER_MINUTE = 30
 MAX_SESSIONS_PER_DAY = 100
 PROVIDER_TIMEOUT_SECONDS = 2.0
 EVENT = TypeAdapter(StreamEvent)
+# Live provider trouble that ends in the textbook's own words, never in an error (Phase E-02).
+LIVE_FAILURES = (BudgetExceeded, httpx.HTTPError, ValueError, KeyError, TypeError, TimeoutError)
+
+
+async def live_answer(request: Request, uid: str, session_id: str, key: str, body, trusted):
+    """(candidate, judgments) for an external provider. Every paid call runs inside one answer
+    reservation in the persistent ledger; any limit, accounting, provider, timeout or budget
+    failure falls back to the authorised excerpts with a notice. Rights were checked before."""
+    import logging
+
+    log = logging.getLogger("adhyay.tutor")
+    provider = request.app.state.tutor_provider
+    verifier = getattr(request.app.state, "claim_verifier", None)
+    ledger = getattr(request.app.state, "ai_ledger", None)
+
+    def fallback(reason: str):
+        return extractive_answer(trusted, body.language, notice=reason), {}
+
+    if not trusted:  # nothing to explain from: the provider abstains without any call
+        return await provider.generate(body.question, body.language, trusted), {}
+    if ledger is None:
+        return fallback("ai_unavailable")
+    try:
+        allowance = await run_in_threadpool(ledger.reserve, uid, session_id, key)
+    except LimitReached as exc:
+        log.info("live answer not attempted: %s", exc)
+        return fallback(exc.reason)
+    except Exception as exc:  # accounting unavailable: nothing is sent
+        log.warning("live answer not attempted: ledger %s", type(exc).__name__)
+        return fallback("ai_unavailable")
+    token = CURRENT.set(allowance)
+    try:
+        async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
+            candidate = await provider.generate(body.question, body.language, trusted)
+            judgments = await judge_claims(verifier, candidate) if verifier else {}
+        return candidate, judgments
+    except LIVE_FAILURES as exc:
+        log.warning("live answer fell back: %s", type(exc).__name__)
+        return fallback("ai_unavailable")
+    finally:
+        CURRENT.reset(token)
+        try:  # synchronous on purpose: also runs when the request is cancelled
+            ledger.settle(allowance.row_id, allowance.committed)
+        except Exception as exc:  # the row keeps its whole reservation: never under-counted
+            log.warning("ledger settle failed: %s", type(exc).__name__)
 
 
 def live_status(answer) -> str:
@@ -58,9 +129,10 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
             TutorSessionRow.idempotency_key == idempotency_key,
         )
     )
+    # Checked before any replay too: a stored response never outlives the book's rights.
+    r, scope = validate_scope(db, body.scope)
     if previous:
         return replay(previous, fp, 201)
-    r, scope = validate_scope(db, body.scope)
     checked_pdf(r)
     day = datetime.now(timezone.utc) - timedelta(days=1)
     count = db.scalar(
@@ -91,6 +163,10 @@ def create_session(request: Request, user: User, db: DB, body: SessionCreate, id
 async def create_turn(
     request: Request, user: User, db: DB, session_id: Id, body: TurnCreate, idempotency_key: Key
 ):
+    if request.app.state.tutor_provider is None:
+        raise ApiError(
+            503, ErrorCode.capability_disabled, "The AI Teacher is not enabled on this deployment."
+        )
     # Waiting on another request's transaction must not block this worker's event loop.
     await run_in_threadpool(owner_lock, db, user.uid)
     session = db.scalar(
@@ -106,6 +182,10 @@ async def create_turn(
             TutorTurnRow.session_id == session.id, TutorTurnRow.idempotency_key == idempotency_key
         )
     )
+    from services.api.schemas import Scope
+
+    # Checked before any replay too: a stored response never outlives the book's rights.
+    r, scope = validate_scope(db, Scope.model_validate(session.scope))
     if previous:
         return replay(previous, fp, 202)
     if body.allow_broader_scope:
@@ -119,28 +199,60 @@ async def create_turn(
     )
     if count >= MAX_TURNS_PER_MINUTE:
         raise ApiError(429, ErrorCode.quota_exceeded, "Demo tutor rate limit reached.")
-    from services.api.schemas import Scope
-
-    r, scope = validate_scope(db, Scope.model_validate(session.scope))
     records = evidence(db, r, scope.chapter_ids)
     provider = request.app.state.tutor_provider
+    retriever = request.app.state.retriever
+    embedder = getattr(getattr(retriever, "index", None), "embedder", None)
+    verifier = getattr(request.app.state, "claim_verifier", None)
+    # Both the answering model and the embedder may send the book's text to a third party;
+    # each needs a current grant naming it.
+    processors = {
+        getattr(x, "processor", "openai")
+        for x in (provider, embedder, verifier)
+        if getattr(x, "external", False)
+    }
+
+    def authorised(fresh: bool = False) -> bool:
+        return may_retrieve(r, fresh=fresh) and all(
+            may_send_to_ai(r, processor=name, fresh=fresh) for name in processors
+        )
+
+    if not authorised():
+        # Fail closed before any processing: this source is not licensed for it.
+        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
+    live = getattr(provider, "external", False)
     try:
         async with asyncio.timeout(getattr(provider, "timeout_seconds", PROVIDER_TIMEOUT_SECONDS)):
-            retrieved = request.app.state.retriever.retrieve(body.question, records)
+            retrieved = retriever.retrieve(body.question, records)
             if inspect.isawaitable(retrieved):
                 retrieved = await retrieved
             # Generate only from evidence the OCR quality gate trusts; if nothing trusted
             # matched, say the page could not be read instead of answering from it.
             trusted = [e for e in retrieved if not uncertain(e)]
+            judgments = {}
             if retrieved and not trusted:
                 candidate = uncertain_answer(retrieved, body.language)
-            else:
+            elif not live:
                 candidate = await provider.generate(body.question, body.language, trusted)
+                judgments = await judge_claims(verifier, candidate) if verifier else {}
+        if live and not (retrieved and not trusted):
+            candidate, judgments = await live_answer(
+                request, user.uid, session.id, idempotency_key, body, trusted
+            )
         try:
-            answer = verify_answer(candidate, retrieved, scope)
+            answer = verify_answer(candidate, retrieved, scope, judgments)
         except UncertainEvidence:
             answer = verify_answer(uncertain_answer(retrieved, body.language), retrieved, scope)
+        except ValueError:
+            # A generated explanation that cannot be verified is never shown (QA-01-R4): the
+            # learner gets the retrieved textbook excerpts, or an abstention if there are none.
+            if not any(c.support_status == "model_cited" for c in candidate.claims):
+                raise
+            answer = verify_answer(extractive_answer(trusted, body.language), retrieved, scope)
+        accepted = sorted(
+            d for d, j in judgments.items() if j is not None and j.verdict.value == "supported"
+        )
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "Tutor timed out; retry safely.") from None
     except ApiError:
@@ -155,8 +267,14 @@ async def create_turn(
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Request disconnected before completion."
         )
+    if not authorised(fresh=True):
+        # Revoked or expired while this turn was being answered: nothing is stored or shown.
+        raise ApiError(403, ErrorCode.forbidden, "This book is not authorised for this use.")
     usage = answer.usage or Usage(provider="deterministic_demo")
-    answer = answer.model_copy(update={"usage": usage})
+    # Learners never receive amounts: the ledger and the turn row keep them server-side.
+    public = usage.model_copy(update={"cost_usd": None}) if usage.provider == "openai" else usage
+    answer = answer.model_copy(update={"usage": public})
+    shown = issuable(db, user.uid, r, answer)
     tid = str(uuid4())
     result = envelope(
         request,
@@ -191,11 +309,60 @@ async def create_turn(
             fingerprint=fp,
             response=result,
             events=events,
-            usage=usage.model_dump(),
+            # Digests of claims the semantic verifier accepted, for a replay without a new call.
+            usage=usage.model_dump() | ({"semantic_verified": accepted} if accepted else {}),
         )
     )
     db.flush()
+    # What this learner was given: the only citations they may open where just excerpts are
+    # permitted, and the meter for their allowance.
+    db.add_all(
+        IssuedCitationRow(
+            turn_id=tid,
+            citation_id=c.id,
+            owner_uid=user.uid,
+            revision_id=r.id,
+            quote_chars=len(c.quote),
+        )
+        for c in shown.citations
+    )
+    db.flush()
     return result
+
+
+def language_of(r) -> str:
+    return "bn" if r.medium == "bangla" else "en"
+
+
+def issuable(db, uid: str, r, answer):
+    """The answer as it may be shown to this learner now: the grant's per-answer limit, then,
+    where only excerpts are permitted, what is left of their allowance for this file (quotes
+    they already hold cost nothing)."""
+    terms = display_terms(r)
+    language = language_of(r)
+    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    allowance = excerpt_allowance(terms)
+    if allowance is None:
+        return shown
+    since = datetime.now(timezone.utc) - timedelta(hours=allowance.hours)
+    # Counted at the grant's own scope: one exact file (book and PDF checksum), across every
+    # revision imported from it, so a re-imported revision never starts a fresh allowance.
+    # Another file (another edition) has its own grant and its own allowance.
+    held = dict(
+        db.execute(
+            select(IssuedCitationRow.citation_id, func.max(IssuedCitationRow.quote_chars))
+            .join(RevisionRow, RevisionRow.id == IssuedCitationRow.revision_id)
+            .where(
+                IssuedCitationRow.owner_uid == uid,
+                RevisionRow.book_id == r.book_id,
+                RevisionRow.source_sha256 == r.source_sha256,
+                IssuedCitationRow.issued_at >= since,
+            )
+            .group_by(IssuedCitationRow.citation_id)
+        ).all()
+    )
+    remaining = max(0, allowance.chars - sum(held.values()))
+    return keep_within(shown, remaining, language, allowance_note(language), free=set(held))
 
 
 def read_events(
@@ -236,13 +403,37 @@ def read_events(
             or any(e["event"] == "complete" for e in values[:-1])
         ):
             raise ValueError("Invalid persisted event log")
-        answer = verify_answer(Answer.model_validate(values[-1]["data"]), records, scope)
+        accepted = (row.usage or {}).get("semantic_verified", [])
+        answer = verify_answer(
+            Answer.model_validate(values[-1]["data"]), records, scope, accepted=frozenset(accepted)
+        )
         if [(e["event"], e["data"]) for e in values] != event_data(answer, turn_id):
             raise ValueError("Event transcript differs from verified answer")
     except (ValueError, KeyError, IndexError, TypeError):
         raise ApiError(
             503, ErrorCode.dependency_unavailable, "Saved evidence unavailable."
         ) from None
+    # The stored answer is the full verified one; what is shown follows the display grant in
+    # force now (excerpt limit, attribution), so a stricter grant also governs old answers.
+    language = language_of(r)
+    terms = display_terms(r)
+    shown = apply_display_terms(answer, terms, language, pdf=may_download_pdf(r))
+    if not terms.full_pages:
+        # Only excerpts are permitted: a replay shows no more than was issued with the turn.
+        issued = set(
+            db.scalars(
+                select(IssuedCitationRow.citation_id).where(IssuedCitationRow.turn_id == turn_id)
+            )
+        )
+        shown = keep_within(shown, None, language, issued_note(language), only=issued)
+    if shown != answer:
+        head = {k: values[0][k] for k in ("status", "contract_version", "request_id", "turn_id")}
+        values = [
+            EVENT.validate_python(
+                head | {"sequence": i + 1, "event": name, "data": data}
+            ).model_dump(mode="json")
+            for i, (name, data) in enumerate(event_data(shown, turn_id))
+        ]
     pending = [e for e in values if e["sequence"] > last_event_id]
 
     async def stream():

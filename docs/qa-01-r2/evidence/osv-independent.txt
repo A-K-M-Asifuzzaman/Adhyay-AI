@@ -1,0 +1,8 @@
+<stdin>:20: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+date (UTC): 2026-12-03T09:25:02
+PyPI queried: 79 Pub hosted queried: 89 Pub non-hosted (not queryable): 8 ['flutter(sdk)', 'flutter_driver(sdk)', 'flutter_localizations(sdk)', 'flutter_test(sdk)', 'flutter_web_plugins(sdk)', 'fuchsia_remote_debug_protocol(sdk)', 'integration_test(sdk)', 'sky_engine(sdk)']
+total queried: 168 with advisories: 0
+  certifi 2026.7.22: [('GHSA-6q48-6c7w-9gw2', ['PYSEC-2026-4320'], 'certifi bundles emSign root CAs with compromised intermediate CA keys'), ('PYSEC-2026-4320', ['GHSA-6q48-6c7w-9gw2'], 'certifi bundles emSign root CAs with compromised intermediate CA keys')]
+  certifi 2026.10.23: []
+  pytest 8.4.2: [('GHSA-6w46-j5rx-g56g', ['CVE-2025-71176', 'PYSEC-2026-1845'], 'pytest has vulnerable tmpdir handling'), ('PYSEC-2026-1845', ['CVE-2025-71176', 'GHSA-6w46-j5rx-g56g'], 'pytest has vulnerable tmpdir handling')]
+  pytest 9.0.3: []

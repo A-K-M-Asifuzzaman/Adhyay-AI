@@ -21,7 +21,8 @@ Generated from [`contracts/openapi.yaml`](../contracts/openapi.yaml) (OpenAPI 3.
 | GET | `/v1/catalog/chapters/{chapter_id}/sections` | listSections |  |
 | GET | `/v1/catalog/pages/{page_id}` | getSourcePage |  |
 | GET | `/v1/catalog/books/{book_id}/offline` | getOfflinePack |  |
-| GET | `/v1/catalog/citations/{citation_id}` | getCitation |  |
+| GET | `/v1/catalog/citations/{citation_id}` | getCitation | Excerpts-only books: only citations issued to this learner |
+| GET | `/v1/catalog/revisions/{revision_id}/availability` | getRevisionAvailability | Same answer for unknown and hidden revisions |
 | POST | `/v1/tutor/sessions` | createSession |  |
 | POST | `/v1/tutor/sessions/{session_id}/turns` | createTurn |  |
 | GET | `/v1/tutor/turns/{turn_id}/events` | readTurnEvents |  |

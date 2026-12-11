@@ -1,4 +1,5 @@
-"""Frozen, authenticated B2 rehearsal. Free by default; --run permits at most $0.10 NEW spend.
+"""Frozen, authenticated B2 rehearsal. Free by default; --run spends only within --cap-usd,
+which must not exceed ADHYAY_PHASE_B2_APPROVED_CAP_USD (services/ingestion/spending.py).
 
 Uses only the hash-pinned self-authored demo books. No paid embeddings or NCTB transmission.
 A dedicated PostgreSQL ledger and fixed period survive restarts and concurrent workers.
@@ -8,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -31,12 +33,12 @@ from services.api.settings import Settings
 from services.api.sources import ChapterRow, PageRow, RevisionRow
 from services.ingestion.demo_books import BOOK, pages_for
 from services.ingestion.phase_a import Recorder
+from services.ingestion.spending import authorized_cap, metering_log
 
 ROOT = Path(__file__).parents[2]
 MANIFEST = ROOT / "docs/rag/phase-b2/evaluation-manifest.json"
 DATABASE = "postgresql+psycopg:///adhyay_b2_live"
 LEDGER = "postgresql+psycopg:///adhyay_openai_phase_b2"
-CAP = Decimal("0.10")
 MODEL = "gpt-5.4-mini"
 PERIOD = date(2026, 11, 1)  # Authorization's fixed experiment period, not a new monthly allowance.
 AUTH = "127.0.0.1:19299"
@@ -236,7 +238,35 @@ def citations_valid(client, headers, answer) -> bool:
     )
 
 
-def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict:
+def without_amounts(value):
+    """[value] with every money field removed: results are committed, amounts never are."""
+    if isinstance(value, dict):
+        return {
+            k: without_amounts(v)
+            for k, v in value.items()
+            if not re.search(r"usd|cost|spent|budget", k)
+        }
+    if isinstance(value, list):
+        return [without_amounts(v) for v in value]
+    return value
+
+
+def write_results(out: Path, report: dict) -> None:
+    (out / "results.json").write_text(
+        json.dumps(without_amounts(report), ensure_ascii=False, indent=2) + "\n"
+    )
+
+
+def run(
+    out: Path,
+    paid: bool = False,
+    selected: set[str] | None = None,
+    cap: Decimal | None = None,
+) -> dict:
+    """Free unless [paid]; a paid run is limited to [cap], authorized by the caller
+    (main: spending.authorized_cap). A free run has a zero cap: any paid call is refused."""
+    if paid and cap is None:
+        raise SystemExit("A paid run needs an authorized cap")
     manifest = frozen_manifest()
     out.mkdir(parents=True, exist_ok=True)
     if (out / "results.json").exists():
@@ -245,8 +275,9 @@ def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict
     sources.BLOB_DIR = BLOBS
     sessions = make_sessions(DATABASE)
     source_metadata = validate_sources(sessions)
-    budget = Budget(make_sessions(LEDGER), CAP, period=PERIOD)
-    meter = Meter(budget, out / "calls.jsonl")
+    budget = Budget(make_sessions(LEDGER), cap if paid else Decimal(0), period=PERIOD)
+    meter = Meter(budget, metering_log("phase-b2"))
+    spent_before = budget.spent()
     recorded = RecordedClient(out, meter) if paid else None
     provider = (
         AuthoredTutor(
@@ -306,8 +337,6 @@ def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict
     report = {
         "paid": paid,
         "model": MODEL if paid else "deterministic_demo",
-        "cap_usd": str(CAP),
-        "ledger_usd_before": str(budget.spent()),
         "sources": source_metadata,
         "manifest_sha256": hashlib.sha256(MANIFEST.read_bytes()).hexdigest(),
         "rows": [],
@@ -439,10 +468,7 @@ def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict
                 ):
                     recorded.halt = True
                 report["rows"].append(row)
-                report["ledger_usd_after"] = str(budget.spent())
-                (out / "results.json").write_text(
-                    json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-                )
+                write_results(out, report)
                 print(
                     q["id"],
                     response.status_code,
@@ -453,27 +479,32 @@ def run(out: Path, paid: bool = False, selected: set[str] | None = None) -> dict
     finally:
         server.should_exit = True
         thread.join(timeout=10)
-    report["ledger_usd_after"] = str(budget.spent())
-    report["remaining_cap_usd"] = str(CAP - budget.spent())
-    (out / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    write_results(out, report)
+    # Shown to the operator only; never written to the results.
+    print("Ledger: spent this run", budget.spent() - spent_before, flush=True)
     return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--run", action="store_true", help="Use the authorized $0.10 live budget (otherwise free)"
+        "--run", action="store_true", help="Paid run, within --cap-usd (otherwise free)"
     )
+    parser.add_argument("--cap-usd", help="this run's cap; required with --run, no default")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--ids", help="Only these comma-separated frozen IDs; same cumulative ledger"
     )
     args = parser.parse_args()
-    report = run(args.out, args.run, set(args.ids.split(",")) if args.ids else None)
+    cap = (
+        authorized_cap(args.cap_usd, "ADHYAY_PHASE_B2_APPROVED_CAP_USD", os.environ)
+        if args.run
+        else None
+    )
+    report = run(args.out, args.run, set(args.ids.split(",")) if args.ids else None, cap)
     print(
         f"Expected behavior: {sum(r['expected_behavior'] for r in report['rows'])}/{len(report['rows'])}"
     )
-    print("Phase B2 ledger:", report["ledger_usd_after"], "remaining:", report["remaining_cap_usd"])
 
 
 if __name__ == "__main__":

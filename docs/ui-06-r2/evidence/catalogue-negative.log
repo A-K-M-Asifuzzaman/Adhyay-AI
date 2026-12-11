@@ -1,0 +1,40 @@
+00:00 +0: loading /private/tmp/adhyay-ui06r1.6n5o5ZzA/ui06/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart
+00:00 +0: choosing a subject resumes the covered Learn route
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<setState() or markNeedsBuild() called during build.
+          This UncontrolledProviderScope widget cannot be marked as needing to build because the
+framework is already in the process of building widgets. A widget can be marked as needing to be
+built during the build phase only if one of its ancestors is currently building. This exception is
+allowed because the framework builds parent widgets before children, which means a dirty descendant
+will always be built. Otherwise, the framework might not visit this widget during this build phase.
+          The widget on which setState() or markNeedsBuild() was called was:
+            UncontrolledProviderScope
+          The widget which was currently being built when the offending call was made was:
+            _OverlayEntryWidget-[LabeledGlobalKey<_OverlayEntryWidgetState>#99cdf]>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///private/tmp/adhyay-ui06r1.6n5o5ZzA/ui06/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart:47:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///private/tmp/adhyay-ui06r1.6n5o5ZzA/ui06/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart line 47
+The test description was:
+  choosing a subject resumes the covered Learn route
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: choosing a subject resumes the covered Learn route [E]
+  Test failed. See exception logs above.
+  The test description was: choosing a subject resumes the covered Learn route
+
+00:02 +0 -1: Some tests failed.
+
+Failing tests:
+  /private/tmp/adhyay-ui06r1.6n5o5ZzA/ui06/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart: choosing a subject resumes the covered Learn route
+Process exit 1

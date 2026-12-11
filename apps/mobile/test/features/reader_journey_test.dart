@@ -67,6 +67,9 @@ class RewritingTutor implements TutorRepository {
   );
 
   @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
+
+  @override
   Stream<TutorEvent> ask(TutorAttempt attempt) => _demo
       .ask(attempt)
       .map(
@@ -85,6 +88,9 @@ class FlakyTutor implements TutorRepository {
   );
 
   final attempts = <TutorAttempt>[];
+
+  @override
+  Future<TutorAnswer?> recheck(TutorAttempt attempt) async => null;
 
   @override
   Stream<TutorEvent> ask(TutorAttempt attempt) {
@@ -140,7 +146,7 @@ void main() {
       await tester.tap(find.byTooltip('Ask about this section'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Searching আলো ও উদ্ভিদ: প্রদর্শনী পাঠ, উদ্ভিদের খাদ্য তৈরি'),
+        find.text('আলো ও উদ্ভিদ: প্রদর্শনী পাঠ, উদ্ভিদের খাদ্য তৈরি'),
         findsOneWidget,
       );
 
@@ -221,7 +227,9 @@ void main() {
       expect(find.byType(EvidencePlate), findsNWidgets(3));
       expect(find.text('Page 2, PDF page 3'), findsOneWidget);
       expect(find.text('Page 3, PDF page 4'), findsNWidgets(2));
-      expect(find.text('Evidence ID demo-cit-q2-1'), findsOneWidget);
+      expect(find.text('Evidence ID demo-cit-q2-1'), findsNothing);
+      await tapVisible(tester, find.text('Read the excerpt').first);
+      expect(find.text(quoteA), findsOneWidget);
       expect(find.text('Quote matches the page text'), findsNWidgets(3));
       expect(find.byTooltip('Send question'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
@@ -239,6 +247,7 @@ void main() {
 
       expect(find.byType(SourcePageScreen), findsOneWidget);
       expect(find.text('Page 2, PDF page 3'), findsOneWidget);
+      expect(find.text('Evidence ID demo-cit-q2-1'), findsOneWidget);
       expect(pdf.requests.last, 2);
       expect(
         find.text('The quote matches this page\'s text exactly.'),
@@ -409,7 +418,7 @@ void main() {
       ];
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(extensions: const [AdhyayPalette.light]),
+          theme: ThemeData(extensions: [AdhyayPalette.light]),
           home: const Column(
             children: [
               GlossaryText('এটি অন্য একটি পাঠ।', glossary: glossary),

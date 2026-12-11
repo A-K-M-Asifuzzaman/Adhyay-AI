@@ -134,6 +134,7 @@ CONFIGS = {
     "ben+eng 300 + danda fix": dict(lang="ben+eng", dpi=300, post=fix_danda),
     "ben 300 + danda fix": dict(lang="ben", dpi=300, post=fix_danda),
     "script-aware 300 + danda fix": dict(dpi=300, merge=True, post=fix_danda),
+    "script/Bengali 300 + danda fix": dict(lang="script/Bengali", dpi=300, post=fix_danda),
 }
 
 

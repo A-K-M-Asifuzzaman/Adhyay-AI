@@ -18,7 +18,7 @@ CSE 464 Mobile App Development · Department of Computer Science and Engineering
 | Submission date | <mark>[Date]</mark> |
 | Repository | https://github.com/A-K-M-Asifuzzaman/Adhyay-AI |
 | Figma design file | <mark>[Figma View link: to be added after the team builds the file]</mark> |
-| Release APK | <mark>[Signed APK link: to be added after signing with the team's key]</mark> |
+| Release APK | Team-signed academic-demo APK built and verified on 4 Dec 2026 (SHA-256 `8d2a0ebc…f426`). <mark>[Download link: to be added when published]</mark> |
 
 *Draft status:* this report was drafted from the repository's verified evidence. Highlighted fields need human input or confirmation. No team contribution or instructor approval is asserted in this draft.
 
@@ -39,9 +39,9 @@ The system has two parts:
 
 **Results:**
 
-- 460 backend tests and 338 Flutter tests pass.
-- The main journeys pass on an Android 16 emulator and on iPhone and iPad simulators.
-- A recorded live evaluation with an OpenAI model met 25/25 expected behaviours on the demonstration script, at a cost of US$0.024.
+- 882 backend tests and 703 Flutter tests pass (4 opt-in live tests skipped).
+- The main journeys pass on an Android 16 emulator, including the team-signed academic-demo APK, and on iPhone simulators.
+- A frozen, once-run claim-verification benchmark (175 self-authored claims) accepted 0/83 contradicted, 0/25 unsupported and 58/67 supported claims; it is not yet independently reviewed.
 
 **Limitations:**
 
@@ -191,42 +191,41 @@ A single `sessionOwnerProvider` (the signed-in UID) is watched by every learner-
 
 Alembic migrations (`0001`–`0006`) build the schema. A test fails if the diagram drifts from the models.
 
-## 5. UI/UX: the Jamdani design system
+## 5. UI/UX: the Aurora Forest design system
 
-The visual identity is named after Jamdani, Bangladesh's hand-woven muslin, listed as UNESCO Intangible Cultural Heritage. It uses an indigo ground, marigold accents, and diamond motifs that double as progress markers.
+The visual identity, Aurora Forest, pairs a forest-green ground and a soft aurora backdrop with frosted-glass panels, so the textbook page stays the focus. Every value is exported from the running theme (`docs/design/figma/tokens/aurora-forest.tokens.json`).
 
 **Colour:**
 
 | Token | Day | Night | Use |
 |---|---|---|---|
-| canvas / surface | `#F6F1E6` / `#FFFCF5` | `#0E0B22` / `#18143A` | Backgrounds |
-| action | `#3522C7` | `#FFC23A` | Primary actions, selected navigation |
-| accent | `#FFB81C` | `#FFC23A` | Marigold fills, knots, tallies |
-| hero | `#1E1758` | `#2A2170` | Indigo hero panels |
-| signal | `#B23A0E` | `#FF8F63` | Citation marks [n] |
+| canvas / surface | `#E7F0EA` / `#F7FBF8` | `#06120E` / `#0D2219` | Backgrounds |
+| textPrimary | `#0D241B` | `#EEF6F0` | Body text |
+| action | `#0A5A40` | `#86E3BE` | Primary actions, selected navigation |
+| accent | `#E2B45C` | `#E9C57E` | Highlights and progress |
+| signal | `#8A4B00` | `#E9C57E` | Citation marks [n] |
 
 **Typography:**
 
-- Anek Bangla for headings, at weight 800;
+- Anek Bangla for headings;
 - Inter with Noto Sans Bengali for the interface;
-- Tiro Bangla at 19/1.75 for textbook passages, so a book still reads like a book.
+- Tiro Bangla for textbook passages, so a book still reads like a book.
 
 **Form:**
 
-- The "signature surface" (a 1.5 px ink outline with a hard 4 px shadow) marks only what a screen is about.
+- Glass panels with a thin rim group related content; the original page and the answer stay opaque for reading.
 - Buttons are at least 52 px tall; tap targets are at least 48 px.
 
 **Accessibility:**
 
 - Every text and boundary colour pair is tested: 4.5:1 for text and 3:1 for edges.
-- All motifs are decorative, hidden from screen readers, and repeated as text.
+- Icons and colour repeat text; they never carry meaning alone.
 - Reduced-motion settings remove animation.
 
 **Responsive layout:** one column on phones, and a navigation rail with two columns at 840 dp and wider. On a tablet, for example, the AI Teacher shows the answer beside its sources.
 
-![iPad Pro 13" simulator: the AI Teacher answer beside its verified sources (labelled as a prepared demonstration answer).](figures/ipad.png)
 
-**Design file.** The Figma file is built by the team from the Figma-ready package in `docs/design/figma/`: tokens generated from the theme code, motif vectors, 66 reviewed screen renders and seven annotated design decisions. Link: <mark>[Figma View link]</mark>
+**Design file.** The Figma file is built by the team from the Figma-ready package in `docs/design/figma/`: tokens exported from the running theme, a design specification, 74 reviewed screen renders and seven annotated design decisions. Link: <mark>[Figma View link]</mark>
 
 ## 6. Feature implementation
 
@@ -265,7 +264,7 @@ A learner can download a book revision whose rights allow it. One request return
    - The **demonstration tutor** quotes the retrieved passages word for word and is labelled "Prepared demonstration answer, not generated live".
    - The **OpenAI tutor** runs only on the server, with the key in a git-ignored environment file, strict JSON output and `store: false`. A spend ledger reserves the worst-case cost before each call and halts on unknown usage.
 
-![Android 16 emulator: a grounded answer with citation marks and the "prepared demonstration" label; the cited original page (printed label D-8, PDF page 2) with the exact-quote check; an honest refusal for an off-book question.](figures/teacher-android.png)
+![Academic-demo release build on the Android 16 emulator (4 Dec 2026): an answer labelled as a prepared demonstration answer, with numbered sources; the cited page with its highlighted passage and the exact-quote check; an honest refusal for an off-book question.](figures/teacher-android.png)
 
 ### 6.4 Citation verification
 
@@ -302,7 +301,7 @@ The AI Teacher's camera button opens the native camera or photo library through 
 
 **Verified on simulators:** the permission prompt, and the explanation shown when camera access is denied. **A real camera capture has not been verified on a physical phone.**
 
-![iPhone 17 simulator: server-graded result, learning progress, offline reader, photo question.](figures/features-ios.png)
+![Academic-demo release build on the Android 16 emulator: reader, server-graded result, learning progress and the Home screen in dark mode.](figures/features-android.png)
 
 ## 7. Native device features (outline §2.5)
 
@@ -321,11 +320,10 @@ A controlled evaluation used the real OpenAI Responses API (`gpt-5.4-mini`) on t
 | Measure | Result |
 |---|---|
 | Real API calls | 30 |
-| Estimated cost | US$0.023668, against a separate US$0.10 cap |
 | Expected behaviours on the 25-question demonstration script | 25/25 (24 judged satisfactory; one explanation limited by its source) |
 | Off-topic cases | Refused before any model call, at no cost |
 
-No NCTB content was sent. This is **recorded evidence**: the demonstration build does not call the model, and no further spending was authorised.
+No NCTB content was sent. This is **recorded evidence**: the demonstration build does not call the model. A larger, frozen evaluation followed (§8.3).
 
 ### 8.2 Banglish and mixed-script retrieval
 
@@ -339,7 +337,18 @@ Questions were evaluated on self-authored sets that were **frozen and hashed bef
 
 **No unsupported question was accepted on any set.** About three in four valid Banglish questions in the final set are still refused. That is the safe failure, but a real limitation.
 
-The questions, labels and terminology review were prepared by the development team, not independently validated. A teacher review form is prepared. <mark>[Teacher review outcome, if completed]</mark>
+The questions, labels and terminology review were prepared by the development team, not independently validated. A teacher review form is prepared; no completed teacher review is recorded in the project as of 4 December 2026.
+
+### 8.3 Claim verification and live evaluation (QA-01-R4/R5)
+
+Before a generated sentence is shown it passes rights and citation checks, deterministic rules (numbers, negation, opposites, order, roles) and a semantic check by `gpt-5.4-mini` that must quote its supporting sentence verbatim; a rule contradiction is final and a failed check never counts as support. Calibrated on development data, then frozen and run once:
+
+| Evaluation | Result |
+|---|---|
+| Frozen benchmark, 175 self-authored claims | 0/83 contradicted and 0/25 unsupported accepted; 58/67 supported accepted |
+| Live end-to-end, 30 questions | 16 AI explanations and 3 textbook excerpts, all correct; 8 correct and 3 unnecessary refusals; 0 unsupported sentences, 0 fabricated citations |
+
+Live answers are spending-limited and fall back to the textbook's own words. These results were produced and re-checked by the same AI-assisted process that built the system and are **not yet independently reviewed**; live generation stays off in the demonstration until they are.
 
 ## 9. Security and privacy
 
@@ -355,7 +364,7 @@ The questions, labels and terminology review were prepared by the development te
   - No student personal data is sent to the model.
 - **Copyright:**
   - NCTB textbooks are processed locally (OCR) but hidden from students, and never sent to OpenAI, until NCTB grants permission.
-  - A permission request letter is drafted. <mark>[Status of NCTB permission]</mark>
+  - A permission request letter is drafted. No NCTB permission is recorded in the project: NCTB books stay hidden and are never sent to an AI provider.
 
 ## 10. Implementation methodology
 
@@ -365,6 +374,9 @@ Development proceeded in phases:
 |---|---|
 | 0 | Contract-first API (OpenAPI), the reader, and the authentication foundation |
 | A–B | Ingestion, the OCR quality gate and the hybrid retrieval pipeline. Then a capped live evaluation (B2), Banglish remediation with frozen evaluations (B3), and submission preparation (B4) |
+| UI | The Aurora Forest redesign, with golden tests |
+| QA-01, R1–R5 | Engineering and security audit, remediation, hybrid claim verification and the frozen evaluation (§8.3) |
+| E-01–E-03 | Review package and trace fixes; runtime spending ledger and labelled answer states; academic-demo release build, demo stability and release material |
 
 Practices throughout:
 
@@ -374,16 +386,20 @@ Practices throughout:
 - evaluation datasets frozen before changes;
 - a separate spending ledger for any paid call.
 
-<mark>[Team: describe your actual branching, review and task-tracking practice. The current repository history is on `integration/unified`, and `main`/`dev` have not yet received reviewed pull requests.]</mark>
+**Review history.** The QA-01 to R5 audits and Phases E-01 to E-03 were carried out with an AI coding assistant (Claude). They are recorded self-checks, **not independent reviews**; an independent review of release candidate 3 is pending.
+
+As of 4 December 2026 the GitHub repository (private) has `main` and `dev` branches; the full history is on `dev`, and one pull request (`dev` → `main`) is open without a review. Later quality and evaluation work is on local feature branches that have not been pushed, and no pull request has yet been reviewed by a teammate. <mark>[Team: add your task-tracking practice and any reviews completed since.]</mark>
 
 ## 11. Testing
 
-| Suite | Scope | Result (2026-11-28) |
+| Suite | Scope | Result (4 Dec 2026, RC3 `0772315`) |
 |---|---|---|
-| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, numeric checks, practice grading, progress, retrieval, Banglish, terminology, spending ledger | **460 passed** |
-| Flutter unit, widget and golden tests (`flutter test`) | Repositories, controllers, layering rule, contrast, accessibility guidelines, large text, offline reading, practice, photo, source-claim wording, 62 golden images | **338 passed**, 3 opt-in live tests skipped |
+| Backend (pytest) | Contract, authentication, isolation, idempotency, SSE replay, grounding and citations, claim verification, practice, progress, retrieval, Banglish, the spending ledger, fallback and paid-AI gate, trace integrity | **882 passed** |
+| Flutter (`flutter test`) | Repositories, controllers, layering, contrast, accessibility, large text, offline reading, practice, photo, answer states in English and Bangla, build isolation, 75 golden images | **703 passed**, 4 opt-in live tests skipped |
 | Static analysis (`flutter analyze`, ruff) | Whole code base | No issues |
-| Integration tests on emulator and simulators | Sign-in → class → reader → grounded answer → cited page → refusal → offline and retry → second-learner isolation → password reset; download, practice, result, progress, photo; offline reading with the API stopped; tablet teacher | **All passed**: Android 16 emulator, iPhone 17 and iPad Pro 13" simulators (iOS 26.5) |
+| Offline evaluation evidence check | Every saved R5 count recomputed; 920 stored verifier replies replayed | **61/61**, 920/920 |
+| Release artefact on the Android 16 emulator | Team-signed academic-demo APK on the RC3 demo backend: test sign-in, catalogue, reader, original page, AI Teacher answer and refusal, cited page, practice, result, progress, profile, dark mode, offline error | **Passed**; the normal release build refused the test sign-in |
+| Earlier integration runs (28 Nov) | Sign-in to password reset, download, offline reading, tablet teacher | Passed on the Android 16 emulator and iPhone 17 and iPad Pro 13" simulators |
 
 **Single-command runs:** `flutter test` (app) and `uv run pytest` (backend). The testing report and evidence are in `docs/testing.md`.
 
@@ -416,52 +432,29 @@ Practices throughout:
 
 ## 14. Known limitations
 
-- **Content:** all books, questions and evaluations are self-authored demonstrations, not NCTB material.
-- **Live AI:** the demonstration build shows prepared answers; live generation was evaluated once and is not run live.
-- **Banglish:** many valid questions are still refused, and single-concept Banglish questions are refused by design.
-- **Photos:** no AI understanding of photos.
-- **Infrastructure:**
-  - no production Firebase project or HTTPS deployment;
-  - the release APK is awaiting the team's signing key.
-- **Devices:** testing used emulators and simulators only.
+- **Content and NCTB:** all books, questions and evaluations are self-authored demonstrations; NCTB permission is still pending, so NCTB books stay hidden.
+- **Evaluation coverage:** the verification sets (175 claims) and the live run (30 questions) are small and project-written; no teacher or independent review yet.
+- **Retrieval:** an out-of-scope question can still surface an unrelated passage through shared words (for example, "Why is the sky blue?" shows the water-cycle page); it is labelled as the book's words, not an answer.
+- **Verification:** the rules still reject some correct sentences (Bangla number words, synonyms); these fall back to textbook excerpts. Many valid Banglish questions are refused.
+- **Practice:** questions exist only for the Water changes demonstration book.
+- **Live AI:** implemented, evaluated (§8.3) and spending-limited, but off until an independent review approves it.
+- **Infrastructure and devices:** no AI for photos; no production Firebase or HTTPS deployment; the team-signed academic-demo APK is tested on an emulator only, not yet on a physical phone.
 
 ## 15. Future work
 
-- NCTB textbooks after written permission: verified printed pages, reviewed OCR, indexing.
-- Teacher-reviewed terminology and evaluation sets, and a larger question bank.
-- Production Firebase, an HTTPS deployment, and a signed Play Store release.
-- On-device OCR for photo questions, after evaluation.
-- Spaced revision once enough practice data exists.
+NCTB books after written permission; teacher-reviewed evaluation sets; production Firebase, HTTPS and a Play Store release; on-device OCR for photos; spaced revision.
 
 ## 16. Conclusion
 
 Adhyay AI shows that a mobile tutor can be useful without guessing: answers stay inside the student's book, cite the printed page, and are verified before display. When evidence is missing, the honest answer is "your book doesn't answer this".
 
-The app meets the course's engineering requirements on emulators and simulators:
-
-- authentication;
-- Riverpod state management;
-- two native features;
-- tests;
-- responsive and accessible layouts;
-- a documented data model.
-
-The remaining submission items depend on the team: the Figma file, the signed APK, individual contributions and a physical-device demonstration.
+On emulators and simulators the app meets the course's engineering requirements (authentication, Riverpod, two native features, tests, accessible layouts, a documented data model); the Figma file, contributions and a physical-device demonstration depend on the team.
 
 ## References
 
 1. East Delta University, *CSE 464 Mobile App Development: Project Course Outline*, Fall 2026.
-2. Flutter, https://docs.flutter.dev · Riverpod, https://riverpod.dev · go_router, https://pub.dev/packages/go_router · Dio, https://pub.dev/packages/dio.
-3. FlutterFire / Firebase Authentication, https://firebase.google.com/docs/auth.
-4. image_picker, https://pub.dev/packages/image_picker · shared_preferences · path_provider.
-5. FastAPI, https://fastapi.tiangolo.com · Pydantic · SQLAlchemy 2 · Alembic · PostgreSQL 16.
-6. Qdrant, https://qdrant.tech.
-7. Robertson and Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009).
-8. Cormack, Clarke and Büttcher, "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods", SIGIR 2009.
-9. OpenAI Responses API, https://developers.openai.com.
-10. Tesseract OCR, https://github.com/tesseract-ocr.
-11. Fonts (SIL Open Font License 1.1): Anek Bangla, Inter, Noto Sans Bengali, Tiro Bangla.
-12. Project documentation:
-    - `docs/` (architecture, API, tests, compliance);
-    - `docs/rag/` (retrieval evaluations, live evaluation, NCTB permission draft);
-    - `docs/design/JAMDANI.md`.
+2. Flutter, Riverpod, go_router, Dio, image_picker, shared_preferences; Firebase Authentication.
+3. FastAPI, Pydantic, SQLAlchemy 2, Alembic, PostgreSQL 16, Qdrant, Tesseract, OpenAI API.
+4. Robertson and Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009).
+5. Cormack et al., "Reciprocal Rank Fusion Outperforms Condorcet…", SIGIR 2009.
+6. Fonts (SIL OFL 1.1): Anek Bangla, Inter, Noto Sans Bengali, Tiro Bangla.

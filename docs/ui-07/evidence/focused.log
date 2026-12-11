@@ -1,0 +1,13 @@
+Exit 0
+00:04 +141: <repo>/apps/mobile/test/app/startup_test.dart: startup shows visible feedback and keeps one pending attempt
+00:23 +281: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 360 × 640 en at 200%
+00:24 +282: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 360 × 640 bn at 200%
+00:25 +283: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 390 × 844 en at 200%
+00:25 +284: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 390 × 844 bn at 200%
+00:26 +285: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 430 × 932 en at 200%
+00:27 +286: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 430 × 932 bn at 200%
+00:28 +287: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 768 × 1024 en at 200%
+00:28 +288: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 768 × 1024 bn at 200%
+00:29 +289: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 1366 × 1024 en at 200%
+00:30 +290: <repo>/apps/mobile/test/features/journey_accessibility_test.dart: F3: no overflow across sizes, orientations and text scale 1366 × 1024 bn at 200%
+00:32 +303: All tests passed!

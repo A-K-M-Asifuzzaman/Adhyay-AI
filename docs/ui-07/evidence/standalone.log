@@ -1,0 +1,18 @@
+Exit 0
+00:00 +0: loading <repo>/apps/mobile/test/security/offline_scan_lifetime_test.dart
+00:00 +0: <repo>/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of rights.json.part
+00:00 +1: <repo>/apps/mobile/test/security/offline_scan_lifetime_test.dart: offline inventory survives atomic publication of demo@rev.older.part
+00:00 +2: loading <repo>/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart
+00:01 +2: <repo>/apps/mobile/test/features/catalogue_overlay_lifecycle_test.dart: choosing a subject resumes the covered Learn route
+00:04 +3: loading <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart
+00:04 +3: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: geometry at 100% the whole page is visible: no detail tile
+00:04 +4: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: geometry 2x around the centre shows the middle half of the page
+00:04 +5: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: geometry a page centred with margins maps to its own fractions
+00:04 +6: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: geometry zooming never pans beyond the page edge
+00:04 +7: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: buttons zoom in steps, a sharp tile is requested, Fit resets
+00:05 +8: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: zoom stops at 600%
+00:06 +9: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: zoom ticks keep the authorized base image subtree stable
+00:06 +10: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: a two-finger pinch zooms the page
+00:06 +11: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: with reduced motion a step is applied at once
+00:06 +12: <repo>/apps/mobile/test/features/f07_pdf_zoom_test.dart: controls are labelled 48dp targets; back keeps the source page
+00:07 +13: All tests passed!

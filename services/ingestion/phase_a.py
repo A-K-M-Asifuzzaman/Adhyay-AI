@@ -1,7 +1,10 @@
 """Phase A: a capped, real OpenAI experiment on SELF-AUTHORED content only (no NCTB text).
 
     python -m services.ingestion.phase_a --dry-run                      # free: worst-case cost
-    python -m services.ingestion.phase_a --run --ledger-url URL --cache DIR [--limit N]
+    python -m services.ingestion.phase_a --run --cap-usd AMOUNT --ledger-url URL --cache DIR [--limit N]
+
+A paid run also needs ADHYAY_PHASE_A_APPROVED_CAP_USD, the owner's approved ceiling
+(services/ingestion/spending.py): no default cap exists, and nothing is spent without both.
 
 Compares text-embedding-3-small and -large (and the free hash baseline) for retrieval over
 English, Bangla and Banglish questions, then runs up to 45 AI Teacher questions through the
@@ -25,6 +28,7 @@ from pathlib import Path
 
 from services.api.grounding import supported_by
 from services.api.openai_tutor import BudgetExceeded, OpenAITutor, count_tokens, cost
+from services.ingestion.spending import authorized_cap, metering_log
 from services.api.retrieval import (
     BM25,
     Doc,
@@ -296,7 +300,9 @@ def teacher_summary(rows: list[dict]) -> dict:
     return out
 
 
-def dry_run(cap: Decimal) -> dict:
+def dry_run(cap: Decimal | None) -> dict:
+    """Token counts and worst-case estimates, printed to the terminal only (nothing is
+    written to the repository); compared with [cap] when one is given."""
     corpus, questions = load()
     corpus_tokens = sum(count_tokens(p["text"], "text-embedding-3-small") for p in corpus)
     query_tokens = sum(count_tokens(q["q"], "text-embedding-3-small") for q in questions)
@@ -315,8 +321,7 @@ def dry_run(cap: Decimal) -> dict:
         "embedding_cost_both_models_usd": str(embed),
         "generation_worst_case_usd": str(worst_gen),
         "total_worst_case_usd": str(embed + worst_gen),
-        "cap_usd": str(cap),
-        "fits_cap": embed + worst_gen <= cap,
+        "fits_cap": None if cap is None else embed + worst_gen <= cap,
     }
     print(json.dumps(result, indent=1))
     return result
@@ -333,13 +338,10 @@ async def run(a) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     a.cache.mkdir(parents=True, exist_ok=True)
     budget = Budget(make_sessions(a.ledger_url), a.cap_usd)
-    rec = Recorder(budget, OUT / "calls.jsonl")
-    started_spend = budget.spent()
-    report: dict = {
-        "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "cap_usd": str(a.cap_usd),
-    }
-    report["ledger_spent_before_usd"] = str(started_spend)
+    log = metering_log("phase-a")
+    rec = Recorder(budget, log)
+    # Amounts stay in the ledger and the private call log, never in the committed results.
+    report: dict = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     embedders = {"hash-v1": HashEmbedder()}
     for m in EMBEDDING_MODELS:
         embedders[m] = CachedEmbedder(OpenAIEmbedder(key, m, rec), a.cache / f"{m}.json")
@@ -361,29 +363,25 @@ async def run(a) -> None:
         report["teacher"] = {"summary": teacher_summary(rows), "rows": rows}
     except BudgetExceeded as e:
         report["stopped"] = f"spend cap reached before a call to {e}"
-    report["ledger_spent_after_usd"] = str(budget.spent())
     calls = [c for c in rec.calls]
     report["calls_this_run"] = {
         "count": len(calls),
         "ok": sum(c["status"] == "ok" for c in calls),
-        "cost_usd": str(sum(Decimal(c["cost_usd"]) for c in calls)),
         "by_model": {
             m: {
                 "calls": sum(c["model"] == m for c in calls),
                 "input_tokens": sum(c.get("input_tokens", 0) for c in calls if c["model"] == m),
                 "output_tokens": sum(c.get("output_tokens", 0) for c in calls if c["model"] == m),
-                "cost_usd": str(sum(Decimal(c["cost_usd"]) for c in calls if c["model"] == m)),
             }
             for m in sorted({c["model"] for c in calls})
         },
     }
-    logged = [json.loads(line) for line in (OUT / "calls.jsonl").read_text().splitlines()]
+    logged = [json.loads(line) for line in log.read_text().splitlines()]
     report["calls_all_runs"] = {
         "count": len(logged),
         "statuses": {
             st: sum(c["status"] == st for c in logged) for st in {c["status"] for c in logged}
         },
-        "cost_usd": str(sum(Decimal(c["cost_usd"]) for c in logged)),
     }
     (OUT / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(
@@ -400,17 +398,16 @@ def main(argv=None) -> None:
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--run", action="store_true")
-    p.add_argument("--cap-usd", type=Decimal, default=Decimal("0.40"))
+    p.add_argument("--cap-usd", help="this run's cap; required for --run, no default")
     p.add_argument("--ledger-url")
     p.add_argument("--cache", type=Path)
     p.add_argument("--env", type=Path, default=Path(__file__).parents[2] / ".env")
     p.add_argument("--limit", type=int)
     a = p.parse_args(argv)
-    if a.cap_usd > Decimal("0.40"):
-        raise SystemExit("Phase A is approved for at most $0.40")
     if a.dry_run:
-        dry_run(a.cap_usd)
+        dry_run(Decimal(a.cap_usd) if a.cap_usd else None)
         return
+    a.cap_usd = authorized_cap(a.cap_usd, "ADHYAY_PHASE_A_APPROVED_CAP_USD", os.environ)
     if not a.ledger_url or not a.cache:
         raise SystemExit("--run needs --ledger-url and --cache")
     asyncio.run(run(a))

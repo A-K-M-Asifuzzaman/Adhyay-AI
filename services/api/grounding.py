@@ -5,7 +5,15 @@ from dataclasses import dataclass
 from typing import Protocol, Sequence
 
 from services.api.schemas import Answer, Citation, Scope
-from services.api.sources import BlockRow, ChapterRow, PageRow, RevisionRow, checked_page, digest
+from services.api.sources import (
+    BlockRow,
+    ChapterRow,
+    PageRow,
+    RevisionRow,
+    checked_page,
+    digest,
+)
+from services.api.rights import student_visible
 
 
 @dataclass(frozen=True)
@@ -19,7 +27,7 @@ class Evidence:
 def in_scope(e: Evidence, scope: Scope) -> bool:
     r, c, p, b = e.revision, e.chapter, e.page, e.block
     return (
-        r.approved
+        student_visible(r)
         and r.book_id == scope.book_id
         and r.edition_id == scope.edition_id
         and r.id == scope.revision_id
@@ -56,6 +64,7 @@ def make_citation(e: Evidence) -> Citation:
         book_id=r.book_id,
         edition_id=r.edition_id,
         revision_id=r.id,
+        source_kind=r.source_kind,
         source_sha256=r.source_sha256,
         page_text_sha256=p.text_sha256,
         pdf_page_index=p.pdf_page_index,
@@ -96,8 +105,21 @@ def verify_citation(candidate: Citation, records: Sequence[Evidence], scope: Sco
 MIN_SUPPORT = 0.5
 
 
-def supported_by(claim: str, quotes: Sequence[str]) -> bool:
-    """A generated claim is backed by its cited excerpts.
+def supported_by(claim: str, quotes: Sequence[str], semantic=None) -> bool:
+    """Whether a generated claim is supported by its cited excerpts (QA-01-R4 hybrid).
+
+    Layers B and C (`claim_check.assess`) decide alone unless a semantic judgment is supplied;
+    with one, `semantic_verifier.decide` applies the hybrid rule. Not semantic entailment by
+    itself: see docs/qa-01-r4/SEMANTIC-VERIFICATION-ARCHITECTURE.md.
+    """
+    from services.api.claim_check import assess
+    from services.api.semantic_verifier import decide
+
+    return decide(assess(claim, quotes), semantic)
+
+
+def _legacy_supported_by(claim: str, quotes: Sequence[str]) -> bool:
+    """The QA-01 audited lexical check, kept only to measure the change (not used).
 
     Numbers and formulas go through `numeric.check`: arithmetic written in the claim must hold
     exactly and take its inputs from the excerpts (the result need not be printed there); any
@@ -180,7 +202,69 @@ def uncertain_answer(evidence: Sequence[Evidence], language: str) -> Answer:
     )
 
 
-def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> Answer:
+NOTICES = {
+    # Phase E-02: why a live AI explanation was not attempted or could not be completed.
+    "ai_unavailable": (
+        "AI explanations are unavailable right now, so the textbook's own words are shown.",
+        "এই মুহূর্তে এআই ব্যাখ্যা পাওয়া যাচ্ছে না, তাই বইয়ের নিজের কথা দেখানো হলো।",
+    ),
+    "usage_limit": (
+        "You have reached your AI explanation limit for now. Textbook mode is still available.",
+        "এখনকার মতো তোমার এআই ব্যাখ্যার সীমা শেষ হয়েছে। বইয়ের অংশ দেখা এখনও যাবে।",
+    ),
+}
+
+
+def extractive_answer(
+    evidence: Sequence[Evidence], language: str, notice: str | None = None
+) -> Answer:
+    """The textbook's own words for the retrieved evidence: shown instead of a generated
+    explanation that could not be verified (QA-01-R4), or that was not attempted (`notice`,
+    Phase E-02). Abstains when nothing was retrieved."""
+    note = [NOTICES[notice][language == "bn"]] if notice else []
+    if not evidence:
+        return Answer(
+            notice=notice,
+            answer_status="not_found",
+            text=(
+                "নির্বাচিত অধ্যায়ে এই প্রশ্নের উত্তর পাওয়া যায়নি।"
+                if language == "bn"
+                else "The selected chapters do not answer this question."
+            ),
+            claims=[],
+            citations=[],
+            limitations=note,
+        )
+    citations = [make_citation(e) for e in evidence]
+    return Answer(
+        notice=notice,
+        answer_status="grounded",
+        text="\n\n".join(c.quote for c in citations),
+        claims=[
+            {"text": c.quote, "citation_ids": [c.id], "support_status": "excerpt_only"}
+            for c in citations
+        ],
+        citations=citations,
+        limitations=note
+        or [
+            "তৈরি করা ব্যাখ্যাটি বইয়ের অংশের সাথে মেলানো যায়নি, তাই বইয়ের নিজের কথা দেখানো হলো।"
+            if language == "bn"
+            else "The generated explanation could not be verified against the textbook, so the "
+            "textbook's own words are shown instead."
+        ],
+    )
+
+
+def verify_answer(
+    answer: Answer,
+    records: Sequence[Evidence],
+    scope: Scope,
+    judgments: dict | None = None,
+    accepted: frozenset[str] | set[str] = frozenset(),
+) -> Answer:
+    """`judgments`: semantic judgments by claim digest (QA-01-R4), made before this call.
+    `accepted`: digests a semantic verifier accepted when the turn was created; a replay accepts
+    the same claim text over the same excerpts without a new model call."""
     answer = Answer.model_validate(answer.model_dump())
     if answer.answer_status in {"not_found", "unsupported"}:
         if answer.claims or answer.citations:
@@ -199,7 +283,13 @@ def verify_answer(answer: Answer, records: Sequence[Evidence], scope: Scope) -> 
             content = claim_content(
                 claim.text, [by_id[i].printed_page_label for i in claim.citation_ids]
             )
-            if not supported_by(content, [by_id[i].quote for i in claim.citation_ids]):
+            quotes = [by_id[i].quote for i in claim.citation_ids]
+            from services.api.semantic_verifier import digest
+
+            key = digest(content, quotes)
+            if key not in accepted and not supported_by(
+                content, quotes, (judgments or {}).get(key)
+            ):
                 raise ValueError("generated claim not supported by its excerpts")
         elif (
             len(claim.citation_ids) != 1

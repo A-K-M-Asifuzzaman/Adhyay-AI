@@ -4,12 +4,11 @@ All evaluation data is **self-authored** and was written for this project. Quest
 
 ## Live generation (2026-11-28)
 
-A controlled run with the OpenAI Responses API (`gpt-5.4-mini`) on the two demonstration books, under a separate US$0.10 cap:
+A controlled run with the OpenAI Responses API (`gpt-5.4-mini`) on the two demonstration books:
 
 | Measure | Result |
 |---|---|
 | API calls | 30 |
-| Estimated cost | US$0.023668 |
 | Expected behaviour on the 25-question demonstration script | **25/25** (one explanation limited by what its source page says) |
 | Off-topic questions | Refused before any model call, at no cost |
 | Median latency | about 1.6 s |

@@ -29,6 +29,7 @@ from services.api.schemas import Answer, Usage
 from services.api.settings import Settings
 
 from test_grounding import records  # noqa: F401  (fixture)
+from live_helpers import LIVE_FIELDS, generous_ledger
 from test_slice import SCOPE, URL, connection, create_session, engine, events, headers  # noqa: F401
 from test_slice import client as slice_client  # noqa: F401
 
@@ -155,7 +156,9 @@ def tutor(reply, budget=None, seen=None):
 
 def test_generated_answer_cites_real_excerpts_and_verifies(records):  # noqa: F811
     seen = []
-    claim = "Evaporation changes liquid water into water vapour, so the water slowly disappears."
+    # QA-01-R1 (M02): the claim restates the excerpt in its own words. An inference the excerpt
+    # does not state ("so the water slowly disappears") is no longer accepted (asserted below).
+    claim = "Liquid water changes into water vapour during evaporation."
     t = tutor(
         lambda _: responses_body(
             {"status": "grounded", "claims": [{"text": claim, "evidence": ["E1"]}]}
@@ -168,6 +171,23 @@ def test_generated_answer_cites_real_excerpts_and_verifies(records):  # noqa: F8
     )
     assert verified.claims[0].support_status == "model_cited"
     assert verified.citations[0].verification_status == "verified_excerpt"
+    elaborated = tutor(
+        lambda _: responses_body(
+            {
+                "status": "grounded",
+                "claims": [
+                    {
+                        "text": "Evaporation changes liquid water into water vapour, "
+                        "so the water slowly disappears.",
+                        "evidence": ["E1"],
+                    }
+                ],
+            }
+        )
+    )
+    unsupported = run(elaborated.generate("What does evaporation do?", "en", records[:1]))
+    with pytest.raises(ValueError, match="not supported"):
+        verify_answer(unsupported, records, scope_for(records[0].revision, [records[0].chapter.id]))
     assert answer.usage.provider == "openai" and answer.usage.input_tokens == 420
     assert answer.usage.cost_usd == str(cost("gpt-5.4-mini", 420, 60))
     request = json.loads(seen[0].content)
@@ -224,6 +244,9 @@ def test_support_check():
     quote = ["Evaporation changes liquid water into water vapour."]
     assert supported_by("Evaporation turns liquid water into vapour.", quote)
     assert not supported_by("Volcanoes erupt molten rock.", quote)
+    # QA-01-R1 (M02): contradictions the lexical check used to accept.
+    assert not supported_by("Evaporation does not change liquid water into water vapour.", quote)
+    assert not supported_by("Condensation changes liquid water into water vapour.", quote)
     assert not supported_by("", quote)
 
 
@@ -275,6 +298,16 @@ def test_usage_wire_rules():
                 "retrieval": "hybrid",
                 "openai_api_key": "k",
                 "openai_monthly_cap_usd": "5",
+            },
+            False,  # Phase E-02: live answers also need activation and every runtime limit
+        ),
+        (
+            {
+                "tutor": "openai",
+                "retrieval": "hybrid",
+                "openai_api_key": "k",
+                "openai_monthly_cap_usd": "5",
+                **LIVE_FIELDS,
             },
             True,
         ),
@@ -330,7 +363,9 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
         label = re.search(r"\[(E\d+)\] " + re.escape(claim), request["input"][0]["content"]).group(
             1
         )
-        text = claim + " It happens at the surface."
+        # QA-01-R1 (M02): a supported restatement; "It happens at the surface." is not in the
+        # excerpt and is now rejected (see test_generated_answer_cites_real_excerpts_and_verifies).
+        text = "Liquid water changes into water vapour during evaporation."
         return responses_body(
             {"status": "grounded", "claims": [{"text": text, "evidence": [label]}]}
         )
@@ -339,6 +374,7 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
     budget.cap = Decimal("1")
     app.state.retriever = HybridRetriever(VectorIndex(HashEmbedder()))
     app.state.tutor_provider = OpenAITutor("sk-test", "gpt-5.4-mini", budget, mock_openai(reply))
+    app.state.ai_ledger = generous_ledger(budget.sessions)  # Phase E-02: every live answer reserves
     sid = create_session(slice_client).json()["data"]["id"]
     r = slice_client.post(
         f"/v1/tutor/sessions/{sid}/turns",
@@ -350,24 +386,35 @@ def test_live_turn_is_verified_labelled_live_metered_and_replayable(slice_client
     assert {e["status"] for e in values} == {"live"}
     answer = Answer.model_validate(values[-1]["data"])
     assert answer.claims[0].support_status == "model_cited" and answer.usage.provider == "openai"
+    assert answer.usage.cost_usd is None  # Phase E-02: amounts stay server-side
     assert budget.spent() == cost("gpt-5.4-mini", 420, 60)
     # Replay re-verifies against PostgreSQL and keeps the live label.
     assert events(slice_client, r.json()["data"]["events_path"]) == values
 
 
-def test_exhausted_budget_is_a_retryable_quota_error(slice_client, budget):  # noqa: F811
+def test_exhausted_budget_falls_back_to_the_textbook(slice_client, budget):  # noqa: F811
+    # Phase E-02: an exhausted budget no longer ends in a 429; the learner gets the textbook's
+    # own words with an "AI unavailable" notice, and nothing is sent.
     app = slice_client.app
     app.state.retriever = HybridRetriever(VectorIndex(HashEmbedder()))
+    seen = []
     app.state.tutor_provider = OpenAITutor(
-        "sk-test", "gpt-5.4-mini", Budget(budget.sessions, Decimal("0.000001")), mock_openai(dict)
-    )
+        "sk-test", "gpt-5.4-mini", Budget(budget.sessions, Decimal("0.000001")),
+        mock_openai(dict, seen),
+    )  # fmt: skip
+    app.state.ai_ledger = generous_ledger(budget.sessions)
     sid = create_session(slice_client).json()["data"]["id"]
     r = slice_client.post(
         f"/v1/tutor/sessions/{sid}/turns",
         json={"question": "What does evaporation do?", "language": "en"},
         headers=headers("a", "turn-cap-0001"),
     )
-    assert r.status_code == 429 and r.json()["error"]["code"] == "quota_exceeded"
+    assert r.status_code == 202, r.text
+    answer = Answer.model_validate(
+        events(slice_client, r.json()["data"]["events_path"])[-1]["data"]
+    )
+    assert answer.notice == "ai_unavailable" and not seen
+    assert {c.support_status for c in answer.claims} == {"excerpt_only"}
 
 
 # --- printed page references --------------------------------------------------------------------
@@ -481,3 +528,19 @@ def test_numbers_in_claims_must_come_from_the_excerpts():
         "The Earth takes 400 days to orbit the Sun.",
         ["The Earth takes about 365 days to go once around the Sun."],
     )
+
+
+def test_function_words_do_not_outrank_shared_content_words():
+    """QA-01-R3: BM25 scored "the"/"of", so for "Describe the two changes of state." the
+    instructor configuration (hybrid, hash embedder, k=2) answered from an unrelated sentence
+    and one page instead of the evaporation and condensation pages."""
+    docs = [
+        Doc("surface", "Some of the water can evaporate from the exposed surface."),
+        Doc("evaporation", "Evaporation changes liquid water into water vapour."),
+        Doc("condensation", "Condensation changes water vapour into liquid water."),
+        Doc("tray", "In this demonstration, a shallow tray holds liquid water."),
+    ]
+    ranked = run(
+        hybrid_rank("Describe the two changes of state.", docs, VectorIndex(HashEmbedder()), k=2)
+    )
+    assert set(ranked.ids[:2]) == {"evaporation", "condensation"}

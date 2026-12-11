@@ -6,9 +6,28 @@ There is no `users` table: identity is the Firebase UID from a verified ID token
 
 ```mermaid
 erDiagram
+    ai_spend {
+        string id PK
+        string owner_uid
+        string session_id
+        string turn_key
+        datetime created_at
+        date month
+        numeric reserved_usd
+        numeric charged_usd
+        string state
+    }
     grades {
         string id PK
         smallinteger numeric_grade
+    }
+    issued_citations {
+        string turn_id PK,FK
+        string citation_id PK
+        string owner_uid
+        string revision_id
+        integer quote_chars
+        datetime issued_at
     }
     learning_events {
         string owner_uid PK
@@ -70,6 +89,16 @@ erDiagram
         date month PK
         numeric usd
     }
+    review_assignments {
+        integer id PK
+        string revision_id FK
+        integer pdf_page_index
+        string reviewer
+        string role
+        string stage
+        string assigned_by
+        datetime assigned_at
+    }
     source_blocks {
         string id PK
         string page_id FK
@@ -85,6 +114,31 @@ erDiagram
         string title
         integer ordinal
     }
+    source_grants {
+        integer id PK
+        string book_id
+        string source_sha256
+        string use
+        string rights_holder
+        text evidence_reference
+        datetime effective_from
+        datetime expires_at
+        string audience
+        integer max_excerpt_chars
+        integer max_total_excerpt_chars
+        integer excerpt_allowance_hours
+        boolean full_page_display
+        text attribution
+        json processors
+        boolean pdf_download
+        boolean offline_packs
+        text restrictions
+        string recorded_by
+        datetime recorded_at
+        datetime revoked_at
+        string revoked_by
+        text revocation_reason
+    }
     source_pages {
         string id PK
         string chapter_id FK
@@ -98,6 +152,19 @@ erDiagram
         string extraction_method
         float confidence
         string representation
+    }
+    source_reviews {
+        integer id PK
+        string revision_id FK
+        integer pdf_page_index
+        string role
+        string page_text_sha256
+        string reviewer
+        string action
+        text correction
+        json changes
+        text note
+        datetime created_at
     }
     source_revisions {
         string id PK
@@ -116,6 +183,7 @@ erDiagram
         string text_source
         string origin_url
         boolean approved
+        string technical_status
     }
     tutor_sessions {
         string id PK
@@ -138,6 +206,7 @@ erDiagram
         json usage
         datetime created_at
     }
+    tutor_turns ||--o{ issued_citations : "turn_id"
     source_chapters ||--o{ learning_events : "chapter_id, revision_id"
     practice_attempts ||--o{ practice_answers : "attempt_id"
     practice_questions ||--o{ practice_answers : "question_id"
@@ -146,10 +215,12 @@ erDiagram
     source_blocks ||--o{ practice_questions : "block_id"
     source_chapters ||--o{ practice_questions : "chapter_id, revision_id"
     source_revisions ||--o{ practice_questions : "revision_id"
+    source_revisions ||--o{ review_assignments : "revision_id"
     source_pages ||--o{ source_blocks : "page_id"
     source_revisions ||--o{ source_chapters : "revision_id"
     source_chapters ||--o{ source_pages : "chapter_id, revision_id"
     source_revisions ||--o{ source_pages : "revision_id"
+    source_revisions ||--o{ source_reviews : "revision_id"
     grades ||--o{ source_revisions : "grade_id"
     source_revisions ||--o{ tutor_sessions : "revision_id"
     tutor_sessions ||--o{ tutor_turns : "session_id"
@@ -171,3 +242,7 @@ erDiagram
 - `practice_answers` primary key `(attempt_id, question_id)`: one saved answer per question per attempt.
 - `learning_events` primary key `(owner_uid, event_id)`: a retried event is stored once. Its chapter must exist in its revision (composite foreign key).
 - Source blocks cited by a practice question cannot be deleted (foreign key).
+- `source_revisions.technical_status IN ('discovered','downloaded','extracted','needs_review','technically_validated')`. Technical quality and legal rights are separate: rights are rows in `source_grants`, never columns of the revision.
+- `source_grants`: one row permits one use (`local_processing`, `third_party_ai`, `student_display`, `redistribution`) of one exact file (`book_id` plus `source_sha256`), from a named rights holder, on written evidence, from `effective_from` until `expires_at` (if any). Each row carries its terms: the audience (`project_team` ⊂ `pilot_testers` ⊂ `all_learners`), the excerpt limit, whether whole pages may be shown, required attribution, the third-party processors (required for `third_party_ai`), and whether the full PDF may be downloaded. Absent, future, expired, revoked or overlapping grants all mean deny, and a new edition (another SHA-256) has none. Rows are never updated except to add their revocation, and never deleted except by a deletion request (database trigger).
+- `source_reviews` is append-only (database trigger): a page decision (`page_accept`, `page_correct` with its correction, `page_exclude`) names its page, the reviewer's role and the hash of the text the reviewer saw; an `authorize` row records each technical-status or publication change with its evidence and names no page.
+- `review_assignments`: one reviewer per role (`first`, `second`, `adjudicator`) per page, and one role per reviewer per page, so the people on a page are always different.

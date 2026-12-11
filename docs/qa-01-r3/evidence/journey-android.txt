@@ -1,0 +1,87 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.79 (1.4.0 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_ui 1.0.2 (1.1.7 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  firebase_auth 7.0.1 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.2 (9.2.0 available)
+  firebase_auth_web 6.3.2 (6.4.0 available)
+  firebase_core 5.1.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 4.1.0 (4.2.0 available)
+  go_router 18.1.0 (18.1.5 available)
+  image_picker_ios 0.8.13+10 (0.8.13+16 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.2.0 (1.12.0 available)
+  meta 1.18.0 (1.19.0 available)
+  path_provider_foundation 2.4.4 (2.6.0 available)
+  shared_preferences_android 2.4.28 (2.5.5 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart
+Running Gradle task 'assembleDebug'...                          
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing 
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleDebug'...                             18.0s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          380ms
+00:00 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:launch-auth
+Mapping Auth Emulator host "127.0.0.1" to "10.0.2.2".
+ADHYAY_UI06_STEP:dashboard
+ADHYAY_UI06_STEP:catalogue
+ADHYAY_UI06_STEP:primary-navigation
+ADHYAY_UI06_STEP:reader-open-scroll
+ADHYAY_UI06_STEP:chapter-and-paper
+ADHYAY_UI06_STEP:teacher-submit-stream
+ADHYAY_UI06_STEP:teacher-evidence
+ADHYAY_UI06_STEP:practice-navigation
+ADHYAY_UI06_STEP:submission-result-analytics
+ADHYAY_UI06_STEP:appearance
+ADHYAY_UI06_STEP:pdf
+ADHYAY_UI06_STEP:pdf-return
+ADHYAY_UI06_STEP:background-and-resume
+ADHYAY_UI06_REQUEST_BACKGROUND
+01:50 +0: loading /Volumes/ssd(mac)2/Adhyay-Workspace/Adhyay-AI-qa01-r3/apps/mobile/integration_test/aurora_motion_journey_test.dart
+ADHYAY_UI06_BACKGROUND
+01:53 +0: authorized Aurora motion and rendering journey
+ADHYAY_UI06_STEP:sign-out-and-isolation
+ADHYAY_UI06_SAMPLE:{"step":"launch-auth","refresh_reported_hz":60.000003814697266,"frames":2371,"ui_ms":{"mean":2.0642669759595105,"p50":1.376,"p95":2.578,"p99":7.887},"raster_ms":{"mean":3.39912821594264,"p50":1.495,"p95":18.125,"p99":36.041},"over_budget":134,"rss_bytes_after_step":492826624}
+ADHYAY_UI06_SAMPLE:{"step":"dashboard","refresh_reported_hz":60.000003814697266,"frames":23,"ui_ms":{"mean":2.39,"p50":0.949,"p95":7.499,"p99":23.654},"raster_ms":{"mean":3.291478260869565,"p50":1.353,"p95":15.241,"p99":19.011},"over_budget":2,"rss_bytes_after_step":486498304}
+ADHYAY_UI06_SAMPLE:{"step":"catalogue","refresh_reported_hz":60.000003814697266,"frames":57,"ui_ms":{"mean":4.746842105263157,"p50":1.126,"p95":24.954,"p99":60.308},"raster_ms":{"mean":5.9662807017543855,"p50":1.73,"p95":11.284,"p99":183.927},"over_budget":6,"rss_bytes_after_step":500842496}
+ADHYAY_UI06_SAMPLE:{"step":"primary-navigation","refresh_reported_hz":60.000003814697266,"frames":159,"ui_ms":{"mean":3.3913396226415093,"p50":2.258,"p95":8.549,"p99":43.918},"raster_ms":{"mean":24.109748427672955,"p50":30.732,"p95":61.022,"p99":76.737},"over_budget":97,"rss_bytes_after_step":517607424}
+ADHYAY_UI06_SAMPLE:{"step":"reader-open-scroll","refresh_reported_hz":60.000003814697266,"frames":54,"ui_ms":{"mean":2.536759259259259,"p50":1.161,"p95":6.907,"p99":33.257},"raster_ms":{"mean":10.960925925925926,"p50":15.804,"p95":17.232,"p99":39.457},"over_budget":12,"rss_bytes_after_step":510902272}
+ADHYAY_UI06_SAMPLE:{"step":"chapter-and-paper","refresh_reported_hz":60.000003814697266,"frames":88,"ui_ms":{"mean":4.272045454545455,"p50":1.136,"p95":21.869,"p99":51.878},"raster_ms":{"mean":1.8467272727272728,"p50":1.354,"p95":3.659,"p99":20.496},"over_budget":8,"rss_bytes_after_step":537530368}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-submit-stream","refresh_reported_hz":60.000003814697266,"frames":30,"ui_ms":{"mean":8.156133333333333,"p50":1.981,"p95":53.9,"p99":57.383},"raster_ms":{"mean":6.311833333333333,"p50":1.957,"p95":19.531,"p99":30.563},"over_budget":8,"rss_bytes_after_step":535375872}
+ADHYAY_UI06_SAMPLE:{"step":"teacher-evidence","refresh_reported_hz":60.000003814697266,"frames":49,"ui_ms":{"mean":2.9596938775510204,"p50":1.698,"p95":13.2,"p99":24.202},"raster_ms":{"mean":3.3563673469387756,"p50":1.635,"p95":15.455,"p99":31.033},"over_budget":3,"rss_bytes_after_step":527327232}
+ADHYAY_UI06_SAMPLE:{"step":"practice-navigation","refresh_reported_hz":60.000003814697266,"frames":82,"ui_ms":{"mean":3.43509756097561,"p50":1.121,"p95":13.882,"p99":31.646},"raster_ms":{"mean":3.1097926829268294,"p50":1.559,"p95":14.733,"p99":22.239},"over_budget":6,"rss_bytes_after_step":527642624}
+ADHYAY_UI06_SAMPLE:{"step":"submission-result-analytics","refresh_reported_hz":60.000003814697266,"frames":60,"ui_ms":{"mean":4.4063,"p50":1.001,"p95":21.603,"p99":54.45},"raster_ms":{"mean":4.20085,"p50":1.454,"p95":18.567,"p99":26.394},"over_budget":11,"rss_bytes_after_step":535347200}
+ADHYAY_UI06_SAMPLE:{"step":"appearance","refresh_reported_hz":60.000003814697266,"frames":96,"ui_ms":{"mean":7.128354166666667,"p50":0.973,"p95":66.233,"p99":136.97},"raster_ms":{"mean":1.7915208333333332,"p50":1.157,"p95":2.816,"p99":30.215},"over_budget":10,"rss_bytes_after_step":539078656}
+ADHYAY_UI06_SAMPLE:{"step":"pdf","refresh_reported_hz":60.000003814697266,"frames":32,"ui_ms":{"mean":3.79303125,"p50":1.208,"p95":19.801,"p99":26.567},"raster_ms":{"mean":2.14040625,"p50":1.073,"p95":14.339,"p99":16.643},"over_budget":2,"rss_bytes_after_step":537276416}
+ADHYAY_UI06_SAMPLE:{"step":"pdf-return","refresh_reported_hz":60.000003814697266,"frames":19,"ui_ms":{"mean":4.7141052631578955,"p50":5.215,"p95":15.773,"p99":15.773},"raster_ms":{"mean":1.365,"p50":0.949,"p95":5.7,"p99":5.7},"over_budget":0,"rss_bytes_after_step":551346176}
+ADHYAY_UI06_SAMPLE:{"step":"background-and-resume","refresh_reported_hz":60.000003814697266,"frames":1,"ui_ms":{"mean":40.181,"p50":40.181,"p95":40.181,"p99":40.181},"raster_ms":{"mean":8.195,"p50":8.195,"p95":8.195,"p99":8.195},"over_budget":1,"rss_bytes_after_step":530980864}
+ADHYAY_UI06_SAMPLE:{"step":"sign-out-and-isolation","refresh_reported_hz":60.000003814697266,"frames":2519,"ui_ms":{"mean":1.3865125049622866,"p50":1.106,"p95":2.157,"p99":6.549},"raster_ms":{"mean":2.79985073441842,"p50":1.533,"p95":8.585,"p99":31.298},"over_budget":85,"rss_bytes_after_step":554713088}
+ADHYAY_UI06_IDLE:0
+ADHYAY_UI06_STREAM_UPDATES:1
+03:18 +1: (tearDownAll)
+03:18 +1: All tests passed!
+exit=0

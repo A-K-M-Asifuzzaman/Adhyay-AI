@@ -149,7 +149,7 @@ class DemoBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
       decoration: ShapeDecoration(
         color: p.accent,
-        shape: StadiumBorder(side: BorderSide(color: p.ink, width: 1.2)),
+        shape: const StadiumBorder(),
       ),
       child: Text(
         AppLocalizations.of(context).demoBadge,

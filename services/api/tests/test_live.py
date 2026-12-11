@@ -2,7 +2,6 @@
 
 import io
 import json
-import os
 
 import pytest
 from alembic import command
@@ -15,13 +14,15 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from contracts.build import OPERATIONS, ROOT, document
+from db_safety import disposable_url
 from services.api.app import create_app, log
 from services.api.db import Base
 from services.api.identity import InvalidToken, Principal
 from services.api.schemas import ErrorResponse
 from services.api.settings import Settings
 
-URL = os.environ.get("ADHYAY_TEST_DATABASE_URL", "postgresql+psycopg:///adhyay_test")
+# Fail-closed (QA-01 L03): only a positively identified disposable database is used.
+URL = disposable_url()
 TOKENS = {"test-token-a": Principal("uid-a"), "test-token-b": Principal("uid-b")}
 OPS = {op.name: op for op in OPERATIONS}
 

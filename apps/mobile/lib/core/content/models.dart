@@ -165,6 +165,8 @@ class Section {
     required this.sourcePageIds,
     this.blocks,
     this.revisionId,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory Section.fromJson(Map<String, Object?> json) => Section(
@@ -179,6 +181,8 @@ class Section {
         : (_list(json['blocks'], ContentBlock.fromJson)
             ..sort((a, b) => a.order.compareTo(b.order))),
     revisionId: json['revision_id'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   final String id;
@@ -186,6 +190,12 @@ class Section {
   final String title;
   final List<String> sourcePageIds;
   final String? revisionId;
+
+  /// Credit the rights holder requires beside this text, exactly as the server sent it.
+  final String? attribution;
+
+  /// `synthetic_fixture` (self-authored demonstration) or `official_pdf`.
+  final String? sourceKind;
 
   /// Null when the server only offers the original pages for this section.
   final List<ContentBlock>? blocks;
@@ -205,6 +215,8 @@ class SourcePage {
     this.textSha256,
     this.sourceSha256,
     this.pdfAssetPath,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory SourcePage.fromJson(Map<String, Object?> json) => SourcePage(
@@ -219,12 +231,16 @@ class SourcePage {
     textSha256: json['text_sha256'] as String?,
     sourceSha256: json['source_sha256'] as String?,
     pdfAssetPath: json['pdf_asset_path'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   final String id;
   final String bookId;
   final String editionId;
   final String originalText;
+  final String? attribution;
+  final String? sourceKind;
   final String provenanceStatus;
 
   /// Zero-based physical page in the PDF; distinct from the printed label.
@@ -238,7 +254,8 @@ class SourcePage {
   /// SHA-256 of the whole original PDF this page belongs to.
   final String? sourceSha256;
 
-  /// Server path of that PDF (`/v1/catalog/books/{id}/source.pdf?revision_id=…`).
+  /// Server path of that PDF (`/v1/catalog/books/{id}/source.pdf?revision_id=…`). The
+  /// server leaves it out when the book's permission does not include the PDF.
   final String? pdfAssetPath;
 }
 
@@ -260,6 +277,8 @@ class Citation {
     this.sourceSha256,
     this.pageTextSha256,
     this.pdfAssetPath,
+    this.attribution,
+    this.sourceKind,
   });
 
   factory Citation.fromJson(Map<String, Object?> json) => Citation(
@@ -278,6 +297,8 @@ class Citation {
     sourceSha256: json['source_sha256'] as String?,
     pageTextSha256: json['page_text_sha256'] as String?,
     pdfAssetPath: json['pdf_asset_path'] as String?,
+    attribution: json['attribution'] as String?,
+    sourceKind: json['source_kind'] as String?,
   );
 
   static const verifiedExcerpt = 'verified_excerpt';
@@ -302,6 +323,8 @@ class Citation {
   final String? sourceSha256;
   final String? pageTextSha256;
   final String? pdfAssetPath;
+  final String? attribution;
+  final String? sourceKind;
 
   bool get isVerifiedExcerpt => verificationStatus == verifiedExcerpt;
 
@@ -339,22 +362,52 @@ class Citation {
     sourceSha256: sourceSha256,
     pageTextSha256: pageTextSha256,
     pdfAssetPath: pdfAssetPath,
+    attribution: attribution,
+    sourceKind: sourceKind,
   );
 }
 
 @immutable
 class Claim {
-  const Claim({required this.text, required this.citationIds});
+  const Claim({
+    required this.text,
+    required this.citationIds,
+    this.supportStatus = 'excerpt_only',
+  });
 
   factory Claim.fromJson(Map<String, Object?> json) => Claim(
     text: _req(json, 'text'),
     citationIds: [
       for (final id in _req<List>(json, 'citation_ids')) id as String,
     ],
+    supportStatus: json['support_status'] as String? ?? 'excerpt_only',
   );
 
   final String text;
   final List<String> citationIds;
+
+  /// `model_cited`: AI wording that passed the server's checks against its cited excerpts.
+  /// Anything else is the book's own text (or a prepared sample).
+  final String supportStatus;
+}
+
+/// What kind of answer the learner is looking at (Phase E-02). Labels never promise more
+/// than the server checked.
+enum AnswerKind {
+  /// A: an AI explanation whose sentences passed the checks against the cited pages.
+  checkedExplanation,
+
+  /// B: the textbook's own words.
+  textbookExcerpt,
+
+  /// C: the selected chapters do not answer the question.
+  insufficientEvidence,
+
+  /// D: an AI explanation could not be produced right now; textbook mode instead.
+  explanationUnavailable,
+
+  /// E: the learner's AI explanation limit is reached; textbook mode instead.
+  usageLimitReached,
 }
 
 /// Contract `Answer`: the terminal payload of a tutor turn.
@@ -366,6 +419,7 @@ class TutorAnswer {
     required this.claims,
     required this.citations,
     required this.limitations,
+    this.notice,
   });
 
   factory TutorAnswer.fromJson(Map<String, Object?> json) => TutorAnswer(
@@ -376,6 +430,7 @@ class TutorAnswer {
     limitations: [
       for (final l in (json['limitations'] as List? ?? [])) l as String,
     ],
+    notice: json['notice'] as String?,
   );
 
   final String status;
@@ -384,9 +439,22 @@ class TutorAnswer {
   final List<Citation> citations;
   final List<String> limitations;
 
+  /// `ai_unavailable` or `usage_limit` when the server showed the textbook instead of an AI
+  /// explanation; null otherwise.
+  final String? notice;
+
   /// Grounded or partial answers carry claims; anything else is an abstention.
   bool get hasClaims =>
       (status == 'grounded' || status == 'partial') && claims.isNotEmpty;
+
+  AnswerKind get kind => switch (notice) {
+    'usage_limit' => AnswerKind.usageLimitReached,
+    'ai_unavailable' => AnswerKind.explanationUnavailable,
+    _ when !hasClaims => AnswerKind.insufficientEvidence,
+    _ when claims.any((c) => c.supportStatus == 'model_cited') =>
+      AnswerKind.checkedExplanation,
+    _ => AnswerKind.textbookExcerpt,
+  };
 
   TutorAnswer withCitations(List<Citation> next) => TutorAnswer(
     status: status,
@@ -394,6 +462,7 @@ class TutorAnswer {
     claims: claims,
     citations: next,
     limitations: limitations,
+    notice: notice,
   );
 }
 

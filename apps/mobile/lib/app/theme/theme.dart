@@ -1,6 +1,9 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import '../../design/aurora/aurora_concepts.dart';
+import '../../design/aurora/aurora_motion.dart';
+import '../../design/aurora/aurora_tokens.dart';
 import 'palette.dart';
 
 /// Spacing scale on a 4px base.
@@ -34,17 +37,16 @@ abstract final class Radii {
   static const control = 16.0;
 }
 
-/// Jamdani's signature: an ink outline and a hard, unblurred shadow, as if the surface
-/// were cut paper laid on the page. Used for primary surfaces, never for every row.
-List<BoxShadow> inkShadow(AdhyayPalette p, {double depth = 4}) => [
-  BoxShadow(color: p.ink, offset: Offset(0, depth)),
-];
+List<BoxShadow> surfaceShadow(BuildContext context) {
+  final tokens = Theme.of(context).extension<AuroraTokens>();
+  return tokens == null || tokens.lightweight ? const [] : tokens.shadow;
+}
 
 /// Gentle motion that collapses to zero when the OS asks for reduced motion.
 Duration motion(
   BuildContext context, [
   Duration base = const Duration(milliseconds: 200),
-]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : base;
+]) => auroraReducedMotion(context) ? Duration.zero : base;
 
 /// Inter for Latin script with Noto Sans Bengali as fallback, so mixed
 /// Bangla/English text renders each script in its own designed face.
@@ -62,12 +64,12 @@ TextStyle _style(double size, double height, FontWeight weight, Color color) =>
     );
 
 /// Display face: Anek Bangla, a variable Bangla + Latin family (weight and width axes),
-/// set heavy for Jamdani headings. Weight is applied on the `wght` axis explicitly.
+/// Weight is applied on the `wght` axis explicitly.
 TextStyle _display(
   double size,
   double height,
   Color color, {
-  FontWeight weight = FontWeight.w800,
+  FontWeight weight = FontWeight.w600,
 }) => TextStyle(
   fontFamily: 'AnekBangla',
   fontFamilyFallback: const ['Inter', 'NotoSansBengali'],
@@ -128,10 +130,13 @@ TextTheme _textTheme(AdhyayPalette p) {
   );
 }
 
-ThemeData buildTheme(Brightness brightness) {
-  final p = brightness == Brightness.light
-      ? AdhyayPalette.light
-      : AdhyayPalette.dark;
+ThemeData buildTheme(Brightness brightness, {bool lightweight = false}) {
+  final tokens = auroraTokens(
+    AuroraConcept.forest,
+    brightness,
+    lightweight: lightweight,
+  );
+  final p = AdhyayPalette.fromForest(tokens);
   final text = _textTheme(p);
   final scheme = ColorScheme(
     brightness: brightness,
@@ -169,7 +174,7 @@ ThemeData buildTheme(Brightness brightness) {
     canvasColor: p.canvas,
     textTheme: text,
     fontFamily: 'Inter',
-    extensions: [p],
+    extensions: [p, tokens],
     materialTapTargetSize: MaterialTapTargetSize.padded,
     visualDensity: VisualDensity.standard,
     dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
@@ -225,7 +230,6 @@ ThemeData buildTheme(Brightness brightness) {
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         shape: pill,
         textStyle: text.labelLarge,
-        side: BorderSide(color: p.ink, width: 1.5),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -301,7 +305,7 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
-        side: BorderSide(color: p.ink, width: 1.5),
+        side: BorderSide(color: p.border),
       ),
       titleTextStyle: text.titleLarge,
       contentTextStyle: text.bodyLarge,
