@@ -899,7 +899,7 @@ class AuroraQuickActionButton extends StatelessWidget {
               Text(
                 subtitle!,
                 style: v3.typography.caption,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -3391,6 +3391,391 @@ class AuroraReadingProgressBar extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ============================================================================
+// 22. U-02D Practice, Examination, Analytics & Flashcard Primitives
+// ============================================================================
+
+/// Compact semantic pill showing an icon, label, and tabular count so outcomes
+/// never depend on red/green color alone.
+class AuroraBreakdownPill extends StatelessWidget {
+  const AuroraBreakdownPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tone,
+    this.onHero = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final AuroraSemanticTone tone;
+  final bool onHero;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final bg = onHero ? tone.accent.withValues(alpha: 0.18) : tone.surface;
+    final border = onHero ? tone.accent.withValues(alpha: 0.36) : tone.border;
+    final fg = onHero ? v3.heroText : tone.foreground;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AuroraSpace.sm,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AuroraRadius.pill),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: onHero ? tone.accent : fg),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: v3.typography.label.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Server-authoritative timed exam countdown badge with tabular numerals and
+/// urgent semantic shift when under one minute.
+class AuroraExamTimerBadge extends StatelessWidget {
+  const AuroraExamTimerBadge({
+    super.key,
+    required this.label,
+    required this.urgent,
+    this.warning = false,
+  });
+
+  final String label;
+  final bool urgent;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final tone = urgent
+        ? v3.mistake
+        : warning
+        ? v3.warning
+        : v3.learningProgress;
+    return Semantics(
+      liveRegion: urgent,
+      label: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AuroraSpace.sm,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: tone.surface,
+          borderRadius: BorderRadius.circular(AuroraRadius.pill),
+          border: Border.all(color: tone.border, width: urgent ? 1.5 : 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              urgent ? Icons.timer_rounded : Icons.hourglass_bottom_rounded,
+              size: 16,
+              color: tone.foreground,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: v3.typography.label.copyWith(
+                color: tone.foreground,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Structured metric tile for Learning Analytics and Practice summaries.
+class AuroraMetricTile extends StatelessWidget {
+  const AuroraMetricTile({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.tone,
+    this.subtitle,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final AuroraSemanticTone? tone;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    return Semantics(
+      container: true,
+      label: '$label: $value${subtitle == null ? '' : '. $subtitle'}',
+      excludeSemantics: true,
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.outlined,
+        padding: const EdgeInsets.all(AuroraSpace.md),
+        radius: AuroraRadius.md,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: role.surface,
+                borderRadius: BorderRadius.circular(AuroraRadius.xs),
+                border: Border.all(color: role.border),
+              ),
+              child: Icon(icon, size: 18, color: role.foreground),
+            ),
+            const SizedBox(height: AuroraSpace.sm),
+            Text(
+              value,
+              style: v3.typography.numeric.copyWith(
+                color: v3.textPrimary,
+                fontSize: 24,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(label, style: v3.typography.label),
+            if (subtitle != null) ...[
+              const SizedBox(height: 2),
+              Text(subtitle!, style: v3.typography.caption),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Horizontal accuracy / performance bar with tabular label and accessible summary.
+class AuroraHorizontalBarMetric extends StatelessWidget {
+  const AuroraHorizontalBarMetric({
+    super.key,
+    required this.label,
+    required this.valueLabel,
+    required this.fraction,
+    this.tone,
+    this.detail,
+  });
+
+  final String label;
+  final String valueLabel;
+  final double fraction;
+  final AuroraSemanticTone? tone;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final role = tone ?? v3.learningProgress;
+    final clamped = fraction.clamp(0.0, 1.0);
+    return Semantics(
+      container: true,
+      label: '$label: $valueLabel${detail == null ? '' : ', $detail'}',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label, style: v3.typography.titleSmall)),
+              const SizedBox(width: AuroraSpace.xs),
+              Text(
+                valueLabel,
+                style: v3.typography.label.copyWith(
+                  color: role.foreground,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          if (detail != null) ...[
+            const SizedBox(height: 2),
+            Text(detail!, style: v3.typography.caption),
+          ],
+          const SizedBox(height: AuroraSpace.xs),
+          AuroraAnimatedProgress(
+            value: clamped,
+            builder: (context, animated) => ClipRRect(
+              borderRadius: BorderRadius.circular(AuroraRadius.pill),
+              child: SizedBox(
+                height: 8,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(color: role.surface),
+                    FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: animated,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: role.accent,
+                          borderRadius: BorderRadius.circular(
+                            AuroraRadius.pill,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tactile flashcard surface with subtle perspective flip transition on reveal
+/// that automatically collapses to an immediate content swap under reduced motion.
+class AuroraFlashcardSurface extends StatelessWidget {
+  const AuroraFlashcardSurface({
+    super.key,
+    required this.front,
+    required this.back,
+    required this.revealed,
+    this.frontBadge,
+    this.backBadge,
+    this.weakBadge,
+    this.onTapReveal,
+  });
+
+  final Widget front;
+  final Widget back;
+  final bool revealed;
+  final String? frontBadge;
+  final String? backBadge;
+  final String? weakBadge;
+  final VoidCallback? onTapReveal;
+
+  Widget _face(
+    BuildContext context, {
+    required Key key,
+    required bool isBack,
+    required Widget body,
+  }) {
+    final v3 = AuroraV3Theme.of(context);
+    final badgeLabel = isBack ? backBadge : frontBadge;
+    return AuroraLearningCard(
+      key: key,
+      variant: isBack ? AuroraCardVariant.tinted : AuroraCardVariant.elevated,
+      tone: isBack ? v3.verifiedEvidence : null,
+      padding: const EdgeInsets.all(AuroraSpace.xl),
+      radius: AuroraRadius.xl,
+      onTap: isBack ? null : onTapReveal,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 220),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (badgeLabel != null)
+                  AuroraBadge(
+                    label: badgeLabel,
+                    icon: isBack
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.style_outlined,
+                    tone: isBack ? v3.verifiedEvidence : v3.aiContent,
+                  ),
+                if (weakBadge != null)
+                  AuroraBadge(
+                    label: weakBadge!,
+                    icon: Icons.refresh_rounded,
+                    tone: v3.warning,
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AuroraSpace.lg),
+              child: body,
+            ),
+            const SizedBox(height: AuroraSpace.xs),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final face = revealed
+        ? _face(
+            context,
+            key: const ValueKey('flashcard-back'),
+            isBack: true,
+            body: back,
+          )
+        : _face(
+            context,
+            key: const ValueKey('flashcard-front'),
+            isBack: false,
+            body: front,
+          );
+    if (auroraReducedMotion(context)) {
+      return face;
+    }
+    return AnimatedSwitcher(
+      duration: AuroraV3Motion.standard,
+      switchInCurve: AuroraV3Motion.easeSpatial,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) {
+        final rotate = Tween<double>(begin: math.pi / 2, end: 0).animate(
+          CurvedAnimation(parent: animation, curve: AuroraV3Motion.easeSpatial),
+        );
+        return AnimatedBuilder(
+          animation: rotate,
+          child: child,
+          builder: (context, child) {
+            final angle = animation.status == AnimationStatus.reverse
+                ? -rotate.value
+                : rotate.value;
+            final transform = Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(angle);
+            return Transform(
+              alignment: Alignment.center,
+              transform: transform,
+              child: FadeTransition(opacity: animation, child: child),
+            );
+          },
+        );
+      },
+      child: face,
     );
   }
 }
