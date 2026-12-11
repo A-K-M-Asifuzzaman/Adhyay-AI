@@ -193,7 +193,14 @@ STYLE = re.compile(
     r"\b(?:in\s+(?:depth|detail|details|simple\s+words|short|brief|my\s+own\s+words)"
     r"|step\s+by\s+step|simply|briefly|deeply)\b"
     r"|বিস্তারিতভাবে|বিস্তারিত|সহজভাবে|সংক্ষেপে|ধাপে\s+ধাপে"
-    r"|\b(?:bistarito(?:vabe|bhabe)?|shohoje|sohoje|songkhepe|dhape\s+dhape)\b",
+    # Banglish "shohoje" also means "easily" (a premise word): only as "shohoje bujhiye bolo".
+    r"|\b(?:bistarito(?:vabe|bhabe)?|songkhepe|dhape\s+dhape)\b"
+    r"|\b(?:shohoje|sohoje)\s+(?:bujhiye|bojhao|bujhao)(?:\s+(?:bolo|dao|bolun))?\b"
+    # ... and a request to be tested is not a topic either (I-01A: "অবস্থান্তর মৌল নিয়ে আমার
+    # পরীক্ষা নাও" was refused): "test/quiz me (on)", "(নিয়ে) (আমার) পরীক্ষা নাও", "porikkha nao".
+    r"|\b(?:test|quiz)\s+me(?:\s+(?:on|about))?\b"
+    r"|(?:(?:নিয়ে|সম্পর্কে)\s+)?(?:আমার\s+)?পরীক্ষা\s+(?:নাও|নিন|করো)"
+    r"|\b(?:(?:niye|somporke)\s+)?(?:amar\s+)?porikkha\s+(?:nao|nin|koro)\b",
     re.I,
 )
 
@@ -282,6 +289,8 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
 
 
 NOT_COVERED = {"en": "Not covered in this book: {}.", "bn": "এই বইয়ে নেই: {}।"}
+# A multi-part answer labelled as a correction says which part the correction is about.
+CORRECTS = {"en": "The correction is about: {}.", "bn": "সংশোধনটি এই অংশের: {}।"}
 WHICH_TOPIC = {
     "en": "Which topic do you mean? Name it, for example: Explain photosynthesis.",
     "bn": "কোন বিষয়ের কথা বলছ? বিষয়টির নাম লেখো, যেমন: সালোকসংশ্লেষণ ব্যাখ্যা করো।",
@@ -298,6 +307,10 @@ def labelled(answer, plan, language: str):
             answer_status="not_found", text=WHICH_TOPIC[language], claims=[], citations=[],
             limitations=list(answer.limitations),
         )  # fmt: skip
+    corrected = getattr(plan, "corrected_parts", ())
+    if corrected and answer.notice == "misconception":
+        note = CORRECTS[language].format("; ".join(corrected))
+        answer = answer.model_copy(update={"limitations": [*answer.limitations, note]})
     if plan.unsupported and answer.answer_status == "grounded":
         note = NOT_COVERED[language].format("; ".join(plan.unsupported))
         return answer.model_copy(

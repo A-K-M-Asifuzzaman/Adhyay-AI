@@ -237,6 +237,8 @@ class RetrievalResult:
     unsupported: tuple[str, ...] = ()
     # The question names no topic and has no conversation to resolve it: ask which topic.
     ambiguous: bool = False
+    # Of a multi-part question, the parts whose premise the book contradicts (I-01A).
+    corrected_parts: tuple[str, ...] = ()
 
 
 def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
@@ -298,6 +300,40 @@ def admissible(original: str, passage: str, premise_source: str = "") -> bool:
     if not operands <= set(re.findall(r"\d+", normalize_query(passage))):
         return False
     return not any(unit.search(original) and not unit.search(passage) for unit in MEASUREMENT)
+
+
+# "X কাকে বলে?", "X কী?", "What is X?", "Define X": the term a definition question asks about.
+DEFINITION_ASK = (
+    re.compile(r"^(.{2,40}?)\s+(?:কাকে|কারে)\s+(?:বলে|বলা\s+হয়)", re.I),
+    re.compile(
+        r"^(?:what\s+(?:is|are)\s+(?:an?\s+|the\s+)?|define\s+(?:an?\s+|the\s+)?)"
+        r"([^?.,]{2,40}?)\s*[?.]?$",
+        re.I,
+    ),  # fmt: skip
+)
+DEFINES = re.compile(
+    r"বলা\s+হয়|বলে(?=[\s।,]|$)|হলো|হচ্ছে|\b(?:is|are)\s+(?:called|known\s+as|defined\s+as)\b"
+    r"|\bmeans\b|\brefers\s+to\b",
+    re.I,
+)
+
+
+def defined_term(question: str) -> str | None:
+    q = normalize_query(question).strip(" ?।")
+    for pattern in DEFINITION_ASK:
+        m = pattern.match(q)
+        if m and m.group(1).strip():
+            return m.group(1).strip()
+    return None
+
+
+def defines(passage: str, term: str) -> bool:
+    """Does a sentence of the passage both name the term and define it?"""
+    head = term.split()[-1].casefold()[:6]  # inflected forms: শ্রমণদের, পরমাণুর
+    return any(
+        head in sentence.casefold() and DEFINES.search(sentence)
+        for sentence in re.split(r"(?<=[.!?।])\s+", normalize_query(passage))
+    )
 
 
 POSSIBLE = re.compile(r"(?<!\S)(?:যায়|যাবে|পারে|পারি|পারবে|jay|jabe|pare|pari|parbe)(?=[\s?।.,]|$)")
@@ -387,6 +423,17 @@ class MultilingualRetriever:
         reranked = sorted(top, key=lambda key: (-relevance[key], top.index(key)))
         reranked += ranked[RERANK_DEPTH:]
         best = reranked[0]
+        # A definition question prefers the passage that defines the term over one that only
+        # mentions it (R-03: an exercise page outranked the defining page). Only among the
+        # reranked passages that clear the floor; nothing new is added, the floor is unchanged.
+        term = defined_term(pivot or original)
+        if term and relevance[best] >= self.gate.rerank_floor and not defines(by_id[best], term):
+            best = next(
+                (k for k in reranked[:RERANK_DEPTH]
+                 if relevance[k] >= self.gate.rerank_floor and defines(by_id[k], term)),
+                best,
+            )  # fmt: skip
+            reranked = [best] + [k for k in reranked if k != best]
         if relevance[best] >= self.gate.rerank_floor:
             pick = best
         elif legacy is not None and relevance.get(legacy, 0.0) >= self.gate.rerank_fallback:
@@ -456,6 +503,7 @@ class MultilingualRetriever:
         docs = licensed_documents(records)
         by_block = {e.block.id: e for e in records}
         ranked, picks, attempts, corrected, unsupported = [], [], 0, False, []
+        corrected_parts: list[str] = []
         explicit_page, problem = page_reference(query)
         if explicit_page is not None:
             docs = [
@@ -531,6 +579,8 @@ class MultilingualRetriever:
                         ranking = rrf([ranking, retry_rank])
                 ranked = rrf([ranked, ranking])
                 corrected = corrected or (picked is not None and flagged)
+                if picked is not None and flagged:
+                    corrected_parts.append(part)
                 if picked is None:
                     # Answer what the book supports; name what it does not (never invent it).
                     unsupported.append(part)
@@ -555,6 +605,9 @@ class MultilingualRetriever:
             (perf_counter() - start) * 1000,
             misconception=corrected and bool(context.evidence),
             unsupported=tuple(unsupported) if context.evidence else (),
+            corrected_parts=tuple(corrected_parts)
+            if corrected and context.evidence and len(parts) > 1
+            else (),
         )
 
     async def retrieve(self, question, records):
