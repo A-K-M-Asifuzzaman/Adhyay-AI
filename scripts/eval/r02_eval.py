@@ -137,6 +137,9 @@ def summary(rows):
                                   for r in ans]),
         "part_coverage": rate([r["parts_cited"] / r["parts"] for r in multi]),
         "correct_abstention": rate([not r["answered"] for r in neg]),
+        # I-01A: the denominator is small; always show it next to the rate.
+        "correct_abstention_count": f"{sum(not r['answered'] for r in neg)}/{len(neg)}",
+        "unnecessary_refusals_of": len(ans),
         "false_answers": sum(r["answered"] for r in neg),
         "unnecessary_refusals": sum(not r["answered"] for r in ans),
         "correction_labels": f"{sum(r['misconception'] and r['answered'] for r in fp)}/{len(fp)}",
