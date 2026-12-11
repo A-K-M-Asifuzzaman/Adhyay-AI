@@ -134,7 +134,11 @@ def romanize(word: str) -> str:
             # except ম্ব, where ব is spoken (আলম্ব). Their vowel sign still counts.
             # After a reph (র্) the consonant is the spoken one, not a ফলা: উর্বর "urbor".
             reph = word[i - 2 : i - 1] == "র"
-            if prev_virama and not reph and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম")):
+            if (
+                prev_virama
+                and not reph
+                and (ch == "য" or (ch == "ব" and word[i - 2 : i - 1] != "ম"))
+            ):
                 i += 1
                 if i < len(word) and word[i] in SIGNS:
                     out.append(SIGNS[word[i]])
