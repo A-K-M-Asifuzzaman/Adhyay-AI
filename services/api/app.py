@@ -164,6 +164,7 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
     else:
         app.state.retriever = HybridRetriever(VectorIndex(embedder, client), k=settings.retrieval_k)
     app.state.budget = budget
+    app.state.turn_timeout = settings.tutor_turn_timeout_seconds
     app.state.ai_ledger = None
     if settings.tutor == "openai":
         from services.api.ai_ledger import Ledger, LedgerBudget

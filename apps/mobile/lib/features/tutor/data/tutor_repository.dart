@@ -558,6 +558,7 @@ class ApiTutorRepository implements TutorRepository {
         (data) => asJson(data),
         headers: {'Idempotency-Key': a.turnKey},
         cancelToken: cancel,
+        receiveTimeout: turnReceiveTimeout,
       );
     } on ApiException catch (e) {
       // The session is gone (for example a reset server): start a new one on retry.

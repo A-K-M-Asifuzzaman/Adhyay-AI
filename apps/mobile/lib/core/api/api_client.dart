@@ -192,12 +192,13 @@ class ApiClient {
     T Function(Object? data) parseData, {
     Map<String, String> headers = const {},
     CancelToken? cancelToken,
+    Duration? receiveTimeout,
   }) async {
     try {
       final response = await _dio.post<Object?>(
         path,
         data: body,
-        options: Options(headers: headers),
+        options: Options(headers: headers, receiveTimeout: receiveTimeout),
         cancelToken: cancelToken,
       );
       return ApiEnvelope.parse(response.data, parseData);
@@ -469,6 +470,18 @@ class AuthInterceptor extends Interceptor {
 }
 
 const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
+
+/// How long the app waits for an AI Teacher turn (D-03). The server bounds each turn by its
+/// own budget (ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS, default 15 s) and answers a retryable 504;
+/// waiting a few seconds longer lets that answer arrive instead of a client-side timeout.
+/// A demo that raises the server budget raises this too (for example 30 and 35).
+const _turnTimeoutSeconds = int.fromEnvironment(
+  'ADHYAY_TURN_TIMEOUT_SECONDS',
+  defaultValue: 20,
+);
+final Duration turnReceiveTimeout = Duration(
+  seconds: _turnTimeoutSeconds.clamp(10, 60),
+);
 
 /// API origin. Debug builds default to the local dev server on loopback; Android emulators
 /// reach it through `adb reverse tcp:8000 tcp:8000`, because the development backend only

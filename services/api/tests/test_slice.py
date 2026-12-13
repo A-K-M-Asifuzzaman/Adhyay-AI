@@ -688,3 +688,46 @@ def test_seed_refuses_incomplete_approved_revision(connection):
         db.delete(db.get(BlockRow, "demo-r1-p1-surface"))
     with pytest.raises(ValueError), edit(connection) as db:
         seed(db)
+
+
+def test_turn_budget_is_configurable_and_bounded():
+    from services.api.settings import Settings
+
+    base = {"ADHYAY_DATABASE_URL": "postgresql+psycopg:///adhyay_unused_test"}
+    assert Settings.from_env(base).tutor_turn_timeout_seconds == 15.0
+    raised = {**base, "ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS": "30"}
+    assert Settings.from_env(raised).tutor_turn_timeout_seconds == 30.0
+    for bad in ("4", "46", "0", "-1"):
+        with pytest.raises(ValueError):
+            Settings.from_env({**base, "ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS": bad})
+
+
+def test_retrieval_turns_use_the_configured_budget(client, connection):
+    """A plan-based (multilingual) turn is bounded by app.state.turn_timeout: past it the
+    learner gets a retryable 504 and nothing is stored."""
+
+    from services.api.multilingual_rag import MultilingualRetriever
+
+    class SlowPlan(MultilingualRetriever):
+        def __init__(self):  # no models: only the plan step, which never finishes in time
+            pass
+
+        async def plan(self, *args, **kwargs):
+            await asyncio.sleep(2)
+
+    client.app.state.retriever, before = SlowPlan(), client.app.state.retriever
+    client.app.state.turn_timeout = 0.05
+    try:
+        sid = create_session(client).json()["data"]["id"]
+        response = create_turn(client, sid)
+        assert response.status_code == 504, response.text
+        assert response.json()["error"] == {
+            **response.json()["error"],
+            "code": "timeout",
+            "retryable": True,
+        }
+        with edit(connection) as db:
+            assert db.scalar(select(func.count()).select_from(TutorTurnRow)) == 0
+    finally:
+        client.app.state.retriever = before
+        client.app.state.turn_timeout = 15.0

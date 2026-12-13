@@ -490,6 +490,26 @@ void main() {
       ]);
     });
 
+    test('the turn request outwaits the server turn budget (D-03)', () async {
+      final backend = _Backend();
+      await ApiTutorRepository(backend.client)
+          .ask(TutorAttempt(question: 'What is evaporation?', scope: scope))
+          .toList();
+      final turn = backend.requests.singleWhere(
+        (o) =>
+            o.method == 'POST' &&
+            o.uri.path == '/v1/tutor/sessions/sess-1/turns',
+      );
+      // Default 20 s: longer than the server's default 15 s budget, so its retryable 504
+      // arrives first; other requests keep the client's base timeout.
+      expect(turn.receiveTimeout, const Duration(seconds: 20));
+      expect(turnReceiveTimeout, const Duration(seconds: 20));
+      final session = backend.requests.singleWhere(
+        (o) => o.method == 'POST' && o.uri.path == '/v1/tutor/sessions',
+      );
+      expect(session.receiveTimeout, isNot(const Duration(seconds: 20)));
+    });
+
     test(
       'session and turn carry the mode; the applied mode is read back',
       () async {
