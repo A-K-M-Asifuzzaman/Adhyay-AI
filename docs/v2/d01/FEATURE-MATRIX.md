@@ -16,7 +16,7 @@
 | 25 | Structured study steps in the Teacher | **PARTIAL.** The `study` items are now parsed and rendered with source marks; maths steps are not tested separately | same |
 | 17 | Answer labelling on real books | Fixed: deterministic answers on NCTB books show "The textbook's own words"; demonstration books keep the Demonstration badge | same |
 | 31 | Results | Fixed: an unanswered question's badge reads Not answered, not Incorrect | `test/features/practice_test.dart` |
-| 29 | Practice on an NCTB book | Unchanged: **BROKEN** (no questions exist). On the single demo backend (`scripts/ops/create_demo_database.sh`), practice, results and progress run on the labelled demonstration book | `scripts/eval/d01_journey.py` 15/15 |
+| 29 | Practice on an NCTB book | **PARTIAL (D-02 pilot).** 26 AI-generated, machine-checked questions in Class 7 Science (English), Chapters Four, Eight and Fourteen; labelled as such; every other chapter has none (404) | `scripts/eval/d02_practice_pilot.py` 23/23; `docs/v2/d02/NCTB-PRACTICE-PILOT.md` |
 
 ## 0. Ground rules found in code
 
