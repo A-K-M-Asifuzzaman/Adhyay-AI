@@ -227,3 +227,147 @@ def test_only_the_exact_marker_counts(comment):
     with pytest.raises(UnsafeTestDatabase, match="no disposable-test marker"):
         disposable_url(env(url))
     assert contents(url) == before
+
+
+# CI-01: GitHub Actions publishes its PostgreSQL service container on the runner's loopback port,
+# so the server reports its Docker bridge address. Only that run's own server is accepted.
+CI = {"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "4242", "GITHUB_RUN_ATTEMPT": "1"}
+CI_DB = "adhyay_ci_4242_1_test"
+
+
+class Reached:
+    """A connection as the server reports it: the database reached, the server's own address
+    and the databases the server holds. Nothing here touches a real server."""
+
+    def __init__(self, database: str, address: str | None, holds=(CI_DB,)):
+        self.database, self.address, self.holds = database, address, set(holds)
+
+    def execute(self, statement, params=None):
+        return type("Row", (), {"one": lambda _: (self.database, self.address)})()
+
+    def scalar(self, statement, params=None):
+        return int(params["n"] in self.holds)
+
+
+def ci_url(database: str = CI_DB, host: str = "localhost") -> str:
+    return f"postgresql+psycopg://adhyay:adhyay-ci-only@{host}:5432/{database}"
+
+
+def reach(database: str, address: str | None, environ, *, holds=(CI_DB,), host="localhost"):
+    from db_safety import _same_destination
+
+    url = check_target(ci_url(database, host), environ)
+    _same_destination(Reached(database, address, holds), url, environ)
+
+
+@pytest.mark.parametrize("database", [CI_DB, "adhyay_fresh_test_ab12cd34"])
+def test_the_runs_own_ci_service_is_accepted(database):
+    """The run database, and sentinel test databases on the same per-run server."""
+    reach(database, "172.18.0.2", CI)
+    reach(database, "172.17.0.3", CI)  # any bridge subnet: the address is not hard-coded
+
+
+def test_ci_mode_does_not_bypass_production_or_name_checks():
+    with pytest.raises(UnsafeTestDatabase, match="production"):
+        check_target(ci_url(), {**CI, "ADHYAY_ENV": "production"})
+
+
+@pytest.mark.parametrize(
+    "database",
+    ["adhyay_ci_4242_1", "adhyay_prod_test", "adhyay_instructor_test", "adhyay_dev", "postgres"],
+)
+def test_ci_mode_refuses_incorrect_names(database):
+    with pytest.raises(UnsafeTestDatabase, match="refusing database"):
+        reach(database, "172.18.0.2", CI)
+
+
+@pytest.mark.parametrize("address", ["10.0.0.5", "192.168.1.20", "172.18.0.2", "fd00::5"])
+def test_unapproved_private_servers_are_refused(address):
+    with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+        reach(CI_DB, address, {})  # not a CI run
+    with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+        reach(CI_DB, address, CI, holds=())  # a CI run, but not this run's server
+
+
+@pytest.mark.parametrize("address", ["8.8.8.8", "203.0.113.7", "100.64.0.1", "169.254.1.1", "::"])
+def test_a_non_bridge_server_is_refused_even_holding_the_run_database(address):
+    with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+        reach(CI_DB, address, CI)
+
+
+def test_a_non_loopback_host_never_uses_the_ci_rule():
+    with pytest.raises(UnsafeTestDatabase, match="remote host"):
+        reach(CI_DB, "172.18.0.2", CI, host="postgres")
+    # A host-less URL (libpq default or PGHOST) passes check_target but is not loopback.
+    from db_safety import _same_destination
+
+    url = make_url(f"postgresql+psycopg:///{CI_DB}")
+    with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+        _same_destination(Reached(CI_DB, "172.18.0.2"), url, CI)
+
+
+def test_allow_remote_never_covers_a_loopback_url():
+    """ALLOW_REMOTE names a remote host; it must not wave through a local URL whose loopback
+    port leads to another server (a tunnel), with or without a CI environment."""
+    for name in ("localhost", "172.18.0.2", "anything"):
+        with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+            reach(CI_DB, "10.1.2.3", {"ADHYAY_TEST_DATABASE_ALLOW_REMOTE": name})
+    # A named remote host keeps its explicit opt-in.
+    from db_safety import _same_destination
+
+    remote = {"ADHYAY_TEST_DATABASE_ALLOW_REMOTE": "db.example.net"}
+    url = check_target("postgresql+psycopg://ci@db.example.net/adhyay_test", remote)
+    _same_destination(Reached("adhyay_test", "10.1.2.3"), url, remote)
+
+
+def test_the_ci_rule_asks_the_real_server_for_the_run_database():
+    """Against the real test server: the lookup finds a database that exists and nothing else
+    (the fake connection above cannot see the SQL)."""
+    from db_safety import _ci_service
+
+    run = str(uuid.uuid4().int % 10**9)
+    sentinel(f"adhyay_ci_{run}_1_test", data=False)
+    url = make_url(ci_url())
+    environ = {**CI, "GITHUB_RUN_ID": run}
+    with ADMIN.connect() as c:
+        assert _ci_service(c, url, "172.18.0.2", environ)
+        assert not _ci_service(c, url, "172.18.0.2", {**environ, "GITHUB_RUN_ATTEMPT": "2"})
+        assert not _ci_service(c, url, "172.18.0.2", {**environ, "GITHUB_RUN_ID": run + "0"})
+
+
+def test_run_identifiers_must_be_ascii_digits():
+    from db_safety import ci_database_name
+
+    assert ci_database_name({**CI, "GITHUB_RUN_ID": "\u0664\u0662"}) is None
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [
+        {"GITHUB_ACTIONS": "true"},  # no run identity
+        {**CI, "GITHUB_ACTIONS": "false"},
+        {**CI, "GITHUB_RUN_ID": "42x"},
+        {**CI, "GITHUB_RUN_ID": ""},
+        {**CI, "GITHUB_RUN_ATTEMPT": "2"},  # a rerun pointed at the first attempt's server
+    ],
+)
+def test_missing_or_inconsistent_ci_configuration_fails_safely(environ):
+    with pytest.raises(UnsafeTestDatabase, match="non-local server"):
+        reach(CI_DB, "172.18.0.2", environ)
+
+
+def test_local_servers_are_unaffected_by_the_ci_rule():
+    reach(CI_DB, "127.0.0.1", {})
+    reach(CI_DB, None, {})  # Unix socket: the server reports no address
+
+
+def test_the_workflow_creates_and_uses_the_run_database():
+    """The service container's database and the tests' URL are the same per-run name that
+    db_safety expects; a drift between them would fail every backend test closed."""
+    from db_safety import ci_database_name
+
+    workflow = (Path(__file__).parents[3] / ".github/workflows/ci.yml").read_text()
+    name = "adhyay_ci_${{ github.run_id }}_${{ github.run_attempt }}_test"
+    assert f"POSTGRES_DB: {name}" in workflow
+    assert f"@localhost:5432/{name}\n" in workflow
+    assert ci_database_name(CI) == CI_DB

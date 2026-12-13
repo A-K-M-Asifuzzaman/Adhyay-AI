@@ -12,9 +12,11 @@ A URL is accepted only when ALL of these hold, checked in this order:
 3. It is PostgreSQL, and its database name matches `adhyay_*test*` and is not deny-listed
    (instructor, demo, development and system databases). The name alone is never enough.
 4. The host is local (Unix socket or loopback), unless `ADHYAY_TEST_DATABASE_ALLOW_REMOTE`
-   names that exact host. Nothing may redirect the connection away from the URL's own name and
-   host: connection options in the query string (`dbname`, `host`, `port`, `service`, …) and
-   non-local libpq environment variables (`PGHOST`, `PGHOSTADDR`, `PGSERVICE`, …) are refused
+   names that exact host. In GitHub Actions the loopback port is the job's own PostgreSQL
+   service container, which reports a Docker bridge address; see `_ci_service`. Nothing may
+   redirect the connection away from the URL's own name and host: connection options in the
+   query string (`dbname`, `host`, `port`, `service`, …) and non-local libpq environment
+   variables (`PGHOST`, `PGHOSTADDR`, `PGSERVICE`, …) are refused
    (QA-01-R2 finding R2-01).
 5. The database carries the disposable-test marker (a database comment). An EMPTY database
    (no tables outside the system schemas) is claimed by setting the marker. A database that
@@ -27,6 +29,7 @@ anything, and nothing is written before it has established that the database is 
 marked or empty.
 """
 
+import ipaddress
 import os
 import re
 import sys
@@ -41,6 +44,12 @@ DENY = re.compile(
     r"^(postgres|template[0-9]|adhyay_(instructor|demo|dev|prod|production|books)([_a-z0-9]*)?)$"
 )
 LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+# Container bridge networks: RFC 1918 and IPv6 unique-local only. `ipaddress.is_private` is wider
+# (documentation, benchmarking and other reserved ranges), so it is not used.
+BRIDGE_NETWORKS = tuple(
+    ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
+)
 # libpq connection options that choose where a connection goes. Any of them in the query string
 # could send the connection somewhere other than the name and host checked here.
 REDIRECTING_OPTIONS = {"dbname", "database", "host", "hostaddr", "port", "service", "servicefile"}
@@ -137,7 +146,7 @@ def _claim(url: URL) -> None:
         engine.dispose()
 
 
-def _same_destination(c, url: URL) -> None:
+def _same_destination(c, url: URL, environ: Mapping[str, str] = os.environ) -> None:
     """The connection must have reached the database and server the URL names (R2-01)."""
     reached, address = c.execute(text("SELECT current_database(), host(inet_server_addr())")).one()
     if reached != url.database:
@@ -146,10 +155,43 @@ def _same_destination(c, url: URL) -> None:
             "something in the URL or environment redirected it"
         )
     # A remote server is reachable only through the explicit ALLOW_REMOTE opt-in, which names
-    # the host (the checked name, not this address).
-    remote_allowed = bool(os.environ.get("ADHYAY_TEST_DATABASE_ALLOW_REMOTE"))
+    # the URL's own remote host (the checked name, not this address). It never covers a local
+    # URL: a loopback port that leads elsewhere is a tunnel, not a named remote host.
+    host = _host(url)
+    remote_allowed = not _local(host) and environ.get("ADHYAY_TEST_DATABASE_ALLOW_REMOTE") == host
     if address is not None and address not in ("127.0.0.1", "::1") and not remote_allowed:
-        raise UnsafeTestDatabase(f"the connection reached a non-local server ({address})")
+        if not _ci_service(c, url, address, environ):
+            raise UnsafeTestDatabase(f"the connection reached a non-local server ({address})")
+
+
+def ci_database_name(environ: Mapping[str, str] = os.environ) -> str | None:
+    """This GitHub Actions run attempt's own database, or None outside a well-formed run."""
+    run, attempt = environ.get("GITHUB_RUN_ID", ""), environ.get("GITHUB_RUN_ATTEMPT", "")
+    numeric = all(v.isascii() and v.isdigit() for v in (run, attempt))
+    if environ.get("GITHUB_ACTIONS") != "true" or not numeric:
+        return None
+    return f"adhyay_ci_{run}_{attempt}_test"
+
+
+def _ci_service(c, url: URL, address: str, environ: Mapping[str, str]) -> bool:
+    """GitHub Actions publishes the job's PostgreSQL service container on the runner's loopback
+    port, so the server reports its own Docker bridge address, not 127.0.0.1. That server is
+    accepted only when the URL names loopback, the address is on a private bridge network, and
+    the server itself holds the database created for this exact run attempt
+    (`ci_database_name`): a long-lived server reached through a stray tunnel or port forward
+    has no such database. Every other check (name, production, marker or empty) still applies
+    to the database being claimed."""
+    expected = ci_database_name(environ)
+    if expected is None or _host(url) not in LOOPBACK_HOSTS:
+        return False
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    if not any(ip in net for net in BRIDGE_NETWORKS if net.version == ip.version):
+        return False
+    found = c.scalar(text("SELECT count(*) FROM pg_database WHERE datname = :n"), {"n": expected})
+    return bool(found)
 
 
 def _comment_sql(name: str) -> str:

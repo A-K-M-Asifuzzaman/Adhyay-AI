@@ -17,14 +17,16 @@ jobs:
         env:
           POSTGRES_USER: adhyay
           POSTGRES_PASSWORD: adhyay-ci-only
-          POSTGRES_DB: adhyay_test
+          # One database per run attempt: db_safety accepts the service container's bridge
+          # address only on a server that holds exactly this database (ci_database_name).
+          POSTGRES_DB: adhyay_ci_${{ github.run_id }}_${{ github.run_attempt }}_test
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U adhyay"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       # Disposable CI container credentials, not a secret.
-      ADHYAY_TEST_DATABASE_URL: postgresql+psycopg://adhyay:adhyay-ci-only@localhost:5432/adhyay_test
+      ADHYAY_TEST_DATABASE_URL: postgresql+psycopg://adhyay:adhyay-ci-only@localhost:5432/adhyay_ci_${{ github.run_id }}_${{ github.run_attempt }}_test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
