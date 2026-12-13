@@ -53,7 +53,14 @@ env ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_LEARNING_ROUTES=true 
 ## 4. Device
 
 - **Recommended:** the Android emulator `adhyay_demo_api36` (`docs/v2/d02/ANDROID-SETUP.md`). On 14 Dec, a **debug** build of the same code passed the full journey on it.
-- **Release APK on the emulator:** checked for install, launch, sign-up, the catalogue, the NCTB download and library add, and the AI Teacher's modes. **An AI answer, citation, practice and progress have not yet been run in the release build.** Rehearse those once in the release APK before going on stage.
+- **Release APK on the emulator (`66adf53`):** checked for:
+  - install, launch (4 s) and sign-up;
+  - guided setup and the NCTB catalogue;
+  - the NCTB download and library add (36 s);
+  - the 8 AI Teacher modes;
+  - **a grounded AI Teacher answer** ("The textbook's own words"; the server took 1.3 s).
+  
+  **Not yet in the release build:** opening a citation, practice and progress. Rehearse those once before going on stage.
 - **Alternative:** the iOS 26.5 simulator (full journey passed on 14 Dec). Never run both at once:
   ```sh
   cd apps/mobile && flutter run -d <simulator> --dart-define=ADHYAY_BUILD=academic-demo \
