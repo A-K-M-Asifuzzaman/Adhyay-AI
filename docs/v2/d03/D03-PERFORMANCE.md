@@ -34,7 +34,7 @@ So the main risk is contention on the presentation Mac, not a slow code path. Th
 
 ## 2. Timeouts (reliability, not speed)
 
-| | Before | After (`07a7db0`) |
+| | Before | After (`07a7db0`, `5c99fe7`) |
 |---|---|---|
 | Server per-turn budget | fixed 15 s | `ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS`, default 15, bounded 5–45 s; the demo uses **30 s** |
 | App wait for the turn request | 15 s (the same as the server, so they raced) | `ADHYAY_TURN_TIMEOUT_SECONDS`, default 25, clamped 10–60 s; the demo APK uses **40 s**. Other requests keep 15 s |
