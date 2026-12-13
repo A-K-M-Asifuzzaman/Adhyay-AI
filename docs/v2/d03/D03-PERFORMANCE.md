@@ -37,9 +37,11 @@ So the main risk is contention on the presentation Mac, not a slow code path. Th
 | | Before | After (`07a7db0`) |
 |---|---|---|
 | Server per-turn budget | fixed 15 s | `ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS`, default 15, bounded 5–45 s; the demo uses **30 s** |
-| App wait for the turn request | 15 s (the same as the server, so they raced) | `ADHYAY_TURN_TIMEOUT_SECONDS`, default 20, clamped 10–60 s; the demo APK uses **35 s**. Other requests keep 15 s |
+| App wait for the turn request | 15 s (the same as the server, so they raced) | `ADHYAY_TURN_TIMEOUT_SECONDS`, default 25, clamped 10–60 s; the demo APK uses **40 s**. Other requests keep 15 s |
 
 **Why 30 s:** turns reached 14.1 s in rehearsal and 16–17 s on a busy Mac. That is bounded, double the old budget, and still ends a stuck turn with a retryable 504.
+
+**Scope of the budget:** it covers the turn's work, not admission queueing (up to 6 s) or post-processing. The app's wait is therefore longer than both: 25 s against the default 15 s, 40 s against the demo's 30 s. If the app still gives up first, a retry with the same turn key replays the stored answer or asks again, so nothing is duplicated or lost (traced by the independent review).
 
 **Tests:**
 - the setting's default and bounds;
@@ -56,7 +58,7 @@ So the main risk is contention on the presentation Mac, not a slow code path. Th
 
 ## 3. 20-learner load (R-03 method: R-01 pool, cold, no score reuse, sustained)
 
-| Learners | R-03 p95 | **D-03 p50** | **D-03 p95** | **D-03 max (p99)** | Throughput | Errors | Timeouts |
+| Learners | R-03 p95 | **D-03 p50** | **D-03 p95** | **D-03 p99** | Throughput | Errors | Timeouts |
 |---|---|---|---|---|---|---|---|
 | 1 | 1.27 s | 0.50 s | **1.15 s** | 1.15 s | 1.69 req/s | 0 | 0 |
 | 10 | 4.84 s | 2.58 s | **5.17 s** | 7.17 s | 3.06 req/s | 0 | 0 |

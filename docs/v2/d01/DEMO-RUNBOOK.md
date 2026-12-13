@@ -41,19 +41,26 @@ env ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_LEARNING_ROUTES=true 
 
 **Timeouts:**
 - `ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS=30` gives the server 30 s per AI Teacher turn. The default is 15 s and the allowed range is 5–45.
-- The app waits 35 s for the turn (`ADHYAY_TURN_TIMEOUT_SECONDS=35`, built into the demo APK), so the server's retryable 504 arrives first.
+- The app waits 40 s for the turn (`ADHYAY_TURN_TIMEOUT_SECONDS=40`, built into the demo APK). That is longer than the 30 s budget plus up to 6 s of admission queueing, so the server's retryable 504 normally arrives first. If the app gives up first, Try again replays the stored answer or asks again, and nothing is duplicated.
 
 ## 3. Warm-up (10 minutes before)
 
 1. **Wait for `/ready`:** `curl -s http://127.0.0.1:8303/ready` must say `"ready"`. The API loads and warms its models before it reports ready: about 20 s on a quiet Mac, up to about 60 s while the emulator starts.
 2. **Run the checks:** `python -m scripts.eval.d01_journey --api http://127.0.0.1:8303 --database adhyay_d03_demo_test --out /tmp/journey.json` must pass. Then `scripts/ops/check_services.sh`.
-3. **Prepare the device:** boot the emulator or connect the phone (section 4), open the app, sign in, and **ask one question on the book you will show.** The first answer of a session took 5–14 s in rehearsal; the next ones took 0.04–3 s.
+3. **Prepare the device:** boot the emulator or connect the phone (section 4), open the app, sign in, and **ask one question on the book you will show.** The first answer of a session took 5–14 s in rehearsal. Later ones took 0.04–3 s, with one 5.8 s and one 9.1 s outlier.
 4. **Quieten the Mac:** close builds, test runs, browsers with heavy tabs and other emulators. Every 16–17 s answer seen so far happened while the Mac was busy.
 
 ## 4. Device
 
-- **Recommended:** the Android emulator `adhyay_demo_api36` with the release APK (`docs/v2/d02/ANDROID-SETUP.md`). It passed the full journey on 14 Dec.
-- **Alternative:** the iOS 26.5 simulator, from `flutter run`, which also passed the full journey on 14 Dec. Never run both at once.
+- **Recommended:** the Android emulator `adhyay_demo_api36` (`docs/v2/d02/ANDROID-SETUP.md`). On 14 Dec, a **debug** build of the same code passed the full journey on it.
+- **Release APK on the emulator:** checked for install, launch, sign-up, the catalogue, the NCTB download and library add, and the AI Teacher's modes. **An AI answer, citation, practice and progress have not yet been run in the release build.** Rehearse those once in the release APK before going on stage.
+- **Alternative:** the iOS 26.5 simulator (full journey passed on 14 Dec). Never run both at once:
+  ```sh
+  cd apps/mobile && flutter run -d <simulator> --dart-define=ADHYAY_BUILD=academic-demo \
+    --dart-define=ADHYAY_DATA_SOURCE=api --dart-define=ADHYAY_API_BASE_URL=http://127.0.0.1:8303 \
+    --dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099 --dart-define=ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local \
+    --dart-define=ADHYAY_EDITION_ID=demo-original-2026 --dart-define=ADHYAY_TURN_TIMEOUT_SECONDS=40
+  ```
 - **Physical phone (Nothing Phone (3a) Pro):** USB and `adb reverse` only (ANDROID-SETUP.md section 4). It has not been tested on the physical phone yet.
 
 **Network:** the app reaches `127.0.0.1:8303` (API) and `127.0.0.1:9099` (Auth Emulator) on the phone, which `adb reverse` tunnels to the Mac over USB or the emulator bridge. Nothing on the Mac is exposed to the network.
