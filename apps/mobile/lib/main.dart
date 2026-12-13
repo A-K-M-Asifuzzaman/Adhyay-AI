@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/startup.dart';
+import 'core/api/api_client.dart' show providerRetry;
 import 'core/auth/auth.dart';
 import 'core/content/content_repository.dart';
 import 'core/content/install_identity.dart';
@@ -56,6 +57,7 @@ Future<Widget> _initialize() async {
   await excludeFromBackup(installDir, ios: Platform.isIOS);
   final installId = installIdentity(installDir);
   return ProviderScope(
+    retry: providerRetry,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       authGatewayProvider.overrideWithValue(auth),

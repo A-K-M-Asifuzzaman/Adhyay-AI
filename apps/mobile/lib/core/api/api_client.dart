@@ -118,6 +118,16 @@ class ApiException implements Exception {
   String toString() => 'ApiException($code, status: $statusCode)';
 }
 
+/// Riverpod's automatic retry for failed providers (`ProviderScope.retry`). While a provider
+/// retries, Riverpod shows it as loading, so a permanent answer such as "no class chosen
+/// yet", "not found" or "forbidden" kept a new learner's Home on a skeleton for 79–110 s
+/// (two providers, each retried 10 times). Only retryable failures (network, timeout, a
+/// server error marked retryable) and non-API errors keep the default backoff.
+Duration? providerRetry(int retryCount, Object error) =>
+    error is ApiException && !error.retryable
+    ? null
+    : ProviderContainer.defaultRetry(retryCount, error);
+
 /// A decoded v1 success envelope. `isMock` must be shown to the user, never hidden.
 @immutable
 class ApiEnvelope<T> {
