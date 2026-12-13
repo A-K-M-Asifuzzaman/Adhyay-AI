@@ -63,11 +63,12 @@ jobs:
       - name: Format
         run: dart format --output=none --set-exit-if-changed lib test integration_test
       - run: flutter analyze
-      # Golden baselines are macOS renders; run them locally with `flutter test`.
+      # Golden baselines are rendered on the macos-15 runner; they run in the goldens job.
       - run: flutter test --exclude-tags golden
 
   goldens:
-    # Golden baselines are macOS renders, so they run on macOS (QA-01 L05).
+    # Golden baselines are rendered on this macos-15 image (golden-baselines job) and checked
+    # here with no tolerance (QA-01 L05, CI-01).
     runs-on: macos-15
     defaults:
       run:
