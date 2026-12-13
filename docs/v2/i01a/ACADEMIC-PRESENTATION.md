@@ -10,7 +10,7 @@
 1. External SSD `/Volumes/ssd(mac)2` connected; run `scripts/ops/check_services.sh` → `exit 0`.
 2. Run `scripts/ops/start_integration_stack.sh` → confirms `:9099` (Auth Emulator), `:8000` (demo practice API on `adhyay_i01a_live`), and `:8301` (real NCTB library API on `adhyay_i01a_library_test`, read-only Qdrant `65,116` points green).
 3. Run one warm-up AI Teacher query on `:8301` before presenting (idle first-turn latency ~1.6 s; avoid background CPU/GPU workloads during the defense).
-4. Keep the integrated Flutter build (`integration/i01a` once authorized) connected to `:8301` for NCTB textbooks and AI Teacher, and clearly identify `:8000` / demonstration-bank screens when demonstrating Practice, Exams, Planner, Flashcards, and Analytics.
+4. Keep the integrated Flutter build (built from `dev`) connected to `:8301` for NCTB textbooks and AI Teacher, and clearly identify `:8000` / demonstration-bank screens when demonstrating Practice, Exams, Planner, Flashcards, and Analytics.
 
 ---
 

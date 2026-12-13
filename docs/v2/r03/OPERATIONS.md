@@ -80,7 +80,7 @@ Act only on what the health check reports. Never restart a healthy service.
      -e QDRANT__TELEMETRY_DISABLED=true \
      qdrant/qdrant@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2
    ```
-2. **Fastest: restore the snapshots** (tested 13 Dec: the fixture snapshot restored into a scratch collection in 10.5 s, 65,648 points, 50 sampled points identical in vector and payload) from `/Volumes/ssd(mac)2/Adhyay-Workspace/qdrant-snapshots` (check each `.sha256` first with `shasum -a 256 -c`):
+2. **Fastest: restore the snapshots** (tested 13 Dec in a throwaway Qdrant container with no volume, never the live one: each snapshot uploaded in 3–4 s and passed `corpus_index --verify` against its source chunks; 1,000 random points per collection were identical to the live ones) from `/Volumes/ssd(mac)2/Adhyay-Workspace/qdrant-snapshots` (check each `.sha256` first with `shasum -a 256 -c`):
    ```sh
    curl -X POST "http://127.0.0.1:6333/collections/<collection>/snapshots/upload?priority=snapshot" \
      -F "snapshot=@<file>.snapshot"
