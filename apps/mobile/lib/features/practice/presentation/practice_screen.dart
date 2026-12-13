@@ -773,18 +773,24 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
           ],
           if (_error != null) ...[
             const SizedBox(height: AuroraSpace.md),
-            AuroraV3ErrorState(
-              title: l10n.errorTitle,
-              message:
-                  _error is ApiException &&
-                      (_error! as ApiException).code == ApiErrorCode.notFound
-                  ? (_selection == 'mistakes'
-                        ? l10n.practiceNothingToReview
-                        : l10n.practiceNoQuestions)
-                  : describeError(l10n, _error!),
-              retryLabel: l10n.retry,
-              onRetry: () => _start(exam: _exam, selection: _selection),
-            ),
+            // "No questions" (or nothing to review) is the content's state, not a failure:
+            // a calm empty state, with no retry that could never succeed.
+            if (_error is ApiException &&
+                (_error! as ApiException).code == ApiErrorCode.notFound)
+              AuroraV3EmptyState(
+                icon: Icons.menu_book_outlined,
+                title: l10n.practiceEmptyTitle,
+                message: _selection == 'mistakes'
+                    ? l10n.practiceNothingToReview
+                    : l10n.practiceNoQuestions,
+              )
+            else
+              AuroraV3ErrorState(
+                title: l10n.errorTitle,
+                message: describeError(l10n, _error!),
+                retryLabel: l10n.retry,
+                onRetry: () => _start(exam: _exam, selection: _selection),
+              ),
           ],
         ],
       ),
