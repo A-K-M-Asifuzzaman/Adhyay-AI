@@ -1592,6 +1592,12 @@ abstract class AppLocalizations {
   /// **'Questions written for Adhyay\'s demonstration book. Your answers are checked on the server.'**
   String get practiceDemoNotice;
 
+  /// No description provided for @practiceAiNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.'**
+  String get practiceAiNotice;
+
   /// No description provided for @practiceChaptersTitle.
   ///
   /// In en, this message translates to:

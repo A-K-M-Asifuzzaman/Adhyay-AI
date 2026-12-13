@@ -207,6 +207,11 @@ class ArenaIntro extends StatelessWidget {
   }
 }
 
+/// The practice notice: AI-generated questions say so; anything else, including an unknown
+/// provenance, keeps the demonstration notice.
+String practiceNotice(AppLocalizations l10n, {required bool aiGenerated}) =>
+    aiGenerated ? l10n.practiceAiNotice : l10n.practiceDemoNotice;
+
 /// Aurora 3.0 Practice Arena: structured hub for chapter drills, timed examinations,
 /// recommended next steps, learning analytics, study planner, flashcards, and notes.
 class PracticeScreen extends ConsumerWidget {
@@ -253,7 +258,14 @@ class PracticeScreen extends ConsumerWidget {
           ),
         ] else ...[
           const SizedBox(height: AuroraSpace.md),
-          DemoNotice(l10n.practiceDemoNotice),
+          // An official book's practice is only the AI-generated pilot; a demonstration
+          // book's (or an unknown one's) keeps the demonstration notice.
+          DemoNotice(
+            practiceNotice(
+              l10n,
+              aiGenerated: activeBook != null && !activeBook.isDemonstration,
+            ),
+          ),
           const NextActivityCard(gap: AuroraSpace.md),
           if (inProgress.isNotEmpty) ...[
             const SizedBox(height: AuroraSpace.md),

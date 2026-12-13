@@ -858,6 +858,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Questions written for Adhyay\'s demonstration book. Your answers are checked on the server.';
 
   @override
+  String get practiceAiNotice =>
+      'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.';
+
+  @override
   String get practiceChaptersTitle => 'Practise a chapter';
 
   @override

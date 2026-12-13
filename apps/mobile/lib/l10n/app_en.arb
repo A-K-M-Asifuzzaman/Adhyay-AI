@@ -429,6 +429,7 @@
   },
   "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again.",
   "practiceDemoNotice": "Questions written for Adhyay's demonstration book. Your answers are checked on the server.",
+  "practiceAiNotice": "AI-generated practice questions, written from this textbook's pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.",
   "practiceChaptersTitle": "Practise a chapter",
   "practiceStart": "Start practice",
   "practiceNoQuestions": "No practice questions for this chapter yet.",

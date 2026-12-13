@@ -108,7 +108,7 @@ class _Result extends StatelessWidget {
       children: [
         _ScoreSummary(result: result, isExam: set.timeLimitSeconds != null),
         const SizedBox(height: AuroraSpace.md),
-        DemoNotice(l10n.practiceDemoNotice),
+        DemoNotice(practiceNotice(l10n, aiGenerated: set.aiGenerated)),
         const SizedBox(height: AuroraSpace.xl),
         Semantics(
           header: true,

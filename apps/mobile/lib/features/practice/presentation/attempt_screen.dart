@@ -14,6 +14,7 @@ import '../../../design/aurora/aurora_v3_motion.dart';
 import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
+import '../../../shared/widgets/notices.dart';
 import '../../../shared/widgets/states.dart';
 import '../data/practice_repository.dart';
 import 'practice_screen.dart';
@@ -112,20 +113,29 @@ class _AttemptScreenState extends ConsumerState<AttemptScreen> {
               title: l10n.practiceNoQuestions,
               message: l10n.practiceDemoNotice,
             )
-          : _Attempt(
-              set: set,
-              attemptId: attemptId,
-              clock: set.timeLimitSeconds == null
-                  ? null
-                  : ExamClock(
-                      // A margin so the automatic submission arrives in time.
-                      deadline: _opened.add(
-                        Duration(seconds: set.timeLimitSeconds! - 15),
-                      ),
-                      onExpired: () => ref
-                          .read(attemptProvider(attemptId).notifier)
-                          .submit(kinds: kindsOf(set)),
-                    ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (set.aiGenerated) ...[
+                  DemoNotice(practiceNotice(l10n, aiGenerated: true)),
+                  const SizedBox(height: AuroraSpace.md),
+                ],
+                _Attempt(
+                  set: set,
+                  attemptId: attemptId,
+                  clock: set.timeLimitSeconds == null
+                      ? null
+                      : ExamClock(
+                          // A margin so the automatic submission arrives in time.
+                          deadline: _opened.add(
+                            Duration(seconds: set.timeLimitSeconds! - 15),
+                          ),
+                          onExpired: () => ref
+                              .read(attemptProvider(attemptId).notifier)
+                              .submit(kinds: kindsOf(set)),
+                        ),
+                ),
+              ],
             ),
     );
   }

@@ -850,6 +850,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'অধ্যায়ের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন। তোমার উত্তর সার্ভারে যাচাই হয়।';
 
   @override
+  String get practiceAiNotice =>
+      'এই পাঠ্যবইয়ের পৃষ্ঠা থেকে এআই দিয়ে লেখা অনুশীলনী প্রশ্ন, যা সফটওয়্যার দিয়ে সেই পৃষ্ঠাগুলোর সঙ্গে মিলিয়ে দেখা হয়েছে। এগুলো এনসিটিবির অফিসিয়াল প্রশ্ন নয়, কোনো শিক্ষকও যাচাই করেননি।';
+
+  @override
   String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
 
   @override
