@@ -66,7 +66,9 @@ void main() {
               OfficialBook.fromJson(row('History', 'official_link')),
             ],
           ),
-          addToLibraryProvider.overrideWithValue((b) async => added.add(b.title)),
+          addToLibraryProvider.overrideWithValue(
+            (b) async => added.add(b.title),
+          ),
         ],
         child: MaterialApp(
           theme: buildTheme(Brightness.light),

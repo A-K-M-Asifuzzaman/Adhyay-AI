@@ -106,12 +106,10 @@ final addToLibraryProvider = Provider<Future<void> Function(OfficialBook)>((
       throw const ApiException(ApiErrorCode.badResponse);
     }
     await PdfCache.shared.file(sha, () => fetchOfficialPdf(url));
-    await ref
-        .read(apiClientProvider)
-        .post('/v1/library', {
-          'book_id': book.bookId,
-          'source_sha256': sha,
-        }, (d) => d);
+    await ref.read(apiClientProvider).post('/v1/library', {
+      'book_id': book.bookId,
+      'source_sha256': sha,
+    }, (d) => d);
     ref.invalidate(officialBooksProvider);
     ref.invalidate(editionsProvider);
   };
