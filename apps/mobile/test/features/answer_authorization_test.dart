@@ -33,6 +33,10 @@ TutorAnswer answer({bool external = false, String attribution = credit}) {
 
 /// The server's answer to "may this still be shown?", scripted per test.
 class ScriptedTutor implements TutorRepository {
+  // I-01B conversation/feedback/capability calls are not used here: any call fails loudly.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   Future<TutorAnswer?> Function() reply = () async => null;
   int asked = 0;
 

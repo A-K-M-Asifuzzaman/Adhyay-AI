@@ -30,7 +30,10 @@ abstract final class ApiErrorCode {
   /// Downloaded bytes did not hash to the digest the server published for them.
   static const integrity = 'client_integrity';
 
-  /// The learner stopped a running request. An accepted tutor turn still exists on the server.
+  /// Server-side turn cancellation (HTTP 409 `cancelled` from R-03).
+  static const serverCancelled = 'cancelled';
+
+  /// The learner stopped a running request.
   static const cancelled = 'client_cancelled';
 
   /// API mode with no class, medium and subject chosen yet.

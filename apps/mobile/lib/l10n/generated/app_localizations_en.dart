@@ -1938,4 +1938,229 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectFailed => 'failed';
+
+  @override
+  String get teacherCopy => 'Copy';
+
+  @override
+  String get teacherCopied => 'Answer copied';
+
+  @override
+  String get teacherPartialAnswer => 'Partial answer';
+
+  @override
+  String get teacherCancelledServer =>
+      'Stopped. The server cancelled your question and saved nothing; Try again asks it again.';
+
+  @override
+  String get tutorModeHeading => 'Learning mode';
+
+  @override
+  String get tutorModeExplain => 'Explain';
+
+  @override
+  String get tutorModeExplainSimply => 'Explain simply';
+
+  @override
+  String get tutorModeDeepDive => 'Deep dive';
+
+  @override
+  String get tutorModeStepByStep => 'Step by step';
+
+  @override
+  String get tutorModeGuideMe => 'Guide me';
+
+  @override
+  String get tutorModeSummarize => 'Summarize';
+
+  @override
+  String get tutorModeTestMe => 'Test me';
+
+  @override
+  String get tutorModeCorrectUnderstanding => 'Check my understanding';
+
+  @override
+  String get tutorStudyDefinition => 'Definition';
+
+  @override
+  String get tutorStudyExample => 'Example';
+
+  @override
+  String get tutorStudyPoint => 'Key point';
+
+  @override
+  String get tutorStudyCause => 'Cause';
+
+  @override
+  String get tutorStudyEffect => 'Effect';
+
+  @override
+  String get tutorStudyStep => 'Step';
+
+  @override
+  String get tutorStudySummary => 'Summary';
+
+  @override
+  String get tutorStudyHint => 'Hint';
+
+  @override
+  String get tutorStudyQuestion => 'Question';
+
+  @override
+  String get tutorStudyCorrect => 'Correct';
+
+  @override
+  String get tutorStudyNotQuite => 'Not quite';
+
+  @override
+  String get tutorStudyDisagree => 'Your book says otherwise';
+
+  @override
+  String get tutorStudyAgree => 'Your book agrees';
+
+  @override
+  String get tutorStudyVerdict => 'What your book says';
+
+  @override
+  String get tutorStudyCorrection => 'Correction';
+
+  @override
+  String get tutorStudySupport => 'From your book';
+
+  @override
+  String get tutorStudyMathStep => 'Working';
+
+  @override
+  String get tutorStudyMathAnswer => 'Answer';
+
+  @override
+  String get tutorStudyRelated => 'Related';
+
+  @override
+  String get tutorStudyHidden =>
+      'The book\'s answer stays hidden until you ask for it or reply.';
+
+  @override
+  String get tutorAnotherHint => 'Another hint';
+
+  @override
+  String get tutorShowAnswer => 'Show me the answer';
+
+  @override
+  String get tutorWriteAnswer => 'Write your answer below';
+
+  @override
+  String get tutorHintRequest => 'Another hint';
+
+  @override
+  String get tutorRevealRequest => 'Show me the answer';
+
+  @override
+  String get tutorRatingHelpful => 'Helpful';
+
+  @override
+  String get tutorRatingUnhelpful => 'Not helpful';
+
+  @override
+  String get tutorRatingIncorrectExplanation => 'Explanation is wrong';
+
+  @override
+  String get tutorRatingIncorrectCitation => 'Citation is wrong';
+
+  @override
+  String get tutorRatingTooDifficult => 'Too difficult';
+
+  @override
+  String get tutorRatingTooSimple => 'Too simple';
+
+  @override
+  String get tutorFeedback => 'Feedback';
+
+  @override
+  String get tutorFeedbackTitle => 'Answer feedback';
+
+  @override
+  String get tutorFeedbackNote =>
+      'Feedback is kept for review only. It does not change the textbook or how answers are checked.';
+
+  @override
+  String get tutorFeedbackComment => 'Comment (optional)';
+
+  @override
+  String get tutorFeedbackRemove => 'Remove my feedback';
+
+  @override
+  String get tutorFeedbackFailed => 'Couldn\'t save your feedback. Try again.';
+
+  @override
+  String get tutorHistory => 'History';
+
+  @override
+  String get tutorNewConversation => 'New conversation';
+
+  @override
+  String get tutorHistoryTitle => 'Conversations';
+
+  @override
+  String get tutorHistoryFailed => 'Couldn\'t load your conversations';
+
+  @override
+  String get tutorHistoryFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get tutorHistoryEmpty => 'No conversations yet';
+
+  @override
+  String get tutorHistoryEmptyBody =>
+      'Questions you ask the AI Teacher will appear here.';
+
+  @override
+  String get tutorHistoryLoadMore => 'Load more';
+
+  @override
+  String get tutorHistoryUntitled => 'Untitled conversation';
+
+  @override
+  String tutorHistoryTurns(String count) {
+    return 'Questions: $count';
+  }
+
+  @override
+  String get tutorHistoryUnavailable => 'This book is no longer available';
+
+  @override
+  String get tutorHistoryOptions => 'Conversation options';
+
+  @override
+  String get tutorRename => 'Rename';
+
+  @override
+  String get tutorRenameTitle => 'Rename conversation';
+
+  @override
+  String get tutorRenameField => 'Title';
+
+  @override
+  String get tutorDelete => 'Delete';
+
+  @override
+  String get tutorDeleteTitle => 'Delete this conversation?';
+
+  @override
+  String get tutorDeleteBody =>
+      'Its questions, answers and feedback are removed for good.';
+
+  @override
+  String get tutorActionFailed => 'Couldn\'t do that right now. Try again.';
+
+  @override
+  String get tutorRestoreFailed => 'Couldn\'t open this conversation';
+
+  @override
+  String get tutorRestoreUnavailable =>
+      'This conversation\'s book is no longer available to you.';
+
+  @override
+  String get tutorRestoreReadOnly =>
+      'This conversation is about another book or chapter. Open it to continue the conversation.';
 }

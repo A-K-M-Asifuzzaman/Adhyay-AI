@@ -66,6 +66,10 @@ Future<void> askQuestion(WidgetTester tester, String question) async {
 
 /// Replays the demo tutor but lets a test rewrite the answer it returns.
 class RewritingTutor implements TutorRepository {
+  // I-01B conversation/feedback/capability calls are not used here: any call fails loudly.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   RewritingTutor(this.rewrite);
 
   final TutorAnswer Function(TutorAnswer) rewrite;
@@ -89,6 +93,10 @@ class RewritingTutor implements TutorRepository {
 
 /// Fails with a transport error until [online] is set.
 class FlakyTutor implements TutorRepository {
+  // I-01B conversation/feedback/capability calls are not used here: any call fails loudly.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   bool online = false;
   final _demo = DemoTutorRepository(
     () async => demoBundle,

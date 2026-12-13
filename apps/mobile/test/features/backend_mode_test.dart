@@ -166,6 +166,19 @@ class WidgetBackend {
         202,
       );
     }
+    // The AI Teacher's mode selector (I-01B); only Explain, as with the live provider.
+    if (path == '/v1/capabilities') {
+      return json({
+        'status': 'live',
+        'request_id': 'rid-capabilities',
+        'contract_version': '1.0.0-draft.1',
+        'data': {
+          'tutor_modes': [
+            {'id': 'explain', 'available': true},
+          ],
+        },
+      });
+    }
     if (o.method == 'POST') return json(raw('session'), 201);
     await hold?.future;
     if (eventFailures-- > 0) {

@@ -18,6 +18,10 @@ import 'answer_authorization_test.dart' show answer, credit;
 import 'reader_journey_test.dart' show grounded, tapNav, tapVisible;
 
 class ControlledTutor implements TutorRepository {
+  // I-01B conversation/feedback/capability calls are not used here: any call fails loudly.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   final attempts = <TutorAttempt>[];
   final streams = <StreamController<TutorEvent>>[];
   Future<TutorAnswer?> Function() verify = () async => null;

@@ -3481,6 +3481,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'failed'**
   String get connectFailed;
+
+  /// No description provided for @teacherCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get teacherCopy;
+
+  /// No description provided for @teacherCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer copied'**
+  String get teacherCopied;
+
+  /// No description provided for @teacherPartialAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial answer'**
+  String get teacherPartialAnswer;
+
+  /// No description provided for @teacherCancelledServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. The server cancelled your question and saved nothing; Try again asks it again.'**
+  String get teacherCancelledServer;
+
+  /// No description provided for @tutorModeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning mode'**
+  String get tutorModeHeading;
+
+  /// No description provided for @tutorModeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get tutorModeExplain;
+
+  /// No description provided for @tutorModeExplainSimply.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain simply'**
+  String get tutorModeExplainSimply;
+
+  /// No description provided for @tutorModeDeepDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep dive'**
+  String get tutorModeDeepDive;
+
+  /// No description provided for @tutorModeStepByStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step'**
+  String get tutorModeStepByStep;
+
+  /// No description provided for @tutorModeGuideMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide me'**
+  String get tutorModeGuideMe;
+
+  /// No description provided for @tutorModeSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get tutorModeSummarize;
+
+  /// No description provided for @tutorModeTestMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Test me'**
+  String get tutorModeTestMe;
+
+  /// No description provided for @tutorModeCorrectUnderstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my understanding'**
+  String get tutorModeCorrectUnderstanding;
+
+  /// No description provided for @tutorStudyDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get tutorStudyDefinition;
+
+  /// No description provided for @tutorStudyExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get tutorStudyExample;
+
+  /// No description provided for @tutorStudyPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Key point'**
+  String get tutorStudyPoint;
+
+  /// No description provided for @tutorStudyCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Cause'**
+  String get tutorStudyCause;
+
+  /// No description provided for @tutorStudyEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get tutorStudyEffect;
+
+  /// No description provided for @tutorStudyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get tutorStudyStep;
+
+  /// No description provided for @tutorStudySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tutorStudySummary;
+
+  /// No description provided for @tutorStudyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get tutorStudyHint;
+
+  /// No description provided for @tutorStudyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get tutorStudyQuestion;
+
+  /// No description provided for @tutorStudyCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get tutorStudyCorrect;
+
+  /// No description provided for @tutorStudyNotQuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get tutorStudyNotQuite;
+
+  /// No description provided for @tutorStudyDisagree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book says otherwise'**
+  String get tutorStudyDisagree;
+
+  /// No description provided for @tutorStudyAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book agrees'**
+  String get tutorStudyAgree;
+
+  /// No description provided for @tutorStudyVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'What your book says'**
+  String get tutorStudyVerdict;
+
+  /// No description provided for @tutorStudyCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get tutorStudyCorrection;
+
+  /// No description provided for @tutorStudySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'From your book'**
+  String get tutorStudySupport;
+
+  /// No description provided for @tutorStudyMathStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get tutorStudyMathStep;
+
+  /// No description provided for @tutorStudyMathAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get tutorStudyMathAnswer;
+
+  /// No description provided for @tutorStudyRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related'**
+  String get tutorStudyRelated;
+
+  /// No description provided for @tutorStudyHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The book\'s answer stays hidden until you ask for it or reply.'**
+  String get tutorStudyHidden;
+
+  /// No description provided for @tutorAnotherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another hint'**
+  String get tutorAnotherHint;
+
+  /// No description provided for @tutorShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me the answer'**
+  String get tutorShowAnswer;
+
+  /// No description provided for @tutorWriteAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your answer below'**
+  String get tutorWriteAnswer;
+
+  /// No description provided for @tutorHintRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Another hint'**
+  String get tutorHintRequest;
+
+  /// No description provided for @tutorRevealRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me the answer'**
+  String get tutorRevealRequest;
+
+  /// No description provided for @tutorRatingHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get tutorRatingHelpful;
+
+  /// No description provided for @tutorRatingUnhelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Not helpful'**
+  String get tutorRatingUnhelpful;
+
+  /// No description provided for @tutorRatingIncorrectExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation is wrong'**
+  String get tutorRatingIncorrectExplanation;
+
+  /// No description provided for @tutorRatingIncorrectCitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Citation is wrong'**
+  String get tutorRatingIncorrectCitation;
+
+  /// No description provided for @tutorRatingTooDifficult.
+  ///
+  /// In en, this message translates to:
+  /// **'Too difficult'**
+  String get tutorRatingTooDifficult;
+
+  /// No description provided for @tutorRatingTooSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Too simple'**
+  String get tutorRatingTooSimple;
+
+  /// No description provided for @tutorFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get tutorFeedback;
+
+  /// No description provided for @tutorFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer feedback'**
+  String get tutorFeedbackTitle;
+
+  /// No description provided for @tutorFeedbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback is kept for review only. It does not change the textbook or how answers are checked.'**
+  String get tutorFeedbackNote;
+
+  /// No description provided for @tutorFeedbackComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get tutorFeedbackComment;
+
+  /// No description provided for @tutorFeedbackRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my feedback'**
+  String get tutorFeedbackRemove;
+
+  /// No description provided for @tutorFeedbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your feedback. Try again.'**
+  String get tutorFeedbackFailed;
+
+  /// No description provided for @tutorHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get tutorHistory;
+
+  /// No description provided for @tutorNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get tutorNewConversation;
+
+  /// No description provided for @tutorHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get tutorHistoryTitle;
+
+  /// No description provided for @tutorHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your conversations'**
+  String get tutorHistoryFailed;
+
+  /// No description provided for @tutorHistoryFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get tutorHistoryFailedBody;
+
+  /// No description provided for @tutorHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get tutorHistoryEmpty;
+
+  /// No description provided for @tutorHistoryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions you ask the AI Teacher will appear here.'**
+  String get tutorHistoryEmptyBody;
+
+  /// No description provided for @tutorHistoryLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get tutorHistoryLoadMore;
+
+  /// No description provided for @tutorHistoryUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled conversation'**
+  String get tutorHistoryUntitled;
+
+  /// No description provided for @tutorHistoryTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions: {count}'**
+  String tutorHistoryTurns(String count);
+
+  /// No description provided for @tutorHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This book is no longer available'**
+  String get tutorHistoryUnavailable;
+
+  /// No description provided for @tutorHistoryOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation options'**
+  String get tutorHistoryOptions;
+
+  /// No description provided for @tutorRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get tutorRename;
+
+  /// No description provided for @tutorRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get tutorRenameTitle;
+
+  /// No description provided for @tutorRenameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tutorRenameField;
+
+  /// No description provided for @tutorDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get tutorDelete;
+
+  /// No description provided for @tutorDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation?'**
+  String get tutorDeleteTitle;
+
+  /// No description provided for @tutorDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its questions, answers and feedback are removed for good.'**
+  String get tutorDeleteBody;
+
+  /// No description provided for @tutorActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t do that right now. Try again.'**
+  String get tutorActionFailed;
+
+  /// No description provided for @tutorRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this conversation'**
+  String get tutorRestoreFailed;
+
+  /// No description provided for @tutorRestoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation\'s book is no longer available to you.'**
+  String get tutorRestoreUnavailable;
+
+  /// No description provided for @tutorRestoreReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is about another book or chapter. Open it to continue the conversation.'**
+  String get tutorRestoreReadOnly;
 }
 
 class _AppLocalizationsDelegate
