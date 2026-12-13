@@ -14822,7 +14822,8 @@
           "provenance_status": {
             "enum": [
               "mock",
-              "human_reviewed"
+              "human_reviewed",
+              "ai_generated"
             ],
             "title": "Provenance Status",
             "type": "string"
