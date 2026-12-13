@@ -1,5 +1,8 @@
 // H-01: the Connect screen in its real current state (AppLink not yet provisioned), English and
 // Bangla, light and dark. Written to docs/v2/applink/screens/ as evidence.
+@Tags(['golden'])
+library;
+
 import 'package:adhyay/app/theme/theme.dart';
 import 'package:adhyay/core/connect/connect_repository.dart';
 import 'package:adhyay/features/practice/presentation/connect_screen.dart';
