@@ -21,6 +21,15 @@ A Flutter learning app for Class 6–10 students in Bangladesh. The AI Teacher a
 
 ---
 
+## 15 December academic showcase
+
+Use the [stage runbook](docs/v2/d01/DEMO-RUNBOOK.md) and [release rehearsal record](docs/v2/d04/RELEASE-REHEARSAL.md) for this branch. The earlier walkthrough and example screens below illustrate the bundled-book journey. The showcase runs a different configuration.
+
+- Check out `release/demo-2026-12-15`. The presentation Mac serves the prepared library and demonstration book on port 8303, with local Firebase Auth on 9099. The library needs the external SSD, local model snapshots and the existing Qdrant collection.
+- The Android candidate from `66adf53` is a debug-signed, release-mode academic TEST APK. The presenters have it locally. A hosted download for this specific build is pending.
+- The official catalogue lists 160 textbooks. The device downloads the chosen file from NCTB and checks its digest. The AI Teacher selects textbook excerpts locally on the server. Use only the labelled, self-authored Water changes demonstration book for practice.
+- AppLink provider acceptance is pending. GitHub Actions is blocked by billing. All showcase checks are local.
+
 ## Contents
 
 - [Download](#download)
@@ -77,9 +86,11 @@ A Flutter learning app for Class 6–10 students in Bangladesh. The AI Teacher a
 
 <p align="center"><img src="docs/screenshots/ipad/tablet-02-answer-beside-sources.png" width="520" alt="Tablet layout: answer beside its sources"><br><sub>Tablet: the answer beside its verified sources</sub></p>
 
-> The bundled books are **self-authored demonstration content, not NCTB textbooks**, and the app labels them that way. The demo build shows prepared answers, labelled "not generated live". Live generation runs on the server behind a spending cap.
+> The bundled books are **self-authored demonstration content, not NCTB textbooks**, and the app labels them that way. Bundled examples have prepared answers. The showcase uses extractive tutoring on official books. Hosted generation is outside this presentation.
 
 ## Architecture
+
+The illustrations below describe earlier configurations. The presentation uses the local retrieval path documented in the stage runbook. The course report requires separate drawings by team members.
 
 <p align="center"><img src="docs/media/architecture.svg" alt="Animated system architecture" width="900"></p>
 
@@ -228,16 +239,16 @@ stateDiagram-v2
 | Layer | Technology |
 |---|---|
 | Mobile | Flutter 3.44 · Dart 3.12 · Material 3 |
-| State and navigation | flutter_riverpod 3 · go_router 18 |
-| Networking | Dio 5 (ID-token interceptor, typed errors, HTTPS-only in release) |
-| Authentication | Firebase Authentication (firebase_auth 7); Firebase Auth Emulator for local development |
+| State and navigation | flutter_riverpod 3.5.0 · go_router 18 |
+| Networking | Dio 5 (ID-token interceptor, typed errors, HTTPS in production, loopback exception in academic demo) |
+| Authentication | Firebase Authentication (firebase_auth 7.0.1); Firebase Auth Emulator for local development |
 | Device | image_picker (camera and library) · shared_preferences · path_provider · native PDF rendering (PDFKit / PdfRenderer) |
 | Backend | Python 3.12 · FastAPI 0.141 · Pydantic 2.13 · Uvicorn 0.37 · firebase-admin 7.7 |
 | Data | PostgreSQL 16 · SQLAlchemy 2.0 · Alembic 1.20 |
-| Retrieval | BM25 with Bangla stemming and Banglish expansion · Qdrant 1.20 (embedded) · reciprocal-rank fusion |
-| Generation | OpenAI Responses API (server-side key, strict JSON, `store: false`, capped spend ledger) |
+| Retrieval | BM25 with Bangla stemming and Banglish expansion · Qdrant 1.20 (Docker on the presentation Mac) · reciprocal-rank fusion |
+| Optional generation outside the showcase | OpenAI Responses API (server-side key, strict JSON, `store: false`, capped spend ledger) |
 | Contract | OpenAPI 3.1, generated from the wire types ([contracts/openapi.yaml](contracts/openapi.yaml)) |
-| CI | GitHub Actions: backend tests on PostgreSQL, Flutter analyze and test |
+| CI configuration, currently billing-blocked | GitHub Actions: backend tests on PostgreSQL, Flutter analyze and test |
 
 ## Getting started
 
@@ -248,7 +259,9 @@ stateDiagram-v2
 - PostgreSQL 16
 - Firebase CLI (for the local Auth Emulator)
 
-### Quick start
+### Standalone demo with bundled books
+
+Use this on a separate development machine. On the prepared presentation Mac, use the stage runbook above and preserve the existing services.
 
 ```sh
 git clone https://github.com/A-K-M-Asifuzzaman/Adhyay-AI.git && cd Adhyay-AI
@@ -266,7 +279,7 @@ cd apps/mobile && flutter run \
 
 ### Firebase configuration
 
-Development uses the **Firebase Auth Emulator** (project `demo-adhyay-local`, [firebase.json](firebase.json)), so no `google-services.json` or `GoogleService-Info.plist` is needed. Release builds ignore the emulator and require an `https://` API origin.
+Development uses the **Firebase Auth Emulator** (project `demo-adhyay-local`, [firebase.json](firebase.json)), so no `google-services.json` or `GoogleService-Info.plist` is needed. Production builds ignore the emulator and require an `https://` API origin.
 
 Secrets (for example the server's model key) belong in a local `.env` (template: [.env.example](.env.example)) and are never committed.
 
@@ -358,14 +371,14 @@ CSE 464 Mobile App Development · East Delta University · Fall 2026
 
 | Name | Role | GitHub |
 |---|---|---|
-| A. K. M. Asifuzzaman | _role_ | [A-K-M-Asifuzzaman](https://github.com/A-K-M-Asifuzzaman) |
-| _member_ | _role_ | _profile_ |
+| Asif Zaman | Backend and retrieval (self-reported) | [A-K-M-Asifuzzaman](https://github.com/A-K-M-Asifuzzaman) |
+| Four other members | Individual contributions pending verification | Profiles pending |
 
 ## Known issues and roadmap
 
 **Known issues:**
 
-- Demonstration books are self-authored; NCTB textbooks need the board's written permission.
+- Official textbook practice remains disabled pending documented permission.
 - Many valid Banglish questions are still refused; refusing is the safe failure.
 - Photos are stored, not yet understood.
 - Development sign-in uses the Firebase Auth Emulator; a production Firebase project and an HTTPS deployment are still needed.
@@ -373,7 +386,7 @@ CSE 464 Mobile App Development · East Delta University · Fall 2026
 
 **Roadmap:**
 
-- NCTB textbooks after permission (OCR pipeline and printed-page detection are ready).
+- Review textbook practice only after documented permission.
 - A teacher-reviewed terminology list and evaluation sets.
 - Production Firebase, HTTPS deployment and a Play Store release.
 - On-device text recognition for photo questions.
