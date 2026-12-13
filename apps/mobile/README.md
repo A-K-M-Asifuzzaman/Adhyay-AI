@@ -77,3 +77,5 @@ tool/capture_screenshots.sh <simulator-udid> docs-out/ [integration_test/<file>]
 `test/core/api_client_test.dart` decodes the shared contract fixtures in `../../contracts/examples`, so client parsing breaks if the API contract changes.
 
 Goldens in `test/visual/goldens` are compared, not regenerated: inspect the images before running `--update-goldens`. Their page images are the demo PDF rasterised once with PDFKit (`test/fixtures/pdf_pages`).
+
+**Canonical golden environment: the CI `macos-15` runner** (Flutter 3.44.6). Text rasterization differs slightly between macOS versions, so a newer Mac can show differences of up to about 0.5% on goldens that pass in CI. CI is the gate, and no tolerance is applied. To change baselines, push the change to a `feature/**` or `fix/**` branch whose name ends in `/golden-baselines`. The `golden-baselines` job renders every golden on that runner and uploads the changed files. Review them, then commit them.
