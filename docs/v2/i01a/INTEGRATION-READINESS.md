@@ -109,7 +109,7 @@ The backend ran the R-03 + I-01A code on disposable databases, with real Firebas
   - F04: Stop before dispatch saves nothing; Stop after acceptance saves once;
   - F03: concurrent cold renders download the real PDF into one verified file;
   - isolation with a really disabled account.
-- **Run** from a detached worktree of `a70281f` (Gemini's worktree untouched):
+- **Run** from detached worktrees of `a70281f` and again of `0a89830` (U-02E), both 4/4 (Gemini's worktree untouched):
   `flutter test test/live --dart-define=ADHYAY_LIVE=true --dart-define=ADHYAY_LIVE_DB=adhyay_i01a_live`
 - **Prerequisites:** the Auth Emulator on 9099, the API on 8000, and a disposable database named `adhyay_*_live` or `adhyay_*test*` carrying the disposable marker; the tests read rows back with `psql`.
 
@@ -125,9 +125,11 @@ The backend ran the R-03 + I-01A code on disposable databases, with real Firebas
 
 The first run hit one `504` while a CPU-heavy evaluation ran on the same machine. Re-run on an idle machine with a freshly started server: 38/38, first turn 1.6 s. A second post-hardening verification run of `scripts/eval/i01a_live_api.py` (with graceful non-202 error recording and strict nonzero exit on failure) also passed **38/38** in 19 s on the idle machine. Both the contested-load 504 failure and the idle-machine passes are preserved here; performance acceptance under load remains open (see §8).
 
+**13 Dec:** the checks fell to 18/38 (tutor turns 503) because Docker's disk image had been deleted while Docker was quit, taking both Qdrant collections with it (see [r03/OPERATIONS.md](../r03/OPERATIONS.md#13-dec-incident-docker-disk-image-lost)). After the owner-approved restore (pinned container, fixture copied back, library re-embedded and verified: 65,116 points, 0 missing, stale, orphaned or bad), the checks passed **38/38** again in 18 s against the same server. Both collections are now snapshotted to the SSD with checksums.
+
 **C. Textbook availability, as a new learner sees it through the API** ([textbook-availability.json](textbook-availability.json)):
 - 162 PDF books in the official catalogue (264 listings: Class 9–10 books appear under both 9 and 10);
-- **160 offered "Add to library"**, matching the database (160 books, 89,384 blocks) and Qdrant (65,116 points, green);
+- **160 offered "Add to library"**, matching the database (160 books, 89,384 blocks) and Qdrant (65,116 points, green; restored and re-verified 13 Dec);
 - **2 "official link" only**: Class 6 Sanskrit and Class 9–10 History of Bangladesh and World Civilization, refused for PDF form content (the safety rule is kept);
 - catalogue oddity: the Sanskrit book is listed under the English version with a Bangla title.
 
