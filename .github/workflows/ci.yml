@@ -80,3 +80,47 @@ jobs:
           channel: stable
       - run: flutter pub get --enforce-lockfile
       - run: flutter test --tags golden
+      # Keep this runner's renders (expected, actual and diff images) for review of any failure.
+      - name: Upload golden failure images
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: golden-failures-${{ github.run_attempt }}
+          path: apps/mobile/test/**/failures/
+          retention-days: 14
+
+  golden-baselines:
+    # Renders every golden on the same runner image as the goldens job, so baselines come from
+    # the environment that checks them. Runs only on a push to a feature/** or fix/** branch
+    # whose name ends in /golden-baselines, and never commits: the rendered files are uploaded
+    # for review. The goldens job stays the gate.
+    if: github.event_name == 'push' && endsWith(github.ref_name, '/golden-baselines')
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - name: Render every golden on this runner
+        # Tests that fail before their golden check still fail in the goldens job.
+        continue-on-error: true
+        run: flutter test --tags golden --update-goldens
+      - name: Collect the changed baselines
+        working-directory: .
+        run: |
+          sw_vers > golden-environment.txt; uname -m >> golden-environment.txt
+          flutter --version >> golden-environment.txt
+          git ls-files --modified --others --exclude-standard -- ':!golden-environment.txt' > changed-goldens.txt
+          wc -l < changed-goldens.txt
+          # bsdtar (macOS) needs -T before the file operands.
+          tar -czf golden-baselines.tgz -T changed-goldens.txt golden-environment.txt changed-goldens.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: golden-baselines
+          path: golden-baselines.tgz
+          retention-days: 14
