@@ -28,7 +28,11 @@ void main() {
               !negation.hasMatch(e.value as String))
             e.key,
       ];
-      expect(claims, isEmpty, reason: 'Strings implying NCTB coverage: $claims');
+      expect(
+        claims,
+        isEmpty,
+        reason: 'Strings implying NCTB coverage: $claims',
+      );
     });
   }
 
@@ -36,7 +40,11 @@ void main() {
     final en =
         jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
             as Map<String, dynamic>;
-    for (final key in ['demoBookNotice', 'demoBookShort', 'practiceDemoNotice']) {
+    for (final key in [
+      'demoBookNotice',
+      'demoBookShort',
+      'practiceDemoNotice',
+    ]) {
       expect(en[key] as String, isNot(contains('NCTB')));
     }
   });

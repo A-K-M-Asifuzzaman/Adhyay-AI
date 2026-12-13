@@ -15,7 +15,11 @@ import '../core/api_client_test.dart' show FakeAdapter;
 void main() {
   final pdf = Uint8List.fromList(utf8.encode('%PDF-1.4 a learner file'));
 
-  ProviderContainer containerAnswering(int status, Object body, List<Object?> sent) {
+  ProviderContainer containerAnswering(
+    int status,
+    Object body,
+    List<Object?> sent,
+  ) {
     final dio = Dio(BaseOptions(baseUrl: 'http://test'))
       ..httpClientAdapter = FakeAdapter((options) async {
         sent.add(options.data);
