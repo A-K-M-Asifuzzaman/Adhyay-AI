@@ -571,4 +571,24 @@ void main() {
     expect(find.text('No practice sets yet'), findsOneWidget);
     expect(find.text('Start practice'), findsNothing);
   });
+
+  testWidgets(
+    'an unanswered question is labelled Not answered, not Incorrect',
+    (tester) async {
+      await pumpPractice(tester, PracticeServer());
+      await start(tester);
+      await pick(
+        tester,
+        'Water vapour',
+      ); // question 1 answered; 2 and 3 left blank
+      await tapVisible(tester, find.text('Review answers').first);
+      await tapVisible(tester, find.text('Submit answers'));
+      await confirm(tester);
+      expect(find.text('Not answered · 2'), findsOneWidget);
+      expect(find.text('Incorrect · 0'), findsOneWidget);
+      // Each blank question's own badge agrees with the summary.
+      expect(find.text('Not answered'), findsNWidgets(2));
+      expect(find.text('Incorrect'), findsNothing);
+    },
+  );
 }
