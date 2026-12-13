@@ -11,6 +11,7 @@ import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
 import 'package:adhyay/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -497,7 +498,12 @@ void main() {
     // The demonstration book (Class 6 English) only when the NCTB chapter has none.
     if (!nctbHasQuestions) {
       await tapNav(tester, 'Learn');
-      await tapVisible(tester, find.text('Change class or subject'));
+      // The book chooser, as the official catalogue's Open reaches it.
+      GoRouter.of(
+        tester.element(find.byType(Scaffold).first),
+      ).push('/learn/choose');
+      await settle(tester);
+      await waitFor(tester, find.byType(ChooseBookScreen));
       await waitFor(tester, find.text('Class 6'));
       await tester.tap(find.text('Class 6'));
       await settle(tester);
