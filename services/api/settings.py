@@ -79,8 +79,9 @@ class Settings(BaseModel):
     retrieval_k: int = Field(default=4, ge=1, le=10)
     # D-03: the AI Teacher's per-turn budget for retrieval, ranking and checks. A warm turn takes
     # about 0.2-2.5 s; on a busy presentation machine (emulator, builds) turns reached 16-17 s,
-    # so a demo may raise it. Bounded so a stuck turn always ends with a retryable 504. The app
-    # waits a few seconds longer (ADHYAY_TURN_TIMEOUT_SECONDS) so this answer arrives first.
+    # so a demo may raise it. Bounded so a stuck turn always ends with a retryable 504. It covers
+    # the turn's work, not admission queueing (up to 6 s); the app waits longer than both
+    # (ADHYAY_TURN_TIMEOUT_SECONDS: default 25, demo 40 with a 30 s budget).
     tutor_turn_timeout_seconds: float = Field(default=15.0, ge=5.0, le=45.0)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
     blob_dir: str | None = None

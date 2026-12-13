@@ -500,14 +500,14 @@ void main() {
             o.method == 'POST' &&
             o.uri.path == '/v1/tutor/sessions/sess-1/turns',
       );
-      // Default 20 s: longer than the server's default 15 s budget, so its retryable 504
-      // arrives first; other requests keep the client's base timeout.
-      expect(turn.receiveTimeout, const Duration(seconds: 20));
-      expect(turnReceiveTimeout, const Duration(seconds: 20));
+      // Default 25 s: longer than the server's default 15 s budget plus up to 6 s of
+      // admission queueing; other requests keep the client's base timeout.
+      expect(turn.receiveTimeout, const Duration(seconds: 25));
+      expect(turnReceiveTimeout, const Duration(seconds: 25));
       final session = backend.requests.singleWhere(
         (o) => o.method == 'POST' && o.uri.path == '/v1/tutor/sessions',
       );
-      expect(session.receiveTimeout, isNot(const Duration(seconds: 20)));
+      expect(session.receiveTimeout, isNot(const Duration(seconds: 25)));
     });
 
     test(

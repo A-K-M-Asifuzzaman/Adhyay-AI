@@ -471,13 +471,15 @@ class AuthInterceptor extends Interceptor {
 
 const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
 
-/// How long the app waits for an AI Teacher turn (D-03). The server bounds each turn by its
-/// own budget (ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS, default 15 s) and answers a retryable 504;
-/// waiting a few seconds longer lets that answer arrive instead of a client-side timeout.
-/// A demo that raises the server budget raises this too (for example 30 and 35).
+/// How long the app waits for an AI Teacher turn (D-03). The server bounds each turn's work by
+/// its own budget (ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS, default 15 s) and answers a retryable
+/// 504; admission queueing (up to 6 s) comes before that budget. Waiting longer than both
+/// normally lets the server's answer arrive. If the app gives up first, a retry with the same
+/// turn key replays the stored answer or asks again, so nothing is duplicated. A demo that
+/// raises the server budget raises this too (for example 30 and 40).
 const _turnTimeoutSeconds = int.fromEnvironment(
   'ADHYAY_TURN_TIMEOUT_SECONDS',
-  defaultValue: 20,
+  defaultValue: 25,
 );
 final Duration turnReceiveTimeout = Duration(
   seconds: _turnTimeoutSeconds.clamp(10, 60),
