@@ -89,10 +89,19 @@ async def run(a):
         check("reading is recorded as a learning event", ecode in (200, 201), status=ecode,
               body=str(ebody)[:160])  # fmt: skip
 
-        # 3. NCTB practice is honestly unavailable (no questions exist for NCTB books).
+        # 3. NCTB practice: the D-02 pilot chapters have AI-generated questions checked against
+        # the page, labelled as such; any other chapter has none (404), and none are invented.
         code, body = await me.call("POST", "/v1/assessments", {"scope": scope, "item_count": 3})
-        check("NCTB chapter practice reports no questions (404), nothing invented",
-              code == 404, status=code, body=str(body)[:160])  # fmt: skip
+        nctb_qs = (_data(body) or {}).get("questions", [])
+        check("NCTB chapter practice is the labelled pilot, or none at all",
+              (code == 201 and nctb_qs
+               and all(q.get("provenance_status") == "ai_generated" for q in nctb_qs))
+              or code == 404, status=code, body=str(body)[:160])  # fmt: skip
+        other = {**scope, "chapter_ids": [chapter.rsplit("-ch", 1)[0] + "-ch1"]}
+        code, _ = await me.call("POST", "/v1/assessments", {"scope": other, "item_count": 3})
+        check(
+            "a chapter outside the pilot has no practice questions (404)", code == 404, status=code
+        )
 
         # 4. Practice, submit, results on the demonstration book.
         code, body = await me.call("POST", "/v1/assessments", {"scope": DEMO, "item_count": 3})
