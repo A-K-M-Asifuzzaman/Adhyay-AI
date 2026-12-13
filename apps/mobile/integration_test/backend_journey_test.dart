@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:adhyay/design/aurora/aurora_v3_components.dart';
 import 'package:adhyay/features/account/presentation/sign_in_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart';
 import 'package:adhyay/features/reader/presentation/source_page_screen.dart';
@@ -61,6 +62,9 @@ void main() {
   }
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    // Aurora's bottom bar hides while the keyboard is open and returns after it closes,
+    // which moves the composer: lay out first, or the tap lands on a stale position.
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       finder,
       250,
@@ -74,7 +78,7 @@ void main() {
   Future<void> tapNav(WidgetTester tester, String label) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(AuroraV3NavigationBar),
         matching: find.text(label),
       ),
     );
@@ -83,14 +87,25 @@ void main() {
 
   String email(String who) => 'learner-$who-$run@example.test';
 
+  /// Aurora 3.0 sign-in: the mode is a segmented control whose labels repeat on the submit
+  /// button, so the submit is found as the filled button carrying [label].
+  Finder submit(String label) => find.descendant(
+    of: find.byWidgetPredicate((w) => w is FilledButton),
+    matching: find.text(label),
+  );
+
   Future<void> createAccount(WidgetTester tester, String who) async {
     await waitFor(tester, find.byType(SignInScreen));
+    // Switch the segmented control to Create account (only the tab carries the label yet).
+    await tester.tap(find.text('Create account'));
+    await settle(tester);
+    expect(submit('Create account'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(0), email(who));
     await tester.enterText(find.byType(TextFormField).at(1), password());
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
-    await tester.tap(find.text('Create account'));
-    await waitFor(tester, find.byType(NavigationBar));
+    await tapVisible(tester, submit('Create account'));
+    await waitFor(tester, find.byType(AuroraV3NavigationBar));
     await settle(tester);
   }
 
@@ -142,22 +157,18 @@ void main() {
     await tester.tap(find.text('Class 6'));
     await tester.tap(find.text('English'));
     await settle(tester);
-    await waitFor(
-      tester,
-      find.descendant(
-        of: find.byType(ChooseBookScreen),
-        matching: find.byType(ListTile),
-      ),
-    );
+    final firstBook = find
+        .descendant(
+          of: find.byType(ChooseBookScreen),
+          matching: find.byType(ListTile),
+        )
+        .first;
+    await waitFor(tester, firstBook);
+    // Aurora 3.0's taller class/medium/year card puts the book list below the fold.
+    await tester.ensureVisible(firstBook);
+    await settle(tester);
     await shot('02-choose-class');
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(ChooseBookScreen),
-            matching: find.byType(ListTile),
-          )
-          .first,
-    );
+    await tester.tap(firstBook);
     await settle(tester);
 
     await tapNav(tester, 'Learn');
@@ -216,6 +227,7 @@ void main() {
     debugPrint(
       'ADHYAY_STATE:${find.text('You seem to be offline').evaluate().isNotEmpty ? 'offline' : 'failed'}',
     );
+    await settle(tester);
     await shot('09-offline');
     debugPrint('ADHYAY_BACKEND:start');
     await Future<void>.delayed(const Duration(seconds: 10));
@@ -243,7 +255,9 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
     await tester.tap(find.text('Send reset link'));
-    await waitFor(tester, find.textContaining('If an account exists'));
+    // The reset form's own instructions also start "If an account exists", so wait for
+    // the confirmation that names the address instead.
+    await waitFor(tester, find.textContaining('a reset link is on its way'));
     await shot('12-password-reset-sent');
     final emulator = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:9099'));
     final codes =
@@ -265,8 +279,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), newPassword);
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
-    await tester.tap(find.text('Sign in').last);
-    await waitFor(tester, find.byType(NavigationBar));
+    await tapVisible(tester, submit('Sign in'));
+    await waitFor(tester, find.byType(AuroraV3NavigationBar));
     await settle(tester);
     // Sign-out removed A's saved class choice; the account itself is back.
     await waitFor(tester, find.text('Choose your class'));
