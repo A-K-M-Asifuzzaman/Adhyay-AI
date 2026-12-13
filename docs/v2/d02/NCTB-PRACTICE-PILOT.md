@@ -1,5 +1,11 @@
 # NCTB practice pilot (D-02)
 
+> **Status (D-03, 14 Dec 2026): disabled for the presentation.**
+> - **Why:** the content policy (`services/api/content_policy.py`) requires a **recorded grant** for sending an official NCTB book to a third-party AI. The pilot's questions were written and reviewed by a hosted AI model that received the page text of three chapters. The owner's implementation brief authorized the work, but that is not a recorded grant, and none exists. No grant was created or backdated.
+> - **What the presentation uses:** a database built without the pilot (`scripts/ops/create_demo_database.sh adhyay_d03_demo_test`, no `PILOT_DIR`). NCTB chapters show "no practice questions", and practice runs on the labelled demonstration book.
+> - **What is kept:** the code and the question files outside the repository, unused.
+> - **Before re-enabling it:** NCTB's permission must be recorded, or a statutory basis cited, as the policy requires.
+
 ## Why NCTB books had no practice
 
 | Cause | Kind | Resolved by |

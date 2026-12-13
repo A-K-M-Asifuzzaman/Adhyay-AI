@@ -1,70 +1,98 @@
-# 15 December demonstration runbook (D-01)
+# 15 December demonstration runbook
 
-One backend serves the whole student journey:
-- the 160 NCTB textbooks and the AI Teacher on them;
-- NCTB practice for the D-02 pilot chapters: Class 7 Science (English), Chapters Four, Eight and Fourteen, 26 questions (`docs/v2/d02/NCTB-PRACTICE-PILOT.md`);
-- practice on the self-authored demonstration book.
+One backend on the presentation Mac serves the whole student journey:
+- the 160 NCTB textbooks, with the AI Teacher answering from them;
+- practice, results and progress on the self-authored **demonstration book**.
 
-Every other NCTB chapter has no practice questions, and the app says so. None are invented.
+NCTB chapters have no practice questions. The D-02 pilot is **disabled** for the presentation because no third-party AI grant is recorded (`docs/v2/d02/NCTB-PRACTICE-PILOT.md`). The app shows a calm "No practice questions for this chapter yet". Nothing is invented.
 
 ## 1. Before the demo (once)
 
 ```sh
-scripts/ops/check_services.sh                 # all ok: SSD, PostgreSQL, models, Docker, Qdrant 65,116 / 65,648
-PILOT_DIR=<folder with candidates.json and review.json> \
-  scripts/ops/create_demo_database.sh adhyay_d02_demo_test   # refuses to touch an existing one
+scripts/ops/check_services.sh                                # all ok: SSD, PostgreSQL, models, Docker, Qdrant
+scripts/ops/create_demo_database.sh adhyay_d03_demo_test     # no PILOT_DIR; refuses an existing database
 ```
 
-## 2. Start the demo API (port 8303)
+## 2. Start the services (presentation day)
 
-The Auth Emulator must already run on `:9099` (`scripts/ops/start_integration_stack.sh` starts it if it is down). Then start the API with the library settings from that script, with two changes: `ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_d02_demo_test` and `--port 8303`.
+**Required services:**
+- PostgreSQL (`v2-f02`, socket only);
+- Docker with Qdrant on `127.0.0.1:6333` and `:6334`;
+- the Firebase Auth Emulator on `127.0.0.1:9099` (`scripts/ops/start_integration_stack.sh` starts it if it is down);
+- **one** demo API on `127.0.0.1:8303`.
 
-**Warm it before going on stage.** The first answer after a start loads the models and took 13.7–15.1 s, against a 15 s turn timeout. Run the journey check once:
+Stop any other Adhyay API you started yourself. Every API process holds its own copy of the models on the same GPU.
 
 ```sh
-python -m scripts.eval.d01_journey --api http://127.0.0.1:8303 --database adhyay_d02_demo_test --out /tmp/journey.json
+export PGHOST="$HOME/Library/Application Support/Adhyay/v2-f02" PGPORT=55480
+M="$HOME/Library/Application Support/Adhyay/models"
+env ADHYAY_ENV=development ADHYAY_DEMO_ENABLED=true ADHYAY_LEARNING_ROUTES=true \
+  ADHYAY_AUTH_MODE=firebase_emulator ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local \
+  FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 ADHYAY_TUTOR=demo ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS=30 \
+  ADHYAY_DATABASE_URL=postgresql+psycopg:///adhyay_d03_demo_test \
+  ADHYAY_BLOB_DIR="/Volumes/ssd(mac)2/Adhyay-Workspace/n01-library/blobs" \
+  ADHYAY_RETRIEVAL=multilingual ADHYAY_CORPUS_QDRANT_URL=http://127.0.0.1:6333 \
+  ADHYAY_LOCAL_EMBEDDING_SNAPSHOT="$M/Qwen--Qwen3-Embedding-0.6B/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3" \
+  ADHYAY_LOCAL_RERANKER_SNAPSHOT="$HOME/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e" \
+  ADHYAY_LOCAL_ENTAILMENT_SNAPSHOT="$M/MoritzLaurer--mDeBERTa-v3-base-xnli-multilingual-nli-2mil7/b5113eb38ab63efdd7f280f8c144ea8b13f978ce" \
+  "$HOME/Library/Application Support/Adhyay/venvs/v2-f02-ml/bin/uvicorn" services.api.app:create_app \
+  --factory --host 127.0.0.1 --port 8303
 ```
 
-It must pass 16/16. Then ask one question in the app.
+**Timeouts:**
+- `ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS=30` gives the server 30 s per AI Teacher turn. The default is 15 s and the allowed range is 5–45.
+- The app waits 35 s for the turn (`ADHYAY_TURN_TIMEOUT_SECONDS=35`, built into the demo APK), so the server's retryable 504 arrives first.
 
-**On Android, the emulator shares this Mac's CPU with the backend.** Under that load a single AI Teacher answer once took 16.4 s, against a 15 s turn timeout (server and app). If an answer times out, tap Try again: the question is kept, and a second attempt is normally fast. Close other heavy applications before the demo.
+## 3. Warm-up (10 minutes before)
 
-## 3. Build and run the app
+1. **Wait for `/ready`:** `curl -s http://127.0.0.1:8303/ready` must say `"ready"`. The API loads and warms its models before it reports ready: about 20 s on a quiet Mac, up to about 60 s while the emulator starts.
+2. **Run the checks:** `python -m scripts.eval.d01_journey --api http://127.0.0.1:8303 --database adhyay_d03_demo_test --out /tmp/journey.json` must pass. Then `scripts/ops/check_services.sh`.
+3. **Prepare the device:** boot the emulator or connect the phone (section 4), open the app, sign in, and **ask one question on the book you will show.** The first answer of a session took 5–14 s in rehearsal; the next ones took 0.04–3 s.
+4. **Quieten the Mac:** close builds, test runs, browsers with heavy tabs and other emulators. Every 16–17 s answer seen so far happened while the Mac was busy.
 
-```sh
-cd apps/mobile
-flutter run -d <device> --dart-define=ADHYAY_BUILD=academic-demo --dart-define=ADHYAY_DATA_SOURCE=api \
-  --dart-define=ADHYAY_API_BASE_URL=http://127.0.0.1:8303 --dart-define=ADHYAY_AUTH_EMULATOR=127.0.0.1:9099 \
-  --dart-define=ADHYAY_FIREBASE_PROJECT_ID=demo-adhyay-local --dart-define=ADHYAY_EDITION_ID=demo-original-2026
-```
+## 4. Device
 
-- **iOS Simulator:** iOS 26.5 simulators are installed.
-- **Android:**
-  - The AVD is `adhyay_demo_api36` (API 36, arm64).
-  - Boot it, then run `adb reverse tcp:8303 tcp:8303 && adb reverse tcp:9099 tcp:9099`.
-  - Close the iOS Simulator first; running both exhausts memory on this Mac.
-  - `sdkmanager` and `avdmanager` need `JAVA_HOME=/opt/homebrew/opt/openjdk@17`.
-- **Internet:** adding an NCTB book downloads its official PDF from NCTB. For an offline demo, add the book before going on stage.
+- **Recommended:** the Android emulator `adhyay_demo_api36` with the release APK (`docs/v2/d02/ANDROID-SETUP.md`). It passed the full journey on 14 Dec.
+- **Alternative:** the iOS 26.5 simulator, from `flutter run`, which also passed the full journey on 14 Dec. Never run both at once.
+- **Physical phone (Nothing Phone (3a) Pro):** USB and `adb reverse` only (ANDROID-SETUP.md section 4). It has not been tested on the physical phone yet.
 
-## 4. The journey
+**Network:** the app reaches `127.0.0.1:8303` (API) and `127.0.0.1:9099` (Auth Emulator) on the phone, which `adb reverse` tunnels to the Mac over USB or the emulator bridge. Nothing on the Mac is exposed to the network.
 
-1. Sign in.
-2. Learn → official NCTB books → Class 7 English → *Science* → Add.
-3. Choose the NCTB edition, then the book and a chapter.
-4. AI Teacher: "What is global warming?" Open a citation and check the quote is on the page.
-5. Show a mode:
-   - Guide Me: hints first, the answer only on "Show me the answer".
-   - Test Me: a question first, the answer after the learner replies.
-6. History: rename or reopen the conversation, and rate the answer.
-7. Practice on the same NCTB chapter (Chapter Fourteen): answer some, leave one blank, submit. Show the results (Correct / Incorrect / Not answered), then an explanation and its textbook evidence. The app labels these questions "AI-generated practice questions … checked against them by software. Not official NCTB questions and not reviewed by a teacher." 
-8. Progress: the reading and the practice score.
+**APK:**
+- release build: `Adhyay-Workspace/demo-evidence-2026-12-15/apk/` (see `BUILD-MANIFEST.md`);
+- fallback: the D-02 debug APK in the same folder.
 
-## 5. Say it accurately
+## 5. The journey
 
-- **AI Teacher answers on NCTB books** are textbook sentences selected and checked against the page ("The textbook's own words"). No large language model generates them.
-- **Answers on the demonstration book** carry a Demonstration badge.
-- **NCTB practice** is a 26-question pilot in three chapters. The questions were written by AI from the textbook pages, then checked by software and by an independent AI review. No teacher has reviewed them, and they are not official NCTB questions. Every other chapter has none.
-- **Practice on the demonstration book** uses questions written for that book.
+1. Launch and sign in (create a throwaway account on the Auth Emulator).
+2. Profile → Guided study setup → Class 7, English → Finish. Home.
+3. Learn → Choose class and subject → official NCTB textbooks → *Science* → Add (downloads from NCTB and checks the SHA-256; about 12–36 s, so add it before going on stage if the network is slow).
+4. Open → NCTB edition → *Science* → Chapter Fourteen → the reader and its original page.
+5. AI Teacher: "What is global warming?" Open a citation and its page, then go back.
+6. Guide me: hints first, then "Show me the answer". Show one more mode, for example Test me.
+7. History: reopen or rename the conversation, and rate the answer.
+8. Practice: the NCTB chapter shows "No practice questions for this chapter yet". Switch to Class 6, the demonstration edition and the demonstration book, then start practice, answer, leave one blank, submit, and show the results (Correct / Incorrect / Not answered) with an explanation and its evidence.
+9. Progress: the reading and the practice score.
+10. Sign out. A second account sees none of the first account's library, conversations or progress.
+
+## 6. Say it accurately
+
+- **AI Teacher answers on NCTB books:** textbook sentences, selected and checked against the page ("The textbook's own words"). No large language model writes them.
+- **Practice:** uses questions written for the demonstration book. NCTB practice is not available. A pilot exists but is disabled until NCTB permission for third-party AI processing is recorded.
 - **AppLink:** provider-blocked. No SMS or USSD is delivered.
-- **Performance:** once warm, a single learner's answer took about 2 s on an idle machine. The 20-learner p95 (8.3 s sustained) is above the 6 s target.
+- **Performance:**
+  - one learner on a warm server: 0.2–2.5 s per answer;
+  - the first answer of a session, under emulator load: 5–14 s;
+  - 20 learners: p95 8.9 s, above the 6 s target (`docs/v2/d03/D03-PERFORMANCE.md`).
 - **CI:** GitHub Actions is blocked by billing. Every result here is a local run.
+
+## 7. Recovery
+
+| Problem | Do |
+|---|---|
+| An answer times out ("Try again") | Tap Try again. The question is kept and the second attempt is normally fast. Check that nothing heavy runs on the Mac |
+| The app can't reach the server | `curl -s http://127.0.0.1:8303/ready`, then `adb reverse --list` (it must show 8303 and 9099). Re-run the two `adb reverse` lines |
+| Sign-in fails | The Auth Emulator on 9099 is down: start it with `scripts/ops/start_integration_stack.sh` |
+| The NCTB download fails | No internet. Use a book added earlier, or the demonstration book |
+| The API won't start | `scripts/ops/check_services.sh` and fix what it reports (Docker/Qdrant, PostgreSQL) |
+| The release APK misbehaves | Install the fallback debug APK from the same folder |
