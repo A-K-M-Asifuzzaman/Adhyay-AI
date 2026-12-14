@@ -6,7 +6,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
 import '../data/answer_extras.dart';
 // Swap for `../../visual/...` once workstream D's VisualizationView is merged.
-import 'visualization_view_stub.dart';
+import '../../../shared/visual/visualization_view.dart';
 
 /// Contract 4.2 verification as badges. States only, never a percentage.
 class VerificationBadges extends StatelessWidget {

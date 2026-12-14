@@ -10,7 +10,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/content/official_books.dart';
 import '../../../core/navigation/routes.dart';
 import '../../../core/network/network_status.dart';
-import '../../../core/network/offline_banner.dart';
+import '../../../shared/offline_banner.dart';
 import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_v3_components.dart';
 import '../../../design/aurora/aurora_v3_motion.dart';

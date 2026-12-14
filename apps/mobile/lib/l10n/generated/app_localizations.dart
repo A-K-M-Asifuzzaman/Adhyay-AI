@@ -4105,6 +4105,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Classes 9 and 10 use the same books.'**
   String get chooseCombinedClasses;
+
+  /// No description provided for @visualPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get visualPlay;
+
+  /// No description provided for @visualPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get visualPause;
+
+  /// No description provided for @visualStepBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Step back'**
+  String get visualStepBack;
+
+  /// No description provided for @visualStepForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Step forward'**
+  String get visualStepForward;
+
+  /// No description provided for @visualReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get visualReplay;
+
+  /// No description provided for @visualDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {name}'**
+  String visualDecrease(String name);
+
+  /// No description provided for @visualIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {name}'**
+  String visualIncrease(String name);
+
+  /// No description provided for @visualStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String visualStep(String current, String total);
+
+  /// No description provided for @visualNumberLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Number line'**
+  String get visualNumberLine;
+
+  /// No description provided for @visualFraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fractions'**
+  String get visualFraction;
+
+  /// No description provided for @visualLinearEquation.
+  ///
+  /// In en, this message translates to:
+  /// **'Solving the equation'**
+  String get visualLinearEquation;
+
+  /// No description provided for @visualCoordinateGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight-line graph'**
+  String get visualCoordinateGraph;
+
+  /// No description provided for @visualPythagoras.
+  ///
+  /// In en, this message translates to:
+  /// **'Pythagoras\' theorem'**
+  String get visualPythagoras;
+
+  /// No description provided for @visualMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion with constant acceleration'**
+  String get visualMotion;
+
+  /// No description provided for @visualWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Wave'**
+  String get visualWave;
+
+  /// No description provided for @visualNumberLineState.
+  ///
+  /// In en, this message translates to:
+  /// **'Number line from {min} to {max}.'**
+  String visualNumberLineState(String min, String max);
+
+  /// No description provided for @visualMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked: {marks}.'**
+  String visualMarked(String marks);
+
+  /// No description provided for @visualIntervalState.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded interval from {lo} to {hi}.'**
+  String visualIntervalState(String lo, String hi);
+
+  /// No description provided for @visualFractionState.
+  ///
+  /// In en, this message translates to:
+  /// **'{fraction} is {n} parts, each one of {d} equal parts of a whole.'**
+  String visualFractionState(String fraction, String n, String d);
+
+  /// No description provided for @visualLinearStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {equation}'**
+  String visualLinearStart(String equation);
+
+  /// No description provided for @visualLinearSubtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract {value} from both sides: {equation}'**
+  String visualLinearSubtract(String value, String equation);
+
+  /// No description provided for @visualLinearAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {value} to both sides: {equation}'**
+  String visualLinearAdd(String value, String equation);
+
+  /// No description provided for @visualLinearSimplify.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplify: {equation}'**
+  String visualLinearSimplify(String equation);
+
+  /// No description provided for @visualLinearDivide.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide both sides by {value}: {equation}'**
+  String visualLinearDivide(String value, String equation);
+
+  /// No description provided for @visualLinearSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution: {equation}'**
+  String visualLinearSolution(String equation);
+
+  /// No description provided for @visualGraphState.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {equation}. At x = {x}, y = {y}.'**
+  String visualGraphState(String equation, String x, String y);
+
+  /// No description provided for @visualPythagorasState.
+  ///
+  /// In en, this message translates to:
+  /// **'Right triangle with sides a = {a} and b = {b}. a² + b² = {a2} + {b2} = {c2}, so the hypotenuse c = {c}.'**
+  String visualPythagorasState(
+    String a,
+    String b,
+    String a2,
+    String b2,
+    String c2,
+    String c,
+  );
+
+  /// No description provided for @visualMotionState.
+  ///
+  /// In en, this message translates to:
+  /// **'At t = {t} s: position s = {s} m, velocity v = {v} m/s.'**
+  String visualMotionState(String t, String s, String v);
+
+  /// No description provided for @visualWaveState.
+  ///
+  /// In en, this message translates to:
+  /// **'Amplitude {amplitude} m, frequency {frequency} Hz, wavelength {wavelength} m. Speed v = fλ = {speed} m/s.'**
+  String visualWaveState(
+    String amplitude,
+    String frequency,
+    String wavelength,
+    String speed,
+  );
+
+  /// No description provided for @visualXValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of x'**
+  String get visualXValue;
+
+  /// No description provided for @visualSideA.
+  ///
+  /// In en, this message translates to:
+  /// **'Side a'**
+  String get visualSideA;
+
+  /// No description provided for @visualSideB.
+  ///
+  /// In en, this message translates to:
+  /// **'Side b'**
+  String get visualSideB;
+
+  /// No description provided for @visualInitialVelocity.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial velocity u'**
+  String get visualInitialVelocity;
+
+  /// No description provided for @visualAcceleration.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceleration a'**
+  String get visualAcceleration;
+
+  /// No description provided for @visualAmplitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Amplitude'**
+  String get visualAmplitude;
+
+  /// No description provided for @visualFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get visualFrequency;
+
+  /// No description provided for @visualWavelength.
+  ///
+  /// In en, this message translates to:
+  /// **'Wavelength'**
+  String get visualWavelength;
+
+  /// No description provided for @visualNumerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Numerator of {fraction}'**
+  String visualNumerator(String fraction);
 }
 
 class _AppLocalizationsDelegate

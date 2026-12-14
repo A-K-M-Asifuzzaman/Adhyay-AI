@@ -2255,4 +2255,166 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chooseCombinedClasses => 'নবম ও দশম শ্রেণির বই একই।';
+
+  @override
+  String get visualPlay => 'চালাও';
+
+  @override
+  String get visualPause => 'থামাও';
+
+  @override
+  String get visualStepBack => 'এক ধাপ পিছনে';
+
+  @override
+  String get visualStepForward => 'এক ধাপ সামনে';
+
+  @override
+  String get visualReplay => 'আবার দেখাও';
+
+  @override
+  String visualDecrease(String name) {
+    return '$name কমাও';
+  }
+
+  @override
+  String visualIncrease(String name) {
+    return '$name বাড়াও';
+  }
+
+  @override
+  String visualStep(String current, String total) {
+    return 'ধাপ $current/$total';
+  }
+
+  @override
+  String get visualNumberLine => 'সংখ্যারেখা';
+
+  @override
+  String get visualFraction => 'ভগ্নাংশ';
+
+  @override
+  String get visualLinearEquation => 'সমীকরণের সমাধান';
+
+  @override
+  String get visualCoordinateGraph => 'সরলরেখার লেখচিত্র';
+
+  @override
+  String get visualPythagoras => 'পিথাগোরাসের উপপাদ্য';
+
+  @override
+  String get visualMotion => 'সুষম ত্বরণে গতি';
+
+  @override
+  String get visualWave => 'তরঙ্গ';
+
+  @override
+  String visualNumberLineState(String min, String max) {
+    return '$min থেকে $max পর্যন্ত সংখ্যারেখা।';
+  }
+
+  @override
+  String visualMarked(String marks) {
+    return 'চিহ্নিত: $marks।';
+  }
+
+  @override
+  String visualIntervalState(String lo, String hi) {
+    return '$lo থেকে $hi পর্যন্ত ব্যবধান রং করা।';
+  }
+
+  @override
+  String visualFractionState(String fraction, String n, String d) {
+    return '$fraction মানে একটি পূর্ণকে $d সমান ভাগ করে তার $n ভাগ।';
+  }
+
+  @override
+  String visualLinearStart(String equation) {
+    return 'শুরু: $equation';
+  }
+
+  @override
+  String visualLinearSubtract(String value, String equation) {
+    return 'উভয় পাশ থেকে $value বিয়োগ করি: $equation';
+  }
+
+  @override
+  String visualLinearAdd(String value, String equation) {
+    return 'উভয় পাশে $value যোগ করি: $equation';
+  }
+
+  @override
+  String visualLinearSimplify(String equation) {
+    return 'সরল করি: $equation';
+  }
+
+  @override
+  String visualLinearDivide(String value, String equation) {
+    return 'উভয় পাশকে $value দিয়ে ভাগ করি: $equation';
+  }
+
+  @override
+  String visualLinearSolution(String equation) {
+    return 'সমাধান: $equation';
+  }
+
+  @override
+  String visualGraphState(String equation, String x, String y) {
+    return 'রেখা $equation। x = $x হলে y = $y।';
+  }
+
+  @override
+  String visualPythagorasState(
+    String a,
+    String b,
+    String a2,
+    String b2,
+    String c2,
+    String c,
+  ) {
+    return 'সমকোণী ত্রিভুজের বাহু a = $a ও b = $b। a² + b² = $a2 + $b2 = $c2, তাই অতিভুজ c = $c।';
+  }
+
+  @override
+  String visualMotionState(String t, String s, String v) {
+    return 't = $t সেকেন্ডে: অবস্থান s = $s মিটার, বেগ v = $v মিটার/সেকেন্ড।';
+  }
+
+  @override
+  String visualWaveState(
+    String amplitude,
+    String frequency,
+    String wavelength,
+    String speed,
+  ) {
+    return 'বিস্তার $amplitude মিটার, কম্পাঙ্ক $frequency হার্জ, তরঙ্গদৈর্ঘ্য $wavelength মিটার। বেগ v = fλ = $speed মিটার/সেকেন্ড।';
+  }
+
+  @override
+  String get visualXValue => 'x-এর মান';
+
+  @override
+  String get visualSideA => 'বাহু a';
+
+  @override
+  String get visualSideB => 'বাহু b';
+
+  @override
+  String get visualInitialVelocity => 'আদিবেগ u';
+
+  @override
+  String get visualAcceleration => 'ত্বরণ a';
+
+  @override
+  String get visualAmplitude => 'বিস্তার';
+
+  @override
+  String get visualFrequency => 'কম্পাঙ্ক';
+
+  @override
+  String get visualWavelength => 'তরঙ্গদৈর্ঘ্য';
+
+  @override
+  String visualNumerator(String fraction) {
+    return '$fraction-এর লব';
+  }
 }
