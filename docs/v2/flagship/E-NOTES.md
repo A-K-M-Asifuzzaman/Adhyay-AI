@@ -2,23 +2,31 @@
 
 Branch `flagship/e-practice`. Status and resume notes at the end.
 
-## Decision for owner confirmation: the rights boundary
+## Rights status (owner decision 1): NCTB generation is OFF
 
-`docs/v2/NCTB-PERMISSION-MATRIX.md` lists "derived questions" as pending. `services/api/content_policy.py`
-grants **learner copy**: local processing of a copy the learner holds, shown only to that learner. The coordinator's
-interpretation, implemented exactly here and **awaiting the owner's confirmation**:
+The owner authorised building and testing local, learner-scoped generation. That is **not** an
+NCTB rights grant: `content_policy.py` lists local processing, display, offline text, search and
+the AI Teacher (local models) under learner copy; derived assessment questions are not listed,
+and everything not listed is denied. `NCTB-PERMISSION-MATRIX.md` lists derived questions as
+Pending. No grant row is created.
 
-| Covered by learner copy (implemented) | Not covered (not implemented; needs a recorded grant) |
-|---|---|
-| Questions generated **on demand**, **locally and deterministically** (no model writes text) from the learner's own copy of the exact file | Any question written by a hosted model (the D-02 pilot stays disabled; its files are not imported or reused) |
-| Stored **per learner** (`practice_questions.owner_uid`) and shown **only to that learner** | Sharing generated questions with other learners, teachers, a shared bank, SMS/USSD, or publishing them |
-| Labelled in the app: "Generated from your textbook — not official NCTB or teacher-reviewed" (`provenance_status = auto_generated`) | Presenting them as official NCTB or teacher-reviewed material |
-| Served only while the learner still holds the book (every route re-checks `practice_shown`) | Generation for a book shown under a recorded grant or for the demonstration book (`learner_copy(r)` must hold) |
+- Server: `ADHYAY_GENERATED_PRACTICE` (default off). Off: generating from an official book is 404,
+  exactly as before E. App: `--dart-define=ADHYAY_GENERATED_PRACTICE=true` (default off). Off:
+  official chapters look as before E.
+- Basis rule (`practice.generation_basis`): the project's own books (display grant held by the
+  self-authored holder) always generate (`provenance.basis = own_work`); an official book only
+  with the flag on and the learner holding the exact file (`learner_copy`).
+- **Permission required before turning it on:** NCTB's permission to generate assessment items
+  locally from the official textbooks, store them per learner, and display them to that learner,
+  stating the attribution to show and how long generated items and answers may be kept.
+- Still never allowed: sharing generated items with other learners, teachers, SMS/USSD or a
+  shared bank, and any hosted-model generation (the D-02 pilot stays disabled).
 
-Enforcement: `POST /v1/assessments` with `generate` returns 404 unless `rights.learner_copy(r)` (the learner's library
-holds that exact file); generated rows carry `review_status = auto_verified`, which is **not** in `LEARNER_READY`, so
-the shared bank, the SMS/USSD channel (`applink/channel.py`) and concept maps (`learning.py`) never see them; a DB check
-(`ck_practice_questions_owned`) ties `authorship = generated_learner_copy` to a non-null `owner_uid` and `provenance`.
+`local-cloze-v1` manifest (deterministic; not regenerated): over the 160 official revisions
+1311 chapters, 9291 rules-accepted items (3526 MCQ, 5765 fill-in), of which 8138 pass the NLI
+gate (2884 MCQ, 5254 fill-in; 1040 chapters). The per-class audit scans reproduced 8138
+exactly (941 + 1250 + 1397 + 4550). The demonstration chapter yields 0 items (4 sentences, none
+definitional); the API test adds a page of self-written definitions to it.
 
 ## What was built
 
@@ -59,13 +67,31 @@ the shared bank, the SMS/USSD channel (`applink/channel.py`) and concept maps (`
   Determinism check: a rules-only run per class (4 batches) gave MCQ 345+501+603+2077 = 3526 and fill-in
   727+944+985+3109 = 5765, the same as the earlier rules-only run over all 160 revisions.
 
-## Human review still needed
+## Audit (`E-AUDIT.md`) and human review
 
-Rules and NLI check form, not educational correctness. Before any wider use the team must review a sample:
-`E-REVIEW-FORM.csv` lists 40 accepted items (10 per class, deterministic sample, each passed rules + NLI) by ids only
-(revision, chapter, page, printed page, block, kind, sentence hash). A reviewer holding the book opens that page, or runs locally (prints textbook text; humans only):
+Automated checks over the 8138 gate-passing items (counts only): answer term in only one chapter
+sentence 2723 (33.5%); generic term (>10% of the chapter's sentences) 350; same term in 3+ items
+of one book 144; MCQ distractor sharing a word with the answer 343/2884 (11.9%); **distractor
+reused in more than half of its chapter's MCQs 1182/2884 (41.0%)**, because chapters have small
+term pools; non-numeric printed page label 105; evidence from whole-page `pdf_fallback` blocks
+2054 (25.2%). NLI-rejected share is highest for religious_language (32.7%) and language (20.9%).
+
+271 chapters with no accepted item, by first cause: no definitional sentence 86, front matter 62,
+candidates all rejected 61, OCR quality 30, maths/formula-heavy 26, very short 6. Fixable:
+no_definitional (more patterns, e.g. "is defined as", further Bangla forms) and
+candidates_all_rejected (distractors from neighbouring chapters of the same book) are cheap but
+change what learners see, so they wait for the review results. Front matter and very short
+chapters should stay empty. OCR needs re-OCR; maths needs a separate generator with symbolic
+checks. No fix was implemented.
+
+### Human review sample
+
+Rules and NLI check form, not educational correctness. `E-REVIEW-SAMPLE.csv` (120 items, ids
+only; replaces the earlier 40-item form): one or more per class, version and subject family, both
+kinds, plus 10 items just accepted and 10 just rejected by the NLI gate. Guide:
+`E-REVIEW-GUIDE.md` (correct / ambiguous / OCR error / scientifically wrong / trivial). A reviewer holding the book opens that page, or runs locally (prints textbook text; humans only):
 `python -m scripts.practice_coverage --database-url postgresql+psycopg:///adhyay_flagship --show <block_id>`, and fills
-answer correct, distractors all wrong, sentence readable, usefulness 1–3. No accuracy figure is claimed until then.
+`verdict` per the guide. No accuracy figure is claimed until then.
 
 ## Known limits
 
