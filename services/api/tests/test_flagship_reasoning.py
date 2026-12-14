@@ -441,12 +441,12 @@ def test_vision_is_off_unless_a_local_model_server_is_configured(monkeypatch):
     assert v.endpoint() == "http://127.0.0.1:11434"
 
 
-def _seen(monkeypatch, status, expression, text):
+def _seen(monkeypatch, status, expression, text, labels=True):
     from services.api import vision_exercise as v
 
     reads = [
-        v.Read("m-small", 5.0, expression, True, text),
-        v.Read("m-large", 9.0, expression, True, text),
+        v.Read("m-small", 5.0, expression, labels, text),
+        v.Read("m-large", 9.0, expression, labels, text),
     ]
 
     async def fake(revision, index, question, sub):
@@ -456,10 +456,10 @@ def _seen(monkeypatch, status, expression, text):
     monkeypatch.setattr(v, "read_page_item", fake)
 
 
-def _image_turn(monkeypatch, status, expression, text, question="page 19 question 3"):
+def _image_turn(monkeypatch, status, expression, text, question="page 19 question 3", labels=True):
     from services.api.reference import with_vision
 
-    _seen(monkeypatch, status, expression, text)
+    _seen(monkeypatch, status, expression, text, labels)
     records = book(text_source="ocr", kind="pdf_fallback")
     routed, scope = ask(records, question)
     assert routed.vision is not None
@@ -545,4 +545,16 @@ def test_a_problem_typed_after_type_it_is_solved_against_the_page(monkeypatch):
     assert (a.transcription.status, a.transcription.read_method) == ("confirmed", "learner_typed")
     assert a.reference.page_id == "flb-p1" and a.math.check.passed
     scope = scope_for(records[0].revision, None)
+    verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)
+
+
+@pytest.mark.parametrize(
+    "text, labels",
+    [("x=3", True), ("  ...  ", True), ("5x − 2 = 3x + 4", False)],  # short, not maths, wrong item
+)
+def test_an_implausible_reading_fails_instead_of_asking_to_confirm(monkeypatch, text, labels):
+    a, records, scope = _image_turn(monkeypatch, "candidate", "x = 3", text, labels=labels)
+    t = a.transcription
+    assert (t.status, t.math_expression, a.math) == ("failed", None, None)
+    assert a.reference.page_id == "flb-p1" and a.answer_status == "needs_clarification"
     verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)
