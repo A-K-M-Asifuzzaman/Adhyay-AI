@@ -270,7 +270,9 @@ def solve(problem: str, language: str = "en") -> Solution:
         raise MathInputError("use at most one equals sign")
     verb = re.match(r"^(factori[sz]e|factor|expand|উৎপাদকে বিশ্লেষণ করো?|বিস্তৃত করো?)[:\s]+", text)
     if verb:
-        return _factor_or_expand(text[verb.end() :], language, verb.group(1).startswith(("exp", "বি")))
+        return _factor_or_expand(
+            text[verb.end() :], language, verb.group(1).startswith(("exp", "বি"))
+        )
     if "=" in text:
         left, right = (evaluated(parse(side)) for side in text.split("="))
         equation = sp.expand(left - right)
@@ -526,10 +528,7 @@ def formula(problem: str, language: str = "en") -> Solution | None:
         return None
     shape = next((k for k, p in SHAPES.items() if re.search(p, text)), None)
     found = _labelled(text)
-    loose = [
-        (sp.Rational(n), u)
-        for n, u in re.findall(rf"{NUMBER}\s*({UNIT})?(?![\w/])", text)
-    ]
+    loose = [(sp.Rational(n), u) for n, u in re.findall(rf"{NUMBER}\s*({UNIT})?(?![\w/])", text)]
     bn = language == "bn"
     values = {k: v for k, (v, _) in found.items()}
     units = {k: _unit(u) for k, (_, u) in found.items()}
@@ -539,7 +538,9 @@ def formula(problem: str, language: str = "en") -> Solution | None:
         return _pythagoras(problem, values, units, loose, language)
     if shape is None or (shape, measure) not in FORMULAS:
         return None
-    need = {"rectangle": ("l", "w"), "square": ("a",), "triangle": ("b", "h"), "circle": ("r",)}[shape]
+    need = {"rectangle": ("l", "w"), "square": ("a",), "triangle": ("b", "h"), "circle": ("r",)}[
+        shape
+    ]
     if not all(k in values for k in need) and len(loose) == len(need):
         values = dict(zip(need, (v for v, _ in loose)))
         units = dict(zip(need, (_unit(u) for _, u in loose)))
@@ -683,7 +684,11 @@ def check(solution: Solution) -> tuple[str, bool, str]:
         x = v["x"]
         if not v["roots"]:
             a, b, c = sp.Poly(sp.expand(left - right), x).all_coeffs()
-            return "re-evaluation", bool(b * b - 4 * a * c < 0), f"b² − 4ac = {b * b - 4 * a * c} < 0"
+            return (
+                "re-evaluation",
+                bool(b * b - 4 * a * c < 0),
+                f"b² − 4ac = {b * b - 4 * a * c} < 0",
+            )
         ok = all(sp.simplify(left.subs(x, r) - right.subs(x, r)) == 0 for r in v["roots"])
         detail = "; ".join(f"{x} = {r}: {sp.nsimplify(left.subs(x, r))} = {sp.nsimplify(right.subs(x, r))}"
                            for r in v["roots"])  # fmt: skip
@@ -692,9 +697,17 @@ def check(solution: Solution) -> tuple[str, bool, str]:
         if v.get("solution") is None:
             return "re-evaluation", True, "determinant = 0"
         (x, y), (xv, yv) = v["names"], v["solution"]
-        sides = [_equation(p.strip()) for p in re.split(r"[,;]|\band\b|এবং|\sও\s", solution.problem) if p.strip()]
-        ok = all(sp.simplify(l.subs({x: xv, y: yv}) - r.subs({x: xv, y: yv})) == 0 for l, r in sides)
-        detail = "; ".join(f"{l.subs({x: xv, y: yv})} = {r.subs({x: xv, y: yv})}" for l, r in sides)
+        sides = [
+            _equation(p.strip())
+            for p in re.split(r"[,;]|\band\b|এবং|\sও\s", solution.problem)
+            if p.strip()
+        ]
+        ok = all(
+            sp.simplify(lhs.subs({x: xv, y: yv}) - r.subs({x: xv, y: yv})) == 0 for lhs, r in sides
+        )
+        detail = "; ".join(
+            f"{lhs.subs({x: xv, y: yv})} = {r.subs({x: xv, y: yv})}" for lhs, r in sides
+        )
         return "substitution", ok, detail
     if k == "linear_inequality":
         x, (left, right), bound = v["x"], v["sides"], v["bound"]
@@ -705,7 +718,11 @@ def check(solution: Solution) -> tuple[str, bool, str]:
             and bool(holds(left.subs(x, inside), right.subs(x, inside)))
             and bool(holds(left.subs(x, bound), right.subs(x, bound))) == (v["final"] in "≤≥")
         )
-        return "substitution", ok, f"{x} = {bound}: {left.subs(x, bound)} = {right.subs(x, bound)}; {x} = {inside}: {left.subs(x, inside)} {v['op']} {right.subs(x, inside)}"
+        return (
+            "substitution",
+            ok,
+            f"{x} = {bound}: {left.subs(x, bound)} = {right.subs(x, bound)}; {x} = {inside}: {left.subs(x, inside)} {v['op']} {right.subs(x, inside)}",
+        )
     if k in ("simplify", "factorise", "expand"):
         original = v.get("original")
         if original is None:

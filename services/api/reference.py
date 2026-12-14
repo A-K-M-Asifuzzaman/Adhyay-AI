@@ -55,20 +55,31 @@ PAGE = [
     re.compile(r"\bp(\d{1,4})\b", re.I),
 ]
 EXERCISE = [
-    re.compile(r"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{1,2}(?:\.\d{1,2})?)(?!\s*\()", re.I),
+    re.compile(
+        r"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{1,2}(?:\.\d{1,2})?)(?!\s*\()", re.I
+    ),
 ]
 # Question number with its subquestion: "1(a)", "১(ক)", "5 (ii)", "Q5(b)", "প্রশ্ন ৫(খ)", "৫ নং প্রশ্নের (খ)".
 QUESTION = [
-    re.compile(rf"(?:\bq(?:uestion)?\.?|\bsum|\bproblem|\bprob\.?|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*\s*{_NO}\s*(\d{{1,2}})(?:\s*[(\[]\s*({SUB})\s*[)\]])?", re.I),
-    re.compile(rf"\b(\d{{1,2}})\s*{_NO}\s*(?:question|q\b|sum\b|problem|maths?\b|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*(?:\s*(?:এর|er)?\s*[(\[]?\s*({SUB})\s*[)\]])?", re.I),
+    re.compile(
+        rf"(?:\bq(?:uestion)?\.?|\bsum|\bproblem|\bprob\.?|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*\s*{_NO}\s*(\d{{1,2}})(?:\s*[(\[]\s*({SUB})\s*[)\]])?",
+        re.I,
+    ),
+    re.compile(
+        rf"\b(\d{{1,2}})\s*{_NO}\s*(?:question|q\b|sum\b|problem|maths?\b|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*(?:\s*(?:এর|er)?\s*[(\[]?\s*({SUB})\s*[)\]])?",
+        re.I,
+    ),
     re.compile(rf"(?<![\d.])(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]", re.I),
     re.compile(rf"(?<![\d.])(\d{{1,2}})\s*[.]\s*({SUB})\b(?!\s*\d)", re.I),
 ]
 # Exercise and question run together: "অনুশীলনী ১(ক)", "exercise 3 (b)".
 EXERCISE_ITEM = re.compile(
-    rf"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]", re.I
+    rf"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]",
+    re.I,
 )
-SUB_ALONE = re.compile(rf"(?:\bpart|অংশ)\s*[(\[]?\s*({SUB})\b|[(\[]\s*({SUB})\s*[)\]]\s*(?:নং|no\.?)?", re.I)
+SUB_ALONE = re.compile(
+    rf"(?:\bpart|অংশ)\s*[(\[]?\s*({SUB})\b|[(\[]\s*({SUB})\s*[)\]]\s*(?:নং|no\.?)?", re.I
+)
 
 INTENTS = [
     ("practice", re.compile(
@@ -212,7 +223,11 @@ def resolve_page(ref: Ref, records, scope_page_id: str | None) -> Place:
     """The one page of the scope the reference names, by printed label."""
     pages = pages_of(records)
     if ref.page is not None:
-        hits = [pid for pid, (p, _) in pages.items() if label_number(p.printed_page_label) == int(ref.page)]
+        hits = [
+            pid
+            for pid, (p, _) in pages.items()
+            if label_number(p.printed_page_label) == int(ref.page)
+        ]
         if len(hits) == 1:
             return Place("resolved", hits[0])
         if not hits:
@@ -482,7 +497,9 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
     segment = page.original_text[span[0] : span[1]]
     from services.api.grounding import uncertain
 
-    problem = typed or (None if any(uncertain(e) for e in cited) else maths_problem(segment, language))
+    problem = typed or (
+        None if any(uncertain(e) for e in cited) else maths_problem(segment, language)
+    )
     if problem is not None and cited and not any(uncertain(e) for e in cited):
         return Routed(answer=solved(problem, language, mode, cited, reference), reference=reference,
                       problem=problem)  # fmt: skip
@@ -551,8 +568,10 @@ def indicators(answer) -> "Verification":  # noqa: F821
         source = "insufficient"
     if answer.math is not None:
         calculation = "verified" if answer.math.check.passed else "failed"
-    elif answer.answer_status == "needs_clarification" and answer.reference is not None and (
-        answer.reference.question or answer.reference.exercise
+    elif (
+        answer.answer_status == "needs_clarification"
+        and answer.reference is not None
+        and (answer.reference.question or answer.reference.exercise)
     ):
         calculation = "unavailable"
     else:
@@ -593,7 +612,9 @@ def without_intent(question: str) -> str:
     out = question
     for _, pattern in INTENTS:
         out = pattern.sub(" ", out)
-    out = re.sub(r"\b(?:with|using|in|as)\s+(?:an?\s+)?(?=\s*$)|\b(?:first|আগে)\b", " ", out, flags=re.I)
+    out = re.sub(
+        r"\b(?:with|using|in|as)\s+(?:an?\s+)?(?=\s*$)|\b(?:first|আগে)\b", " ", out, flags=re.I
+    )
     stripped = " ".join(out.split())
     return stripped if len(stripped) >= 3 else question
 

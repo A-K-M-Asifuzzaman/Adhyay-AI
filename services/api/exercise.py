@@ -45,10 +45,10 @@ def locate(
             return None
         start = hit[0][1]
         end = next((s for s, _, _ in marks if s > start), len(t))
-    elif marks and question is not None:
-        start = marks[0][1]  # numbered questions follow the page's exercise header
     if question is not None:
-        m = re.compile(QUESTION_START.format(n=re.escape(question)), re.I | re.M).search(t, start, end)
+        m = re.compile(QUESTION_START.format(n=re.escape(question)), re.I | re.M).search(
+            t, start, end
+        )
         if m is None:
             return None
         nxt = ANY_QUESTION.search(t, m.end(), end)
@@ -73,7 +73,10 @@ RUN = re.compile(r"[0-9a-z+\-*/÷×^()=<>≤≥%.,;:\s²³−–·⁄]+")
 # Two-letter words a school expression never uses as a product of variables.
 WORDS = re.compile(r"\b(?:[a-z]*[^\W\d²³abcmnpqrstuvwxyz][a-z]*|by|an|am|at|as|to|pm|[a-z]{4,})\b")
 # The item's own number or letter at its start: "১।", "2.", "(ক)", "b)".
-MARKER = re.compile(rf"^\s*(?:(?:প্রশ্ন\s*|q\.?\s*)?\(?\d{{1,2}}\s*[.।):](?!\d)\s*)?(?:[(\[]\s*{SUB}\s*[)\]]|{SUB}\))?\s*", re.I)
+MARKER = re.compile(
+    rf"^\s*(?:(?:প্রশ্ন\s*|q\.?\s*)?\(?\d{{1,2}}\s*[.।):](?!\d)\s*)?(?:[(\[]\s*{SUB}\s*[)\]]|{SUB}\))?\s*",
+    re.I,
+)
 VERBS = (("factorise ", re.compile(r"উৎপাদক|factori[sz]|\bfactor\b", re.I)),
          ("expand ", re.compile(r"বিস্তৃত|\bexpand", re.I)))  # fmt: skip
 OPERATOR = re.compile(r"[+\-*/÷×^=<>≤≥%−–·⁄]")

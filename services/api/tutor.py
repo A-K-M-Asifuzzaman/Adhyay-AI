@@ -267,7 +267,11 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     if wanted == "practice" and routed is None:
         answer = Answer(answer_status="not_found", text=refs.say("practice", language),
                         claims=[], citations=[], limitations=[])  # fmt: skip
-        return finish(answer, question, language, records, prior, scope, wanted, None, mode), None, {}
+        return (
+            finish(answer, question, language, records, prior, scope, wanted, None, mode),
+            None,
+            {},
+        )
     if routed is not None:
         records = routed.records
         question = routed.query or question
@@ -308,7 +312,11 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     answer = study(mode, answer, question, language, topical(question),
                    misconception=correction, prior=prior_answer)  # fmt: skip
     verify_study(answer)
-    return finish(answer, question, language, records, prior, scope, wanted, routed, mode), plan, judgments
+    return (
+        finish(answer, question, language, records, prior, scope, wanted, routed, mode),
+        plan,
+        judgments,
+    )
 
 
 def finish(answer, question, language, records, prior, scope, wanted, routed, mode):
