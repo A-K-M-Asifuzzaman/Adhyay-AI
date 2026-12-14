@@ -318,9 +318,39 @@ def store_blob(data: bytes) -> str:
     return sha
 
 
+MAX_FORM_NODES = 5000
+INERT_ACTIONS = (None, "/URI", "/GoTo")
+
+
+def active_form(root) -> bool:
+    """True unless the PDF's interactive form (if any) is inert. Two official NCTB books carry an
+    `/AcroForm` with plain fields that only draw. A form is refused when it has XFA, a calculation
+    order, or any field with additional actions (scripts on keystroke, focus, calculation, …) or
+    an action other than a link; a field tree too large or too deep to walk is refused too."""
+    form = root.get("/AcroForm")
+    if form is None:
+        return False
+    form = form.get_object()
+    if not hasattr(form, "get") or "/XFA" in form or "/CO" in form:
+        return True
+    stack, walked = list(form.get("/Fields") or []), 0
+    while stack:
+        walked += 1
+        if walked > MAX_FORM_NODES:
+            return True
+        field = stack.pop().get_object()
+        if not hasattr(field, "get") or "/AA" in field:
+            return True
+        action = field.get("/A")
+        if action is not None and action.get_object().get("/S") not in INERT_ACTIONS:
+            return True
+        stack.extend(field.get("/Kids") or [])
+    return False
+
+
 def check_book_pdf(data: bytes) -> int:
-    """A real book PDF: not encrypted, no scripts, launches, forms or embedded files. Page links
-    and view settings are allowed. Returns the page count."""
+    """A real book PDF: not encrypted, no scripts, launches, active forms or embedded files. Page
+    links, view settings and inert form fields are allowed. Returns the page count."""
     if not data.startswith(b"%PDF-"):
         raise ValueError("invalid PDF")
     reader = PdfReader(BytesIO(data))
@@ -330,7 +360,7 @@ def check_book_pdf(data: bytes) -> int:
     names = root.get("/Names")
     if (
         "/AA" in root
-        or "/AcroForm" in root
+        or active_form(root)
         or (names and any(k in names.get_object() for k in ("/JavaScript", "/EmbeddedFiles")))
     ):
         raise ValueError("active PDF content")
