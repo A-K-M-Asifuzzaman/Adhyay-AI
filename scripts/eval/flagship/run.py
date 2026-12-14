@@ -254,6 +254,7 @@ def structural(answer) -> dict:
         # Who wrote the shown answer: the deterministic path, a local model or a hosted one,
         # and whether the shown claims are the model's wording or the textbook's own excerpts.
         "producer": _producer(answer),
+        "answer_kind": answer.get("answer_kind"),
         "claim_support": sorted({c.get("support_status") for c in answer.get("claims") or []}),
         "_finals": finals,
     }
@@ -392,7 +393,7 @@ def summarise(items, recs, scores) -> dict:
     rr = defaultdict(list)
     skipped = []
     abst = defaultdict(lambda: [0, 0, 0])  # tp, predicted, gold
-    produced = defaultdict(int)  # "provider[:model]|claim support" -> answers
+    produced = defaultdict(int)  # "provider[:model]|answer kind|claim support" -> answers
     for it, rec, s in zip(items, recs, scores):
         if rec.get("skipped"):
             skipped.append({"id": it["id"], "reason": rec["skipped"]})
@@ -418,7 +419,8 @@ def summarise(items, recs, scores) -> dict:
             lat["all"].append(rec["latency_ms"])
         if "producer" in rec:
             support = ",".join(rec.get("claim_support") or []) or "no_claims"
-            produced[f"{rec['producer']}|{support}"] += 1
+            kind = rec.get("answer_kind") or "-"
+            produced[f"{rec['producer']}|{kind}|{support}"] += 1
     out = {"metrics": {k: {m: {"num": v[0], "den": v[1]} for m, v in sorted(ms.items())}
                        for k, ms in sorted(by.items())},  # fmt: skip
            "mrr": {k: {"sum": round(sum(v), 4), "den": len(v), "mrr": round(sum(v) / len(v), 4)}
@@ -465,10 +467,10 @@ def markdown(meta, summary) -> str:
         if "/" not in k and ":" not in k:
             lines.append(f"| {k} | {v['n']} | {v['p50']} | {v['p95']} |")
     if summary.get("produced"):
-        lines += ["", "| Answer producer | Shown claims | Answers |", "|---|---|---|"]
+        lines += ["", "| Answer producer | Answer kind | Shown claims | Answers |", "|---|---|---|---|"]
         for k, n in summary["produced"].items():
-            who, support = k.split("|", 1)
-            lines.append(f"| {who} | {support} | {n} |")
+            who, kind, support = k.split("|", 2)
+            lines.append(f"| {who} | {kind} | {support} | {n} |")
     lines += ["", "Per-language and per-subcategory numerators/denominators are in the JSON."]
     if summary["skipped"]:
         lines.append(f"Skipped (excluded from denominators): {len(summary['skipped'])} rows, "
