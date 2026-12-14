@@ -228,6 +228,11 @@ class DemoContentRepository implements ContentRepository {
   Future<List<GlossaryEntry>> glossary() async => (await _bundle()).glossary;
 }
 
+/// The catalogue files NCTB's combined Class 9–10 books under Class 9: a Class 10 learner
+/// keeps Class 10 as their class and reads those books.
+// ponytail: client-side alias; drop it once the catalogue lists those books for Class 10 too.
+int catalogueGrade(int grade) => grade == 10 ? 9 : grade;
+
 /// The backend catalogue (Phase 0E contract): grade, medium and edition select the books;
 /// the chosen subject picks one of them; every later request pins its revision.
 class ApiContentRepository implements ContentRepository {
@@ -378,8 +383,9 @@ class ApiContentRepository implements ContentRepository {
   );
 
   Future<List<Book>> booksFor(int grade, String medium, String edition) async {
+    final shelf = catalogueGrade(grade);
     final books = await _all('/v1/catalog/books', {
-      'grade': grade,
+      'grade': shelf,
       'medium': medium,
       'edition_id': edition,
     }, Book.fromJson);
@@ -387,7 +393,7 @@ class ApiContentRepository implements ContentRepository {
       for (final b in books)
         if (b.editionId == edition &&
             b.medium == medium &&
-            b.grades.contains(grade) &&
+            b.grades.contains(shelf) &&
             b.revisionId != null)
           b,
     ];
@@ -429,7 +435,7 @@ class ApiContentRepository implements ContentRepository {
     String edition,
   ) => _all(
     '/v1/catalog/subjects',
-    {'grade': grade, 'medium': medium, 'edition_id': edition},
+    {'grade': catalogueGrade(grade), 'medium': medium, 'edition_id': edition},
     (json) => (id: json['id']! as String, title: json['title']! as String),
   );
 

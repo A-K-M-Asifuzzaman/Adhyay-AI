@@ -39,10 +39,9 @@ Line numbers are from `2aa1e12` (before this branch).
    `chapter_ids` (`core/content/scope.dart:14,34`), and a book without chapters gave no scope at
    all (`teacher_screen.dart:381`), so whole-book questions were impossible.
 6. Side issues seen while tracing (not fixed here, other owners):
-   - Guided setup keeps the old `bookId`/`revisionId` when the class or version changes
+   - Guided setup kept the old `bookId`/`revisionId` when the class or version changed
      (`features/account/presentation/onboarding_screen.dart:114-129`), so the saved selection
-     names a book that is not in the new class and `_activeBook` throws `notFound` until a book
-     is chosen again. Owner: account (unassigned in the contract).
+     named a book outside the new class. Fixed in the second round (below).
    - `scopeFor` used the saved class even when the book does not cover it
      (`scope.dart:67`); fixed in this branch (falls back to the book's own class).
 
@@ -54,7 +53,7 @@ Line numbers are from `2aa1e12` (before this branch).
   G's `addToLibraryProvider` (download from NCTB + SHA-256 + `POST /v1/library`), refreshes the
   shelves, finds the held revision in any edition (`findHeldBookProvider`) and makes it the
   current book, then returns (to Learn, or to the AI Teacher when opened from there). Class 10
-  maps to the combined books filed under Class 9 (`shelfGrade`, marked `ponytail:`), with a note.
+  shows the combined 9–10 books, with a note (see round 2).
   Rights are unchanged: only books the server lists as held can be selected.
 - Router/routes: `/teacher/books` opens the same chooser from the AI Teacher ("Change book" in
   the teacher toolbar); choosing pops back to the teacher.
@@ -112,3 +111,24 @@ no issues. Goldens not run (contract). `aurora_teacher_test.dart:68` now reads `
 Run through the lock from `apps/mobile`:
 `heavy.sh 900 flutter test test/features/flagship_a_test.dart` and
 `heavy.sh 600 flutter analyze lib test/features/flagship_a_test.dart`.
+
+## Round 2 (owner's conditional pass)
+
+1. Guided setup: when the class or version changes without a book being chosen, the saved
+   selection keeps only class, version, subject and edition; `bookId`/`revisionId` are cleared.
+   The catalogue then looks the same subject up in the new class (or asks the learner to
+   choose). A selection can no longer name a book outside its class and version.
+2. Class 10 stays Class 10. The saved selection, the chooser chips and the official listing all
+   use 10. `catalogueGrade` in `core/content/content_repository.dart` (G's file, one helper +
+   two call sites in `booksFor`/`subjects`) maps 10 to the shelf the catalogue files the 9–10
+   books under. The round-1 chooser-only alias (`shelfGrade`) is gone.
+   - Server note: B's 8d36e1d matches Class 10 only in reference resolution
+     (`reference.py`). `/v1/catalog/books` (`reader.py:275`) and `validate_scope`
+     (`reader.py:89`) still compare `grade-{grade}` with the stored `grade-9`. So the catalogue
+     query goes out as 9, and the tutor/practice `Scope.grade` is the book's own class (9;
+     `scopeFor` already does this). Sending 10 there would get a 404 until B also applies
+     `grade_of` in those two places; then the alias can be deleted.
+   - Tests (round 2): `flagship_a_test.dart` now 10 tests (adds "Class 10 reads the combined 9–10
+     books and keeps Class 10" and "guided setup drops a book that is not in the new class"; the
+     chooser test now expects Class 10 kept). With aurora_v3_u02e_auth_profile,
+     catalogue_overlay_lifecycle and core/content: 36/36 pass; `flutter analyze lib` clean.

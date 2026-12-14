@@ -61,10 +61,6 @@ final findHeldBookProvider =
       };
     });
 
-/// The catalogue files the combined Class 9–10 books under Class 9.
-// ponytail: client-side alias; drop it once the catalogue lists those books for Class 10 too.
-int shelfGrade(int grade) => grade == 10 ? 9 : grade;
-
 /// My Library & Bookshelf: select a learner-visible textbook by class, language, academic
 /// year, and subject, browse as list or cover grid, inspect offline copies, and open
 /// private on-device personal PDFs. Any class and version can be browsed, whatever the
@@ -140,7 +136,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
         ..invalidate(officialBooksForProvider);
       final held = await ref.read(findHeldBookProvider)(
         book.bookId,
-        shelfGrade(grade),
+        grade,
         medium,
       );
       if (!mounted) return;
@@ -150,7 +146,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
           .read(catalogueSelectionProvider.notifier)
           .choose(
             CatalogueSelection(
-              grade: shelfGrade(grade),
+              grade: grade,
               medium: medium,
               subjectId: held.book.subjectId,
               editionId: held.edition,
@@ -196,7 +192,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
         : editionItems.firstOrNull?.id;
     final filter = grade == null || medium == null || edition == null
         ? null
-        : (grade: shelfGrade(grade), medium: medium, edition: edition);
+        : (grade: grade, medium: medium, edition: edition);
     final usesApi = ref.watch(usesApiProvider);
 
     final offlineEntries =
