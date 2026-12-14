@@ -607,6 +607,13 @@ def _vision(revision, page, ref: Ref, typed) -> tuple | None:
     return (revision, page, ref.question, ref.subquestion)
 
 
+def plausible(text: str) -> bool:
+    """Long enough to be an exercise item (6+ non-space characters) and maths-shaped (a digit
+    or variable, or an operator)."""
+    t = "".join((text or "").split())
+    return len(t) >= 6 and bool(re.search(r"[0-9০-৯a-zA-Z]|[+\-−×÷*/^=<>²³]", t))
+
+
 async def with_vision(routed: Routed, language: str, mode: str) -> Routed:
     """The page image read by local models, when configured. Always provisional: two reads
     agreeing is not proof, so the working is shown only when the reads agree and every check
@@ -622,12 +629,15 @@ async def with_vision(routed: Routed, language: str, mode: str) -> Routed:
         return routed
     checks = [*vision_checks(result.problem_text, result.expression),
               {"name": "reads_agree", "passed": result.status == "agreed"},
-              {"name": "labels_match", "passed": any(r.labels_match for r in result.reads)}]  # fmt: skip
+              {"name": "labels_match", "passed": any(r.labels_match for r in result.reads)},
+              {"name": "plausible", "passed": plausible(result.problem_text)}]  # fmt: skip
     item = item_name(Ref(question=question, subquestion=sub), language)
     label = page.printed_page_label or ""
     figure = not next(c["passed"] for c in checks if c["name"] == "no_figure_needed")
     base = routed.answer
-    if result.expression is None or figure:
+    # Too short, not maths-shaped, or not the requested item: not a reading worth confirming.
+    unusable = not all(c["passed"] for c in checks if c["name"] in ("labels_match", "plausible"))
+    if result.expression is None or figure or unusable:
         key = "image_figure" if figure else None
         answer = base.model_copy(update={"math": None, "answer_status": "needs_clarification",
                                           **({"text": say(key, language, item=item, page=label)} if key else {})})  # fmt: skip
