@@ -4088,17 +4088,17 @@ abstract class AppLocalizations {
   /// **'Choose a page in the book'**
   String get clarifyPickPage;
 
-  /// No description provided for @chooseAddFromNctb.
+  /// No description provided for @officialChooseAddFromNctb.
   ///
   /// In en, this message translates to:
   /// **'Add from NCTB 2026'**
-  String get chooseAddFromNctb;
+  String get officialChooseAddFromNctb;
 
-  /// No description provided for @chooseAdding.
+  /// No description provided for @officialChooseAdding.
   ///
   /// In en, this message translates to:
   /// **'Downloading from NCTB and checking the file…'**
-  String get chooseAdding;
+  String get officialChooseAdding;
 
   /// No description provided for @chooseCombinedClasses.
   ///
@@ -4345,6 +4345,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Numerator of {fraction}'**
   String visualNumerator(String fraction);
+
+  /// No description provided for @transcriptionProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the page image — please check'**
+  String get transcriptionProvisional;
+
+  /// No description provided for @transcriptionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem confirmed'**
+  String get transcriptionConfirmed;
+
+  /// No description provided for @transcriptionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read this problem from the page. Type it below and I\'ll solve it.'**
+  String get transcriptionFailed;
+
+  /// No description provided for @transcriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get transcriptionField;
+
+  /// No description provided for @transcriptionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get transcriptionConfirm;
+
+  /// No description provided for @transcriptionEditSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit and solve'**
+  String get transcriptionEditSolve;
+
+  /// No description provided for @transcriptionSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve'**
+  String get transcriptionSolve;
+
+  /// No description provided for @transcriptionOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page'**
+  String get transcriptionOpenPage;
+
+  /// No description provided for @practiseSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise similar'**
+  String get practiseSimilar;
 }
 
 class _AppLocalizationsDelegate

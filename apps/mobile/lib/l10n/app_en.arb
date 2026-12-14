@@ -1220,8 +1220,8 @@
     }
   },
   "clarifyPickPage": "Choose a page in the book",
-  "chooseAddFromNctb": "Add from NCTB 2026",
-  "chooseAdding": "Downloading from NCTB and checking the file…",
+  "officialChooseAddFromNctb": "Add from NCTB 2026",
+  "officialChooseAdding": "Downloading from NCTB and checking the file…",
   "chooseCombinedClasses": "Classes 9 and 10 use the same books.",
   "visualPlay": "Play",
   "visualPause": "Pause",
@@ -1446,5 +1446,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "transcriptionProvisional": "Read from the page image — please check",
+  "transcriptionConfirmed": "Problem confirmed",
+  "transcriptionFailed": "I couldn't read this problem from the page. Type it below and I'll solve it.",
+  "transcriptionField": "Problem",
+  "transcriptionConfirm": "Confirm",
+  "transcriptionEditSolve": "Edit and solve",
+  "transcriptionSolve": "Solve",
+  "transcriptionOpenPage": "Open the page",
+  "practiseSimilar": "Practise similar"
 }

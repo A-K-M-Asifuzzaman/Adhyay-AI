@@ -33,7 +33,13 @@ class NetworkStatus extends Notifier<bool> {
     // Offline progress goes out first; the server stores each event id once, so a
     // flush racing another one cannot duplicate anything.
     unawaited(ref.read(readingRecorderProvider).flush());
-    unawaited(refreshAccessWith(ref.read));
+    // Discarded meanwhile (sign-out, another account, the container closed): the refresh
+    // belongs to nobody any more and stops at its next read.
+    unawaited(
+      refreshAccessWith(
+        ref.read,
+      ).catchError((Object _) {}, test: (_) => !ref.mounted),
+    );
   }
 
   /// A request got no response at all.

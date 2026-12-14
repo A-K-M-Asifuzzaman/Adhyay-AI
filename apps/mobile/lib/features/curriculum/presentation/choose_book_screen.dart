@@ -652,7 +652,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
           key: const ValueKey('choose-official-shelf'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SectionHeader(l10n.chooseAddFromNctb),
+            SectionHeader(l10n.officialChooseAddFromNctb),
             if (grade >= 9)
               Padding(
                 padding: const EdgeInsets.only(top: AuroraSpace.xxs),
@@ -695,7 +695,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
                             const SizedBox(height: AuroraSpace.xxs),
                             if (_adding == b.bookId)
                               Text(
-                                l10n.chooseAdding,
+                                l10n.officialChooseAdding,
                                 style: v3.typography.caption.copyWith(
                                   color: v3.textSecondary,
                                 ),

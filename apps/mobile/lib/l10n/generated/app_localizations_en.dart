@@ -2261,10 +2261,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clarifyPickPage => 'Choose a page in the book';
 
   @override
-  String get chooseAddFromNctb => 'Add from NCTB 2026';
+  String get officialChooseAddFromNctb => 'Add from NCTB 2026';
 
   @override
-  String get chooseAdding => 'Downloading from NCTB and checking the file…';
+  String get officialChooseAdding =>
+      'Downloading from NCTB and checking the file…';
 
   @override
   String get chooseCombinedClasses => 'Classes 9 and 10 use the same books.';
@@ -2430,4 +2431,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String visualNumerator(String fraction) {
     return 'Numerator of $fraction';
   }
+
+  @override
+  String get transcriptionProvisional =>
+      'Read from the page image — please check';
+
+  @override
+  String get transcriptionConfirmed => 'Problem confirmed';
+
+  @override
+  String get transcriptionFailed =>
+      'I couldn\'t read this problem from the page. Type it below and I\'ll solve it.';
+
+  @override
+  String get transcriptionField => 'Problem';
+
+  @override
+  String get transcriptionConfirm => 'Confirm';
+
+  @override
+  String get transcriptionEditSolve => 'Edit and solve';
+
+  @override
+  String get transcriptionSolve => 'Solve';
+
+  @override
+  String get transcriptionOpenPage => 'Open the page';
+
+  @override
+  String get practiseSimilar => 'Practise similar';
 }

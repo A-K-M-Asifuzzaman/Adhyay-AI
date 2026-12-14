@@ -240,3 +240,142 @@ class ClarificationCard extends StatelessWidget {
     );
   }
 }
+
+/// A maths problem read from a scanned page. Provisional: the learner checks the reading
+/// against the page, then confirms it or corrects it and solves. Failed: the learner types the
+/// problem. Either way [onSolve] sends the text as a follow-up of the same turn.
+class TranscriptionCard extends StatefulWidget {
+  const TranscriptionCard({
+    super.key,
+    required this.transcription,
+    required this.onSolve,
+    this.onOpenPage,
+  });
+
+  final AnswerTranscription transcription;
+  final ValueChanged<String>? onSolve;
+  final VoidCallback? onOpenPage;
+
+  @override
+  State<TranscriptionCard> createState() => _TranscriptionCardState();
+}
+
+class _TranscriptionCardState extends State<TranscriptionCard> {
+  late final _field = TextEditingController(
+    text: widget.transcription.failed ? '' : widget.transcription.editable,
+  );
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final t = widget.transcription;
+    final onSolve = widget.onSolve;
+    final text = _field.text.trim();
+    final edited = text != t.editable.trim();
+    final pageLabel = t.printedPage == null
+        ? null
+        : l10n.clarifyPage(localDigits(context, t.printedPage!));
+    return AuroraLearningCard(
+      key: const ValueKey('transcription-card'),
+      variant: AuroraCardVariant.tinted,
+      tone: v3.warning,
+      padding: const EdgeInsets.all(AuroraSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (t.failed)
+            Text(
+              l10n.transcriptionFailed,
+              style: v3.typography.body.copyWith(color: v3.textPrimary),
+            )
+          else ...[
+            AuroraBadge(
+              label: l10n.transcriptionProvisional,
+              icon: Icons.document_scanner_outlined,
+              tone: v3.warning,
+            ),
+            if (t.checks.isNotEmpty) ...[
+              const SizedBox(height: AuroraSpace.xs),
+              Wrap(
+                spacing: AuroraSpace.xs,
+                runSpacing: AuroraSpace.xxs,
+                children: [
+                  for (final c in t.checks)
+                    AuroraBadge(
+                      label: c.name,
+                      icon: c.passed
+                          ? Icons.check_rounded
+                          : Icons.close_rounded,
+                      tone: c.passed ? v3.correct : v3.mistake,
+                    ),
+                ],
+              ),
+            ],
+          ],
+          if (widget.onOpenPage != null)
+            TextButton.icon(
+              key: const ValueKey('transcription-open-page'),
+              onPressed: widget.onOpenPage,
+              style: TextButton.styleFrom(
+                foregroundColor: v3.actionText,
+                minimumSize: const Size(
+                  AuroraV3Theme.minTouchTarget,
+                  AuroraV3Theme.minTouchTarget,
+                ),
+              ),
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: Text(pageLabel ?? l10n.transcriptionOpenPage),
+            ),
+          const SizedBox(height: AuroraSpace.xs),
+          TextField(
+            key: const ValueKey('transcription-field'),
+            controller: _field,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(labelText: l10n.transcriptionField),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AuroraSpace.sm),
+          Wrap(
+            spacing: AuroraSpace.xs,
+            runSpacing: AuroraSpace.xs,
+            children: [
+              if (t.failed)
+                FilledButton(
+                  key: const ValueKey('transcription-solve'),
+                  onPressed: onSolve != null && text.isNotEmpty
+                      ? () => onSolve(text)
+                      : null,
+                  child: Text(l10n.transcriptionSolve),
+                )
+              else ...[
+                // Confirm sends the reading exactly as shown on the page.
+                FilledButton(
+                  key: const ValueKey('transcription-confirm'),
+                  onPressed: onSolve != null && !edited && text.isNotEmpty
+                      ? () => onSolve(text)
+                      : null,
+                  child: Text(l10n.transcriptionConfirm),
+                ),
+                OutlinedButton(
+                  key: const ValueKey('transcription-edit-solve'),
+                  onPressed: onSolve != null && edited && text.isNotEmpty
+                      ? () => onSolve(text)
+                      : null,
+                  child: Text(l10n.transcriptionEditSolve),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

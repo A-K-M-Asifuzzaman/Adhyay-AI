@@ -2248,10 +2248,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get clarifyPickPage => 'বইয়ের একটি পৃষ্ঠা বেছে নাও';
 
   @override
-  String get chooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
+  String get officialChooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
 
   @override
-  String get chooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
+  String get officialChooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
 
   @override
   String get chooseCombinedClasses => 'নবম ও দশম শ্রেণির বই একই।';
@@ -2417,4 +2417,32 @@ class AppLocalizationsBn extends AppLocalizations {
   String visualNumerator(String fraction) {
     return '$fraction-এর লব';
   }
+
+  @override
+  String get transcriptionProvisional => 'পৃষ্ঠার ছবি থেকে পড়া — মিলিয়ে দেখো';
+
+  @override
+  String get transcriptionConfirmed => 'সমস্যাটি নিশ্চিত করা হয়েছে';
+
+  @override
+  String get transcriptionFailed =>
+      'পৃষ্ঠা থেকে সমস্যাটি পড়া যায়নি। নিচে লিখে দাও, আমি সমাধান করব।';
+
+  @override
+  String get transcriptionField => 'সমস্যা';
+
+  @override
+  String get transcriptionConfirm => 'নিশ্চিত করো';
+
+  @override
+  String get transcriptionEditSolve => 'সংশোধন করে সমাধান করো';
+
+  @override
+  String get transcriptionSolve => 'সমাধান করো';
+
+  @override
+  String get transcriptionOpenPage => 'পৃষ্ঠাটি খোলো';
+
+  @override
+  String get practiseSimilar => 'এরকম আরও অনুশীলন করো';
 }
