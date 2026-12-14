@@ -572,3 +572,50 @@ def test_an_implausible_reading_fails_instead_of_asking_to_confirm(monkeypatch, 
     assert (t.status, t.math_expression, a.math) == ("failed", None, None)
     assert a.reference.page_id == "flb-p1" and a.answer_status == "needs_clarification"
     verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)
+
+
+class _BrokenTeacher:
+    """A local model that fails: the deterministic maths must still be answered."""
+
+    async def explain_math(self, *args):
+        raise RuntimeError("model unavailable")
+
+    async def generate(self, *args):
+        raise AssertionError("maths is never sent to the tutor")
+
+
+@pytest.mark.parametrize("question", ["Factorise: x^2 + 5x + 6", "উৎপাদকে বিশ্লেষণ করো: x² + 5x + 6"])
+def test_factorising_survives_a_failing_local_model_and_replays(question):
+    from services.api.grounding import DemoRetriever
+    from services.api.tutor import answer_turn
+
+    records = book()
+    scope = scope_for(records[0].revision, None)
+    a, _, _ = asyncio.run(
+        answer_turn(DemoRetriever(), _BrokenTeacher(), question, "en", records, (), scope)
+    )
+    assert a.math.concept == "factorisation" and a.math.check.passed and a.explanation is None
+    verify_answer(a, records, scope)  # the stored problem re-derives the same work
+
+
+def test_a_follow_up_on_a_maths_answer_re_explains_the_same_work():
+    from services.api.grounding import DemoRetriever
+    from services.api.tutor import answer_turn
+
+    records = book()
+    scope = scope_for(records[0].revision, None)
+    first, _, _ = asyncio.run(
+        answer_turn(
+            DemoRetriever(),
+            _BrokenTeacher(),
+            "Solve for x: 5x - 8 = 3x + 6",
+            "en",
+            records,
+            (),
+            scope,
+        )
+    )
+    again, _, _ = asyncio.run(answer_turn(DemoRetriever(), _BrokenTeacher(), "Explain step 2 more simply.",
+                                          "en", records, (), scope, prior_answer=first))  # fmt: skip
+    assert again.math.final_answer == first.math.final_answer and again.study.mode == "step_by_step"
+    verify_answer(again, records, scope)
