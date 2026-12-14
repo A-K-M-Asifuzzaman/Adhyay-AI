@@ -407,7 +407,7 @@ def chapter_blocks(db, revision_id: str, chapter_id: str) -> list[Block]:
     ]
 
 
-def question_row(uid: str, revision_id: str, chapter_id: str, item: Item):
+def question_row(uid: str, revision_id: str, chapter_id: str, item: Item, basis: str):
     from services.api.practice import QuestionRow
 
     c, mcq = item.candidate, item.kind == "mcq"
@@ -432,7 +432,7 @@ def question_row(uid: str, revision_id: str, chapter_id: str, item: Item):
         owner_uid=uid,
         provenance={
             "generator": GENERATOR,
-            "basis": "learner_copy",
+            "basis": basis,
             "revision_id": revision_id,
             "page_id": c.block.page_id,
             "printed_page": c.block.page_label,
@@ -454,7 +454,7 @@ def checked(items: list[Item], entails) -> list[Item]:
     return items if entails is None else nli_check(items, entails)
 
 
-def ensure(db, r, chapter_ids: list[str], uid: str, entails=None) -> None:
+def ensure(db, r, chapter_ids: list[str], uid: str, entails=None, basis="learner_copy") -> None:
     """Stores, for this learner, the verified items of each chapter that has none of this
     generator version yet. The items are deterministic, so nothing is lost by not repeating. With `entails` (the local NLI
     model) items also pass `nli_check`."""
@@ -475,7 +475,7 @@ def ensure(db, r, chapter_ids: list[str], uid: str, entails=None) -> None:
     # ponytail: a chapter whose every item was rejected is regenerated on each request; store a
     # per-learner "generated" marker if such chapters turn out to be slow.
     rows = [
-        question_row(uid, r.id, chapter_id, item)
+        question_row(uid, r.id, chapter_id, item, basis)
         for chapter_id in chapter_ids
         if chapter_id not in done
         for item in checked(generate(chapter_blocks(db, r.id, chapter_id)).items, entails)

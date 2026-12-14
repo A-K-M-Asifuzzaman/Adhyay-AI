@@ -21,6 +21,9 @@ class Settings(BaseModel):
     # sessions) without demo mode. Every route still requires a verified identity and stays
     # default-deny on content rights; the AI Teacher answers only if a provider is configured.
     learning_routes: bool = False
+    # Flagship E: practice generated from a learner's own copy of an official book. Off until
+    # the owner confirms the rights boundary (docs/v2/flagship/E-NOTES.md); off = 404, as before.
+    generated_practice: bool = False
     auth_mode: Literal["disabled", "firebase", "firebase_emulator"] = "disabled"
     firebase_project_id: str | None = None
     auth_emulator_host: str | None = None
