@@ -1,5 +1,5 @@
 book_id,grade,versions,subject_family,title,catalogued,imported,readable,indexed,probes,probe_gold_cited,probe_answer_verified,retrieval_verified,answer_verified,exercise_subquestions_parsed,exercise_located,exercise_solved_cited,exercise_solved_provisional,practice_candidates_generated,practice_candidate_items,practice_learner_available,practice_learner_items
-nctb-2026-00PDZJDuOCv9ttL,6,bangla+english,language,English For Today,True,True,True,True,0,0,0,False,False,,,,,True,16,False,0
+nctb-2026-00PDZJDuOCv9ttL,6,bangla+english,language,English For Today,True,True,True,True,3,2,2,True,True,,,,,True,16,False,0
 nctb-2026-0bOss47EGDKxsPp,8,bangla,science,বিজ্ঞান,True,True,True,True,3,1,1,False,False,,,,,True,142,False,0
 nctb-2026-0v8bCt3jzChsHjp,9-10,bangla+english,arabic,আরবি,True,True,False,False,0,0,0,False,False,,,,,True,1,False,0
 nctb-2026-1IRiTMSIe5NfWHt,9-10,bangla,humanities,অর্থনীতি,True,True,True,True,3,2,2,True,True,,,,,True,88,False,0
@@ -31,9 +31,9 @@ nctb-2026-AVA2KOxQhhuspiR,8,bangla,humanities,হিন্দুধর্ম শ
 nctb-2026-AsEhiVkv4WoDdZO,7,bangla,language,বাংলাদেশ ও বিশ্বপরিচয়,True,True,True,True,3,2,2,True,True,,,,,True,17,False,0
 nctb-2026-BbG1MTVu3u4ZHa8,9-10,bangla,humanities,ক্যারিয়ার শিক্ষা,True,True,True,True,3,3,3,True,True,,,,,True,38,False,0
 nctb-2026-CU1Qb8KtLq2B2nd,9-10,bangla+english,pali,পালি,True,True,True,True,3,2,2,True,True,,,,,True,20,False,0
-nctb-2026-CobRtJNoc1ISrGv,9-10,bangla+english,language,English For Today,True,True,True,True,0,0,0,False,False,,,,,True,57,False,0
+nctb-2026-CobRtJNoc1ISrGv,9-10,bangla+english,language,English For Today,True,True,True,True,3,3,3,True,True,,,,,True,57,False,0
 nctb-2026-D7kSGIbZ1QE5JC2,6,english,humanities,Home Science,True,True,True,True,3,3,3,True,True,,,,,True,41,False,0
-nctb-2026-D8FEJJlaJYtzSr8,8,bangla+english,language,English Grammar and Composition,True,True,True,True,0,0,0,False,False,,,,,True,85,False,0
+nctb-2026-D8FEJJlaJYtzSr8,8,bangla+english,language,English Grammar and Composition,True,True,True,True,3,3,3,True,True,,,,,True,85,False,0
 nctb-2026-DJ6TEuMohVdTuht,9-10,bangla+english,language,বাংলা সহপাঠ,True,True,True,True,3,1,1,False,False,,,,,True,10,False,0
 nctb-2026-FHPs9uqDhcvbh9I,7,bangla,humanities,কর্ম ও জীবনমুখী শিক্ষা,True,True,True,True,3,2,2,True,True,,,,,True,1,False,0
 nctb-2026-FcUr2ntqyo3Qne2,6,english,humanities,Work and Life Oriented Education,True,True,True,True,3,3,3,True,True,,,,,True,8,False,0
@@ -116,9 +116,9 @@ nctb-2026-ezzWktuokjxTEeO,6,english,humanities,Bangladesh And Global Studies,Tru
 nctb-2026-f8CmqYoBCAHhm74,9-10,english,accounting_finance,Finance and Banking,True,True,True,True,3,3,3,True,True,,,,,True,64,False,0
 nctb-2026-fnhJCoaOlEaFGIp,8,english,humanities,Physical Education and Health,True,True,True,True,3,2,2,True,True,,,,,True,57,False,0
 nctb-2026-g6yDII9IsdEMS1U,7,bangla,humanities,চারু ও কারুকলা,True,True,True,True,3,3,3,True,True,,,,,True,5,False,0
-nctb-2026-gL2i3wNhvieyZbQ,7,bangla+english,language,English For Today,True,True,True,True,0,0,0,False,False,,,,,True,10,False,0
+nctb-2026-gL2i3wNhvieyZbQ,7,bangla+english,language,English For Today,True,True,True,True,3,3,3,True,True,,,,,True,10,False,0
 nctb-2026-gWYNRcWAIFWvBx1,6,english,humanities,Buddhist Religion Studies,True,True,True,True,3,3,3,True,True,,,,,True,48,False,0
-nctb-2026-gnSVZ8LoHftPSdo,8,bangla+english,language,English For Today,True,True,True,True,0,0,0,False,False,,,,,True,23,False,0
+nctb-2026-gnSVZ8LoHftPSdo,8,bangla+english,language,English For Today,True,True,True,True,3,3,3,True,True,,,,,True,23,False,0
 nctb-2026-gzLkPFL6OiqlIsl,7,bangla,humanities,খ্রীষ্টধর্ম শিক্ষা,True,True,True,True,3,2,2,True,True,,,,,True,15,False,0
 nctb-2026-h4caIbfzbyxWmNc,8,bangla,mathematics,গণিত,True,True,True,True,3,2,2,True,True,44,True,False,True,True,6,False,0
 nctb-2026-hDyguWiCdqUZhXc,8,bangla,humanities,গার্হস্থ্যবিজ্ঞান,True,True,True,True,3,1,1,False,False,,,,,True,9,False,0
@@ -133,13 +133,13 @@ nctb-2026-ksKueOpbywI60sR,9-10,english,humanities,Arts and Crafts,True,True,True
 nctb-2026-lCmgQketjBzgGWD,6,bangla,language,বাংলাদেশ ও বিশ্বপরিচয়,True,True,True,True,3,3,3,True,True,,,,,True,4,False,0
 nctb-2026-lE6UwoDIUQ5tx5f,7,english,humanities,Agriculture Studies,True,True,True,True,3,3,3,True,True,,,,,True,55,False,0
 nctb-2026-laWSuTFzbLZnTEy,8,bangla+english,arabic,সহজ আরবি পাঠ,True,True,False,False,0,0,0,False,False,,,,,False,0,False,0
-nctb-2026-li2wmtWuUyc0qRP,7,bangla+english,language,English Grammar and Composition,True,True,True,True,0,0,0,False,False,,,,,True,75,False,0
+nctb-2026-li2wmtWuUyc0qRP,7,bangla+english,language,English Grammar and Composition,True,True,True,True,3,3,3,True,True,,,,,True,75,False,0
 nctb-2026-lsz7WPFLAZv7gmo,8,bangla+english,language,আনন্দপাঠ,True,True,True,True,3,3,3,True,True,,,,,True,2,False,0
 nctb-2026-nbmH1AFmBBux7Wg,9-10,english,humanities,Christian Religion Studies,True,True,True,True,3,2,2,True,True,,,,,True,49,False,0
 nctb-2026-o5DpxuZF9Pt1qjU,9-10,english,biology,Biology,True,True,True,True,3,3,3,True,True,,,,,True,353,False,0
 nctb-2026-oMoHb1etKy5MuwX,7,bangla,mathematics,গণিত,True,True,True,True,3,2,2,True,True,23,True,False,True,True,21,False,0
 nctb-2026-ojRXlXHmXP5JifY,6,english,science,Science,True,True,True,True,3,2,2,True,True,,,,,True,137,False,0
-nctb-2026-oqujd6cAV44N5xM,6,bangla+english,language,English Grammar and Composition,True,True,True,True,0,0,0,False,False,,,,,True,39,False,0
+nctb-2026-oqujd6cAV44N5xM,6,bangla+english,language,English Grammar and Composition,True,True,True,True,3,3,3,True,True,,,,,True,39,False,0
 nctb-2026-pU1i5pWcuC3Vig9,7,english,science,Science,True,True,True,True,3,3,3,True,True,,,,,True,158,False,0
 nctb-2026-qPNzZeHVVv5eYIE,7,bangla,humanities,কৃষিশিক্ষা,True,True,True,True,3,1,1,False,False,,,,,True,26,False,0
 nctb-2026-qpkeRKH4Mw8Muz0,6,english,humanities,Christian Religion Studies,True,True,True,True,2,2,2,True,True,,,,,True,22,False,0

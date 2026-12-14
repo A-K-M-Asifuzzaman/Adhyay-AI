@@ -97,6 +97,14 @@ def parse_class_page(page: str, grade: str, url: str) -> list[dict]:
     return out
 
 
+def medium_of(f: dict) -> str:
+    """The language of a file's text. A file listed only under English is English. A file
+    listed under both versions is Bangla text unless its title is in Latin script: English For
+    Today and English Grammar and Composition are one English-language file for both."""
+    english = f["versions"] == ["english"] or not re.search(r"[\u0980-\u09ff]", f["title"])
+    return "english" if english else "bangla"
+
+
 def manifest(data: Path) -> None:
     entries, retrieved = [], now()
     for grade, path in CLASS_PAGES.items():
@@ -108,7 +116,7 @@ def manifest(data: Path) -> None:
         f = files.setdefault(e["token"], {**e, "versions": []})
         f["versions"].append(e["version"])
     for f in files.values():
-        # A file listed under both versions is Bangla-medium text.
+        # A file listed under both versions is OCRed for both scripts.
         f["ocr_lang"] = LANGS["english" if f["versions"] == ["english"] else "bangla"]
         del f["version"]
     doc = {

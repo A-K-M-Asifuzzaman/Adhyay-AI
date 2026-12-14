@@ -49,6 +49,11 @@ def layers(exercise_tsv: str, served: dict) -> list[dict]:
     probes = defaultdict(list)
     for r in json.loads((E / "book-probe.json").read_text())["items"]:
         probes[r["book_id"]].append(r)
+    # Re-probe of the 8 shared English books after their medium was corrected: replaces theirs.
+    redo = defaultdict(list)
+    for r in json.loads((E / "book-probe-medium8.json").read_text())["items"]:
+        redo[r["book_id"]].append(r)
+    probes |= redo
     ex = {}
     for line in open(exercise_tsv):
         f = line.rstrip("\n").split("\t")

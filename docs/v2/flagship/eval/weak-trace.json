@@ -1,0 +1,13 @@
+{
+ "probes": 48,
+ "books": 16,
+ "stage_lost": {
+  "abstained_gold_in_top6": 17,
+  "not_in_candidates": 11,
+  "hit": 15,
+  "reranker_preferred_other_page": 4,
+  "below_rerank_depth": 1
+ },
+ "question_script_mismatch": 0,
+ "banglish": 0
+}
