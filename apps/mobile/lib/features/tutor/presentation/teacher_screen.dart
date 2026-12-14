@@ -307,6 +307,15 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
               when _withheld(answer, book) =>
             _Withheld(question: question),
           TurnAnswered(:final question, :final answer, :final attempt)
+              when (answer.transcription?.provisional ?? false) ||
+                  (answer.transcription?.failed ?? false) =>
+            _Transcribe(
+              key: ObjectKey(answer),
+              question: question,
+              transcription: answer.transcription!,
+              attempt: attempt,
+            ),
+          TurnAnswered(:final question, :final answer, :final attempt)
               when answer.needsClarification =>
             _Clarify(
               question: question,
@@ -1390,6 +1399,15 @@ class _Answer extends ConsumerWidget {
                   if (!hides && math != null) ...[
                     if (answer.claims.isNotEmpty || answer.study != null)
                       const SizedBox(height: AuroraSpace.sm),
+                    if (answer.transcription case final t?
+                        when t.status == 'confirmed') ...[
+                      AuroraBadge(
+                        label: l10n.transcriptionConfirmed,
+                        icon: Icons.task_alt_rounded,
+                        tone: v3.verifiedEvidence,
+                      ),
+                      const SizedBox(height: AuroraSpace.xs),
+                    ],
                     MathWorkCard(math: math),
                   ],
                   if (!hides && visualization != null)
@@ -1468,6 +1486,20 @@ class _Answer extends ConsumerWidget {
                 label: Text(l10n.teacherCopy),
               ),
               ListenBar(text: answer.claims.map((c) => c.text).join('\n')),
+              if (answer.actionIntent == 'practice')
+                TextButton.icon(
+                  key: const ValueKey('answer-practise-similar'),
+                  onPressed: () => context.go(Routes.practice),
+                  style: TextButton.styleFrom(
+                    foregroundColor: v3.learningProgress.foreground,
+                    minimumSize: const Size(
+                      AuroraV3Theme.minTouchTarget,
+                      AuroraV3Theme.minTouchTarget,
+                    ),
+                  ),
+                  icon: const Icon(Icons.fitness_center_rounded, size: 18),
+                  label: Text(l10n.practiseSimilar),
+                ),
             ],
           ],
         ),
@@ -1817,6 +1849,52 @@ class _Abstained extends ConsumerWidget {
               onPick: (prompt) =>
                   ref.read(teacherProvider.notifier).setDraft(prompt),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A maths problem read from a scanned page (or unreadable): confirmed or corrected by the
+/// learner, then solved as a follow-up of the same turn.
+class _Transcribe extends ConsumerWidget {
+  const _Transcribe({
+    super.key,
+    required this.question,
+    required this.transcription,
+    required this.attempt,
+  });
+
+  final String question;
+  final AnswerTranscription transcription;
+  final TutorAttempt? attempt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asked = attempt;
+    final pageId = transcription.pageId;
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _QuestionHeading(question),
+          TranscriptionCard(
+            transcription: transcription,
+            onSolve: asked?.turnId == null || asked?.sessionId == null
+                ? null
+                : (text) => ref
+                      .read(teacherProvider.notifier)
+                      .send(
+                        asked!.scope,
+                        overrideText: text,
+                        forceFollowUp: true,
+                      ),
+            onOpenPage: pageId == null
+                ? null
+                : () => context.push(Routes.teacherPage(pageId)),
+          ),
+          const SizedBox(height: AuroraSpace.md),
         ],
       ),
     );

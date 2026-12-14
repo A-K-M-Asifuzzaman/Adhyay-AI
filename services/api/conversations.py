@@ -111,7 +111,7 @@ def summary(db, s: TutorSessionRow) -> dict:
                                         else "New conversation")  # fmt: skip
     return dict(
         id=s.id, title=title, mode=s.mode, book_id=s.scope["book_id"],
-        revision_id=s.scope["revision_id"], chapter_ids=s.scope["chapter_ids"],
+        revision_id=s.scope["revision_id"], chapter_ids=s.scope.get("chapter_ids") or [],
         grade=s.scope["grade"], medium=s.scope["medium"], created_at=stamp(s.created_at),
         updated_at=stamp(s.updated_at or s.created_at), turn_count=count,
         available=scope_state(db, s) is not None,

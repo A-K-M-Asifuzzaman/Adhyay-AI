@@ -12,6 +12,7 @@ import 'package:adhyay/features/practice/data/practice_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/api_client_test.dart' show FakeAdapter;
@@ -231,6 +232,7 @@ Future<FakeAuthGateway> pumpPractice(
   PracticeServer server, {
   Size size = phone,
   double textScale = 1,
+  List<Override> overrides = const [],
 }) async {
   final auth = FakeAuthGateway(signedInAs: 'a@example.test');
   await pumpApp(
@@ -243,6 +245,7 @@ Future<FakeAuthGateway> pumpPractice(
       authGatewayProvider.overrideWithValue(auth),
       catalogueEditionProvider.overrideWithValue('demo-original-2026'),
       httpAdapterProvider.overrideWithValue(FakeAdapter(server.handle)),
+      ...overrides,
     ],
   );
   await tapNav(tester, 'Practice');

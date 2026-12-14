@@ -80,7 +80,56 @@ class AnswerMath {
   final String? checkDetail;
 }
 
+/// `transcription`: a maths problem read from a scanned page (or typed), which the learner
+/// confirms or corrects before it is solved.
+@immutable
+class AnswerTranscription {
+  const AnswerTranscription({
+    required this.status,
+    this.problemText,
+    this.mathExpression,
+    this.readMethod,
+    this.pageId,
+    this.printedPage,
+    this.checks = const [],
+  });
+
+  /// `provisional`, `confirmed` or `failed`.
+  final String status;
+  final String? problemText, mathExpression, readMethod, pageId, printedPage;
+  final List<({String name, bool passed})> checks;
+
+  bool get provisional => status == 'provisional';
+  bool get failed => status == 'failed';
+
+  /// What the learner is asked to confirm or correct.
+  String get editable => mathExpression ?? problemText ?? '';
+}
+
 extension TutorAnswerExtras on TutorAnswer {
+  AnswerTranscription? get transcription {
+    final t = extras['transcription'];
+    final status = _s(t?['status']);
+    if (t == null || status == null) return null;
+    return AnswerTranscription(
+      status: status,
+      problemText: _s(t['problem_text']),
+      mathExpression: _s(t['math_expression']),
+      readMethod: _s(t['read_method']),
+      pageId: _s(t['page_id']),
+      printedPage: _s(t['printed_page']?.toString()),
+      checks: [
+        if (t['checks'] is List)
+          for (final c in t['checks']! as List)
+            if (c is Map && _s(c['name']) != null && c['passed'] is bool)
+              (name: c['name']! as String, passed: c['passed']! as bool),
+      ],
+    );
+  }
+
+  /// `action.intent`: `practice`, `visualize` or `prerequisite`.
+  String? get actionIntent => _s(extras['action']?['intent']);
+
   bool get needsClarification => status == 'needs_clarification';
 
   AnswerVerification? get verification {

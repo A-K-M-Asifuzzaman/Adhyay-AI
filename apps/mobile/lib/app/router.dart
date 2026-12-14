@@ -177,6 +177,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                         _auroraPage(state, const PhotoQuestionScreen()),
                   ),
                   GoRoute(
+                    path: 'page/:pageId',
+                    pageBuilder: (_, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: SourcePageScreen.page(
+                        state.pathParameters['pageId']!,
+                      ),
+                    ),
+                  ),
+                  GoRoute(
                     path: 'books',
                     pageBuilder: (_, state) =>
                         _auroraPage(state, const ChooseBookScreen()),

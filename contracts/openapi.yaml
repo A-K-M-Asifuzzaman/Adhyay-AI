@@ -8968,6 +8968,36 @@
         "title": "AccuracyPoint",
         "type": "object"
       },
+      "Action": {
+        "additionalProperties": false,
+        "description": "A deterministic pointer to another feature: practice (generated elsewhere), a\nvisualization, or a prerequisite-first lesson.",
+        "properties": {
+          "intent": {
+            "enum": [
+              "practice",
+              "visualize",
+              "prerequisite"
+            ],
+            "title": "Intent",
+            "type": "string"
+          },
+          "chapter_id": {
+            "default": "",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "mode": {
+            "default": "",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "title": "Action",
+        "type": "object"
+      },
       "Analytics": {
         "additionalProperties": false,
         "description": "Computed from this learner's recorded activity only; nothing is estimated or filled in.",
@@ -9096,7 +9126,8 @@
               "grounded",
               "partial",
               "not_found",
-              "unsupported"
+              "unsupported",
+              "needs_clarification"
             ],
             "title": "Answer Status",
             "type": "string"
@@ -9136,6 +9167,108 @@
               }
             ],
             "default": null
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Verification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "math": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MathWork"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "visualization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Visualization"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Action"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "answer_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "generative_verified",
+                  "extractive",
+                  "deterministic_math",
+                  "unsupported"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Kind"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "suggested_questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 4000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Suggested Questions"
           }
         },
         "required": [
@@ -9217,7 +9350,7 @@
         "additionalProperties": false,
         "properties": {
           "scope": {
-            "$ref": "#/components/schemas/Scope"
+            "$ref": "#/components/schemas/ChapterScope"
           },
           "item_count": {
             "default": 5,
@@ -9270,6 +9403,23 @@
             ],
             "title": "Selection",
             "type": "string"
+          },
+          "generate": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mcq",
+                  "fill_blank",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Generate"
           }
         },
         "required": [
@@ -9975,6 +10125,97 @@
           "mapping_status"
         ],
         "title": "Chapter",
+        "type": "object"
+      },
+      "ChapterScope": {
+        "additionalProperties": false,
+        "description": "Practice still draws from named chapters.",
+        "properties": {
+          "revision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Id"
+          },
+          "grade": {
+            "maximum": 10,
+            "minimum": 6,
+            "title": "Grade",
+            "type": "integer"
+          },
+          "medium": {
+            "enum": [
+              "bangla",
+              "english"
+            ],
+            "title": "Medium",
+            "type": "string"
+          },
+          "track": {
+            "const": "general_secondary",
+            "title": "Track",
+            "type": "string"
+          },
+          "edition_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Edition Id",
+            "type": "string"
+          },
+          "book_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "chapter_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Chapter Ids",
+            "type": "array"
+          },
+          "page_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page Id"
+          }
+        },
+        "required": [
+          "grade",
+          "medium",
+          "track",
+          "edition_id",
+          "book_id",
+          "chapter_ids"
+        ],
+        "title": "ChapterScope",
         "type": "object"
       },
       "ChapterScore": {
@@ -12889,6 +13130,45 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Explanation": {
+        "additionalProperties": false,
+        "description": "Workstream H: a local model's explanation of the maths engine's verified steps. Every\nwritten step was checked by SymPy against the engine's answer and every other number\nagainst its work (services/api/generative_teacher.py); re-checked on every replay.",
+        "properties": {
+          "sentences": {
+            "items": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Sentences",
+            "type": "array"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "student_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Student Answer"
+          }
+        },
+        "required": [
+          "sentences",
+          "model"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
       "Feedback": {
         "additionalProperties": false,
         "properties": {
@@ -13421,16 +13701,39 @@
         "title": "MasteryItem",
         "type": "object"
       },
+      "MathCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "substitution",
+              "re-evaluation",
+              "equivalence"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "passed",
+          "detail"
+        ],
+        "title": "MathCheck",
+        "type": "object"
+      },
       "MathSolution": {
         "additionalProperties": false,
         "properties": {
           "kind": {
-            "enum": [
-              "arithmetic",
-              "linear_equation",
-              "quadratic_equation",
-              "simplify"
-            ],
             "title": "Kind",
             "type": "string"
           },
@@ -13482,6 +13785,56 @@
           "problem"
         ],
         "title": "MathSolveRequest",
+        "type": "object"
+      },
+      "MathWork": {
+        "additionalProperties": false,
+        "description": "The deterministic maths engine's worked solution. `check` confirms the final answer\nindependently; it does not prove each step.",
+        "properties": {
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "given": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Given",
+            "type": "array"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "final_answer": {
+            "title": "Final Answer",
+            "type": "string"
+          },
+          "check": {
+            "$ref": "#/components/schemas/MathCheck"
+          }
+        },
+        "required": [
+          "problem",
+          "concept",
+          "given",
+          "formula",
+          "steps",
+          "final_answer",
+          "check"
+        ],
+        "title": "MathWork",
         "type": "object"
       },
       "MistakeCards": {
@@ -14823,7 +15176,8 @@
             "enum": [
               "mock",
               "human_reviewed",
-              "ai_generated"
+              "ai_generated",
+              "auto_generated"
             ],
             "title": "Provenance Status",
             "type": "string"
@@ -15013,6 +15367,114 @@
           "evidence"
         ],
         "title": "Recommendation",
+        "type": "object"
+      },
+      "Reference": {
+        "additionalProperties": false,
+        "description": "Which page/exercise of which book the question names, as resolved from printed page\nlabels (never the PDF index).",
+        "properties": {
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "not_found",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "book_id": {
+            "default": "",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "default": "",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "chapter_id": {
+            "default": "",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "page_id": {
+            "default": "",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "printed_page": {
+            "default": "",
+            "title": "Printed Page",
+            "type": "string"
+          },
+          "pdf_page_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Page Index"
+          },
+          "exercise": {
+            "default": "",
+            "title": "Exercise",
+            "type": "string"
+          },
+          "question": {
+            "default": "",
+            "title": "Question",
+            "type": "string"
+          },
+          "subquestion": {
+            "default": "",
+            "title": "Subquestion",
+            "type": "string"
+          },
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReferenceCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Reference",
+        "type": "object"
+      },
+      "ReferenceCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "page_id": {
+            "default": "",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "printed_page": {
+            "default": "",
+            "title": "Printed Page",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "book_id": {
+            "default": "",
+            "title": "Book Id",
+            "type": "string"
+          }
+        },
+        "title": "ReferenceCandidate",
         "type": "object"
       },
       "Result": {
@@ -15250,16 +15712,24 @@
             "type": "string"
           },
           "chapter_ids": {
-            "items": {
-              "maxLength": 128,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]+$",
-              "type": "string"
-            },
-            "maxItems": 3,
-            "minItems": 1,
-            "title": "Chapter Ids",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]+$",
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chapter Ids"
           },
           "page_id": {
             "anyOf": [
@@ -15282,8 +15752,7 @@
           "medium",
           "track",
           "edition_id",
-          "book_id",
-          "chapter_ids"
+          "book_id"
         ],
         "title": "Scope",
         "type": "object"
@@ -16635,7 +17104,8 @@
           "provider": {
             "enum": [
               "deterministic_demo",
-              "openai"
+              "openai",
+              "local"
             ],
             "title": "Provider",
             "type": "string"
@@ -16687,6 +17157,62 @@
           "provider"
         ],
         "title": "Usage",
+        "type": "object"
+      },
+      "Verification": {
+        "additionalProperties": false,
+        "description": "Flagship 4.2: whether the textbook source and the calculation were checked. Derived\nfrom the answer itself (services/api/reference.py: indicators); never a percentage.",
+        "properties": {
+          "source": {
+            "enum": [
+              "verified",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "calculation": {
+            "enum": [
+              "verified",
+              "failed",
+              "not_applicable",
+              "unavailable"
+            ],
+            "title": "Calculation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "calculation"
+        ],
+        "title": "Verification",
+        "type": "object"
+      },
+      "Visualization": {
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "alt_text": {
+            "title": "Alt Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "params",
+          "alt_text"
+        ],
+        "title": "Visualization",
         "type": "object"
       }
     }

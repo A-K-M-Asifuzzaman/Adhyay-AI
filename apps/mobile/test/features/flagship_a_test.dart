@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:adhyay/app/theme/theme.dart';
+import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/core/content/models.dart';
@@ -12,6 +13,7 @@ import 'package:adhyay/core/content/offline_library.dart';
 import 'package:adhyay/core/content/official_books.dart';
 import 'package:adhyay/core/content/scope.dart';
 import 'package:adhyay/core/settings/settings.dart';
+import 'package:adhyay/features/account/presentation/onboarding_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/choose_book_screen.dart';
 import 'package:adhyay/features/curriculum/presentation/personal_pdf.dart';
 import 'package:adhyay/features/tutor/data/answer_extras.dart';
@@ -24,7 +26,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/backend_contract_test.dart' show Backend, book, chapter;
+import '../core/backend_contract_test.dart'
+    show Backend, book, chapter, dio, firstItem, json;
 import '../helpers.dart' show pumpApp;
 import 'aurora_teacher_test.dart' show ControlledTutor;
 import 'reader_journey_test.dart' show tapNav, tapVisible;
@@ -327,150 +330,228 @@ void main() {
   );
 
   group('chooser: any class and version', () {
-    testWidgets(
-      'browses past the saved class, adds a book and makes it current',
-      (tester) async {
-        tester.view
-          ..physicalSize = const Size(430 * 3, 1400 * 3)
-          ..devicePixelRatio = 3;
-        addTearDown(tester.view.reset);
-        // The learner's guided setup chose Class 7, English version.
-        SharedPreferences.setMockInitialValues({
-          'settings.locale': 'en',
-          'private.learner-1.catalogue':
-              '{"grade":7,"medium":"english","subject":"science",'
-              '"edition":"nctb-2026","book":"nctb-2026-Sci7","revision":"r-sci7"}',
-        });
-        final prefs = await SharedPreferences.getInstance();
-        final listed = <({int grade, String medium})>[];
-        final shelves = <({int grade, String medium, String edition})>[];
-        final added = <String>[];
-        final container = ProviderContainer(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            usesApiProvider.overrideWithValue(true),
-            sessionOwnerProvider.overrideWithValue('learner-1'),
-            gradesProvider.overrideWith((ref) async => const [6, 7, 8, 9, 10]),
-            editionsProvider.overrideWith(
-              (ref) async => const [(id: 'nctb-2026', year: 2026)],
-            ),
-            catalogueBooksProvider.overrideWith((ref, filter) async {
-              shelves.add(filter);
-              return const [];
-            }),
-            offlineEntriesProvider.overrideWith((ref) async => const []),
-            personalPdfsProvider.overrideWith((ref) async => const <File>[]),
-            officialBooksForProvider.overrideWith((ref, key) async {
-              listed.add(key);
-              return [
-                _official(
-                  'Math${key.grade}',
-                  'Mathematics',
-                  key.grade,
-                  'add_to_library',
-                ),
-                _official(
-                  'Hist${key.grade}',
-                  'History',
-                  key.grade,
-                  'official_link',
-                ),
-              ];
-            }),
-            addToLibraryProvider.overrideWithValue(
-              (b) async => added.add(b.bookId),
-            ),
-            findHeldBookProvider.overrideWithValue(
-              (id, grade, medium) async => (
-                book: Book(
-                  id: id,
-                  title: 'Mathematics',
-                  editionId: 'nctb-2026',
-                  editionYear: 2026,
-                  grades: [grade],
-                  provenanceStatus: 'official',
-                  rightsStatus: 'learner_copy',
-                  subjectId: 'mathematics',
-                  medium: medium,
-                  revisionId: 'r-$id',
-                ),
-                edition: 'nctb-2026',
+    testWidgets('browses past the saved class, adds a book and makes it current', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(430 * 3, 1400 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      // The learner's guided setup chose Class 7, English version.
+      SharedPreferences.setMockInitialValues({
+        'settings.locale': 'en',
+        'private.learner-1.catalogue':
+            '{"grade":7,"medium":"english","subject":"science",'
+            '"edition":"nctb-2026","book":"nctb-2026-Sci7","revision":"r-sci7"}',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final listed = <({int grade, String medium})>[];
+      final shelves = <({int grade, String medium, String edition})>[];
+      final added = <String>[];
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          usesApiProvider.overrideWithValue(true),
+          sessionOwnerProvider.overrideWithValue('learner-1'),
+          gradesProvider.overrideWith((ref) async => const [6, 7, 8, 9, 10]),
+          editionsProvider.overrideWith(
+            (ref) async => const [(id: 'nctb-2026', year: 2026)],
+          ),
+          catalogueBooksProvider.overrideWith((ref, filter) async {
+            shelves.add(filter);
+            return const [];
+          }),
+          offlineEntriesProvider.overrideWith((ref) async => const []),
+          personalPdfsProvider.overrideWith((ref) async => const <File>[]),
+          officialBooksForProvider.overrideWith((ref, key) async {
+            listed.add(key);
+            return [
+              _official(
+                'Math${key.grade}',
+                'Mathematics',
+                key.grade,
+                'add_to_library',
               ),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
-        final router = GoRouter(
-          initialLocation: '/learn/choose',
-          routes: [
-            GoRoute(
-              path: '/learn',
-              builder: (_, _) => const Text('LEARN'),
-              routes: [
-                GoRoute(
-                  path: 'choose',
-                  builder: (_, _) => const ChooseBookScreen(),
-                ),
-              ],
-            ),
-          ],
-        );
-        addTearDown(router.dispose);
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: MaterialApp.router(
-              theme: buildTheme(Brightness.light),
-              locale: const Locale('en'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              routerConfig: router,
+              _official(
+                'Hist${key.grade}',
+                'History',
+                key.grade,
+                'official_link',
+              ),
+            ];
+          }),
+          addToLibraryProvider.overrideWithValue(
+            (b) async => added.add(b.bookId),
+          ),
+          findHeldBookProvider.overrideWithValue(
+            (id, grade, medium) async => (
+              book: Book(
+                id: id,
+                title: 'Mathematics',
+                editionId: 'nctb-2026',
+                editionYear: 2026,
+                grades: [grade],
+                provenanceStatus: 'official',
+                rightsStatus: 'learner_copy',
+                subjectId: 'mathematics',
+                medium: medium,
+                revisionId: 'r-$id',
+              ),
+              edition: 'nctb-2026',
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ],
+      );
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: '/learn/choose',
+        routes: [
+          GoRoute(
+            path: '/learn',
+            builder: (_, _) => const Text('LEARN'),
+            routes: [
+              GoRoute(
+                path: 'choose',
+                builder: (_, _) => const ChooseBookScreen(),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: buildTheme(Brightness.light),
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        // Starts on the saved class and version.
-        expect(listed.last, (grade: 7, medium: 'english'));
-        expect(find.text('Add from NCTB 2026'), findsOneWidget);
+      // Starts on the saved class and version.
+      expect(listed.last, (grade: 7, medium: 'english'));
+      expect(find.text('Add from NCTB 2026'), findsOneWidget);
 
-        // Another class and version: listed whatever the saved class is.
-        await tester.tap(find.text('Class 8'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Bangla'));
-        await tester.pumpAndSettle();
-        expect(listed.last, (grade: 8, medium: 'bangla'));
-        expect(shelves.last, (
-          grade: 8,
-          medium: 'bangla',
-          edition: 'nctb-2026',
-        ));
+      // Another class and version: listed whatever the saved class is.
+      await tester.tap(find.text('Class 8'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bangla'));
+      await tester.pumpAndSettle();
+      expect(listed.last, (grade: 8, medium: 'bangla'));
+      expect(shelves.last, (grade: 8, medium: 'bangla', edition: 'nctb-2026'));
 
-        // Class 10 books are the combined 9–10 books, filed under Class 9.
-        await tester.tap(find.text('Class 10'));
-        await tester.pumpAndSettle();
-        expect(listed.last, (grade: 10, medium: 'bangla'));
-        expect(shelves.last.grade, 9);
-        expect(
-          find.text('Classes 9 and 10 use the same books.'),
-          findsOneWidget,
-        );
-        expect(find.byTooltip('Open on nctb.gov.bd'), findsOneWidget);
+      // Class 10 stays the learner's class; the repository maps it to the 9–10 books.
+      await tester.tap(find.text('Class 10'));
+      await tester.pumpAndSettle();
+      expect(listed.last, (grade: 10, medium: 'bangla'));
+      expect(shelves.last.grade, 10);
+      expect(find.text('Classes 9 and 10 use the same books.'), findsOneWidget);
+      expect(find.byTooltip('Open on nctb.gov.bd'), findsOneWidget);
 
-        // Adding makes the book current and returns.
-        await tester.tap(
-          find.byKey(const ValueKey('choose-add-nctb-2026-Math10')),
-        );
-        await tester.pumpAndSettle();
-        expect(added, ['nctb-2026-Math10']);
-        final chosen = container.read(catalogueSelectionProvider)!;
-        expect(
-          (chosen.grade, chosen.medium, chosen.bookId, chosen.revisionId),
-          (9, 'bangla', 'nctb-2026-Math10', 'r-nctb-2026-Math10'),
-        );
-        expect(chosen.editionId, 'nctb-2026');
-        expect(find.text('LEARN'), findsOneWidget);
-      },
+      // Adding makes the book current and returns.
+      await tester.tap(
+        find.byKey(const ValueKey('choose-add-nctb-2026-Math10')),
+      );
+      await tester.pumpAndSettle();
+      expect(added, ['nctb-2026-Math10']);
+      final chosen = container.read(catalogueSelectionProvider)!;
+      expect(
+        (chosen.grade, chosen.medium, chosen.bookId, chosen.revisionId),
+        (10, 'bangla', 'nctb-2026-Math10', 'r-nctb-2026-Math10'),
+      );
+      expect(chosen.editionId, 'nctb-2026');
+      expect(find.text('LEARN'), findsOneWidget);
+    });
+  });
+
+  test('Class 10 reads the combined 9–10 books and keeps Class 10', () async {
+    final asked = <Map<String, String>>[];
+    final combined = {
+      ...firstItem('books'),
+      'grades': [9],
+      'medium': 'bangla',
+    };
+    final repo = ApiContentRepository(
+      ApiClient(
+        dio((o) async {
+          asked.add(o.uri.queryParameters);
+          return json({
+            'status': 'live',
+            'request_id': 'r',
+            'contract_version': '1.0.0-draft.1',
+            'data': {
+              'items': [combined],
+              'next_cursor': null,
+            },
+          });
+        }),
+      ),
+      selection: CatalogueSelection(
+        grade: 10,
+        medium: 'bangla',
+        subjectId: combined['subject_id'] as String?,
+        editionId: combined['edition_id'] as String?,
+      ),
+      editionId: combined['edition_id']! as String,
     );
+    final active = await repo.activeBook();
+    expect(active.id, combined['id']);
+    expect(asked.single['grade'], '9');
+    // The tutor scope names the book's own class, as the server checks it.
+    expect(active.grades, [9]);
+  });
+
+  testWidgets('guided setup drops a book that is not in the new class', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'settings.locale': 'en',
+      'private.learner-1.catalogue':
+          '{"grade":7,"medium":"english","subject":"science",'
+          '"edition":"nctb-2026","book":"nctb-2026-Sci7","revision":"r-sci7"}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionOwnerProvider.overrideWithValue('learner-1'),
+        gradesProvider.overrideWith((ref) async => const [6, 7, 8, 9, 10]),
+        editionsProvider.overrideWith(
+          (ref) async => const [(id: 'nctb-2026', year: 2026)],
+        ),
+        catalogueEditionProvider.overrideWithValue('nctb-2026'),
+        catalogueBooksProvider.overrideWith((ref, f) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const StudentOnboardingScreen(initialStep: 2),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Class 10'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish setup'));
+    await tester.pumpAndSettle();
+    final saved = container.read(catalogueSelectionProvider)!;
+    expect((saved.grade, saved.medium), (10, 'english'));
+    expect((saved.bookId, saved.revisionId), (null, null));
+    expect(saved.subjectId, 'science');
+    expect(saved.editionId, 'nctb-2026');
   });
 }

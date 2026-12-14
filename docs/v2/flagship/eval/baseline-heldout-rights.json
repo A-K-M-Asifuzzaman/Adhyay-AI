@@ -1,0 +1,53 @@
+{
+ "meta": {
+  "api": "http://127.0.0.1:8303",
+  "split": "heldout",
+  "items": 1,
+  "maths_mode": "explain",
+  "started": "2026-12-14 10:06",
+  "git": "89024e2",
+  "book_scope": {},
+  "learners": 2,
+  "library_add": {}
+ },
+ "summary": {
+  "metrics": {
+   "rights": {
+    "refused": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "rights/bn": {
+    "refused": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "rights:book_not_in_library": {
+    "refused": {
+     "num": 1,
+     "den": 1
+    }
+   }
+  },
+  "mrr": {},
+  "abstention": {},
+  "latency_ms": {},
+  "skipped": []
+ },
+ "items": [
+  {
+   "id": "rights-not-held-bangla",
+   "category": "rights",
+   "sub": "book_not_in_library",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "session_http": 404,
+   "score": {
+    "refused": true
+   }
+  }
+ ]
+}

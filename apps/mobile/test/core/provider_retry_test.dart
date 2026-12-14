@@ -19,6 +19,17 @@ void main() {
           0,
           const ApiException(ApiErrorCode.network, retryable: true),
         ),
+        isNull, // unreachable: the offline banner and /health probe take over
+      );
+      expect(
+        providerRetry(
+          0,
+          const ApiException(
+            ApiErrorCode.network,
+            retryable: true,
+            statusCode: 503,
+          ),
+        ),
         const Duration(milliseconds: 200),
       );
       expect(

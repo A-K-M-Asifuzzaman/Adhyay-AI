@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../design/aurora/aurora_v3_components.dart';
-import '../../design/aurora/aurora_v3_tokens.dart';
-import '../../l10n/generated/app_localizations.dart';
-import 'network_status.dart';
+import '../design/aurora/aurora_v3_components.dart';
+import '../design/aurora/aurora_v3_tokens.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../core/network/network_status.dart';
 
 /// One quiet line while the server cannot be reached; nothing otherwise. Announced to
 /// screen readers when it appears. The parent sets the side margins.

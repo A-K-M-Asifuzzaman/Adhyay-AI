@@ -156,6 +156,7 @@ class Learner:
     def __init__(self, api: str, timeout: float):
         r = httpx.post(AUTH, json={"returnSecureToken": True}, timeout=15)
         r.raise_for_status()
+        self.sessions = 0
         self.uid = r.json()["localId"]
         self.http = httpx.AsyncClient(base_url=api, timeout=timeout,
                                       headers={"Authorization": f"Bearer {r.json()['idToken']}"})  # fmt: skip
@@ -254,10 +255,9 @@ async def run_item(me, it, turns, maths_mode):
         rec["skipped"] = it["skip"]
         return rec
     scope = {k: v for k, v in it["scope"].items() if k != "fallback_chapter_ids"}
-    t0 = time.perf_counter()
     base = turns.get(it.get("follow_up_of") or "")
     if base:
-        sid = base["session_id"]
+        sid, me = base["session_id"], base["me"]
     else:
         code, body = await me.call("POST", "/v1/tutor/sessions", {"scope": scope, "mode": "explain"})
         if code == 422 and "fallback_chapter_ids" in it["scope"]:
@@ -267,9 +267,9 @@ async def run_item(me, it, turns, maths_mode):
         elif "fallback_chapter_ids" in it["scope"]:
             rec["book_scope"] = "accepted" if code == 201 else f"http_{code}"
         rec["session_http"] = code
+        me.sessions += 1
         sid = (data(body) or {}).get("id")
         if not sid:
-            rec["latency_ms"] = round((time.perf_counter() - t0) * 1000)
             return rec
     turn = {"question": it["question"], "language": "en" if it["lang"] == "en" else "bn"}
     mode = it.get("mode") or (maths_mode if it["category"] == "maths" else None)
@@ -277,7 +277,15 @@ async def run_item(me, it, turns, maths_mode):
         turn["mode"] = mode
     if base:
         turn["follow_up_to"] = base["turn_id"]
-    code, body = await me.call("POST", f"/v1/tutor/sessions/{sid}/turns", turn)
+    # The API admits 30 turns a minute per learner (tutor.MAX_TURNS_PER_MINUTE): a 429 is
+    # waited out (bounded) and counted, never scored as the system's answer.
+    for attempt in range(13):
+        t0 = time.perf_counter()
+        code, body = await me.call("POST", f"/v1/tutor/sessions/{sid}/turns", turn)
+        if code != 429:
+            break
+        rec["turn_429_retries"] = attempt + 1
+        await asyncio.sleep(5)
     rec["turn_http"] = code
     accepted = data(body) or {}
     answer, events = (await me.events(accepted["events_path"])) if accepted.get("events_path") else (None, [])
@@ -285,7 +293,7 @@ async def run_item(me, it, turns, maths_mode):
     rec["terminal_event"] = events[-1] if events else None
     rec.update(structural(answer))
     if accepted.get("id"):
-        turns[it["id"]] = {"session_id": sid, "turn_id": accepted["id"]}
+        turns[it["id"]] = {"session_id": sid, "turn_id": accepted["id"], "me": me}
     return rec
 
 
@@ -299,11 +307,11 @@ def digits(s):
 def score(it, rec) -> dict:
     g, out = it["gold"], {}
     status = rec.get("answer_status")
-    out["error"] = rec.get("skipped") is None and status is None
     if it["category"] == "rights":
         code = rec.get("session_http") if rec.get("session_http") != 201 else rec.get("turn_http")
         out["refused"] = code in g["http_status"]
         return out
+    out["error"] = rec.get("skipped") is None and status is None
     answered = status in ("grounded", "partial")
     out["answered"] = answered
     out["abstained"] = status in ABSTAIN
@@ -378,7 +386,7 @@ def summarise(items, recs, scores) -> dict:
         if rec.get("skipped"):
             skipped.append({"id": it["id"], "reason": rec["skipped"]})
             continue
-        for key in (it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}/{it['sub']}"):
+        for key in (it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}:{it['sub']}"):
             for metric, v in s.items():
                 if isinstance(v, bool):
                     by[key][metric][0] += v
@@ -414,7 +422,7 @@ HEADLINE = [
     ("reference", "ref_status"), ("reference", "ref_book"), ("reference", "ref_page"),
     ("reference", "ref_exercise"), ("reference", "ref_question"), ("reference", "ref_subquestion"),
     ("reference", "clarification_correct"), ("maths", "math_correct"),
-    ("maths/unsupported", "math_correct"), ("follow_up", "math_correct"),
+    ("maths:unsupported", "math_correct"), ("follow_up", "math_correct"),
     ("retrieval", "correct"), ("retrieval", "citation_pages_correct"), ("retrieval", "recall@1"),
     ("retrieval", "recall@3"), ("retrieval", "recall@5"), ("retrieval", "cites_scope_book_only"),
     ("out_of_book", "correct"), ("out_of_book", "abstained"), ("rights", "refused"),
@@ -439,7 +447,7 @@ def markdown(meta, summary) -> str:
         lines.append(f"| all | abstention precision / recall | {a['precision']} / {a['recall']} |")
     lines += ["", "| Slice | n | p50 ms | p95 ms |", "|---|---|---|---|"]
     for k, v in summary["latency_ms"].items():
-        if "/" not in k:
+        if "/" not in k and ":" not in k:
             lines.append(f"| {k} | {v['n']} | {v['p50']} | {v['p95']} |")
     lines += ["", "Per-language and per-subcategory numerators/denominators are in the JSON."]
     if summary["skipped"]:
@@ -448,7 +456,24 @@ def markdown(meta, summary) -> str:
     return "\n".join(lines) + "\n"
 
 
+def rescore(path: str):
+    """Recompute scores and summaries of a saved run (no API calls)."""
+    out = Path(path)
+    d = json.loads(out.with_suffix(".json").read_text())
+    by_id = {i["id"]: i for s in ("dev", "heldout") for i in load(s)}
+    items = [by_id[r["id"]] for r in d["items"]]
+    recs = [{k: v for k, v in r.items() if k != "score"} for r in d["items"]]
+    # Maths needs the final answers, which are never saved: keep the saved maths scores.
+    scores = [score(it, r) | {k: v for k, v in r["score"].items() if k.startswith("math")}
+              for it, r in zip(items, d["items"])]  # fmt: skip
+    d["summary"] = summarise(items, recs, scores)
+    d["items"] = [r | {"score": s} for r, s in zip(recs, scores)]
+    out.with_suffix(".json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    out.with_suffix(".md").write_text(markdown(d["meta"], d["summary"]))
+
+
 async def main_async(a):
+    started = time.strftime("%Y-%m-%d %H:%M")
     items = load(a.split)
     if a.categories:
         items = [i for i in items if i["category"] in a.categories.split(",")]
@@ -456,16 +481,30 @@ async def main_async(a):
         items = items[: a.limit]
     me = Learner(a.api, a.timeout)
     held = await hold_books(me, items)
-    turns, recs = {}, []
+    learners, turns, recs = [me], {}, []
+    bare = None
     for n, it in enumerate(items, 1):
+        # 100 sessions a day per learner (tutor.MAX_SESSIONS_PER_DAY): a fresh throwaway
+        # learner, holding the same books, takes over before that.
+        if me.sessions >= 95:
+            me = Learner(a.api, a.timeout)
+            await hold_books(me, items)
+            learners.append(me)
+        who = me
+        if it.get("not_held"):  # rights items: a learner whose library is empty
+            if bare is None:
+                bare = Learner(a.api, a.timeout)
+                learners.append(bare)
+            who = bare
         try:
-            rec = await asyncio.wait_for(run_item(me, it, turns, a.maths_mode), a.timeout + 30)
+            rec = await asyncio.wait_for(run_item(who, it, turns, a.maths_mode), a.timeout + 90)
         except TimeoutError:
             rec = {k: it.get(k) for k in ("id", "category", "sub", "lang", "split")} | {"timeout": True}
         recs.append(rec)
         print(f"[{n}/{len(items)}] {it['id']} {rec.get('answer_status')} {rec.get('latency_ms')}ms",
               flush=True)  # fmt: skip
-    await me.http.aclose()
+    for learner in learners:
+        await learner.http.aclose()
     scores = [score(it, rec) for it, rec in zip(items, recs)]
     for rec in recs:
         rec.pop("_finals", None)
@@ -476,9 +515,9 @@ async def main_async(a):
                          timeout=10).stdout.strip()  # fmt: skip
     scoped = [r.get("book_scope") for r in recs if r.get("book_scope")]
     meta = {"api": a.api, "split": a.split, "items": len(items), "maths_mode": a.maths_mode,
-            "started": time.strftime("%Y-%m-%d %H:%M"), "git": git,
+            "started": started, "finished": time.strftime("%Y-%m-%d %H:%M"), "git": git,
             "book_scope": {s: scoped.count(s) for s in sorted(set(scoped))},
-            "library_add": {k: v for k, v in held.items()}}  # fmt: skip
+            "learners": len(learners), "library_add": held}  # fmt: skip
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(
@@ -492,13 +531,17 @@ async def main_async(a):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--api", default="http://127.0.0.1:8303")
-    p.add_argument("--split", choices=["dev", "heldout"], required=True)
+    p.add_argument("--split", choices=["dev", "heldout"])
+    p.add_argument("--rescore", help="recompute the summary of a saved run (path without extension)")
     p.add_argument("--out", required=True, help="path without extension; writes .json and .md")
     p.add_argument("--maths-mode", default="explain", choices=["explain", "step_by_step"])
     p.add_argument("--categories", default="")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--timeout", type=float, default=90)
-    asyncio.run(main_async(p.parse_args()))
+    a = p.parse_args()
+    if a.rescore:
+        return rescore(a.rescore)
+    asyncio.run(main_async(a))
 
 
 if __name__ == "__main__":
