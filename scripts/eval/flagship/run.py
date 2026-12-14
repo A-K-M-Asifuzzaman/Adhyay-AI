@@ -219,6 +219,12 @@ async def hold_books(me: Learner, items: list[dict]) -> dict:
 # ------------------------------------------------------------------ one item
 
 
+def _producer(answer: dict) -> str:
+    usage = answer.get("usage") or {}
+    provider = usage.get("provider") or "none"
+    return f"{provider}:{usage['model']}" if usage.get("model") else provider
+
+
 def structural(answer) -> dict:
     """Only structural fields of the final answer: no text leaves this function except the
     maths final answers, which are scored and then dropped."""
@@ -245,6 +251,10 @@ def structural(answer) -> dict:
         "verification": answer.get("verification"),
         "math_check_passed": (m.get("check") or {}).get("passed") if m else None,
         "visualization": (answer.get("visualization") or {}).get("type"),
+        # Who wrote the shown answer: the deterministic path, a local model or a hosted one,
+        # and whether the shown claims are the model's wording or the textbook's own excerpts.
+        "producer": _producer(answer),
+        "claim_support": sorted({c.get("support_status") for c in answer.get("claims") or []}),
         "_finals": finals,
     }
 
@@ -382,6 +392,7 @@ def summarise(items, recs, scores) -> dict:
     rr = defaultdict(list)
     skipped = []
     abst = defaultdict(lambda: [0, 0, 0])  # tp, predicted, gold
+    produced = defaultdict(int)  # "provider[:model]|claim support" -> answers
     for it, rec, s in zip(items, recs, scores):
         if rec.get("skipped"):
             skipped.append({"id": it["id"], "reason": rec["skipped"]})
@@ -405,6 +416,9 @@ def summarise(items, recs, scores) -> dict:
                 abst[key][2] += s["gold_abstain"]
         if rec.get("latency_ms") is not None:
             lat["all"].append(rec["latency_ms"])
+        if "producer" in rec:
+            support = ",".join(rec.get("claim_support") or []) or "no_claims"
+            produced[f"{rec['producer']}|{support}"] += 1
     out = {"metrics": {k: {m: {"num": v[0], "den": v[1]} for m, v in sorted(ms.items())}
                        for k, ms in sorted(by.items())},  # fmt: skip
            "mrr": {k: {"sum": round(sum(v), 4), "den": len(v), "mrr": round(sum(v) / len(v), 4)}
@@ -414,6 +428,7 @@ def summarise(items, recs, scores) -> dict:
                           for k, v in sorted(abst.items())},  # fmt: skip
            "latency_ms": {k: {"n": len(v), "p50": pct(v, 50), "p95": pct(v, 95)}
                           for k, v in sorted(lat.items())},  # fmt: skip
+           "produced": dict(sorted(produced.items())),
            "skipped": skipped}
     return out
 
@@ -449,6 +464,11 @@ def markdown(meta, summary) -> str:
     for k, v in summary["latency_ms"].items():
         if "/" not in k and ":" not in k:
             lines.append(f"| {k} | {v['n']} | {v['p50']} | {v['p95']} |")
+    if summary.get("produced"):
+        lines += ["", "| Answer producer | Shown claims | Answers |", "|---|---|---|"]
+        for k, n in summary["produced"].items():
+            who, support = k.split("|", 1)
+            lines.append(f"| {who} | {support} | {n} |")
     lines += ["", "Per-language and per-subcategory numerators/denominators are in the JSON."]
     if summary["skipped"]:
         lines.append(f"Skipped (excluded from denominators): {len(summary['skipped'])} rows, "
