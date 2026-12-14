@@ -33,6 +33,7 @@ from services.api.sources import (
     TutorSessionRow,
     TutorTurnRow,
     blob_path,
+    safe_path,
     checked_page,
     checked_pdf,
 )
@@ -510,7 +511,7 @@ def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Anno
     if r.pdf_store == "blob":
         # Verified against its hash by checked_pdf; streamed rather than held in memory.
         return FileResponse(
-            blob_path(r.source_sha256), media_type="application/pdf", headers=headers
+            (safe_path(r.source_sha256) if safe_path(r.source_sha256).exists() else blob_path(r.source_sha256)), media_type="application/pdf", headers=headers
         )
     return Response(r.pdf_bytes, media_type="application/pdf", headers=headers)
 
