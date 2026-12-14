@@ -2167,4 +2167,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorRestoreReadOnly =>
       'This conversation is about another book or chapter. Open it to continue the conversation.';
+
+  @override
+  String get networkOfflineBanner =>
+      'You\'re offline. Downloaded books still open; the AI Teacher and Practice need a connection.';
+
+  @override
+  String officialSavedList(String when) {
+    return 'Saved list from $when. It may be out of date.';
+  }
+
+  @override
+  String get officialAddOffline => 'Adding a book needs a connection.';
 }

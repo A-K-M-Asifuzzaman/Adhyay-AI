@@ -1177,5 +1177,15 @@
   "tutorActionFailed": "Couldn't do that right now. Try again.",
   "tutorRestoreFailed": "Couldn't open this conversation",
   "tutorRestoreUnavailable": "This conversation's book is no longer available to you.",
-  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation."
+  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation.",
+  "networkOfflineBanner": "You're offline. Downloaded books still open; the AI Teacher and Practice need a connection.",
+  "officialSavedList": "Saved list from {when}. It may be out of date.",
+  "@officialSavedList": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "officialAddOffline": "Adding a book needs a connection."
 }
