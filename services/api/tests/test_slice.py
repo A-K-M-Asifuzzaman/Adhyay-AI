@@ -719,7 +719,8 @@ def test_retrieval_turns_use_the_configured_budget(client, connection):
     client.app.state.turn_timeout = 0.05
     try:
         sid = create_session(client).json()["data"]["id"]
-        response = create_turn(client, sid)
+        # Not a known demo question: those skip the retriever's plan step.
+        response = create_turn(client, sid, question="Why is the sky blue?")
         assert response.status_code == 504, response.text
         assert response.json()["error"] == {
             **response.json()["error"],

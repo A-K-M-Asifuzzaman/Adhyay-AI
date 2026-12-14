@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 
 from services.api.catalog import Cursor, Limit
+from services.api.practice_bank import chapters_with_practice
 from services.api.requests import DB, User, missing
 from services.api.grounding import Evidence, asset_path, make_citation, verify_citation
 from services.api.responses import ApiError, envelope
@@ -33,6 +34,7 @@ from services.api.sources import (
     TutorSessionRow,
     TutorTurnRow,
     blob_path,
+    safe_path,
     checked_page,
     checked_pdf,
 )
@@ -216,15 +218,20 @@ def book_payload(r: RevisionRow) -> dict:
     )
 
 
-def chapter_payload(r: RevisionRow, c: ChapterRow) -> dict:
-    return dict(
-        id=c.id,
-        book_id=r.book_id,
-        title=c.title,
-        order=c.ordinal,
-        mapping_status="review_required" if official(r) else "mock",
-        revision_id=r.id,
-    )
+def chapter_payloads(db: Session, r: RevisionRow, chapters) -> list[dict]:
+    available = chapters_with_practice(db, r, [c.id for c in chapters])
+    return [
+        dict(
+            id=c.id,
+            book_id=r.book_id,
+            title=c.title,
+            order=c.ordinal,
+            mapping_status="review_required" if official(r) else "mock",
+            revision_id=r.id,
+            has_practice_questions=c.id in available,
+        )
+        for c in chapters
+    ]
 
 
 def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
@@ -278,12 +285,20 @@ def page_result(request, values, cursor, limit):
 # ponytail: the grant check runs per revision in Python, so the catalogue is filtered after the
 # query; fine for hundreds of revisions, move it into SQL if the catalogue grows past that.
 def visible_revisions(db: Session, grade: int, medium: str, edition_id: str) -> list[RevisionRow]:
+    """A version lists its own-language books and every official file NCTB lists under it: one
+    file serves both versions for Bangla literature, English For Today and others, and its
+    `medium` is the language of its text, not the version."""
+    from services.api.nctb_links import catalogue
+
+    group = str(grade) if grade <= 8 else "9-10"
+    listed = [f"nctb-2026-{b['token']}" for b in catalogue()["books"]
+              if b["grade"] == group and b["version"] == medium]  # fmt: skip
     rows = db.scalars(
         candidates()
         .options(defer(RevisionRow.pdf_bytes))
         .where(
             RevisionRow.grade_id == grade_of(grade),
-            RevisionRow.medium == medium,
+            (RevisionRow.medium == medium) | RevisionRow.book_id.in_(listed),
             RevisionRow.edition_id == edition_id,
         )
         .order_by(RevisionRow.book_id, RevisionRow.id)
@@ -411,7 +426,7 @@ def list_chapters(
     return envelope(
         request,
         {
-            "items": [chapter_payload(r, c) for c in rows[:limit]],
+            "items": chapter_payloads(db, r, rows[:limit]),
             "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
         },
     )
@@ -510,7 +525,13 @@ def source_pdf(request: Request, _: User, db: DB, book_id: Id, revision_id: Anno
     if r.pdf_store == "blob":
         # Verified against its hash by checked_pdf; streamed rather than held in memory.
         return FileResponse(
-            blob_path(r.source_sha256), media_type="application/pdf", headers=headers
+            (
+                safe_path(r.source_sha256)
+                if safe_path(r.source_sha256).exists()
+                else blob_path(r.source_sha256)
+            ),
+            media_type="application/pdf",
+            headers=headers,
         )
     return Response(r.pdf_bytes, media_type="application/pdf", headers=headers)
 
@@ -545,7 +566,7 @@ def offline_pack(
         request,
         dict(
             book=book_payload(r),
-            chapters=[chapter_payload(r, c) for c in chapters],
+            chapters=chapter_payloads(db, r, chapters),
             sections=sections,
             pages={p.id: page_payload(r, p) for p in pages},
             citations=citations,

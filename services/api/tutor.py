@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 
 from services.api.semantic_verifier import judge_claims
 from services.api.grounding import (
+    DemoRetriever,
     UncertainEvidence,
     extractive_answer,
     uncertain,
@@ -114,6 +115,12 @@ async def retrieve(retriever, question, records, prior):
     from services.api.multilingual_rag import MultilingualRetriever
 
     if isinstance(retriever, MultilingualRetriever):
+        if records and all(e.revision.source_kind == "synthetic_fixture" for e in records):
+            # A known demonstration question already has exact, revision-scoped source
+            # blocks. The answering model still generates and verifies its explanation.
+            exact = DemoRetriever().retrieve(question, records)
+            if exact:
+                return None, exact, False
         plan = await retriever.plan(question, records, prior)
         logging.getLogger("adhyay.retrieval").info(
             "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
@@ -145,6 +152,7 @@ def verified(candidate, retrieved, trusted, scope, judgments, language):
 
 # Modes that teach from a whole page: the retrieved block's neighbours on the same page join it.
 WHOLE_PAGE = {"deep_dive": 6, "summarize": 5}
+GENERATIVE_MODES = {"explain", "explain_simply", "step_by_step", *WHOLE_PAGE}
 
 
 def page_neighbours(retrieved, records, limit: int):
@@ -245,6 +253,22 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     from services.api.followups import bind
     from services.api import reference as refs
 
+    # Flagship B: confirming or correcting a provisional exercise transcription.
+    confirmed = None if grading_turn(mode, prior_answer, question) else refs.confirm(
+        question, prior_answer, language, mode)  # fmt: skip
+    if confirmed is not None:
+        confirmed = await explained(provider, confirmed, question, language)
+        return (
+            finish(confirmed, question, language, records, prior, scope, None, None, mode),
+            None,
+            {},
+        )
+    # Flagship B: "explain step 2 more simply" after a maths answer re-explains the same work.
+    again = None if grading_turn(mode, prior_answer, question) else refs.maths_follow_up(
+        question, prior_answer, language)  # fmt: skip
+    if again is not None:
+        again = await explained(provider, again, question, language)
+        return finish(again, question, language, records, prior, scope, None, None, mode), None, {}
     bound = (
         None
         if grading_turn(mode, prior_answer, question)
@@ -261,6 +285,8 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     )
     if wanted == "prerequisite" and mode in ("explain", "explain_simply", "deep_dive"):
         mode = "explain_simply"
+    if routed is not None and routed.vision is not None:
+        routed = await refs.with_vision(routed, language, mode)
     if routed is not None and routed.answer is not None:
         answer = await explained(provider, routed.answer, question, language)
         return finish(answer, question, language, records, prior, scope, wanted, routed,
@@ -305,12 +331,16 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
         # Answer from the contradicting page itself, labelled as a correction: never
         # generate an explanation that builds on the false premise.
         candidate = extractive_answer(trusted, language, notice="misconception")
-    elif mode != "explain" and hasattr(provider, "excerpts"):
-        # Learning modes build their study items from exact excerpts: the local teacher
-        # generates only in Explain mode.
+    elif mode not in GENERATIVE_MODES and hasattr(provider, "excerpts"):
+        # Guided hints and understanding checks retain exact source text and reveal rules.
         candidate = provider.excerpts(trusted, language)
     else:
-        candidate = await provider.generate(question, language, trusted)
+        from services.api.generative_teacher import LocalTeacher
+
+        if isinstance(provider, LocalTeacher):
+            candidate = (await provider.teach(question, language, trusted, mode=mode)).answer
+        else:
+            candidate = await provider.generate(question, language, trusted)
         judgments = await judge_claims(verifier, candidate) if verifier else {}
     answer = labelled(verified(candidate, retrieved, trusted, scope, judgments, language),
                       plan, language)  # fmt: skip
@@ -334,16 +364,23 @@ async def explained(provider, answer, question, language):
     from services.api.generative_teacher import student_answer
     from services.api.schemas import Explanation
 
+    from services.api.generative_teacher import verify_generated
+
     student = student_answer(question)
-    got = await explain(answer.math.model_dump(), question, language, student)
-    if got is None:
+    try:
+        got = await explain(answer.math.model_dump(), question, language, student)
+        if got is None:
+            return answer
+        note = provider.explanation_note(language)
+        out = answer.model_copy(update={
+            "explanation": Explanation(sentences=got.sentences, model=provider.client.model,
+                                       student_answer=student),
+            "limitations": [*answer.limitations, note],
+        })  # fmt: skip
+        verify_generated(out)
+        return out
+    except Exception:  # optional: the verified deterministic steps stand on their own
         return answer
-    note = provider.explanation_note(language)
-    return answer.model_copy(update={
-        "explanation": Explanation(sentences=got.sentences, model=provider.client.model,
-                                   student_answer=student),
-        "limitations": [*answer.limitations, note],
-    })  # fmt: skip
 
 
 def finish(answer, question, language, records, prior, scope, wanted, routed, mode):
@@ -367,6 +404,7 @@ def finish(answer, question, language, records, prior, scope, wanted, routed, mo
         update["action"] = Action(intent="prerequisite", chapter_id=chapter, mode=mode)
     elif wanted == "visualize":
         update["action"] = Action(intent="visualize", chapter_id=chapter)
+    if wanted == "visualize" or answer.math is not None:
         picture = refs.visual(answer, question, language)
         if picture is not None:
             update["visualization"] = picture
@@ -546,6 +584,9 @@ def prior_turn(db, session, turn_id, records, scope):
     shown = issuable(db, session.owner_uid, records[0].revision, answer) if records else None
     cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
     if not cited:
+        t = answer.transcription
+        if (t is not None and t.status != "confirmed") or answer.math is not None:
+            return [], answer  # flagship B: an exercise reading or typed maths cites nothing
         missing()
     return [e for e in records if e.block.id in cited], answer
 

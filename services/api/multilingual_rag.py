@@ -261,6 +261,7 @@ def licensed_documents(records: Sequence[Evidence]) -> list[SourceDocument]:
                 "grade_id": e.revision.grade_id,
                 "subject_id": e.revision.subject_id,
             },
+            shared_corpus=e.revision.source_kind == "official_pdf",
         )
         for d in retrieval_documents(records)
         if not uncertain(e := by_block[d.id])

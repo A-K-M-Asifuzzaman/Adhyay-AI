@@ -22,6 +22,7 @@ class Judgement:
 class LocalEntailment:
     model = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
     max_length = 384
+    batch_size = 16
 
     def __init__(self, path: Path, device: str = "auto"):
         if (
@@ -59,7 +60,7 @@ class LocalEntailment:
             raise ValueError("Unexpected NLI label set")
         self._labels = names
 
-    def _run(self, passage: str, statement: str) -> Judgement:
+    def _run(self, pairs: list[tuple[str, str]]) -> list[Judgement]:
         import torch
 
         from services.api.multilingual_index import GPU, on_gpu
@@ -68,21 +69,32 @@ class LocalEntailment:
             with GPU:
                 self._load()
         with on_gpu(self.device), torch.inference_mode():
-            batch = self._tokenizer(
-                passage,
-                statement,
-                truncation="only_first",
-                max_length=self.max_length,
-                return_tensors="pt",
-            ).to(self.device)
-            probs = torch.softmax(self._model(**batch).logits[0].float(), dim=-1).tolist()
-        return Judgement(
-            *(probs[self._labels[k]] for k in ("entailment", "neutral", "contradiction"))
-        )
+            # Longest first in groups, so short pairs are not padded to the longest one.
+            order = sorted(range(len(pairs)), key=lambda i: -len(pairs[i][0]))
+            out: list[Judgement | None] = [None] * len(pairs)
+            for start in range(0, len(order), self.batch_size):
+                chunk = order[start : start + self.batch_size]
+                batch = self._tokenizer(
+                    [pairs[i][0] for i in chunk],
+                    [pairs[i][1] for i in chunk],
+                    truncation="only_first",
+                    max_length=self.max_length,
+                    padding=True,
+                    return_tensors="pt",
+                ).to(self.device)
+                probs = torch.softmax(self._model(**batch).logits.float(), dim=-1).tolist()
+                for i, p in zip(chunk, probs):
+                    out[i] = Judgement(
+                        *(p[self._labels[k]] for k in ("entailment", "neutral", "contradiction"))
+                    )
+        return out
 
     async def judge(self, passage: str, statement: str) -> Judgement:
+        return (await self.judge_many([(passage, statement)]))[0]
+
+    async def judge_many(self, pairs: list[tuple[str, str]]) -> list[Judgement]:
         async with self._lock:
-            work = asyncio.create_task(asyncio.to_thread(self._run, passage, statement))
+            work = asyncio.create_task(asyncio.to_thread(self._run, pairs))
             try:
                 return await asyncio.shield(work)
             except asyncio.CancelledError:

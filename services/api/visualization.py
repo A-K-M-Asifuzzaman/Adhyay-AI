@@ -97,8 +97,12 @@ def _coordinate_graph(p: dict) -> dict:
     x_min, x_max = _num(p["x_min"], -50, 50), _num(p["x_max"], -50, 50)
     if x_min >= x_max:
         raise _Invalid("x range")
-    return {"m": _num(p["m"], -1000, 1000), "c": _num(p["c"], -1000, 1000),
-            "x_min": x_min, "x_max": x_max}
+    return {
+        "m": _num(p["m"], -1000, 1000),
+        "c": _num(p["c"], -1000, 1000),
+        "x_min": x_min,
+        "x_max": x_max,
+    }
 
 
 def _pythagoras(p: dict) -> dict:
@@ -108,15 +112,20 @@ def _pythagoras(p: dict) -> dict:
 
 def _motion(p: dict) -> dict:
     _keys(p, {"u", "a", "t_max"})
-    return {"u": _num(p["u"], -1000, 1000), "a": _num(p["a"], -100, 100),
-            "t_max": _positive(p["t_max"], 60)}
+    return {
+        "u": _num(p["u"], -1000, 1000),
+        "a": _num(p["a"], -100, 100),
+        "t_max": _positive(p["t_max"], 60),
+    }
 
 
 def _wave(p: dict) -> dict:
     _keys(p, {"amplitude", "frequency", "wavelength"})
-    return {"amplitude": _positive(p["amplitude"], 100),
-            "frequency": _positive(p["frequency"], 1000),
-            "wavelength": _positive(p["wavelength"], 1000)}
+    return {
+        "amplitude": _positive(p["amplitude"], 100),
+        "frequency": _positive(p["frequency"], 1000),
+        "wavelength": _positive(p["wavelength"], 1000),
+    }
 
 
 TYPES = {
@@ -197,8 +206,11 @@ def _linear(text: str, bn: bool) -> dict | None:
     a, b, c = (int(v * scale) for v in (a, b, c))
     root = sp.Rational(c - b, a)
     eq = f"{a}x {'−' if b < 0 else '+'} {abs(b)} = {c}"
-    alt = (f"সমীকরণ {eq} এর উভয় পাশে একই কাজ করে x = {root}"
-           if bn else f"Balancing {eq} step by step gives x = {root}")
+    alt = (
+        f"সমীকরণ {eq} এর উভয় পাশে একই কাজ করে x = {root}"
+        if bn
+        else f"Balancing {eq} step by step gives x = {root}"
+    )
     return _payload("linear_equation", {"a": a, "b": b, "c": c}, alt)
 
 
@@ -213,12 +225,15 @@ def _line(text: str, bn: bool) -> dict | None:
     poly = sp.Poly(rhs, x)
     if poly.degree() > 1:
         return None
-    m, c = (poly.all_coeffs() if poly.degree() == 1 else [sp.Integer(0), poly.as_expr()])
+    m, c = poly.all_coeffs() if poly.degree() == 1 else [sp.Integer(0), poly.as_expr()]
     if not (m.is_Rational and sp.sympify(c).is_Rational):
         return None
     m, c = _plain(m), _plain(c)
-    alt = (f"y = {m}x + {c} রেখার লেখচিত্র, x = −5 থেকে 5" if bn
-           else f"Graph of the line y = {m}x + {c} for x from −5 to 5")
+    alt = (
+        f"y = {m}x + {c} রেখার লেখচিত্র, x = −5 থেকে 5"
+        if bn
+        else f"Graph of the line y = {m}x + {c} for x from −5 to 5"
+    )
     return _payload("coordinate_graph", {"m": m, "c": c, "x_min": -5, "x_max": 5}, alt)
 
 
@@ -242,8 +257,11 @@ def _triangle(text: str, bn: bool) -> dict | None:
     a, b = (int(v) if v == int(v) else round(v, 6) for v in legs)
     c = math.sqrt(a * a + b * b)
     shown = f"{c:.6g}"
-    alt = (f"সমকোণী ত্রিভুজের বাহু {a} ও {b}; বাহুগুলোর ওপর বর্গ, অতিভুজ {shown}" if bn
-           else f"Right triangle with sides {a} and {b}; squares on the sides; hypotenuse {shown}")
+    alt = (
+        f"সমকোণী ত্রিভুজের বাহু {a} ও {b}; বাহুগুলোর ওপর বর্গ, অতিভুজ {shown}"
+        if bn
+        else f"Right triangle with sides {a} and {b}; squares on the sides; hypotenuse {shown}"
+    )
     return _payload("pythagoras", {"a": a, "b": b}, alt)
 
 
@@ -271,8 +289,7 @@ def for_math(problem_text: str, solution=None) -> dict | None:
     `kind` is read."""
     if not isinstance(problem_text, str) or not problem_text.strip():
         return None
-    kind = (solution.get("kind") if isinstance(solution, dict)
-            else getattr(solution, "kind", None))
+    kind = solution.get("kind") if isinstance(solution, dict) else getattr(solution, "kind", None)
     bn = _bn(problem_text)
     raw = problem_text.translate(math_solver.DIGITS).lower()
     try:
@@ -285,8 +302,7 @@ def for_math(problem_text: str, solution=None) -> dict | None:
         ):
             try:
                 found = attempt()
-            except (math_solver.MathInputError, sp.PolynomialError, ValueError,
-                    ZeroDivisionError):
+            except (math_solver.MathInputError, sp.PolynomialError, ValueError, ZeroDivisionError):
                 found = None
             if found:
                 return found
@@ -301,30 +317,53 @@ def for_math(problem_text: str, solution=None) -> dict | None:
 
 # Priority order: the first matching concept wins ("wave velocity" is a wave).
 CONCEPTS = [
-    ("wave", re.compile(r"\bwaves?\b|wavelength|\bfrequency\b|তরঙ্গ|কম্পাঙ্ক"),
-     {"amplitude": 1, "frequency": 2, "wavelength": 1.5},
-     ("A travelling wave with amplitude 1 m, frequency 2 Hz and wavelength 1.5 m; v = fλ = 3 m/s",
-      "বিস্তার ১ মিটার, কম্পাঙ্ক ২ হার্জ ও তরঙ্গদৈর্ঘ্য ১.৫ মিটারের চলমান তরঙ্গ; v = fλ = ৩ মিটার/সেকেন্ড")),
-    ("pythagoras", re.compile(r"pythagora|hypotenuse|right[- ]angled|পিথাগোরাস|অতিভুজ|সমকোণী"),
-     {"a": 3, "b": 4},
-     ("Right triangle with sides 3 and 4: 3² + 4² = 5²",
-      "৩ ও ৪ বাহুর সমকোণী ত্রিভুজ: ৩² + ৪² = ৫²")),
-    ("coordinate_graph",
-     re.compile(r"straight[- ]line graph|linear graph|\bslope\b|\bgradient\b|y\s*=\s*mx|সরলরেখা|ঢাল"),
-     {"m": 2, "c": 1, "x_min": -5, "x_max": 5},
-     ("Graph of the straight line y = 2x + 1", "y = 2x + 1 সরলরেখার লেখচিত্র")),
-    ("motion",
-     re.compile(r"velocity|acceleration|\bmotion\b|equations of motion|বেগ|ত্বরণ|গতির সমীকরণ"),
-     {"u": 2, "a": 1.5, "t_max": 6},
-     ("Motion from u = 2 m/s with a = 1.5 m/s²: s = ut + ½at², v = u + at",
-      "আদিবেগ ২ মিটার/সেকেন্ড ও ত্বরণ ১.৫ মিটার/সেকেন্ড²: s = ut + ½at², v = u + at")),
-    ("fraction", re.compile(r"\bfractions?\b|numerator|denominator|ভগ্নাংশ"),
-     {"fractions": [[1, 2], [2, 4], [3, 4]]},
-     ("Fractions 1/2, 2/4 and 3/4 as shaded parts", "১/২, ২/৪ ও ৩/৪ ভগ্নাংশের ছবি")),
-    ("number_line", re.compile(r"number line|\bintegers?\b|সংখ্যারেখা|পূর্ণসংখ্যা"),
-     {"min": -5, "max": 5, "marks": [-3, 0, 2]},
-     ("Number line from −5 to 5 marking −3, 0 and 2",
-      "−৫ থেকে ৫ পর্যন্ত সংখ্যারেখায় −৩, ০ ও ২ চিহ্নিত")),
+    (
+        "wave",
+        re.compile(r"\bwaves?\b|wavelength|\bfrequency\b|তরঙ্গ|কম্পাঙ্ক"),
+        {"amplitude": 1, "frequency": 2, "wavelength": 1.5},
+        (
+            "A travelling wave with amplitude 1 m, frequency 2 Hz and wavelength 1.5 m; v = fλ = 3 m/s",
+            "বিস্তার ১ মিটার, কম্পাঙ্ক ২ হার্জ ও তরঙ্গদৈর্ঘ্য ১.৫ মিটারের চলমান তরঙ্গ; v = fλ = ৩ মিটার/সেকেন্ড",
+        ),
+    ),
+    (
+        "pythagoras",
+        re.compile(r"pythagora|hypotenuse|right[- ]angled|পিথাগোরাস|অতিভুজ|সমকোণী"),
+        {"a": 3, "b": 4},
+        ("Right triangle with sides 3 and 4: 3² + 4² = 5²", "৩ ও ৪ বাহুর সমকোণী ত্রিভুজ: ৩² + ৪² = ৫²"),
+    ),
+    (
+        "coordinate_graph",
+        re.compile(
+            r"straight[- ]line graph|linear graph|\bslope\b|\bgradient\b|y\s*=\s*mx|সরলরেখা|ঢাল"
+        ),
+        {"m": 2, "c": 1, "x_min": -5, "x_max": 5},
+        ("Graph of the straight line y = 2x + 1", "y = 2x + 1 সরলরেখার লেখচিত্র"),
+    ),
+    (
+        "motion",
+        re.compile(r"velocity|acceleration|\bmotion\b|equations of motion|বেগ|ত্বরণ|গতির সমীকরণ"),
+        {"u": 2, "a": 1.5, "t_max": 6},
+        (
+            "Motion from u = 2 m/s with a = 1.5 m/s²: s = ut + ½at², v = u + at",
+            "আদিবেগ ২ মিটার/সেকেন্ড ও ত্বরণ ১.৫ মিটার/সেকেন্ড²: s = ut + ½at², v = u + at",
+        ),
+    ),
+    (
+        "fraction",
+        re.compile(r"\bfractions?\b|numerator|denominator|ভগ্নাংশ"),
+        {"fractions": [[1, 2], [2, 4], [3, 4]]},
+        ("Fractions 1/2, 2/4 and 3/4 as shaded parts", "১/২, ২/৪ ও ৩/৪ ভগ্নাংশের ছবি"),
+    ),
+    (
+        "number_line",
+        re.compile(r"number line|\bintegers?\b|সংখ্যারেখা|পূর্ণসংখ্যা"),
+        {"min": -5, "max": 5, "marks": [-3, 0, 2]},
+        (
+            "Number line from −5 to 5 marking −3, 0 and 2",
+            "−৫ থেকে ৫ পর্যন্ত সংখ্যারেখায় −৩, ০ ও ২ চিহ্নিত",
+        ),
+    ),
 ]
 
 
@@ -337,3 +376,8 @@ def for_concept(text: str, language: str = "en") -> dict | None:
         if pattern.search(lowered):
             return _payload(kind, params, alt_bn if language == "bn" else alt_en)
     return None
+
+
+def describes(text: str, kind: str) -> bool:
+    """Whether the cited source names the concept pictured by this visualization."""
+    return any(name == kind and pattern.search(text.lower()) for name, pattern, _, _ in CONCEPTS)

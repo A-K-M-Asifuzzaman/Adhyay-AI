@@ -104,6 +104,7 @@ class Chapter {
     required this.title,
     required this.order,
     this.revisionId,
+    this.hasPracticeQuestions,
   });
 
   factory Chapter.fromJson(Map<String, Object?> json) => Chapter(
@@ -112,6 +113,7 @@ class Chapter {
     title: _req(json, 'title'),
     order: _req(json, 'order'),
     revisionId: json['revision_id'] as String?,
+    hasPracticeQuestions: json['has_practice_questions'] as bool?,
   );
 
   final String id;
@@ -119,6 +121,7 @@ class Chapter {
   final String title;
   final int order;
   final String? revisionId;
+  final bool? hasPracticeQuestions;
 }
 
 /// Structured block. The contract defines `heading`, `paragraph` and `pdf_fallback`; any
@@ -511,6 +514,7 @@ class TutorAnswer {
     'visualization',
     'transcription',
     'action',
+    'explanation',
   ];
   final Map<String, Map<String, Object?>> extras;
 

@@ -305,16 +305,35 @@ def blob_path(sha256: str) -> Path:
     return BLOB_DIR / sha256[:2] / f"{sha256}.pdf"
 
 
-def store_blob(data: bytes) -> str:
-    """Write a checked book PDF under its SHA-256 (atomic; idempotent). Returns the hash."""
-    check_book_pdf(data)
-    sha = digest(data)
-    path = blob_path(sha)
+def safe_path(sha256: str) -> Path:
+    """Sanitized derivative of an official file that fails the safety check as published."""
+    p = blob_path(sha256)
+    return p.with_name(f"{sha256}.safe.pdf")
+
+
+def _write(path: Path, data: bytes) -> None:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".{os.getpid()}.part")
         tmp.write_bytes(data)
         tmp.replace(path)
+
+
+def store_blob(data: bytes, safe: bytes | None = None) -> str:
+    """Write a checked book PDF under its SHA-256 (atomic; idempotent). Returns the hash.
+
+    `safe`: a copy of `data` with only the form/widget objects removed (same pages), for an
+    official file the safety check refuses. The revision keeps the OFFICIAL file's hash, so
+    the learner-library and rights matching still bind to the file the learner holds; the
+    safe copy is what is parsed and served."""
+    if safe is None:
+        check_book_pdf(data)
+    elif check_book_pdf(safe) != len(PdfReader(BytesIO(data)).pages):
+        raise ValueError("sanitized copy has a different page count")
+    sha = digest(data)
+    _write(blob_path(sha), data)
+    if safe is not None:
+        _write(safe_path(sha), safe)
     return sha
 
 
@@ -385,7 +404,13 @@ def _verified_blob(path: str, size: int, mtime_ns: int, sha256: str) -> int:
     data = Path(path).read_bytes()
     if digest(data) != sha256:
         raise ValueError("stored PDF does not match its hash")
-    return check_book_pdf(data)
+    safe = safe_path(sha256)
+    if not safe.exists():
+        return check_book_pdf(data)
+    pages = check_book_pdf(safe.read_bytes())
+    if pages != len(PdfReader(BytesIO(data)).pages):
+        raise ValueError("sanitized copy does not match the official file")
+    return pages
 
 
 def verified_blob(sha256: str) -> int:

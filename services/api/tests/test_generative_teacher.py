@@ -307,9 +307,14 @@ def test_tutor_turn_uses_the_local_teacher_and_replays(records):  # noqa: F811
                                            records, (), scope, t.verifier))  # fmt: skip
     assert answer.answer_kind == "generative_verified" and answer.usage.provider == "local"
     assert verify_answer(answer, records, scope, judgments).answer_kind == "generative_verified"
-    # Learning modes keep exact excerpts.
+    # The simpler explanation is generated, with study items verified from its citations.
     answer, _, _ = run(answer_turn(DemoRetriever(), t, "What does evaporation do?", "en",
                                    records, (), scope, t.verifier, "explain_simply"))  # fmt: skip
+    assert answer.answer_kind == "generative_verified"
+    assert answer.study.mode == "explain_simply"
+    # Guided teaching retains the existing exact-source hints and reveal rules.
+    answer, _, _ = run(answer_turn(DemoRetriever(), t, "What does evaporation do?", "en",
+                                   records, (), scope, t.verifier, "guide_me"))  # fmt: skip
     assert {c.support_status for c in answer.claims} == {"excerpt_only"}
 
 
@@ -322,6 +327,8 @@ def test_typed_maths_gets_a_checked_explanation_and_a_wrong_one_is_left_out(reco
     answer, _, _ = run(answer_turn(DemoRetriever(), t, "Solve 2x+3=7", "en", records, (), scope))
     assert answer.answer_kind == "deterministic_math" and answer.math.final_answer == "x = 2"
     assert answer.explanation.sentences[-1] == "Divide by 2, so x = 2."
+    assert answer.visualization.type == "linear_equation"
+    assert answer.visualization.params == {"a": 2, "b": 3, "c": 7}
     verify_answer(answer, records, scope)  # the replay re-checks the explanation
     forged = answer.model_copy(update={"explanation": answer.explanation.model_copy(
         update={"sentences": ["So x = 3."]})})  # fmt: skip
@@ -332,7 +339,47 @@ def test_typed_maths_gets_a_checked_explanation_and_a_wrong_one_is_left_out(reco
     assert answer.explanation is None and answer.math.final_answer == "x = 2"
 
 
+def test_mapped_demo_question_generates_without_a_model_retrieval_pass(records):  # noqa: F811
+    from services.api.multilingual_rag import MultilingualRetriever
+    from services.api.tutor import answer_turn
+
+    records[0].revision.source_kind = "synthetic_fixture"
+    scope = scope_for(records[0].revision, [records[0].chapter.id])
+    claim = "Evaporation turns liquid water into water vapour."
+    t, _ = teacher(say((claim, [1])), FakeNLI(true={claim}))
+    answer, plan, _ = run(answer_turn(
+        MultilingualRetriever(None), t, "What does evaporation do?", "en",
+        records, (), scope, t.verifier,
+    ))  # fmt: skip
+    assert answer.answer_kind == "generative_verified"
+    assert plan is None
+
+
 def test_a_stray_not_found_flag_beside_checked_sentences_does_not_discard_them():
     t, model = teacher(say((GOOD_1, [1]), status="not_found"), FakeNLI(true={GOOD_1}))
     assert run(t.teach("What is evaporation?", "en", books(PASSAGES))).kind == "generative_verified"
     assert "status" not in model.seen[0][2]["properties"]
+
+
+def test_an_unrelated_window_cannot_outvote_stronger_support():
+    from services.api.entailment import Judgement
+    from services.api.generative_teacher import LocalClaimVerifier
+
+    class Windows:  # the first window supports, the unrelated ones "contradict" more weakly
+        def __init__(self, support, against):
+            self.support, self.against = support, against
+
+        async def judge(self, passage, statement):
+            if "leaves" in passage:
+                return Judgement(self.support, 1 - self.support, 0.0)
+            return Judgement(0.0, 1 - self.against, self.against)
+
+    quote = "Food is made in the leaves. Winter is cold. Farmers water fields. Roots are long."
+
+    def verdict(support, against):
+        verifier = LocalClaimVerifier(Windows(support, against))
+        return run(verifier.judge("Food is made in the leaves.", [quote])).verdict.value
+
+    assert verdict(0.95, 0.7) == "supported"
+    assert verdict(0.7, 0.95) == "contradicted"
+    assert verdict(0.2, 0.6) == "contradicted"

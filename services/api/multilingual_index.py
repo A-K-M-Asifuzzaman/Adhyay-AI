@@ -95,6 +95,7 @@ class EmbeddingSpec:
 class SourceDocument:
     doc: Doc
     metadata: dict
+    shared_corpus: bool = True
 
     @property
     def id(self):

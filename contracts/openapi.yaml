@@ -9223,6 +9223,17 @@
             ],
             "default": null
           },
+          "transcription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transcription"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "answer_kind": {
             "anyOf": [
               {
@@ -10115,6 +10126,18 @@
             ],
             "title": "Mapping Status",
             "type": "string"
+          },
+          "has_practice_questions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Has Practice Questions"
           }
         },
         "required": [
@@ -13751,6 +13774,17 @@
           "answer": {
             "title": "Answer",
             "type": "string"
+          },
+          "visualization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Visualization"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -16832,6 +16866,110 @@
           "answers"
         ],
         "title": "Submission",
+        "type": "object"
+      },
+      "Transcription": {
+        "additionalProperties": false,
+        "description": "How an exercise's problem was read (flagship B). `provisional` readings (unreliable page\ntext or the page image read by local models) are shown for the learner to confirm or\ncorrect; a follow-up turn with the (edited) expression returns `confirmed`.",
+        "properties": {
+          "status": {
+            "enum": [
+              "provisional",
+              "confirmed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "problem_text": {
+            "default": "",
+            "title": "Problem Text",
+            "type": "string"
+          },
+          "math_expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Math Expression"
+          },
+          "read_method": {
+            "enum": [
+              "page_image_local_model",
+              "text",
+              "learner_typed"
+            ],
+            "title": "Read Method",
+            "type": "string"
+          },
+          "page_id": {
+            "default": "",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "printed_page": {
+            "default": "",
+            "title": "Printed Page",
+            "type": "string"
+          },
+          "checks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TranscriptionCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "models": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "read_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Read Ms"
+          }
+        },
+        "required": [
+          "status",
+          "read_method"
+        ],
+        "title": "Transcription",
+        "type": "object"
+      },
+      "TranscriptionCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "passed"
+        ],
+        "title": "TranscriptionCheck",
         "type": "object"
       },
       "TurnAccepted": {

@@ -1294,7 +1294,8 @@ class _Answer extends ConsumerWidget {
     final activeMode = answer.study?.mode ?? mode;
     // A `mock` stream over a real book is the deterministic extractive tutor: the book's
     // own words, extracted live, not a prepared answer. Unknown book: stay conservative.
-    final demoAnswer = isMock && (book == null || book!.isDemonstration);
+    final demoAnswer =
+        isMock && answer.notLive && (book == null || book!.isDemonstration);
     final math = answer.math;
     final visualization = answer.visualization;
 
@@ -1409,6 +1410,15 @@ class _Answer extends ConsumerWidget {
                       const SizedBox(height: AuroraSpace.xs),
                     ],
                     MathWorkCard(math: math),
+                    if (answer.mathExplanation.isNotEmpty) ...[
+                      const SizedBox(height: AuroraSpace.sm),
+                      AnswerKindNote(kind: AnswerKind.checkedExplanation),
+                      for (final paragraph in answer.mathExplanation)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AuroraSpace.xs),
+                          child: Text(paragraph, style: v3.typography.body),
+                        ),
+                    ],
                   ],
                   if (!hides && visualization != null)
                     VisualizationSlot(payload: visualization),

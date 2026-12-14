@@ -460,7 +460,8 @@ def _factor_or_expand(body: str, language: str, expand: bool) -> Solution:
         else ("সাধারণ উৎপাদক ও অভেদ ব্যবহার করি: " if bn else "Use common factors and identities: ")
     ) + _fmt(result, language)
     kind = "expand" if expand else "factorise"
-    return Solution(kind, body, [step], _fmt(result, language),
+    # The verb stays in the problem: a replay re-derives the same work from it.
+    return Solution(kind, f"{'expand' if expand else 'factorise'} {body}", [step], _fmt(result, language),
                     values={"original": node, "result": result})  # fmt: skip
 
 

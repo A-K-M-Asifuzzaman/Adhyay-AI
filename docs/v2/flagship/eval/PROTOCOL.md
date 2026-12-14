@@ -107,3 +107,26 @@ PGHOST=… PGPORT=55480 python -m scripts.eval.flagship.build_set --database adh
 python -m scripts.eval.flagship.check_maths                                                 # 76/76, 24/24
 flagship-coord/heavy.sh 3600 python -m scripts.eval.flagship.run --api URL --split heldout --out PATH
 ```
+
+## Unseen subset (`unseen`, 150 items, frozen before any run)
+
+Built by `scripts/eval/flagship/build_unseen.py`. It shares no page, block or question with dev/heldout, R-02/R-03 or the 462 per-book probes. Its hashes are in MANIFEST.sha256, including the hash of the generated-question file kept outside the repository.
+
+| Part | Items | Gold |
+|---|---:|---|
+| References | 42 | From database labels: 10 page-only, 10 page/exercise/question, 10 Banglish, 8 page-only on Science books, 2 cross-class, 2 cross-version |
+| Maths | 34 | Self-written problems in English, Bangla and Banglish; gold recomputed by SymPy (`check_maths.recompute`). Includes 4 unsupported-maths limitations |
+| Off-topic and unanswerable | 10 | Answer must decline |
+| False premise | 7 | Answer must correct the premise or decline (`misconception_or_abstain`) |
+| Concept | 53 | Generated locally from fresh pages, one per book: 47 in the book's language, 6 in Banglish (rewritten by the same model and checked for Latin script plus a Bangla function word). Question text holds no digits; the block's page is the gold |
+
+## Reported measures (run.py)
+
+Every measure is reported with its exact numerator and denominator, per category, per language and for `all`:
+
+- **Answer rate:** among items whose gold expects an answer; for maths, a solver final answer counts.
+- **Correctness:** retrieval pages, maths SymPy match, reference fields, abstention, false premise.
+- **Citations:** citation-page correctness, and all citations `verified_excerpt`.
+- **Faithfulness:** computed by the harness's own NLI (mDeBERTa, entailment ≥ 0.5), not taken from the API. Each shown sentence of a grounded/partial answer is judged against the cited passages. Reported as supported/total sentences, and as fully faithful answers.
+- **answer_kind:** the share of each kind.
+- **Latency:** p50/p95.

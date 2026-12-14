@@ -8,6 +8,7 @@ import '../content/access_policy.dart';
 import '../content/content_repository.dart';
 import '../content/models.dart';
 import '../content/scope.dart';
+import '../study/learning_repository.dart';
 import 'reading_recorder.dart';
 
 /// A practice question as the server sends it before grading: no answer key.
@@ -610,7 +611,9 @@ class AttemptController extends Notifier<AttemptState> {
           ..invalidate(practiceAttemptProvider(attemptId))
           ..invalidate(practiceResultProvider(attemptId))
           ..invalidate(practiceHistoryProvider)
-          ..invalidate(progressProvider);
+          ..invalidate(progressProvider)
+          ..invalidate(analyticsProvider)
+          ..invalidate(recommendationsProvider);
       }
     } on ApiException catch (e) {
       if (!current()) return;
@@ -624,7 +627,11 @@ class AttemptController extends Notifier<AttemptState> {
             state = state.copyWith(submitting: false, result: saved);
             ref
               ..invalidate(practiceAttemptProvider(attemptId))
-              ..invalidate(practiceResultProvider(attemptId));
+              ..invalidate(practiceResultProvider(attemptId))
+              ..invalidate(practiceHistoryProvider)
+              ..invalidate(progressProvider)
+              ..invalidate(analyticsProvider)
+              ..invalidate(recommendationsProvider);
           }
           return;
         } on ApiException {

@@ -12,11 +12,10 @@ import os
 import shutil
 import subprocess
 import tempfile
-from dataclasses import asdict
-
 from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
 
+from services.api import visualization
 from services.api.math_solver import MathInputError, solve
 from services.api.requests import User
 from services.api.responses import ApiError, envelope
@@ -37,7 +36,10 @@ async def solve_math(request: Request, user: User, body: MathSolveRequest):
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "That problem took too long to solve.") from None
     keep = ("kind", "problem", "steps", "answer")
-    return envelope(request, {k: v for k, v in asdict(result).items() if k in keep})
+    data = {k: getattr(result, k) for k in keep}
+    if picture := visualization.for_math(result.problem, result):
+        data["visualization"] = picture
+    return envelope(request, data)
 
 
 def _tesseract_lines(binary: str, path: str, languages: str):
