@@ -35,6 +35,25 @@ Done and tested (`services/api/tests/test_flagship_reasoning.py`):
   offered); `visualize` sets an action and fills `visualization` when `services/api/visualization.py`
   (workstream D) is importable; otherwise the slot stays empty.
 
+- **Scan-read exercises.** NCTB maths pages are OCR (4,617 of 5,291 maths-book blocks are `pdf_fallback`),
+  which is never quoted as evidence. When an exercise item located in such a block still parses, the answer
+  is `needs_clarification` with the provisional `math` working, the resolved `reference` (page to open) and
+  a note that the problem was read from the scan; `verification.source` is `insufficient`. A missing
+  subpart falls back to its whole question only if exactly one problem parses there.
+
+## Measured (structural only)
+
+- Coverage (`scripts/ops/exercise_coverage.py --maths-only`, 10 maths books): 2,562 pages, 365 with an
+  exercise header, 2,469 numbered questions and 2,471 lettered/roman subquestion markers inside exercise
+  sections; the engine parses a problem in 462 of 2,471 subquestion segments. Not a correctness measure.
+- Live :8304 (5 books: class 6/8 Bangla maths, class 7/9 English maths, class 8 English science; plus class
+  9 Bangla and class 7 Bangla maths): every reference case resolved or clarified in 13-1,436 ms; printed
+  page 19 resolved to PDF index 23 in the class 8 Bangla and class 9 English/Bangla books; duplicate printed
+  labels gave `ambiguous` with 2 candidates; another version gave the learner's matching book as candidate.
+  Class 9 English Mathematics p.19 q1(a): correct book/page/question, but no lettered part and no parseable
+  problem on that OCR page, so the learner is asked to type it. Book-wide topic turns: 26.2 s (English,
+  `unsupported`, OCR), 0.9 s (Bangla, grounded, 1 citation).
+
 ## Answer shape decisions (for A)
 
 - A typed maths problem has `answer_status: not_found` (no textbook source) with `math`, and
