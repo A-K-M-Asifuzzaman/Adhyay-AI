@@ -75,7 +75,7 @@ All checks are deterministic, and no model judges anything:
   **citation-level** recall/MRR, not retriever recall;
 - **abstention**: `not_found`/`unsupported` against gold abstain (out-of-book + R-02/R-03 unanswerable),
   precision and recall as exact fractions. `needs_clarification` is counted separately;
-- **latency**: wall time from the turn POST to the last SSE event, p50/p95 per category.
+- **latency**: wall time from the accepted turn POST to the last SSE event (session creation and 429 waits excluded), p50/p95 per category.
   Errors and timeouts stay in every denominator.
 
 Output JSON holds ids, statuses, page indexes, booleans and timings only. No answer, quote or

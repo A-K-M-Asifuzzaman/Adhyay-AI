@@ -1,8 +1,10 @@
 """Reconcile the official NCTB catalogue (Classes 6-10, Bangla and English versions) with the
 database, Qdrant and a live API, book by book. Structural only: ids, counts, statuses, timings.
 
-    python -m scripts.eval.flagship.reconcile --api http://127.0.0.1:8303 \
-        --database adhyay_flagship --out docs/v2/flagship/reconciliation [--no-probe]
+    # the live probe, one class per heavy-lock acquisition (saved as <out>-probe-<grade>.json):
+    python -m scripts.eval.flagship.reconcile --out docs/v2/flagship/reconciliation --probe-grade 6
+    # then the table: database + Qdrant for every book, merged with the saved probes
+    python -m scripts.eval.flagship.reconcile --out docs/v2/flagship/reconciliation
 
 Per unique book id: catalogue rows, availability, revision, pages, numeric printed labels,
 chapters (and the API's mapping_status), blocks, Qdrant points (payload filter on
@@ -80,10 +82,17 @@ async def probe(me, book, row):
     code, body = await me.call("POST", "/v1/tutor/sessions", {"scope": scope, "mode": "explain"})
     rec["session_http"] = code
     sid = (data(body) or {}).get("id")
+    me.sessions += 1
     if sid:
-        code, body = await me.call("POST", f"/v1/tutor/sessions/{sid}/turns",
-                                   {"question": QUESTION[row["medium"]],
-                                    "language": "en" if row["medium"] == "english" else "bn"})  # fmt: skip
+        for attempt in range(13):  # 30 turns a minute per learner: wait out a 429, bounded
+            t0 = time.perf_counter()
+            code, body = await me.call("POST", f"/v1/tutor/sessions/{sid}/turns",
+                                       {"question": QUESTION[row["medium"]],
+                                        "language": "en" if row["medium"] == "english" else "bn"})  # fmt: skip
+            if code != 429:
+                break
+            rec["turn_429_retries"] = attempt + 1
+            await asyncio.sleep(5)
         rec["turn_http"] = code
         path = (data(body) or {}).get("events_path")
         answer, events = await me.events(path) if path else (None, [])
@@ -111,6 +120,10 @@ async def main_async(a):
             for b in (data(body) or {}).get("items", []):
                 listing.append(b | {"_query": f"{grade}/{medium}"})
     db = db_rows(a.database)
+    out = Path(a.out)
+    probes = {}
+    for f in sorted(out.parent.glob(f"{out.name}-probe-*.json")):
+        probes |= json.loads(f.read_text())
     books = {}
     for b in listing:
         e = books.setdefault(b["book_id"], {"book": b, "queries": set(), "versions": set()})
@@ -131,13 +144,21 @@ async def main_async(a):
                                       "quotable_blocks")}  # fmt: skip
             row["sha_matches_catalogue"] = r["sha"] == b.get("source_sha256")
             row["qdrant_points"] = qdrant_count(r["sha"])
-            if a.probe and b.get("source_sha256") and (not a.limit or n <= a.limit):
-                row |= await probe(me, b, r)
+            if a.probe_grade and b["grade"] == a.probe_grade and b.get("source_sha256"):
+                if me.sessions >= 95:  # 100 sessions a day per learner: rotate
+                    await me.http.aclose()
+                    me = Learner(a.api, 120)
+                probes[book_id] = await probe(me, b, r)
+            row |= probes.get(book_id, {})
         rows.append(row)
         print(f"[{n}/{len(books)}] {book_id} {row.get('availability')} "
               f"{row.get('answer_status')} {row.get('probe_ms')}ms", flush=True)  # fmt: skip
     await me.http.aclose()
-    out = Path(a.out)
+    if a.probe_grade:
+        done = {k: v for k, v in probes.items() if books[k]["book"]["grade"] == a.probe_grade}
+        Path(f"{out}-probe-{a.probe_grade}.json").write_text(json.dumps(done, indent=1))
+        print(f"probed {len(done)} books of grade {a.probe_grade}")
+        return
     cols = list(dict.fromkeys(k for r in rows for k in r))
     with out.with_suffix(".csv").open("w", newline="") as f:
         w = csv.DictWriter(f, cols)
@@ -180,8 +201,8 @@ def main():
     p.add_argument("--api", default="http://127.0.0.1:8303")
     p.add_argument("--database", default="adhyay_flagship")
     p.add_argument("--out", required=True)
-    p.add_argument("--no-probe", dest="probe", action="store_false")
-    p.add_argument("--limit", type=int, default=0, help="probe only the first N books")
+    p.add_argument("--probe-grade", choices=["6", "7", "8", "9-10"],
+                   help="probe this catalogue class only and save it; omit to build the table")
     asyncio.run(main_async(p.parse_args()))
 
 
