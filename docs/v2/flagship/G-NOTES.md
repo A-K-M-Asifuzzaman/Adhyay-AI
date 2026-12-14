@@ -86,7 +86,7 @@ connection, real providers and Dio client):
 - reading recorded offline is sent once on reconnection, with no duplicates
 - the saved listing is per learner: never read for another account
 
-Results: see the commit log and the final report.
+Results (d33aa28): these 6 pass (6/6); with the related existing files (official_books, reading_recorder, provider_retry, api_client, offline_reading, backend_mode, aurora_v3_u02c_library_reader) 81/81 pass. `flutter analyze lib test/core/offline_network_test.dart`: no issues. Removing `retry: (_, _) => null` makes the first test fail (checked).
 
 ## Manual disconnection test (coordinator, emulator)
 
