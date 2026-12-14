@@ -523,3 +523,12 @@ def test_a_transcription_that_disagrees_with_the_maths_fails_verification(monkey
     )
     with pytest.raises(ValueError):
         verify_answer(asyncio.run(_finish(bad, records, scope)), records, scope)
+
+
+def test_the_page_is_rendered_to_an_image_in_memory(tmp_path, monkeypatch):
+    from services.api.vision_exercise import render
+
+    monkeypatch.chdir(tmp_path)
+    image = render(PDF.read_bytes(), 0)
+    assert image.startswith(b"\x89PNG") and len(image) > 1000
+    assert list(tmp_path.iterdir()) == []  # nothing written next to the process

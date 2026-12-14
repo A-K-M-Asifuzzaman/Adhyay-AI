@@ -19,7 +19,9 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlparse
 
@@ -82,13 +84,16 @@ class VisionResult:
 
 
 def render(pdf: bytes, pdf_page_index: int, dpi: int = 110) -> bytes:
-    """One page as PNG, locally."""
-    done = subprocess.run(
-        ["pdftoppm", "-r", str(dpi), "-png", "-singlefile", "-f", str(pdf_page_index + 1),
-         "-l", str(pdf_page_index + 1), "-", "-"],
-        input=pdf, check=True, capture_output=True, timeout=20,
-    )  # fmt: skip
-    return done.stdout
+    """One page as PNG, locally, in a private temporary directory (pdftoppm reads the PDF
+    from stdin; an output root of "-" would write a file named "-.png", not to stdout)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "page"
+        subprocess.run(
+            ["pdftoppm", "-r", str(dpi), "-png", "-singlefile", "-f", str(pdf_page_index + 1),
+             "-l", str(pdf_page_index + 1), "-", str(root)],
+            input=pdf, check=True, capture_output=True, timeout=20,
+        )  # fmt: skip
+        return root.with_suffix(".png").read_bytes()
 
 
 def page_pdf(revision) -> bytes:
