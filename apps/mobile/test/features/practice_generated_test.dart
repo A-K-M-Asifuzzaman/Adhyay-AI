@@ -3,6 +3,8 @@
 // result offers similar practice.
 import 'dart:convert';
 
+import 'package:adhyay/features/practice/presentation/practice_screen.dart'
+    show generatedPracticeProvider;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'practice_ai_notice_test.dart' show ProvenanceServer, answerAllAndSubmit;
@@ -15,12 +17,14 @@ const label =
 Map<String, Object?> body(Object? data) =>
     (data is String ? jsonDecode(data) : data)! as Map<String, Object?>;
 
+final on = [generatedPracticeProvider.overrideWithValue(true)];
+
 void main() {
   testWidgets('an official chapter generates practice in the chosen format', (
     tester,
   ) async {
     final server = ProvenanceServer('auto_generated', officialBook: true);
-    await pumpPractice(tester, server);
+    await pumpPractice(tester, server, overrides: on);
     expect(find.text('Start practice'), findsNothing);
     expect(find.text('Question format'), findsWidgets);
     await tapVisible(tester, find.text('Multiple choice').first);
@@ -56,5 +60,18 @@ void main() {
     );
     await answerAllAndSubmit(tester);
     expect(find.text('Practise similar questions'), findsNothing);
+  });
+
+  testWidgets('off by default: an official chapter has no generate entry', (
+    tester,
+  ) async {
+    await pumpPractice(
+      tester,
+      ProvenanceServer('ai_generated', officialBook: true),
+    );
+    expect(find.text('Generate practice for this chapter'), findsNothing);
+    expect(find.text('Question format'), findsNothing);
+    expect(find.textContaining('Generated from your textbook'), findsNothing);
+    expect(find.text('Start practice'), findsWidgets);
   });
 }

@@ -241,13 +241,13 @@ def create_assessment(
             *([] if body.difficulty == "any" else [QuestionRow.difficulty == body.difficulty]),
         ]
     else:
-        # Generated on demand from this learner's own copy, for this learner only: the
-        # learner-copy basis covers nothing else (no grant, no shared or demonstration bank).
-        if not learner_copy(r):
+        # Generated on demand, stored for this learner only (see generation_basis).
+        basis = generation_basis(request, r)
+        if basis is None:
             missing()
         from services.api.practice_generator import FORMATS, ensure
 
-        ensure(db, r, scope.chapter_ids, user.uid, local_entails(request))
+        ensure(db, r, scope.chapter_ids, user.uid, local_entails(request), basis)
         which = [
             QuestionRow.owner_uid == user.uid,
             QuestionRow.review_status == "auto_verified",
@@ -325,6 +325,20 @@ def create_assessment(
     )
     db.flush()
     return result
+
+
+def generation_basis(request: Request, r) -> str | None:
+    """What permits generating questions from this revision for this learner, or None.
+    The project's own books: its own work. An official book on the learner-copy basis: only
+    when ADHYAY_GENERATED_PRACTICE is on, because derived assessment items are not among the
+    learner-copy uses in content_policy and NCTB permission for them is pending (E-NOTES)."""
+    from services.api.rights import SELF_AUTHORED_HOLDER, grant_of
+
+    if getattr(grant_of(r, "student_display"), "rights_holder", None) == SELF_AUTHORED_HOLDER:
+        return "own_work"
+    if getattr(request.app.state, "generated_practice", False) and learner_copy(r):
+        return "learner_copy"
+    return None
 
 
 def local_entails(request: Request):

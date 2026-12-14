@@ -225,6 +225,7 @@ def create_app(
     app.openapi = document
     app.state.sessions = make_sessions(settings.database_url.get_secret_value())
     app.state.audience = settings.audience
+    app.state.generated_practice = settings.generated_practice
     if settings.blob_dir:
         from pathlib import Path
 
