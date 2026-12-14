@@ -10,6 +10,13 @@
 - [x] Reconciliation (`docs/v2/flagship/RECONCILIATION.md`, `eval/reconciliation.csv`): 162 unique
   books, 160 processed, 2 link-only (/AcroForm refused), points = quotable blocks in 160/160,
   5 books with 0 points, live probe 160/160 complete (51 grounded, 109 unsupported, 0 cross-book).
+- [x] Layered coverage (`docs/v2/flagship/COVERAGE.md`, `eval/coverage.{csv,md}`):
+  - 438 locally generated structural-gold probes over 147 books.
+  - Recall@1 359/438.
+  - 131 books retrieval- and answer-verified.
+  - Exercise flow: 0/10 maths books solve with a citation; 10/10 solve provisionally.
+  - Practice available to learners: 0 NCTB books.
+- [ ] Stage-level root cause of the 109 (`diagnose.py`, `eval/diagnosis.{csv,json}`): see COVERAGE.md.
 
 ## Decisions
 
