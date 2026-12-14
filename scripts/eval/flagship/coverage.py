@@ -7,7 +7,9 @@ layer is counted on its own, never folded into one percentage (docs/v2/flagship/
 Inputs, all committed or reproducible: eval/reconciliation.csv (catalogue, import, blocks,
 Qdrant points), eval/book-probe.json (generated probes through the API), the output of
 scripts/ops/exercise_coverage.py --maths-only (exercise parsing), and
-E-COVERAGE-chapters.csv (practice generator per chapter).
+E-COVERAGE-chapters.csv (practice generator per chapter, candidates only: generated NCTB
+practice is off by default), eval/exercise-probe.json (the exercise router per maths book)
+and, read-only, the practice questions served with default settings.
 """
 
 import argparse
@@ -18,10 +20,31 @@ from pathlib import Path
 
 E = Path("docs/v2/flagship/eval")
 LAYERS = ["catalogued", "imported", "readable", "indexed", "retrieval_verified",
-          "answer_verified", "exercise_solving", "practice_enabled"]  # fmt: skip
+          "answer_verified", "exercise_located", "exercise_solved_cited", "exercise_solved_provisional",
+          "practice_candidates_generated", "practice_learner_available"]  # fmt: skip
+MATHS_ONLY = ("exercise_located", "exercise_solved_cited", "exercise_solved_provisional")
 
 
-def layers(exercise_tsv: str) -> list[dict]:
+def served_practice(database_url: str) -> dict:
+    """Stored questions a learner is served with default settings (ADHYAY_GENERATED_PRACTICE
+    off, so nothing is generated on demand for an official book): shared, learner-ready, and
+    the revision's practice shown now. Read-only."""
+    from sqlalchemy import func, select
+
+    from services.api.db import make_sessions
+    from services.api.practice import LEARNER_READY, QuestionRow, practice_shown
+    from services.api.sources import RevisionRow
+
+    with make_sessions(database_url)() as db:
+        rows = db.execute(select(QuestionRow.revision_id, func.count())
+                          .where(QuestionRow.owner_uid.is_(None), QuestionRow.review_status.in_(LEARNER_READY))
+                          .group_by(QuestionRow.revision_id)).all()  # fmt: skip
+        out = {rid: n for rid, n in rows if practice_shown(db.get(RevisionRow, rid))}
+        db.rollback()
+    return out
+
+
+def layers(exercise_tsv: str, served: dict) -> list[dict]:
     rows = list(csv.DictReader(open(E / "reconciliation.csv")))
     probes = defaultdict(list)
     for r in json.loads((E / "book-probe.json").read_text())["items"]:
@@ -31,6 +54,7 @@ def layers(exercise_tsv: str) -> list[dict]:
         f = line.rstrip("\n").split("\t")
         if len(f) == 10 and f[0].startswith("nctb-"):
             ex[f[0]] = int(f[9])  # maths subquestions the engine parses
+    ex_probe = json.loads((E / "exercise-probe.json").read_text())["books"]
     practice = defaultdict(int)
     for r in csv.DictReader(open("docs/v2/flagship/E-COVERAGE-chapters.csv")):
         practice[r["revision_id"]] += int(r["mcq"]) + int(r["fill_blank"])
@@ -53,13 +77,23 @@ def layers(exercise_tsv: str) -> list[dict]:
             "probes": len(p), "probe_gold_cited": found, "probe_answer_verified": verified,
             "retrieval_verified": len(p) >= 2 and found >= half,
             "answer_verified": len(p) >= 2 and verified >= half,
-            "exercise_solving": (ex.get(rid, 0) > 0) if maths else None,
             "exercise_subquestions_parsed": ex.get(rid) if maths else None,
-            "practice_enabled": practice.get(rid, 0) > 0,
-            "practice_items": practice.get(rid, 0),
+            **{k: (final(ex_probe.get(rid, {}), *outs) > 0) if maths else None for k, outs in (
+                ("exercise_located", ("solved_cited", "solved_unchecked", "provisional", "type_it")),
+                ("exercise_solved_cited", ("solved_cited",)),
+                ("exercise_solved_provisional", ("provisional",)))},
+            "practice_candidates_generated": practice.get(rid, 0) > 0,
+            "practice_candidate_items": practice.get(rid, 0),
+            "practice_learner_available": served.get(rid, 0) > 0,
+            "practice_learner_items": served.get(rid, 0),
         }  # fmt: skip
         out.append(d)
     return out
+
+
+def final(book: dict, *outcomes) -> int:
+    """Asked items of this book whose outcome, after the learner picks the page, is one of these."""
+    return sum(book.get(f"{lv}:final:{o}", 0) for lv in ("question", "sub") for o in outcomes)
 
 
 def table(books, key):
@@ -70,12 +104,12 @@ def table(books, key):
             g["n"] += 1
             for layer in LAYERS:
                 g[layer] += bool(b[layer])
-            g["maths"] += b["exercise_solving"] is not None
+            g["maths"] += b["exercise_located"] is not None
     head = "| " + " | ".join(["Group", *LAYERS]) + " |"
     lines = [head, "|" + "---|" * (len(LAYERS) + 1)]
     for k in sorted(groups):
         g = groups[k]
-        cells = [f"{g[layer]}" if layer != "exercise_solving" else
+        cells = [f"{g[layer]}" if layer not in MATHS_ONLY else
                  (f"{g[layer]}/{g['maths']} maths" if g["maths"] else "n/a") for layer in LAYERS]  # fmt: skip
         lines.append(f"| {' · '.join(k)} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
@@ -85,15 +119,18 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exercise", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--database-url", default="postgresql+psycopg:///adhyay_flagship")
     a = p.parse_args()
-    books = layers(a.exercise)
+    served = served_practice(a.database_url)
+    books = layers(a.exercise, served)
     out = Path(a.out)
     with out.with_suffix(".csv").open("w", newline="") as f:
         w = csv.DictWriter(f, list(books[0]))
         w.writeheader()
         w.writerows(books)
     totals = {layer: sum(bool(b[layer]) for b in books) for layer in LAYERS}
-    totals["maths_books"] = sum(b["exercise_solving"] is not None for b in books)
+    totals["maths_books"] = sum(b["exercise_located"] is not None for b in books)
+    totals["practice_learner_available_all_revisions"] = len(served)  # incl. the demo book
     md = ["Unique books (a file shared by both versions counts once):", "",
           json.dumps(totals), "", "### By class × version", "",
           table(books, lambda b, v: (b["grade"], v)), "",
