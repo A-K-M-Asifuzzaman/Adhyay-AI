@@ -77,7 +77,7 @@ def sample(database_url: str, per_book: int) -> list[dict]:
 
 
 def generate(a):
-    picks = sample(a.database_url, a.per_book)
+    picks = [q for q in sample(a.database_url, a.per_book) if not a.books or q["book_id"] in a.books]
     out = open(a.out, "w")
     kept = Counter()
     for n, b in enumerate(picks, 1):
@@ -99,7 +99,8 @@ def generate(a):
 
 
 async def ask(a):
-    qs = [json.loads(line) for line in open(a.questions)]
+    qs = [q for line in open(a.questions) if (q := json.loads(line))
+          and (not a.books or q["book_id"] in a.books)]  # fmt: skip
     me, learners, recs = None, [], []
     books = sorted({q["book_id"] for q in qs})
 
@@ -181,6 +182,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--questions")
     p.add_argument("--api", default="http://127.0.0.1:8305")
+    p.add_argument("--books", type=lambda v: set(v.split(",")), default=set(), help="book ids")
     a = p.parse_args()
     generate(a) if a.phase == "generate" else asyncio.run(ask(a))
 
