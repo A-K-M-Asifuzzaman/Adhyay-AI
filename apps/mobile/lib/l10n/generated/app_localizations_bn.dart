@@ -2154,4 +2154,16 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get tutorRestoreReadOnly =>
       'এই কথোপকথনটি অন্য বই বা অধ্যায় নিয়ে। চালিয়ে যেতে সেটি খোলো।';
+
+  @override
+  String get networkOfflineBanner =>
+      'তুমি অফলাইনে আছ। ডাউনলোড করা বই খোলা যাবে; এআই শিক্ষক ও অনুশীলনের জন্য সংযোগ লাগবে।';
+
+  @override
+  String officialSavedList(String when) {
+    return '$when তারিখে সংরক্ষিত তালিকা। এটি পুরোনো হতে পারে।';
+  }
+
+  @override
+  String get officialAddOffline => 'বই যোগ করতে সংযোগ লাগবে।';
 }

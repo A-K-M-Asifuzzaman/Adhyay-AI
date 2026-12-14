@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth.dart';
 import '../config/build_profile.dart';
+import '../network/network_status.dart';
 
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
@@ -521,6 +522,12 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   if (ref.watch(httpAdapterProvider) case final adapter?) {
     dio.httpClientAdapter = adapter;
   }
+  // First, so it sees every raw outcome (before a 401 is retried) for the offline banner.
+  dio.interceptors.add(
+    NetworkObserver(
+      () => ref.mounted ? ref.read(networkStatusProvider.notifier) : null,
+    ),
+  );
   final auth = ref.watch(authGatewayProvider);
   // Without sign-in, authenticated requests fail as unauthenticated instead of going out bare.
   dio.interceptors.add(

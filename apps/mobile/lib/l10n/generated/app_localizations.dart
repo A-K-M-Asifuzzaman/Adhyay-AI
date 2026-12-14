@@ -3919,6 +3919,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This conversation is about another book or chapter. Open it to continue the conversation.'**
   String get tutorRestoreReadOnly;
+
+  /// No description provided for @networkOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Downloaded books still open; the AI Teacher and Practice need a connection.'**
+  String get networkOfflineBanner;
+
+  /// No description provided for @officialSavedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved list from {when}. It may be out of date.'**
+  String officialSavedList(String when);
+
+  /// No description provided for @officialAddOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a book needs a connection.'**
+  String get officialAddOffline;
 }
 
 class _AppLocalizationsDelegate
