@@ -89,7 +89,7 @@ INTENTS = [
         r"|অনুশীলনের\s*(?:জন্য\s*)?প্রশ্ন|\b(?:aro|erokom)\s+(?:proshno|prosno|onko)\b", re.I)),
     ("visualize", re.compile(
         r"\banimat\w*|\bvisuali[sz]\w*|\bsimulat\w*|\bshow\s+(?:it\s+|me\s+)?(?:on\s+|with\s+|as\s+)?(?:a\s+)?(?:graph|diagram|picture|number\s+line)\b"
-        r"|অ্যানিমেশন|এনিমেশন|অ্যানিমেট|ছবি\s*(?:দিয়ে|এঁকে|এ্যঁকে)|চিত্রের?\s*(?:মাধ্যমে|দিয়ে)|গ্রাফ\s*(?:দিয়ে|এঁকে)", re.I)),
+        r"|(?:অ্যানিমেশন|এনিমেশন)(?:\s*(?:দিয়ে|এর\s*মাধ্যমে))?|অ্যানিমেট|ছবি\s*(?:দিয়ে|এঁকে|এ্যঁকে)|চিত্রের?\s*(?:মাধ্যমে|দিয়ে)|গ্রাফ\s*(?:দিয়ে|এঁকে)", re.I)),
     ("prerequisite", re.compile(
         r"\bprerequisite\w*|\bbasics?\s+first\b|\bfrom\s+the\s+basics\b|\bwhat\s+should\s+i\s+(?:know|learn)\s+first\b"
         r"|\bteach\s+me\s+the\s+basics\b|পূর্বজ্ঞান|পূর্ব\s*জ্ঞান|আগে\s*(?:কী|কি)\s*(?:জানতে|শিখতে)|গোড়া\s*থেকে|মৌলিক\s*বিষয়\s*আগে|বেসিক\s*থেকে", re.I)),

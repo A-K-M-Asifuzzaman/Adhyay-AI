@@ -357,3 +357,34 @@ def test_practice_still_names_its_chapters(client):  # noqa: F811
     r = client.post("/v1/assessments", json={"scope": BOOK_WIDE},
                     headers=headers(key="flb-assess-0001"))  # fmt: skip
     assert r.status_code == 422
+
+
+def test_intents_point_elsewhere_without_searching(client):  # noqa: F811
+    r = client.post("/v1/tutor/sessions", json={"scope": SCOPE, "mode": "explain"},
+                    headers=headers(key="flb-session-0003"))  # fmt: skip
+    sid = r.json()["data"]["id"]
+    turn = create_turn(client, sid, question="give me similar questions", key="flb-turn-0003")
+    final = events(client, turn.json()["data"]["events_path"])[-1]["data"]
+    assert final["action"] == {
+        "intent": "practice",
+        "chapter_id": SCOPE["chapter_ids"][0],
+        "mode": "",
+    }
+    assert final["citations"] == [] and final["verification"]["source"] == "insufficient"
+    maths = create_turn(client, sid, question="solve 2x + 3 = 11", key="flb-turn-0004")
+    final = events(client, maths.json()["data"]["events_path"])[-1]["data"]
+    assert final["math"]["final_answer"] == "x = 4" and final["math"]["check"]["passed"]
+    assert final["verification"] == {"source": "unavailable", "calculation": "verified"}
+
+
+@pytest.mark.parametrize(
+    "question, search",
+    [
+        ("explain photosynthesis with an animation", "explain photosynthesis"),
+        ("অ্যানিমেশন দিয়ে ভগ্নাংশ বোঝাও", "ভগ্নাংশ বোঝাও"),
+    ],
+)
+def test_the_intent_phrase_is_not_searched(question, search):
+    from services.api.reference import without_intent
+
+    assert without_intent(question) == search
