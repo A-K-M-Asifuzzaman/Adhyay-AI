@@ -409,6 +409,8 @@ def list_chapters(
     cursor: Cursor = "0",
     limit: Limit = 20,
 ):
+    from services.api.practice import chapters_with_practice
+
     r = revision(db, book_id, revision_id)
     rows = db.scalars(
         select(ChapterRow)
@@ -417,10 +419,15 @@ def list_chapters(
         .offset(int(cursor))
         .limit(limit + 1)
     ).all()
+    chapters = rows[:limit]
+    available = chapters_with_practice(db, r, [c.id for c in chapters])
     return envelope(
         request,
         {
-            "items": [chapter_payload(r, c) for c in rows[:limit]],
+            "items": [
+                chapter_payload(r, c) | {"has_practice_questions": c.id in available}
+                for c in chapters
+            ],
             "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
         },
     )

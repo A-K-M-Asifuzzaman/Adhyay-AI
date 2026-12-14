@@ -145,6 +145,7 @@ def verified(candidate, retrieved, trusted, scope, judgments, language):
 
 # Modes that teach from a whole page: the retrieved block's neighbours on the same page join it.
 WHOLE_PAGE = {"deep_dive": 6, "summarize": 5}
+GENERATIVE_MODES = {"explain", "explain_simply", "step_by_step", *WHOLE_PAGE}
 
 
 def page_neighbours(retrieved, records, limit: int):
@@ -249,6 +250,7 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     confirmed = None if grading_turn(mode, prior_answer, question) else refs.confirm(
         question, prior_answer, language, mode)  # fmt: skip
     if confirmed is not None:
+        confirmed = await explained(provider, confirmed, question, language)
         return (
             finish(confirmed, question, language, records, prior, scope, None, None, mode),
             None,
@@ -322,12 +324,16 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
         # Answer from the contradicting page itself, labelled as a correction: never
         # generate an explanation that builds on the false premise.
         candidate = extractive_answer(trusted, language, notice="misconception")
-    elif mode != "explain" and hasattr(provider, "excerpts"):
-        # Learning modes build their study items from exact excerpts: the local teacher
-        # generates only in Explain mode.
+    elif mode not in GENERATIVE_MODES and hasattr(provider, "excerpts"):
+        # Guided hints and understanding checks retain exact source text and reveal rules.
         candidate = provider.excerpts(trusted, language)
     else:
-        candidate = await provider.generate(question, language, trusted)
+        from services.api.generative_teacher import LocalTeacher
+
+        if isinstance(provider, LocalTeacher):
+            candidate = (await provider.teach(question, language, trusted, mode=mode)).answer
+        else:
+            candidate = await provider.generate(question, language, trusted)
         judgments = await judge_claims(verifier, candidate) if verifier else {}
     answer = labelled(verified(candidate, retrieved, trusted, scope, judgments, language),
                       plan, language)  # fmt: skip
@@ -391,6 +397,7 @@ def finish(answer, question, language, records, prior, scope, wanted, routed, mo
         update["action"] = Action(intent="prerequisite", chapter_id=chapter, mode=mode)
     elif wanted == "visualize":
         update["action"] = Action(intent="visualize", chapter_id=chapter)
+    if wanted == "visualize" or answer.math is not None:
         picture = refs.visual(answer, question, language)
         if picture is not None:
             update["visualization"] = picture

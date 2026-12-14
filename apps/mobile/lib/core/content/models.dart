@@ -104,6 +104,7 @@ class Chapter {
     required this.title,
     required this.order,
     this.revisionId,
+    this.hasPracticeQuestions,
   });
 
   factory Chapter.fromJson(Map<String, Object?> json) => Chapter(
@@ -112,6 +113,7 @@ class Chapter {
     title: _req(json, 'title'),
     order: _req(json, 'order'),
     revisionId: json['revision_id'] as String?,
+    hasPracticeQuestions: json['has_practice_questions'] as bool?,
   );
 
   final String id;
@@ -119,6 +121,7 @@ class Chapter {
   final String title;
   final int order;
   final String? revisionId;
+  final bool? hasPracticeQuestions;
 }
 
 /// Structured block. The contract defines `heading`, `paragraph` and `pdf_fallback`; any
@@ -511,6 +514,7 @@ class TutorAnswer {
     'visualization',
     'transcription',
     'action',
+    'explanation',
   ];
   final Map<String, Map<String, Object?>> extras;
 
@@ -528,11 +532,10 @@ class TutorAnswer {
   /// Optional R-02/R-03 learning-mode study block.
   final TutorStudy? study;
 
-  /// Contract `Usage.provider`: `openai` for a live model, `deterministic_demo` otherwise.
+  /// The provider recorded by the server for this answer.
   final String? usageProvider;
 
-  /// No live model produced it (a stored answer's equivalent of a `mock` stream status).
-  bool get notLive => usageProvider != 'openai';
+  bool get notLive => usageProvider != 'openai' && usageProvider != 'local';
 
   /// Grounded or partial answers carry claims; anything else is an abstention.
   bool get hasClaims =>

@@ -337,3 +337,8 @@ def for_concept(text: str, language: str = "en") -> dict | None:
         if pattern.search(lowered):
             return _payload(kind, params, alt_bn if language == "bn" else alt_en)
     return None
+
+
+def describes(text: str, kind: str) -> bool:
+    """Whether the cited source names the concept pictured by this visualization."""
+    return any(name == kind and pattern.search(text.lower()) for name, pattern, _, _ in CONCEPTS)

@@ -186,4 +186,7 @@ extension TutorAnswerExtras on TutorAnswer {
 
   /// Handed to `VisualizationView` as is; that widget validates it (contract 4.3).
   Map<String, dynamic>? get visualization => extras['visualization'];
+
+  List<String> get mathExplanation =>
+      _strings(extras['explanation']?['sentences']);
 }

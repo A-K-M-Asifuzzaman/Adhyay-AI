@@ -16,6 +16,7 @@ class MathSolution {
     required this.problem,
     required this.steps,
     required this.answer,
+    this.visualization,
   });
 
   factory MathSolution.fromJson(Map<String, Object?> json) {
@@ -32,6 +33,9 @@ class MathSolution {
       problem: json['problem']! as String,
       steps: [for (final s in steps) s as String],
       answer: json['answer']! as String,
+      visualization: json['visualization'] is Map
+          ? asJson(json['visualization'])
+          : null,
     );
   }
 
@@ -39,6 +43,7 @@ class MathSolution {
   final String problem;
   final List<String> steps;
   final String answer;
+  final Map<String, Object?>? visualization;
 }
 
 class PhotoText {

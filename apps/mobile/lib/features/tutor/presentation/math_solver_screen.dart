@@ -12,6 +12,7 @@ import '../../../design/aurora/aurora_v3_motion.dart';
 import '../../../design/aurora/aurora_v3_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/format.dart';
+import '../../../shared/visual/visualization_view.dart';
 import '../../../shared/widgets/adhyay_text_field.dart';
 import '../../../shared/widgets/states.dart';
 
@@ -294,6 +295,10 @@ class _MathSolverScreenState extends ConsumerState<MathSolverScreen> {
                         ),
                       ),
                     ),
+                    if (solution.visualization case final picture?) ...[
+                      const SizedBox(height: AuroraSpace.md),
+                      VisualizationView(payload: picture),
+                    ],
                   ],
                 ),
               ),

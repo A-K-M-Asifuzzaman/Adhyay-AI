@@ -150,6 +150,7 @@ class Chapter(Wire):
     title: Text
     order: Annotated[int, Field(ge=0)]
     mapping_status: Literal["mock", "review_required", "verified"]
+    has_practice_questions: bool | None = None
 
 
 class ContentBlock(Wire):
@@ -1147,6 +1148,7 @@ class MathSolution(Wire):
     problem: str
     steps: list[str]
     answer: str
+    visualization: Visualization | None = Field(default=None, exclude_if=_absent)
 
 
 class PhotoTextRequest(Wire):

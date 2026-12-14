@@ -10126,6 +10126,18 @@
             ],
             "title": "Mapping Status",
             "type": "string"
+          },
+          "has_practice_questions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Has Practice Questions"
           }
         },
         "required": [
@@ -13762,6 +13774,17 @@
           "answer": {
             "title": "Answer",
             "type": "string"
+          },
+          "visualization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Visualization"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [

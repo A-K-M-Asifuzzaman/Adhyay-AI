@@ -201,6 +201,21 @@ def practice_shown(r) -> bool:
     return r is not None and student_visible(r) and full_pages(r)
 
 
+def chapters_with_practice(db, r, chapters: list[str]) -> set[str]:
+    if not chapters or not practice_shown(r):
+        return set()
+    return set(db.scalars(
+        select(QuestionRow.chapter_id)
+        .where(
+            QuestionRow.revision_id == r.id,
+            QuestionRow.chapter_id.in_(chapters),
+            QuestionRow.owner_uid.is_(None),
+            QuestionRow.review_status.in_(LEARNER_READY),
+        )
+        .distinct()
+    ))
+
+
 def shown_revision(db, assessment: "AssessmentRow"):
     """The assessment's revision if its practice may be shown now; otherwise 404, as for a
     reader record or a stored answer of a book no longer available."""

@@ -46,6 +46,12 @@ LANGUAGE = {
     "en": "English",
     "bn": "Bangla in Bengali script (also when the student writes Bangla in Latin letters)",
 }
+TEACHING_STYLE = {
+    "explain_simply": "Use everyday words and explain one idea at a time.",
+    "step_by_step": "Put the ideas in the order needed to understand the answer.",
+    "deep_dive": "Explain relevant relationships and details supported by the passages.",
+    "summarize": "Pick the main ideas and state them concisely.",
+}
 MAX_PASSAGES = 6
 MAX_SENTENCES = 6
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
@@ -320,7 +326,7 @@ class LocalTeacher:
         return (await self.teach(question, language, evidence)).answer
 
     async def teach(self, question: str, language: str, evidence: Sequence[Evidence], *,
-                    previous: str | None = None) -> Taught:  # fmt: skip
+                    previous: str | None = None, mode: str = "explain") -> Taught:  # fmt: skip
         if language not in LANGUAGE:
             return Taught(_abstain("en", "Unsupported language."), "unsupported")
         if not evidence:
@@ -339,7 +345,7 @@ class LocalTeacher:
 
         try:
             async with asyncio.timeout(self.budget):
-                return await self._teach(question, language, evidence, previous, fallback)
+                return await self._teach(question, language, evidence, previous, fallback, mode)
         except TimeoutError:
             log.info("local teacher fell back: time budget")
             return fallback("timeout", "ai_unavailable")
@@ -350,10 +356,12 @@ class LocalTeacher:
             log.info("local teacher fell back: unusable reply (%s)", type(exc).__name__)
             return fallback("bad_reply")
 
-    async def _teach(self, question, language, evidence, previous, fallback) -> Taught:
+    async def _teach(self, question, language, evidence, previous, fallback, mode) -> Taught:
         citations = {i + 1: make_citation(e) for i, e in enumerate(evidence)}
         system = SYSTEM.format(language=LANGUAGE[language], n=MAX_SENTENCES,
                                visuals=", ".join(VISUALS[:-1]))  # fmt: skip
+        if mode in TEACHING_STYLE:
+            system += "\nTeaching style: " + TEACHING_STYLE[mode]
         raw = await self.client.chat(
             system, render(question, {k: c.quote for k, c in citations.items()}, previous),
             _schema(cited=True),

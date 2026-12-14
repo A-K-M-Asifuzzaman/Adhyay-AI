@@ -307,9 +307,14 @@ def test_tutor_turn_uses_the_local_teacher_and_replays(records):  # noqa: F811
                                            records, (), scope, t.verifier))  # fmt: skip
     assert answer.answer_kind == "generative_verified" and answer.usage.provider == "local"
     assert verify_answer(answer, records, scope, judgments).answer_kind == "generative_verified"
-    # Learning modes keep exact excerpts.
+    # The simpler explanation is generated, with study items verified from its citations.
     answer, _, _ = run(answer_turn(DemoRetriever(), t, "What does evaporation do?", "en",
                                    records, (), scope, t.verifier, "explain_simply"))  # fmt: skip
+    assert answer.answer_kind == "generative_verified"
+    assert answer.study.mode == "explain_simply"
+    # Guided teaching retains the existing exact-source hints and reveal rules.
+    answer, _, _ = run(answer_turn(DemoRetriever(), t, "What does evaporation do?", "en",
+                                   records, (), scope, t.verifier, "guide_me"))  # fmt: skip
     assert {c.support_status for c in answer.claims} == {"excerpt_only"}
 
 
@@ -322,6 +327,8 @@ def test_typed_maths_gets_a_checked_explanation_and_a_wrong_one_is_left_out(reco
     answer, _, _ = run(answer_turn(DemoRetriever(), t, "Solve 2x+3=7", "en", records, (), scope))
     assert answer.answer_kind == "deterministic_math" and answer.math.final_answer == "x = 2"
     assert answer.explanation.sentences[-1] == "Divide by 2, so x = 2."
+    assert answer.visualization.type == "linear_equation"
+    assert answer.visualization.params == {"a": 2, "b": 3, "c": 7}
     verify_answer(answer, records, scope)  # the replay re-checks the explanation
     forged = answer.model_copy(update={"explanation": answer.explanation.model_copy(
         update={"sentences": ["So x = 3."]})})  # fmt: skip

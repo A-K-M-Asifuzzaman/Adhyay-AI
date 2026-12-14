@@ -826,17 +826,17 @@ def without_intent(question: str) -> str:
 
 
 def visual(answer, question: str, language: str):
-    """A visualization for this answer from workstream D's module, when it is present."""
-    try:
-        from services.api import visualization
-    except ImportError:
-        return None
+    """Illustrate verified work or a concept supported by the answer's own sources."""
+    from services.api import visualization
     from services.api.schemas import Visualization
 
-    payload = (
-        visualization.for_math(answer.math.problem, answer.math.model_dump())
-        if answer.math is not None
-        else visualization.for_concept(question, language)
-    )
-    payload = visualization.validate(payload) if payload else None
+    if answer.math is not None:
+        payload = visualization.for_math(answer.math.problem) if answer.math.check.passed else None
+    elif answer.citations and answer.notice != "misconception":
+        payload = visualization.for_concept(question, language)
+        cited = " ".join(c.quote for c in answer.citations)
+        if payload is not None and not visualization.describes(cited, payload["type"]):
+            return None
+    else:
+        return None
     return Visualization.model_validate(payload) if payload else None
