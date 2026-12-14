@@ -102,6 +102,7 @@ def import_book(
     ocr: dict,
     approved: bool = False,
     library: bool = False,
+    safe: bytes | None = None,
 ) -> dict:
     import tiktoken
 
@@ -115,8 +116,8 @@ def import_book(
     )
     if not learner_copy and grant_for(db, book_id, digest(pdf), "local_processing") is None:
         raise ValueError(f"{book_id}: no current local-processing grant for this exact file")
-    sha = store_blob(pdf)
-    page_count = sources.check_book_pdf(pdf)
+    sha = store_blob(pdf, safe)
+    page_count = sources.check_book_pdf(safe or pdf)
     if len(pages) != page_count:
         raise ValueError("OCR pages do not match the PDF")
     revision_id = f"{book_id}-{sha[:12]}"
@@ -237,6 +238,11 @@ def main(argv=None) -> None:
         help="import for learners who hold this exact file (content_policy: learner copy)",
     )
     p.add_argument(
+        "--sanitized",
+        type=Path,
+        help="form-stripped copy of the official PDF; the revision keeps the official hash",
+    )
+    p.add_argument(
         "--approve-for-local-review",
         action="store_true",
         help="mark it approved so a local app can show it; NOT clearance to publish",
@@ -258,6 +264,7 @@ def main(argv=None) -> None:
             ocr=ocr,
             approved=a.approve_for_local_review,
             library=a.library,
+            safe=a.sanitized.read_bytes() if a.sanitized else None,
         )
     print(json.dumps(result, indent=1))
 
