@@ -55,7 +55,7 @@ the shared bank, the SMS/USSD channel (`applink/channel.py`) and concept maps (`
   With rules + NLI over all 160 official revisions: 1311 chapters, 1040 with at least one accepted item; accepted
   2884 MCQ and 5254 fill-in-the-blank from 522557 sentences; NLI rejected 854 (unclear) + 299 (entailed distractor).
   Generation per chapter: median 99 ms, max 17610 ms on this machine. The request path generates synchronously, so the
-  slowest chapters make the first request slow (later requests reuse stored rows but regenerate to check; see limits).
+  slowest chapters make the learner's first request for that chapter slow; later requests reuse the stored rows.
 
 ## Human review still needed
 
@@ -70,8 +70,8 @@ answer correct, distractors all wrong, sentence readable, usefulness 1–3. No a
 - Fill-in-the-blank grading is exact after normalisation: an inflected Bangla form (e.g. with a case ending) is wrong.
 - The frame rule is conservative: contrast pairs ("…পারে…" / "…পারে না…") reject each other.
 - NLI on MPS is not bit-exact; an item at the 0.5 boundary could differ between machines.
-- Generation runs on every generating request (deterministic, then only missing rows are inserted): up to ~18 s for
-  the largest chapter. Upgrade path: skip generation when the learner already has rows of this generator version.
+- The first generating request for a chapter takes up to ~18 s for the largest chapter; later ones reuse stored rows.
+  A chapter with no accepted item is regenerated on each request.
 - B makes `Scope.chapter_ids` optional; practice still needs explicit chapter ids (unchanged behaviour expected).
 
 ## Files outside `practice*` touched (for the coordinator)

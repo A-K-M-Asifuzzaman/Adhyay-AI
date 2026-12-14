@@ -455,16 +455,29 @@ def checked(items: list[Item], entails) -> list[Item]:
 
 
 def ensure(db, r, chapter_ids: list[str], uid: str, entails=None) -> None:
-    """Stores, for this learner, every verified item of these chapters not stored yet. The
-    items are deterministic, so a repeat request adds nothing. With `entails` (the local NLI
+    """Stores, for this learner, the verified items of each chapter that has none of this
+    generator version yet. The items are deterministic, so nothing is lost by not repeating. With `entails` (the local NLI
     model) items also pass `nli_check`."""
     from sqlalchemy import select
 
     from services.api.practice import QuestionRow
 
+    done = set(
+        db.scalars(
+            select(QuestionRow.chapter_id).where(
+                QuestionRow.owner_uid == uid,
+                QuestionRow.revision_id == r.id,
+                QuestionRow.chapter_id.in_(chapter_ids),
+                QuestionRow.provenance["generator"].as_string() == GENERATOR,
+            )
+        )
+    )
+    # ponytail: a chapter whose every item was rejected is regenerated on each request; store a
+    # per-learner "generated" marker if such chapters turn out to be slow.
     rows = [
         question_row(uid, r.id, chapter_id, item)
         for chapter_id in chapter_ids
+        if chapter_id not in done
         for item in checked(generate(chapter_blocks(db, r.id, chapter_id)).items, entails)
     ]
     have = set(db.scalars(select(QuestionRow.id).where(QuestionRow.id.in_([q.id for q in rows]))))
