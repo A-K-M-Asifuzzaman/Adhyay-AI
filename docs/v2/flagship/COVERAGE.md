@@ -24,8 +24,8 @@ python -m scripts.eval.flagship.coverage --exercise docs/v2/flagship/eval/exerci
 | imported | has an approved source revision in `adhyay_flagship` | 160 |
 | readable | at least one quotable block | 155 |
 | indexed | Qdrant points for the book equal its quotable blocks | 155 |
-| retrieval-verified | at least 2 generated probes, and the gold page cited at rank ≤ 5 in at least max(2, half) of them | 131 |
-| answer-verified | as above, and the answer is grounded/partial with every citation verified | 131 |
+| retrieval-verified | at least 2 generated probes, and the gold page cited at rank ≤ 5 in at least max(2, half) of them | 138 (131 before the medium fix) |
+| answer-verified | as above, and the answer is grounded/partial with every citation verified | 138 (131 before) |
 | exercise located (maths) | the exercise router locates at least one asked exercise item, after the learner picks the page when asked | 10 / 10 |
 | exercise solved, cited (maths) | the maths engine solves an item read from the book's page and quotes it | **0 / 10** |
 | exercise solved, provisional (maths) | the item is read from a scanned page and the working is offered for the learner to confirm | 10 / 10 |
@@ -54,16 +54,29 @@ Results on 438 questions over 147 books:
 | Answered, with every citation verified and in the book | 384/384 |
 | Latency p50 / p95 | 922 / 2289 ms |
 
-Indexed but not retrieval-verified: 24 books.
+Indexed but not retrieval-verified: 17 books after the medium fix (24 before).
 
-**8 books had no probe at all,** because no block in the book's script passed the sampler:
+**Before the medium fix, 8 books had no probe at all,** because no block in the book's script passed the sampler:
 - English For Today 6, 7, 8 and 9-10
 - English Grammar & Composition 6, 7 and 8
 - Class 6 Maths (English version), which has only 11 quotable blocks
 
 The first seven are English-language books whose shared revision is stored with `medium = bangla`. That is incorrect metadata, and it also makes the tutor reject English answers for them: the question language does not match the revision medium.
 
-The remaining 16 books were probed, but the gold page was cited in only 0–1 of their 3 probes.
+**Fixed:**
+- **Code:** `services/ingestion/nctb.medium_of` now treats a file listed under both versions as English when its title is in Latin script. The importer uses it.
+- **Catalogue:** `reader.visible_revisions` lists every file NCTB lists under a version, whatever its text language. So these books appear in both versions, and English-version learners now also see the shared Bangla books.
+- **Data:** the 8 rows in `adhyay_flagship` were set to `english`. One more than first counted: English Grammar & Composition 9-10 is shared too.
+- **Not changed:** the Qdrant payload field derived from medium (`versions`) is read by no code, and Qdrant is read-only under the contract, so it was left alone.
+
+**Re-probe of the 8 books** (24 new questions, `eval/book-probe-medium8.json`):
+- 22 grounded, 2 unsupported.
+- Gold page cited at rank 1 in 21/24 and at rank ≤ 5 in 22/24.
+- All 8 books are now retrieval- and answer-verified.
+
+Still unverified:
+- Class 6 English-version Maths: unprobed, with 11 quotable blocks.
+- 16 probed books: gold page cited in at most 1 of their 3 probes. The per-stage trace is in `eval/weak-trace.{csv,json}`.
 
 ## Exercise flow (maths)
 
@@ -121,7 +134,7 @@ The rejecting stage is not the same thing as the cause. This table cross-checks 
 |---|---|---|
 | Query too generic | 80 | rejected by the reranker on the generic question, but answer-verified with specific questions |
 | Weak retrieval | 14 | specific probes cite the gold page in at most 1 of 3 |
-| Incorrect metadata | 7 | English For Today 6/7/8/9-10 and English Grammar & Composition 6/7/8 are stored with `medium = bangla`, so they are unprobed and the tutor rejects English answers for them |
+| Incorrect metadata | 7 | English For Today 6/7/8/9-10 and English Grammar & Composition 6/7/8 were stored with `medium = bangla`. Fixed in code and data; all are now answer-verified |
 | Scanned pages, OCR gated, and unsupported script | 5 | Arabic 6, 7, 8 and 9-10, and Pali 7: 0 quotable blocks, every block OCR-gated |
 | Scanned pages in the probed chapter | 2 | Class 8 and 9-10 English-version maths: the first content chapter is OCR-only; both books are answer-verified elsewhere |
 | Missing text extraction | 1 | Class 6 English-version maths: 4 quotable of 66 blocks in the chapter, 11 in the book, so it is unprobed |

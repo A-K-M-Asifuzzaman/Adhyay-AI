@@ -14,7 +14,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from scripts.eval.flagship.diagnose import BLOBS, EMBED, NLI, RERANK
+from scripts.eval.flagship.diagnose import BLOBS, EMBED, LEARNER, NLI, RERANK
 
 QUESTIONS = Path("/Volumes/ssd(mac)2/Adhyay-Workspace/flagship-coord/f-book-probe-questions.jsonl")
 
@@ -55,6 +55,7 @@ async def run(a):
     from services.api.db import make_sessions
     from services.api.entailment import LocalEntailment
     from services.api.grounding import uncertain
+    from services.api.library import LibraryRow
     from services.api.multilingual_index import LocalQwenEmbedder, VersionedIndex
     from services.api.multilingual_rag import MultilingualRetriever, normalize_query
     from services.api.reader import evidence
@@ -93,10 +94,14 @@ async def run(a):
     index.search, retriever._legacy_rank, retriever.reranker.score = searched, legacy_ranked, scored
     rows = []
     with make_sessions(a.database_url)() as db:
+        db.info["learner"] = LEARNER  # holds the books for this transaction only; rolled back
         records_of = {}
         for q in qs:
             if q["revision_id"] not in records_of:
                 r = db.scalars(select(RevisionRow).where(RevisionRow.id == q["revision_id"])).one()
+                db.add(LibraryRow(uid=LEARNER, book_id=r.book_id, source_sha256=r.source_sha256,
+                                  added_at=__import__("datetime").datetime.now(__import__("datetime").UTC)))  # fmt: skip
+                db.flush()
                 records_of[q["revision_id"]] = evidence(db, r, None)
             records = records_of[q["revision_id"]]
             page_of = {e.block.id: e.page.id for e in records}
