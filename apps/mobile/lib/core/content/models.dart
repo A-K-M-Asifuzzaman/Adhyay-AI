@@ -532,9 +532,10 @@ class TutorAnswer {
   /// Optional R-02/R-03 learning-mode study block.
   final TutorStudy? study;
 
-  /// The provider recorded by the server for this answer.
+  /// Contract `Usage.provider`: `openai` or `local` for a live model, `deterministic_demo` otherwise.
   final String? usageProvider;
 
+  /// No live model produced it (a stored answer's equivalent of a `mock` stream status).
   bool get notLive => usageProvider != 'openai' && usageProvider != 'local';
 
   /// Grounded or partial answers carry claims; anything else is an abstention.

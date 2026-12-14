@@ -13,7 +13,9 @@ def _pdf(form: bool) -> bytes:
     w = PdfWriter()
     w.add_blank_page(100, 100)
     if form:
-        w._root_object[NameObject("/AcroForm")] = DictionaryObject()
+        w._root_object[NameObject("/AcroForm")] = DictionaryObject(
+            {NameObject("/XFA"): DictionaryObject()}  # an active form; inert ones are allowed
+        )
     b = io.BytesIO()
     w.write(b)
     return b.getvalue()

@@ -474,10 +474,10 @@ async def live_turn(request, user, session, key, body, retriever, provider, reco
 
 
 def live_status(answer) -> str:
-    """Only a real provider call is `live`; everything else stays labelled `mock`."""
+    """Only a real model call (hosted or local) is `live`; everything else stays labelled `mock`."""
     usage = answer.usage if hasattr(answer, "usage") else (answer or {}).get("usage")
     provider = usage.provider if hasattr(usage, "provider") else (usage or {}).get("provider")
-    return "live" if provider == "openai" else "mock"
+    return "live" if provider in ("openai", "local") else "mock"
 
 
 def event_data(answer, turn_id):
