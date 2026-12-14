@@ -17018,7 +17018,8 @@
           "provider": {
             "enum": [
               "deterministic_demo",
-              "openai"
+              "openai",
+              "local"
             ],
             "title": "Provider",
             "type": "string"

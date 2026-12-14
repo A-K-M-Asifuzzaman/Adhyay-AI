@@ -26,7 +26,13 @@ class Settings(BaseModel):
     auth_emulator_host: str | None = None
 
     # AI Teacher. Defaults are free and offline; OpenAI needs a key AND a monthly cap.
-    tutor: Literal["demo", "openai"] = "demo"
+    tutor: Literal["demo", "openai", "local"] = "demo"
+    # ADHYAY_TUTOR=local: generative answers from Qwen3.5 through Ollama on this machine only.
+    # The URL must be loopback; models are tried in order (best first) within one shared
+    # generation budget, then the textbook's own words are shown.
+    local_tutor_url: str = "http://127.0.0.1:11434"
+    local_tutor_models: str = "qwen3.5:9b,qwen3.5:2b"
+    local_tutor_seconds: float = Field(default=25.0, ge=5.0, le=40.0)
     retrieval: Literal["demo", "hybrid", "multilingual"] = "demo"
     embedder: Literal["hash", "openai"] = "hash"
     openai_api_key: SecretStr | None = None
@@ -109,6 +115,13 @@ class Settings(BaseModel):
                     raise ValueError(f"No verified price for {model}")
         elif self.openai_api_key is not None:
             raise ValueError("OpenAI key set but no OpenAI feature enabled")
+        if self.tutor == "local":
+            from services.api.local_tutor import loopback, parse_models
+
+            loopback(self.local_tutor_url)
+            parse_models(self.local_tutor_models)
+            if self.retrieval not in ("hybrid", "multilingual"):
+                raise ValueError("The local tutor needs hybrid or multilingual retrieval")
         if self.photo_vision == "approved" and self.tutor != "openai":
             raise ValueError("Photo vision needs the live OpenAI configuration and its gate")
         if self.claim_verifier == "hybrid" and self.tutor != "openai":

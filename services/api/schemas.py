@@ -345,7 +345,8 @@ class Claim(Wire):
 
 
 class Usage(Wire):
-    provider: Literal["deterministic_demo", "openai"]
+    # "local": a model on the Adhyay server's own machine (Ollama); free, never a cloud call.
+    provider: Literal["deterministic_demo", "openai", "local"]
     model: str | None = None
     input_tokens: Annotated[int, Field(ge=0)] = 0
     output_tokens: Annotated[int, Field(ge=0)] = 0
@@ -363,6 +364,12 @@ class Usage(Wire):
             or self.pricing_version != "demo-zero-v1"
         ):
             raise ValueError("demo usage is always zero")
+        if self.provider == "local" and (
+            not self.model
+            or self.cost_usd not in ("0", None)
+            or self.pricing_version != "local-zero-v1"
+        ):
+            raise ValueError("local usage names its model and is always free")
         return self
 
 

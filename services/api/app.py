@@ -180,6 +180,16 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from services.api.study_tools import PhotoVision
 
         app.state.photo_vision = PhotoVision(key, settings.openai_model, app.state.budget)
+    if settings.tutor == "local" and provider is None:
+        from services.api.local_tutor import LocalQwenTutor
+
+        # Local generation: the excerpts never leave this machine (loopback Ollama only).
+        app.state.tutor_provider = LocalQwenTutor(
+            settings.local_tutor_url,
+            settings.local_tutor_models,
+            generation_seconds=settings.local_tutor_seconds,
+            turn_seconds=settings.tutor_turn_timeout_seconds,
+        )
     if settings.tutor == "openai" and provider is None:
         # Only demonstration content is approved today (the water fixture and the
         # self-authored demo books); NCTB books stay unapproved.
