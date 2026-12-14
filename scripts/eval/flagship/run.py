@@ -307,11 +307,11 @@ def digits(s):
 def score(it, rec) -> dict:
     g, out = it["gold"], {}
     status = rec.get("answer_status")
-    out["error"] = rec.get("skipped") is None and status is None
     if it["category"] == "rights":
         code = rec.get("session_http") if rec.get("session_http") != 201 else rec.get("turn_http")
         out["refused"] = code in g["http_status"]
         return out
+    out["error"] = rec.get("skipped") is None and status is None
     answered = status in ("grounded", "partial")
     out["answered"] = answered
     out["abstained"] = status in ABSTAIN
@@ -386,7 +386,7 @@ def summarise(items, recs, scores) -> dict:
         if rec.get("skipped"):
             skipped.append({"id": it["id"], "reason": rec["skipped"]})
             continue
-        for key in (it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}/{it['sub']}"):
+        for key in (it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}:{it['sub']}"):
             for metric, v in s.items():
                 if isinstance(v, bool):
                     by[key][metric][0] += v
@@ -422,7 +422,7 @@ HEADLINE = [
     ("reference", "ref_status"), ("reference", "ref_book"), ("reference", "ref_page"),
     ("reference", "ref_exercise"), ("reference", "ref_question"), ("reference", "ref_subquestion"),
     ("reference", "clarification_correct"), ("maths", "math_correct"),
-    ("maths/unsupported", "math_correct"), ("follow_up", "math_correct"),
+    ("maths:unsupported", "math_correct"), ("follow_up", "math_correct"),
     ("retrieval", "correct"), ("retrieval", "citation_pages_correct"), ("retrieval", "recall@1"),
     ("retrieval", "recall@3"), ("retrieval", "recall@5"), ("retrieval", "cites_scope_book_only"),
     ("out_of_book", "correct"), ("out_of_book", "abstained"), ("rights", "refused"),
@@ -447,7 +447,7 @@ def markdown(meta, summary) -> str:
         lines.append(f"| all | abstention precision / recall | {a['precision']} / {a['recall']} |")
     lines += ["", "| Slice | n | p50 ms | p95 ms |", "|---|---|---|---|"]
     for k, v in summary["latency_ms"].items():
-        if "/" not in k:
+        if "/" not in k and ":" not in k:
             lines.append(f"| {k} | {v['n']} | {v['p50']} | {v['p95']} |")
     lines += ["", "Per-language and per-subcategory numerators/denominators are in the JSON."]
     if summary["skipped"]:
@@ -456,7 +456,24 @@ def markdown(meta, summary) -> str:
     return "\n".join(lines) + "\n"
 
 
+def rescore(path: str):
+    """Recompute scores and summaries of a saved run (no API calls)."""
+    out = Path(path)
+    d = json.loads(out.with_suffix(".json").read_text())
+    by_id = {i["id"]: i for s in ("dev", "heldout") for i in load(s)}
+    items = [by_id[r["id"]] for r in d["items"]]
+    recs = [{k: v for k, v in r.items() if k != "score"} for r in d["items"]]
+    # Maths needs the final answers, which are never saved: keep the saved maths scores.
+    scores = [score(it, r) | {k: v for k, v in r["score"].items() if k.startswith("math")}
+              for it, r in zip(items, d["items"])]  # fmt: skip
+    d["summary"] = summarise(items, recs, scores)
+    d["items"] = [r | {"score": s} for r, s in zip(recs, scores)]
+    out.with_suffix(".json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    out.with_suffix(".md").write_text(markdown(d["meta"], d["summary"]))
+
+
 async def main_async(a):
+    started = time.strftime("%Y-%m-%d %H:%M")
     items = load(a.split)
     if a.categories:
         items = [i for i in items if i["category"] in a.categories.split(",")]
@@ -465,6 +482,7 @@ async def main_async(a):
     me = Learner(a.api, a.timeout)
     held = await hold_books(me, items)
     learners, turns, recs = [me], {}, []
+    bare = None
     for n, it in enumerate(items, 1):
         # 100 sessions a day per learner (tutor.MAX_SESSIONS_PER_DAY): a fresh throwaway
         # learner, holding the same books, takes over before that.
@@ -472,8 +490,14 @@ async def main_async(a):
             me = Learner(a.api, a.timeout)
             await hold_books(me, items)
             learners.append(me)
+        who = me
+        if it.get("not_held"):  # rights items: a learner whose library is empty
+            if bare is None:
+                bare = Learner(a.api, a.timeout)
+                learners.append(bare)
+            who = bare
         try:
-            rec = await asyncio.wait_for(run_item(me, it, turns, a.maths_mode), a.timeout + 90)
+            rec = await asyncio.wait_for(run_item(who, it, turns, a.maths_mode), a.timeout + 90)
         except TimeoutError:
             rec = {k: it.get(k) for k in ("id", "category", "sub", "lang", "split")} | {"timeout": True}
         recs.append(rec)
@@ -491,7 +515,7 @@ async def main_async(a):
                          timeout=10).stdout.strip()  # fmt: skip
     scoped = [r.get("book_scope") for r in recs if r.get("book_scope")]
     meta = {"api": a.api, "split": a.split, "items": len(items), "maths_mode": a.maths_mode,
-            "started": time.strftime("%Y-%m-%d %H:%M"), "git": git,
+            "started": started, "finished": time.strftime("%Y-%m-%d %H:%M"), "git": git,
             "book_scope": {s: scoped.count(s) for s in sorted(set(scoped))},
             "learners": len(learners), "library_add": held}  # fmt: skip
     out = Path(a.out)
@@ -507,13 +531,17 @@ async def main_async(a):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--api", default="http://127.0.0.1:8303")
-    p.add_argument("--split", choices=["dev", "heldout"], required=True)
+    p.add_argument("--split", choices=["dev", "heldout"])
+    p.add_argument("--rescore", help="recompute the summary of a saved run (path without extension)")
     p.add_argument("--out", required=True, help="path without extension; writes .json and .md")
     p.add_argument("--maths-mode", default="explain", choices=["explain", "step_by_step"])
     p.add_argument("--categories", default="")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--timeout", type=float, default=90)
-    asyncio.run(main_async(p.parse_args()))
+    a = p.parse_args()
+    if a.rescore:
+        return rescore(a.rescore)
+    asyncio.run(main_async(a))
 
 
 if __name__ == "__main__":

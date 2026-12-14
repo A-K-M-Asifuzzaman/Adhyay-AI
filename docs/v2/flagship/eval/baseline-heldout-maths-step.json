@@ -1,0 +1,2005 @@
+{
+ "meta": {
+  "api": "http://127.0.0.1:8303",
+  "split": "heldout",
+  "items": 48,
+  "maths_mode": "step_by_step",
+  "started": "2026-12-14 10:05",
+  "git": "89024e2",
+  "book_scope": {
+   "rejected": 44
+  },
+  "learners": 1,
+  "library_add": {
+   "nctb-2026-8DLCm943XS8vu3L": 200,
+   "nctb-2026-HwrCrAtDhb9K484": 200,
+   "nctb-2026-ZfnMbBttCHDze03": 200,
+   "nctb-2026-cki7TWa2jYikkJq": 200,
+   "nctb-2026-h4caIbfzbyxWmNc": 200,
+   "nctb-2026-oMoHb1etKy5MuwX": 200,
+   "nctb-2026-uO0Rvg3Aa6sHPRh": 200,
+   "nctb-2026-xRY6S1rHN20EoMR": 200
+  }
+ },
+ "summary": {
+  "metrics": {
+   "follow_up": {
+    "abstained": {
+     "num": 0,
+     "den": 4
+    },
+    "answered": {
+     "num": 0,
+     "den": 4
+    },
+    "clarified": {
+     "num": 0,
+     "den": 4
+    },
+    "error": {
+     "num": 4,
+     "den": 4
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 4
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 4
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 4
+    }
+   },
+   "follow_up/bn": {
+    "abstained": {
+     "num": 0,
+     "den": 2
+    },
+    "answered": {
+     "num": 0,
+     "den": 2
+    },
+    "clarified": {
+     "num": 0,
+     "den": 2
+    },
+    "error": {
+     "num": 2,
+     "den": 2
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 2
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 2
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 2
+    }
+   },
+   "follow_up/en": {
+    "abstained": {
+     "num": 0,
+     "den": 2
+    },
+    "answered": {
+     "num": 0,
+     "den": 2
+    },
+    "clarified": {
+     "num": 0,
+     "den": 2
+    },
+    "error": {
+     "num": 2,
+     "den": 2
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 2
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 2
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 2
+    }
+   },
+   "follow_up:maths_follow_up": {
+    "abstained": {
+     "num": 0,
+     "den": 4
+    },
+    "answered": {
+     "num": 0,
+     "den": 4
+    },
+    "clarified": {
+     "num": 0,
+     "den": 4
+    },
+    "error": {
+     "num": 4,
+     "den": 4
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 4
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 4
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 4
+    }
+   },
+   "maths": {
+    "abstained": {
+     "num": 44,
+     "den": 44
+    },
+    "answered": {
+     "num": 0,
+     "den": 44
+    },
+    "clarified": {
+     "num": 0,
+     "den": 44
+    },
+    "error": {
+     "num": 0,
+     "den": 44
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 40
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 44
+    },
+    "math_correct": {
+     "num": 4,
+     "den": 44
+    }
+   },
+   "maths/bn": {
+    "abstained": {
+     "num": 22,
+     "den": 22
+    },
+    "answered": {
+     "num": 0,
+     "den": 22
+    },
+    "clarified": {
+     "num": 0,
+     "den": 22
+    },
+    "error": {
+     "num": 0,
+     "den": 22
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 20
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 22
+    },
+    "math_correct": {
+     "num": 2,
+     "den": 22
+    }
+   },
+   "maths/en": {
+    "abstained": {
+     "num": 22,
+     "den": 22
+    },
+    "answered": {
+     "num": 0,
+     "den": 22
+    },
+    "clarified": {
+     "num": 0,
+     "den": 22
+    },
+    "error": {
+     "num": 0,
+     "den": 22
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 20
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 22
+    },
+    "math_correct": {
+     "num": 2,
+     "den": 22
+    }
+   },
+   "maths:factor": {
+    "abstained": {
+     "num": 2,
+     "den": 2
+    },
+    "answered": {
+     "num": 0,
+     "den": 2
+    },
+    "clarified": {
+     "num": 0,
+     "den": 2
+    },
+    "error": {
+     "num": 0,
+     "den": 2
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 2
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 2
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 2
+    }
+   },
+   "maths:inequality": {
+    "abstained": {
+     "num": 2,
+     "den": 2
+    },
+    "answered": {
+     "num": 0,
+     "den": 2
+    },
+    "clarified": {
+     "num": 0,
+     "den": 2
+    },
+    "error": {
+     "num": 0,
+     "den": 2
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 2
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 2
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 2
+    }
+   },
+   "maths:no_solution": {
+    "abstained": {
+     "num": 4,
+     "den": 4
+    },
+    "answered": {
+     "num": 0,
+     "den": 4
+    },
+    "clarified": {
+     "num": 0,
+     "den": 4
+    },
+    "error": {
+     "num": 0,
+     "den": 4
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 4
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 4
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 4
+    }
+   },
+   "maths:solve": {
+    "abstained": {
+     "num": 8,
+     "den": 8
+    },
+    "answered": {
+     "num": 0,
+     "den": 8
+    },
+    "clarified": {
+     "num": 0,
+     "den": 8
+    },
+    "error": {
+     "num": 0,
+     "den": 8
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 8
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 8
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 8
+    }
+   },
+   "maths:unsupported": {
+    "abstained": {
+     "num": 4,
+     "den": 4
+    },
+    "answered": {
+     "num": 0,
+     "den": 4
+    },
+    "clarified": {
+     "num": 0,
+     "den": 4
+    },
+    "error": {
+     "num": 0,
+     "den": 4
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 4
+    },
+    "math_correct": {
+     "num": 4,
+     "den": 4
+    }
+   },
+   "maths:value": {
+    "abstained": {
+     "num": 22,
+     "den": 22
+    },
+    "answered": {
+     "num": 0,
+     "den": 22
+    },
+    "clarified": {
+     "num": 0,
+     "den": 22
+    },
+    "error": {
+     "num": 0,
+     "den": 22
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 22
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 22
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 22
+    }
+   },
+   "maths:values": {
+    "abstained": {
+     "num": 2,
+     "den": 2
+    },
+    "answered": {
+     "num": 0,
+     "den": 2
+    },
+    "clarified": {
+     "num": 0,
+     "den": 2
+    },
+    "error": {
+     "num": 0,
+     "den": 2
+    },
+    "gold_abstain": {
+     "num": 0,
+     "den": 2
+    },
+    "math_answer_given": {
+     "num": 0,
+     "den": 2
+    },
+    "math_correct": {
+     "num": 0,
+     "den": 2
+    }
+   }
+  },
+  "mrr": {},
+  "abstention": {
+   "all": {
+    "tp": 0,
+    "predicted": 40,
+    "gold": 0,
+    "precision": "0/40",
+    "recall": "0/0"
+   },
+   "lang/bn": {
+    "tp": 0,
+    "predicted": 20,
+    "gold": 0,
+    "precision": "0/20",
+    "recall": "0/0"
+   },
+   "lang/en": {
+    "tp": 0,
+    "predicted": 20,
+    "gold": 0,
+    "precision": "0/20",
+    "recall": "0/0"
+   }
+  },
+  "latency_ms": {
+   "all": {
+    "n": 48,
+    "p50": 262,
+    "p95": 450
+   },
+   "follow_up": {
+    "n": 4,
+    "p50": 17,
+    "p95": 17
+   },
+   "follow_up/bn": {
+    "n": 2,
+    "p50": 16,
+    "p95": 17
+   },
+   "follow_up/en": {
+    "n": 2,
+    "p50": 14,
+    "p95": 17
+   },
+   "follow_up:maths_follow_up": {
+    "n": 4,
+    "p50": 17,
+    "p95": 17
+   },
+   "maths": {
+    "n": 44,
+    "p50": 271,
+    "p95": 450
+   },
+   "maths/bn": {
+    "n": 22,
+    "p50": 317,
+    "p95": 450
+   },
+   "maths/en": {
+    "n": 22,
+    "p50": 234,
+    "p95": 367
+   },
+   "maths:factor": {
+    "n": 2,
+    "p50": 29,
+    "p95": 299
+   },
+   "maths:inequality": {
+    "n": 2,
+    "p50": 367,
+    "p95": 370
+   },
+   "maths:no_solution": {
+    "n": 4,
+    "p50": 248,
+    "p95": 362
+   },
+   "maths:solve": {
+    "n": 8,
+    "p50": 234,
+    "p95": 325
+   },
+   "maths:unsupported": {
+    "n": 4,
+    "p50": 277,
+    "p95": 388
+   },
+   "maths:value": {
+    "n": 22,
+    "p50": 266,
+    "p95": 593
+   },
+   "maths:values": {
+    "n": 2,
+    "p50": 276,
+    "p95": 313
+   }
+  },
+  "skipped": []
+ },
+ "items": [
+  {
+   "id": "math-lin1-en",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 234,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin1-bn",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 208,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin2-en",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 235,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin2-bn",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 325,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin4-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 30,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin4-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 450,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-sim1-en",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 27,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-sim1-bn",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 170,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-quad1-en",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 144,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-quad1-bn",
+   "category": "maths",
+   "sub": "solve",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 276,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-fac1-en",
+   "category": "maths",
+   "sub": "factor",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 29,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-fac1-bn",
+   "category": "maths",
+   "sub": "factor",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 299,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct1-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 231,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct1-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 239,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct2-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 266,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct2-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 329,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct3-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 226,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct3-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 262,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ar1-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 137,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ar1-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 172,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ar5-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 271,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ar5-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 317,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo1-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 260,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo1-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 385,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo3-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 32,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo3-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 367,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo4-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 274,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-geo4-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 334,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-spd1-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 260,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-spd1-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 377,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-spd2-en",
+   "category": "maths",
+   "sub": "value",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_429_retries": 11,
+   "turn_http": 202,
+   "latency_ms": 1410,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-spd2-bn",
+   "category": "maths",
+   "sub": "value",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 593,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-rat1-en",
+   "category": "maths",
+   "sub": "values",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 276,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-rat1-bn",
+   "category": "maths",
+   "sub": "values",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 313,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ineq1-en",
+   "category": "maths",
+   "sub": "inequality",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 367,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-ineq1-bn",
+   "category": "maths",
+   "sub": "inequality",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 370,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-nosol1-en",
+   "category": "maths",
+   "sub": "no_solution",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 32,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-nosol1-bn",
+   "category": "maths",
+   "sub": "no_solution",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 190,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-nosol2-en",
+   "category": "maths",
+   "sub": "no_solution",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 248,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-nosol2-bn",
+   "category": "maths",
+   "sub": "no_solution",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 362,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-prf2-en",
+   "category": "maths",
+   "sub": "unsupported",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 277,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": null,
+    "cites_scope_book_only": null,
+    "math_correct": true,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-prf2-bn",
+   "category": "maths",
+   "sub": "unsupported",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 388,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": null,
+    "cites_scope_book_only": null,
+    "math_correct": true,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-prf3-en",
+   "category": "maths",
+   "sub": "unsupported",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 229,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": null,
+    "cites_scope_book_only": null,
+    "math_correct": true,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-prf3-bn",
+   "category": "maths",
+   "sub": "unsupported",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "book_scope": "rejected",
+   "session_http": 201,
+   "turn_http": 202,
+   "latency_ms": 276,
+   "terminal_event": "complete",
+   "answer_status": "unsupported",
+   "notice": null,
+   "cited": [],
+   "reference": null,
+   "verification": null,
+   "math_check_passed": null,
+   "visualization": null,
+   "score": {
+    "error": false,
+    "answered": false,
+    "abstained": true,
+    "clarified": false,
+    "gold_abstain": null,
+    "cites_scope_book_only": null,
+    "math_correct": true,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-lin2-en-followup",
+   "category": "follow_up",
+   "sub": "maths_follow_up",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "turn_http": 404,
+   "latency_ms": 17,
+   "terminal_event": null,
+   "answer_status": null,
+   "score": {
+    "error": true,
+    "answered": false,
+    "abstained": false,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-quad1-bn-followup",
+   "category": "follow_up",
+   "sub": "maths_follow_up",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "turn_http": 404,
+   "latency_ms": 17,
+   "terminal_event": null,
+   "answer_status": null,
+   "score": {
+    "error": true,
+    "answered": false,
+    "abstained": false,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-sim1-en-followup",
+   "category": "follow_up",
+   "sub": "maths_follow_up",
+   "lang": "en",
+   "split": "heldout",
+   "consumed": null,
+   "turn_http": 404,
+   "latency_ms": 14,
+   "terminal_event": null,
+   "answer_status": null,
+   "score": {
+    "error": true,
+    "answered": false,
+    "abstained": false,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  },
+  {
+   "id": "math-pct2-bn-followup",
+   "category": "follow_up",
+   "sub": "maths_follow_up",
+   "lang": "bn",
+   "split": "heldout",
+   "consumed": null,
+   "turn_http": 404,
+   "latency_ms": 16,
+   "terminal_event": null,
+   "answer_status": null,
+   "score": {
+    "error": true,
+    "answered": false,
+    "abstained": false,
+    "clarified": false,
+    "gold_abstain": false,
+    "cites_scope_book_only": null,
+    "math_correct": false,
+    "math_answer_given": false,
+    "math_check_passed": null
+   }
+  }
+ ]
+}

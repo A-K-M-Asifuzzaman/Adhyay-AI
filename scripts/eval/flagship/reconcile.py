@@ -119,6 +119,8 @@ async def main_async(a):
             code, body = await me.call("GET", "/v1/nctb/official-books", grade=grade, medium=medium)
             for b in (data(body) or {}).get("items", []):
                 listing.append(b | {"_query": f"{grade}/{medium}"})
+    if len(listing) < 100:
+        raise SystemExit(f"catalogue listing returned {len(listing)} rows: is the API up?")
     db = db_rows(a.database)
     out = Path(a.out)
     probes = {}
