@@ -114,6 +114,32 @@ E-COVERAGE.md reports **160 revisions**. In this coverage table the same data gi
 | Earlier 26-question NCTB pilot (`ai_generated_grounded`, `machine_checked`) | 26 rows each in `adhyay_d01_combined_test` and `adhyay_d02_demo_test` only | read-only count over every local `adhyay*` database |
 | Available to learners with default settings (`ADHYAY_GENERATED_PRACTICE` off) | NCTB: 0 books, 0 questions; synthetic demo book: 6 questions | coverage.py `served_practice` |
 
+## Weak retrieval: 16 probed books (future work, no change landed)
+
+`weak_trace.py` reran the 48 probes of the 16 weak books in-process through `MultilingualRetriever.plan`, with the whole book in scope ([eval/weak-trace.csv](eval/weak-trace.csv)). In-process, 15/48 hit; this matches the API.
+
+The 33 lost probes, by the stage where the gold page was lost:
+
+| Stage | Probes | What the trace shows |
+|---|---:|---|
+| Gold block in the reranked top 6, then abstained | 17 | Gold cross-encoder score median 0.88, far above the 0.30 floor. In 5, the admissibility rule rejects the gold block: the question has a number or unit the block does not, often the class number echoed by the question writer. The other 12 abstain after a passing score, and the stages and checks traced here do not explain it (see below). |
+| Gold not among the lexical or dense top 20 | 11 | Median scope is 1,026 blocks. In 7, the question also carries a number the gold block lacks. |
+| Reranker preferred another page, and that page was answered | 4 | |
+| Gold below the rerank depth of 6 | 1 | |
+
+Ruled out on all 48 probes:
+- question script differing from the book's (0)
+- Banglish (0)
+- an OCR-gated gold block (0)
+- an OCR-gated block among the top 6 (0)
+- context-size overflow (gold alone fits)
+
+Next step, under the scope freeze not attempted:
+- Instrument `rank()`'s pick and `build_context` for the 12 unexplained abstentions.
+- Regenerate probes with the class number kept out of the question.
+
+No retrieval code changed, so the 438-probe regression rerun was not needed. The medium fix touches only the 8 books re-probed above.
+
 ## Root cause of the 109 generic-probe `unsupported` books
 
 `diagnose.py` reran the generic probe in-process, through the API's own `answer_turn`, retriever, cross-encoder and NLI models against `adhyay_flagship`. It records the stage that rejected the answer and the scores ([eval/diagnosis.csv](eval/diagnosis.csv)). The in-process status agrees with the live API probe on **160/160** books (109 unsupported, 51 grounded).

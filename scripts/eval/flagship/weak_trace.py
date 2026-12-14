@@ -95,16 +95,16 @@ async def run(a):
     rows = []
     with make_sessions(a.database_url)() as db:
         db.info["learner"] = LEARNER  # holds the books for this transaction only; rolled back
-        records_of = {}
+        revs = db.scalars(select(RevisionRow).where(RevisionRow.id.in_({q["revision_id"] for q in qs}))).all()
+        for r in revs:  # all held before the first rights check: holdings are cached per session
+            db.add(LibraryRow(uid=LEARNER, book_id=r.book_id, source_sha256=r.source_sha256,
+                              added_at=__import__("datetime").datetime.now(__import__("datetime").UTC)))  # fmt: skip
+        db.flush()
+        records_of = {r.id: evidence(db, r, None) for r in revs}
         for q in qs:
-            if q["revision_id"] not in records_of:
-                r = db.scalars(select(RevisionRow).where(RevisionRow.id == q["revision_id"])).one()
-                db.add(LibraryRow(uid=LEARNER, book_id=r.book_id, source_sha256=r.source_sha256,
-                                  added_at=__import__("datetime").datetime.now(__import__("datetime").UTC)))  # fmt: skip
-                db.flush()
-                records_of[q["revision_id"]] = evidence(db, r, None)
             records = records_of[q["revision_id"]]
             page_of = {e.block.id: e.page.id for e in records}
+            by_id = {e.block.id: e for e in records}
             gold = q["block_id"]
             gold_e = next((e for e in records if e.block.id == gold), None)
             trace.clear()
@@ -126,6 +126,8 @@ async def run(a):
                 "gold_lexical": rank(trace.get("lexical", [])), "gold_dense": rank(trace.get("dense", [])),
                 "gold_fused": rank(fused), "gold_rerank": rer.get(gold),
                 "best_rerank": max(rer.values()) if rer else None,
+                "best_ocr_gated": bool(rer) and uncertain(by_id[max(rer, key=rer.get)]),
+                "top6_ocr_gated": sum(uncertain(by_id[k]) for k in top6),
                 "gold_page_in_top6": any(page_of.get(k) == q["page_id"] for k in top6),
                 "picked_page": page_of.get(picked), "hit": page_of.get(picked) == q["page_id"],
                 "stages": "|".join(plan.stages),
