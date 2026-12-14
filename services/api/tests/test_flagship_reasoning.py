@@ -272,6 +272,7 @@ def test_a_page_label_on_two_pages_asks_which_one():
         ("প্রশ্ন ২(ক)", "none"),  # book-wide, no page: ask for it
         ("class 9 page 19 2(a)", "not_found"),  # another class's book
         ("page 19 7(a)", "resolved"),  # page found, item not on it
+        ("page 19 question 3(ক)", "resolved"),  # no such part; the whole question has no maths
         ("page 19 question 3", "resolved"),  # found, but no expression in a maths book: type it
     ],
 )
@@ -281,9 +282,15 @@ def test_unresolvable_references_ask_instead_of_guessing(question, status):
     assert not a.citations and a.math is None
 
 
-def test_unreliable_ocr_is_not_solved_from_the_scan():
-    a = ask(book(text_source="ocr", kind="pdf_fallback"), "page 19 2(ক)")[0].answer
-    assert a.answer_status == "needs_clarification"
+def test_unreliable_ocr_is_never_quoted_and_the_read_problem_must_be_confirmed():
+    records = book(text_source="ocr", kind="pdf_fallback")
+    a = ask(records, "page 19 2(ক)")[0].answer
+    assert a.answer_status == "needs_clarification" and not a.citations and not a.claims
+    assert a.math.final_answer == "x = ২" and a.reference.page_id == "flb-p1"
+    assert indicators(a).model_dump() == {"source": "insufficient", "calculation": "verified"}
+    verify_answer(a, records, scope_for(records[0].revision, None))
+    unread = ask(records, "page 19 question 3")[0].answer  # nothing parses: type it
+    assert unread.answer_status == "needs_clarification" and unread.math is None
 
 
 def test_a_typed_problem_goes_to_the_maths_engine_not_the_tutor():
@@ -388,3 +395,11 @@ def test_the_intent_phrase_is_not_searched(question, search):
     from services.api.reference import without_intent
 
     assert without_intent(question) == search
+
+
+def test_a_missing_part_never_picks_one_of_several_problems():
+    a = ask(book(), "page 19 2(ঘ)")[0].answer  # question 2 has no part ঘ, and two problems
+    assert a.answer_status == "needs_clarification" and not a.citations and a.math is None
+    assert a.reference.question == "2" and a.reference.subquestion == "ঘ"
+    assert maths_problem("(a) 2x + 3 = 7 (b) 5x - 2 = 3x + 4", only=True) is None
+    assert maths_problem("2. Solve 2x + 3 = 7", only=True) == "2x + 3 = 7"

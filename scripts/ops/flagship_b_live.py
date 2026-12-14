@@ -122,25 +122,73 @@ def main() -> None:
                 "citation_pages": sorted({c["printed_page_label"] for c in final["citations"]}),
                 "action": final.get("action"), "study_mode": (final.get("study") or {}).get("mode"),
             }, ensure_ascii=False))  # fmt: skip
-    # The coordinator's baseline case: class 8 Bangla maths, scoped to printed page 19.
-    b = next(b for b in chosen if b.id == "nctb-2026-h4caIbfzbyxWmNc-8e299d4afe4d")
-    scope = dict(grade=8, medium="bangla", track="general_secondary", edition_id=b.edition_id,
-                 book_id=b.book_id, revision_id=b.id, chapter_ids=[f"{b.id}-ch2"], page_id=f"{b.id}-p23")  # fmt: skip
-    s = api.post("/v1/tutor/sessions", json={"scope": scope, "mode": "step_by_step"}, headers=key())
-    t0 = time.perf_counter()
-    r = api.post(f"/v1/tutor/sessions/{s.json()['data']['id']}/turns",
-                 json={"question": "অনুশীলনী ১(ক) সমাধান কর", "language": "bn"}, headers=key())  # fmt: skip
-    ms = round((time.perf_counter() - t0) * 1000)
-    ev = api.get(r.json()["data"]["events_path"]).text if r.status_code == 202 else ""
-    final = [json.loads(x[6:]) for x in ev.splitlines() if x.startswith("data: ")][-1]["data"] if ev else {}
-    ref = final.get("reference") or {}
-    print(json.dumps({"case": "baseline_p19_1ka", "turn": r.status_code, "ms": ms,
-                      "answer_status": final.get("answer_status"), "verification": final.get("verification"),
-                      "reference_status": ref.get("status"), "printed_page": ref.get("printed_page"),
-                      "pdf_page_index": ref.get("pdf_page_index"),
-                      "math_check_passed": (final.get("math") or {}).get("check", {}).get("passed"),
-                      "citations": len(final.get("citations", []))}))  # fmt: skip
+    def turn(name, scope, mode, question, language):
+        s = api.post("/v1/tutor/sessions", json={"scope": scope, "mode": mode}, headers=key())
+        if s.status_code != 201:
+            print(json.dumps({"case": name, "session": s.status_code}))
+            return
+        t0 = time.perf_counter()
+        r = api.post(f"/v1/tutor/sessions/{s.json()['data']['id']}/turns",
+                     json={"question": question, "language": language}, headers=key())  # fmt: skip
+        ms = round((time.perf_counter() - t0) * 1000)
+        if r.status_code != 202:
+            print(json.dumps({"case": name, "turn": r.status_code, "ms": ms}))
+            return
+        ev = api.get(r.json()["data"]["events_path"]).text
+        final = [json.loads(x[6:]) for x in ev.splitlines() if x.startswith("data: ")][-1]["data"]
+        ref = final.get("reference") or {}
+        math = final.get("math") or {}
+        print(json.dumps({
+            "case": name, "mode": mode, "lang": language, "ms": ms,
+            "answer_status": final["answer_status"], "verification": final.get("verification"),
+            "reference": {k: ref.get(k) for k in ("status", "book_id", "page_id", "printed_page",
+                                                  "pdf_page_index", "chapter_id", "question",
+                                                  "subquestion")} | {"candidates": len(ref.get("candidates", []))}
+            if ref else None,
+            "math": {"check_passed": math["check"]["passed"], "method": math["check"]["method"],
+                     "has_concept": bool(math["concept"]), "has_formula": bool(math["formula"]),
+                     "steps": len(math["steps"]), "has_final": bool(math["final_answer"])} if math else None,
+            "study_items": len((final.get("study") or {}).get("items", [])),
+            "citations": len(final["citations"]),
+            "citation_pages": sorted({c["printed_page_label"] for c in final["citations"]}),
+            "limitations": len(final["limitations"]),
+        }, ensure_ascii=False))  # fmt: skip
 
+    def scope_of(revision_id, **extra):
+        b = db.execute(text("select book_id, edition_id, grade_id, medium from source_revisions where id = :r"),
+                       {"r": revision_id}).one()  # fmt: skip
+        grade = int(b.grade_id.removeprefix("grade-"))
+        listing = api.get("/v1/nctb/official-books", params={"grade": grade, "medium": b.medium}).json()
+        sha = next(i["source_sha256"] for i in listing["data"]["items"] if i["book_id"] == b.book_id)
+        api.post("/v1/library", json={"book_id": b.book_id, "source_sha256": sha}, headers=key())
+        return dict(grade=grade, medium=b.medium, track="general_secondary", edition_id=b.edition_id,
+                    book_id=b.book_id, revision_id=revision_id, **extra)  # fmt: skip
+
+    # A second learner: the per-learner turn rate limit (30 a minute) stays in force.
+    email = f"flb-{uuid.uuid4().hex[:8]}@example.test"
+    token = httpx.post(EMULATOR, json={"email": email, "password": "flagship-b-1", "returnSecureToken": True}).json()["idToken"]
+    api = httpx.Client(base_url=args.api, headers={"Authorization": f"Bearer {token}"}, timeout=60)
+    en9 = scope_of("nctb-2026-xRY6S1rHN20EoMR-d0b7aebc13ae")
+    bn9 = scope_of("nctb-2026-HwrCrAtDhb9K484-6131d29fe293")
+    bn7 = scope_of("nctb-2026-oMoHb1etKy5MuwX-8a4de8c4fdfb")
+    for mode in ("step_by_step", "explain"):
+        turn("owner_c9_en_p19_1a", en9, mode, "Class 9 Mathematics, English Version, page 19, question 1(a)", "en")
+    turn("owner_c9_en_p19_1a_bangla_question", en9, "step_by_step",
+         "নবম শ্রেণির গণিত ইংলিশ ভার্সন পৃষ্ঠা ১৯ প্রশ্ন ১(a) সমাধান কর", "bn")
+    turn("c9_bn_p19_1ka_english_question", bn9, "step_by_step",
+         "class 9 math bangla version page 19 question 1(ক)", "en")
+    turn("c9_bn_p19_1ka_bangla_question", bn9, "step_by_step", "পৃষ্ঠা ১৯ এর ১(ক) সমাধান কর", "bn")
+    turn("ambiguous_page_c9_en", en9, "explain", "page 9 question 1(a)", "en")
+    turn("ambiguous_page_c7_bn", bn7, "explain", "পৃষ্ঠা ১ এর ১(ক)", "bn")
+    turn("wrong_version", en9, "explain", "class 9 math bangla version page 19 1(a)", "en")
+    turn("unavailable_page", en9, "explain", "page 900 question 1(a)", "en")
+    turn("book_wide_topic", en9, "explain", "What is a set?", "en")
+    turn("retrieval_failure", en9, "explain", "Explain the life cycle of a star.", "en")
+    turn("book_wide_topic_bn", bn9, "explain", "সেট কাকে বলে?", "bn")
+    # The coordinator's baseline case: class 8 Bangla maths, scoped to printed page 19.
+    rid = "nctb-2026-h4caIbfzbyxWmNc-8e299d4afe4d"
+    turn("baseline_p19_1ka", scope_of(rid, chapter_ids=[f"{rid}-ch2"], page_id=f"{rid}-p23"),
+         "step_by_step", "অনুশীলনী ১(ক) সমাধান কর", "bn")
 
 if __name__ == "__main__":
     main()

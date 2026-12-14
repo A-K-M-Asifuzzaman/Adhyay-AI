@@ -278,6 +278,10 @@ TEXT = {
         "I found {item} on page {page}, but I could not read the problem reliably. Type the expression (for example 2x + 3 = 7) and I will solve it step by step.",
         "পৃষ্ঠা {page}-এ {item} পেয়েছি, কিন্তু সমস্যাটি নির্ভরযোগ্যভাবে পড়তে পারিনি। রাশিটি লিখে পাঠাও (যেমন 2x + 3 = 7), ধাপে ধাপে সমাধান করে দেব।",
     ),
+    "confirm": (
+        "Page {page}, {item}, as read from the scan: {problem}. Check that this matches your book; the working is below. If it differs, type the problem.",
+        "পৃষ্ঠা {page}, {item}, স্ক্যান থেকে যেভাবে পড়া গেছে: {problem}। তোমার বইয়ের সাথে মিলিয়ে নাও; সমাধান নিচে দেওয়া হলো। না মিললে সমস্যাটি লিখে পাঠাও।",
+    ),
     "solved": (
         "Answer: {answer}. Worked out by the maths engine, not quoted from your textbook.",
         "উত্তর: {answer}। এটি গণিত ইঞ্জিনে হিসাব করা, বই থেকে উদ্ধৃত নয়।",
@@ -287,6 +291,14 @@ TEXT = {
         "এ রকম অনুশীলনের প্রশ্ন এই অধ্যায়ের অনুশীলন অংশে আছে।",
     ),
 }  # fmt: skip
+SCAN_NOTE = (
+    "The problem was read from a scan of the page and is not quoted as evidence; check it against your book.",
+    "সমস্যাটি পৃষ্ঠার স্ক্যান থেকে পড়া, তাই প্রমাণ হিসেবে উদ্ধৃত নয়; তোমার বইয়ের সাথে মিলিয়ে নাও।",
+)
+PART_NOTE = (
+    "That part could not be found separately on the page, so the whole question was read.",
+    "অংশটি পৃষ্ঠায় আলাদাভাবে পাওয়া যায়নি, তাই পুরো প্রশ্নটি পড়া হয়েছে।",
+)
 CHECK_NOTE = (
     "The check confirms the final answer, not every step of the working.",
     "যাচাইটি চূড়ান্ত উত্তর নিশ্চিত করে, সমাধানের প্রতিটি ধাপ নয়।",
@@ -490,6 +502,10 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         return Routed(records=_page_records(records, page.id),
                       reference=_reference("resolved", ref, revision, page, chapter))  # fmt: skip
     pid, span = _find_item(order, pages, order.index(page.id), ref)
+    whole = False  # the subquestion could not be separated: its whole question is used
+    if pid is None and ref.subquestion and ref.question:
+        pid, span = _find_item(order, pages, order.index(page.id), with_ref(ref, subquestion=None))
+        whole = pid is not None
     if pid is None:
         return Routed(answer=clarify(
             say("item_missing", language, item=item_name(ref, language), page=page.printed_page_label or ref.page or ""),
@@ -502,10 +518,23 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
     segment = page.original_text[span[0] : span[1]]
     from services.api.grounding import uncertain
 
-    problem = typed or (
-        None if any(uncertain(e) for e in cited) else maths_problem(segment, language)
-    )
-    if problem is not None and cited and not any(uncertain(e) for e in cited):
+    scanned = any(uncertain(e) for e in cited) or whole
+    if typed is None and scanned:
+        # Read from unreliable OCR: never quoted as evidence. If the item still parses, the
+        # working is offered provisionally and the learner is asked to confirm the problem.
+        read = maths_problem(segment, language, only=whole)
+        if read is not None:
+            answer = solved(read, language, mode, (), reference)
+            return Routed(answer=answer.model_copy(update={
+                "answer_status": "needs_clarification",
+                "text": say("confirm", language, item=item_name(ref, language),
+                            page=page.printed_page_label or "", problem=read),
+                "limitations": [*answer.limitations,
+                                *([SCAN_NOTE[language == "bn"]] if any(uncertain(e) for e in cited) else []),
+                                *([PART_NOTE[language == "bn"]] if whole else [])],
+            }), reference=reference, problem=read)  # fmt: skip
+    problem = typed or (None if scanned else maths_problem(segment, language))
+    if problem is not None and cited and not scanned:
         return Routed(answer=solved(problem, language, mode, cited, reference), reference=reference,
                       problem=problem)  # fmt: skip
     if problem is not None:  # typed by the learner; the page could not be quoted reliably
@@ -567,8 +596,8 @@ def indicators(answer) -> "Verification":  # noqa: F821
 
     if answer.citations and answer.answer_status in ("grounded", "partial"):
         source = "verified"
-    elif answer.math is not None:
-        source = "unavailable"
+    elif answer.math is not None and answer.reference is None:
+        source = "unavailable"  # a typed problem: no textbook source was used
     else:
         source = "insufficient"
     if answer.math is not None:

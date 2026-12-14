@@ -98,7 +98,7 @@ def problems(text: str) -> list[str]:
     return sorted(runs, key=len, reverse=True)
 
 
-def maths_problem(text: str, language: str = "en") -> str | None:
+def maths_problem(text: str, language: str = "en", only: bool = False) -> str | None:
     """The problem the maths engine can solve in this text: a school formula stated in words,
     else the longest solvable run. None if nothing parses."""
     from services.api.math_solver import MathInputError, MAX_INPUT, formula, solve
@@ -111,6 +111,9 @@ def maths_problem(text: str, language: str = "en") -> str | None:
         except MathInputError:
             pass
     verbs = [v for v, pattern in VERBS if pattern.search(text)]
+    if only:  # several solvable problems (a question's parts): none is chosen
+        found = [p for run in problems(text) if (p := maths_problem(run, language)) is not None]
+        return found[0] if len(found) == 1 else None
     for run in problems(text):
         for candidate in [v + run for v in verbs] + [run]:
             if len(candidate) > MAX_INPUT:
