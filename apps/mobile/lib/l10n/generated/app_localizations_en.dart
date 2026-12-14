@@ -2167,4 +2167,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorRestoreReadOnly =>
       'This conversation is about another book or chapter. Open it to continue the conversation.';
+
+  @override
+  String get visualPlay => 'Play';
+
+  @override
+  String get visualPause => 'Pause';
+
+  @override
+  String get visualStepBack => 'Step back';
+
+  @override
+  String get visualStepForward => 'Step forward';
+
+  @override
+  String get visualReplay => 'Replay';
+
+  @override
+  String visualDecrease(String name) {
+    return 'Decrease $name';
+  }
+
+  @override
+  String visualIncrease(String name) {
+    return 'Increase $name';
+  }
+
+  @override
+  String visualStep(String current, String total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get visualNumberLine => 'Number line';
+
+  @override
+  String get visualFraction => 'Fractions';
+
+  @override
+  String get visualLinearEquation => 'Solving the equation';
+
+  @override
+  String get visualCoordinateGraph => 'Straight-line graph';
+
+  @override
+  String get visualPythagoras => 'Pythagoras\' theorem';
+
+  @override
+  String get visualMotion => 'Motion with constant acceleration';
+
+  @override
+  String get visualWave => 'Wave';
+
+  @override
+  String visualNumberLineState(String min, String max) {
+    return 'Number line from $min to $max.';
+  }
+
+  @override
+  String visualMarked(String marks) {
+    return 'Marked: $marks.';
+  }
+
+  @override
+  String visualIntervalState(String lo, String hi) {
+    return 'Shaded interval from $lo to $hi.';
+  }
+
+  @override
+  String visualFractionState(String fraction, String n, String d) {
+    return '$fraction is $n parts, each one of $d equal parts of a whole.';
+  }
+
+  @override
+  String visualLinearStart(String equation) {
+    return 'Start: $equation';
+  }
+
+  @override
+  String visualLinearSubtract(String value, String equation) {
+    return 'Subtract $value from both sides: $equation';
+  }
+
+  @override
+  String visualLinearAdd(String value, String equation) {
+    return 'Add $value to both sides: $equation';
+  }
+
+  @override
+  String visualLinearSimplify(String equation) {
+    return 'Simplify: $equation';
+  }
+
+  @override
+  String visualLinearDivide(String value, String equation) {
+    return 'Divide both sides by $value: $equation';
+  }
+
+  @override
+  String visualLinearSolution(String equation) {
+    return 'Solution: $equation';
+  }
+
+  @override
+  String visualGraphState(String equation, String x, String y) {
+    return 'Line $equation. At x = $x, y = $y.';
+  }
+
+  @override
+  String visualPythagorasState(
+    String a,
+    String b,
+    String a2,
+    String b2,
+    String c2,
+    String c,
+  ) {
+    return 'Right triangle with sides a = $a and b = $b. a² + b² = $a2 + $b2 = $c2, so the hypotenuse c = $c.';
+  }
+
+  @override
+  String visualMotionState(String t, String s, String v) {
+    return 'At t = $t s: position s = $s m, velocity v = $v m/s.';
+  }
+
+  @override
+  String visualWaveState(
+    String amplitude,
+    String frequency,
+    String wavelength,
+    String speed,
+  ) {
+    return 'Amplitude $amplitude m, frequency $frequency Hz, wavelength $wavelength m. Speed v = fλ = $speed m/s.';
+  }
+
+  @override
+  String get visualXValue => 'Value of x';
+
+  @override
+  String get visualSideA => 'Side a';
+
+  @override
+  String get visualSideB => 'Side b';
+
+  @override
+  String get visualInitialVelocity => 'Initial velocity u';
+
+  @override
+  String get visualAcceleration => 'Acceleration a';
+
+  @override
+  String get visualAmplitude => 'Amplitude';
+
+  @override
+  String get visualFrequency => 'Frequency';
+
+  @override
+  String get visualWavelength => 'Wavelength';
+
+  @override
+  String visualNumerator(String fraction) {
+    return 'Numerator of $fraction';
+  }
 }
