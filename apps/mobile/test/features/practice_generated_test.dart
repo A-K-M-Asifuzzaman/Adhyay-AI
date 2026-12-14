@@ -46,20 +46,24 @@ void main() {
     expect(again['scope'], isA<Map>());
   });
 
-  testWidgets('a demonstration book keeps its bank and has no generate entry', (
-    tester,
-  ) async {
-    final server = ProvenanceServer('mock');
+  testWidgets('the demonstration book keeps its bank and generates end to end '
+      'with the flag off', (tester) async {
+    final server = ProvenanceServer('auto_generated');
     await pumpPractice(tester, server);
-    expect(find.text('Generate practice for this chapter'), findsNothing);
-    expect(find.text(label), findsNothing);
-    await start(tester);
-    expect(
-      body(server.posts('/v1/assessments').single.data).containsKey('generate'),
-      isFalse,
+    expect(find.text('Start practice'), findsWidgets); // the written bank stays
+    await tapVisible(tester, find.text('Fill in the blank').first);
+    await tapVisible(
+      tester,
+      find.text('Generate practice for this chapter').first,
     );
+    final sent = body(server.posts('/v1/assessments').single.data);
+    expect(sent['generate'], 'fill_blank');
+    expect(sent['difficulty'], 'any');
+    expect(find.text('Question 1 of 3'), findsOneWidget);
+    expect(find.text(label), findsOneWidget);
     await answerAllAndSubmit(tester);
-    expect(find.text('Practise similar questions'), findsNothing);
+    expect(find.text(label), findsOneWidget);
+    expect(find.text('Practise similar questions'), findsOneWidget);
   });
 
   testWidgets('off by default: an official chapter has no generate entry', (

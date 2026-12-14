@@ -583,20 +583,31 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
   bool _exam = false;
   String _selection = 'random';
 
-  /// Official books have no shared bank: their practice is generated from the learner's own
-  /// copy on the server, in the chosen format.
+  /// Official books have no shared bank: with generation enabled, all their practice is
+  /// generated from the learner's own copy on the server, in the chosen format.
   bool get _generated =>
       ref.watch(generatedPracticeProvider) && !widget.book.isDemonstration;
-  String _format = 'mixed';
 
-  Future<void> _start({bool exam = false, String selection = 'random'}) async {
+  /// The project's own demonstration book may always generate (its own work), next to its
+  /// written bank.
+  bool get _canGenerate => _generated || widget.book.isDemonstration;
+  String _format = 'mixed';
+  bool _generate = false;
+
+  Future<void> _start({
+    bool exam = false,
+    String selection = 'random',
+    bool generate = false,
+  }) async {
     final repository = ref.read(practiceRepositoryProvider);
     if (repository == null || _busy) return;
-    if (exam != _exam || selection != _selection) {
+    generate = generate || _generated;
+    if (exam != _exam || selection != _selection || generate != _generate) {
       _setKey = _attemptKey = null; // a different kind of set
     }
     _exam = exam;
     _selection = selection;
+    _generate = generate;
     _setKey ??= newIdempotencyKey('set');
     _attemptKey ??= newIdempotencyKey('attempt');
     setState(() {
@@ -609,7 +620,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
         _setKey!,
         exam: exam,
         selection: selection,
-        generate: _generated ? _format : null,
+        generate: generate ? _format : null,
       );
       if (!mounted) return;
       final current = ref.read(currentOutlineProvider).asData?.value.book;
@@ -692,7 +703,7 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
               ),
             ],
           ),
-          if (_generated) ...[
+          if (_canGenerate) ...[
             const SizedBox(height: AuroraSpace.md),
             Text(l10n.practiceFormatLabel, style: v3.typography.caption),
             const SizedBox(height: AuroraSpace.xs),
@@ -723,6 +734,14 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
             ),
             const SizedBox(height: AuroraSpace.xs),
             Text(l10n.practiceGeneratedNotice, style: v3.typography.caption),
+            if (!_generated) ...[
+              const SizedBox(height: AuroraSpace.sm),
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : () => _start(generate: true),
+                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                label: Text(l10n.practiceGenerate),
+              ),
+            ],
           ],
           const SizedBox(height: AuroraSpace.md),
           Wrap(
@@ -852,7 +871,11 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
                 title: l10n.errorTitle,
                 message: describeError(l10n, _error!),
                 retryLabel: l10n.retry,
-                onRetry: () => _start(exam: _exam, selection: _selection),
+                onRetry: () => _start(
+                  exam: _exam,
+                  selection: _selection,
+                  generate: _generate,
+                ),
               ),
           ],
         ],
