@@ -9233,6 +9233,53 @@
               }
             ],
             "default": null
+          },
+          "answer_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "generative_verified",
+                  "extractive",
+                  "deterministic_math",
+                  "unsupported"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Kind"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "suggested_questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 4000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Suggested Questions"
           }
         },
         "required": [
@@ -9367,6 +9414,23 @@
             ],
             "title": "Selection",
             "type": "string"
+          },
+          "generate": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mcq",
+                  "fill_blank",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Generate"
           }
         },
         "required": [
@@ -13077,6 +13141,45 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Explanation": {
+        "additionalProperties": false,
+        "description": "Workstream H: a local model's explanation of the maths engine's verified steps. Every\nwritten step was checked by SymPy against the engine's answer and every other number\nagainst its work (services/api/generative_teacher.py); re-checked on every replay.",
+        "properties": {
+          "sentences": {
+            "items": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Sentences",
+            "type": "array"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "student_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Student Answer"
+          }
+        },
+        "required": [
+          "sentences",
+          "model"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
       "Feedback": {
         "additionalProperties": false,
         "properties": {
@@ -15084,7 +15187,8 @@
             "enum": [
               "mock",
               "human_reviewed",
-              "ai_generated"
+              "ai_generated",
+              "auto_generated"
             ],
             "title": "Provenance Status",
             "type": "string"
@@ -17115,7 +17219,8 @@
           "provider": {
             "enum": [
               "deterministic_demo",
-              "openai"
+              "openai",
+              "local"
             ],
             "title": "Provider",
             "type": "string"

@@ -862,6 +862,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.';
 
   @override
+  String get practiceGeneratedNotice =>
+      'Generated from your textbook — not official NCTB or teacher-reviewed';
+
+  @override
+  String get practiceGenerate => 'Generate practice for this chapter';
+
+  @override
+  String get practiceFormatLabel => 'Question format';
+
+  @override
+  String get practiceFormatMcq => 'Multiple choice';
+
+  @override
+  String get practiceFormatFill => 'Fill in the blank';
+
+  @override
+  String get practiceFormatMixed => 'Both';
+
+  @override
+  String get practiceSimilar => 'Practise similar questions';
+
+  @override
   String get practiceChaptersTitle => 'Practise a chapter';
 
   @override
@@ -2167,4 +2189,275 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorRestoreReadOnly =>
       'This conversation is about another book or chapter. Open it to continue the conversation.';
+
+  @override
+  String get networkOfflineBanner =>
+      'You\'re offline. Downloaded books still open; the AI Teacher and Practice need a connection.';
+
+  @override
+  String officialSavedList(String when) {
+    return 'Saved list from $when. It may be out of date.';
+  }
+
+  @override
+  String get officialAddOffline => 'Adding a book needs a connection.';
+
+  @override
+  String get teacherWholeBook => 'Whole book';
+
+  @override
+  String get teacherChangeBook => 'Change book';
+
+  @override
+  String get verifySourceVerified => 'Source verified';
+
+  @override
+  String get verifyCalculationVerified => 'Calculation verified';
+
+  @override
+  String get verifyCalculationFailed => 'Calculation check failed';
+
+  @override
+  String get verifyEvidenceInsufficient => 'Evidence insufficient';
+
+  @override
+  String get verifyUnavailable => 'Verification unavailable';
+
+  @override
+  String get mathConcept => 'Concept';
+
+  @override
+  String get mathGiven => 'Given';
+
+  @override
+  String get mathFormula => 'Formula';
+
+  @override
+  String get mathFinalAnswer => 'Final answer';
+
+  @override
+  String get mathCheckPassed => 'Check passed';
+
+  @override
+  String get mathCheckFailed => 'Check did not pass';
+
+  @override
+  String get clarifyTitle => 'Which one do you mean?';
+
+  @override
+  String get clarifyBody =>
+      'This matches more than one place in the book. Pick the page you mean.';
+
+  @override
+  String get clarifyNoCandidates =>
+      'I couldn\'t tell which page you mean. Open the page in the book and ask about it there.';
+
+  @override
+  String clarifyPage(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get clarifyPickPage => 'Choose a page in the book';
+
+  @override
+  String get officialChooseAddFromNctb => 'Add from NCTB 2026';
+
+  @override
+  String get officialChooseAdding =>
+      'Downloading from NCTB and checking the file…';
+
+  @override
+  String get chooseCombinedClasses => 'Classes 9 and 10 use the same books.';
+
+  @override
+  String get visualPlay => 'Play';
+
+  @override
+  String get visualPause => 'Pause';
+
+  @override
+  String get visualStepBack => 'Step back';
+
+  @override
+  String get visualStepForward => 'Step forward';
+
+  @override
+  String get visualReplay => 'Replay';
+
+  @override
+  String visualDecrease(String name) {
+    return 'Decrease $name';
+  }
+
+  @override
+  String visualIncrease(String name) {
+    return 'Increase $name';
+  }
+
+  @override
+  String visualStep(String current, String total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get visualNumberLine => 'Number line';
+
+  @override
+  String get visualFraction => 'Fractions';
+
+  @override
+  String get visualLinearEquation => 'Solving the equation';
+
+  @override
+  String get visualCoordinateGraph => 'Straight-line graph';
+
+  @override
+  String get visualPythagoras => 'Pythagoras\' theorem';
+
+  @override
+  String get visualMotion => 'Motion with constant acceleration';
+
+  @override
+  String get visualWave => 'Wave';
+
+  @override
+  String visualNumberLineState(String min, String max) {
+    return 'Number line from $min to $max.';
+  }
+
+  @override
+  String visualMarked(String marks) {
+    return 'Marked: $marks.';
+  }
+
+  @override
+  String visualIntervalState(String lo, String hi) {
+    return 'Shaded interval from $lo to $hi.';
+  }
+
+  @override
+  String visualFractionState(String fraction, String n, String d) {
+    return '$fraction is $n parts, each one of $d equal parts of a whole.';
+  }
+
+  @override
+  String visualLinearStart(String equation) {
+    return 'Start: $equation';
+  }
+
+  @override
+  String visualLinearSubtract(String value, String equation) {
+    return 'Subtract $value from both sides: $equation';
+  }
+
+  @override
+  String visualLinearAdd(String value, String equation) {
+    return 'Add $value to both sides: $equation';
+  }
+
+  @override
+  String visualLinearSimplify(String equation) {
+    return 'Simplify: $equation';
+  }
+
+  @override
+  String visualLinearDivide(String value, String equation) {
+    return 'Divide both sides by $value: $equation';
+  }
+
+  @override
+  String visualLinearSolution(String equation) {
+    return 'Solution: $equation';
+  }
+
+  @override
+  String visualGraphState(String equation, String x, String y) {
+    return 'Line $equation. At x = $x, y = $y.';
+  }
+
+  @override
+  String visualPythagorasState(
+    String a,
+    String b,
+    String a2,
+    String b2,
+    String c2,
+    String c,
+  ) {
+    return 'Right triangle with sides a = $a and b = $b. a² + b² = $a2 + $b2 = $c2, so the hypotenuse c = $c.';
+  }
+
+  @override
+  String visualMotionState(String t, String s, String v) {
+    return 'At t = $t s: position s = $s m, velocity v = $v m/s.';
+  }
+
+  @override
+  String visualWaveState(
+    String amplitude,
+    String frequency,
+    String wavelength,
+    String speed,
+  ) {
+    return 'Amplitude $amplitude m, frequency $frequency Hz, wavelength $wavelength m. Speed v = fλ = $speed m/s.';
+  }
+
+  @override
+  String get visualXValue => 'Value of x';
+
+  @override
+  String get visualSideA => 'Side a';
+
+  @override
+  String get visualSideB => 'Side b';
+
+  @override
+  String get visualInitialVelocity => 'Initial velocity u';
+
+  @override
+  String get visualAcceleration => 'Acceleration a';
+
+  @override
+  String get visualAmplitude => 'Amplitude';
+
+  @override
+  String get visualFrequency => 'Frequency';
+
+  @override
+  String get visualWavelength => 'Wavelength';
+
+  @override
+  String visualNumerator(String fraction) {
+    return 'Numerator of $fraction';
+  }
+
+  @override
+  String get transcriptionProvisional =>
+      'Read from the page image — please check';
+
+  @override
+  String get transcriptionConfirmed => 'Problem confirmed';
+
+  @override
+  String get transcriptionFailed =>
+      'I couldn\'t read this problem from the page. Type it below and I\'ll solve it.';
+
+  @override
+  String get transcriptionField => 'Problem';
+
+  @override
+  String get transcriptionConfirm => 'Confirm';
+
+  @override
+  String get transcriptionEditSolve => 'Edit and solve';
+
+  @override
+  String get transcriptionSolve => 'Solve';
+
+  @override
+  String get transcriptionOpenPage => 'Open the page';
+
+  @override
+  String get practiseSimilar => 'Practise similar';
 }

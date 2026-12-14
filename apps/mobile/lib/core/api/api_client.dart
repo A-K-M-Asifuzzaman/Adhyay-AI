@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth.dart';
 import '../config/build_profile.dart';
+import '../network/network_status.dart';
 
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
@@ -123,8 +124,10 @@ class ApiException implements Exception {
 /// yet", "not found" or "forbidden" kept a new learner's Home on a skeleton for 79–110 s
 /// (two providers, each retried 10 times). Only retryable failures (network, timeout, a
 /// server error marked retryable) and non-API errors keep the default backoff.
+/// An unreachable server is not retried either: the offline banner shows at once and
+/// [NetworkStatus] brings the app back when `/health` answers.
 Duration? providerRetry(int retryCount, Object error) =>
-    error is ApiException && !error.retryable
+    error is ApiException && (!error.retryable || error.serverUnreachable)
     ? null
     : ProviderContainer.defaultRetry(retryCount, error);
 
@@ -521,6 +524,12 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   if (ref.watch(httpAdapterProvider) case final adapter?) {
     dio.httpClientAdapter = adapter;
   }
+  // First, so it sees every raw outcome (before a 401 is retried) for the offline banner.
+  dio.interceptors.add(
+    NetworkObserver(
+      () => ref.mounted ? ref.read(networkStatusProvider.notifier) : null,
+    ),
+  );
   final auth = ref.watch(authGatewayProvider);
   // Without sign-in, authenticated requests fail as unauthenticated instead of going out bare.
   dio.interceptors.add(

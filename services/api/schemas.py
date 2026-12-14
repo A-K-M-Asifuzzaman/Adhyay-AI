@@ -345,7 +345,8 @@ class Claim(Wire):
 
 
 class Usage(Wire):
-    provider: Literal["deterministic_demo", "openai"]
+    # local: a model on the API's own machine (ADHYAY_TUTOR=local_llm); never billed.
+    provider: Literal["deterministic_demo", "openai", "local"]
     model: str | None = None
     input_tokens: Annotated[int, Field(ge=0)] = 0
     output_tokens: Annotated[int, Field(ge=0)] = 0
@@ -450,6 +451,16 @@ class Visualization(Wire):
     alt_text: str
 
 
+class Explanation(Wire):
+    """Workstream H: a local model's explanation of the maths engine's verified steps. Every
+    written step was checked by SymPy against the engine's answer and every other number
+    against its work (services/api/generative_teacher.py); re-checked on every replay."""
+
+    sentences: Annotated[list[Text], Field(min_length=1, max_length=6)]
+    model: str
+    student_answer: str | None = None
+
+
 class Action(Wire):
     """A deterministic pointer to another feature: practice (generated elsewhere), a
     visualization, or a prerequisite-first lesson."""
@@ -504,6 +515,15 @@ class Answer(Wire):
     visualization: Visualization | None = Field(default=None, exclude_if=_absent)
     action: Action | None = Field(default=None, exclude_if=_absent)
     transcription: Transcription | None = Field(default=None, exclude_if=_absent)
+    # Workstream H: which path produced the answer (derived from the answer, re-checked on
+    # replay); the maths explanation; questions the cited passages also answer.
+    answer_kind: (
+        Literal["generative_verified", "extractive", "deterministic_math", "unsupported"] | None
+    ) = Field(default=None, exclude_if=_absent)
+    explanation: Explanation | None = Field(default=None, exclude_if=_absent)
+    suggested_questions: Annotated[list[Text], Field(max_length=2)] | None = Field(
+        default=None, exclude_if=_absent
+    )
 
     @model_validator(mode="after")
     def citation_references_exist(self):
@@ -608,11 +628,18 @@ class AssessmentCreate(Wire):
     # F-05: how questions are chosen. "adaptive" uses the learner's mastery estimates,
     # "weak" only their weakest concepts, "mistakes" only questions they last got wrong.
     selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
+    # Flagship E: generate verified questions from the learner's own copy of an official book
+    # (learner-copy basis only), in these formats. Difficulty is not calibrated: "any" only.
+    generate: Literal["mcq", "fill_blank", "mixed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exam_has_a_time_limit(self):
         if (self.mode == "exam") != (self.time_limit_minutes is not None):
             raise ValueError("an exam needs a time limit, and only an exam has one")
+        if self.generate is not None and self.difficulty != "any":
+            raise ValueError("generated practice has no calibrated difficulty: use any")
         return self
 
 
@@ -642,7 +669,9 @@ class Question(Wire):
     time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
     # "mock": self-authored for a demonstration book. "ai_generated": written by an AI model
     # from the cited page and checked against it by software, not reviewed by a teacher.
-    provenance_status: Literal["mock", "human_reviewed", "ai_generated"]
+    # "auto_generated": built by local deterministic code from the learner's own copy, not
+    # official NCTB material and not reviewed by a teacher (flagship E).
+    provenance_status: Literal["mock", "human_reviewed", "ai_generated", "auto_generated"]
 
     @model_validator(mode="after")
     def options_match_kind(self):

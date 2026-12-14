@@ -116,6 +116,8 @@ class _StudentOnboardingScreenState
       if (existing == null ||
           existing.grade != _grade ||
           existing.medium != _medium) {
+        // The old book belongs to the old class or version: only its subject carries over,
+        // and the catalogue looks that subject up in the new class.
         ref
             .read(catalogueSelectionProvider.notifier)
             .choose(
@@ -124,8 +126,6 @@ class _StudentOnboardingScreenState
                 medium: _medium!,
                 subjectId: existing?.subjectId,
                 editionId: existing?.editionId ?? edition,
-                bookId: existing?.bookId,
-                revisionId: existing?.revisionId,
               ),
             );
       }

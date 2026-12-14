@@ -1598,6 +1598,48 @@ abstract class AppLocalizations {
   /// **'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.'**
   String get practiceAiNotice;
 
+  /// No description provided for @practiceGeneratedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated from your textbook — not official NCTB or teacher-reviewed'**
+  String get practiceGeneratedNotice;
+
+  /// No description provided for @practiceGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate practice for this chapter'**
+  String get practiceGenerate;
+
+  /// No description provided for @practiceFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question format'**
+  String get practiceFormatLabel;
+
+  /// No description provided for @practiceFormatMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get practiceFormatMcq;
+
+  /// No description provided for @practiceFormatFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the blank'**
+  String get practiceFormatFill;
+
+  /// No description provided for @practiceFormatMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get practiceFormatMixed;
+
+  /// No description provided for @practiceSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise similar questions'**
+  String get practiceSimilar;
+
   /// No description provided for @practiceChaptersTitle.
   ///
   /// In en, this message translates to:
@@ -3919,6 +3961,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This conversation is about another book or chapter. Open it to continue the conversation.'**
   String get tutorRestoreReadOnly;
+
+  /// No description provided for @networkOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Downloaded books still open; the AI Teacher and Practice need a connection.'**
+  String get networkOfflineBanner;
+
+  /// No description provided for @officialSavedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved list from {when}. It may be out of date.'**
+  String officialSavedList(String when);
+
+  /// No description provided for @officialAddOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a book needs a connection.'**
+  String get officialAddOffline;
+
+  /// No description provided for @teacherWholeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole book'**
+  String get teacherWholeBook;
+
+  /// No description provided for @teacherChangeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Change book'**
+  String get teacherChangeBook;
+
+  /// No description provided for @verifySourceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Source verified'**
+  String get verifySourceVerified;
+
+  /// No description provided for @verifyCalculationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation verified'**
+  String get verifyCalculationVerified;
+
+  /// No description provided for @verifyCalculationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation check failed'**
+  String get verifyCalculationFailed;
+
+  /// No description provided for @verifyEvidenceInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence insufficient'**
+  String get verifyEvidenceInsufficient;
+
+  /// No description provided for @verifyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification unavailable'**
+  String get verifyUnavailable;
+
+  /// No description provided for @mathConcept.
+  ///
+  /// In en, this message translates to:
+  /// **'Concept'**
+  String get mathConcept;
+
+  /// No description provided for @mathGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get mathGiven;
+
+  /// No description provided for @mathFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get mathFormula;
+
+  /// No description provided for @mathFinalAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Final answer'**
+  String get mathFinalAnswer;
+
+  /// No description provided for @mathCheckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check passed'**
+  String get mathCheckPassed;
+
+  /// No description provided for @mathCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check did not pass'**
+  String get mathCheckFailed;
+
+  /// No description provided for @clarifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one do you mean?'**
+  String get clarifyTitle;
+
+  /// No description provided for @clarifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This matches more than one place in the book. Pick the page you mean.'**
+  String get clarifyBody;
+
+  /// No description provided for @clarifyNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t tell which page you mean. Open the page in the book and ask about it there.'**
+  String get clarifyNoCandidates;
+
+  /// No description provided for @clarifyPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String clarifyPage(String page);
+
+  /// No description provided for @clarifyPickPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page in the book'**
+  String get clarifyPickPage;
+
+  /// No description provided for @officialChooseAddFromNctb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from NCTB 2026'**
+  String get officialChooseAddFromNctb;
+
+  /// No description provided for @officialChooseAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading from NCTB and checking the file…'**
+  String get officialChooseAdding;
+
+  /// No description provided for @chooseCombinedClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes 9 and 10 use the same books.'**
+  String get chooseCombinedClasses;
+
+  /// No description provided for @visualPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get visualPlay;
+
+  /// No description provided for @visualPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get visualPause;
+
+  /// No description provided for @visualStepBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Step back'**
+  String get visualStepBack;
+
+  /// No description provided for @visualStepForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Step forward'**
+  String get visualStepForward;
+
+  /// No description provided for @visualReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get visualReplay;
+
+  /// No description provided for @visualDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {name}'**
+  String visualDecrease(String name);
+
+  /// No description provided for @visualIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {name}'**
+  String visualIncrease(String name);
+
+  /// No description provided for @visualStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String visualStep(String current, String total);
+
+  /// No description provided for @visualNumberLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Number line'**
+  String get visualNumberLine;
+
+  /// No description provided for @visualFraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fractions'**
+  String get visualFraction;
+
+  /// No description provided for @visualLinearEquation.
+  ///
+  /// In en, this message translates to:
+  /// **'Solving the equation'**
+  String get visualLinearEquation;
+
+  /// No description provided for @visualCoordinateGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight-line graph'**
+  String get visualCoordinateGraph;
+
+  /// No description provided for @visualPythagoras.
+  ///
+  /// In en, this message translates to:
+  /// **'Pythagoras\' theorem'**
+  String get visualPythagoras;
+
+  /// No description provided for @visualMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion with constant acceleration'**
+  String get visualMotion;
+
+  /// No description provided for @visualWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Wave'**
+  String get visualWave;
+
+  /// No description provided for @visualNumberLineState.
+  ///
+  /// In en, this message translates to:
+  /// **'Number line from {min} to {max}.'**
+  String visualNumberLineState(String min, String max);
+
+  /// No description provided for @visualMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked: {marks}.'**
+  String visualMarked(String marks);
+
+  /// No description provided for @visualIntervalState.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded interval from {lo} to {hi}.'**
+  String visualIntervalState(String lo, String hi);
+
+  /// No description provided for @visualFractionState.
+  ///
+  /// In en, this message translates to:
+  /// **'{fraction} is {n} parts, each one of {d} equal parts of a whole.'**
+  String visualFractionState(String fraction, String n, String d);
+
+  /// No description provided for @visualLinearStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {equation}'**
+  String visualLinearStart(String equation);
+
+  /// No description provided for @visualLinearSubtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract {value} from both sides: {equation}'**
+  String visualLinearSubtract(String value, String equation);
+
+  /// No description provided for @visualLinearAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {value} to both sides: {equation}'**
+  String visualLinearAdd(String value, String equation);
+
+  /// No description provided for @visualLinearSimplify.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplify: {equation}'**
+  String visualLinearSimplify(String equation);
+
+  /// No description provided for @visualLinearDivide.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide both sides by {value}: {equation}'**
+  String visualLinearDivide(String value, String equation);
+
+  /// No description provided for @visualLinearSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution: {equation}'**
+  String visualLinearSolution(String equation);
+
+  /// No description provided for @visualGraphState.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {equation}. At x = {x}, y = {y}.'**
+  String visualGraphState(String equation, String x, String y);
+
+  /// No description provided for @visualPythagorasState.
+  ///
+  /// In en, this message translates to:
+  /// **'Right triangle with sides a = {a} and b = {b}. a² + b² = {a2} + {b2} = {c2}, so the hypotenuse c = {c}.'**
+  String visualPythagorasState(
+    String a,
+    String b,
+    String a2,
+    String b2,
+    String c2,
+    String c,
+  );
+
+  /// No description provided for @visualMotionState.
+  ///
+  /// In en, this message translates to:
+  /// **'At t = {t} s: position s = {s} m, velocity v = {v} m/s.'**
+  String visualMotionState(String t, String s, String v);
+
+  /// No description provided for @visualWaveState.
+  ///
+  /// In en, this message translates to:
+  /// **'Amplitude {amplitude} m, frequency {frequency} Hz, wavelength {wavelength} m. Speed v = fλ = {speed} m/s.'**
+  String visualWaveState(
+    String amplitude,
+    String frequency,
+    String wavelength,
+    String speed,
+  );
+
+  /// No description provided for @visualXValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of x'**
+  String get visualXValue;
+
+  /// No description provided for @visualSideA.
+  ///
+  /// In en, this message translates to:
+  /// **'Side a'**
+  String get visualSideA;
+
+  /// No description provided for @visualSideB.
+  ///
+  /// In en, this message translates to:
+  /// **'Side b'**
+  String get visualSideB;
+
+  /// No description provided for @visualInitialVelocity.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial velocity u'**
+  String get visualInitialVelocity;
+
+  /// No description provided for @visualAcceleration.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceleration a'**
+  String get visualAcceleration;
+
+  /// No description provided for @visualAmplitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Amplitude'**
+  String get visualAmplitude;
+
+  /// No description provided for @visualFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get visualFrequency;
+
+  /// No description provided for @visualWavelength.
+  ///
+  /// In en, this message translates to:
+  /// **'Wavelength'**
+  String get visualWavelength;
+
+  /// No description provided for @visualNumerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Numerator of {fraction}'**
+  String visualNumerator(String fraction);
+
+  /// No description provided for @transcriptionProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the page image — please check'**
+  String get transcriptionProvisional;
+
+  /// No description provided for @transcriptionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem confirmed'**
+  String get transcriptionConfirmed;
+
+  /// No description provided for @transcriptionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read this problem from the page. Type it below and I\'ll solve it.'**
+  String get transcriptionFailed;
+
+  /// No description provided for @transcriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get transcriptionField;
+
+  /// No description provided for @transcriptionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get transcriptionConfirm;
+
+  /// No description provided for @transcriptionEditSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit and solve'**
+  String get transcriptionEditSolve;
+
+  /// No description provided for @transcriptionSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve'**
+  String get transcriptionSolve;
+
+  /// No description provided for @transcriptionOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page'**
+  String get transcriptionOpenPage;
+
+  /// No description provided for @practiseSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise similar'**
+  String get practiseSimilar;
 }
 
 class _AppLocalizationsDelegate

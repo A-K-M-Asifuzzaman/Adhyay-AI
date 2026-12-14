@@ -530,10 +530,12 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         whole = pid is not None
     if pid is None:
         reference = _reference("resolved", ref, revision, page, chapter)
-        return Routed(answer=clarify(
+        # Nothing read yet: the learner's typed problem (a follow-up) is confirmed against
+        # this page (reference.confirm).
+        return Routed(answer=transcribed(clarify(
             say("item_missing", language, item=item_name(ref, language), page=page.printed_page_label or ref.page or ""),
             reference,
-        ), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
+        ), "failed", "text", page, "", None), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
     page, chapter = pages[pid]
     reference = _reference("resolved", ref, revision, page, chapter)
     cited = [e for e in _page_records(records, pid)
@@ -569,10 +571,12 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         return Routed(answer=transcribed(answer, "confirmed", method, page, problem, problem),
                       reference=reference, problem=problem)  # fmt: skip
     if is_maths_book(revision) or not cited:
-        return Routed(answer=clarify(
+        # Nothing read yet: the learner's typed problem (a follow-up) is confirmed against
+        # this page (reference.confirm).
+        return Routed(answer=transcribed(clarify(
             say("type_it", language, item=item_name(ref, language), page=page.printed_page_label or ""),
             reference,
-        ), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
+        ), "failed", "text", page, "", None), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
     # Not maths: search the book for the answer to the exercise's own question text.
     shown = {e.block.id for e in cited}
     return Routed(records=[e for e in records if e.block.id not in shown], query=segment,
@@ -768,6 +772,9 @@ def verify_extras(answer, records) -> None:
             raise ValueError("reference names a page outside the scope")
     if answer.verification is not None and answer.verification != indicators(answer):
         raise ValueError("verification indicators do not match the answer")
+    from services.api.generative_teacher import verify_generated
+
+    verify_generated(answer)  # workstream H: answer kind, maths explanation, suggestions
     if answer.visualization is not None:
         try:
             from services.api.visualization import validate

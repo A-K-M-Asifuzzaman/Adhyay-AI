@@ -430,6 +430,13 @@
   "errorNoSpace": "There isn't enough storage on this device. Free up some space and try again.",
   "practiceDemoNotice": "Questions written for Adhyay's demonstration book. Your answers are checked on the server.",
   "practiceAiNotice": "AI-generated practice questions, written from this textbook's pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.",
+  "practiceGeneratedNotice": "Generated from your textbook — not official NCTB or teacher-reviewed",
+  "practiceGenerate": "Generate practice for this chapter",
+  "practiceFormatLabel": "Question format",
+  "practiceFormatMcq": "Multiple choice",
+  "practiceFormatFill": "Fill in the blank",
+  "practiceFormatMixed": "Both",
+  "practiceSimilar": "Practise similar questions",
   "practiceChaptersTitle": "Practise a chapter",
   "practiceStart": "Start practice",
   "practiceNoQuestions": "No practice questions for this chapter yet.",
@@ -1177,5 +1184,276 @@
   "tutorActionFailed": "Couldn't do that right now. Try again.",
   "tutorRestoreFailed": "Couldn't open this conversation",
   "tutorRestoreUnavailable": "This conversation's book is no longer available to you.",
-  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation."
+  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation.",
+  "networkOfflineBanner": "You're offline. Downloaded books still open; the AI Teacher and Practice need a connection.",
+  "officialSavedList": "Saved list from {when}. It may be out of date.",
+  "@officialSavedList": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "officialAddOffline": "Adding a book needs a connection.",
+  "teacherWholeBook": "Whole book",
+  "teacherChangeBook": "Change book",
+  "verifySourceVerified": "Source verified",
+  "verifyCalculationVerified": "Calculation verified",
+  "verifyCalculationFailed": "Calculation check failed",
+  "verifyEvidenceInsufficient": "Evidence insufficient",
+  "verifyUnavailable": "Verification unavailable",
+  "mathConcept": "Concept",
+  "mathGiven": "Given",
+  "mathFormula": "Formula",
+  "mathFinalAnswer": "Final answer",
+  "mathCheckPassed": "Check passed",
+  "mathCheckFailed": "Check did not pass",
+  "clarifyTitle": "Which one do you mean?",
+  "clarifyBody": "This matches more than one place in the book. Pick the page you mean.",
+  "clarifyNoCandidates": "I couldn't tell which page you mean. Open the page in the book and ask about it there.",
+  "clarifyPage": "Page {page}",
+  "@clarifyPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "clarifyPickPage": "Choose a page in the book",
+  "officialChooseAddFromNctb": "Add from NCTB 2026",
+  "officialChooseAdding": "Downloading from NCTB and checking the file…",
+  "chooseCombinedClasses": "Classes 9 and 10 use the same books.",
+  "visualPlay": "Play",
+  "visualPause": "Pause",
+  "visualStepBack": "Step back",
+  "visualStepForward": "Step forward",
+  "visualReplay": "Replay",
+  "visualDecrease": "Decrease {name}",
+  "@visualDecrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visualIncrease": "Increase {name}",
+  "@visualIncrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visualStep": "Step {current} of {total}",
+  "@visualStep": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "visualNumberLine": "Number line",
+  "visualFraction": "Fractions",
+  "visualLinearEquation": "Solving the equation",
+  "visualCoordinateGraph": "Straight-line graph",
+  "visualPythagoras": "Pythagoras' theorem",
+  "visualMotion": "Motion with constant acceleration",
+  "visualWave": "Wave",
+  "visualNumberLineState": "Number line from {min} to {max}.",
+  "@visualNumberLineState": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "visualMarked": "Marked: {marks}.",
+  "@visualMarked": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      }
+    }
+  },
+  "visualIntervalState": "Shaded interval from {lo} to {hi}.",
+  "@visualIntervalState": {
+    "placeholders": {
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
+  "visualFractionState": "{fraction} is {n} parts, each one of {d} equal parts of a whole.",
+  "@visualFractionState": {
+    "placeholders": {
+      "fraction": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearStart": "Start: {equation}",
+  "@visualLinearStart": {
+    "placeholders": {
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearSubtract": "Subtract {value} from both sides: {equation}",
+  "@visualLinearSubtract": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearAdd": "Add {value} to both sides: {equation}",
+  "@visualLinearAdd": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearSimplify": "Simplify: {equation}",
+  "@visualLinearSimplify": {
+    "placeholders": {
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearDivide": "Divide both sides by {value}: {equation}",
+  "@visualLinearDivide": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualLinearSolution": "Solution: {equation}",
+  "@visualLinearSolution": {
+    "placeholders": {
+      "equation": {
+        "type": "String"
+      }
+    }
+  },
+  "visualGraphState": "Line {equation}. At x = {x}, y = {y}.",
+  "@visualGraphState": {
+    "placeholders": {
+      "equation": {
+        "type": "String"
+      },
+      "x": {
+        "type": "String"
+      },
+      "y": {
+        "type": "String"
+      }
+    }
+  },
+  "visualPythagorasState": "Right triangle with sides a = {a} and b = {b}. a² + b² = {a2} + {b2} = {c2}, so the hypotenuse c = {c}.",
+  "@visualPythagorasState": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "a2": {
+        "type": "String"
+      },
+      "b2": {
+        "type": "String"
+      },
+      "c2": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "visualMotionState": "At t = {t} s: position s = {s} m, velocity v = {v} m/s.",
+  "@visualMotionState": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "s": {
+        "type": "String"
+      },
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "visualWaveState": "Amplitude {amplitude} m, frequency {frequency} Hz, wavelength {wavelength} m. Speed v = fλ = {speed} m/s.",
+  "@visualWaveState": {
+    "placeholders": {
+      "amplitude": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "String"
+      },
+      "wavelength": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "visualXValue": "Value of x",
+  "visualSideA": "Side a",
+  "visualSideB": "Side b",
+  "visualInitialVelocity": "Initial velocity u",
+  "visualAcceleration": "Acceleration a",
+  "visualAmplitude": "Amplitude",
+  "visualFrequency": "Frequency",
+  "visualWavelength": "Wavelength",
+  "visualNumerator": "Numerator of {fraction}",
+  "@visualNumerator": {
+    "placeholders": {
+      "fraction": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptionProvisional": "Read from the page image — please check",
+  "transcriptionConfirmed": "Problem confirmed",
+  "transcriptionFailed": "I couldn't read this problem from the page. Type it below and I'll solve it.",
+  "transcriptionField": "Problem",
+  "transcriptionConfirm": "Confirm",
+  "transcriptionEditSolve": "Edit and solve",
+  "transcriptionSolve": "Solve",
+  "transcriptionOpenPage": "Open the page",
+  "practiseSimilar": "Practise similar"
 }

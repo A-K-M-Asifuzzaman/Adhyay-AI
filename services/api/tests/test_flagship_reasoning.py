@@ -532,3 +532,17 @@ def test_the_page_is_rendered_to_an_image_in_memory(tmp_path, monkeypatch):
     image = render(PDF.read_bytes(), 0)
     assert image.startswith(b"\x89PNG") and len(image) > 1000
     assert list(tmp_path.iterdir()) == []  # nothing written next to the process
+
+
+def test_a_problem_typed_after_type_it_is_solved_against_the_page(monkeypatch):
+    from services.api.reference import confirm
+
+    monkeypatch.delenv("ADHYAY_EXERCISE_VISION_URL", raising=False)
+    records = book(text_source="ocr", kind="pdf_fallback")
+    prior = ask(records, "page 19 question 3")[0].answer  # nothing readable: type it
+    assert prior.transcription.status == "failed" and prior.math is None
+    a = confirm("2x + 3 = 11", prior, "bn", "step_by_step")  # the app sends just the expression
+    assert (a.transcription.status, a.transcription.read_method) == ("confirmed", "learner_typed")
+    assert a.reference.page_id == "flb-p1" and a.math.check.passed
+    scope = scope_for(records[0].revision, None)
+    verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)

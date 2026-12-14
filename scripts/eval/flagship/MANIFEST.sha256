@@ -1,0 +1,7 @@
+abe4fa6bca44183225ff48241c98250d102d4d5563eb6d26da37608dff6d97cf  scripts/eval/flagship/dev.jsonl
+260e03e655e3d4cd8ae5036be314a34620d83fa698d97ddd4088f31780f1b764  scripts/eval/flagship/heldout.jsonl
+d33f3d97c4d6b259c250e0532a37213b7a5cee27f76e9d3090cb1a28224a1a76  scripts/eval/flagship/build_set.py
+d8440c1aab9130d3995cb7f9db71f06c9481d35d3045342d80abcc97187b60c8  scripts/eval/flagship/check_maths.py
+b22c9ca917c4046b2ab22b384a056c85f1d324fd05190159317cb1ea13c24357  docs/v2/r02/real-questions-v1.tsv
+f6a3c4b78cf7d97dca69f1ff565cdfeb98cee74220706e9a8839573102105c4d  docs/v2/r03/fresh-questions-v1.tsv
+efb65e23dc44ed1cb1e4a61adf593811ad7432b386fde33af4e7d902ff18c7c9  docs/v2/flagship/eval/HUMAN-LABELLING-FORM.csv

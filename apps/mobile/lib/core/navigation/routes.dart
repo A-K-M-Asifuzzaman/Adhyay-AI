@@ -46,6 +46,13 @@ abstract final class Routes {
   static const photo = '$teacher/photo';
   static const math = '$teacher/math';
 
+  /// The book chooser opened from the AI Teacher; choosing returns to the teacher.
+  static const teacherBooks = '$teacher/books';
+
+  /// An original page opened from an AI Teacher answer (a scanned exercise to check).
+  static String teacherPage(String pageId) =>
+      '$teacher/page/${Uri.encodeComponent(pageId)}';
+
   /// The page a practice question's explanation cites.
   static String practiceSource(String citationId, {String? attemptId}) =>
       '$practice/source/${Uri.encodeComponent(citationId)}'

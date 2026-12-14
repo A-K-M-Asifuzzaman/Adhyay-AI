@@ -208,6 +208,8 @@ erDiagram
         json answer
         text rationale
         string authorship
+        string owner_uid
+        json provenance
     }
     provider_spend {
         date month PK

@@ -65,7 +65,7 @@ void main() {
         reason: 'samples are scoped to the supported chapter',
       );
       await _send(tester, 'udbhider dehe pani kivabe jay?');
-      expect(tutor.attempts.single.scope.chapter.id, 'demo-ch-2');
+      expect(tutor.attempts.single.scope.chapter?.id, 'demo-ch-2');
       expect(
         tutor.attempts.single.scope.book.revisionId,
         demoBundle.book.revisionId,

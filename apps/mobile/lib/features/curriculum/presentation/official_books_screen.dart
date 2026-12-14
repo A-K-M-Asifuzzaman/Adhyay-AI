@@ -9,6 +9,8 @@ import '../../../app/theme/theme.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/official_books.dart';
 import '../../../core/navigation/routes.dart';
+import '../../../core/network/network_status.dart';
+import '../../../shared/offline_banner.dart';
 import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_v3_components.dart';
 import '../../../design/aurora/aurora_v3_motion.dart';
@@ -54,6 +56,7 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
     } on Object {
       selection = null;
     }
+    final online = ref.watch(networkStatusProvider);
     final side = math.max(
       AuroraSpace.md,
       (MediaQuery.sizeOf(context).width - 820) / 2,
@@ -66,6 +69,9 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
         value: ref.watch(officialBooksProvider),
         onRetry: () => ref.invalidate(officialBooksProvider),
         data: (books) {
+          final savedAt = books is SavedOfficialBooks ? books.savedAt : null;
+          // Adding downloads from NCTB and asks the server: never from a saved listing.
+          final canAdd = online && savedAt == null;
           final subjects = <String>{
             for (final b in books)
               if (b.subjectFamily != null && b.subjectFamily!.isNotEmpty)
@@ -110,6 +116,7 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
               AuroraSpace.xxxl + 64,
             ),
             children: [
+              const OfflineBanner(),
               AuroraLearningCard(
                 variant: AuroraCardVariant.elevated,
                 padding: EdgeInsets.zero,
@@ -167,6 +174,16 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
                             ),
                         ],
                       ),
+                      if (savedAt != null) ...[
+                        const SizedBox(height: AuroraSpace.sm),
+                        AuroraBadge(
+                          label: l10n.officialSavedList(
+                            _when(context, savedAt),
+                          ),
+                          icon: Icons.history_rounded,
+                          tone: v3.warning,
+                        ),
+                      ],
                       const SizedBox(height: AuroraSpace.sm),
                       Text(
                         l10n.officialBasis,
@@ -321,13 +338,20 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
                 for (final b in filtered)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AuroraSpace.sm),
-                    child: _BookCard(book: b),
+                    child: _BookCard(book: b, canAdd: canAdd),
                   ),
             ],
           );
         },
       ),
     );
+  }
+
+  static String _when(BuildContext context, DateTime at) {
+    final m = MaterialLocalizations.of(context);
+    final local = at.toLocal();
+    return '${m.formatMediumDate(local)} '
+        '${m.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
   }
 
   static String _formatSubject(String raw) {
@@ -338,9 +362,12 @@ class _OfficialBooksScreenState extends ConsumerState<OfficialBooksScreen> {
 }
 
 class _BookCard extends ConsumerStatefulWidget {
-  const _BookCard({required this.book});
+  const _BookCard({required this.book, required this.canAdd});
 
   final OfficialBook book;
+
+  /// False offline or on a saved listing.
+  final bool canAdd;
 
   @override
   ConsumerState<_BookCard> createState() => _BookCardState();
@@ -402,7 +429,7 @@ class _BookCardState extends ConsumerState<_BookCard> {
                 ),
               )
             : FilledButton.tonal(
-                onPressed: _add,
+                onPressed: widget.canAdd ? _add : null,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(AuroraV3Theme.minTouchTarget, 48),
                   shape: RoundedRectangleBorder(
@@ -462,6 +489,16 @@ class _BookCardState extends ConsumerState<_BookCard> {
                     ),
                   ],
                 ),
+                if (!widget.canAdd &&
+                    b.availability == BookAvailability.addToLibrary) ...[
+                  const SizedBox(height: AuroraSpace.xxs),
+                  Text(
+                    l10n.officialAddOffline,
+                    style: v3.typography.caption.copyWith(
+                      color: v3.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

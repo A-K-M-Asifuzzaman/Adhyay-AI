@@ -479,6 +479,7 @@ class TutorAnswer {
     this.notice,
     this.study,
     this.usageProvider,
+    this.extras = const {},
   });
 
   factory TutorAnswer.fromJson(Map<String, Object?> json) => TutorAnswer(
@@ -496,7 +497,22 @@ class TutorAnswer {
     usageProvider: json['usage'] is Map
         ? asJson(json['usage'])['provider'] as String?
         : null,
+    extras: {
+      for (final key in extraKeys)
+        if (json[key] is Map) key: asJson(json[key]),
+    },
   );
+
+  /// Contract 4.2 additions, kept raw; `features/tutor/data/answer_extras.dart` reads them.
+  static const extraKeys = [
+    'verification',
+    'reference',
+    'math',
+    'visualization',
+    'transcription',
+    'action',
+  ];
+  final Map<String, Map<String, Object?>> extras;
 
   final String status;
   final String text;
@@ -550,6 +566,7 @@ class TutorAnswer {
     notice: notice,
     study: study,
     usageProvider: usageProvider,
+    extras: extras,
   );
 }
 
