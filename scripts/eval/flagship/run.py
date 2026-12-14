@@ -338,6 +338,8 @@ def score(it, rec) -> dict:
     if answered and f and f["sentences"]:
         out["faithfulness"] = [f["supported"], f["sentences"]]
         out["faithful_answer"] = f["supported"] == f["sentences"]
+    if gs == "abstain" and "pages" not in g:  # off-topic / unanswerable: declining is correct
+        out["correct"] = out["abstained"] or out["clarified"]
     if gs == "misconception_or_abstain":
         out["correct"] = (answered and rec.get("notice") == "misconception") or out["abstained"] or out["clarified"]
     if gs == CLARIFY:
