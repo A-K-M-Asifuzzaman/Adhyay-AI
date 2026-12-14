@@ -862,6 +862,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.';
 
   @override
+  String get practiceGeneratedNotice =>
+      'Generated from your textbook — not official NCTB or teacher-reviewed';
+
+  @override
+  String get practiceGenerate => 'Generate practice for this chapter';
+
+  @override
+  String get practiceFormatLabel => 'Question format';
+
+  @override
+  String get practiceFormatMcq => 'Multiple choice';
+
+  @override
+  String get practiceFormatFill => 'Fill in the blank';
+
+  @override
+  String get practiceFormatMixed => 'Both';
+
+  @override
+  String get practiceSimilar => 'Practise similar questions';
+
+  @override
   String get practiceChaptersTitle => 'Practise a chapter';
 
   @override

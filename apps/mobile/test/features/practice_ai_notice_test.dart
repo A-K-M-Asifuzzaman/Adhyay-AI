@@ -80,14 +80,15 @@ void main() {
     expect(find.textContaining(demoNotice), findsNothing);
   });
 
-  testWidgets('an official book shows the AI notice on the practice screen', (
+  testWidgets('an official book never shows the demonstration notice', (
     tester,
   ) async {
     await pumpPractice(
       tester,
       ProvenanceServer('ai_generated', officialBook: true),
     );
-    expect(find.textContaining(aiNotice), findsOneWidget);
+    // The AI pilot is disabled: official practice is generated from the learner's copy.
+    expect(find.textContaining('Generated from your textbook'), findsWidgets);
     expect(find.textContaining(demoNotice), findsNothing);
   });
 
