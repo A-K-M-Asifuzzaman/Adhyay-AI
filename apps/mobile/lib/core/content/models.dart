@@ -526,11 +526,12 @@ class TutorAnswer {
   /// Optional R-02/R-03 learning-mode study block.
   final TutorStudy? study;
 
-  /// Contract `Usage.provider`: `openai` for a live model, `deterministic_demo` otherwise.
+  /// Contract `Usage.provider`: `openai` for a hosted model, `local` for a model on the
+  /// Adhyay server's own machine, `deterministic_demo` otherwise.
   final String? usageProvider;
 
   /// No live model produced it (a stored answer's equivalent of a `mock` stream status).
-  bool get notLive => usageProvider != 'openai';
+  bool get notLive => usageProvider != 'openai' && usageProvider != 'local';
 
   /// Grounded or partial answers carry claims; anything else is an abstention.
   bool get hasClaims =>
