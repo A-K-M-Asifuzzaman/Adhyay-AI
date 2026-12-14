@@ -211,7 +211,8 @@ class SharedCorpusIndex:
         return found
 
     async def ensure(self, docs):
-        stored = await asyncio.to_thread(self._stored, [d.id for d in docs])
+        shared_ids = [d.id for d in docs if d.shared_corpus]
+        stored = await asyncio.to_thread(self._stored, shared_ids) if shared_ids else set()
         await self.fallback.ensure([d for d in docs if d.id not in stored])
 
     async def search(self, question, docs, limit):
@@ -220,7 +221,10 @@ class SharedCorpusIndex:
         if not docs:
             return []
         by_point = {d.id: d for d in docs}
-        stored = await asyncio.to_thread(self._stored, list(by_point))
+        shared_ids = [d.id for d in docs if d.shared_corpus]
+        if not shared_ids:
+            return await self.fallback.search(question, docs, limit)
+        stored = await asyncio.to_thread(self._stored, shared_ids)
         encode = getattr(self.embedder, "embed_queries", self.embedder.embed)
         vector = (await encode([question]))[0]
 

@@ -109,7 +109,7 @@ def test_the_app_reuses_shared_vectors_and_embeds_only_the_rest(tmp_path):
     asyncio.run(ci.index(args(tmp_path, CHUNKS[:3]), emb, client))
     emb.texts.clear()
     stored = [SourceDocument(Doc(c["id"], c["text"]), {}) for c in CHUNKS[:3]]
-    demo = SourceDocument(Doc("demo-p1-b0", "Rain falls from clouds."), {})
+    demo = SourceDocument(Doc("demo-p1-b0", "Rain falls from clouds."), {}, shared_corpus=False)
     index = SharedCorpusIndex(client, SPEC, VersionedIndex(emb, SPEC))
     asyncio.run(index.ensure([*stored, demo]))
     assert emb.texts == ["Rain falls from clouds."]  # stored passages are not embedded again
@@ -121,6 +121,10 @@ def test_the_app_reuses_shared_vectors_and_embeds_only_the_rest(tmp_path):
     edited = SourceDocument(Doc("alpha-p1-c0", "Edited text."), {})
     asyncio.run(index.ensure([edited]))
     assert emb.texts[-1] == "Edited text."
+
+    standalone = SharedCorpusIndex(None, SPEC, VersionedIndex(emb, SPEC))
+    asyncio.run(standalone.ensure([demo]))
+    assert asyncio.run(standalone.search("Rain falls from clouds.", [demo], 1))[0][0] == demo.doc.id
 
 
 def test_corpus_retrieval_uses_only_the_permitted_files(tmp_path):
