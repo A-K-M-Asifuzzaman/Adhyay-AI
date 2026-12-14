@@ -669,6 +669,20 @@ YES = re.compile(
 )
 
 
+def maths_follow_up(question: str, prior_answer, language: str):
+    """A follow-up to a maths answer that is not itself a new problem ("explain step 2 more
+    simply"): the same problem's verified work again, step by step. None otherwise."""
+    from services.api.exercise import maths_problem
+
+    if prior_answer is None or prior_answer.math is None or maths_problem(question, language):
+        return None
+    t = prior_answer.transcription
+    if t is not None and t.status != "confirmed":
+        return None  # a reading awaiting confirmation is never solved by a follow-up
+    answer = solved(prior_answer.math.problem, language, "step_by_step", (), prior_answer.reference)
+    return answer.model_copy(update={"transcription": t})
+
+
 def confirm(question: str, prior_answer, language: str, mode: str):
     """The learner's follow-up to a provisional (or failed) transcription: "yes" confirms the
     reading as read; an (edited) expression is solved as typed. None if the turn is neither."""

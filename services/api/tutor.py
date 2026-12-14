@@ -254,6 +254,12 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
             None,
             {},
         )
+    # Flagship B: "explain step 2 more simply" after a maths answer re-explains the same work.
+    again = None if grading_turn(mode, prior_answer, question) else refs.maths_follow_up(
+        question, prior_answer, language)  # fmt: skip
+    if again is not None:
+        again = await explained(provider, again, question, language)
+        return finish(again, question, language, records, prior, scope, None, None, mode), None, {}
     bound = (
         None
         if grading_turn(mode, prior_answer, question)
@@ -345,16 +351,23 @@ async def explained(provider, answer, question, language):
     from services.api.generative_teacher import student_answer
     from services.api.schemas import Explanation
 
+    from services.api.generative_teacher import verify_generated
+
     student = student_answer(question)
-    got = await explain(answer.math.model_dump(), question, language, student)
-    if got is None:
+    try:
+        got = await explain(answer.math.model_dump(), question, language, student)
+        if got is None:
+            return answer
+        note = provider.explanation_note(language)
+        out = answer.model_copy(update={
+            "explanation": Explanation(sentences=got.sentences, model=provider.client.model,
+                                       student_answer=student),
+            "limitations": [*answer.limitations, note],
+        })  # fmt: skip
+        verify_generated(out)
+        return out
+    except Exception:  # optional: the verified deterministic steps stand on their own
         return answer
-    note = provider.explanation_note(language)
-    return answer.model_copy(update={
-        "explanation": Explanation(sentences=got.sentences, model=provider.client.model,
-                                   student_answer=student),
-        "limitations": [*answer.limitations, note],
-    })  # fmt: skip
 
 
 def finish(answer, question, language, records, prior, scope, wanted, routed, mode):
@@ -558,8 +571,8 @@ def prior_turn(db, session, turn_id, records, scope):
     cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
     if not cited:
         t = answer.transcription
-        if t is not None and t.status != "confirmed":
-            return [], answer  # flagship B: an unconfirmed exercise reading cites nothing
+        if (t is not None and t.status != "confirmed") or answer.math is not None:
+            return [], answer  # flagship B: an exercise reading or typed maths cites nothing
         missing()
     return [e for e in records if e.block.id in cited], answer
 
