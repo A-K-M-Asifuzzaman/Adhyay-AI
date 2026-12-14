@@ -3,6 +3,7 @@ library;
 
 import 'package:adhyay/app/app.dart';
 import 'package:adhyay/app/router.dart';
+import 'package:adhyay/app/theme/theme.dart' show Breakpoints;
 import 'package:adhyay/core/content/content_repository.dart';
 import 'package:adhyay/features/tutor/presentation/teacher_screen.dart';
 import 'package:flutter/material.dart';
@@ -58,11 +59,14 @@ void main() {
         } else {
           await askQuestion(tester, grounded);
         }
-        if (size.width >= 768) {
-          expect(
-            tester.getRect(find.byType(EvidencePlate).first).left,
-            greaterThanOrEqualTo(tester.getRect(find.text(grounded)).right),
-          );
+        // Evidence sits beside the answer from the wide breakpoint (840) and below it on a
+        // portrait tablet (U-02B layout, accepted in CI-01).
+        final plate = tester.getRect(find.byType(EvidencePlate).first);
+        final answerText = tester.getRect(find.text(grounded));
+        if (size.width >= Breakpoints.wide) {
+          expect(plate.left, greaterThanOrEqualTo(answerText.right));
+        } else if (size.width >= 600) {
+          expect(plate.top, greaterThanOrEqualTo(answerText.bottom));
         }
         if (scale == 2) {
           await tester.ensureVisible(

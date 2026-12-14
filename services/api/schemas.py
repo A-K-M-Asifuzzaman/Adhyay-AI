@@ -530,7 +530,9 @@ class Question(Wire):
         default=None, exclude_if=lambda value: value is None
     )
     time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
-    provenance_status: Literal["mock", "human_reviewed"]
+    # "mock": self-authored for a demonstration book. "ai_generated": written by an AI model
+    # from the cited page and checked against it by software, not reviewed by a teacher.
+    provenance_status: Literal["mock", "human_reviewed", "ai_generated"]
 
     @model_validator(mode="after")
     def options_match_kind(self):

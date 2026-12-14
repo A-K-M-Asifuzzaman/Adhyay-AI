@@ -58,6 +58,7 @@ class PracticeServer {
   int dropSubmit = 0;
   bool resultsAllowed = true;
   bool assessmentAllowed = true;
+  bool hasQuestions = true;
   bool historyTitlesAllowed = true;
   bool progressAllowed = true;
   Future<void>? submitGate;
@@ -124,7 +125,9 @@ class PracticeServer {
     requests.add(o);
     final path = o.uri.path;
     if (o.headers['Authorization'] is! String) return catalogue.handle(o);
-    if (path == '/v1/assessments') return ok(set, 201);
+    if (path == '/v1/assessments') {
+      return hasQuestions ? ok(set, 201) : unavailable();
+    }
     if (path == '/v1/assessments/set-1') {
       return assessmentAllowed ? ok(set) : unavailable();
     }
@@ -571,4 +574,39 @@ void main() {
     expect(find.text('No practice sets yet'), findsOneWidget);
     expect(find.text('Start practice'), findsNothing);
   });
+
+  testWidgets(
+    'an unanswered question is labelled Not answered, not Incorrect',
+    (tester) async {
+      await pumpPractice(tester, PracticeServer());
+      await start(tester);
+      await pick(
+        tester,
+        'Water vapour',
+      ); // question 1 answered; 2 and 3 left blank
+      await tapVisible(tester, find.text('Review answers').first);
+      await tapVisible(tester, find.text('Submit answers'));
+      await confirm(tester);
+      expect(find.text('Not answered · 2'), findsOneWidget);
+      expect(find.text('Incorrect · 0'), findsOneWidget);
+      // Each blank question's own badge agrees with the summary.
+      expect(find.text('Not answered'), findsNWidgets(2));
+      expect(find.text('Incorrect'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a chapter without questions is a calm empty state, not an error',
+    (tester) async {
+      await pumpPractice(tester, PracticeServer()..hasQuestions = false);
+      await tapVisible(tester, find.text('Start practice'));
+      expect(
+        find.text('No practice questions for this chapter yet.'),
+        findsOneWidget,
+      );
+      expect(find.text('No practice sets yet'), findsWidgets);
+      expect(find.text('Couldn’t load'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    },
+  );
 }

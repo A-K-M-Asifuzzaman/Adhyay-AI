@@ -177,6 +177,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         _auroraPage(state, const PhotoQuestionScreen()),
                   ),
                   GoRoute(
+                    path: 'books',
+                    pageBuilder: (_, state) =>
+                        _auroraPage(state, const ChooseBookScreen()),
+                  ),
+                  GoRoute(
                     path: 'math',
                     pageBuilder: (_, state) => _auroraPage(
                       state,

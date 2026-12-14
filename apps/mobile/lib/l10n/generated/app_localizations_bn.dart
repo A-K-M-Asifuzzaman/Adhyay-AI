@@ -850,6 +850,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'অধ্যায়ের প্রদর্শনী বইয়ের জন্য লেখা প্রশ্ন। তোমার উত্তর সার্ভারে যাচাই হয়।';
 
   @override
+  String get practiceAiNotice =>
+      'এই পাঠ্যবইয়ের পৃষ্ঠা থেকে এআই দিয়ে লেখা অনুশীলনী প্রশ্ন, যা সফটওয়্যার দিয়ে সেই পৃষ্ঠাগুলোর সঙ্গে মিলিয়ে দেখা হয়েছে। এগুলো এনসিটিবির অফিসিয়াল প্রশ্ন নয়, কোনো শিক্ষকও যাচাই করেননি।';
+
+  @override
   String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
 
   @override
@@ -1926,4 +1930,307 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get connectFailed => 'ব্যর্থ';
+
+  @override
+  String get teacherCopy => 'কপি';
+
+  @override
+  String get teacherCopied => 'উত্তর কপি করা হয়েছে';
+
+  @override
+  String get teacherPartialAnswer => 'আংশিক উত্তর';
+
+  @override
+  String get teacherCancelledServer =>
+      'থামানো হয়েছে। সার্ভার প্রশ্নটি বাতিল করেছে, কিছুই সংরক্ষণ হয়নি; আবার চেষ্টা করলে প্রশ্নটি আবার পাঠানো হবে।';
+
+  @override
+  String get tutorModeHeading => 'শেখার ধরন';
+
+  @override
+  String get tutorModeExplain => 'ব্যাখ্যা';
+
+  @override
+  String get tutorModeExplainSimply => 'সহজ ব্যাখ্যা';
+
+  @override
+  String get tutorModeDeepDive => 'গভীরে শেখা';
+
+  @override
+  String get tutorModeStepByStep => 'ধাপে ধাপে';
+
+  @override
+  String get tutorModeGuideMe => 'ইঙ্গিত দাও';
+
+  @override
+  String get tutorModeSummarize => 'সারসংক্ষেপ';
+
+  @override
+  String get tutorModeTestMe => 'পরীক্ষা নাও';
+
+  @override
+  String get tutorModeCorrectUnderstanding => 'ধারণা যাচাই';
+
+  @override
+  String get tutorStudyDefinition => 'সংজ্ঞা';
+
+  @override
+  String get tutorStudyExample => 'উদাহরণ';
+
+  @override
+  String get tutorStudyPoint => 'মূল কথা';
+
+  @override
+  String get tutorStudyCause => 'কারণ';
+
+  @override
+  String get tutorStudyEffect => 'ফলাফল';
+
+  @override
+  String get tutorStudyStep => 'ধাপ';
+
+  @override
+  String get tutorStudySummary => 'সারসংক্ষেপ';
+
+  @override
+  String get tutorStudyHint => 'সংকেত';
+
+  @override
+  String get tutorStudyQuestion => 'প্রশ্ন';
+
+  @override
+  String get tutorStudyCorrect => 'সঠিক';
+
+  @override
+  String get tutorStudyNotQuite => 'হয়নি';
+
+  @override
+  String get tutorStudyDisagree => 'বই অন্য কথা বলে';
+
+  @override
+  String get tutorStudyAgree => 'বই এটি সমর্থন করে';
+
+  @override
+  String get tutorStudyVerdict => 'বই যা বলে';
+
+  @override
+  String get tutorStudyCorrection => 'সঠিক ধারণা';
+
+  @override
+  String get tutorStudySupport => 'বই থেকে';
+
+  @override
+  String get tutorStudyMathStep => 'সমাধানের ধাপ';
+
+  @override
+  String get tutorStudyMathAnswer => 'উত্তর';
+
+  @override
+  String get tutorStudyRelated => 'সম্পর্কিত';
+
+  @override
+  String get tutorStudyHidden =>
+      'তুমি চাইলে বা উত্তর দিলে তবেই বইয়ের উত্তর দেখানো হবে।';
+
+  @override
+  String get tutorAnotherHint => 'আরেকটি সংকেত';
+
+  @override
+  String get tutorShowAnswer => 'উত্তর দেখাও';
+
+  @override
+  String get tutorWriteAnswer => 'নিচে তোমার উত্তর লেখো';
+
+  @override
+  String get tutorHintRequest => 'আরেকটি সংকেত দাও';
+
+  @override
+  String get tutorRevealRequest => 'উত্তর দেখাও';
+
+  @override
+  String get tutorRatingHelpful => 'উপকারী';
+
+  @override
+  String get tutorRatingUnhelpful => 'কাজে লাগেনি';
+
+  @override
+  String get tutorRatingIncorrectExplanation => 'ব্যাখ্যা ভুল';
+
+  @override
+  String get tutorRatingIncorrectCitation => 'উদ্ধৃতি ভুল';
+
+  @override
+  String get tutorRatingTooDifficult => 'খুব কঠিন';
+
+  @override
+  String get tutorRatingTooSimple => 'খুব সহজ';
+
+  @override
+  String get tutorFeedback => 'মতামত';
+
+  @override
+  String get tutorFeedbackTitle => 'উত্তর নিয়ে মতামত';
+
+  @override
+  String get tutorFeedbackNote =>
+      'মতামত শুধু পর্যালোচনার জন্য রাখা হয়। এতে পাঠ্যবই বা উত্তর যাচাইয়ের নিয়ম বদলায় না।';
+
+  @override
+  String get tutorFeedbackComment => 'মন্তব্য (ঐচ্ছিক)';
+
+  @override
+  String get tutorFeedbackRemove => 'আমার মতামত মুছে ফেলো';
+
+  @override
+  String get tutorFeedbackFailed =>
+      'মতামত সংরক্ষণ করা যায়নি। আবার চেষ্টা করো।';
+
+  @override
+  String get tutorHistory => 'ইতিহাস';
+
+  @override
+  String get tutorNewConversation => 'নতুন কথোপকথন';
+
+  @override
+  String get tutorHistoryTitle => 'কথোপকথন';
+
+  @override
+  String get tutorHistoryFailed => 'কথোপকথনের তালিকা আনা যায়নি';
+
+  @override
+  String get tutorHistoryFailedBody => 'সংযোগ দেখে আবার চেষ্টা করো।';
+
+  @override
+  String get tutorHistoryEmpty => 'এখনও কোনো কথোপকথন নেই';
+
+  @override
+  String get tutorHistoryEmptyBody => 'AI শিক্ষককে করা প্রশ্ন এখানে দেখা যাবে।';
+
+  @override
+  String get tutorHistoryLoadMore => 'আরও দেখাও';
+
+  @override
+  String get tutorHistoryUntitled => 'শিরোনামহীন কথোপকথন';
+
+  @override
+  String tutorHistoryTurns(String count) {
+    return 'প্রশ্ন: $count';
+  }
+
+  @override
+  String get tutorHistoryUnavailable => 'এই বইটি আর পাওয়া যাচ্ছে না';
+
+  @override
+  String get tutorHistoryOptions => 'কথোপকথনের বিকল্প';
+
+  @override
+  String get tutorRename => 'নাম বদলাও';
+
+  @override
+  String get tutorRenameTitle => 'কথোপকথনের নাম বদলাও';
+
+  @override
+  String get tutorRenameField => 'শিরোনাম';
+
+  @override
+  String get tutorDelete => 'মুছে ফেলো';
+
+  @override
+  String get tutorDeleteTitle => 'কথোপকথনটি মুছে ফেলবে?';
+
+  @override
+  String get tutorDeleteBody => 'এর প্রশ্ন, উত্তর ও মতামত চিরতরে মুছে যাবে।';
+
+  @override
+  String get tutorActionFailed => 'এখন এটি করা যায়নি। আবার চেষ্টা করো।';
+
+  @override
+  String get tutorRestoreFailed => 'কথোপকথনটি খোলা যায়নি';
+
+  @override
+  String get tutorRestoreUnavailable =>
+      'এই কথোপকথনের বইটি এখন তোমার জন্য উপলব্ধ নয়।';
+
+  @override
+  String get tutorRestoreReadOnly =>
+      'এই কথোপকথনটি অন্য বই বা অধ্যায় নিয়ে। চালিয়ে যেতে সেটি খোলো।';
+
+  @override
+  String get networkOfflineBanner =>
+      'তুমি অফলাইনে আছ। ডাউনলোড করা বই খোলা যাবে; এআই শিক্ষক ও অনুশীলনের জন্য সংযোগ লাগবে।';
+
+  @override
+  String officialSavedList(String when) {
+    return '$when তারিখে সংরক্ষিত তালিকা। এটি পুরোনো হতে পারে।';
+  }
+
+  @override
+  String get officialAddOffline => 'বই যোগ করতে সংযোগ লাগবে।';
+
+  @override
+  String get teacherWholeBook => 'পুরো বই';
+
+  @override
+  String get teacherChangeBook => 'বই বদলাও';
+
+  @override
+  String get verifySourceVerified => 'উৎস যাচাই করা হয়েছে';
+
+  @override
+  String get verifyCalculationVerified => 'হিসাব যাচাই করা হয়েছে';
+
+  @override
+  String get verifyCalculationFailed => 'হিসাব যাচাইয়ে মেলেনি';
+
+  @override
+  String get verifyEvidenceInsufficient => 'প্রমাণ যথেষ্ট নয়';
+
+  @override
+  String get verifyUnavailable => 'যাচাই এখন সম্ভব নয়';
+
+  @override
+  String get mathConcept => 'ধারণা';
+
+  @override
+  String get mathGiven => 'দেওয়া আছে';
+
+  @override
+  String get mathFormula => 'সূত্র';
+
+  @override
+  String get mathFinalAnswer => 'চূড়ান্ত উত্তর';
+
+  @override
+  String get mathCheckPassed => 'যাচাই মিলেছে';
+
+  @override
+  String get mathCheckFailed => 'যাচাই মেলেনি';
+
+  @override
+  String get clarifyTitle => 'তুমি কোনটি বোঝাচ্ছ?';
+
+  @override
+  String get clarifyBody =>
+      'বইয়ের একাধিক জায়গার সঙ্গে এটি মেলে। তুমি যে পৃষ্ঠাটি বোঝাচ্ছ সেটি বেছে নাও।';
+
+  @override
+  String get clarifyNoCandidates =>
+      'কোন পৃষ্ঠার কথা বলছ বুঝতে পারিনি। বইয়ে পৃষ্ঠাটি খুলে সেখান থেকে জিজ্ঞেস করো।';
+
+  @override
+  String clarifyPage(String page) {
+    return 'পৃষ্ঠা $page';
+  }
+
+  @override
+  String get clarifyPickPage => 'বইয়ের একটি পৃষ্ঠা বেছে নাও';
+
+  @override
+  String get chooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
+
+  @override
+  String get chooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
+
+  @override
+  String get chooseCombinedClasses => 'নবম ও দশম শ্রেণির বই একই।';
 }

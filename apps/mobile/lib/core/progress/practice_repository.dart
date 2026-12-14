@@ -20,6 +20,7 @@ class PracticeQuestion {
     this.kind = 'mcq',
     this.unit,
     this.reasons = const [],
+    this.aiGenerated = false,
   });
 
   factory PracticeQuestion.fromJson(Map<String, Object?> json) =>
@@ -36,6 +37,8 @@ class PracticeQuestion {
         kind: json['kind'] as String? ?? 'mcq',
         unit: json['unit'] as String?,
         reasons: (json['reasons'] as List? ?? const []).cast<String>(),
+        // Any other or unknown provenance keeps the demonstration caution.
+        aiGenerated: json['provenance_status'] == 'ai_generated',
       );
 
   final String id;
@@ -49,6 +52,10 @@ class PracticeQuestion {
 
   /// Why an adaptive selection chose this question (stable server codes, F-05).
   final List<String> reasons;
+
+  /// Written by an AI model from the cited page and checked against it by software; not
+  /// reviewed by a teacher (`provenance_status: "ai_generated"`).
+  final bool aiGenerated;
 
   bool get typed => kind != 'mcq' && kind != 'true_false';
 }
@@ -82,6 +89,10 @@ class PracticeSet {
   final List<String> chapterIds;
   final List<PracticeQuestion> questions;
   final String? bookId, revisionId;
+
+  /// Every question is AI-generated: the set carries the AI notice, not the demo one.
+  bool get aiGenerated =>
+      questions.isNotEmpty && questions.every((q) => q.aiGenerated);
 }
 
 @immutable

@@ -12,6 +12,11 @@ import '../../../core/content/models.dart';
 import '../../../core/content/scope.dart';
 import '../data/tutor_repository.dart';
 
+/// Quotes text from an external rights holder (anything not self-authored demonstration
+/// content; a citation that does not say counts as external).
+bool quotesExternal(TutorAnswer answer) =>
+    answer.citations.any((c) => c.sourceKind != 'synthetic_fixture');
+
 sealed class TurnState {
   const TurnState();
 }
@@ -38,6 +43,8 @@ class TurnAnswered extends TurnState {
     this.book,
     this.attempt,
     this.verifiedAt,
+    this.mode,
+    this.feedback,
   });
   final String question;
   final TutorAnswer answer;
@@ -49,14 +56,35 @@ class TurnAnswered extends TurnState {
   /// When the server last served or confirmed this answer.
   final DateTime? verifiedAt;
 
+  /// Actual mode reported by the backend (`Answer.study.mode` or `data.mode`).
+  final String? mode;
+
+  /// Existing learner feedback for this answer, if any.
+  final TutorFeedback? feedback;
+
   /// Quotes text from an external rights holder (anything not self-authored demonstration
   /// content; a citation that does not say counts as external).
-  bool get protected =>
-      answer.citations.any((c) => c.sourceKind != 'synthetic_fixture');
+  bool get protected => quotesExternal(answer);
 
   /// The book revision the answer was asked about. It stays the answer's context even if
   /// the learner later chooses another class, so its citations are never reinterpreted.
   final Book? book;
+
+  TurnAnswered copyWith({
+    TutorAnswer? answer,
+    DateTime? verifiedAt,
+    TutorFeedback? feedback,
+    bool clearFeedback = false,
+  }) => TurnAnswered(
+    question,
+    answer ?? this.answer,
+    isMock: isMock,
+    book: book,
+    attempt: attempt,
+    verifiedAt: verifiedAt ?? this.verifiedAt,
+    mode: mode,
+    feedback: clearFeedback ? null : feedback ?? this.feedback,
+  );
 }
 
 /// The attempt is kept so Retry repeats the same logical question (same key, same stream).
@@ -76,6 +104,12 @@ class TeacherState {
     this.checkingAnswer = false,
     this.answerUnavailable = false,
     this.followUp,
+    this.selectedMode = 'explain',
+    this.activeSessionId,
+    this.activeSessionTitle,
+    this.historyTurns = const [],
+    this.restoringSession = false,
+    this.restoreError,
   });
 
   /// Unsent text in the composer. Held in memory only: it survives tab switches but is
@@ -87,6 +121,19 @@ class TeacherState {
   final bool answerUnavailable;
   final TutorAttempt? followUp;
 
+  /// Currently chosen server-advertised learning mode (`explain`, `guide_me`, `test_me`, ...).
+  final String selectedMode;
+
+  /// Active server session ID (from a live turn or a restored conversation).
+  final String? activeSessionId;
+  final String? activeSessionTitle;
+
+  /// Prior turns in the active or restored conversation (oldest first).
+  final List<TutorTurnRecord> historyTurns;
+
+  final bool restoringSession;
+  final Object? restoreError;
+
   TeacherState copyWith({
     String? draft,
     TutorScope? scope,
@@ -95,6 +142,14 @@ class TeacherState {
     bool? answerUnavailable,
     TutorAttempt? followUp,
     bool clearFollowUp = false,
+    String? selectedMode,
+    String? activeSessionId,
+    bool clearActiveSession = false,
+    String? activeSessionTitle,
+    List<TutorTurnRecord>? historyTurns,
+    bool? restoringSession,
+    Object? restoreError,
+    bool clearRestoreError = false,
   }) => TeacherState(
     draft: draft ?? this.draft,
     scope: scope ?? this.scope,
@@ -103,6 +158,16 @@ class TeacherState {
     checkingAnswer: checkingAnswer ?? (turn == null && this.checkingAnswer),
     answerUnavailable:
         answerUnavailable ?? (turn == null && this.answerUnavailable),
+    selectedMode: selectedMode ?? this.selectedMode,
+    activeSessionId: clearActiveSession
+        ? null
+        : activeSessionId ?? this.activeSessionId,
+    activeSessionTitle: clearActiveSession
+        ? null
+        : activeSessionTitle ?? this.activeSessionTitle,
+    historyTurns: historyTurns ?? this.historyTurns,
+    restoringSession: restoringSession ?? this.restoringSession,
+    restoreError: clearRestoreError ? null : restoreError ?? this.restoreError,
   );
 }
 
@@ -113,6 +178,13 @@ class TeacherController extends Notifier<TeacherState> {
   /// returns; that is expected, so those futures are ignored.
   StreamSubscription<TutorEvent>? _subscription;
   TutorAttempt? _active;
+
+  /// Set by [newConversation]; the next question asks for a new server session.
+  bool _freshSession = false;
+
+  /// The restore in progress; anything that replaces the thread clears it, so a late
+  /// restore result is dropped.
+  Object? _restoring;
   Object? _accessCheck;
 
   @override
@@ -132,14 +204,19 @@ class TeacherController extends Notifier<TeacherState> {
         cancel();
         _withdraw();
       }
-      if (state.turn case TurnAnswered(:final answer, :final book)) {
-        final revisions = {
-          book?.revisionId,
-          for (final c in answer.citations) c.revisionId,
-        };
-        if (revisions.any(refused.contains)) {
-          _withdraw();
-        }
+      bool refusedIn(TutorAnswer answer, Book? book) => {
+        book?.revisionId,
+        for (final c in answer.citations) c.revisionId,
+      }.any(refused.contains);
+      if (state.turn case TurnAnswered(
+        :final answer,
+        :final book,
+      ) when refusedIn(answer, book)) {
+        _withdraw();
+      }
+      // Earlier turns of the thread quote the same pages: they come off too.
+      if (state.historyTurns.any((t) => refusedIn(t.answer, null))) {
+        state = state.copyWith(historyTurns: const [], answerUnavailable: true);
       }
     });
     // Access is checked again (resume, the freshness interval, a refusal): the answer on
@@ -154,11 +231,13 @@ class TeacherController extends Notifier<TeacherState> {
     });
     // The current answer's citations, for the source page. Only real turn changes (from
     // streams and taps, never during a build); a new controller starts with none.
+    // Guide Me (`on_request`) and Test Me (`after_attempt`) withhold citations until
+    // revealed so opening a source page never leaks a hidden answer.
     listenSelf((previous, next) {
       if (previous == null || identical(previous.turn, next.turn)) return;
       final citedSources = ref.read(citedSourcesProvider.notifier);
       switch (next.turn) {
-        case TurnAnswered(:final answer, :final book):
+        case TurnAnswered(:final answer, :final book) when !answer.hidesAnswer:
           citedSources.show(answer, book);
         default:
           citedSources.show(null, null);
@@ -172,8 +251,32 @@ class TeacherController extends Notifier<TeacherState> {
     if (text != state.draft) state = state.copyWith(draft: text);
   }
 
+  void setMode(String mode) {
+    if (mode != state.selectedMode) {
+      state = state.copyWith(selectedMode: mode);
+    }
+  }
+
   void setScope(TutorScope scope) =>
       state = state.copyWith(scope: scope, clearFollowUp: true);
+
+  /// Starts a fresh conversation: the next question opens a new server session.
+  void newConversation() {
+    cancel();
+    _active = null;
+    _freshSession = true;
+    _restoring = null;
+    state = state.copyWith(
+      turn: const TurnIdle(),
+      clearFollowUp: true,
+      clearActiveSession: true,
+      historyTurns: const [],
+      restoringSession: false,
+      clearRestoreError: true,
+      answerUnavailable: false,
+      checkingAnswer: false,
+    );
+  }
 
   void prepareFollowUp(TutorScope scope) {
     if (state.turn case TurnAnswered(:final attempt?)
@@ -187,28 +290,117 @@ class TeacherController extends Notifier<TeacherState> {
 
   void clearFollowUp() => state = state.copyWith(clearFollowUp: true);
 
-  /// Sends the draft as a new question. Ignored while a turn is running, so a double tap
-  /// cannot start a second one.
-  void send(TutorScope scope) {
-    final question = state.draft.trim();
+  /// Sends the draft (or [overrideText]) as a new question or follow-up. Ignored while a
+  /// turn is running, so a double tap cannot start a second one.
+  void send(
+    TutorScope scope, {
+    String? overrideText,
+    String? overrideMode,
+    bool forceFollowUp = false,
+  }) {
+    final question = (overrideText ?? state.draft).trim();
     if (question.isEmpty || state.turn is TurnSending) return;
+
+    final currentTurn = state.turn;
     final previous = state.followUp;
-    final followUp =
-        state.turn is TurnAnswered &&
-            identical((state.turn as TurnAnswered).attempt, previous) &&
-            !state.checkingAnswer &&
-            previous?.scope == scope
-        ? previous
+    TutorAttempt? followUp;
+    if (currentTurn is TurnAnswered && !state.checkingAnswer) {
+      final answeredAttempt = currentTurn.attempt;
+      final continuable =
+          answeredAttempt != null &&
+          answeredAttempt.turnId != null &&
+          answeredAttempt.sessionId != null;
+      final reveal = currentTurn.answer.study?.reveal;
+      // Under hidden Guide Me hints only the hint and reveal buttons continue the thread:
+      // the server treats any other follow-up as "hints used up" and reveals the excerpt.
+      final hintsHidden =
+          currentTurn.answer.hidesAnswer && reveal != 'after_attempt';
+      final explicitFollowUp =
+          identical(answeredAttempt, previous) && previous?.scope == scope;
+      // A typed answer to a Test Me question is graded as a reply to it.
+      final testMeReply =
+          continuable &&
+          answeredAttempt.scope == scope &&
+          reveal == 'after_attempt';
+      if (forceFollowUp && continuable) {
+        followUp = answeredAttempt;
+      } else if (hintsHidden) {
+        followUp = null;
+      } else if (explicitFollowUp) {
+        followUp = previous;
+      } else if (testMeReply) {
+        followUp = answeredAttempt;
+      }
+    }
+    // A follow-up stays in its conversation's scope, whatever is selected now.
+    final askScope = followUp?.scope ?? scope;
+
+    // Preserve previous answered turn in the in-session thread when continuing the same session.
+    var nextHistory = state.historyTurns;
+    if (followUp != null &&
+        currentTurn is TurnAnswered &&
+        currentTurn.attempt?.turnId != null) {
+      final prevId = currentTurn.attempt!.turnId!;
+      if (!nextHistory.any((t) => t.id == prevId)) {
+        nextHistory = [
+          ...nextHistory,
+          TutorTurnRecord(
+            id: prevId,
+            question: currentTurn.question,
+            language: currentTurn.attempt!.scope.language,
+            mode:
+                currentTurn.mode ??
+                currentTurn.answer.study?.mode ??
+                currentTurn.attempt!.appliedMode ??
+                currentTurn.attempt!.mode,
+            followUpTo: currentTurn.attempt!.followUpTo,
+            answer: currentTurn.answer,
+            feedback: currentTurn.feedback,
+          ),
+        ];
+      }
+    } else if (followUp == null) {
+      nextHistory = const [];
+    }
+
+    // A reply to a hidden Guide Me / Test Me answer stays in that answer's mode.
+    final hiddenMode = followUp != null && currentTurn is TurnAnswered
+        ? (currentTurn.answer.hidesAnswer
+              ? currentTurn.answer.study?.mode
+              : null)
         : null;
-    state = state.copyWith(draft: '', scope: scope, clearFollowUp: true);
+    final mode = overrideMode ?? hiddenMode ?? _offered(state.selectedMode);
+    final fresh = _freshSession && followUp == null;
+    _freshSession = false;
+    _restoring = null;
+    state = state.copyWith(
+      draft: overrideText == null ? '' : state.draft,
+      scope: askScope,
+      clearFollowUp: true,
+      clearRestoreError: true,
+      restoringSession: false,
+      historyTurns: nextHistory,
+      clearActiveSession: followUp == null,
+    );
     _run(
       TutorAttempt(
         question: question,
-        scope: scope,
+        scope: askScope,
         followUpTo: followUp?.turnId,
         sessionId: followUp?.sessionId,
+        mode: mode,
+        newConversation: fresh,
       ),
     );
+  }
+
+  /// [mode] if the server currently offers it (as far as is known), else `explain`.
+  String _offered(String mode) {
+    // Never fetches: only what the selector already loaded is consulted.
+    if (!ref.read(tutorCapabilitiesProvider.exists)) return mode;
+    final offered = ref.read(tutorCapabilitiesProvider).asData?.value;
+    if (offered == null || offered.any((m) => m.id == mode)) return mode;
+    return 'explain';
   }
 
   /// Repeats the failed question with its original identity.
@@ -216,16 +408,202 @@ class TeacherController extends Notifier<TeacherState> {
     if (state.turn case TurnFailed(:final attempt)) _run(attempt);
   }
 
-  /// Stops the question. Before it was sent, it is never sent; after that the server may
-  /// already have saved it (there is no cancel endpoint), and Retry loads that same turn.
+  /// Stops the question. Before dispatch nothing reaches the server; while a turn POST is
+  /// in-flight on the server (`turnDispatched && eventsPath == null`), invokes R-03
+  /// `POST /v1/tutor/sessions/{id}/cancel` with the turn's exact `Idempotency-Key`.
   void cancel() {
     if (state.turn case TurnSending(:final attempt)) {
       attempt.stop();
       _subscription?.cancel().ignore();
       _subscription = null;
+      if (attempt.turnDispatched &&
+          attempt.eventsPath == null &&
+          attempt.sessionId != null) {
+        unawaited(_cancelOnServer(attempt));
+      }
       state = state.copyWith(
         turn: TurnFailed(attempt, const ApiException(ApiErrorCode.cancelled)),
       );
+    }
+  }
+
+  Future<void> _cancelOnServer(TutorAttempt attempt) async {
+    final sessionId = attempt.sessionId;
+    if (sessionId == null) return;
+    final result = await ref
+        .read(tutorRepositoryProvider)
+        .cancelTurn(sessionId, attempt.turnKey);
+    if (!ref.mounted || result == null) return;
+    attempt.serverCancelState = result;
+    if (state.turn case TurnFailed(
+      attempt: final current,
+    ) when identical(current, attempt)) {
+      state = state.copyWith(
+        turn: TurnFailed(
+          attempt,
+          ApiException(
+            result == 'cancelled'
+                ? ApiErrorCode.serverCancelled
+                : ApiErrorCode.cancelled,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Restores an earlier server conversation (`GET /v1/tutor/sessions/{id}` and every page
+  /// of `.../turns`). The answers are the server's, re-verified under today's terms. When
+  /// the conversation is about the book open now, it can be continued with follow-ups;
+  /// otherwise it is shown read-only (the learner's chosen book is never switched).
+  Future<void> restoreSession(String sessionId) async {
+    cancel();
+    _active = null;
+    final token = _restoring = Object();
+    state = state.copyWith(
+      restoringSession: true,
+      clearRestoreError: true,
+      activeSessionId: sessionId,
+    );
+    try {
+      final repo = ref.read(tutorRepositoryProvider);
+      final detail = await repo.getSession(sessionId);
+      final turns = <TutorTurnRecord>[];
+      String? cursor;
+      do {
+        final page = await repo.listTurns(sessionId, limit: 50, cursor: cursor);
+        turns.addAll(page.items);
+        cursor = page.nextCursor;
+      } while (cursor != null && ref.mounted && identical(_restoring, token));
+      if (!ref.mounted || !identical(_restoring, token)) return;
+
+      final stored = detail.scope;
+      final outline = ref.read(currentOutlineProvider).asData?.value;
+      TutorScope? scope;
+      if (outline != null &&
+          outline.book.id == stored.bookId &&
+          (stored.revisionId.isEmpty ||
+              outline.book.revisionId == stored.revisionId)) {
+        final grade = stored.grade > 0
+            ? stored.grade
+            : outline.book.grades.first;
+        // No chapters stored: a whole-book conversation (contract 4.1).
+        if (stored.chapterIds.isEmpty) {
+          scope = TutorScope(book: outline.book, grade: grade);
+        }
+        for (final (chapter, _) in outline.chapters) {
+          if (stored.chapterIds.contains(chapter.id)) {
+            scope = TutorScope(
+              book: outline.book,
+              chapter: chapter,
+              grade: grade,
+            );
+            break;
+          }
+        }
+      }
+
+      final latest = turns.isEmpty ? null : turns.last;
+      final attempt = latest == null || scope == null
+          ? null
+          : (TutorAttempt(
+                question: latest.question,
+                scope: scope,
+                followUpTo: latest.followUpTo,
+                sessionId: detail.summary.id,
+                mode: latest.mode,
+              )
+              ..turnId = latest.id
+              ..appliedMode = latest.mode
+              ..eventsPath =
+                  '/v1/tutor/turns/${Uri.encodeComponent(latest.id)}/events');
+      state = state.copyWith(
+        scope: scope,
+        selectedMode: latest?.mode ?? detail.summary.mode,
+        activeSessionId: detail.summary.id,
+        activeSessionTitle: detail.summary.title,
+        historyTurns: turns.isEmpty
+            ? const []
+            : turns.sublist(0, turns.length - 1),
+        turn: latest == null
+            ? const TurnIdle()
+            : TurnAnswered(
+                latest.question,
+                latest.answer,
+                // A stored answer has no stream status; its usage names the producer.
+                isMock: latest.answer.notLive,
+                book: scope?.book,
+                attempt: attempt,
+                verifiedAt: DateTime.now(),
+                mode: latest.answer.study?.mode ?? latest.mode,
+                feedback: latest.feedback,
+              ),
+        restoringSession: false,
+        clearFollowUp: true,
+        answerUnavailable: false,
+      );
+      _restoring = null;
+    } on Object catch (error) {
+      if (!ref.mounted || !identical(_restoring, token)) return;
+      _restoring = null;
+      state = state.copyWith(restoringSession: false, restoreError: error);
+    }
+  }
+
+  /// Tries the failed restore again.
+  void retryRestore() {
+    if (state.activeSessionId case final id? when state.restoreError != null) {
+      unawaited(restoreSession(id));
+    }
+  }
+
+  /// Submits or updates learner feedback on a turn (`POST /v1/feedback`).
+  Future<TutorFeedback> saveFeedback(
+    String turnId,
+    String rating, {
+    String? comment,
+  }) async {
+    final saved = await ref
+        .read(tutorRepositoryProvider)
+        .submitFeedback(turnId: turnId, rating: rating, comment: comment);
+    if (!ref.mounted) return saved;
+    _applyFeedback(turnId, saved);
+    return saved;
+  }
+
+  /// Deletes learner feedback (`DELETE /v1/feedback/{id}`).
+  Future<void> removeFeedback(String turnId, String feedbackId) async {
+    await ref.read(tutorRepositoryProvider).deleteFeedback(feedbackId);
+    if (!ref.mounted) return;
+    _applyFeedback(turnId, null);
+  }
+
+  void _applyFeedback(String turnId, TutorFeedback? feedback) {
+    final updatedHistory = [
+      for (final t in state.historyTurns)
+        if (t.id == turnId)
+          t.copyWith(feedback: feedback, clearFeedback: feedback == null)
+        else
+          t,
+    ];
+    final current = state.turn;
+    final updatedTurn =
+        current is TurnAnswered && current.attempt?.turnId == turnId
+        ? current.copyWith(feedback: feedback, clearFeedback: feedback == null)
+        : current;
+    state = state.copyWith(historyTurns: updatedHistory, turn: updatedTurn);
+  }
+
+  /// Updates cached session title if the active session was renamed in the history sheet.
+  void notifySessionRenamed(String sessionId, String title) {
+    if (state.activeSessionId == sessionId) {
+      state = state.copyWith(activeSessionTitle: title);
+    }
+  }
+
+  /// Clears active conversation if it was deleted in the history sheet.
+  void notifySessionDeleted(String sessionId) {
+    if (state.activeSessionId == sessionId) {
+      newConversation();
     }
   }
 
@@ -236,7 +614,16 @@ class TeacherController extends Notifier<TeacherState> {
   /// arrives after the answer was replaced or taken down changes nothing.
   Future<void> reverify() async {
     final turn = state.turn;
-    if (turn is! TurnAnswered || turn.attempt == null) return;
+    if (turn is! TurnAnswered || turn.attempt == null) {
+      // Nothing here can be re-checked (a failed follow-up, a read-only restored thread):
+      // external quotes on screen come off, fail closed.
+      if (turn is TurnAnswered && turn.protected) {
+        _withdraw();
+      } else if (state.historyTurns.any((t) => quotesExternal(t.answer))) {
+        state = state.copyWith(historyTurns: const []);
+      }
+      return;
+    }
     final check = _accessCheck = Object();
     if (turn.protected) state = state.copyWith(checkingAnswer: true);
     TutorAnswer? fresh;
@@ -270,12 +657,18 @@ class TeacherController extends Notifier<TeacherState> {
         book: turn.book,
         attempt: turn.attempt,
         verifiedAt: DateTime.now(),
+        mode: fresh.study?.mode ?? turn.mode,
+        feedback: turn.feedback,
       ),
     );
   }
 
-  void _withdraw() =>
-      state = state.copyWith(turn: const TurnIdle(), answerUnavailable: true);
+  /// Takes the answer and every earlier turn of its thread off the screen.
+  void _withdraw() => state = state.copyWith(
+    turn: const TurnIdle(),
+    historyTurns: const [],
+    answerUnavailable: true,
+  );
 
   /// Puts the last question back into the composer for editing.
   void editLastQuestion() {
@@ -298,6 +691,7 @@ class TeacherController extends Notifier<TeacherState> {
           (event) {
             if (_late(attempt)) return;
             state = state.copyWith(
+              activeSessionId: attempt.sessionId ?? state.activeSessionId,
               turn: switch (event) {
                 TutorStage(:final stage) => TurnSending(
                   attempt,
@@ -316,6 +710,8 @@ class TeacherController extends Notifier<TeacherState> {
                   book: attempt.scope.book,
                   attempt: attempt,
                   verifiedAt: DateTime.now(),
+                  mode:
+                      answer.study?.mode ?? attempt.appliedMode ?? attempt.mode,
                 ),
               },
             );

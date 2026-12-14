@@ -425,7 +425,8 @@ erDiagram
 
 ## Integrity rules enforced by the database
 
-- `practice_questions.authorship = 'self_authored_demo'`: no row can claim to be an official NCTB question. Each question cites one `source_blocks` row of its own revision and chapter (composite foreign key).
+- `practice_questions.authorship IN ('self_authored_demo','ai_generated_grounded')`: no row can claim to be an official NCTB question. `ai_generated_grounded` (migration 0021) is a question an AI model wrote from one textbook page, checked by software and an independent AI review against the cited page text (`services.ingestion.practice_pilot`); it is served with `provenance_status = 'ai_generated'`, self-authored ones with `'mock'`. Each question cites one `source_blocks` row of its own revision and chapter (composite foreign key).
+- `practice_questions.review_status IN ('draft','developer_checked','machine_checked','teacher_reviewed','rejected')`. Learners see only `developer_checked`, `machine_checked` and `teacher_reviewed` (`practice.LEARNER_READY`). `machine_checked` means checked by software and an AI review, not by a person.
 - `practice_attempts`: `state IN ('in_progress','submitted')`, and `submitted` exactly when `result`, `submitted_at`, `submit_key` and `correct_count` are all set (graded once, never half-graded). `(owner_uid, idempotency_key)` unique.
 - `practice_answers` primary key `(attempt_id, question_id)`: one saved answer per question per attempt.
 - `learning_events` primary key `(owner_uid, event_id)`: a retried event is stored once. Its chapter must exist in its revision (composite foreign key).

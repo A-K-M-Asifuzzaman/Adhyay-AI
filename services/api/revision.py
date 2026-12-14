@@ -431,8 +431,9 @@ def review_card(request: Request, user: User, db: DB, card_id: Id, body: ReviewC
 
 
 def cards_from_mistakes(request: Request, user: User, db: DB, body: MistakeCardsRequest):
-    """Copy the questions this learner last answered wrong into a "Mistakes" deck: the
-    self-authored question, its answer and the book's explanation. No generation."""
+    """Copy the questions this learner last answered wrong into a "Mistakes" deck: the stored
+    bank question (self-authored, or AI-generated and machine-checked), its answer and its
+    explanation. Nothing is generated here."""
     owner_lock(db, user.uid)
     r = db.get(RevisionRow, body.revision_id)
     if not practice_shown(r):

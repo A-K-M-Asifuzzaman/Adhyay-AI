@@ -7,6 +7,8 @@ import 'package:adhyay/app/router.dart';
 import 'package:adhyay/core/api/api_client.dart';
 import 'package:adhyay/core/auth/auth.dart';
 import 'package:adhyay/core/content/content_repository.dart';
+import 'package:adhyay/design/aurora/aurora_v3_components.dart'
+    show AuroraHorizontalBarMetric;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,17 +139,30 @@ void main() {
     });
   }
 
-  testWidgets('question and navigation side by side on tablet portrait', (
+  // U-02D: the question map sits beside the question from the wide breakpoint (840); a
+  // portrait tablet uses one column and reaches the map through review (accepted in CI-01).
+  testWidgets(
+    'one column on tablet portrait: no question map beside the question',
+    (tester) async {
+      await openArena(tester, PracticeServer(), size: const Size(768, 1024));
+      await start(tester);
+      await pick(tester, 'Water vapour');
+      expect(find.text('Question 1 of 3'), findsOneWidget);
+      expect(find.text('Question map'), findsNothing);
+      await shot(tester, 'tablet-portrait-question-map');
+    },
+  );
+
+  testWidgets('question and map side by side from the wide breakpoint', (
     tester,
   ) async {
-    await openArena(tester, PracticeServer(), size: const Size(768, 1024));
+    await openArena(tester, PracticeServer(), size: const Size(840, 1024));
     await start(tester);
     await pick(tester, 'Water vapour');
     expect(
       tester.getRect(find.text('Question map')).left,
       greaterThan(tester.getRect(find.text('Question 1 of 3')).left),
     );
-    await shot(tester, 'tablet-portrait-question-map');
   });
 
   testWidgets('landscape result with exact counts and explanation outcomes', (
@@ -160,9 +175,12 @@ void main() {
       dark: false,
     );
     await grade(tester);
+    // One answered correctly; the other two were never answered, and U-02D counts them as
+    // not answered rather than incorrect.
     expect(find.text('33%'), findsOneWidget);
     expect(find.text('Correct · 1'), findsOneWidget);
-    expect(find.text('Incorrect · 2'), findsOneWidget);
+    expect(find.text('Incorrect · 0'), findsOneWidget);
+    expect(find.text('Not answered · 2'), findsOneWidget);
     await shot(tester, 'tablet-landscape-result');
   });
 
@@ -183,14 +201,12 @@ void main() {
       await openArena(tester, server, size: const Size(1366, 1024));
       routerOf(tester).push(Routes.progress);
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(
-              find.byType(LinearProgressIndicator),
-            )
-            .value,
-        1 / 6,
+      // U-02D draws the topic bar as an AuroraHorizontalBarMetric (was LinearProgressIndicator).
+      final bar = tester.widget<AuroraHorizontalBarMetric>(
+        find.byType(AuroraHorizontalBarMetric),
       );
+      expect(bar.fraction, 1 / 6);
+      expect(bar.valueLabel, '1 / 6');
       expect(find.text('Reading history'), findsOneWidget);
       expect(find.text('Re-read “Evaporation” (4 missed)'), findsOneWidget);
       await shot(tester, 'analytics-landscape');

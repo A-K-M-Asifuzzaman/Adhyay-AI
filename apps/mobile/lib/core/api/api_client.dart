@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth.dart';
 import '../config/build_profile.dart';
+import '../network/network_status.dart';
 
 /// Contract error codes (contracts/openapi.yaml `ErrorCode`) plus client-side failures.
 abstract final class ApiErrorCode {
@@ -30,7 +31,10 @@ abstract final class ApiErrorCode {
   /// Downloaded bytes did not hash to the digest the server published for them.
   static const integrity = 'client_integrity';
 
-  /// The learner stopped a running request. An accepted tutor turn still exists on the server.
+  /// Server-side turn cancellation (HTTP 409 `cancelled` from R-03).
+  static const serverCancelled = 'cancelled';
+
+  /// The learner stopped a running request.
   static const cancelled = 'client_cancelled';
 
   /// API mode with no class, medium and subject chosen yet.
@@ -115,6 +119,16 @@ class ApiException implements Exception {
   String toString() => 'ApiException($code, status: $statusCode)';
 }
 
+/// Riverpod's automatic retry for failed providers (`ProviderScope.retry`). While a provider
+/// retries, Riverpod shows it as loading, so a permanent answer such as "no class chosen
+/// yet", "not found" or "forbidden" kept a new learner's Home on a skeleton for 79–110 s
+/// (two providers, each retried 10 times). Only retryable failures (network, timeout, a
+/// server error marked retryable) and non-API errors keep the default backoff.
+Duration? providerRetry(int retryCount, Object error) =>
+    error is ApiException && !error.retryable
+    ? null
+    : ProviderContainer.defaultRetry(retryCount, error);
+
 /// A decoded v1 success envelope. `isMock` must be shown to the user, never hidden.
 @immutable
 class ApiEnvelope<T> {
@@ -179,12 +193,13 @@ class ApiClient {
     T Function(Object? data) parseData, {
     Map<String, String> headers = const {},
     CancelToken? cancelToken,
+    Duration? receiveTimeout,
   }) async {
     try {
       final response = await _dio.post<Object?>(
         path,
         data: body,
-        options: Options(headers: headers),
+        options: Options(headers: headers, receiveTimeout: receiveTimeout),
         cancelToken: cancelToken,
       );
       return ApiEnvelope.parse(response.data, parseData);
@@ -457,6 +472,20 @@ class AuthInterceptor extends Interceptor {
 
 const _configuredBaseUrl = String.fromEnvironment('ADHYAY_API_BASE_URL');
 
+/// How long the app waits for an AI Teacher turn (D-03). The server bounds each turn's work by
+/// its own budget (ADHYAY_TUTOR_TURN_TIMEOUT_SECONDS, default 15 s) and answers a retryable
+/// 504; admission queueing (up to 6 s) comes before that budget. Waiting longer than both
+/// normally lets the server's answer arrive. If the app gives up first, a retry with the same
+/// turn key replays the stored answer or asks again, so nothing is duplicated. A demo that
+/// raises the server budget raises this too (for example 30 and 40).
+const _turnTimeoutSeconds = int.fromEnvironment(
+  'ADHYAY_TURN_TIMEOUT_SECONDS',
+  defaultValue: 25,
+);
+final Duration turnReceiveTimeout = Duration(
+  seconds: _turnTimeoutSeconds.clamp(10, 60),
+);
+
 /// API origin. Debug builds default to the local dev server on loopback; Android emulators
 /// reach it through `adb reverse tcp:8000 tcp:8000`, because the development backend only
 /// accepts loopback peers. Normal release builds require an explicit HTTPS origin; only the
@@ -493,6 +522,12 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   if (ref.watch(httpAdapterProvider) case final adapter?) {
     dio.httpClientAdapter = adapter;
   }
+  // First, so it sees every raw outcome (before a 401 is retried) for the offline banner.
+  dio.interceptors.add(
+    NetworkObserver(
+      () => ref.mounted ? ref.read(networkStatusProvider.notifier) : null,
+    ),
+  );
   final auth = ref.watch(authGatewayProvider);
   // Without sign-in, authenticated requests fail as unauthenticated instead of going out bare.
   dio.interceptors.add(

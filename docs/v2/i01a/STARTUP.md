@@ -10,7 +10,8 @@
 | PostgreSQL cluster `v2-f02` (port 55480, socket only) | `~/Library/Application Support/Adhyay/v2-f02/pg` | yes |
 | Model snapshots (Qwen3 embedding, mDeBERTa NLI) | `~/Library/Application Support/Adhyay/models` | yes |
 | Model snapshot (BGE reranker) | `~/.cache/huggingface/hub` | yes |
-| Qdrant `adhyay-qdrant` (named volume, `unless-stopped`) | Docker Desktop disk image | yes |
+| Qdrant `adhyay-qdrant` (named volume, `unless-stopped`) | Docker Desktop disk image (`Docker.raw`) | yes, but lost if the disk image is deleted (13 Dec) |
+| Qdrant snapshots (backup of both collections) | external SSD `Adhyay-Workspace/qdrant-snapshots` | no (unavailable until reconnected) |
 | AppLink callback edge (:8200), cloudflared, caffeinate | processes started from the AppLink worktree | they keep running; the edge imports code from the SSD |
 
 ## 2. Health check (read-only)
@@ -37,7 +38,7 @@ scripts/ops/check_services.sh     # exit 0 = all ok; lists each FAIL
    /opt/homebrew/opt/postgresql@16/bin/pg_ctl -D "$HOME/Library/Application Support/Adhyay/v2-f02/pg" -l "$HOME/Library/Application Support/Adhyay/v2-f02/pg.log" \
      -o "-c listen_addresses= -k '$HOME/Library/Application Support/Adhyay/v2-f02' -p 55480" start
    ```
-3. **Docker and Qdrant:** `open -a Docker`, wait, then `docker start adhyay-qdrant` (only if it exited). Never remove the container or the volume.
+3. **Docker and Qdrant:** `open -a Docker`, wait, then `docker start adhyay-qdrant` (only if it exited). Never remove the container or the volume. If the container or a collection is **missing**, follow the restore procedure in [r03/OPERATIONS.md](../r03/OPERATIONS.md#restore-qdrant-owner-approval-required) (owner approval).
 4. **Integration stack** (optional, for app testing): `scripts/ops/start_integration_stack.sh` verifies both disposable databases carry the `adhyay-disposable-test-database` marker, checks service identity on `:9099` (`authEmulator.ready`), `:8000` (`/health` + `/ready`), and `:8301` (`/health` + `/ready`), starts only what is not already listening, never kills unrelated processes, and exits nonzero if any port is occupied by another service or fails `/ready`.
 5. **AppLink:** separate (H-01). Restart only from the AppLink worktree with `scripts/run_applink_edge.sh`, sending off. A new quick-tunnel URL would need the portal updating, so leave that to the owner.
 

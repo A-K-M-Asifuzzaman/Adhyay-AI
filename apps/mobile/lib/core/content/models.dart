@@ -413,6 +413,60 @@ enum AnswerKind {
   misconceptionCorrected,
 }
 
+/// Structured educational item returned inside `Answer.study.items` (R-02/R-03).
+@immutable
+class StudyItem {
+  const StudyItem({
+    required this.kind,
+    required this.text,
+    this.citationIds = const [],
+    this.template,
+  });
+
+  factory StudyItem.fromJson(Map<String, Object?> json) => StudyItem(
+    kind: _req(json, 'kind'),
+    text: _req(json, 'text'),
+    citationIds: [
+      for (final id in (json['citation_ids'] as List? ?? const []))
+        id as String,
+    ],
+    template: json['template'] as String?,
+  );
+
+  final String kind;
+  final String text;
+  final List<String> citationIds;
+  final String? template;
+}
+
+/// Learning-mode study payload attached to a tutor answer (`Answer.study`).
+@immutable
+class TutorStudy {
+  const TutorStudy({
+    required this.mode,
+    required this.reveal,
+    required this.items,
+    this.problem,
+  });
+
+  factory TutorStudy.fromJson(Map<String, Object?> json) => TutorStudy(
+    mode: _req(json, 'mode'),
+    reveal: json['reveal'] as String? ?? 'immediate',
+    items: _list(json['items'], StudyItem.fromJson),
+    problem: json['problem'] as String?,
+  );
+
+  final String mode;
+
+  /// `immediate`, `on_request` (Guide Me), or `after_attempt` (Test Me).
+  final String reveal;
+  final List<StudyItem> items;
+  final String? problem;
+
+  /// Anything but `immediate` withholds, including a value this app does not know.
+  bool get isWithheld => reveal != 'immediate';
+}
+
 /// Contract `Answer`: the terminal payload of a tutor turn.
 @immutable
 class TutorAnswer {
@@ -423,6 +477,9 @@ class TutorAnswer {
     required this.citations,
     required this.limitations,
     this.notice,
+    this.study,
+    this.usageProvider,
+    this.extras = const {},
   });
 
   factory TutorAnswer.fromJson(Map<String, Object?> json) => TutorAnswer(
@@ -434,7 +491,26 @@ class TutorAnswer {
       for (final l in (json['limitations'] as List? ?? [])) l as String,
     ],
     notice: json['notice'] as String?,
+    study: json['study'] is Map
+        ? TutorStudy.fromJson(asJson(json['study']))
+        : null,
+    usageProvider: json['usage'] is Map
+        ? asJson(json['usage'])['provider'] as String?
+        : null,
+    extras: {
+      for (final key in extraKeys)
+        if (json[key] is Map) key: asJson(json[key]),
+    },
   );
+
+  /// Contract 4.2 additions, kept raw; `features/tutor/data/answer_extras.dart` reads them.
+  static const extraKeys = [
+    'verification',
+    'reference',
+    'math',
+    'visualization',
+  ];
+  final Map<String, Map<String, Object?>> extras;
 
   final String status;
   final String text;
@@ -447,9 +523,27 @@ class TutorAnswer {
   /// null otherwise.
   final String? notice;
 
+  /// Optional R-02/R-03 learning-mode study block.
+  final TutorStudy? study;
+
+  /// Contract `Usage.provider`: `openai` for a live model, `deterministic_demo` otherwise.
+  final String? usageProvider;
+
+  /// No live model produced it (a stored answer's equivalent of a `mock` stream status).
+  bool get notLive => usageProvider != 'openai';
+
   /// Grounded or partial answers carry claims; anything else is an abstention.
   bool get hasClaims =>
       (status == 'grounded' || status == 'partial') && claims.isNotEmpty;
+
+  /// True when the answer carries structured study items (e.g. maths steps or learning
+  /// modes) or grounded textbook claims.
+  bool get hasDisplayContent =>
+      hasClaims || (study != null && study!.items.isNotEmpty);
+
+  /// True when Guide Me (`on_request`) or Test Me (`after_attempt`) must withhold the
+  /// underlying textbook excerpts and citations until the learner asks or replies.
+  bool get hidesAnswer => study?.isWithheld ?? false;
 
   AnswerKind get kind => switch (notice) {
     'usage_limit' => AnswerKind.usageLimitReached,
@@ -468,6 +562,9 @@ class TutorAnswer {
     citations: next,
     limitations: limitations,
     notice: notice,
+    study: study,
+    usageProvider: usageProvider,
+    extras: extras,
   );
 }
 

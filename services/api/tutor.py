@@ -531,7 +531,11 @@ async def create_turn(
     )
     # Provider text is never streamed before verification. Cancellation propagates and rolls back.
     live = getattr(provider, "external", False)
-    timeout = 15.0 if hasattr(retriever, "plan") else PROVIDER_TIMEOUT_SECONDS
+    timeout = (
+        getattr(request.app.state, "turn_timeout", 15.0)
+        if hasattr(retriever, "plan")
+        else PROVIDER_TIMEOUT_SECONDS
+    )
 
     async def work():
         if not live:

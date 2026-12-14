@@ -109,7 +109,7 @@ The backend ran the R-03 + I-01A code on disposable databases, with real Firebas
   - F04: Stop before dispatch saves nothing; Stop after acceptance saves once;
   - F03: concurrent cold renders download the real PDF into one verified file;
   - isolation with a really disabled account.
-- **Run** from a detached worktree of `a70281f` (Gemini's worktree untouched):
+- **Run** from detached worktrees of `a70281f` and again of `0a89830` (U-02E), both 4/4 (Gemini's worktree untouched):
   `flutter test test/live --dart-define=ADHYAY_LIVE=true --dart-define=ADHYAY_LIVE_DB=adhyay_i01a_live`
 - **Prerequisites:** the Auth Emulator on 9099, the API on 8000, and a disposable database named `adhyay_*_live` or `adhyay_*test*` carrying the disposable marker; the tests read rows back with `psql`.
 
@@ -125,9 +125,11 @@ The backend ran the R-03 + I-01A code on disposable databases, with real Firebas
 
 The first run hit one `504` while a CPU-heavy evaluation ran on the same machine. Re-run on an idle machine with a freshly started server: 38/38, first turn 1.6 s. A second post-hardening verification run of `scripts/eval/i01a_live_api.py` (with graceful non-202 error recording and strict nonzero exit on failure) also passed **38/38** in 19 s on the idle machine. Both the contested-load 504 failure and the idle-machine passes are preserved here; performance acceptance under load remains open (see §8).
 
+**13 Dec:** the checks fell to 18/38 (tutor turns 503) because Docker's disk image had been deleted while Docker was quit, taking both Qdrant collections with it (see [r03/OPERATIONS.md](../r03/OPERATIONS.md#13-dec-incident-docker-disk-image-lost)). After the owner-approved restore (pinned container, fixture copied back, library re-embedded and verified: 65,116 points, 0 missing, stale, orphaned or bad), the checks passed **38/38** again in 18 s against the same server. Both collections are now snapshotted to the SSD with checksums.
+
 **C. Textbook availability, as a new learner sees it through the API** ([textbook-availability.json](textbook-availability.json)):
 - 162 PDF books in the official catalogue (264 listings: Class 9–10 books appear under both 9 and 10);
-- **160 offered "Add to library"**, matching the database (160 books, 89,384 blocks) and Qdrant (65,116 points, green);
+- **160 offered "Add to library"**, matching the database (160 books, 89,384 blocks) and Qdrant (65,116 points, green; restored and re-verified 13 Dec);
 - **2 "official link" only**: Class 6 Sanskrit and Class 9–10 History of Bangladesh and World Civilization, refused for PDF form content (the safety rule is kept);
 - catalogue oddity: the Sanskrit book is listed under the English version with a Bangla title.
 
@@ -150,6 +152,8 @@ No unverified bulk questions are generated during I-01A. A dedicated follow-on p
 - Practice, exams, the planner, flashcards and notes use the self-authored demonstration question bank until Q-01 is built.
 
 ## 6. Proposed integration procedure and rollback (needs owner approval)
+
+> **Superseded (13 Dec).** The owner integrated the branches on 11 Dec through GitHub pull requests #2–#6 into `dev` (then #1 `dev` → `main` and #7 `main` → `dev`). The integrated code is `dev`; see §9. The procedure below is kept as the record of what was proposed.
 
 Combined-code testing needs the branches applied together in an isolated worktree. **Do not run these commands until the owner authorizes the integration step.** AppLink (`9b90107`) is excluded from the academic presentation branch and its independent callback service on `:8200` remains untouched.
 
@@ -201,16 +205,53 @@ Nothing is pushed or rewritten.
 
 ## 7. Owner approvals required
 
-1. Create the `integration/i01a` branch and worktree and perform the merges in §6 (local only).
+1. ~~Create the `integration/i01a` branch and perform the merges in §6.~~ Done differently: merged into `dev` through PRs #2–#6 (§9).
 2. Docker Desktop update settings ([../r03/OPERATIONS.md](../r03/OPERATIONS.md)); unchanged until approved.
-3. Any push or pull request of the integrated branch.
+3. ~~Any push or pull request of the integrated branch.~~ Done (PRs #1–#7).
 4. AppLink: support's fix for registration (case numbers in the AppLink evidence) before any SMS demonstration.
 
 ## 8. Remaining blockers
 
 - **20-learner p95** 7.4 s burst and 8.3 s sustained, against the 6 s target. The GPU reranker is saturated (P-01).
 - **Cancellation tracking is per process**; several API workers need a shared registry.
-- **The UI-driven journeys** on the combined tree are not yet run (needs §6).
+- **The UI-driven journeys** on the integrated code (`dev`) are not yet run. The Android emulator has no system image or virtual device (§9).
 - **AppLink** registration and SMS delivery are provider-blocked; only API connectivity is verified.
 - **No practice question bank for NCTB books**; no teacher review of answers or modes.
 - **Known R-03 quality limits:** false-premise substitutions, and negation scope ("cannot with a ruler").
+
+## 9. Closure record (13 Dec 2026)
+
+**Integrated code.** PRs #2–#6 merged the five branches into `dev` on 11 Dec; #1 merged `dev` into `main` and #7 brought `main` back into `dev` (`80237a7`). Every I-01A commit up to `9f18042` is in `dev` and `main`. The Qdrant recovery documentation was added afterwards through its own pull request.
+
+**Candidate checks** (`dev` plus documentation only; the code is identical to `dev`):
+
+| Check | Result |
+|---|---|
+| `make check` (ruff lint and format) | pass |
+| `pytest -q -rs` (whole repository, empty disposable database) | 1,137 passed, 0 skipped, 0 failed (5 min) |
+| OSV check of both lockfiles | pass (231 packages) |
+| OpenAPI drift | none |
+| Live API checks, candidate server started fresh from this tree | 30/38 cold: the first turn took 15.1 s and hit the 15 s turn timeout (504), and seven dependent checks failed; **38/38** warmed (17 s) |
+| Live API checks, the running library API (`:8301`) | 38/38 (28 s) |
+| `scripts/ops/check_services.sh` | 18/18 |
+
+The running API on `:8301` was started on 11 Dec from the working tree before `c03351f` was committed, so its exact code cannot be tied to a commit; the candidate server above is the check of the committed code.
+
+**Qdrant.** Both live collections pass `corpus_index --verify` against their source chunk files (library 65,116 against `library-chunks.jsonl`, fixture 65,648 against `fixture-chunks.jsonl`; 0 missing, stale, orphaned or bad). Both SSD snapshots pass their SHA-256 checks and restore cleanly in an isolated container (r03/OPERATIONS.md).
+
+**CI is red on `dev` and `main`** since the merges, for reasons outside I-01A's code:
+- backend: the test-database guard refuses the GitHub Actions PostgreSQL service address (172.18.0.2), so collection stops with 40 errors;
+- mobile: `dart format` changes five files;
+- goldens: 282 macOS golden comparisons differ.
+
+**Not done in I-01A:**
+- the tap-through of the UI journeys in LIVE-E2E-TEST-PLAN.md;
+- SMS (provider-blocked);
+- the 20-learner p95 target (7.4 s burst, 8.3 s sustained against 6 s).
+
+**Tap-through prerequisites:**
+- iOS: Xcode 26.5 with iOS 26.5 simulators is available.
+- Android: the Android emulator has no system image and no virtual device. They were removed on 12 Dec, the same night Docker's disk image was deleted, and need a download (about 1–2 GB) before an Android run.
+- Run the two one at a time: together they exhaust memory on this machine.
+- Warm the API with one question before the first timed step.
+

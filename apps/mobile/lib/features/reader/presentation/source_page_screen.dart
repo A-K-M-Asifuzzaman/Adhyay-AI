@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/study/learning_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/palette.dart';
 import '../../../app/theme/theme.dart';
@@ -10,8 +11,10 @@ import '../../../core/api/api_client.dart';
 import '../../../core/content/cited_sources.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
+import '../../../core/content/scope.dart';
 import '../../../core/content/source_credit.dart';
 import '../../../core/content/text_spans.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/progress/practice_repository.dart';
 import '../../../design/aurora/aurora_v3_components.dart';
 import '../../../design/aurora/aurora_v3_tokens.dart';
@@ -137,11 +140,30 @@ class SourcePageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final key = (pageId, citationId, practice, practiceAttemptId);
-    final loaded = ref.watch(_sourceProvider(key)).asData?.value.page;
+    final source = ref.watch(_sourceProvider(key)).asData?.value;
+    final loaded = source?.page;
+    final askBook = source?.book;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.sourceTitle),
         actions: [
+          // An original page opened from the library: ask the AI Teacher about exactly it.
+          if (citationId == null &&
+              loaded != null &&
+              askBook != null &&
+              askBook.offlineSince == null &&
+              ref.watch(usesApiProvider))
+            IconButton(
+              key: const ValueKey('source-ask-page'),
+              tooltip: l10n.readerAskPage,
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () {
+                ref
+                    .read(askAboutProvider.notifier)
+                    .ask(scopeFor(ref, askBook, null, pageId: loaded.id));
+                context.go(Routes.teacher);
+              },
+            ),
           if (loaded != null &&
               loaded.revisionId != null &&
               ref.watch(learningRepositoryProvider) != null)

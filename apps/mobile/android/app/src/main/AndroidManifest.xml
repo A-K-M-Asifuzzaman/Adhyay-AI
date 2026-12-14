@@ -12,7 +12,11 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="false">
+        <!-- The back key always reaches Flutter (popRoute), so the shell can send a tab root
+             back to Home. With predictive back on (API 36 default), the engine's callback was
+             missing on tab roots and Back closed the app instead. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

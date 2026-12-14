@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 export 'access_policy.dart' show accessDeadline, accessFreshness;
 
@@ -15,15 +16,21 @@ import 'offline_library.dart';
 ///
 /// Completes once the server has answered for the catalogue (or could not be reached
 /// within [accessDeadline]), so the privacy cover can wait for it on resume.
-Future<void> refreshAccess(WidgetRef ref) async {
-  if (!ref.read(usesApiProvider)) return; // the bundled demonstration book only
-  ref.read(catalogueEpochProvider.notifier).bump();
+Future<void> refreshAccess(WidgetRef ref) => refreshAccessWith(ref.read);
+
+/// [refreshAccess] for any reader of providers (a widget's or a provider's `ref.read`);
+/// the network status uses it when the server is reachable again.
+Future<void> refreshAccessWith(
+  T Function<T>(ProviderListenable<T> provider) read,
+) async {
+  if (!read(usesApiProvider)) return; // the bundled demonstration book only
+  read(catalogueEpochProvider.notifier).bump();
   try {
-    await ref.read(activeBookProvider.future);
+    await read(activeBookProvider.future);
   } on Object {
     // Refused or unreachable: the screens show that; nothing more to wait for here.
   }
-  final repository = ref.read(contentRepositoryProvider);
+  final repository = read(contentRepositoryProvider);
   if (repository is OfflineAwareRepository) {
     try {
       await repository.reconcile();

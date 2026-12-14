@@ -2,7 +2,7 @@
 
 Repeatable on the iOS Simulator and an Android emulator.
 
-- **Setup:** the integrated build (owner-approved procedure, [INTEGRATION-READINESS.md](INTEGRATION-READINESS.md) §6) against the library API from `scripts/ops/start_integration_stack.sh` (:8301, Auth Emulator :9099).
+- **Setup:** the integrated code on `dev` (PRs #2–#6, [INTEGRATION-READINESS.md](INTEGRATION-READINESS.md) §9) against the library API from `scripts/ops/start_integration_stack.sh` (:8301, Auth Emulator :9099).
 - **Build:**
   ```sh
   flutter run --dart-define=ADHYAY_DATA_SOURCE=api --dart-define=ADHYAY_API_BASE_URL=http://127.0.0.1:8301 \

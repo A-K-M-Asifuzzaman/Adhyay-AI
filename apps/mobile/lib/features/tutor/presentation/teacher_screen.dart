@@ -28,7 +28,10 @@ import '../../../shared/widgets/source_credit.dart';
 import '../../../shared/widgets/states.dart';
 import '../../../shared/widgets/tab_page.dart';
 import '../application/teacher_controller.dart';
+import '../data/answer_extras.dart';
 import '../data/tutor_repository.dart';
+import 'answer_extras_view.dart';
+import 'tutor_advanced_widgets.dart';
 import 'voice_widgets.dart';
 
 export '../../../shared/widgets/evidence_plate.dart' show EvidencePlate;
@@ -57,7 +60,8 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
     final l10n = AppLocalizations.of(context);
     final v3 = AuroraV3Theme.of(context);
     final largeText = auroraLargeText(context);
-    final demoNotice = ref.watch(usesApiProvider)
+    final usesApi = ref.watch(usesApiProvider);
+    final demoNotice = usesApi
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: AuroraSpace.md),
@@ -66,9 +70,25 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
               details: l10n.teacherDemoNotice,
             ),
           );
-    final (chosen, checkingAnswer, answerUnavailable) = ref.watch(
+    final (
+      chosen,
+      checkingAnswer,
+      answerUnavailable,
+      historyTurns,
+      activeSessionId,
+      restoringSession,
+      restoreError,
+    ) = ref.watch(
       teacherProvider.select(
-        (s) => (s.scope, s.checkingAnswer, s.answerUnavailable),
+        (s) => (
+          s.scope,
+          s.checkingAnswer,
+          s.answerUnavailable,
+          s.historyTurns,
+          s.activeSessionId,
+          s.restoringSession,
+          s.restoreError,
+        ),
       ),
     );
     final turn = ref.watch(
@@ -92,6 +112,7 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
     final sources = switch (turn) {
       TurnAnswered(:final answer, :final book, :final attempt)
           when !checkingAnswer &&
+              !answer.hidesAnswer &&
               answer.hasClaims &&
               !_withheld(answer, book) =>
         [
@@ -111,6 +132,98 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
       bottom: _Composer(scope: scope, focusNode: _composerFocus),
       aside: sources,
       children: [
+        if (usesApi)
+          Padding(
+            padding: const EdgeInsets.only(top: AuroraSpace.xs),
+            child: Wrap(
+              spacing: AuroraSpace.xs,
+              runSpacing: AuroraSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton.icon(
+                  key: const ValueKey('teacher-history-btn'),
+                  onPressed: () => showTutorHistorySheet(context),
+                  style: TextButton.styleFrom(
+                    foregroundColor: v3.actionText,
+                    minimumSize: const Size(
+                      AuroraV3Theme.minTouchTarget,
+                      AuroraV3Theme.minTouchTarget,
+                    ),
+                  ),
+                  icon: const Icon(Icons.history_rounded, size: 18),
+                  label: Text(l10n.tutorHistory),
+                ),
+                // Any book the learner holds, in any class or version.
+                TextButton.icon(
+                  key: const ValueKey('teacher-change-book'),
+                  onPressed: () => context.push(Routes.teacherBooks),
+                  style: TextButton.styleFrom(
+                    foregroundColor: v3.actionText,
+                    minimumSize: const Size(
+                      AuroraV3Theme.minTouchTarget,
+                      AuroraV3Theme.minTouchTarget,
+                    ),
+                  ),
+                  icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                  label: Text(l10n.teacherChangeBook),
+                ),
+                if (turn is! TurnIdle || activeSessionId != null)
+                  TextButton.icon(
+                    key: const ValueKey('teacher-new-chat-btn'),
+                    onPressed: () =>
+                        ref.read(teacherProvider.notifier).newConversation(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: v3.aiContent.foreground,
+                      minimumSize: const Size(
+                        AuroraV3Theme.minTouchTarget,
+                        AuroraV3Theme.minTouchTarget,
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_comment_outlined, size: 18),
+                    label: Text(l10n.tutorNewConversation),
+                  ),
+              ],
+            ),
+          ),
+        if (restoringSession)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AuroraSpace.md),
+            child: LinearProgressIndicator(),
+          )
+        else if (restoreError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AuroraSpace.md),
+            child: AuroraV3ErrorState(
+              title: l10n.tutorRestoreFailed,
+              message:
+                  restoreError is ApiException &&
+                      restoreError.code == ApiErrorCode.forbidden
+                  ? l10n.tutorRestoreUnavailable
+                  : describeError(l10n, restoreError),
+              retryLabel: l10n.retry,
+              onRetry:
+                  restoreError is ApiException &&
+                      restoreError.code == ApiErrorCode.forbidden
+                  ? null
+                  : () => ref.read(teacherProvider.notifier).retryRestore(),
+            ),
+          )
+        else if (usesApi &&
+            activeSessionId != null &&
+            turn is TurnAnswered &&
+            turn.attempt == null)
+          Padding(
+            padding: const EdgeInsets.only(top: AuroraSpace.md),
+            child: AuroraLearningCard(
+              variant: AuroraCardVariant.tinted,
+              tone: v3.aiContent,
+              padding: const EdgeInsets.all(AuroraSpace.md),
+              child: Text(
+                l10n.tutorRestoreReadOnly,
+                style: v3.typography.body.copyWith(color: v3.textPrimary),
+              ),
+            ),
+          ),
         if (answerUnavailable)
           const Padding(
             padding: EdgeInsets.only(top: AuroraSpace.md),
@@ -132,6 +245,7 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
             scope: scope,
             chapters: available.chapters.map((entry) => entry.$1),
           ),
+          const TutorModeSelectorBar(),
         ],
         if (hasBackToReading && turn is! TurnIdle)
           Padding(
@@ -158,15 +272,28 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
             chapterCount: available?.chapters.length,
             readingPosition: hasBackToReading ? position : null,
           ),
+        // Earlier turns quote the same pages: hidden while access is being checked.
+        if (historyTurns.isNotEmpty && !checkingAnswer) ...[
+          const SizedBox(height: AuroraSpace.md),
+          for (final prior in historyTurns)
+            _PriorTurnTile(
+              record: prior,
+              usesApi: usesApi,
+              book: turn is TurnAnswered ? turn.book : scope?.book,
+            ),
+        ],
         const SizedBox(height: AuroraSpace.md),
         switch (turn) {
-          TurnIdle() when scope?.book.isDemonstration == true => _Suggestions(
-            chapterId: scope!.chapter.id,
-            onPick: (prompt) {
-              ref.read(teacherProvider.notifier).setDraft(prompt);
-              _composerFocus.requestFocus();
-            },
-          ),
+          TurnIdle()
+              when scope?.book.isDemonstration == true &&
+                  scope?.chapter != null =>
+            _Suggestions(
+              chapterId: scope!.chapter!.id,
+              onPick: (prompt) {
+                ref.read(teacherProvider.notifier).setDraft(prompt);
+                _composerFocus.requestFocus();
+              },
+            ),
           TurnIdle() => const SizedBox.shrink(),
           (TutorAttempt attempt, String? stage) => _Sending(
             attempt: attempt,
@@ -175,28 +302,71 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
           TurnAnswered(:final question) when checkingAnswer => _CheckingAccess(
             question: question,
           ),
+          // Study items quote the excerpts too, so this applies in every mode.
           TurnAnswered(:final question, :final answer, :final book)
-              when answer.hasClaims && _withheld(answer, book) =>
+              when _withheld(answer, book) =>
             _Withheld(question: question),
+          TurnAnswered(:final question, :final answer, :final attempt)
+              when answer.needsClarification =>
+            _Clarify(
+              question: question,
+              answer: answer,
+              scope: attempt?.scope ?? scope,
+            ),
           TurnAnswered(
             :final question,
             :final answer,
             :final isMock,
             :final book,
             :final attempt,
+            :final mode,
+            :final feedback,
           )
-              when answer.hasClaims =>
+              when answer.hasDisplayContent || answer.math != null =>
             _Answer(
               question: question,
               answer: answer,
               isMock: isMock,
               book: book,
+              mode: mode,
+              turnId: attempt?.turnId,
+              feedback: feedback,
+              usesApi: usesApi,
+              // Withheld answers continue only through their own controls.
               onFollowUp:
                   scope != null &&
+                      !answer.hidesAnswer &&
                       attempt != null &&
                       attempt.scope == scope &&
                       attempt.turnId != null &&
                       attempt.sessionId != null
+                  ? () {
+                      ref.read(teacherProvider.notifier).prepareFollowUp(scope);
+                      _composerFocus.requestFocus();
+                    }
+                  : null,
+              // Guide Me: follow-ups the server reads as "hint" and "reveal" intents.
+              onRequestHint: scope != null && attempt?.turnId != null
+                  ? () => ref
+                        .read(teacherProvider.notifier)
+                        .send(
+                          scope,
+                          overrideText: l10n.tutorHintRequest,
+                          overrideMode: 'guide_me',
+                          forceFollowUp: true,
+                        )
+                  : null,
+              onShowAnswer: scope != null && attempt?.turnId != null
+                  ? () => ref
+                        .read(teacherProvider.notifier)
+                        .send(
+                          scope,
+                          overrideText: l10n.tutorRevealRequest,
+                          overrideMode: 'guide_me',
+                          forceFollowUp: true,
+                        )
+                  : null,
+              onFocusReply: scope != null && attempt?.turnId != null
                   ? () {
                       ref.read(teacherProvider.notifier).prepareFollowUp(scope);
                       _composerFocus.requestFocus();
@@ -219,8 +389,9 @@ class _TeacherScreenState extends ConsumerState<TeacherScreen> {
   }
 }
 
-/// Keeps the tutor scoped to a chapter in the active book: the learner's choice if it
-/// still belongs to this book, else the chapter they are reading, else the first chapter.
+/// Keeps the tutor scoped to the active book: the learner's choice (a chapter, a page or the
+/// whole book) if it still belongs to this book, else the chapter they are reading, else
+/// the first chapter.
 TutorScope? _scopeIn(
   WidgetRef ref,
   BookOutline outline,
@@ -231,10 +402,12 @@ TutorScope? _scopeIn(
   if (chosen != null &&
       chosen.book.id == book.id &&
       chosen.book.revisionId == book.revisionId &&
-      outline.chapters.any((c) => c.$1.id == chosen.chapter.id)) {
+      (chosen.chapter == null ||
+          outline.chapters.any((c) => c.$1.id == chosen.chapter!.id))) {
     return chosen;
   }
-  if (outline.chapters.isEmpty) return null;
+  // A book without chapters can still be asked about as a whole (contract 4.1).
+  if (outline.chapters.isEmpty) return scopeFor(ref, book, null);
   final (chapter, _) = outline.chapters.firstWhere(
     (c) => c.$1.id == position?.chapterId,
     orElse: () => outline.chapters.first,
@@ -242,8 +415,11 @@ TutorScope? _scopeIn(
   return scopeFor(ref, book, chapter);
 }
 
-String _scopeName(TutorScope scope) =>
-    '${scope.book.title}, ${scope.chapter.title}';
+String _scopeLabel(BuildContext context, TutorScope scope) =>
+    scope.chapter?.title ?? AppLocalizations.of(context).teacherWholeBook;
+
+String _scopeName(BuildContext context, TutorScope scope) =>
+    '${scope.book.title}, ${_scopeLabel(context, scope)}';
 
 /// Flagship Aurora 3.0 welcome hero with AI Teacher identity, live curriculum metadata,
 /// and quick learning actions connected strictly to real working routes.
@@ -506,8 +682,8 @@ class _LearningContext extends ConsumerWidget {
         ),
         subtitle: Text(
           scope.pageId == null
-              ? _scopeName(scope)
-              : '${_scopeName(scope)}\n${l10n.teacherPageScope}',
+              ? _scopeName(context, scope)
+              : '${_scopeName(context, scope)}\n${l10n.teacherPageScope}',
           style: v3.typography.caption.copyWith(color: v3.textSecondary),
         ),
         children: [
@@ -522,32 +698,44 @@ class _LearningContext extends ConsumerWidget {
               ),
             ),
           ),
-          for (final chapter in chapters)
-            ListTile(
-              minTileHeight: AuroraV3Theme.minTouchTarget,
-              title: Text(
-                chapter.title,
-                style: v3.typography.body.copyWith(
-                  color: chapter.id == scope.chapter.id
-                      ? v3.actionText
-                      : v3.textPrimary,
-                  fontWeight: chapter.id == scope.chapter.id
-                      ? FontWeight.w700
-                      : FontWeight.w400,
-                ),
-              ),
-              selected: chapter.id == scope.chapter.id,
-              trailing: chapter.id == scope.chapter.id
-                  ? Icon(
-                      Icons.check_circle_rounded,
-                      color: v3.learningProgress.foreground,
-                    )
-                  : null,
-              onTap: () {
-                AuroraHaptics.trigger(AuroraHapticKind.selection);
-                ref
-                    .read(teacherProvider.notifier)
-                    .setScope(scopeFor(ref, scope.book, chapter));
+          for (final (chapter, title) in [
+            (null, l10n.teacherWholeBook),
+            for (final c in chapters) (c, c.title),
+          ])
+            Builder(
+              builder: (context) {
+                final selected =
+                    chapter?.id == scope.chapter?.id &&
+                    (chapter != null || scope.pageId == null);
+                return ListTile(
+                  key: chapter == null
+                      ? const ValueKey('teacher-scope-whole-book')
+                      : null,
+                  minTileHeight: AuroraV3Theme.minTouchTarget,
+                  leading: chapter == null
+                      ? Icon(Icons.auto_stories_outlined, color: v3.actionText)
+                      : null,
+                  title: Text(
+                    title,
+                    style: v3.typography.body.copyWith(
+                      color: selected ? v3.actionText : v3.textPrimary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                  selected: selected,
+                  trailing: selected
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: v3.learningProgress.foreground,
+                        )
+                      : null,
+                  onTap: () {
+                    AuroraHaptics.trigger(AuroraHapticKind.selection);
+                    ref
+                        .read(teacherProvider.notifier)
+                        .setScope(scopeFor(ref, scope.book, chapter));
+                  },
+                );
               },
             ),
           const SizedBox(height: AuroraSpace.xs),
@@ -806,7 +994,13 @@ class _Sending extends ConsumerWidget {
                   variant: AdhyayButtonVariant.secondary,
                   onPressed: () => ref.read(teacherProvider.notifier).cancel(),
                 ),
-                if (attempt.scope.book.rightsStatus == 'synthetic')
+                // Guide Me and Test Me stream the excerpt they withhold: no draft.
+                // The applied mode: a follow-up's wording can switch modes on the server.
+                if (attempt.scope.book.rightsStatus == 'synthetic' &&
+                    !const {
+                      'guide_me',
+                      'test_me',
+                    }.contains(attempt.appliedMode ?? attempt.mode))
                   const _UncheckedDraft(),
               ],
             ),
@@ -915,6 +1109,112 @@ class _Withheld extends StatelessWidget {
   );
 }
 
+/// Compact prior turn card shown for restored or multi-turn conversations.
+/// Strictly honors `answer.hidesAnswer` so restored Guide Me / Test Me turns never leak
+/// hidden textbook excerpts or citations.
+class _PriorTurnTile extends StatelessWidget {
+  const _PriorTurnTile({
+    required this.record,
+    required this.usesApi,
+    required this.book,
+  });
+
+  final TutorTurnRecord record;
+  final bool usesApi;
+
+  /// The conversation's book, if it is the one open now.
+  final Book? book;
+
+  @override
+  Widget build(BuildContext context) {
+    final v3 = AuroraV3Theme.of(context);
+    final answer = record.answer;
+    // Withheld evidence (no usable credit) hides everything quoting it, as for the answer.
+    final withheld = _withheld(answer, book);
+    final hides = answer.hidesAnswer || withheld;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AuroraSpace.md),
+      child: AuroraLearningCard(
+        variant: AuroraCardVariant.outlined,
+        padding: const EdgeInsets.all(AuroraSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    record.question,
+                    style: v3.typography.titleSmall.copyWith(
+                      color: v3.textPrimary,
+                    ),
+                  ),
+                ),
+                if (record.mode != 'explain') ...[
+                  const SizedBox(width: AuroraSpace.xs),
+                  AuroraBadge(
+                    label: tutorModeLabel(context, record.mode),
+                    icon: tutorModeIcon(record.mode),
+                    tone: v3.aiContent,
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: AuroraSpace.sm),
+            // The same label as the current answer: demonstration, or what kind it is.
+            if (!hides && answer.hasDisplayContent) ...[
+              if (answer.notLive &&
+                  (book == null || book!.isDemonstration) &&
+                  answer.notice == null)
+                Wrap(
+                  spacing: AuroraSpace.xs,
+                  runSpacing: AuroraSpace.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const DemoBadge(),
+                    Text(
+                      AppLocalizations.of(context).teacherDemoAnswer,
+                      style: v3.typography.caption,
+                    ),
+                  ],
+                )
+              else
+                AnswerKindNote(kind: answer.kind),
+              const SizedBox(height: AuroraSpace.sm),
+            ],
+            if (withheld)
+              const SourceUnavailable()
+            else if (answer.study != null)
+              TutorStudySection(study: answer.study!)
+            else if (!hides && answer.claims.isNotEmpty)
+              for (final c in answer.claims)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+                  child: Text(
+                    c.text,
+                    style: v3.typography.body.copyWith(color: v3.textSecondary),
+                  ),
+                )
+            else if (!hides && answer.text.isNotEmpty)
+              Text(
+                answer.text,
+                style: v3.typography.body.copyWith(color: v3.textSecondary),
+              ),
+            if (usesApi && !hides)
+              Padding(
+                padding: const EdgeInsets.only(top: AuroraSpace.xs),
+                child: TutorFeedbackBar(
+                  turnId: record.id,
+                  feedback: record.feedback,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Answer extends ConsumerWidget {
   const _Answer({
     required this.question,
@@ -922,12 +1222,26 @@ class _Answer extends ConsumerWidget {
     required this.isMock,
     required this.book,
     required this.onFollowUp,
+    this.mode,
+    this.turnId,
+    this.feedback,
+    this.usesApi = false,
+    this.onRequestHint,
+    this.onShowAnswer,
+    this.onFocusReply,
   });
 
   final String question;
   final TutorAnswer answer;
   final bool isMock;
   final VoidCallback? onFollowUp;
+  final String? mode;
+  final String? turnId;
+  final TutorFeedback? feedback;
+  final bool usesApi;
+  final VoidCallback? onRequestHint;
+  final VoidCallback? onShowAnswer;
+  final VoidCallback? onFocusReply;
 
   /// The book the answer is about, which may no longer be the selected one.
   final Book? book;
@@ -943,14 +1257,17 @@ class _Answer extends ConsumerWidget {
       };
 
   Future<void> _copyAnswer(BuildContext context) async {
-    final body = answer.claims.map((c) => c.text).join('\n\n');
+    final body = answer.hidesAnswer
+        ? (answer.study?.items.map((i) => i.text).join('\n\n') ?? '')
+        : answer.claims.isNotEmpty
+        ? answer.claims.map((c) => c.text).join('\n\n')
+        : (answer.study?.items.map((i) => i.text).join('\n\n') ?? answer.text);
     await Clipboard.setData(ClipboardData(text: body));
     AuroraHaptics.trigger(AuroraHapticKind.success);
     if (!context.mounted) return;
-    final bn = Localizations.localeOf(context).languageCode == 'bn';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(bn ? 'উত্তর কপি করা হয়েছে' : 'Answer copied'),
+        content: Text(AppLocalizations.of(context).teacherCopied),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -961,17 +1278,23 @@ class _Answer extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final v3 = AuroraV3Theme.of(context);
     final p = context.palette;
+    final hides = answer.hidesAnswer;
     final (:byId, :order) = _sourceOrder(answer);
     final pages = {for (final id in order) byId[id]!.sourcePageId}.length;
     final tone = _toneFor(v3, answer.kind);
-    final bn = Localizations.localeOf(context).languageCode == 'bn';
+    final activeMode = answer.study?.mode ?? mode;
+    // A `mock` stream over a real book is the deterministic extractive tutor: the book's
+    // own words, extracted live, not a prepared answer. Unknown book: stay conservative.
+    final demoAnswer = isMock && (book == null || book!.isDemonstration);
+    final math = answer.math;
+    final visualization = answer.visualization;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _QuestionHeading(question),
         // A notice means the server chose the textbook instead of AI: it is not a demo answer.
-        if (isMock && answer.notice == null)
+        if (demoAnswer && answer.notice == null)
           Padding(
             padding: const EdgeInsets.only(bottom: AuroraSpace.sm),
             child: Wrap(
@@ -992,25 +1315,43 @@ class _Answer extends ConsumerWidget {
             headerWidget: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!isMock || answer.notice != null) ...[
+                // A worked sum without book claims is not "not in the book".
+                if (!hides &&
+                    (!demoAnswer || answer.notice != null) &&
+                    (math == null ||
+                        answer.hasClaims ||
+                        answer.notice != null)) ...[
                   AnswerKindNote(kind: answer.kind),
                   const SizedBox(height: AuroraSpace.sm),
+                ],
+                if (!hides && answer.verification != null) ...[
+                  VerificationBadges(verification: answer.verification!),
+                  const SizedBox(height: AuroraSpace.xs),
                 ],
                 Wrap(
                   spacing: AuroraSpace.xs,
                   runSpacing: AuroraSpace.xxs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    AuroraBadge(
-                      label: pages == 1
-                          ? l10n.teacherAnswerFromOne
-                          : l10n.teacherAnswerFrom(localDigits(context, pages)),
-                      icon: Icons.menu_book_outlined,
-                      tone: v3.verifiedEvidence,
-                    ),
-                    if (answer.status == 'partial')
+                    if (activeMode != null && activeMode != 'explain')
                       AuroraBadge(
-                        label: bn ? 'আংশিক উত্তর' : 'Partial answer',
+                        label: tutorModeLabel(context, activeMode),
+                        icon: tutorModeIcon(activeMode),
+                        tone: v3.aiContent,
+                      ),
+                    if (!hides && pages > 0)
+                      AuroraBadge(
+                        label: pages == 1
+                            ? l10n.teacherAnswerFromOne
+                            : l10n.teacherAnswerFrom(
+                                localDigits(context, pages),
+                              ),
+                        icon: Icons.menu_book_outlined,
+                        tone: v3.verifiedEvidence,
+                      ),
+                    if (!hides && answer.status == 'partial')
+                      AuroraBadge(
+                        label: l10n.teacherPartialAnswer,
                         icon: Icons.info_outline,
                         tone: v3.warning,
                       ),
@@ -1024,14 +1365,36 @@ class _Answer extends ConsumerWidget {
                 children: [
                   Divider(color: v3.divider, height: 1),
                   const SizedBox(height: AuroraSpace.md),
-                  for (var idx = 0; idx < answer.claims.length; idx++)
-                    _EducationalClaim(
-                      claim: answer.claims[idx],
-                      order: order,
-                      palette: p,
-                      isLast: idx == answer.claims.length - 1,
+                  if (answer.study != null) ...[
+                    TutorStudySection(
+                      study: answer.study!,
+                      sourceOrder: order,
+                      onRequestHint: onRequestHint,
+                      onShowAnswer: onShowAnswer,
+                      onFocusReply: onFocusReply,
                     ),
-                  if (answer.limitations.isNotEmpty) ...[
+                    if (!hides && answer.claims.isNotEmpty)
+                      const SizedBox(height: AuroraSpace.md),
+                  ],
+                  // Guide Me (`on_request`) and Test Me (`after_attempt`) strictly withhold
+                  // raw textbook claims until the server sets `reveal: immediate`.
+                  if (!hides)
+                    for (var idx = 0; idx < answer.claims.length; idx++)
+                      _EducationalClaim(
+                        claim: answer.claims[idx],
+                        order: order,
+                        palette: p,
+                        isLast: idx == answer.claims.length - 1,
+                      ),
+                  // Guide Me / Test Me withhold the worked answer like the claims.
+                  if (!hides && math != null) ...[
+                    if (answer.claims.isNotEmpty || answer.study != null)
+                      const SizedBox(height: AuroraSpace.sm),
+                    MathWorkCard(math: math),
+                  ],
+                  if (!hides && visualization != null)
+                    VisualizationSlot(payload: visualization),
+                  if (!hides && answer.limitations.isNotEmpty) ...[
                     const SizedBox(height: AuroraSpace.sm),
                     Container(
                       padding: const EdgeInsets.all(AuroraSpace.sm),
@@ -1091,21 +1454,28 @@ class _Answer extends ConsumerWidget {
               icon: const Icon(Icons.edit_outlined, size: 18),
               label: Text(l10n.teacherEditQuestion),
             ),
-            TextButton.icon(
-              onPressed: () => _copyAnswer(context),
-              style: TextButton.styleFrom(
-                foregroundColor: v3.textSecondary,
-                minimumSize: const Size(
-                  AuroraV3Theme.minTouchTarget,
-                  AuroraV3Theme.minTouchTarget,
+            if (!hides) ...[
+              TextButton.icon(
+                onPressed: () => _copyAnswer(context),
+                style: TextButton.styleFrom(
+                  foregroundColor: v3.textSecondary,
+                  minimumSize: const Size(
+                    AuroraV3Theme.minTouchTarget,
+                    AuroraV3Theme.minTouchTarget,
+                  ),
                 ),
+                icon: const Icon(Icons.copy_outlined, size: 18),
+                label: Text(l10n.teacherCopy),
               ),
-              icon: const Icon(Icons.copy_outlined, size: 18),
-              label: Text(bn ? 'কপি' : 'Copy'),
-            ),
-            ListenBar(text: answer.claims.map((c) => c.text).join('\n')),
+              ListenBar(text: answer.claims.map((c) => c.text).join('\n')),
+            ],
           ],
         ),
+        if (usesApi && turnId != null && !hides)
+          Padding(
+            padding: const EdgeInsets.only(top: AuroraSpace.xxs),
+            child: TutorFeedbackBar(turnId: turnId!, feedback: feedback),
+          ),
         const SizedBox(height: AuroraSpace.md),
       ],
     );
@@ -1403,7 +1773,7 @@ class _Abstained extends ConsumerWidget {
                 const SizedBox(height: AuroraSpace.xs),
                 if (scope case final current?)
                   Text(
-                    l10n.teacherAbstainBody(_scopeName(current)),
+                    l10n.teacherAbstainBody(_scopeName(context, current)),
                     style: v3.typography.body.copyWith(color: v3.textSecondary),
                   ),
                 for (final limitation in answer.limitations) ...[
@@ -1441,12 +1811,58 @@ class _Abstained extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AuroraSpace.lg),
-          if (scope case final current?)
+          if (scope?.chapter case final chapter?)
             _Suggestions(
-              chapterId: current.chapter.id,
+              chapterId: chapter.id,
               onPick: (prompt) =>
                   ref.read(teacherProvider.notifier).setDraft(prompt),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `needs_clarification`: the server could not tell which page or exercise was meant.
+class _Clarify extends ConsumerWidget {
+  const _Clarify({
+    required this.question,
+    required this.answer,
+    required this.scope,
+  });
+
+  final String question;
+  final TutorAnswer answer;
+  final TutorScope? scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final base = scope;
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _QuestionHeading(question),
+          ClarificationCard(
+            reference: answer.reference,
+            // Asks the same question again about exactly that page of the same book.
+            onCandidate: base == null
+                ? null
+                : (candidate) {
+                    final next = TutorScope(
+                      book: base.book,
+                      grade: base.grade,
+                      pageId: candidate.pageId,
+                    );
+                    ref.read(teacherProvider.notifier)
+                      ..setScope(next)
+                      ..send(next, overrideText: question);
+                  },
+            // Fallback: the reader's "Ask about this page".
+            onPickPage: () => context.go(Routes.learn),
+          ),
+          const SizedBox(height: AuroraSpace.md),
         ],
       ),
     );
@@ -1467,7 +1883,10 @@ class _Failed extends ConsumerWidget {
     final v3 = AuroraV3Theme.of(context);
     final code = error is ApiException ? (error as ApiException).code : null;
     final offline = code == ApiErrorCode.network;
-    final cancelled = code == ApiErrorCode.cancelled;
+    final serverCancelled =
+        code == ApiErrorCode.serverCancelled ||
+        attempt.serverCancelState == 'cancelled';
+    final cancelled = code == ApiErrorCode.cancelled || serverCancelled;
     final tone = cancelled ? v3.warning : v3.mistake;
 
     return Semantics(
@@ -1505,8 +1924,9 @@ class _Failed extends ConsumerWidget {
                 ),
                 const SizedBox(height: AuroraSpace.xs),
                 Text(
-                  cancelled
-                      // Say only what Stop actually did: there is no server-side cancel.
+                  serverCancelled
+                      ? l10n.teacherCancelledServer
+                      : cancelled
                       ? (attempt.eventsPath != null
                             ? l10n.teacherCancelledSaved
                             : attempt.turnDispatched
@@ -1610,7 +2030,11 @@ class _ComposerState extends ConsumerState<_Composer> {
             !s.checkingAnswer,
       ),
     );
-    final canSend = ready && widget.scope != null;
+    // Nothing is sent while a conversation is being restored into the thread.
+    final restoring = ref.watch(
+      teacherProvider.select((s) => s.restoringSession),
+    );
+    final canSend = ready && widget.scope != null && !restoring;
     final hasMath = ref.watch(studyToolsProvider) != null;
     final hasPhoto = ref.watch(photoStoreProvider) != null;
 
@@ -1734,7 +2158,7 @@ class _ComposerState extends ConsumerState<_Composer> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            widget.scope!.chapter.title,
+                            _scopeLabel(context, widget.scope!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: v3.typography.caption.copyWith(
@@ -1773,7 +2197,7 @@ class _ComposerState extends ConsumerState<_Composer> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            widget.scope!.chapter.title,
+                            _scopeLabel(context, widget.scope!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: v3.typography.caption.copyWith(

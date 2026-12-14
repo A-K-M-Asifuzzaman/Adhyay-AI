@@ -207,6 +207,11 @@ class ArenaIntro extends StatelessWidget {
   }
 }
 
+/// The practice notice: AI-generated questions say so; anything else, including an unknown
+/// provenance, keeps the demonstration notice.
+String practiceNotice(AppLocalizations l10n, {required bool aiGenerated}) =>
+    aiGenerated ? l10n.practiceAiNotice : l10n.practiceDemoNotice;
+
 /// Aurora 3.0 Practice Arena: structured hub for chapter drills, timed examinations,
 /// recommended next steps, learning analytics, study planner, flashcards, and notes.
 class PracticeScreen extends ConsumerWidget {
@@ -253,7 +258,14 @@ class PracticeScreen extends ConsumerWidget {
           ),
         ] else ...[
           const SizedBox(height: AuroraSpace.md),
-          DemoNotice(l10n.practiceDemoNotice),
+          // An official book's practice is only the AI-generated pilot; a demonstration
+          // book's (or an unknown one's) keeps the demonstration notice.
+          DemoNotice(
+            practiceNotice(
+              l10n,
+              aiGenerated: activeBook != null && !activeBook.isDemonstration,
+            ),
+          ),
           const NextActivityCard(gap: AuroraSpace.md),
           if (inProgress.isNotEmpty) ...[
             const SizedBox(height: AuroraSpace.md),
@@ -761,18 +773,24 @@ class _ChapterPracticeState extends ConsumerState<_ChapterPractice> {
           ],
           if (_error != null) ...[
             const SizedBox(height: AuroraSpace.md),
-            AuroraV3ErrorState(
-              title: l10n.errorTitle,
-              message:
-                  _error is ApiException &&
-                      (_error! as ApiException).code == ApiErrorCode.notFound
-                  ? (_selection == 'mistakes'
-                        ? l10n.practiceNothingToReview
-                        : l10n.practiceNoQuestions)
-                  : describeError(l10n, _error!),
-              retryLabel: l10n.retry,
-              onRetry: () => _start(exam: _exam, selection: _selection),
-            ),
+            // "No questions" (or nothing to review) is the content's state, not a failure:
+            // a calm empty state, with no retry that could never succeed.
+            if (_error is ApiException &&
+                (_error! as ApiException).code == ApiErrorCode.notFound)
+              AuroraV3EmptyState(
+                icon: Icons.menu_book_outlined,
+                title: l10n.practiceEmptyTitle,
+                message: _selection == 'mistakes'
+                    ? l10n.practiceNothingToReview
+                    : l10n.practiceNoQuestions,
+              )
+            else
+              AuroraV3ErrorState(
+                title: l10n.errorTitle,
+                message: describeError(l10n, _error!),
+                retryLabel: l10n.retry,
+                onRetry: () => _start(exam: _exam, selection: _selection),
+              ),
           ],
         ],
       ),
