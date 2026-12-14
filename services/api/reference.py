@@ -1,0 +1,615 @@
+"""Deterministic question references and intents (flagship workstream B).
+
+`parse` reads what a learner's question points at, in Bangla, English or mixed text: class,
+version (Bangla/English medium), subject, printed page, exercise, question and subquestion.
+`resolve` finds that printed page among the session's pages by `printed_page_label` (never
+the PDF index) and the chapter from the page. Anything not resolvable to exactly one page of
+this book is a clarification with candidates, never a guess. `intent` names the deterministic
+non-answer requests: practice, a visualization, prerequisites first.
+"""
+
+import re
+from dataclasses import dataclass, field, replace
+
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+EN_TO_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+BN_LETTERS = "কখগঘঙচছজ"
+ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
+SUB = rf"(?:[a-h]|[{BN_LETTERS}]|{'|'.join(sorted(ROMAN, key=len, reverse=True))})"
+
+ORDINALS = {
+    "six": 6, "sixth": 6, "seven": 7, "seventh": 7, "eight": 8, "eighth": 8, "nine": 9,
+    "ninth": 9, "ten": 10, "tenth": 10, "ষষ্ঠ": 6, "সপ্তম": 7, "অষ্টম": 8, "নবম": 9, "দশম": 10,
+}  # fmt: skip
+_ORD = "|".join(sorted(ORDINALS, key=len, reverse=True))
+GRADE = [
+    re.compile(rf"\b(?:class|grade|std|standard)\s*[-:]?\s*(\d{{1,2}}|{_ORD})\b", re.I),
+    re.compile(r"\b(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:class|grade)\b", re.I),
+    re.compile(r"(?:ক্লাস|শ্রেণি|শ্রেণী)\s*[-:]?\s*(\d{1,2})"),
+    re.compile(rf"(\d{{1,2}}|{_ORD})\s*(?:ম|তম|ষ্ঠ|র্থ)?\s*(?:শ্রেণি|শ্রেণী|শ্রেণির|শ্রেণীর|ক্লাস)", re.I),
+    re.compile(rf"\b({_ORD})\b", re.I),
+]
+MEDIUM = [
+    ("english", re.compile(r"\benglish\s*(?:version|medium)\b|ইংরেজি\s*(?:ভার্সন|মাধ্যম)|ইংলিশ\s*ভার্সন|\bev\b", re.I)),
+    ("bangla", re.compile(r"\bbangla\s*(?:version|medium)\b|বাংলা\s*(?:ভার্সন|মাধ্যম)|\bbv\b", re.I)),
+]  # fmt: skip
+# Subject keyword -> words that identify it in a book's catalogue subject title.
+SUBJECTS = [
+    ("higher_math", re.compile(r"higher\s*math\w*|উচ্চতর\s*গণিত", re.I), ("higher mathematics", "উচ্চতর গণিত")),
+    ("math", re.compile(r"\bmath(?:s|ematics)?\b|গণিত|অংক|অঙ্ক", re.I), ("mathematics", "গণিত")),
+    ("physics", re.compile(r"\bphysics\b|পদার্থ", re.I), ("physics", "পদার্থবিজ্ঞান")),
+    ("chemistry", re.compile(r"\bchemistry\b|রসায়ন", re.I), ("chemistry", "রসায়ন")),
+    ("biology", re.compile(r"\bbiology\b|জীববিজ্ঞান", re.I), ("biology", "জীববিজ্ঞান")),
+    ("ict", re.compile(r"\bict\b|তথ্য\s*ও\s*যোগাযোগ", re.I), ("information and communication technology", "তথ্য ও যোগাযোগ প্রযুক্তি")),
+    ("science", re.compile(r"\bscience\b|বিজ্ঞান", re.I), ("science", "বিজ্ঞান")),
+]  # fmt: skip
+_NO = r"(?:no\.?|number|num|#|নং|নম্বর|নাম্বার)?"
+# Bangla puts the number first when the page word is inflected ("১৯ পৃষ্ঠার"), so that form
+# is read before "পৃষ্ঠা ১৯" (which would otherwise take the next number).
+PAGE = [
+    re.compile(r"(\d{1,4})\s*(?:no\.?|number|নং|নম্বর|নাম্বার)\s*(?:page\b|পৃষ্ঠা|পাতা|পেজ)", re.I),
+    re.compile(rf"(?:\bpages?|\bpg\.?|\bpp?\.)\s*{_NO}\s*[-:]?\s*(\d{{1,4}})\b", re.I),
+    re.compile(r"(\d{1,4})\s*(?:পৃষ্ঠা|পাতা|পেজ)(?:র|য়|য়|ের|তে)"),
+    re.compile(r"(\d{1,4})\s*(?:page\b|পৃষ্ঠা|পাতা|পেজ)(?!\S*\s*[-:]?\s*\d)", re.I),
+    re.compile(rf"(?:পৃষ্ঠা|পৃ\.|পৃঃ|পাতা|পেজ)\S*\s*{_NO}\s*[-:]?\s*(\d{{1,4}})"),
+    re.compile(r"\bp(\d{1,4})\b", re.I),
+]
+EXERCISE = [
+    re.compile(r"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{1,2}(?:\.\d{1,2})?)(?!\s*\()", re.I),
+]
+# Question number with its subquestion: "1(a)", "১(ক)", "5 (ii)", "Q5(b)", "প্রশ্ন ৫(খ)", "৫ নং প্রশ্নের (খ)".
+QUESTION = [
+    re.compile(rf"(?:\bq(?:uestion)?\.?|\bsum|\bproblem|\bprob\.?|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*\s*{_NO}\s*(\d{{1,2}})(?:\s*[(\[]\s*({SUB})\s*[)\]])?", re.I),
+    re.compile(rf"\b(\d{{1,2}})\s*{_NO}\s*(?:question|q\b|sum\b|problem|maths?\b|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*(?:\s*(?:এর|er)?\s*[(\[]?\s*({SUB})\s*[)\]])?", re.I),
+    re.compile(rf"(?<![\d.])(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]", re.I),
+    re.compile(rf"(?<![\d.])(\d{{1,2}})\s*[.]\s*({SUB})\b(?!\s*\d)", re.I),
+]
+# Exercise and question run together: "অনুশীলনী ১(ক)", "exercise 3 (b)".
+EXERCISE_ITEM = re.compile(
+    rf"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]", re.I
+)
+SUB_ALONE = re.compile(rf"(?:\bpart|অংশ)\s*[(\[]?\s*({SUB})\b|[(\[]\s*({SUB})\s*[)\]]\s*(?:নং|no\.?)?", re.I)
+
+INTENTS = [
+    ("practice", re.compile(
+        r"\b(?:similar|more|practice|extra)\s+(?:questions?|problems?|exercises?|maths?|sums?)\b"
+        r"|\bquestions?\s+like\s+(?:this|these)\b|\bgenerate\s+(?:some\s+)?(?:questions?|problems?)\b"
+        r"|(?:এরকম|এ\s*রকম|এমন|অনুরূপ|একই\s*রকম|আরও|আরো)\s*(?:কিছু\s*|কয়েকটি\s*)?(?:প্রশ্ন|অংক|অঙ্ক|সমস্যা)"
+        r"|অনুশীলনের\s*(?:জন্য\s*)?প্রশ্ন|\b(?:aro|erokom)\s+(?:proshno|prosno|onko)\b", re.I)),
+    ("visualize", re.compile(
+        r"\banimat\w*|\bvisuali[sz]\w*|\bsimulat\w*|\bshow\s+(?:it\s+|me\s+)?(?:on\s+|with\s+|as\s+)?(?:a\s+)?(?:graph|diagram|picture|number\s+line)\b"
+        r"|অ্যানিমেশন|এনিমেশন|অ্যানিমেট|ছবি\s*(?:দিয়ে|এঁকে|এ্যঁকে)|চিত্রের?\s*(?:মাধ্যমে|দিয়ে)|গ্রাফ\s*(?:দিয়ে|এঁকে)", re.I)),
+    ("prerequisite", re.compile(
+        r"\bprerequisite\w*|\bbasics?\s+first\b|\bfrom\s+the\s+basics\b|\bwhat\s+should\s+i\s+(?:know|learn)\s+first\b"
+        r"|\bteach\s+me\s+the\s+basics\b|পূর্বজ্ঞান|পূর্ব\s*জ্ঞান|আগে\s*(?:কী|কি)\s*(?:জানতে|শিখতে)|গোড়া\s*থেকে|মৌলিক\s*বিষয়\s*আগে|বেসিক\s*থেকে", re.I)),
+]  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Ref:
+    grade: int | None = None
+    medium: str | None = None
+    subject: str | None = None
+    page: str | None = None
+    exercise: str | None = None
+    question: str | None = None
+    subquestion: str | None = None
+    # The question with every matched reference taken out (where a typed problem may be).
+    rest: str = field(default="", compare=False, repr=False)
+
+    @property
+    def locates(self) -> bool:
+        """Does it point at a place in the book (page, exercise or question)?"""
+        return bool(self.page or self.exercise or self.question)
+
+
+def _sub(value: str | None) -> str | None:
+    return value.lower() if value and value.isascii() else value
+
+
+def parse(question: str) -> Ref:
+    """Everything the question says about where to look. Each matched span is consumed, so
+    "class 8 page 19 1(a)" never reads the 8 or the 19 as a question number."""
+    text = " " + question.translate(BN_DIGITS) + " "
+    found: dict = {}
+
+    def take(pattern, key, convert=lambda m: m.group(1)):
+        nonlocal text
+        m = pattern.search(text)
+        if m and key not in found:
+            found[key] = convert(m)
+            text = text[: m.start()] + " ¦ " + text[m.end() :]
+            return m
+        return None
+
+    for p in GRADE:
+        take(p, "grade", lambda m: ORDINALS.get(m.group(1).lower()) or int(m.group(1)))
+    for p in PAGE:
+        take(p, "page", lambda m: str(int(m.group(1))))
+    if found.get("grade") is not None and not 6 <= found["grade"] <= 12:
+        found.pop("grade")
+    for medium, p in MEDIUM:
+        take(p, "medium", lambda m, medium=medium: medium)
+    m = EXERCISE_ITEM.search(text)
+    if m:
+        found["question"], found["subquestion"] = str(int(m.group(1))), _sub(m.group(2))
+        text = text[: m.start()] + " ¦ " + text[m.end() :]
+    for p in EXERCISE:
+        take(p, "exercise", lambda m: m.group(1))
+    for p in QUESTION:
+        m = p.search(text)
+        if m and "question" not in found:
+            found["question"] = str(int(m.group(1)))
+            if m.group(2):
+                found["subquestion"] = _sub(m.group(2))
+            text = text[: m.start()] + " ¦ " + text[m.end() :]
+    if "question" in found and "subquestion" not in found:
+        m = SUB_ALONE.search(text)
+        if m:
+            found["subquestion"] = _sub(m.group(1) or m.group(2))
+    for key, pattern, _ in SUBJECTS:
+        if "subject" not in found and pattern.search(text):
+            found["subject"] = key
+    return Ref(**found, rest=" ".join(text.replace("¦", " ").split()))
+
+
+def intent(question: str) -> str | None:
+    for name, pattern in INTENTS:
+        if pattern.search(question):
+            return name
+    return None
+
+
+def subject_matches(subject: str | None, title: str) -> bool:
+    if subject is None:
+        return True
+    words = next(w for key, _, w in SUBJECTS if key == subject)
+    t = title.casefold()
+    hit = any(w in t for w in words)
+    if subject in ("math", "science"):  # "Higher Mathematics" is not "Mathematics"
+        hit = hit and not any(x in t for x in ("higher", "উচ্চতর"))
+    return hit
+
+
+def label_number(label: str | None) -> int | None:
+    digits = (label or "").translate(BN_DIGITS).strip()
+    return int(digits) if digits.isdigit() else None
+
+
+@dataclass(frozen=True)
+class Place:
+    """One resolution outcome. `pages`: the candidate page records (Evidence lists by page)."""
+
+    status: str  # resolved | ambiguous | not_found | mismatch
+    page_id: str | None = None
+    reason: str = ""
+    candidates: tuple = ()
+
+
+def mismatch(ref: Ref, revision) -> list[str]:
+    """What the question names that this session's book is not (class, version, subject)."""
+    out = []
+    if ref.grade is not None and f"grade-{ref.grade}" != revision.grade_id:
+        out.append("grade")
+    if ref.medium is not None and ref.medium != revision.medium:
+        out.append("medium")
+    if ref.subject is not None and not subject_matches(
+        ref.subject, f"{revision.subject_title} {revision.title}"
+    ):
+        out.append("subject")
+    return out
+
+
+def pages_of(records) -> dict:
+    """{page_id: (page row, chapter row)} in reading order."""
+    out = {}
+    for e in sorted(records, key=lambda e: e.page.pdf_page_index):
+        out.setdefault(e.page.id, (e.page, e.chapter))
+    return out
+
+
+def resolve_page(ref: Ref, records, scope_page_id: str | None) -> Place:
+    """The one page of the scope the reference names, by printed label."""
+    pages = pages_of(records)
+    if ref.page is not None:
+        hits = [pid for pid, (p, _) in pages.items() if label_number(p.printed_page_label) == int(ref.page)]
+        if len(hits) == 1:
+            return Place("resolved", hits[0])
+        if not hits:
+            return Place("not_found", reason="page")
+        return Place("ambiguous", reason="page", candidates=tuple(hits))
+    if scope_page_id is not None and scope_page_id in pages:
+        return Place("resolved", scope_page_id)
+    return Place("none")
+
+
+def with_ref(ref: Ref, **changes) -> Ref:
+    return replace(ref, **changes)
+
+
+# --- Answers ------------------------------------------------------------------------------
+
+TEXT = {
+    "book": (
+        "This conversation is about {book}. Your question names {what}. Open that book from your library and ask there.",
+        "এই কথোপকথনটি {book} বই নিয়ে। তোমার প্রশ্নে {what} বলা আছে। সেই বইটি লাইব্রেরি থেকে খুলে সেখানে প্রশ্ন করো।",
+    ),
+    "page_missing": (
+        "Page {page} was not found in {where}. Check the page number printed on the page.",
+        "{where} পৃষ্ঠা {page} পাওয়া যায়নি। পৃষ্ঠায় ছাপা নম্বরটি দেখে নাও।",
+    ),
+    "page_ambiguous": (
+        "More than one page is printed as page {page}. Which one do you mean?",
+        "পৃষ্ঠা {page} নম্বরে একাধিক পৃষ্ঠা আছে। কোনটির কথা বলছ?",
+    ),
+    "exercise_ambiguous": (
+        "Exercise {item} appears on more than one page. Which page do you mean?",
+        "অনুশীলনী {item} একাধিক পৃষ্ঠায় আছে। কোন পৃষ্ঠার কথা বলছ?",
+    ),
+    "need_page": (
+        "Which page is {item} on? Write the printed page number, for example: page 19, exercise 1(a).",
+        "{item} কোন পৃষ্ঠায়? পৃষ্ঠার ছাপা নম্বর লেখো, যেমন: পৃষ্ঠা ১৯, অনুশীলনী ১(ক)।",
+    ),
+    "item_missing": (
+        "I could not find {item} on page {page}. Check the exercise and question number, or type the problem.",
+        "পৃষ্ঠা {page}-এ {item} খুঁজে পাইনি। অনুশীলনী ও প্রশ্নের নম্বর দেখে নাও, অথবা সমস্যাটি লিখে পাঠাও।",
+    ),
+    "type_it": (
+        "I found {item} on page {page}, but I could not read the problem reliably. Type the expression (for example 2x + 3 = 7) and I will solve it step by step.",
+        "পৃষ্ঠা {page}-এ {item} পেয়েছি, কিন্তু সমস্যাটি নির্ভরযোগ্যভাবে পড়তে পারিনি। রাশিটি লিখে পাঠাও (যেমন 2x + 3 = 7), ধাপে ধাপে সমাধান করে দেব।",
+    ),
+    "solved": (
+        "Answer: {answer}. Worked out by the maths engine, not quoted from your textbook.",
+        "উত্তর: {answer}। এটি গণিত ইঞ্জিনে হিসাব করা, বই থেকে উদ্ধৃত নয়।",
+    ),
+    "practice": (
+        "Practice questions like this are in Practice for this chapter.",
+        "এ রকম অনুশীলনের প্রশ্ন এই অধ্যায়ের অনুশীলন অংশে আছে।",
+    ),
+}  # fmt: skip
+CHECK_NOTE = (
+    "The check confirms the final answer, not every step of the working.",
+    "যাচাইটি চূড়ান্ত উত্তর নিশ্চিত করে, সমাধানের প্রতিটি ধাপ নয়।",
+)
+WHAT = {
+    "grade": ("class {v}", "{v} শ্রেণি"),
+    "medium": ("the {v} version", "{v} ভার্সন"),
+    "subject": ("another subject", "অন্য বিষয়"),
+}
+MEDIUM_NAME = {"bangla": ("Bangla", "বাংলা"), "english": ("English", "ইংরেজি")}
+
+
+def say(key: str, language: str, **slots) -> str:
+    bn = language == "bn"
+    text = TEXT[key][bn]
+    for k, v in slots.items():
+        text = text.replace("{" + k + "}", str(v).translate(EN_TO_BN) if bn else str(v))
+    return text
+
+
+def item_name(ref: Ref, language: str) -> str:
+    bn = language == "bn"
+    parts = []
+    if ref.exercise:
+        parts.append(("অনুশীলনী " if bn else "exercise ") + ref.exercise)
+    if ref.question:
+        parts.append(("প্রশ্ন " if bn else "question ") + ref.question
+                     + (f"({ref.subquestion})" if ref.subquestion else ""))  # fmt: skip
+    text = ", ".join(parts) or ("এই প্রশ্ন" if bn else "this question")
+    return text.translate(EN_TO_BN) if bn else text
+
+
+@dataclass
+class Routed:
+    """What the reference/maths router decided: a finished answer, or the evidence and the
+    search text the usual retrieval should use instead, plus the reference to attach."""
+
+    answer: object = None
+    records: list | None = None
+    query: str | None = None
+    reference: object = None
+    problem: str | None = None
+
+
+def _reference(status, ref: Ref, revision, page=None, chapter=None, candidates=()):
+    from services.api.schemas import Reference, ReferenceCandidate
+
+    return Reference(
+        status=status,
+        book_id=revision.book_id,
+        revision_id=revision.id,
+        chapter_id=chapter.id if chapter is not None else "",
+        page_id=page.id if page is not None else "",
+        printed_page=(page.printed_page_label if page is not None else ref.page) or "",
+        pdf_page_index=page.pdf_page_index if page is not None else None,
+        exercise=ref.exercise or "",
+        question=ref.question or "",
+        subquestion=ref.subquestion or "",
+        candidates=[ReferenceCandidate(**c) for c in candidates],
+    )
+
+
+def clarify(text: str, reference) -> "Answer":  # noqa: F821
+    from services.api.schemas import Answer
+
+    return Answer(answer_status="needs_clarification", text=text, claims=[], citations=[],
+                  limitations=[], reference=reference)  # fmt: skip
+
+
+def held_books(revision, ref: Ref) -> list[dict]:
+    """The learner's other books matching what the question names (class, version, subject),
+    as clarification candidates. Only books this learner holds and may see."""
+    from sqlalchemy import select
+    from sqlalchemy.orm import object_session
+
+    from services.api import library
+    from services.api.rights import student_visible
+    from services.api.sources import RevisionRow
+
+    db = object_session(revision)
+    uid = library.learner(db)
+    if db is None or uid is None:
+        return []
+    rows = db.scalars(
+        select(RevisionRow)
+        .join(
+            library.LibraryRow,
+            (library.LibraryRow.book_id == RevisionRow.book_id)
+            & (library.LibraryRow.source_sha256 == RevisionRow.source_sha256),
+        )
+        .where(library.LibraryRow.uid == uid, RevisionRow.id != revision.id)
+        .order_by(RevisionRow.id)
+    ).all()
+    out = []
+    for r in rows:
+        if (
+            (ref.grade is None or r.grade_id == f"grade-{ref.grade}")
+            and (ref.medium is None or r.medium == ref.medium)
+            and subject_matches(ref.subject, f"{r.subject_title} {r.title}")
+            and student_visible(r)
+        ):
+            out.append({"book_id": r.book_id, "label": r.title})
+    return out[:5]
+
+
+def _page_records(records, page_id: str) -> list:
+    return [e for e in records if e.page.id == page_id]
+
+
+def _find_item(order: list[str], pages: dict, start: int, ref: Ref):
+    """(page_id, (start, end)) of the referenced item: on the page at `start`, or, when an
+    exercise runs over, on the next two pages before any new exercise header."""
+    from services.api.exercise import headers, locate
+
+    for k, pid in enumerate(order[start : start + 3]):
+        text = pages[pid][0].original_text
+        exercise = ref.exercise
+        if exercise is not None and not any(n == exercise for _, _, n in headers(text)):
+            exercise = None  # this page continues the exercise: before its first header only
+            limit = next((s for s, _, _ in headers(text)), len(text))
+            text = text[:limit]
+        elif k > 0:
+            break  # a later page must be a continuation, not a new header
+        span = locate(text, exercise, ref.question, ref.subquestion)
+        if span is not None:
+            return pid, span
+        if k == 0 and ref.exercise is None:
+            break  # a page was named: only that page
+    return None, None
+
+
+def is_maths_book(revision) -> bool:
+    title = f"{revision.subject_title} {revision.title}"
+    return subject_matches("math", title) or subject_matches("higher_math", title)
+
+
+def route(question: str, language: str, records, scope, mode: str = "explain") -> Routed | None:
+    """Deterministic routing before retrieval: a referenced page/exercise, or a typed maths
+    problem. None: answer as usual."""
+    from services.api.exercise import maths_problem
+
+    if not records:
+        return None
+    revision = records[0].revision
+    ref = parse(question)
+    typed = maths_problem(ref.rest, language)
+    if not ref.locates:
+        if typed is None:
+            return None
+        return Routed(answer=solved(typed, language, mode), problem=typed)
+    pages = pages_of(records)
+    bad = mismatch(ref, revision)
+    if bad:
+        bn = language == "bn"
+        what = ", ".join(
+            WHAT[k][bn].replace("{v}", str(ref.grade) if k == "grade"
+                                else MEDIUM_NAME.get(ref.medium, ("", ""))[bn])
+            for k in bad
+        )  # fmt: skip
+        return Routed(answer=clarify(
+            say("book", language, book=revision.title, what=what),
+            _reference("not_found", ref, revision, candidates=held_books(revision, ref)),
+        ))  # fmt: skip
+    place = resolve_page(ref, records, scope.page_id)
+    where_en = "this book" if scope.chapter_ids is None else "the selected chapters"
+    where_bn = "এই বইয়ে" if scope.chapter_ids is None else "নির্বাচিত অধ্যায়গুলোতে"
+    if place.status == "not_found":
+        return Routed(answer=clarify(
+            say("page_missing", language, page=ref.page, where=where_bn if language == "bn" else where_en),
+            _reference("not_found", ref, revision),
+        ))  # fmt: skip
+    if place.status == "ambiguous":
+        return Routed(answer=clarify(
+            say("page_ambiguous", language, page=ref.page),
+            _reference("ambiguous", ref, revision, candidates=_candidates(place.candidates, pages, language)),
+        ))  # fmt: skip
+    order = list(pages)
+    if place.status == "none":
+        if ref.exercise is None:
+            return Routed(answer=clarify(
+                say("need_page", language, item=item_name(ref, language)),
+                _reference("none", ref, revision),
+            ))  # fmt: skip
+        from services.api.exercise import headers
+
+        hits = [pid for pid in order
+                if any(n == ref.exercise for _, _, n in headers(pages[pid][0].original_text))]  # fmt: skip
+        if not hits:
+            return Routed(answer=clarify(
+                say("need_page", language, item=item_name(ref, language)),
+                _reference("not_found", ref, revision),
+            ))  # fmt: skip
+        if len(hits) > 1:
+            return Routed(answer=clarify(
+                say("exercise_ambiguous", language, item=ref.exercise),
+                _reference("ambiguous", ref, revision, candidates=_candidates(hits, pages, language)),
+            ))  # fmt: skip
+        place = Place("resolved", hits[0])
+    page, chapter = pages[place.page_id]
+    if not (ref.exercise or ref.question):  # a page: the usual search, on that page only
+        return Routed(records=_page_records(records, page.id),
+                      reference=_reference("resolved", ref, revision, page, chapter))  # fmt: skip
+    pid, span = _find_item(order, pages, order.index(page.id), ref)
+    if pid is None:
+        return Routed(answer=clarify(
+            say("item_missing", language, item=item_name(ref, language), page=page.printed_page_label or ref.page or ""),
+            _reference("resolved", ref, revision, page, chapter),
+        ))  # fmt: skip
+    page, chapter = pages[pid]
+    reference = _reference("resolved", ref, revision, page, chapter)
+    cited = [e for e in _page_records(records, pid)
+             if e.block.span_start < span[1] and e.block.span_end > span[0]][:3]  # fmt: skip
+    segment = page.original_text[span[0] : span[1]]
+    from services.api.grounding import uncertain
+
+    problem = typed or (None if any(uncertain(e) for e in cited) else maths_problem(segment, language))
+    if problem is not None and cited and not any(uncertain(e) for e in cited):
+        return Routed(answer=solved(problem, language, mode, cited, reference), reference=reference,
+                      problem=problem)  # fmt: skip
+    if problem is not None:  # typed by the learner; the page could not be quoted reliably
+        return Routed(answer=solved(problem, language, mode, (), reference), reference=reference,
+                      problem=problem)  # fmt: skip
+    if is_maths_book(revision) or not cited:
+        return Routed(answer=clarify(
+            say("type_it", language, item=item_name(ref, language), page=page.printed_page_label or ""),
+            reference,
+        ))  # fmt: skip
+    # Not maths: search the book for the answer to the exercise's own question text.
+    shown = {e.block.id for e in cited}
+    return Routed(records=[e for e in records if e.block.id not in shown], query=segment,
+                  reference=reference)  # fmt: skip
+
+
+def _candidates(page_ids, pages, language: str) -> list[dict]:
+    bn = language == "bn"
+    out = []
+    for pid in page_ids[:6]:
+        p, c = pages[pid]
+        pdf = f"PDF {p.pdf_page_index + 1}"
+        label = f"{c.title} · {pdf.translate(EN_TO_BN) if bn else pdf}"
+        out.append({"page_id": p.id, "printed_page": p.printed_page_label or "", "label": label})
+    return out
+
+
+def solved(problem: str, language: str, mode: str, cited=(), reference=None):
+    """The maths engine's answer: the exercise's own excerpt (when the problem came from the
+    page) with the worked solution, or the solution alone for a typed problem."""
+    from services.api.grounding import make_citation
+    from services.api.math_solver import explain
+    from services.api.modes import study
+    from services.api.schemas import Answer, MathWork
+
+    work = MathWork.model_validate(explain(problem, language))
+    note = [CHECK_NOTE[language == "bn"]]
+    if cited:
+        citations = [make_citation(e) for e in cited]
+        answer = Answer(
+            answer_status="grounded", text="\n\n".join(c.quote for c in citations),
+            claims=[{"text": c.quote, "citation_ids": [c.id], "support_status": "excerpt_only"}
+                    for c in citations],
+            citations=citations, limitations=note, math=work, reference=reference,
+        )  # fmt: skip
+    else:
+        answer = Answer(
+            answer_status="not_found", text=say("solved", language, answer=work.final_answer),
+            claims=[], citations=[], limitations=note, math=work, reference=reference,
+        )  # fmt: skip
+    return study(mode, answer, problem, language) if mode == "step_by_step" else answer
+
+
+def indicators(answer) -> "Verification":  # noqa: F821
+    """Flagship 4.2 verification, from the answer itself: the source is `verified` when every
+    shown claim cites a verified excerpt, `unavailable` when no textbook source was used (a
+    typed maths problem), else `insufficient`; the calculation is the maths check's result."""
+    from services.api.schemas import Verification
+
+    if answer.citations and answer.answer_status in ("grounded", "partial"):
+        source = "verified"
+    elif answer.math is not None:
+        source = "unavailable"
+    else:
+        source = "insufficient"
+    if answer.math is not None:
+        calculation = "verified" if answer.math.check.passed else "failed"
+    elif answer.answer_status == "needs_clarification" and answer.reference is not None and (
+        answer.reference.question or answer.reference.exercise
+    ):
+        calculation = "unavailable"
+    else:
+        calculation = "not_applicable"
+    return Verification(source=source, calculation=calculation)
+
+
+def verify_extras(answer, records) -> None:
+    """Re-derive the flagship additions on every answer and replay. Raises ValueError."""
+    from services.api.math_solver import MathInputError, explain
+
+    if answer.math is not None:
+        try:
+            ok = any(answer.math.model_dump() == explain(answer.math.problem, lang)
+                     for lang in ("en", "bn"))  # fmt: skip
+        except MathInputError:
+            ok = False
+        if not ok:
+            raise ValueError("maths work does not match the maths engine")
+    ref = answer.reference
+    if ref is not None and ref.status == "resolved" and ref.page_id and records:
+        if ref.page_id not in {e.page.id for e in records}:
+            raise ValueError("reference names a page outside the scope")
+    if answer.verification is not None and answer.verification != indicators(answer):
+        raise ValueError("verification indicators do not match the answer")
+    if answer.visualization is not None:
+        try:
+            from services.api.visualization import validate
+        except ImportError:
+            return
+        if validate(answer.visualization.model_dump()) is None:
+            raise ValueError("invalid visualization")
+
+
+def without_intent(question: str) -> str:
+    """The question with its intent phrase removed, for the search ("explain photosynthesis
+    with an animation" searches like "explain photosynthesis")."""
+    out = question
+    for _, pattern in INTENTS:
+        out = pattern.sub(" ", out)
+    out = re.sub(r"\b(?:with|using|in|as)\s+(?:an?\s+)?(?=\s*$)|\b(?:first|আগে)\b", " ", out, flags=re.I)
+    stripped = " ".join(out.split())
+    return stripped if len(stripped) >= 3 else question
+
+
+def visual(answer, question: str, language: str):
+    """A visualization for this answer from workstream D's module, when it is present."""
+    try:
+        from services.api import visualization
+    except ImportError:
+        return None
+    from services.api.schemas import Visualization
+
+    payload = (
+        visualization.for_math(answer.math.problem, answer.math.model_dump())
+        if answer.math is not None
+        else visualization.for_concept(question, language)
+    )
+    payload = visualization.validate(payload) if payload else None
+    return Visualization.model_validate(payload) if payload else None

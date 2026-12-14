@@ -87,19 +87,24 @@ def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
         scope.edition_id != r.edition_id
         or scope.medium != r.medium
         or f"grade-{scope.grade}" != r.grade_id
-        or len(set(scope.chapter_ids)) != len(scope.chapter_ids)
     ):
         missing()
-    rows = db.scalars(
-        select(ChapterRow.id).where(
-            ChapterRow.id.in_(scope.chapter_ids), ChapterRow.revision_id == r.id
-        )
-    ).all()
-    if set(rows) != set(scope.chapter_ids):
-        missing()
+    chapters = scope.chapter_ids
+    if chapters is not None:  # None: the whole book (flagship 4.1), same revision checks
+        if len(set(chapters)) != len(chapters):
+            missing()
+        rows = db.scalars(
+            select(ChapterRow.id).where(ChapterRow.id.in_(chapters), ChapterRow.revision_id == r.id)
+        ).all()
+        if set(rows) != set(chapters):
+            missing()
     if scope.page_id is not None:
         page = db.get(PageRow, scope.page_id)
-        if page is None or page.revision_id != r.id or page.chapter_id not in scope.chapter_ids:
+        if (
+            page is None
+            or page.revision_id != r.id
+            or (chapters is not None and page.chapter_id not in chapters)
+        ):
             missing()
         require_full_pages(r)
     return r, scope.model_copy(update={"revision_id": r.id})
@@ -111,14 +116,18 @@ MAX_SCOPE_BLOCKS = 2000
 
 
 def evidence(
-    db: Session, r: RevisionRow, chapter_ids: list[str], page_id: str | None = None
+    db: Session, r: RevisionRow, chapter_ids: list[str] | None, page_id: str | None = None
 ) -> list[Evidence]:
+    """The scope's blocks; `chapter_ids` None is the whole book (the largest book in the
+    corpus has under MAX_SCOPE_BLOCKS blocks)."""
     query = (
         select(ChapterRow, PageRow, BlockRow)
         .join(PageRow, PageRow.chapter_id == ChapterRow.id)
         .join(BlockRow, BlockRow.page_id == PageRow.id)
-        .where(ChapterRow.revision_id == r.id, ChapterRow.id.in_(chapter_ids))
+        .where(ChapterRow.revision_id == r.id)
     )
+    if chapter_ids is not None:
+        query = query.where(ChapterRow.id.in_(chapter_ids))
     if page_id is not None:
         query = query.where(PageRow.id == page_id)
     rows = db.execute(

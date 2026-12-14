@@ -247,9 +247,19 @@ class Scope(Wire):
     track: Literal["general_secondary"]
     edition_id: Id
     book_id: Id
-    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)]
+    # Absent: the whole book, under the same rights checks (flagship 4.1). Omitted from the
+    # wire when absent, so chapter-scoped sessions keep their idempotency fingerprints.
+    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     # Existing session idempotency fingerprints must survive this additive field.
     page_id: Id | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class ChapterScope(Scope):
+    """Practice still draws from named chapters."""
+
+    chapter_ids: Annotated[list[Id], Field(min_length=1, max_length=3)]
 
 
 # R-02 learning modes. Each answers from the same verified evidence; `Answer.study` carries
@@ -383,12 +393,82 @@ class Study(Wire):
     problem: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
+class Verification(Wire):
+    """Flagship 4.2: whether the textbook source and the calculation were checked. Derived
+    from the answer itself (services/api/reference.py: indicators); never a percentage."""
+
+    source: Literal["verified", "insufficient", "unavailable"]
+    calculation: Literal["verified", "failed", "not_applicable", "unavailable"]
+
+
+class ReferenceCandidate(Wire):
+    page_id: str = ""
+    printed_page: str = ""
+    label: str = ""
+    book_id: str = ""
+
+
+class Reference(Wire):
+    """Which page/exercise of which book the question names, as resolved from printed page
+    labels (never the PDF index)."""
+
+    status: Literal["resolved", "ambiguous", "not_found", "none"]
+    book_id: str = ""
+    revision_id: str = ""
+    chapter_id: str = ""
+    page_id: str = ""
+    printed_page: str = ""
+    pdf_page_index: int | None = None
+    exercise: str = ""
+    question: str = ""
+    subquestion: str = ""
+    candidates: list[ReferenceCandidate] = []
+
+
+class MathCheck(Wire):
+    method: Literal["substitution", "re-evaluation", "equivalence"]
+    passed: bool
+    detail: str
+
+
+class MathWork(Wire):
+    """The deterministic maths engine's worked solution. `check` confirms the final answer
+    independently; it does not prove each step."""
+
+    problem: str
+    concept: str
+    given: list[str]
+    formula: str
+    steps: list[str]
+    final_answer: str
+    check: MathCheck
+
+
+class Visualization(Wire):
+    type: str
+    params: dict
+    alt_text: str
+
+
+class Action(Wire):
+    """A deterministic pointer to another feature: practice (generated elsewhere), a
+    visualization, or a prerequisite-first lesson."""
+
+    intent: Literal["practice", "visualize", "prerequisite"]
+    chapter_id: str = ""
+    mode: str = ""
+
+
+def _absent(value) -> bool:
+    return value is None
+
+
 class Answer(Wire):
     usage: Usage | None = None
     # Phase E-02: set when a live AI explanation was not attempted or not completed and the
     # textbook's own words (or an abstention) are shown instead.
     notice: Literal["ai_unavailable", "usage_limit", "misconception"] | None = None
-    answer_status: Literal["grounded", "partial", "not_found", "unsupported"]
+    answer_status: Literal["grounded", "partial", "not_found", "unsupported", "needs_clarification"]
     text: str
     claims: list[Claim]
     citations: list[Citation]
@@ -396,6 +476,12 @@ class Answer(Wire):
     # R-02: present only in a learning-mode session; omitted otherwise, so explain-mode
     # transcripts and their fingerprints are unchanged.
     study: Study | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Flagship 4.2, all optional and omitted when absent (older transcripts are unchanged).
+    verification: Verification | None = Field(default=None, exclude_if=_absent)
+    reference: Reference | None = Field(default=None, exclude_if=_absent)
+    math: MathWork | None = Field(default=None, exclude_if=_absent)
+    visualization: Visualization | None = Field(default=None, exclude_if=_absent)
+    action: Action | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def citation_references_exist(self):
@@ -406,7 +492,9 @@ class Answer(Wire):
             raise ValueError("claim references missing citation")
         if self.answer_status == "grounded" and not self.claims:
             raise ValueError("grounded answers require cited claims")
-        if self.answer_status in {"not_found", "unsupported"} and (self.claims or self.citations):
+        if self.answer_status in {"not_found", "unsupported", "needs_clarification"} and (
+            self.claims or self.citations
+        ):
             raise ValueError("abstention must not include asserted source claims")
         return self
 
@@ -489,7 +577,7 @@ class StreamFixture(Wire):
 
 
 class AssessmentCreate(Wire):
-    scope: Scope
+    scope: ChapterScope
     item_count: Annotated[int, Field(ge=1, le=20)] = 5
     difficulty: Literal["easy", "medium", "hard", "any"] = "easy"
     # F-04: a timed exam is graded like practice, but the server refuses a late submission.
@@ -1002,7 +1090,9 @@ class MathSolveRequest(Wire):
 
 
 class MathSolution(Wire):
-    kind: Literal["arithmetic", "linear_equation", "quadratic_equation", "simplify"]
+    # arithmetic, linear_equation, quadratic_equation, simplify, factorise, expand,
+    # simultaneous_equations, linear_inequality, pythagoras, motion, <shape>_<measure>
+    kind: str
     problem: str
     steps: list[str]
     answer: str

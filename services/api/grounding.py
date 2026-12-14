@@ -34,7 +34,7 @@ def in_scope(e: Evidence, scope: Scope) -> bool:
         and r.grade_id == f"grade-{scope.grade}"
         and r.medium == scope.medium
         and scope.track == "general_secondary"
-        and c.id in scope.chapter_ids
+        and (scope.chapter_ids is None or c.id in scope.chapter_ids)
         and c.revision_id == r.id
         and (scope.page_id is None or p.id == scope.page_id)
         and p.chapter_id == c.id
@@ -280,10 +280,13 @@ def verify_answer(
     answer = Answer.model_validate(answer.model_dump())
     from services.api.modes import verify_study
 
-    if answer.answer_status in {"not_found", "unsupported"}:
+    from services.api.reference import verify_extras
+
+    if answer.answer_status in {"not_found", "unsupported", "needs_clarification"}:
         if answer.claims or answer.citations:
             raise ValueError("abstention cannot cite")
         verify_study(answer)  # only the maths engine's steps can accompany an abstention
+        verify_extras(answer, records)
         return answer
     # A partial answer is a grounded answer to the covered parts: verified the same way.
     if answer.answer_status not in ("grounded", "partial"):
@@ -318,6 +321,7 @@ def verify_answer(
         raise ValueError("unverified prose or unused evidence")
     verified = answer.model_copy(update={"citations": citations})
     verify_study(verified)
+    verify_extras(verified, records)
     return verified
 
 

@@ -243,12 +243,35 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     from services.api.multilingual_rag import topical
 
     from services.api.followups import bind
+    from services.api import reference as refs
 
     bound = (
         None
         if grading_turn(mode, prior_answer, question)
         else bind(question, prior, records, prior_answer)
     )
+    # Flagship B: a referenced page/exercise or a typed maths problem is routed
+    # deterministically before any search; "similar questions", "with an animation" and
+    # "prerequisite first" are intents, not topics.
+    wanted = None if bound or grading_turn(mode, prior_answer, question) else refs.intent(question)
+    routed = (
+        None
+        if bound or grading_turn(mode, prior_answer, question)
+        else refs.route(question, language, records, scope, mode)
+    )
+    if wanted == "prerequisite" and mode in ("explain", "explain_simply", "deep_dive"):
+        mode = "explain_simply"
+    if routed is not None and routed.answer is not None:
+        return finish(routed.answer, question, language, records, prior, scope, wanted, routed,
+                      mode), None, {}  # fmt: skip
+    if wanted == "practice" and routed is None:
+        answer = Answer(answer_status="not_found", text=refs.say("practice", language),
+                        claims=[], citations=[], limitations=[])  # fmt: skip
+        return finish(answer, question, language, records, prior, scope, wanted, None, mode), None, {}
+    if routed is not None:
+        records = routed.records
+        question = routed.query or question
+    question = refs.without_intent(question) if wanted else question
     if grading_turn(mode, prior_answer, question):
         # The reply is graded against the question's own page: no new retrieval.
         plan, retrieved, correction = None, list(prior), False
@@ -285,7 +308,37 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     answer = study(mode, answer, question, language, topical(question),
                    misconception=correction, prior=prior_answer)  # fmt: skip
     verify_study(answer)
-    return answer, plan, judgments
+    return finish(answer, question, language, records, prior, scope, wanted, routed, mode), plan, judgments
+
+
+def finish(answer, question, language, records, prior, scope, wanted, routed, mode):
+    """Attach the flagship additions (reference, intent pointer, visualization) and the
+    verification indicators, then re-check them as a replay will."""
+    from services.api import reference as refs
+    from services.api.schemas import Action
+
+    update = {}
+    if routed is not None and routed.reference is not None and answer.reference is None:
+        update["reference"] = routed.reference
+    reference = update.get("reference") or answer.reference
+    chapter = (
+        (reference.chapter_id if reference is not None else "")
+        or (prior[0].chapter.id if prior else "")
+        or (scope.chapter_ids[0] if scope.chapter_ids and len(scope.chapter_ids) == 1 else "")
+    )
+    if wanted == "practice":
+        update["action"] = Action(intent="practice", chapter_id=chapter)
+    elif wanted == "prerequisite":
+        update["action"] = Action(intent="prerequisite", chapter_id=chapter, mode=mode)
+    elif wanted == "visualize":
+        update["action"] = Action(intent="visualize", chapter_id=chapter)
+        picture = refs.visual(answer, question, language)
+        if picture is not None:
+            update["visualization"] = picture
+    answer = answer.model_copy(update=update)
+    answer = answer.model_copy(update={"verification": refs.indicators(answer)})
+    refs.verify_extras(answer, records)
+    return answer
 
 
 NOT_COVERED = {"en": "Not covered in this book: {}.", "bn": "এই বইয়ে নেই: {}।"}
@@ -334,8 +387,11 @@ async def live_turn(request, user, session, key, body, retriever, provider, reco
             candidate = extractive_answer(trusted, body.language, notice="misconception")
     if not (correction or (retrieved and not trusted)):
         candidate, judgments = await live_answer(request, user.uid, session.id, key, body, trusted)
-    answer = verified(candidate, retrieved, trusted, scope, judgments, body.language)
-    return labelled(answer, plan, body.language), judgments
+    answer = labelled(verified(candidate, retrieved, trusted, scope, judgments, body.language),
+                      plan, body.language)  # fmt: skip
+    from services.api.reference import indicators
+
+    return answer.model_copy(update={"verification": indicators(answer)}), judgments
 
 
 def live_status(answer) -> str:
