@@ -132,3 +132,17 @@ Run through the lock from `apps/mobile`:
      books and keeps Class 10" and "guided setup drops a book that is not in the new class"; the
      chooser test now expects Class 10 kept). With aurora_v3_u02e_auth_profile,
      catalogue_overlay_lifecycle and core/content: 36/36 pass; `flutter analyze lib` clean.
+
+## Round 3: scanned maths exercises
+
+- `answer.transcription` (provisional / failed) replaces the answer view with a check card: "Read
+  from the page image — please check", the read checks, the original page (`/teacher/page/:id`),
+  an editable field prefilled with `math_expression` (else `problem_text`), and Confirm (only when
+  unedited) / Edit and solve (only when edited). Failed shows "type it" + Solve. Each sends the
+  text itself as a follow-up turn (`follow_up_to` = previous turn); B should read it as the
+  confirmed problem. Confirmed answers show "Problem confirmed" above the maths card, plus
+  "Practise similar" (opens Practice) when `action.intent == "practice"`.
+- Class 10 alias kept: after 4ee1f35 `/v1/catalog/books?grade=10` works, but books still report
+  `grades: [9]` (`reader.py:187`), so dropping the alias needs the client filter changed too.
+- Tests: `flagship_a_transcription_test.dart` 4/4; with `flagship_a_test` and
+  `aurora_teacher_test` 21/21; `flutter analyze lib` clean.

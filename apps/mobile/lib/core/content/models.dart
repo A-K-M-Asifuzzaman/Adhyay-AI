@@ -509,6 +509,8 @@ class TutorAnswer {
     'reference',
     'math',
     'visualization',
+    'transcription',
+    'action',
   ];
   final Map<String, Map<String, Object?>> extras;
 

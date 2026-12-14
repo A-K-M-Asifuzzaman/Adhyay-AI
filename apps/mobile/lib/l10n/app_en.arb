@@ -1446,5 +1446,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "transcriptionProvisional": "Read from the page image — please check",
+  "transcriptionConfirmed": "Problem confirmed",
+  "transcriptionFailed": "I couldn't read this problem from the page. Type it below and I'll solve it.",
+  "transcriptionField": "Problem",
+  "transcriptionConfirm": "Confirm",
+  "transcriptionEditSolve": "Edit and solve",
+  "transcriptionSolve": "Solve",
+  "transcriptionOpenPage": "Open the page",
+  "practiseSimilar": "Practise similar"
 }
