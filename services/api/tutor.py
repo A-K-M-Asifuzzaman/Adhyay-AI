@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 
 from services.api.semantic_verifier import judge_claims
 from services.api.grounding import (
+    DemoRetriever,
     UncertainEvidence,
     extractive_answer,
     uncertain,
@@ -114,6 +115,12 @@ async def retrieve(retriever, question, records, prior):
     from services.api.multilingual_rag import MultilingualRetriever
 
     if isinstance(retriever, MultilingualRetriever):
+        if records and all(e.revision.source_kind == "synthetic_fixture" for e in records):
+            # A known demonstration question already has exact, revision-scoped source
+            # blocks. The answering model still generates and verifies its explanation.
+            exact = DemoRetriever().retrieve(question, records)
+            if exact:
+                return None, exact, False
         plan = await retriever.plan(question, records, prior)
         logging.getLogger("adhyay.retrieval").info(
             "F02 stages=%s attempts=%s context_bytes=%s elapsed_ms=%.1f",
