@@ -90,6 +90,16 @@ Done and tested (`services/api/tests/test_flagship_reasoning.py`):
   pdftoppm write a file named `-.png` (deleted unopened) instead of stdout, so the models got
   an empty image. Fixed (private temp directory, covered by a test); those read results are
   void.
+- Live after the fix and the merge (:8304 started and stopped inside heavy.sh): owner case and
+  its Bangla-question variant both resolved to printed page 19 = PDF index 23, item 1(a), and
+  returned `provisional` readings from both models in 32-38 s with 8/10 checks passed. The two
+  reads did not agree and neither named the item (`reads_agree` and `labels_match` failed), and
+  the transcribed text was 3 characters long, so no working was shown. A "yes" follow-up
+  (`follow_up_to`) returned `confirmed` in 110-194 ms with `calculation: verified`; the script
+  confirms without checking the book, so this shows the mechanism works, not that the reading
+  is right. Bangla edition 1(ক): `failed` (no expression), then a self-made typed expression
+  gave `confirmed`/`learner_typed` with verified working. 0 citations throughout: the page is
+  linked by reference, never quoted.
 
 ## Tools
 
