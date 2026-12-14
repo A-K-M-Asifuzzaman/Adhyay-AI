@@ -26,7 +26,7 @@ class Settings(BaseModel):
     auth_emulator_host: str | None = None
 
     # AI Teacher. Defaults are free and offline; OpenAI needs a key AND a monthly cap.
-    tutor: Literal["demo", "openai"] = "demo"
+    tutor: Literal["demo", "openai", "local_llm"] = "demo"
     retrieval: Literal["demo", "hybrid", "multilingual"] = "demo"
     embedder: Literal["hash", "openai"] = "hash"
     openai_api_key: SecretStr | None = None
@@ -83,6 +83,15 @@ class Settings(BaseModel):
     # the turn's work, not admission queueing (up to 6 s); the app waits longer than both
     # (ADHYAY_TURN_TIMEOUT_SECONDS: default 25, demo 40 with a 30 s budget).
     tutor_turn_timeout_seconds: float = Field(default=15.0, ge=5.0, le=45.0)
+    # Workstream H: ADHYAY_TUTOR=local_llm explains from the retrieved passages with a model on
+    # this machine (Ollama on loopback only), checked sentence by sentence with the local NLI
+    # model; any failure or a late reply falls back to the textbook's own words.
+    local_llm_model: str = "qwen3.5:9b"
+    local_llm_url: str = "http://127.0.0.1:11434"
+    # Generation plus checks, inside the turn budget (which also covers retrieval).
+    local_llm_timeout_seconds: float = Field(default=20.0, ge=2.0, le=40.0)
+    local_llm_keep_alive: str = "30s"  # short on a busy machine; longer for a demo
+    local_llm_max_tokens: int = Field(default=500, ge=64, le=1200)
     # Content-addressed store for real book PDFs (see sources.BLOB_DIR). Unset: inline only.
     blob_dir: str | None = None
     # Who this deployment serves. A source is shown only under a display grant whose audience
@@ -115,6 +124,14 @@ class Settings(BaseModel):
             raise ValueError(
                 "The hybrid claim verifier checks generated answers: it needs ADHYAY_TUTOR=openai"
             )
+        if self.tutor == "local_llm" and not (
+            self.retrieval == "multilingual" and self.local_entailment_snapshot
+        ):
+            raise ValueError("The local AI Teacher needs multilingual retrieval and the NLI model")
+        if self.tutor == "local_llm" and (
+            self.local_llm_timeout_seconds + 3 > self.tutor_turn_timeout_seconds
+        ):
+            raise ValueError("The local model's budget must leave time for retrieval in the turn")
         if self.tutor == "openai" and self.retrieval not in ("hybrid", "multilingual"):
             raise ValueError("The OpenAI tutor needs hybrid or multilingual retrieval")
         if paid:

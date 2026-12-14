@@ -345,7 +345,8 @@ class Claim(Wire):
 
 
 class Usage(Wire):
-    provider: Literal["deterministic_demo", "openai"]
+    # local: a model on the API's own machine (ADHYAY_TUTOR=local_llm); never billed.
+    provider: Literal["deterministic_demo", "openai", "local"]
     model: str | None = None
     input_tokens: Annotated[int, Field(ge=0)] = 0
     output_tokens: Annotated[int, Field(ge=0)] = 0
@@ -450,6 +451,16 @@ class Visualization(Wire):
     alt_text: str
 
 
+class Explanation(Wire):
+    """Workstream H: a local model's explanation of the maths engine's verified steps. Every
+    written step was checked by SymPy against the engine's answer and every other number
+    against its work (services/api/generative_teacher.py); re-checked on every replay."""
+
+    sentences: Annotated[list[Text], Field(min_length=1, max_length=6)]
+    model: str
+    student_answer: str | None = None
+
+
 class Action(Wire):
     """A deterministic pointer to another feature: practice (generated elsewhere), a
     visualization, or a prerequisite-first lesson."""
@@ -482,6 +493,15 @@ class Answer(Wire):
     math: MathWork | None = Field(default=None, exclude_if=_absent)
     visualization: Visualization | None = Field(default=None, exclude_if=_absent)
     action: Action | None = Field(default=None, exclude_if=_absent)
+    # Workstream H: which path produced the answer (derived from the answer, re-checked on
+    # replay); the maths explanation; questions the cited passages also answer.
+    answer_kind: (
+        Literal["generative_verified", "extractive", "deterministic_math", "unsupported"] | None
+    ) = Field(default=None, exclude_if=_absent)
+    explanation: Explanation | None = Field(default=None, exclude_if=_absent)
+    suggested_questions: Annotated[list[Text], Field(max_length=2)] | None = Field(
+        default=None, exclude_if=_absent
+    )
 
     @model_validator(mode="after")
     def citation_references_exist(self):
