@@ -91,8 +91,9 @@ added book. Until then the chooser is the path that works for every class.
 `features/tutor/presentation/visualization_view_stub.dart` defines
 `VisualizationView({required Map<String, dynamic> payload})` and renders only `alt_text`.
 When D's widget is merged: in `features/tutor/presentation/answer_extras_view.dart` replace
-`import 'visualization_view_stub.dart';` with D's file under `features/visual/`, and delete the
-stub.
+`import 'visualization_view_stub.dart';` with
+`import '../../visual/visualization_view.dart';` (D's branch has the same constructor,
+`VisualizationView({super.key, required Map<String, dynamic> payload})`), and delete the stub.
 
 ## Dependency on B
 
@@ -103,7 +104,7 @@ the default and works as before.
 
 ## Tests and how to resume
 
-`apps/mobile/test/features/flagship_a_test.dart`: 7/7 pass. Regression (targeted):
+`apps/mobile/test/features/flagship_a_test.dart`: 8/8 pass (incl. the AI Teacher whole-book + clarification flow). Regression (targeted):
 i01b_advanced_tutor, aurora_teacher, answer_kind: 58/58; teacher_wide,
 catalogue_overlay_lifecycle, aurora_v3_u02c_library_reader, open_session, core/content,
 core/backend_contract, reader_journey, core/official_books: 127/127. `flutter analyze lib test`:

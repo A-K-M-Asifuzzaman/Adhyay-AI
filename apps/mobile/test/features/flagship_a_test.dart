@@ -25,6 +25,9 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/backend_contract_test.dart' show Backend, book, chapter;
+import '../helpers.dart' show pumpApp;
+import 'aurora_teacher_test.dart' show ControlledTutor;
+import 'reader_journey_test.dart' show tapNav, tapVisible;
 
 const _sha = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
@@ -275,6 +278,53 @@ void main() {
       expect(fallback, 2);
     });
   });
+
+  testWidgets(
+    'AI Teacher: whole-book question; a clarification candidate re-asks that page',
+    (tester) async {
+      final tutor = ControlledTutor();
+      await pumpApp(tester, tutor: tutor);
+      await tapNav(tester, 'AI Teacher');
+      await tapVisible(tester, find.text('Learning context'));
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('teacher-scope-whole-book')),
+      );
+      await tester.enterText(find.byType(TextField), 'Solve exercise 1.2');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send question'));
+      await tester.pump();
+      final first = tutor.attempts.single;
+      expect(first.scope.chapter, isNull);
+      expect(first.scope.toJson().containsKey('chapter_ids'), isFalse);
+
+      tutor.streams.single.add(
+        TutorCompleted(
+          TutorAnswer.fromJson(
+            _answer({
+              'answer_status': 'needs_clarification',
+              'reference': {
+                'status': 'ambiguous',
+                'candidates': [
+                  {'page_id': 'demo-page-2', 'label': 'Exercise 1.2 (page 2)'},
+                ],
+              },
+            }),
+          ),
+          isMock: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Which one do you mean?'), findsOneWidget);
+      await tapVisible(tester, find.text('Exercise 1.2 (page 2)'));
+      expect(tutor.attempts, hasLength(2));
+      final again = tutor.attempts.last;
+      expect(again.question, 'Solve exercise 1.2');
+      expect(again.scope.pageId, 'demo-page-2');
+      expect(again.scope.chapter, isNull);
+      expect(again.scope.book.id, first.scope.book.id);
+    },
+  );
 
   group('chooser: any class and version', () {
     testWidgets(
