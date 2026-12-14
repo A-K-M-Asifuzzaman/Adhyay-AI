@@ -2,7 +2,7 @@
 
 import tiktoken
 
-from services.ingestion.nctb import chunk_page, parse_class_page
+from services.ingestion.nctb import chunk_page, medium_of, parse_class_page
 
 ROW = """<table><tr><td><p>ক্রমিক</p></td><td><p>পাঠ্যপুস্তকের নাম (বাংলা ভার্সন)</p></td>
 <td><p>ডাউনলোড লিংক</p></td><td><p>পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)</p></td><td><p>ডাউনলোড লিংক</p></td></tr>
@@ -129,3 +129,10 @@ def test_pages_under_review_are_never_verified_whatever_later_ocr_scores(tmp_pat
         c["pdf_page_index"]: (c["verified_eligible"], c["quality_flags"]) for c in chunks(tmp_path)
     }
     assert got == {0: (True, []), 1: (False, ["pending_review"])}
+
+
+def test_a_file_shared_by_both_versions_is_english_only_when_its_title_is():
+    assert medium_of({"versions": ["bangla", "english"], "title": "English For Today"}) == "english"
+    assert medium_of({"versions": ["bangla", "english"], "title": "সংগীত"}) == "bangla"
+    assert medium_of({"versions": ["english"], "title": "Mathematics"}) == "english"
+    assert medium_of({"versions": ["bangla"], "title": "গণিত"}) == "bangla"

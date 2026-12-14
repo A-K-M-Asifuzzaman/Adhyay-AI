@@ -30,6 +30,7 @@ from services.ingestion.nctb import (
     ENCODING,
     OCR_POST,
     chunk_page,
+    medium_of,
     post_ocr,
     printed_pages,
 )
@@ -134,7 +135,7 @@ def import_book(
         subject_id=f"nctb-{meta['token']}",
         subject_title=meta["title"][:200],
         title=meta["title"][:200],
-        medium="english" if meta["versions"] == ["english"] else "bangla",
+        medium=medium_of(meta),
         source_sha256=sha,
         pdf_page_count=page_count,
         pdf_bytes=None,

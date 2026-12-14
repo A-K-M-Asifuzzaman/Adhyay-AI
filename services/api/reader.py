@@ -278,12 +278,20 @@ def page_result(request, values, cursor, limit):
 # ponytail: the grant check runs per revision in Python, so the catalogue is filtered after the
 # query; fine for hundreds of revisions, move it into SQL if the catalogue grows past that.
 def visible_revisions(db: Session, grade: int, medium: str, edition_id: str) -> list[RevisionRow]:
+    """A version lists its own-language books and every official file NCTB lists under it: one
+    file serves both versions for Bangla literature, English For Today and others, and its
+    `medium` is the language of its text, not the version."""
+    from services.api.nctb_links import catalogue
+
+    group = str(grade) if grade <= 8 else "9-10"
+    listed = [f"nctb-2026-{b['token']}" for b in catalogue()["books"]
+              if b["grade"] == group and b["version"] == medium]  # fmt: skip
     rows = db.scalars(
         candidates()
         .options(defer(RevisionRow.pdf_bytes))
         .where(
             RevisionRow.grade_id == grade_of(grade),
-            RevisionRow.medium == medium,
+            (RevisionRow.medium == medium) | RevisionRow.book_id.in_(listed),
             RevisionRow.edition_id == edition_id,
         )
         .order_by(RevisionRow.book_id, RevisionRow.id)
