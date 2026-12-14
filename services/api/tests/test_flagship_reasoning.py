@@ -632,3 +632,13 @@ def test_a_follow_up_on_a_maths_answer_re_explains_the_same_work():
                                           "en", records, (), scope, prior_answer=first))  # fmt: skip
     assert again.math.final_answer == first.math.final_answer and again.study.mode == "step_by_step"
     verify_answer(again, records, scope)
+
+
+def test_ordinal_question_numbers_are_read():
+    from services.api.reference import SOLVE, parse
+
+    ref = parse("page 49 1st math solution")
+    assert (ref.page, ref.question) == ("49", "1")
+    assert SOLVE.search(parse("page 49 1 (is)").rest)
+    assert SOLVE.search(parse("solve page 49").rest)
+    assert not SOLVE.search(parse("explain page 49").rest)

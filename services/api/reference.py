@@ -72,7 +72,7 @@ QUESTION = [
         re.I,
     ),
     re.compile(
-        rf"\b(\d{{1,2}})\s*{_NO}\s*(?:question|q\b|sum\b|problem|maths?\b|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*(?:\s*(?:এর|er)?\s*[(\[]?\s*({SUB})\s*[)\]])?",
+        rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s*{_NO}\s*(?:question|q\b|sum\b|problem|maths?\b|প্রশ্ন|সমস্যা|অংক|অঙ্ক)\S*(?:\s*(?:এর|er)?\s*[(\[]?\s*({SUB})\s*[)\]])?",
         re.I,
     ),
     re.compile(rf"(?<![\d.])(\d{{1,2}})\s*[(\[]\s*({SUB})\s*[)\]]", re.I),
@@ -87,6 +87,8 @@ SUB_ALONE = re.compile(
     rf"(?:\bpart|অংশ)\s*[(\[]?\s*({SUB})\b|[(\[]\s*({SUB})\s*[)\]]\s*(?:নং|no\.?)?", re.I
 )
 
+# "page 49 1 (is)", "page 49 solution": something on the page is to be worked out.
+SOLVE = re.compile(r"\bsolv\w*|\bsolution|\banswer|\bsum\b|সমাধান|করে\s*দা[ওও]|\d", re.I)
 INTENTS = [
     ("practice", re.compile(
         r"\b(?:similar|more|practice|extra)\s+(?:questions?|problems?|exercises?|maths?|sums?)\b"
@@ -281,6 +283,10 @@ TEXT = {
     "need_page": (
         "Which page is {item} on? Write the printed page number, for example: page 19, exercise 1(a).",
         "{item} কোন পৃষ্ঠায়? পৃষ্ঠার ছাপা নম্বর লেখো, যেমন: পৃষ্ঠা ১৯, অনুশীলনী ১(ক)।",
+    ),
+    "which_item": (
+        "Which question on page {page}? Write it like “page {page} 1(a)”, or type the problem itself (for example 2x + 3 = 7) and I will solve it.",
+        "পৃষ্ঠা {page}-এর কোন প্রশ্ন? এভাবে লেখো: “পৃষ্ঠা {page} ১(ক)”, অথবা সমস্যাটি লিখে পাঠাও (যেমন 2x + 3 = 7), সমাধান করে দেব।",
     ),
     "item_missing": (
         "I could not find {item} on page {page}. Check the exercise and question number, or type the problem.",
@@ -552,6 +558,12 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
             ))  # fmt: skip
         place = Place("resolved", hits[0])
     page, chapter = pages[place.page_id]
+    if not (ref.exercise or ref.question) and is_maths_book(revision) and SOLVE.search(ref.rest):
+        # Asked to solve, but not which question: a text search would only say "not found".
+        return Routed(answer=clarify(
+            say("which_item", language, page=page.printed_page_label or ref.page or ""),
+            _reference("resolved", ref, revision, page, chapter),
+        ))  # fmt: skip
     if not (ref.exercise or ref.question):  # a page: the usual search, on that page only
         query = CHAPTER.sub("", question.translate(BN_DIGITS)) if ref.chapter is not None else None
         return Routed(records=_page_records(records, page.id),
