@@ -245,6 +245,15 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     from services.api.followups import bind
     from services.api import reference as refs
 
+    # Flagship B: confirming or correcting a provisional exercise transcription.
+    confirmed = None if grading_turn(mode, prior_answer, question) else refs.confirm(
+        question, prior_answer, language, mode)  # fmt: skip
+    if confirmed is not None:
+        return (
+            finish(confirmed, question, language, records, prior, scope, None, None, mode),
+            None,
+            {},
+        )
     bound = (
         None
         if grading_turn(mode, prior_answer, question)
@@ -261,6 +270,8 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     )
     if wanted == "prerequisite" and mode in ("explain", "explain_simply", "deep_dive"):
         mode = "explain_simply"
+    if routed is not None and routed.vision is not None:
+        routed = await refs.with_vision(routed, language, mode)
     if routed is not None and routed.answer is not None:
         answer = await explained(provider, routed.answer, question, language)
         return finish(answer, question, language, records, prior, scope, wanted, routed,
@@ -546,6 +557,9 @@ def prior_turn(db, session, turn_id, records, scope):
     shown = issuable(db, session.owner_uid, records[0].revision, answer) if records else None
     cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
     if not cited:
+        t = answer.transcription
+        if t is not None and t.status != "confirmed":
+            return [], answer  # flagship B: an unconfirmed exercise reading cites nothing
         missing()
     return [e for e in records if e.block.id in cited], answer
 
