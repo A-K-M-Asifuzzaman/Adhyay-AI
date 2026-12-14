@@ -100,7 +100,7 @@ def generate(a):
 
 async def ask(a):
     qs = [json.loads(line) for line in open(a.questions)]
-    me, learners, held, recs = None, [], set(), []
+    me, learners, recs = None, [], []
     books = sorted({q["book_id"] for q in qs})
 
     async def fresh():
