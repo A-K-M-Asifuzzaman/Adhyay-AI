@@ -52,6 +52,8 @@ from services.api.sources import SELF_AUTHORED, BlockRow, ChapterRow, PageRow, R
         ("class 9 english version physics page 30 question 2",
          dict(grade=9, medium="english", subject="physics", page="30", question="2")),
         ("grade seven science p12", dict(grade=7, subject="science", page="12")),
+        ("chapter 2 page 19 question 1(a)", dict(chapter=2, page="19", question="1", subquestion="a")),
+        ("২য় অধ্যায়ের ১৯ পৃষ্ঠার ১(ক)", dict(chapter=2, page="19", question="1", subquestion="ক")),
         ("ক্লাস ৭ বিজ্ঞান ২০ পেজ", dict(grade=7, subject="science", page="20")),
         ("higher math class 9 page 5", dict(grade=9, subject="higher_math", page="5")),
         ("solve 2x+3=7", {}),
@@ -250,6 +252,17 @@ async def _finish(answer, records, scope):
 def test_the_scoped_page_answers_an_exercise_question_without_a_page_number():
     routed, _ = ask(book(), "অনুশীলনী ২(খ) সমাধান কর", page_id="flb-p1")
     assert routed.answer.math.final_answer == "x = ৩"
+
+
+def test_chapter_number_refers_to_the_selected_books_contents():
+    records = book()
+    chosen, _ = ask(records, "Explain equations in chapter 2")
+    assert chosen.reference.chapter_id == "flb-ch2"
+    assert chosen.query == "Explain equations in"
+    assert chosen.records == records
+    wrong, _ = ask(records, "chapter 3, page 19, question 2(a)")
+    assert wrong.answer.answer_status == "needs_clarification"
+    assert wrong.answer.math is None
 
 
 def test_an_exercise_is_found_across_the_book_and_runs_over_to_the_next_page():

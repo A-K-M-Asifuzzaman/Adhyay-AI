@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 
 from services.api.catalog import Cursor, Limit
+from services.api.practice_bank import chapters_with_practice
 from services.api.requests import DB, User, missing
 from services.api.grounding import Evidence, asset_path, make_citation, verify_citation
 from services.api.responses import ApiError, envelope
@@ -217,15 +218,20 @@ def book_payload(r: RevisionRow) -> dict:
     )
 
 
-def chapter_payload(r: RevisionRow, c: ChapterRow) -> dict:
-    return dict(
-        id=c.id,
-        book_id=r.book_id,
-        title=c.title,
-        order=c.ordinal,
-        mapping_status="review_required" if official(r) else "mock",
-        revision_id=r.id,
-    )
+def chapter_payloads(db: Session, r: RevisionRow, chapters) -> list[dict]:
+    available = chapters_with_practice(db, r, [c.id for c in chapters])
+    return [
+        dict(
+            id=c.id,
+            book_id=r.book_id,
+            title=c.title,
+            order=c.ordinal,
+            mapping_status="review_required" if official(r) else "mock",
+            revision_id=r.id,
+            has_practice_questions=c.id in available,
+        )
+        for c in chapters
+    ]
 
 
 def sections_of(db: Session, r: RevisionRow, c: ChapterRow) -> list[dict]:
@@ -409,8 +415,6 @@ def list_chapters(
     cursor: Cursor = "0",
     limit: Limit = 20,
 ):
-    from services.api.practice import chapters_with_practice
-
     r = revision(db, book_id, revision_id)
     rows = db.scalars(
         select(ChapterRow)
@@ -419,15 +423,10 @@ def list_chapters(
         .offset(int(cursor))
         .limit(limit + 1)
     ).all()
-    chapters = rows[:limit]
-    available = chapters_with_practice(db, r, [c.id for c in chapters])
     return envelope(
         request,
         {
-            "items": [
-                chapter_payload(r, c) | {"has_practice_questions": c.id in available}
-                for c in chapters
-            ],
+            "items": chapter_payloads(db, r, rows[:limit]),
             "next_cursor": str(int(cursor) + limit) if len(rows) > limit else None,
         },
     )
@@ -561,7 +560,7 @@ def offline_pack(
         request,
         dict(
             book=book_payload(r),
-            chapters=[chapter_payload(r, c) for c in chapters],
+            chapters=chapter_payloads(db, r, chapters),
             sections=sections,
             pages={p.id: page_payload(r, p) for p in pages},
             citations=citations,

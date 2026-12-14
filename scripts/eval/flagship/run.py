@@ -139,17 +139,29 @@ def load(split: str) -> list[dict]:
         digest, name = line.split(None, 1)
         manifest[name.strip()] = digest
     root = HERE.parents[2]
-    for name, digest in manifest.items():
-        got = hashlib.sha256((root / name).read_bytes()).hexdigest()
+    item_file = HERE / f"{split}.jsonl"
+
+    def checked(name: str) -> Path:
+        path = root / name
+        digest = manifest.get(name)
+        if digest is None or not path.is_file():
+            raise SystemExit(f"frozen input missing for {split}: {name}")
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
         if got != digest:
             raise SystemExit(f"frozen set changed: {name} ({got[:12]} != {digest[:12]})")
-    items = [json.loads(line) for line in (HERE / f"{split}.jsonl").open()]
+        return path
+
+    for name in manifest:
+        if not Path(name).is_absolute():
+            checked(name)
+    with checked(item_file.relative_to(root).as_posix()).open() as f:
+        items = [json.loads(line) for line in f]
     tsv = {}
     for it in items:
         ref = it.get("question_ref")
         if ref:
             if ref["file"] not in tsv:
-                with (root / ref["file"]).open() as f:  # an absolute path stays absolute
+                with checked(ref["file"]).open() as f:
                     rows = ([json.loads(line) for line in f] if ref["file"].endswith(".jsonl")
                             else list(csv.DictReader(f, delimiter="\t")))  # fmt: skip
                     tsv[ref["file"]] = {r["id"]: r["question"] for r in rows}

@@ -59,6 +59,12 @@ EXERCISE = [
         r"(?:\bexercise|\bex\.?|অনুশীলনী|অনুশীলন)\S*\s*[-:]?\s*(\d{1,2}(?:\.\d{1,2})?)(?!\s*\()", re.I
     ),
 ]
+CHAPTER = re.compile(
+    r"\bchapter\s*[-:]?\s*(\d{1,3})(?!\d|[.]\d)"
+    r"|(?:অধ্যায়|অধ্যায়)\s*[-:]?\s*(\d{1,3})(?!\d|[.]\d)"
+    r"|(?<!\d)(\d{1,3})\s*(?:তম|ম|য়|র্থ)?\s*(?:অধ্যায়|অধ্যায়)",
+    re.I,
+)
 # Question number with its subquestion: "1(a)", "১(ক)", "5 (ii)", "Q5(b)", "প্রশ্ন ৫(খ)", "৫ নং প্রশ্নের (খ)".
 QUESTION = [
     re.compile(
@@ -101,6 +107,7 @@ class Ref:
     grade: int | None = None
     medium: str | None = None
     subject: str | None = None
+    chapter: int | None = None
     page: str | None = None
     exercise: str | None = None
     question: str | None = None
@@ -111,7 +118,7 @@ class Ref:
     @property
     def locates(self) -> bool:
         """Does it point at a place in the book (page, exercise or question)?"""
-        return bool(self.page or self.exercise or self.question)
+        return bool(self.chapter is not None or self.page or self.exercise or self.question)
 
 
 def _sub(value: str | None) -> str | None:
@@ -137,6 +144,7 @@ def parse(question: str) -> Ref:
         take(p, "grade", lambda m: ORDINALS.get(m.group(1).lower()) or int(m.group(1)))
     for p in PAGE:
         take(p, "page", lambda m: str(int(m.group(1))))
+    take(CHAPTER, "chapter", lambda m: int(next(g for g in m.groups() if g is not None)))
     if found.get("grade") is not None and not 6 <= found["grade"] <= 12:
         found.pop("grade")
     for medium, p in MEDIUM:
@@ -257,6 +265,10 @@ TEXT = {
     "page_missing": (
         "Page {page} was not found in {where}. Check the page number printed on the page.",
         "{where} পৃষ্ঠা {page} পাওয়া যায়নি। পৃষ্ঠায় ছাপা নম্বরটি দেখে নাও।",
+    ),
+    "chapter_missing": (
+        "Chapter {chapter} isn't in the selected reading scope. Open it from the book's contents and ask there.",
+        "নির্বাচিত অংশে {chapter} নম্বর অধ্যায় নেই। বইয়ের সূচি থেকে অধ্যায়টি খুলে আবার প্রশ্ন করো।",
     ),
     "page_ambiguous": (
         "More than one page is printed as page {page}. Which one do you mean?",
@@ -469,12 +481,7 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
     revision = records[0].revision
     ref = parse(question)
     typed = maths_problem(ref.rest, language)
-    if not ref.locates:
-        if typed is None:
-            return None
-        return Routed(answer=solved(typed, language, mode), problem=typed)
-    pages = pages_of(records)
-    bad = mismatch(ref, revision)
+    bad = mismatch(ref, revision) if ref.locates or ref.grade or ref.medium else []
     if bad:
         bn = language == "bn"
         what = ", ".join(
@@ -486,6 +493,29 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
             say("book", language, book=revision.title, what=what),
             _reference("not_found", ref, revision, candidates=held_books(revision, ref)),
         ))  # fmt: skip
+    if not ref.locates:
+        if typed is None:
+            return None
+        return Routed(answer=solved(typed, language, mode), problem=typed)
+    if ref.chapter is not None:
+        # Use the chapter number displayed in the app's contents for this revision.
+        records = [e for e in records if e.chapter.ordinal + 1 == ref.chapter]
+        if not records:
+            number = str(ref.chapter)
+            if language == "bn":
+                number = number.translate(EN_TO_BN)
+            return Routed(answer=clarify(
+                say("chapter_missing", language, chapter=number),
+                _reference("not_found", ref, revision),
+            ))  # fmt: skip
+        if ref.page is None and ref.exercise is None and ref.question is None:
+            chapter = records[0].chapter
+            return Routed(
+                records=records,
+                query=ref.rest or chapter.title,
+                reference=_reference("resolved", ref, revision, chapter=chapter),
+            )
+    pages = pages_of(records)
     place = resolve_page(ref, records, scope.page_id)
     where_en = "this book" if scope.chapter_ids is None else "the selected chapters"
     where_bn = "এই বইয়ে" if scope.chapter_ids is None else "নির্বাচিত অধ্যায়গুলোতে"
@@ -523,7 +553,9 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         place = Place("resolved", hits[0])
     page, chapter = pages[place.page_id]
     if not (ref.exercise or ref.question):  # a page: the usual search, on that page only
+        query = CHAPTER.sub("", question.translate(BN_DIGITS)) if ref.chapter is not None else None
         return Routed(records=_page_records(records, page.id),
+                      query=query,
                       reference=_reference("resolved", ref, revision, page, chapter))  # fmt: skip
     pid, span = _find_item(order, pages, order.index(page.id), ref)
     whole = False  # the subquestion could not be separated: its whole question is used
@@ -798,6 +830,9 @@ def verify_extras(answer, records) -> None:
     if ref is not None and ref.status == "resolved" and ref.page_id and records:
         if ref.page_id not in {e.page.id for e in records}:
             raise ValueError("reference names a page outside the scope")
+    if ref is not None and ref.status == "resolved" and ref.chapter_id and records:
+        if ref.chapter_id not in {e.chapter.id for e in records}:
+            raise ValueError("reference names a chapter outside the scope")
     if answer.verification is not None and answer.verification != indicators(answer):
         raise ValueError("verification indicators do not match the answer")
     from services.api.generative_teacher import verify_generated
