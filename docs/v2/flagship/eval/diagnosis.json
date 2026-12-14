@@ -1,0 +1,17 @@
+{
+ "books": 160,
+ "in_process_status": {
+  "unsupported": 109,
+  "grounded": 51
+ },
+ "agrees_with_api_probe": 160,
+ "cause_of_api_unsupported": {
+  "reranking_rejection": 102,
+  "scanned_or_ocr_gated": 7
+ },
+ "cause_all": {
+  "reranking_rejection": 102,
+  "answered": 51,
+  "scanned_or_ocr_gated": 7
+ }
+}
