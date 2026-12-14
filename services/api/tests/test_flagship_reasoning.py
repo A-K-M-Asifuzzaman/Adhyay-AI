@@ -403,3 +403,123 @@ def test_a_missing_part_never_picks_one_of_several_problems():
     assert a.reference.question == "2" and a.reference.subquestion == "ঘ"
     assert maths_problem("(a) 2x + 3 = 7 (b) 5x - 2 = 3x + 4", only=True) is None
     assert maths_problem("2. Solve 2x + 3 = 7", only=True) == "2x + 3 = 7"
+
+
+# --- 6. Page-image reading and the provisional transcription workflow ----------------------
+
+
+@pytest.mark.parametrize(
+    "text, expression, failing",
+    [
+        ("Solve: 2x + 3 = 7", "2x + 3 = 7", []),
+        ("২x + ৩ = ৭", "2x+3=7", []),  # Bangla digits
+        ("x² + 5x + 6", "x^2+5x+6", []),  # superscript power
+        ("2x + 3 = 7", "2x+3=1", ["numbers_in_text"]),  # a misread number
+        ("2x + 3 = 7", "2y+3=7", ["variables_in_text"]),
+        ("3 + 1 = x", "3/1=x", ["fractions_match"]),
+        ("x + 1 = 2", "(x+1=2", ["brackets_balanced"]),
+        ("x + 1 = 2", "x+*1=2", ["symbols_valid"]),
+        ("In the figure, find x if x + 3 = 7", "x+3=7", ["no_figure_needed"]),
+        ("প্রমাণ কর যে ত্রিভুজের কোণগুলো সমান", None, ["expression_present", "symbols_valid",
+                                                    "numbers_in_text", "no_figure_needed"]),
+    ],
+)  # fmt: skip
+def test_a_reading_is_checked_against_its_own_text(text, expression, failing):
+    from services.api.vision_exercise import checks
+
+    assert [c["name"] for c in checks(text, expression) if not c["passed"]] == failing
+
+
+def test_vision_is_off_unless_a_local_model_server_is_configured(monkeypatch):
+    from services.api import vision_exercise as v
+
+    monkeypatch.delenv("ADHYAY_EXERCISE_VISION_URL", raising=False)
+    assert v.endpoint() is None
+    monkeypatch.setenv("ADHYAY_EXERCISE_VISION_URL", "https://models.example.com")
+    assert v.endpoint() is None  # never a hosted endpoint
+    monkeypatch.setenv("ADHYAY_EXERCISE_VISION_URL", "http://127.0.0.1:11434")
+    assert v.endpoint() == "http://127.0.0.1:11434"
+
+
+def _seen(monkeypatch, status, expression, text):
+    from services.api import vision_exercise as v
+
+    reads = [
+        v.Read("m-small", 5.0, expression, True, text),
+        v.Read("m-large", 9.0, expression, True, text),
+    ]
+
+    async def fake(revision, index, question, sub):
+        return v.VisionResult(status, expression, text, ["m-small", "m-large"], 14, reads)
+
+    monkeypatch.setenv("ADHYAY_EXERCISE_VISION_URL", "http://127.0.0.1:11434")
+    monkeypatch.setattr(v, "read_page_item", fake)
+
+
+def _image_turn(monkeypatch, status, expression, text, question="page 19 question 3"):
+    from services.api.reference import with_vision
+
+    _seen(monkeypatch, status, expression, text)
+    records = book(text_source="ocr", kind="pdf_fallback")
+    routed, scope = ask(records, question)
+    assert routed.vision is not None
+    return asyncio.run(with_vision(routed, "en", "step_by_step")).answer, records, scope
+
+
+def test_agreeing_checked_image_reads_are_solved_but_stay_provisional(monkeypatch):
+    a, records, scope = _image_turn(monkeypatch, "agreed", "5x - 2 = 3x + 4", "5x − 2 = 3x + 4")
+    t = a.transcription
+    assert a.answer_status == "needs_clarification" and not a.citations
+    assert (t.status, t.read_method, t.page_id, t.printed_page) == (
+        "provisional", "page_image_local_model", "flb-p1", "19")  # fmt: skip
+    assert (
+        t.models == ["m-small", "m-large"] and t.read_ms == 14 and all(c.passed for c in t.checks)
+    )
+    assert a.math.final_answer == "x = 3" and a.math.check.passed
+    final = asyncio.run(_finish(a, records, scope))
+    verify_answer(final, records, scope)
+
+
+@pytest.mark.parametrize(
+    "status, expression, text, outcome",
+    [
+        ("candidate", "5x - 2 = 3x + 4", "5x − 2 = 3x + 4", "provisional"),  # reads differ
+        ("agreed", "5x - 2 = 3x + 9", "5x − 2 = 3x + 4", "provisional"),  # a number not in the text
+        ("agreed", "x + 3 = 7", "In the figure, x + 3 = 7", "failed"),  # needs its figure
+        ("none", None, "", "failed"),  # nothing readable: never made up
+    ],
+)
+def test_unchecked_image_reads_are_shown_for_confirmation_without_working(
+    monkeypatch, status, expression, text, outcome
+):
+    a, records, scope = _image_turn(monkeypatch, status, expression, text)
+    assert a.answer_status == "needs_clarification" and a.math is None and not a.citations
+    assert a.transcription.status == outcome and a.transcription.math_expression == (
+        expression if outcome == "provisional" else None
+    )
+    verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)
+
+
+@pytest.mark.parametrize(
+    "reply, method, answer",
+    [("yes", "page_image_local_model", "x = 3"), ("5x - 2 = 3x + 8", "learner_typed", "x = 5")],
+)
+def test_the_learner_confirms_or_corrects_a_provisional_reading(monkeypatch, reply, method, answer):
+    from services.api.reference import confirm
+
+    prior, records, scope = _image_turn(monkeypatch, "agreed", "5x - 2 = 3x + 4", "5x − 2 = 3x + 4")
+    a = confirm(reply, prior, "en", "step_by_step")
+    assert (a.transcription.status, a.transcription.read_method) == ("confirmed", method)
+    assert a.math.final_answer == answer and a.reference.page_id == "flb-p1"
+    verify_answer(asyncio.run(_finish(a, records, scope)), records, scope)
+    assert confirm("what is a set?", prior, "en", "explain") is None  # not a confirmation
+    assert confirm("yes", a, "en", "explain") is None  # already confirmed
+
+
+def test_a_transcription_that_disagrees_with_the_maths_fails_verification(monkeypatch):
+    a, records, scope = _image_turn(monkeypatch, "agreed", "5x - 2 = 3x + 4", "5x − 2 = 3x + 4")
+    bad = a.model_copy(
+        update={"transcription": a.transcription.model_copy(update={"math_expression": "x = 9"})}
+    )
+    with pytest.raises(ValueError):
+        verify_answer(asyncio.run(_finish(bad, records, scope)), records, scope)

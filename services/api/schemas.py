@@ -463,6 +463,27 @@ def _absent(value) -> bool:
     return value is None
 
 
+class TranscriptionCheck(Wire):
+    name: str
+    passed: bool
+
+
+class Transcription(Wire):
+    """How an exercise's problem was read (flagship B). `provisional` readings (unreliable page
+    text or the page image read by local models) are shown for the learner to confirm or
+    correct; a follow-up turn with the (edited) expression returns `confirmed`."""
+
+    status: Literal["provisional", "confirmed", "failed"]
+    problem_text: str = ""
+    math_expression: str | None = None
+    read_method: Literal["page_image_local_model", "text", "learner_typed"]
+    page_id: str = ""
+    printed_page: str = ""
+    checks: list[TranscriptionCheck] = []
+    models: list[str] = []
+    read_ms: int | None = Field(default=None, exclude_if=lambda v: v is None)
+
+
 class Answer(Wire):
     usage: Usage | None = None
     # Phase E-02: set when a live AI explanation was not attempted or not completed and the
@@ -482,6 +503,7 @@ class Answer(Wire):
     math: MathWork | None = Field(default=None, exclude_if=_absent)
     visualization: Visualization | None = Field(default=None, exclude_if=_absent)
     action: Action | None = Field(default=None, exclude_if=_absent)
+    transcription: Transcription | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def citation_references_exist(self):

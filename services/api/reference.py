@@ -282,6 +282,22 @@ TEXT = {
         "Page {page}, {item}, as read from the scan: {problem}. Check that this matches your book; the working is below. If it differs, type the problem.",
         "পৃষ্ঠা {page}, {item}, স্ক্যান থেকে যেভাবে পড়া গেছে: {problem}। তোমার বইয়ের সাথে মিলিয়ে নাও; সমাধান নিচে দেওয়া হলো। না মিললে সমস্যাটি লিখে পাঠাও।",
     ),
+    "confirmed": (
+        "Page {page}, {item}, confirmed: {problem}. The working is below.",
+        "পৃষ্ঠা {page}, {item}, নিশ্চিত করা হলো: {problem}। সমাধান নিচে দেওয়া হলো।",
+    ),
+    "image_figure": (
+        "Page {page}, {item} depends on its figure, so it cannot be solved from text alone. Type the values from the figure if you want the working.",
+        "পৃষ্ঠা {page}, {item} চিত্রের উপর নির্ভরশীল, তাই শুধু লেখা থেকে সমাধান করা যাবে না। চিত্রের মানগুলো লিখে পাঠালে সমাধান দেখানো যাবে।",
+    ),
+    "image_read": (
+        "Page {page}, {item}, read from the page image (provisional): {problem}. Check it against your book, then confirm it or send the corrected problem. The working for this reading is below.",
+        "পৃষ্ঠা {page}, {item}, পৃষ্ঠার ছবি থেকে পড়া (অস্থায়ী): {problem}। বইয়ের সাথে মিলিয়ে নিশ্চিত করো, না মিললে সঠিক সমস্যাটি লিখে পাঠাও। এই পাঠ অনুযায়ী সমাধান নিচে।",
+    ),
+    "image_candidate": (
+        "Page {page}, {item}: the page image may read {problem}, but the reading did not pass every check. Confirm it or send the corrected problem and the working will follow.",
+        "পৃষ্ঠা {page}, {item}: পৃষ্ঠার ছবিতে সম্ভবত লেখা {problem}, তবে পাঠটি সব যাচাই পার হয়নি। নিশ্চিত করো বা সঠিক সমস্যাটি লিখে পাঠাও, তারপর সমাধান দেখানো হবে।",
+    ),
     "solved": (
         "Answer: {answer}. Worked out by the maths engine, not quoted from your textbook.",
         "উত্তর: {answer}। এটি গণিত ইঞ্জিনে হিসাব করা, বই থেকে উদ্ধৃত নয়।",
@@ -294,6 +310,10 @@ TEXT = {
 SCAN_NOTE = (
     "The problem was read from a scan of the page and is not quoted as evidence; check it against your book.",
     "সমস্যাটি পৃষ্ঠার স্ক্যান থেকে পড়া, তাই প্রমাণ হিসেবে উদ্ধৃত নয়; তোমার বইয়ের সাথে মিলিয়ে নাও।",
+)
+IMAGE_NOTE = (
+    "Read from the page image by local models on this server; the page is linked, not quoted. Check it against your book.",
+    "এই সার্ভারের স্থানীয় মডেল পৃষ্ঠার ছবি থেকে পড়েছে; পৃষ্ঠাটি সংযুক্ত, উদ্ধৃত নয়। বইয়ের সাথে মিলিয়ে নাও।",
 )
 PART_NOTE = (
     "That part could not be found separately on the page, so the whole question was read.",
@@ -341,6 +361,8 @@ class Routed:
     query: str | None = None
     reference: object = None
     problem: str | None = None
+    # (revision, page, question, subquestion): read the item from the page image first.
+    vision: tuple | None = None
 
 
 def _reference(status, ref: Ref, revision, page=None, chapter=None, candidates=()):
@@ -507,10 +529,11 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         pid, span = _find_item(order, pages, order.index(page.id), with_ref(ref, subquestion=None))
         whole = pid is not None
     if pid is None:
+        reference = _reference("resolved", ref, revision, page, chapter)
         return Routed(answer=clarify(
             say("item_missing", language, item=item_name(ref, language), page=page.printed_page_label or ref.page or ""),
-            _reference("resolved", ref, revision, page, chapter),
-        ))  # fmt: skip
+            reference,
+        ), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
     page, chapter = pages[pid]
     reference = _reference("resolved", ref, revision, page, chapter)
     cited = [e for e in _page_records(records, pid)
@@ -522,10 +545,12 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
     if typed is None and scanned:
         # Read from unreliable OCR: never quoted as evidence. If the item still parses, the
         # working is offered provisionally and the learner is asked to confirm the problem.
+        # The page image is read first when local vision is configured (with_vision).
         read = maths_problem(segment, language, only=whole)
         if read is not None:
-            answer = solved(read, language, mode, (), reference)
-            return Routed(answer=answer.model_copy(update={
+            answer = transcribed(solved(read, language, mode, (), reference), "provisional", "text",
+                                 page, read, read, vision_checks(segment, read))  # fmt: skip
+            return Routed(vision=_vision(revision, page, ref, typed), answer=answer.model_copy(update={
                 "answer_status": "needs_clarification",
                 "text": say("confirm", language, item=item_name(ref, language),
                             page=page.printed_page_label or "", problem=read),
@@ -534,21 +559,125 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
                                 *([PART_NOTE[language == "bn"]] if whole else [])],
             }), reference=reference, problem=read)  # fmt: skip
     problem = typed or (None if scanned else maths_problem(segment, language))
+    method = "learner_typed" if typed else "text"
     if problem is not None and cited and not scanned:
-        return Routed(answer=solved(problem, language, mode, cited, reference), reference=reference,
-                      problem=problem)  # fmt: skip
+        answer = solved(problem, language, mode, cited, reference)
+        return Routed(answer=transcribed(answer, "confirmed", method, page, problem, problem),
+                      reference=reference, problem=problem)  # fmt: skip
     if problem is not None:  # typed by the learner; the page could not be quoted reliably
-        return Routed(answer=solved(problem, language, mode, (), reference), reference=reference,
-                      problem=problem)  # fmt: skip
+        answer = solved(problem, language, mode, (), reference)
+        return Routed(answer=transcribed(answer, "confirmed", method, page, problem, problem),
+                      reference=reference, problem=problem)  # fmt: skip
     if is_maths_book(revision) or not cited:
         return Routed(answer=clarify(
             say("type_it", language, item=item_name(ref, language), page=page.printed_page_label or ""),
             reference,
-        ))  # fmt: skip
+        ), reference=reference, vision=_vision(revision, page, ref, typed))  # fmt: skip
     # Not maths: search the book for the answer to the exercise's own question text.
     shown = {e.block.id for e in cited}
     return Routed(records=[e for e in records if e.block.id not in shown], query=segment,
                   reference=reference)  # fmt: skip
+
+
+def vision_checks(text, expression):
+    from services.api.vision_exercise import checks
+
+    return checks(text, expression)
+
+
+def transcribed(answer, status, method, page, text, expression, checks=(), models=(), ms=None):
+    """Attach the transcription payload: how the problem was read and how far it is trusted."""
+    from services.api.schemas import Transcription
+
+    return answer.model_copy(update={"transcription": Transcription(
+        status=status, problem_text=text or "", math_expression=expression, read_method=method,
+        page_id=page.id if page is not None else "", printed_page=(page.printed_page_label or "") if page is not None else "",
+        checks=list(checks), models=list(models), read_ms=ms,
+    )})  # fmt: skip
+
+
+def _vision(revision, page, ref: Ref, typed) -> tuple | None:
+    """Read the item from the page image: maths books, a numbered question, nothing typed."""
+    if typed or not ref.question or not is_maths_book(revision):
+        return None
+    return (revision, page, ref.question, ref.subquestion)
+
+
+async def with_vision(routed: Routed, language: str, mode: str) -> Routed:
+    """The page image read by local models, when configured. Always provisional: two reads
+    agreeing is not proof, so the working is shown only when the reads agree and every check
+    passes; otherwise the candidate is shown for the learner to confirm or correct, an item
+    that needs its figure is marked failed, and a missing expression is never made up."""
+    from services.api import vision_exercise
+
+    if routed.vision is None or vision_exercise.endpoint() is None:
+        return routed
+    revision, page, question, sub = routed.vision
+    result = await vision_exercise.read_page_item(revision, page.pdf_page_index, question, sub)
+    if not result.models:  # no PDF or renderer: the text-based answer stands
+        return routed
+    checks = [*vision_checks(result.problem_text, result.expression),
+              {"name": "reads_agree", "passed": result.status == "agreed"},
+              {"name": "labels_match", "passed": any(r.labels_match for r in result.reads)}]  # fmt: skip
+    item = item_name(Ref(question=question, subquestion=sub), language)
+    label = page.printed_page_label or ""
+    figure = not next(c["passed"] for c in checks if c["name"] == "no_figure_needed")
+    base = routed.answer
+    if result.expression is None or figure:
+        key = "image_figure" if figure else None
+        answer = base.model_copy(update={"math": None, "answer_status": "needs_clarification",
+                                          **({"text": say(key, language, item=item, page=label)} if key else {})})  # fmt: skip
+        answer = transcribed(answer, "failed", "page_image_local_model", page, result.problem_text,
+                             None, checks, result.models, result.ms)  # fmt: skip
+        return replace(routed, answer=answer)
+    if all(c["passed"] for c in checks):
+        answer = solved(result.expression, language, mode, (), routed.reference)
+        text = say("image_read", language, item=item, page=label, problem=result.expression)
+    else:
+        answer = base.model_copy(update={"math": None})
+        text = say("image_candidate", language, item=item, page=label, problem=result.expression)
+    answer = answer.model_copy(update={
+        "answer_status": "needs_clarification", "text": text,
+        "limitations": [IMAGE_NOTE[language == "bn"]],
+    })  # fmt: skip
+    answer = transcribed(answer, "provisional", "page_image_local_model", page, result.problem_text,
+                         result.expression, checks, result.models, result.ms)  # fmt: skip
+    return replace(routed, answer=answer, problem=result.expression)
+
+
+YES = re.compile(
+    r"^\s*(?:yes|yeah|correct|confirm(?:ed)?|ok(?:ay)?|right|হ্যাঁ|হ্যা|ঠিক(?:\s*আছে)?|সঠিক|মিলেছে)\W*$",
+    re.I,
+)
+
+
+def confirm(question: str, prior_answer, language: str, mode: str):
+    """The learner's follow-up to a provisional (or failed) transcription: "yes" confirms the
+    reading as read; an (edited) expression is solved as typed. None if the turn is neither."""
+    from services.api.exercise import maths_problem
+    from services.api.vision_exercise import normalised
+
+    t = getattr(prior_answer, "transcription", None)
+    if t is None or t.status == "confirmed" or prior_answer.reference is None:
+        return None
+    expr = t.math_expression if YES.match(question) else maths_problem(question, language)
+    if expr is None:
+        return None
+    same = t.math_expression is not None and normalised(expr) == normalised(t.math_expression)
+    answer = solved(expr, language, mode, (), prior_answer.reference)
+    ref = prior_answer.reference
+    item = item_name(
+        Ref(question=ref.question or None, subquestion=ref.subquestion or None), language
+    )
+    answer = answer.model_copy(
+        update={"text": say("confirmed", language, item=item, page=ref.printed_page, problem=expr)}
+    )
+    page = type("P", (), {"id": t.page_id, "printed_page_label": t.printed_page})
+    if same:
+        return transcribed(answer, "confirmed", t.read_method, page, t.problem_text, expr,
+                           [c.model_dump() for c in t.checks], t.models, t.read_ms)  # fmt: skip
+    return transcribed(answer, "confirmed", "learner_typed", page, expr, expr,
+                       [{"name": "parses", "passed": True}])  # fmt: skip
 
 
 def _candidates(page_ids, pages, language: str) -> list[dict]:
@@ -625,6 +754,14 @@ def verify_extras(answer, records) -> None:
             ok = False
         if not ok:
             raise ValueError("maths work does not match the maths engine")
+    t = answer.transcription
+    if t is not None and answer.math is not None and t.math_expression is not None:
+        from services.api.vision_exercise import normalised
+
+        if normalised(t.math_expression) != normalised(answer.math.problem):
+            raise ValueError("transcription does not match the maths shown")
+    if t is not None and t.status == "failed" and answer.math is not None:
+        raise ValueError("a failed transcription cannot carry maths")
     ref = answer.reference
     if ref is not None and ref.status == "resolved" and ref.page_id and records:
         if ref.page_id not in {e.page.id for e in records}:
