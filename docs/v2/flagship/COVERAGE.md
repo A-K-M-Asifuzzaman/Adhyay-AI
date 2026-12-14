@@ -1,0 +1,95 @@
+# Textbook coverage, by layer
+
+Workstream F, flagship sprint. Every number below is a count of unique books: a file shared by
+the Bangla and English versions counts once in totals, and once in each version's row in the
+tables. The layers are separate and are never combined into one percentage. No textbook text was
+read to produce these numbers. Scripts read text locally and write only ids, page labels, counts,
+hashes and timings.
+
+Reproduce:
+
+```
+python -m scripts.eval.flagship.diagnose        --out docs/v2/flagship/eval/diagnosis
+python -m scripts.eval.flagship.book_probe generate ... ; ... ask --api http://127.0.0.1:8305
+python -m scripts.eval.flagship.exercise_probe  --out docs/v2/flagship/eval/exercise-probe.json
+python -m scripts.eval.flagship.coverage --exercise docs/v2/flagship/eval/exercise-coverage.tsv \
+       --out docs/v2/flagship/eval/coverage
+```
+
+## Layers
+
+| Layer | Definition | Books |
+|---|---|---|
+| catalogued | listed in the NCTB 2026 catalogue (reconciliation.csv) | 162 |
+| imported | has an approved source revision in `adhyay_flagship` | 160 |
+| readable | at least one quotable block | 155 |
+| indexed | Qdrant points for the book equal its quotable blocks | 155 |
+| retrieval-verified | at least 2 generated probes, and the gold page cited at rank ≤ 5 in at least max(2, half) of them | 131 |
+| answer-verified | as above, and the answer is grounded/partial with every citation verified | 131 |
+| exercise located (maths) | the exercise router locates at least one asked exercise item, after the learner picks the page when asked | 10 / 10 |
+| exercise solved, cited (maths) | the maths engine solves an item read from the book's page and quotes it | **0 / 10** |
+| exercise solved, provisional (maths) | the item is read from a scanned page and the working is offered for the learner to confirm | 10 / 10 |
+| practice candidates generated | the local-cloze-v1 generator produced mcq/fill-blank candidates (E-COVERAGE-chapters.csv) and none is learner-available | 157 |
+| practice available to learners | stored questions that are shared and learner-ready, from a revision whose practice is shown, with default settings | **0** (only the synthetic demo book: 6 questions) |
+
+Tables by class × version and by class × version × subject family:
+[eval/coverage.md](eval/coverage.md); per book: [eval/coverage.csv](eval/coverage.csv).
+
+## Generated per-book probes (structural gold)
+
+- **Sampling:** for each book, up to 3 well-formed paragraph blocks of 200–900 characters, in the book's own script. Selection is round-robin across chapters, content chapters first, in hash order.
+- **Question writing:** the local qwen3.5:2b (Ollama, thinking off, temperature 0, seed 7) writes one question per block.
+- **Where the questions live:** the questions are kept outside the repository. Only their SHA-256 is recorded: `1aeb710f…91ba`. The block's page is the gold.
+- **How they were asked:** through the real API, `adhyay_flagship` on :8305, with the whole book in scope.
+
+Results on 438 questions over 147 books:
+
+| Measure | Count |
+|---|---|
+| Answer status | grounded 379, partial 5, unsupported 48, not_found 4, needs_clarification 2 |
+| Gold page cited at rank 1 | 359/438 |
+| Gold page cited at rank ≤ 3 | 361/438 |
+| Gold page cited at rank ≤ 5 | 361/438 |
+| Gold block cited | 352/438 |
+| Answered, with every citation verified and in the book | 384/384 |
+| Latency p50 / p95 | 922 / 2289 ms |
+
+Indexed but not retrieval-verified: 24 books.
+
+**8 books had no probe at all,** because no block in the book's script passed the sampler:
+- English For Today 6, 7, 8 and 9-10
+- English Grammar & Composition 6, 7 and 8
+- Class 6 Maths (English version), which has only 11 quotable blocks
+
+The first seven are English-language books whose shared revision is stored with `medium = bangla`. That is incorrect metadata, and it also makes the tutor reject English answers for them: the question language does not match the revision medium.
+
+The remaining 16 books were probed, but the gold page was cited in only 0–1 of their 3 probes.
+
+## Exercise flow (maths)
+
+[exercise-probe.json](eval/exercise-probe.json) runs the tutor's own deterministic router, `reference.route`, which is the path `answer_turn` takes before any search. For every exercise header on a page, it takes up to 3 question numbers, and asks "exercise N question Q" and, where present, its first subquestion. The asks are in the book's language, with the whole book in scope, and no models are loaded.
+
+1,077 asks over 10 maths books:
+
+| | Question-level asks | Subquestion-level asks |
+|---|---|---|
+| First outcome | 450 ambiguous (the exercise number heads more than one page) | 180 ambiguous |
+| After the learner picks the page | type_it 603, provisional 185, item_missing 6 | type_it 245, provisional 37, item_missing 1 |
+| Cited solve | 0 | 0 |
+
+- **type_it:** the item was located, but the engine cannot read the problem, so the learner is asked to type it.
+- **provisional:** the problem was read from a scanned (OCR) page and is offered for the learner to confirm.
+
+What this means:
+- "Subquestions parsed" (462 of 2,471 in exercise-coverage.tsv) measures parsing only. It is not end-to-end solving.
+- No exercise in any official maths book is solved and cited directly from the page.
+- Typed problems still go through the maths engine.
+
+## Root cause of the 109 generic-probe `unsupported` books
+
+ROOT_CAUSE_TABLE
+
+## Notes
+
+- `adhyay_flagship` was at alembic 0021 while the probes ran. `/ready` reported "migrations pending" for 0022, and the tutor answered regardless. The coordinator applied 0022 afterwards; F did not migrate.
+- Practice: generated NCTB practice is off by default (`ADHYAY_GENERATED_PRACTICE`, e7fbedb) pending NCTB permission. "Candidates generated" are not learner-available.
