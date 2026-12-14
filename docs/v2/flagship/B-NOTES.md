@@ -92,7 +92,8 @@ Done and tested (`services/api/tests/test_flagship_reasoning.py`):
   passed, the five content checks failed), image read 19.5-28.5 s per turn. Nothing was made
   up: no maths, `calculation: unavailable`, the learner is asked to type the problem. The
   confirm step was therefore not reached from an image reading; it is covered by tests and by
-  a learner-typed correction run (below, when the lock frees).
+  a learner-typed correction run, which could not run live: the heavy lock was held by the
+  generative benchmark for over 60 min (heavy.sh exit 99).
 
 ## Tools
 
