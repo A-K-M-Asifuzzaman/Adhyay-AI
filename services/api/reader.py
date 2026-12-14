@@ -23,6 +23,7 @@ from services.api.rights import (
     presented,
     student_visible,
 )
+from services.api.reference import grade_of
 from services.api.sources import (
     BlockRow,
     ChapterRow,
@@ -86,7 +87,7 @@ def validate_scope(db: Session, scope: Scope) -> tuple[RevisionRow, Scope]:
     if (
         scope.edition_id != r.edition_id
         or scope.medium != r.medium
-        or f"grade-{scope.grade}" != r.grade_id
+        or grade_of(scope.grade) != r.grade_id
     ):
         missing()
     chapters = scope.chapter_ids
@@ -281,7 +282,7 @@ def visible_revisions(db: Session, grade: int, medium: str, edition_id: str) -> 
         candidates()
         .options(defer(RevisionRow.pdf_bytes))
         .where(
-            RevisionRow.grade_id == f"grade-{grade}",
+            RevisionRow.grade_id == grade_of(grade),
             RevisionRow.medium == medium,
             RevisionRow.edition_id == edition_id,
         )
