@@ -36,7 +36,8 @@ async def solve_math(request: Request, user: User, body: MathSolveRequest):
         raise ApiError(422, ErrorCode.validation_error, f"Cannot solve this: {exc}.") from None
     except TimeoutError:
         raise ApiError(504, ErrorCode.timeout, "That problem took too long to solve.") from None
-    return envelope(request, asdict(result))
+    keep = ("kind", "problem", "steps", "answer")
+    return envelope(request, {k: v for k, v in asdict(result).items() if k in keep})
 
 
 def _tesseract_lines(binary: str, path: str, languages: str):

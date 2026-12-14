@@ -1,0 +1,75 @@
+# Workstream B (reasoning backend): notes
+
+Branch `flagship/b-reasoning`, worktree `Adhyay-AI-fl-b-reasoning`. Contract: `flagship-coord/CONTRACT.md`.
+
+## Status
+
+Done and tested (`services/api/tests/test_flagship_reasoning.py`):
+
+- **Book-wide scope (4.1).** `Scope.chapter_ids` is optional and omitted from the wire when absent, so
+  existing session fingerprints are unchanged. `reader.validate_scope` keeps the revision, edition, grade,
+  medium and learner-copy checks; `evidence()` loads the whole book (the largest book has fewer than 2,000
+  blocks, under `MAX_SCOPE_BLOCKS`); `grounding.in_scope` accepts any chapter of the revision. Practice keeps
+  named chapters through `ChapterScope` (`AssessmentCreate.scope`), so E's code is untouched.
+- **References** (`services/api/reference.py`). `parse` reads class, version, subject, printed page,
+  exercise, question and subquestion in Bangla, English and mixed text. `resolve_page` matches
+  `printed_page_label` (never the PDF index); the chapter comes from the page. Not exactly one page means
+  `answer_status: needs_clarification` with `reference.status` `not_found`/`ambiguous`/`none` and
+  candidates. A question naming another class, version or subject than the session's book is a
+  clarification whose candidates are the learner's own matching library books. Class 10 matches the
+  class 9-10 books (stored as grade-9).
+- **Exercise location** (`services/api/exercise.py`). Header, numbered question and subquestion spans;
+  an exercise that runs over to the next one or two pages is followed. `maths_problem` extracts the
+  solvable expression (or a word formula). Developed only on synthetic fixtures.
+- **Maths pathway.** Typed problems and extracted exercise items go to `math_solver`, not the tutor. New:
+  two simultaneous linear equations, linear inequalities, factorise/expand, unit-aware rectangle/square/
+  triangle/circle measures, Pythagoras, speed-distance-time (one unit, no conversion). `explain()` builds
+  the 4.2 `math` object with an independent `check` (substitution, re-evaluation or equivalence) and a
+  limitation saying the check confirms the final answer, not every step. An exercise from an unreliable OCR
+  block, or a maths item that does not parse, asks the learner to type it (reference points at the page).
+- **Verification indicators** on every answer (`reference.indicators`), including the eight existing
+  modes and the live path. `verify_answer` re-derives `math`, the indicators and a resolved reference's page
+  on every replay (`reference.verify_extras`); tampering fails verification.
+- **Intents.** `practice` returns `action: {"intent": "practice", "chapter_id": ...}`; `prerequisite`
+  answers in `explain_simply` with an action pointer (the legacy guided_lesson/remediate modes are not
+  offered); `visualize` sets an action and fills `visualization` when `services/api/visualization.py`
+  (workstream D) is importable; otherwise the slot stays empty.
+
+- **Scan-read exercises.** NCTB maths pages are OCR (4,617 of 5,291 maths-book blocks are `pdf_fallback`),
+  which is never quoted as evidence. When an exercise item located in such a block still parses, the answer
+  is `needs_clarification` with the provisional `math` working, the resolved `reference` (page to open) and
+  a note that the problem was read from the scan; `verification.source` is `insufficient`. A missing
+  subpart falls back to its whole question only if exactly one problem parses there.
+
+## Measured (structural only)
+
+- Coverage (`scripts/ops/exercise_coverage.py --maths-only`, 10 maths books): 2,562 pages, 365 with an
+  exercise header, 2,469 numbered questions and 2,471 lettered/roman subquestion markers inside exercise
+  sections; the engine parses a problem in 462 of 2,471 subquestion segments. Not a correctness measure.
+- Live :8304 (5 books: class 6/8 Bangla maths, class 7/9 English maths, class 8 English science; plus class
+  9 Bangla and class 7 Bangla maths): every reference case resolved or clarified in 13-1,436 ms; printed
+  page 19 resolved to PDF index 23 in the class 8 Bangla and class 9 English/Bangla books; duplicate printed
+  labels gave `ambiguous` with 2 candidates; another version gave the learner's matching book as candidate.
+  Class 9 English Mathematics p.19 q1(a): correct book/page/question, but no lettered part and no parseable
+  problem on that OCR page, so the learner is asked to type it. Book-wide topic turns: 26.2 s (English,
+  `unsupported`, OCR), 0.9 s (Bangla, grounded, 1 citation).
+
+## Answer shape decisions (for A)
+
+- A typed maths problem has `answer_status: not_found` (no textbook source) with `math`, and
+  `verification.source: unavailable`. An exercise solved from the page is `grounded`: its excerpt is the
+  cited claim and `math` carries the working.
+- `action` is the intent pointer; `needs_clarification` answers never cite (the page is in `reference`).
+- `ConversationSummary.chapter_ids` is `[]` for a book-wide conversation.
+- No answer cache was added.
+
+## Tools
+
+- `scripts/ops/exercise_coverage.py`: aggregate per-book counts only (run through `heavy.sh`).
+- `scripts/ops/flagship_b_live.py`: live structural check against :8304.
+- Tests use a private disposable DB `adhyay_flb_test` (created empty for this workstream).
+
+## Resume
+
+Run `services/api/tests/test_flagship_reasoning.py` plus `test_r02_modes`, `test_r03_conversations`,
+`test_grounding`, `test_slice`, `test_study_tools`, `test_contract`, `test_practice`.

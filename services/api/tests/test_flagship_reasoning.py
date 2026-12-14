@@ -1,0 +1,405 @@
+"""Flagship workstream B: question references, exercise location, the maths pathway and the
+verification indicators. Every page text here is self-authored synthetic fixture text that
+imitates the NCTB layout; no textbook text is used."""
+
+import asyncio
+
+import pytest
+import sympy as sp
+
+from services.api import rights
+from services.api.exercise import locate, maths_problem
+from services.api.grounding import Evidence, verify_answer
+from services.api.math_solver import MathInputError, explain, solve
+from services.api.reader import scope_for
+from services.api.reference import indicators, intent, parse, route
+from services.api.seed_demo import PDF
+from services.api.sources import SELF_AUTHORED, BlockRow, ChapterRow, PageRow, RevisionRow, digest
+
+# --- 1. Reference parsing ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("অনুশীলনী ১(ক) সমাধান কর", dict(question="1", subquestion="ক")),
+        ("page 19 exercise 1(a)", dict(page="19", question="1", subquestion="a")),
+        ("p.19 q5(b)", dict(page="19", question="5", subquestion="b")),
+        ("pg 7", dict(page="7")),
+        ("5 (ii) on page 42", dict(page="42", question="5", subquestion="ii")),
+        ("প্রশ্ন ৫", dict(question="5")),
+        ("Q3", dict(question="3")),
+        ("২(ii)", dict(question="2", subquestion="ii")),
+        ("১.ক", dict(question="1", subquestion="ক")),
+        ("exercise 1.2", dict(exercise="1.2")),
+        ("অনুশীলনী ৩.২", dict(exercise="3.2")),
+        ("Ex. 3.1 Q 2", dict(exercise="3.1", question="2")),
+        ("exercise 2.3 question 4 (c)", dict(exercise="2.3", question="4", subquestion="c")),
+        ("পৃষ্ঠা ১৯ এর অনুশীলনী ১.২ এর ৩ নং প্রশ্ন", dict(page="19", exercise="1.2", question="3")),
+        ("১৯ নং পৃষ্ঠার ২ নং প্রশ্নের (খ)", dict(page="19", question="2", subquestion="খ")),
+        ("10 no page 2 no math", dict(page="10", question="2")),
+        ("page no. 120 sum 3", dict(page="120", question="3")),
+        ("problem 4 on p. 33", dict(page="33", question="4")),
+        ("১৯ পৃষ্ঠা", dict(page="19")),
+        ("ক্লাস ৮ পৃষ্ঠা ১৯", dict(grade=8, page="19")),
+        ("class 10 p.5", dict(grade=10, page="5")),
+        ("Class 8 math page 19 exercise 1(a)",
+         dict(grade=8, subject="math", page="19", question="1", subquestion="a")),
+        ("অষ্টম শ্রেণির গণিত বইয়ের ১৯ পৃষ্ঠার ১(ক)",
+         dict(grade=8, subject="math", page="19", question="1", subquestion="ক")),
+        ("৮ম শ্রেণি বাংলা ভার্সন গণিত পৃষ্ঠা ১৯",
+         dict(grade=8, medium="bangla", subject="math", page="19")),
+        ("class 9 english version physics page 30 question 2",
+         dict(grade=9, medium="english", subject="physics", page="30", question="2")),
+        ("grade seven science p12", dict(grade=7, subject="science", page="12")),
+        ("ক্লাস ৭ বিজ্ঞান ২০ পেজ", dict(grade=7, subject="science", page="20")),
+        ("higher math class 9 page 5", dict(grade=9, subject="higher_math", page="5")),
+        ("solve 2x+3=7", {}),
+        ("What is photosynthesis?", {}),
+        ("What happened in 1971?", {}),
+    ],
+)  # fmt: skip
+def test_references_are_parsed_in_bangla_english_and_mixed_text(question, expected):
+    ref = parse(question)
+    got = {k: v for k, v in vars(ref).items() if v is not None and k != "rest"}
+    assert got == expected
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("give me similar questions", "practice"),
+        ("আরও প্রশ্ন দাও", "practice"),
+        ("এরকম কিছু অংক দাও", "practice"),
+        ("explain page 19 with an animation", "visualize"),
+        ("অ্যানিমেশন দিয়ে বোঝাও", "visualize"),
+        ("show it on a number line", "visualize"),
+        ("teach me the prerequisite first", "prerequisite"),
+        ("আগে কী জানতে হবে?", "prerequisite"),
+        ("What is photosynthesis?", None),
+        ("solve 2x+3=7", None),
+    ],
+)
+def test_intents_are_deterministic(question, expected):
+    assert intent(question) == expected
+
+
+# --- 2. Exercise location on synthetic pages -----------------------------------------------
+
+BN_PAGE = (
+    "অনুশীলনী ২.১\n১। সরল কর:\n(ক) ৩/৪ + ১/২   (খ) ২/৩ − ১/৬\n২। সমাধান কর:\n(ক) ২x + ৩ = ৭\n"
+    "(খ) ৫x − ২ = ৩x + ৪\nঅনুশীলনী ২.২\n১। উৎপাদকে বিশ্লেষণ কর: x² + ৫x + ৬"
+)
+EN_PAGE = (
+    "Exercise 3.1\n1. Simplify: (a) 3/4 + 1/2 (b) 2/3 - 1/6\n2. Solve the equations.\n"
+    "(a) 2x + 3 = 7 (b) 5x - 2 = 3x + 4\n(i) x + y = 10, x - y = 2\n"
+    "3. Find the area of a rectangle whose length is 8 cm and width is 5 cm."
+)
+
+
+@pytest.mark.parametrize(
+    "text, where, problem",
+    [
+        (BN_PAGE, ("2.1", "1", "ক"), "3/4 + 1/2"),
+        (BN_PAGE, ("2.1", "2", "খ"), "5x − 2 = 3x + 4"),
+        (BN_PAGE, (None, "2", "ক"), "2x + 3 = 7"),
+        (BN_PAGE, ("2.2", "1", None), "factorise x² + 5x + 6"),
+        (EN_PAGE, (None, "1", "b"), "2/3 - 1/6"),
+        (EN_PAGE, (None, "2", "a"), "2x + 3 = 7"),
+        (EN_PAGE, (None, "2", "i"), "x + y = 10, x - y = 2"),
+        (EN_PAGE, (None, "3", None),
+         "Find the area of a rectangle whose length is 8 cm and width is 5 cm."),
+    ],
+)  # fmt: skip
+def test_exercise_items_are_located_and_their_problem_extracted(text, where, problem):
+    start, end = locate(text, *where)
+    assert maths_problem(text[start:end]) == problem
+
+
+@pytest.mark.parametrize(
+    "where", [("2.3", None, None), (None, "9", None), ("2.1", "1", "ঘ"), (None, None, None)]
+)
+def test_missing_items_are_not_guessed(where):
+    assert locate(BN_PAGE, *where) is None
+
+
+# --- 3. Maths pathway: hand-derived answers, independently checked -------------------------
+
+
+@pytest.mark.parametrize(
+    "problem, language, answer, method",
+    [
+        ("2x + 3 = 7", "en", "x = 2", "substitution"),
+        ("3x - 7 = 2x + 5", "en", "x = 12", "substitution"),
+        ("x^2 - 5x + 6 = 0", "en", "x = 2, x = 3", "substitution"),
+        ("x^2 + 1 = 0", "en", "no real solution", "re-evaluation"),
+        ("1/2 + 1/3", "en", "5/6", "re-evaluation"),
+        ("৩/৪ ÷ ১/২", "bn", "৩/২", "re-evaluation"),
+        ("2x + y = 7, x - y = 2", "en", "x = 3, y = 1", "substitution"),
+        ("x + y = 10 এবং x - y = 2", "bn", "x = ৬, y = ৪", "substitution"),
+        ("2x + 3 < 7", "en", "x < 2", "substitution"),
+        ("3 - 2x >= 1", "en", "x ≤ 1", "substitution"),
+        ("factorise x^2 + 5x + 6", "en", "(x + 2)×(x + 3)", "equivalence"),
+        ("expand (x + 2)(x + 3)", "en", "x^2 + 5x + 6", "equivalence"),
+        ("area of a rectangle with length 5 cm and width 3 cm", "en", "15 cm²", "re-evaluation"),
+        ("আয়তক্ষেত্রের দৈর্ঘ্য ৮ মিটার ও প্রস্থ ৫ মিটার হলে ক্ষেত্রফল কত?", "bn", "৪০ m²",
+         "re-evaluation"),
+        ("triangle base 6 cm height 4 cm area", "en", "12 cm²", "re-evaluation"),
+        ("square side 4 m perimeter", "en", "16 m", "re-evaluation"),
+        ("circle radius 7 cm area", "en", "49π cm² ≈ 153.94 cm²", "re-evaluation"),
+        ("hypotenuse of a right triangle with sides 3 cm and 4 cm", "en", "5 cm", "re-evaluation"),
+        ("hypotenuse 13 cm and one side 5 cm, find the other side", "en", "12 cm",
+         "re-evaluation"),
+        ("distance 120 km time 2 h speed?", "en", "60 km/h", "re-evaluation"),
+        ("বেগ ৪০ কিমি/ঘণ্টা, সময় ৩ ঘণ্টা হলে দূরত্ব কত?", "bn", "১২০ km", "re-evaluation"),
+    ],
+)  # fmt: skip
+def test_maths_work_is_exact_and_independently_checked(problem, language, answer, method):
+    work = explain(problem, language)
+    assert work["final_answer"] == answer
+    assert work["check"]["method"] == method and work["check"]["passed"] is True
+    assert work["concept"] and work["formula"] and work["steps"] and work["given"]
+
+
+def test_sympy_agrees_with_the_hand_derived_answers():
+    x, y = sp.symbols("x y")
+    assert sp.solve(sp.Eq(2 * x + 3, 7), x) == [2]
+    assert sp.solve([2 * x + y - 7, x - y - 2], [x, y]) == {x: 3, y: 1}
+    assert sp.solve(sp.Lt(2 * x + 3, 7), x) == (x < 2) & (-sp.oo < x)
+    assert sp.factor(x**2 + 5 * x + 6) == (x + 2) * (x + 3)
+    assert sp.sqrt(13**2 - 5**2) == 12 and sp.Rational(1, 2) + sp.Rational(1, 3) == sp.Rational(
+        5, 6
+    )
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    ["x + y = 3, x + y = 3, x = 1", "2x + 3 < 7 < 9", "x^2 < 4", "rectangle area length 5 cm width 3 m",
+     "speed 40 km/h", '__import__("os") < 1', "factorise 6"],
+)  # fmt: skip
+def test_unsupported_maths_is_refused(hostile):
+    with pytest.raises(MathInputError):
+        solve(hostile)
+
+
+# --- 4. Routing over synthetic pages -------------------------------------------------------
+
+P18 = "অধ্যায় ২\nঅনুশীলনী ২.১\n১। সরল কর:\n(ক) ৩/৪ + ১/২   (খ) ২/৩ − ১/৬\n"
+P19 = (
+    "২। সমাধান কর:\n(ক) ২x + ৩ = ৭\n(খ) ৫x − ২ = ৩x + ৪\n"
+    "৩। নিচের চিত্রটি দেখে ত্রিভুজের প্রকার লেখ।\nঅনুশীলনী ২.২\n১। উৎপাদকে বিশ্লেষণ কর: x² + ৫x + ৬\n"
+)
+
+
+def book(
+    labels=("18", "19"), texts=(P18, P19), subject="গণিত", text_source="authored", kind="paragraph"
+):
+    data = PDF.read_bytes()
+    r = RevisionRow(
+        id="flb-r1", book_id="flb-book", edition_id="flb-ed", grade_id="grade-8",
+        medium="bangla", subject_id="flb-s", subject_title=subject, title=subject,
+        source_sha256=digest(data), pdf_page_count=2, pdf_bytes=data, approved=True,
+        text_source=text_source, **SELF_AUTHORED,
+    )  # fmt: skip
+    r.attached_grants = rights.self_authored(None, r.book_id, r.source_sha256)
+    c = ChapterRow(id="flb-ch2", revision_id=r.id, title="Synthetic chapter", ordinal=1)
+    out = []
+    for i, (label, text) in enumerate(zip(labels, texts)):
+        p = PageRow(id=f"flb-p{i}", chapter_id=c.id, revision_id=r.id, pdf_page_index=i,
+                    printed_page_label=label, original_text=text, text_sha256=digest(text))  # fmt: skip
+        start = 0
+        for j, line in enumerate(text.split("\n")):
+            if line:
+                b = BlockRow(id=f"flb-b{i}-{j}", page_id=p.id, span_start=start,
+                             span_end=start + len(line), citation_id=f"flb-c{i}-{j}", kind=kind)  # fmt: skip
+                out.append(Evidence(r, c, p, b))
+            start += len(line) + 1
+    return out
+
+
+def ask(records, question, mode="step_by_step", page_id=None):
+    scope = scope_for(records[0].revision, None).model_copy(update={"page_id": page_id})
+    routed = route(question, "bn", records, scope, mode)
+    return routed, scope
+
+
+def test_a_book_wide_exercise_question_is_resolved_by_printed_page_and_solved():
+    records = book()
+    routed, scope = ask(records, "পৃষ্ঠা ১৯ এর ২(ক) সমাধান কর")
+    a = routed.answer
+    assert a.answer_status == "grounded" and a.reference.status == "resolved"
+    assert (a.reference.page_id, a.reference.printed_page, a.reference.pdf_page_index) == (
+        "flb-p1",
+        "19",
+        1,
+    )  # printed 19 is PDF index 1, never assumed equal
+    assert a.reference.chapter_id == "flb-ch2" and a.math.final_answer == "x = ২"
+    assert a.math.check.passed and [c.printed_page_label for c in a.citations] == ["19"]
+    assert a.study.mode == "step_by_step" and a.study.items[-1].kind == "math_answer"
+    final = asyncio.run(_finish(a, records, scope))
+    assert final.verification.model_dump() == {"source": "verified", "calculation": "verified"}
+    verify_answer(final, records, scope)  # a replay re-derives everything
+
+
+async def _finish(answer, records, scope):
+    from services.api.tutor import finish
+
+    return finish(answer, "", "bn", records, (), scope, None, None, "step_by_step")
+
+
+def test_the_scoped_page_answers_an_exercise_question_without_a_page_number():
+    routed, _ = ask(book(), "অনুশীলনী ২(খ) সমাধান কর", page_id="flb-p1")
+    assert routed.answer.math.final_answer == "x = ৩"
+
+
+def test_an_exercise_is_found_across_the_book_and_runs_over_to_the_next_page():
+    routed, _ = ask(book(), "অনুশীলনী ২.১ এর ২(ক)")
+    assert routed.answer.reference.page_id == "flb-p1"  # header on 18, question on 19
+
+
+def test_a_page_label_on_two_pages_asks_which_one():
+    routed, _ = ask(book(labels=("19", "19")), "page 19 2(a)")
+    a = routed.answer
+    assert a.answer_status == "needs_clarification" and a.reference.status == "ambiguous"
+    assert [c.page_id for c in a.reference.candidates] == ["flb-p0", "flb-p1"]
+    assert indicators(a).calculation == "unavailable"
+
+
+@pytest.mark.parametrize(
+    "question, status",
+    [
+        ("page 99 1(a)", "not_found"),  # no such printed page
+        ("প্রশ্ন ২(ক)", "none"),  # book-wide, no page: ask for it
+        ("class 9 page 19 2(a)", "not_found"),  # another class's book
+        ("page 19 7(a)", "resolved"),  # page found, item not on it
+        ("page 19 question 3(ক)", "resolved"),  # no such part; the whole question has no maths
+        ("page 19 question 3", "resolved"),  # found, but no expression in a maths book: type it
+    ],
+)
+def test_unresolvable_references_ask_instead_of_guessing(question, status):
+    a = ask(book(), question)[0].answer
+    assert a.answer_status == "needs_clarification" and a.reference.status == status
+    assert not a.citations and a.math is None
+
+
+def test_unreliable_ocr_is_never_quoted_and_the_read_problem_must_be_confirmed():
+    records = book(text_source="ocr", kind="pdf_fallback")
+    a = ask(records, "page 19 2(ক)")[0].answer
+    assert a.answer_status == "needs_clarification" and not a.citations and not a.claims
+    assert a.math.final_answer == "x = ২" and a.reference.page_id == "flb-p1"
+    assert indicators(a).model_dump() == {"source": "insufficient", "calculation": "verified"}
+    verify_answer(a, records, scope_for(records[0].revision, None))
+    unread = ask(records, "page 19 question 3")[0].answer  # nothing parses: type it
+    assert unread.answer_status == "needs_clarification" and unread.math is None
+
+
+def test_a_typed_problem_goes_to_the_maths_engine_not_the_tutor():
+    a = ask(book(), "সমাধান কর: 2x + 3 = 11", mode="explain")[0].answer
+    assert a.answer_status == "not_found" and not a.citations and a.math.final_answer == "x = ৪"
+    assert indicators(a).model_dump() == {"source": "unavailable", "calculation": "verified"}
+
+
+def test_a_page_reference_narrows_the_search_to_that_page():
+    routed, _ = ask(book(), "explain page 18", mode="explain")
+    assert routed.answer is None and {e.page.id for e in routed.records} == {"flb-p0"}
+
+
+def test_a_non_maths_exercise_searches_the_book_for_its_answer():
+    routed, _ = ask(book(subject="বিজ্ঞান"), "page 19 question 3", mode="explain")
+    assert routed.answer is None and routed.query and routed.reference.status == "resolved"
+
+
+def test_tampered_maths_or_indicators_fail_verification():
+    records = book()
+    a = ask(records, "page 19 2(ক)", mode="explain")[0].answer
+    scope = scope_for(records[0].revision, None)
+    bad = a.model_copy(update={"math": a.math.model_copy(update={"final_answer": "x = 5"})})
+    with pytest.raises(ValueError):
+        verify_answer(bad, records, scope)
+    wrong = a.model_copy(update={"verification": indicators(a).model_copy(
+        update={"calculation": "failed"})})  # fmt: skip
+    with pytest.raises(ValueError):
+        verify_answer(wrong, records, scope)
+
+
+# --- 5. Book-wide scope through the API (flagship 4.1) -------------------------------------
+
+from services.api.tests.test_slice import (  # noqa: E402,F401  (fixtures)
+    SCOPE,
+    client,
+    connection,
+    create_turn,
+    engine,
+    events,
+    headers,
+)
+
+BOOK_WIDE = {k: v for k, v in SCOPE.items() if k != "chapter_ids"}
+
+
+def test_a_session_without_chapters_covers_the_whole_book(client):  # noqa: F811
+    r = client.post("/v1/tutor/sessions", json={"scope": BOOK_WIDE, "mode": "explain"},
+                    headers=headers(key="flb-session-0001"))  # fmt: skip
+    assert r.status_code == 201, r.text
+    assert "chapter_ids" not in r.json()["data"]["scope"]
+    turn = create_turn(client, r.json()["data"]["id"], key="flb-turn-0001")
+    assert turn.status_code == 202, turn.text
+    final = events(client, turn.json()["data"]["events_path"])[-1]["data"]
+    assert final["answer_status"] == "grounded" and final["citations"]
+    assert final["verification"] == {"source": "verified", "calculation": "not_applicable"}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"book_id": "other"}, {"grade": 7}, {"edition_id": "wrong"}, {"page_id": "invented"},
+     {"revision_id": "stale"}],
+)  # fmt: skip
+def test_a_book_wide_scope_keeps_every_scope_check(client, change):  # noqa: F811
+    r = client.post("/v1/tutor/sessions", json={"scope": BOOK_WIDE | change, "mode": "explain"},
+                    headers=headers(key="flb-session-0002"))  # fmt: skip
+    assert r.status_code == 404, r.text
+
+
+def test_practice_still_names_its_chapters(client):  # noqa: F811
+    r = client.post("/v1/assessments", json={"scope": BOOK_WIDE},
+                    headers=headers(key="flb-assess-0001"))  # fmt: skip
+    assert r.status_code == 422
+
+
+def test_intents_point_elsewhere_without_searching(client):  # noqa: F811
+    r = client.post("/v1/tutor/sessions", json={"scope": SCOPE, "mode": "explain"},
+                    headers=headers(key="flb-session-0003"))  # fmt: skip
+    sid = r.json()["data"]["id"]
+    turn = create_turn(client, sid, question="give me similar questions", key="flb-turn-0003")
+    final = events(client, turn.json()["data"]["events_path"])[-1]["data"]
+    assert final["action"] == {
+        "intent": "practice",
+        "chapter_id": SCOPE["chapter_ids"][0],
+        "mode": "",
+    }
+    assert final["citations"] == [] and final["verification"]["source"] == "insufficient"
+    maths = create_turn(client, sid, question="solve 2x + 3 = 11", key="flb-turn-0004")
+    final = events(client, maths.json()["data"]["events_path"])[-1]["data"]
+    assert final["math"]["final_answer"] == "x = 4" and final["math"]["check"]["passed"]
+    assert final["verification"] == {"source": "unavailable", "calculation": "verified"}
+
+
+@pytest.mark.parametrize(
+    "question, search",
+    [
+        ("explain photosynthesis with an animation", "explain photosynthesis"),
+        ("অ্যানিমেশন দিয়ে ভগ্নাংশ বোঝাও", "ভগ্নাংশ বোঝাও"),
+    ],
+)
+def test_the_intent_phrase_is_not_searched(question, search):
+    from services.api.reference import without_intent
+
+    assert without_intent(question) == search
+
+
+def test_a_missing_part_never_picks_one_of_several_problems():
+    a = ask(book(), "page 19 2(ঘ)")[0].answer  # question 2 has no part ঘ, and two problems
+    assert a.answer_status == "needs_clarification" and not a.citations and a.math is None
+    assert a.reference.question == "2" and a.reference.subquestion == "ঘ"
+    assert maths_problem("(a) 2x + 3 = 7 (b) 5x - 2 = 3x + 4", only=True) is None
+    assert maths_problem("2. Solve 2x + 3 = 7", only=True) == "2x + 3 = 7"
