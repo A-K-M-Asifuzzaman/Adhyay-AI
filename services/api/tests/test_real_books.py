@@ -393,5 +393,7 @@ def test_a_page_with_unreadable_maths_is_not_answered_from_ocr(connection, blob_
         assert turn.status_code == 202, turn.text
         answer = events(c, turn.json()["data"]["events_path"])[-1]["data"]
     assert Spy.calls == 0
-    assert answer["answer_status"] == "unsupported" and not answer["citations"]
-    assert "page 4" in answer["text"] and "original page" in answer["text"]
+    # Flagship B: an unreadable exercise asks the learner to type it (nothing solved or quoted).
+    assert answer["answer_status"] == "needs_clarification" and not answer["citations"]
+    assert not answer.get("math") and answer["transcription"]["status"] == "failed"
+    assert answer["transcription"]["math_expression"] is None
