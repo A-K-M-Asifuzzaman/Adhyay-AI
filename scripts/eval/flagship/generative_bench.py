@@ -162,7 +162,7 @@ async def self_part(teacher, rec):
             "language_ok": bool(shown) and script_ok(shown, code),
             "visual": taught.visual, "similar": len(taught.similar), "shown": shown,
         })  # fmt: skip
-        print(it["id"], taught.kind, rows[-1]["key_ok"], rows[-1]["ms"], flush=True)
+        print(it["id"], taught.kind, taught.stats, rows[-1]["key_ok"], rows[-1]["ms"], flush=True)
     for it in MATHS:
         code = CODE[it["lang"]]
         work = explain(it["problem"], code)

@@ -23,8 +23,10 @@ for MODEL in "$@"; do
     "$V/uvicorn" services.api.app:create_app --factory --host 127.0.0.1 --port 8305 \
     > "/tmp/adhyay-h-api-$TAG.log" 2>&1 &
   API=$!
-  for i in {1..60}; do curl -s -m 3 http://127.0.0.1:8305/ready | grep -q '"ready"' && break; sleep 3; done
-  kill -0 $API 2>/dev/null && curl -s -m 3 http://127.0.0.1:8305/ready | grep -q '"ready"' \
+  # Served once startup (model warm-up) is done; adhyay_flagship may still lack migration 0022
+  # (practice tables), which /ready reports as pending and the tutor does not use.
+  for i in {1..60}; do curl -s -m 3 http://127.0.0.1:8305/ready | grep -q '"database":"ok"' && break; sleep 3; done
+  kill -0 $API 2>/dev/null && curl -s -m 3 http://127.0.0.1:8305/ready | grep -q '"database":"ok"' \
     || { echo "dev API on :8305 did not start (see /tmp/adhyay-h-api-$TAG.log)"; kill $API 2>/dev/null; exit 1; }
   "$V/python" -m scripts.eval.flagship.generative_bench --model "$MODEL" --api http://127.0.0.1:8305 \
     --api-pid $API --nli "$NLI" --out "$OUT/generative-$TAG.json"
