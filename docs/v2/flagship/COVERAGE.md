@@ -87,7 +87,31 @@ What this means:
 
 ## Root cause of the 109 generic-probe `unsupported` books
 
-ROOT_CAUSE_TABLE
+`diagnose.py` reran the generic probe in-process, through the API's own `answer_turn`, retriever, cross-encoder and NLI models against `adhyay_flagship`. It records the stage that rejected the answer and the scores ([eval/diagnosis.csv](eval/diagnosis.csv)). The in-process status agrees with the live API probe on **160/160** books (109 unsupported, 51 grounded).
+
+### Rejecting stage
+
+| Rejecting stage | Books | Evidence |
+|---|---|---|
+| Cross-encoder reranking (max score below the 0.30 floor) | 102 | max score: median 0.049, highest 0.273 |
+| OCR quality gate (every block in scope is a `pdf_fallback` OCR block; 0 quotable) | 7 | |
+| Retrieval returned nothing, query flagged ambiguous, admissibility rule, NLI misconception, medium mismatch, rights | 0 each | |
+
+### Underlying cause
+
+The rejecting stage is not the same thing as the cause. This table cross-checks the books against the generated, specific probes.
+
+| Cause | Books | Basis |
+|---|---|---|
+| Query too generic | 80 | rejected by the reranker on the generic question, but answer-verified with specific questions |
+| Weak retrieval | 14 | specific probes cite the gold page in at most 1 of 3 |
+| Incorrect metadata | 7 | English For Today 6/7/8/9-10 and English Grammar & Composition 6/7/8 are stored with `medium = bangla`, so they are unprobed and the tutor rejects English answers for them |
+| Scanned pages, OCR gated, and unsupported script | 5 | Arabic 6, 7, 8 and 9-10, and Pali 7: 0 quotable blocks, every block OCR-gated |
+| Scanned pages in the probed chapter | 2 | Class 8 and 9-10 English-version maths: the first content chapter is OCR-only; both books are answer-verified elsewhere |
+| Missing text extraction | 1 | Class 6 English-version maths: 4 quotable of 66 blocks in the chapter, 11 in the book, so it is unprobed |
+| Missing chapter mapping, entailment rejection, missing evidence, legitimate content restriction, incorrect OCR (separately from the gate) | 0 | |
+
+Total: 109. No threshold was changed.
 
 ## Notes
 

@@ -16,7 +16,8 @@
   - 131 books retrieval- and answer-verified.
   - Exercise flow: 0/10 maths books solve with a citation; 10/10 solve provisionally.
   - Practice available to learners: 0 NCTB books.
-- [ ] Stage-level root cause of the 109 (`diagnose.py`, `eval/diagnosis.{csv,json}`): see COVERAGE.md.
+- [x] Stage-level root cause of the 109 (`diagnose.py`, `eval/diagnosis.{csv,json}`, agrees with the API 160/160):
+  102 reranker floor (80 of them are a too-generic query), 7 OCR-gated (COVERAGE.md).
 
 ## Decisions
 
