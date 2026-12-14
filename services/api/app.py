@@ -180,6 +180,18 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         from services.api.study_tools import PhotoVision
 
         app.state.photo_vision = PhotoVision(key, settings.openai_model, app.state.budget)
+    if settings.tutor == "local_llm" and provider is None:
+        from services.api.generative_teacher import LocalClaimVerifier, LocalTeacher, OllamaClient
+
+        # Workstream H: a local model explains; the retriever's NLI model checks each sentence.
+        client = OllamaClient(settings.local_llm_model, settings.local_llm_url,
+                              timeout=settings.local_llm_timeout_seconds,
+                              keep_alive=settings.local_llm_keep_alive,
+                              max_tokens=settings.local_llm_max_tokens)  # fmt: skip
+        checker = LocalClaimVerifier(app.state.retriever.entailment)
+        app.state.tutor_provider = LocalTeacher(client, checker,
+                                                budget_seconds=settings.local_llm_timeout_seconds)  # fmt: skip
+        app.state.claim_verifier = checker
     if settings.tutor == "openai" and provider is None:
         # Only demonstration content is approved today (the water fixture and the
         # self-authored demo books); NCTB books stay unapproved.

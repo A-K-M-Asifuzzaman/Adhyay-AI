@@ -262,7 +262,8 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
     if wanted == "prerequisite" and mode in ("explain", "explain_simply", "deep_dive"):
         mode = "explain_simply"
     if routed is not None and routed.answer is not None:
-        return finish(routed.answer, question, language, records, prior, scope, wanted, routed,
+        answer = await explained(provider, routed.answer, question, language)
+        return finish(answer, question, language, records, prior, scope, wanted, routed,
                       mode), None, {}  # fmt: skip
     if wanted == "practice" and routed is None:
         answer = Answer(answer_status="not_found", text=refs.say("practice", language),
@@ -304,6 +305,10 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
         # Answer from the contradicting page itself, labelled as a correction: never
         # generate an explanation that builds on the false premise.
         candidate = extractive_answer(trusted, language, notice="misconception")
+    elif mode != "explain" and hasattr(provider, "excerpts"):
+        # Learning modes build their study items from exact excerpts: the local teacher
+        # generates only in Explain mode.
+        candidate = provider.excerpts(trusted, language)
     else:
         candidate = await provider.generate(question, language, trusted)
         judgments = await judge_claims(verifier, candidate) if verifier else {}
@@ -317,6 +322,28 @@ async def answer_turn(retriever, provider, question, language, records, prior, s
         plan,
         judgments,
     )
+
+
+async def explained(provider, answer, question, language):
+    """Workstream H: the local teacher's explanation of the maths engine's verified work. The
+    engine's steps and final answer are unchanged; an explanation that fails the SymPy and
+    number checks (or no model) leaves the answer as it was."""
+    explain = getattr(provider, "explain_math", None)
+    if explain is None or answer.math is None or not answer.math.check.passed:
+        return answer
+    from services.api.generative_teacher import student_answer
+    from services.api.schemas import Explanation
+
+    student = student_answer(question)
+    got = await explain(answer.math.model_dump(), question, language, student)
+    if got is None:
+        return answer
+    note = provider.explanation_note(language)
+    return answer.model_copy(update={
+        "explanation": Explanation(sentences=got.sentences, model=provider.client.model,
+                                   student_answer=student),
+        "limitations": [*answer.limitations, note],
+    })  # fmt: skip
 
 
 def finish(answer, question, language, records, prior, scope, wanted, routed, mode):
@@ -344,7 +371,10 @@ def finish(answer, question, language, records, prior, scope, wanted, routed, mo
         if picture is not None:
             update["visualization"] = picture
     answer = answer.model_copy(update=update)
+    from services.api.generative_teacher import answer_kind
+
     answer = answer.model_copy(update={"verification": refs.indicators(answer)})
+    answer = answer.model_copy(update={"answer_kind": answer_kind(answer)})
     refs.verify_extras(answer, records)
     return answer
 
@@ -399,7 +429,10 @@ async def live_turn(request, user, session, key, body, retriever, provider, reco
                       plan, body.language)  # fmt: skip
     from services.api.reference import indicators
 
-    return answer.model_copy(update={"verification": indicators(answer)}), judgments
+    from services.api.generative_teacher import answer_kind
+
+    answer = answer.model_copy(update={"verification": indicators(answer)})
+    return answer.model_copy(update={"answer_kind": answer_kind(answer)}), judgments
 
 
 def live_status(answer) -> str:

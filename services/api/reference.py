@@ -631,6 +631,9 @@ def verify_extras(answer, records) -> None:
             raise ValueError("reference names a page outside the scope")
     if answer.verification is not None and answer.verification != indicators(answer):
         raise ValueError("verification indicators do not match the answer")
+    from services.api.generative_teacher import verify_generated
+
+    verify_generated(answer)  # workstream H: answer kind, maths explanation, suggestions
     if answer.visualization is not None:
         try:
             from services.api.visualization import validate
