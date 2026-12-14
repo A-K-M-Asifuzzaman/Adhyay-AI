@@ -1,0 +1,787 @@
+{
+ "nctb-2026-0v8bCt3jzChsHjp": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 271
+ },
+ "nctb-2026-1IRiTMSIe5NfWHt": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1816
+ },
+ "nctb-2026-3TGn89AHrS9y8xT": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1061
+ },
+ "nctb-2026-4KF6LH72lUYwYBB": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 16
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2088
+ },
+ "nctb-2026-6KuNXvTwWcb1GNe": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1585
+ },
+ "nctb-2026-6cNd5kYL7lbK62r": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 2
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1450
+ },
+ "nctb-2026-75QERgTC2GAu4Gl": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 5
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1173
+ },
+ "nctb-2026-AECEYMJzojt5BQd": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 5
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1120
+ },
+ "nctb-2026-BbG1MTVu3u4ZHa8": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 4
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 481
+ },
+ "nctb-2026-CU1Qb8KtLq2B2nd": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 14
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 583
+ },
+ "nctb-2026-CobRtJNoc1ISrGv": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 955
+ },
+ "nctb-2026-DJ6TEuMohVdTuht": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1204
+ },
+ "nctb-2026-Fl8XtU8s05CV4Xp": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 761
+ },
+ "nctb-2026-GegidKtMYGxrD08": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 10
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 830
+ },
+ "nctb-2026-HDqdndokBTWP0IJ": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 15
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1224
+ },
+ "nctb-2026-HwrCrAtDhb9K484": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 18
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1058
+ },
+ "nctb-2026-IFbKj1wuaOQgoSP": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 14
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 716
+ },
+ "nctb-2026-IxTLwFRfjGP6AO4": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1457
+ },
+ "nctb-2026-Izu5Ew0RPaCSQ9M": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1109
+ },
+ "nctb-2026-J59kxcDvR2Op2yH": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 5
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1516
+ },
+ "nctb-2026-KOdI1T0gyhPiFRz": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1278
+ },
+ "nctb-2026-MCyVlYL9pnrc5gy": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 7
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1351
+ },
+ "nctb-2026-N3ZlCv0rSQ0LqmF": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 917
+ },
+ "nctb-2026-NKhK1DeslyIovOV": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1394
+ },
+ "nctb-2026-NX4KpPJ2SbVt4Sk": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1481
+ },
+ "nctb-2026-NupFtnqI21e6svU": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 7
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1806
+ },
+ "nctb-2026-OH8lYfwTxtL6HUN": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1778
+ },
+ "nctb-2026-OlfWblTouy8ntja": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 15
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 34
+ },
+ "nctb-2026-P4DQEn2UadaVBjS": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 5
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1117
+ },
+ "nctb-2026-PjriLZ5LTTdrkDc": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 4
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1713
+ },
+ "nctb-2026-QC62y2VoHFWojGF": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_429_retries": 3,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2253
+ },
+ "nctb-2026-QXXoymQmD6JAeTg": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 16
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1753
+ },
+ "nctb-2026-SqDKm7Un96QkeFB": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1344
+ },
+ "nctb-2026-TAPpHdby4IcF8f6": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 8
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2161
+ },
+ "nctb-2026-TO8hmdbFamQk8rJ": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 19
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2832
+ },
+ "nctb-2026-U23mxNCkIksJgdh": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 16
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 3331
+ },
+ "nctb-2026-UF5VFOfPGxsIYFg": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 2011
+ },
+ "nctb-2026-VHN7XYl6J4N6fUy": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 14
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1058
+ },
+ "nctb-2026-WlPU0WZt9GuN5mR": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 8
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2718
+ },
+ "nctb-2026-ZSSo3l4WrIIuMZW": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1759
+ },
+ "nctb-2026-ZxVzQJFjzUrdID6": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 3611
+ },
+ "nctb-2026-aEU87jLhPFgokSM": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 17
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2148
+ },
+ "nctb-2026-beRqNxgYNDPUhUL": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 16
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 910
+ },
+ "nctb-2026-bspYlB4Rwd4VFUM": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1874
+ },
+ "nctb-2026-eKjaLxyQjAIH7Oo": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1517
+ },
+ "nctb-2026-f8CmqYoBCAHhm74": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 14
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1134
+ },
+ "nctb-2026-hMQenv7qpYI7A9k": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 14
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 2484
+ },
+ "nctb-2026-iSz6xhjfGbQnu4G": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 12
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 6726
+ },
+ "nctb-2026-jTHGfZtNd1cMYng": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 11
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 1579
+ },
+ "nctb-2026-kfTOv4FVmvrUlLC": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 3
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 1525
+ },
+ "nctb-2026-ksKueOpbywI60sR": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 8
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 12643
+ },
+ "nctb-2026-nbmH1AFmBBux7Wg": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 16
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 13171
+ },
+ "nctb-2026-o5DpxuZF9Pt1qjU": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 15
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 5665
+ },
+ "nctb-2026-sDHVsdQgt7dVQzO": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 13
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 10542
+ },
+ "nctb-2026-xRY6S1rHN20EoMR": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 18
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "unsupported",
+  "terminal_event": "complete",
+  "citations": 0,
+  "cited_pages_in_book": null,
+  "probe_ms": 2281
+ },
+ "nctb-2026-z7CNJUJAw9UuPv5": {
+  "library_http": 200,
+  "chapters_http": 200,
+  "mapping_status": {
+   "review_required": 1
+  },
+  "session_http": 201,
+  "turn_http": 202,
+  "answer_status": "grounded",
+  "terminal_event": "complete",
+  "citations": 1,
+  "cited_pages_in_book": true,
+  "probe_ms": 5049
+ }
+}

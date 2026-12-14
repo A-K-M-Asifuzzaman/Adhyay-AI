@@ -4,8 +4,12 @@
 
 - [x] Frozen flagship eval set v1 (`scripts/eval/flagship/`, manifest `MANIFEST.sha256`,
   protocol `docs/v2/flagship/eval/PROTOCOL.md`): dev 142, held-out 231.
-- [ ] Baseline of the held-out split against :8303 (`docs/v2/flagship/eval/BASELINE.md`).
-- [ ] Reconciliation of the official catalogue (`docs/v2/flagship/RECONCILIATION.md` + CSV).
+- [x] Baseline of the held-out split against :8303 (`docs/v2/flagship/eval/BASELINE.md`, `a99439a`):
+  references 0/33, supported maths 0/40 (explain and step_by_step), book-wide scope rejected,
+  R-02/R-03 regression 117/147 (MRR 0.892), abstention 14/74 precision, 14/15 recall.
+- [x] Reconciliation (`docs/v2/flagship/RECONCILIATION.md`, `eval/reconciliation.csv`): 162 unique
+  books, 160 processed, 2 link-only (/AcroForm refused), points = quotable blocks in 160/160,
+  5 books with 0 points, live probe 160/160 complete (51 grounded, 109 unsupported, 0 cross-book).
 
 ## Decisions
 
@@ -18,7 +22,13 @@
 - Book-wide scope is requested for reference/maths items. A 422 falls back to the first content
   chapter and is counted as `book_scope: rejected`.
 
+- The API admits 30 turns a minute and 100 sessions a day per learner. The harness waits out a 429
+  (bounded) and rotates throwaway learners. Rights items use a learner with an empty library.
+- The probe runs one class per heavy-lock acquisition (`--probe-grade`).
+
 ## Resume
+
+Re-score a saved run without the API: `python -m scripts.eval.flagship.run --out x --rescore <path>`.
 
 `python -m scripts.eval.flagship.check_maths`, then
 `heavy.sh 3600 python -m scripts.eval.flagship.run --api URL --split heldout --out docs/v2/flagship/eval/<name>`.

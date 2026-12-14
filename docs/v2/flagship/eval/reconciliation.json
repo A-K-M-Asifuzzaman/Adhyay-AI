@@ -1,0 +1,35 @@
+{
+ "api": "http://127.0.0.1:8303",
+ "database": "adhyay_flagship",
+ "summary": {
+  "catalogue_rows_returned": 264,
+  "unique_book_ids": 162,
+  "availability": {
+   "add_to_library": 160,
+   "official_link": 2
+  },
+  "in_database": 160,
+  "sha_matches_catalogue": 160,
+  "pages": 24338,
+  "numeric_labels": 23241,
+  "chapters": 1311,
+  "single_chapter_books": 28,
+  "blocks": 89384,
+  "quotable_blocks": 65116,
+  "qdrant_points": 65116,
+  "books_qdrant_eq_quotable": 160,
+  "probed": 160,
+  "probe_answer_status": {
+   "unsupported": 109,
+   "grounded": 51
+  },
+  "probe_with_citations": 51,
+  "probe_cited_pages_in_book": 51,
+  "probe_cited_pages_outside_book": 0,
+  "probe_ms_p50": 1058,
+  "probe_ms_p95": 3331,
+  "mapping_status": {
+   "review_required": 1311
+  }
+ }
+}
