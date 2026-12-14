@@ -30,6 +30,17 @@ ROWS = [
 ]  # fmt: skip
 
 
+NOTES = """## Reading these numbers
+
+- **Answer rate:** the denominator is the items whose gold expects an answer. For maths, a solver final answer counts even when the status is `not_found`.
+- **Faithfulness:** computed by this harness's own NLI over every shown sentence, so it is stricter than the API's verification. Generative answers score high. Extractive answers score low on fully faithful answers. Their text is sentences cut from the page, and sentence fragments and labels often do not stand alone as entailed statements. This is a property of the measure on extractive text, not a finding of invented content. Citation verification (133/133, 132/132, 52/52) is the API's own exact-quote check.
+- **Factorise:** every factorise item (2 held-out, 4 unseen) got HTTP 503 from :8310 on the turn. They count as errors in every denominator.
+- **Maths follow-ups:** all 4 got HTTP 404 in both the baseline and the final run (`follow_up_to`). The pair is unaffected, but these 4 measure nothing.
+- **False premise:** 3/7 handled well (1 corrected with the misconception notice, 2 declined). The other 4 were answered from the book without the notice.
+- **45 s limit:** no turn reached it, and the harness recorded no timeouts.
+- **Single runs:** each run was made once; no rerun."""
+
+
 def cell(v) -> str:
     return f"{v['num']}/{v['den']}" if v else "n/a"
 
@@ -80,7 +91,21 @@ def main():
     md += ["", "## Timeouts and the 45 s server limit", ""]
     for n in names:
         md.append(f"- {n}: {json.dumps(timeouts(runs[n]['items']), ensure_ascii=False)}")
-    md += ["", "Per category, per language and per subcategory numerators and denominators are in each run's JSON (`summary.metrics`)."]
+    md += ["", "## Faithfulness by answer kind (own NLI: supported sentences, fully faithful answers)", ""]
+    for n in names[1:]:
+        k = defaultdict(lambda: [0, 0, 0, 0])
+        for r in runs[n]["items"]:
+            f = r.get("score", {}).get("faithfulness")
+            if f:
+                v = k[r.get("answer_kind")]
+                v[0], v[1], v[2], v[3] = v[0] + f[0], v[1] + f[1], v[2] + r["score"]["faithful_answer"], v[3] + 1
+        md.append(f"- {n}: " + "; ".join(f"{kind} {v[0]}/{v[1]} sentences, {v[2]}/{v[3]} answers" for kind, v in sorted(k.items())))
+    md += ["", "## Items with no answer status (HTTP status of the turn)", ""]
+    for n in names:
+        bad = [f"{r['id']} ({r.get('turn_http')})" for r in runs[n]["items"]
+               if r.get("answer_status") is None and r.get("category") != "rights"]  # fmt: skip
+        md.append(f"- {n}: " + (", ".join(bad) or "none"))
+    md += ["", NOTES, "", "Per category, per language and per subcategory numerators and denominators are in each run's JSON (`summary.metrics`)."]
     (E.parent / "FINAL-EVAL.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
