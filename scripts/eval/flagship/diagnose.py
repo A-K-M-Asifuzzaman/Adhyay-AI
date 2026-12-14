@@ -22,7 +22,7 @@ EMBED = M / "Qwen--Qwen3-Embedding-0.6B/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
 RERANK = (Path.home() / ".cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots"
           / "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e")  # fmt: skip
 NLI = M / "MoritzLaurer--mDeBERTa-v3-base-xnli-multilingual-nli-2mil7/b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
-BLOBS = "/Volumes/ssd(mac)2/Adhyay-Workspace/n01-library/blobs"
+BLOBS = Path("/Volumes/ssd(mac)2/Adhyay-Workspace/n01-library/blobs")
 QUESTION = {"english": "What are the main ideas of this chapter?",
             "bangla": "এই অধ্যায়ের মূল বিষয়গুলো কী কী?"}  # fmt: skip
 LEARNER = "flagship-f-diagnosis"
@@ -68,11 +68,11 @@ async def run(a):
     from services.api.tutor import answer_turn
 
     sources.BLOB_DIR = BLOBS
-    embedder = LocalQwenEmbedder(str(EMBED), "cpu")
+    embedder = LocalQwenEmbedder(EMBED, "cpu")
     index = SharedCorpusIndex(QdrantClient(url="http://127.0.0.1:6333", prefer_grpc=True, timeout=120),
                               embedder.spec, VersionedIndex(embedder, embedder.spec))  # fmt: skip
-    retriever = MultilingualRetriever(index, reranker=LocalCrossEncoder(str(RERANK), device="mps"),
-                                      entailment=LocalEntailment(str(NLI), device="mps"))  # fmt: skip
+    retriever = MultilingualRetriever(index, reranker=LocalCrossEncoder(RERANK, device="mps"),
+                                      entailment=LocalEntailment(NLI, device="mps"))  # fmt: skip
     probe = {}
     for f in sorted(Path("docs/v2/flagship/eval").glob("reconciliation-probe-*.json")):
         probe |= json.loads(f.read_text())
