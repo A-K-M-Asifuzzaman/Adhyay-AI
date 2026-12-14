@@ -1177,5 +1177,34 @@
   "tutorActionFailed": "Couldn't do that right now. Try again.",
   "tutorRestoreFailed": "Couldn't open this conversation",
   "tutorRestoreUnavailable": "This conversation's book is no longer available to you.",
-  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation."
+  "tutorRestoreReadOnly": "This conversation is about another book or chapter. Open it to continue the conversation.",
+  "teacherWholeBook": "Whole book",
+  "teacherChangeBook": "Change book",
+  "verifySourceVerified": "Source verified",
+  "verifyCalculationVerified": "Calculation verified",
+  "verifyCalculationFailed": "Calculation check failed",
+  "verifyEvidenceInsufficient": "Evidence insufficient",
+  "verifyUnavailable": "Verification unavailable",
+  "mathConcept": "Concept",
+  "mathGiven": "Given",
+  "mathFormula": "Formula",
+  "mathSteps": "Steps",
+  "mathFinalAnswer": "Final answer",
+  "mathCheckPassed": "Check passed",
+  "mathCheckFailed": "Check did not pass",
+  "clarifyTitle": "Which one do you mean?",
+  "clarifyBody": "This matches more than one place in the book. Pick the page you mean.",
+  "clarifyNoCandidates": "I couldn't tell which page you mean. Open the page in the book and ask about it there.",
+  "clarifyPage": "Page {page}",
+  "@clarifyPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "clarifyPickPage": "Choose a page in the book",
+  "chooseAddFromNctb": "Add from NCTB 2026",
+  "chooseAdding": "Downloading from NCTB and checking the file…",
+  "chooseCombinedClasses": "Classes 9 and 10 use the same books."
 }

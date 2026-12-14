@@ -4,13 +4,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/theme.dart';
+import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/content/models.dart';
 import '../../../core/content/offline_library.dart';
+import '../../../core/content/official_books.dart';
 import '../../../core/navigation/routes.dart';
+import '../../../design/aurora/aurora_motion.dart';
 import '../../../design/aurora/aurora_v3_components.dart';
 import '../../../design/aurora/aurora_v3_motion.dart';
 import '../../../design/aurora/aurora_v3_tokens.dart';
@@ -20,9 +24,51 @@ import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/states.dart';
 import 'personal_pdf.dart';
 
+/// The NCTB 2026 listing for any class and version. Unlike `officialBooksProvider` it does
+/// not follow the saved selection, so the chooser can browse Classes 6–10 in both versions.
+final officialBooksForProvider = FutureProvider.autoDispose
+    .family<List<OfficialBook>, ({int grade, String medium})>((ref, key) async {
+      if (!ref.watch(usesApiProvider)) return const [];
+      final api = ref.watch(apiClientProvider);
+      return (await api.get(
+        '/v1/nctb/official-books?grade=${key.grade}&medium=${key.medium}',
+        (d) => [
+          for (final b in asJson(d)['items']! as List)
+            OfficialBook.fromJson(asJson(b)),
+        ],
+      )).data;
+    });
+
+/// The learner's held revision of a book in a class and version, in whichever edition it
+/// is (the server lists only books the learner may read).
+final findHeldBookProvider =
+    Provider<
+      Future<({Book book, String edition})?> Function(
+        String bookId,
+        int grade,
+        String medium,
+      )
+    >((ref) {
+      return (bookId, grade, medium) async {
+        final repo = ref.read(contentRepositoryProvider);
+        if (repo is! ApiContentRepository) return null;
+        for (final e in await repo.editions()) {
+          for (final b in await repo.booksFor(grade, medium, e.id)) {
+            if (b.id == bookId) return (book: b, edition: e.id);
+          }
+        }
+        return null;
+      };
+    });
+
+/// The catalogue files the combined Class 9–10 books under Class 9.
+// ponytail: client-side alias; drop it once the catalogue lists those books for Class 10 too.
+int shelfGrade(int grade) => grade == 10 ? 9 : grade;
+
 /// My Library & Bookshelf: select a learner-visible textbook by class, language, academic
 /// year, and subject, browse as list or cover grid, inspect offline copies, and open
-/// private on-device personal PDFs.
+/// private on-device personal PDFs. Any class and version can be browsed, whatever the
+/// learner's own class, and NCTB books not yet held can be added from here.
 class ChooseBookScreen extends ConsumerStatefulWidget {
   const ChooseBookScreen({super.key});
 
@@ -37,6 +83,7 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
   String? _subject;
   String _query = '';
   bool _gridView = false;
+  String? _adding;
   final _searchController = TextEditingController();
 
   @override
@@ -80,6 +127,46 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
     context.canPop() ? context.pop() : context.go(Routes.learn);
   }
 
+  /// Adds [book] (the device downloads NCTB's PDF and checks its hash) and makes it the
+  /// learner's current book.
+  Future<void> _add(OfficialBook book, int grade, String medium) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _adding = book.bookId);
+    try {
+      await ref.read(addToLibraryProvider)(book);
+      ref
+        ..invalidate(catalogueBooksProvider)
+        ..invalidate(officialBooksForProvider);
+      final held = await ref.read(findHeldBookProvider)(
+        book.bookId,
+        shelfGrade(grade),
+        medium,
+      );
+      if (!mounted) return;
+      AuroraHaptics.trigger(AuroraHapticKind.success);
+      if (held == null || held.book.subjectId == null) return;
+      ref
+          .read(catalogueSelectionProvider.notifier)
+          .choose(
+            CatalogueSelection(
+              grade: shelfGrade(grade),
+              medium: medium,
+              subjectId: held.book.subjectId,
+              editionId: held.edition,
+              bookId: held.book.id,
+              revisionId: held.book.revisionId,
+            ),
+          );
+      context.canPop() ? context.pop() : context.go(Routes.learn);
+    } on Exception {
+      AuroraHaptics.trigger(AuroraHapticKind.light);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.officialAddFailed)));
+    } finally {
+      if (mounted) setState(() => _adding = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -109,7 +196,8 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
         : editionItems.firstOrNull?.id;
     final filter = grade == null || medium == null || edition == null
         ? null
-        : (grade: grade, medium: medium, edition: edition);
+        : (grade: shelfGrade(grade), medium: medium, edition: edition);
+    final usesApi = ref.watch(usesApiProvider);
 
     final offlineEntries =
         ref.watch(offlineEntriesProvider).asData?.value ??
@@ -296,6 +384,10 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
               data: (books) =>
                   _availableBooks(context, books, filter, downloadedRevisions),
             ),
+          ],
+          if (usesApi && grade != null && medium != null) ...[
+            const SizedBox(height: AuroraSpace.lg),
+            _officialShelf(context, grade, medium),
           ],
           if (personalPdfs.isNotEmpty) ...[
             const SizedBox(height: AuroraSpace.lg),
@@ -543,6 +635,144 @@ class _ChooseBookScreenState extends ConsumerState<ChooseBookScreen> {
               ),
             ),
       ],
+    );
+  }
+
+  /// NCTB books of this class and version the learner does not hold yet.
+  Widget _officialShelf(BuildContext context, int grade, String medium) {
+    final l10n = AppLocalizations.of(context);
+    final v3 = AuroraV3Theme.of(context);
+    final key = (grade: grade, medium: medium);
+    return AsyncValueView(
+      value: ref.watch(officialBooksForProvider(key)).withoutRetainedData,
+      onRetry: () => ref.invalidate(officialBooksForProvider(key)),
+      data: (all) {
+        final rows = [
+          for (final b in all)
+            if (b.availability != BookAvailability.available) b,
+        ];
+        if (rows.isEmpty) return const SizedBox.shrink();
+        return Column(
+          key: const ValueKey('choose-official-shelf'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader(l10n.chooseAddFromNctb),
+            if (grade >= 9)
+              Padding(
+                padding: const EdgeInsets.only(top: AuroraSpace.xxs),
+                child: Text(
+                  l10n.chooseCombinedClasses,
+                  style: v3.typography.caption.copyWith(
+                    color: v3.textSecondary,
+                  ),
+                ),
+              ),
+            const SizedBox(height: AuroraSpace.xs),
+            for (final b in rows)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AuroraSpace.xs),
+                child: AuroraLearningCard(
+                  variant: AuroraCardVariant.elevated,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AuroraSpace.sm,
+                    vertical: AuroraSpace.xs,
+                  ),
+                  child: Row(
+                    children: [
+                      AuroraBookJacket(
+                        subjectKey: b.subjectFamily ?? b.title,
+                        compact: true,
+                        height: 54,
+                        width: 42,
+                      ),
+                      const SizedBox(width: AuroraSpace.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              b.title,
+                              style: v3.typography.title.copyWith(
+                                color: v3.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: AuroraSpace.xxs),
+                            if (_adding == b.bookId)
+                              Text(
+                                l10n.chooseAdding,
+                                style: v3.typography.caption.copyWith(
+                                  color: v3.textSecondary,
+                                ),
+                              )
+                            else
+                              AuroraAvailabilityPill(
+                                status:
+                                    b.availability ==
+                                        BookAvailability.addToLibrary
+                                    ? AuroraBookAccessStatus.readyToAdd
+                                    : AuroraBookAccessStatus.officialExternal,
+                                label:
+                                    b.availability ==
+                                        BookAvailability.addToLibrary
+                                    ? l10n.officialReady
+                                    : l10n.officialLinkOnly,
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AuroraSpace.xs),
+                      if (b.availability == BookAvailability.officialLink)
+                        IconButton(
+                          tooltip: l10n.officialOpen,
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                          icon: const Icon(Icons.open_in_new_rounded),
+                          onPressed: () => launchUrl(
+                            b.page,
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        )
+                      else if (_adding == b.bookId)
+                        SizedBox.square(
+                          dimension: 48,
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                value: auroraLoadingValue(context),
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        FilledButton.tonal(
+                          key: ValueKey('choose-add-${b.bookId}'),
+                          // One download at a time.
+                          onPressed: _adding == null
+                              ? () => _add(b, grade, medium)
+                              : null,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(
+                              AuroraV3Theme.minTouchTarget,
+                              48,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AuroraRadius.pill,
+                              ),
+                            ),
+                          ),
+                          child: Text(l10n.officialAdd),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 

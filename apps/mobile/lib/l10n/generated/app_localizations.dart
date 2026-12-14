@@ -3919,6 +3919,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This conversation is about another book or chapter. Open it to continue the conversation.'**
   String get tutorRestoreReadOnly;
+
+  /// No description provided for @teacherWholeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole book'**
+  String get teacherWholeBook;
+
+  /// No description provided for @teacherChangeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Change book'**
+  String get teacherChangeBook;
+
+  /// No description provided for @verifySourceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Source verified'**
+  String get verifySourceVerified;
+
+  /// No description provided for @verifyCalculationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation verified'**
+  String get verifyCalculationVerified;
+
+  /// No description provided for @verifyCalculationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation check failed'**
+  String get verifyCalculationFailed;
+
+  /// No description provided for @verifyEvidenceInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence insufficient'**
+  String get verifyEvidenceInsufficient;
+
+  /// No description provided for @verifyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification unavailable'**
+  String get verifyUnavailable;
+
+  /// No description provided for @mathConcept.
+  ///
+  /// In en, this message translates to:
+  /// **'Concept'**
+  String get mathConcept;
+
+  /// No description provided for @mathGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get mathGiven;
+
+  /// No description provided for @mathFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get mathFormula;
+
+  /// No description provided for @mathFinalAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Final answer'**
+  String get mathFinalAnswer;
+
+  /// No description provided for @mathCheckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check passed'**
+  String get mathCheckPassed;
+
+  /// No description provided for @mathCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check did not pass'**
+  String get mathCheckFailed;
+
+  /// No description provided for @clarifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one do you mean?'**
+  String get clarifyTitle;
+
+  /// No description provided for @clarifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This matches more than one place in the book. Pick the page you mean.'**
+  String get clarifyBody;
+
+  /// No description provided for @clarifyNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t tell which page you mean. Open the page in the book and ask about it there.'**
+  String get clarifyNoCandidates;
+
+  /// No description provided for @clarifyPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String clarifyPage(String page);
+
+  /// No description provided for @clarifyPickPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page in the book'**
+  String get clarifyPickPage;
+
+  /// No description provided for @chooseAddFromNctb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from NCTB 2026'**
+  String get chooseAddFromNctb;
+
+  /// No description provided for @chooseAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading from NCTB and checking the file…'**
+  String get chooseAdding;
+
+  /// No description provided for @chooseCombinedClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes 9 and 10 use the same books.'**
+  String get chooseCombinedClasses;
 }
 
 class _AppLocalizationsDelegate

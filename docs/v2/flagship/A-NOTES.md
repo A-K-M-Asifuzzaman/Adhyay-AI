@@ -1,0 +1,113 @@
+# Workstream A: universal textbook access in the app
+
+Branch `flagship/a-app`, worktree `Adhyay-AI-fl-a-app`. Status: first increment committed
+(see the bottom of this file for tests and how to resume).
+
+## Root causes: why only the guided-setup book reached the AI Teacher
+
+Line numbers are from `2aa1e12` (before this branch).
+
+1. **The official catalogue follows the saved selection, with no class or version
+   control.** `officialBooksProvider` builds its query from `catalogueSelectionProvider`
+   (`apps/mobile/lib/core/content/official_books.dart:57-69`) and returns an empty list when
+   nothing is saved. `OfficialBooksScreen` only shows the saved class and version as badges
+   (`official_books_screen.dart:51-56,135-149`). The chooser's class and version chips are
+   local widget state (`choose_book_screen.dart:34-49,185-219`) that only reach the saved
+   selection when a held book is tapped (`:58-81`), so picking Class 8 in the chooser and
+   opening "Official catalogue" still listed the guided-setup class (or nothing at all).
+2. **The chooser lists only books the learner already holds.** `catalogueBooksProvider` →
+   `ApiContentRepository.booksFor` (`content_repository.dart:380-395`) calls
+   `/v1/catalog/books`, which the server filters to held books (`services/api/reader.py:270-281`
+   via `student_visible`). For any other class the chooser showed "no subjects"
+   (`choose_book_screen.dart:401-409`) and had no add action. Editions also list only held
+   editions (`reader.py:284-295`), so a learner holding no NCTB book had no edition chip and
+   `filter == null` (`choose_book_screen.dart:104-112`): no list at all.
+3. **Class 10 never matches.** NCTB Classes 9–10 share books; the server stores them as
+   `grade-9` (`reader.py:187,275`; official listing groups `9-10`, `nctb_links.py:41`). The app
+   asks `/v1/catalog/books?grade=10` and re-filters `b.grades.contains(grade)`
+   (`content_repository.dart:390`), so Class 10 always came back empty and a Class 10 selection
+   could never resolve an active book (`_activeBook`, `:439-461`).
+4. **Adding a book did not make it reachable.** After "Add", the card's "Open in Adhyay" goes to
+   the chooser (`official_books_screen.dart:377`), which reopens on the saved class/version,
+   not the added book's; the added book is never selected. `addToLibraryProvider`
+   invalidates editions but not `catalogueBooksProvider` (`official_books.dart:113-114`), so an
+   already-loaded shelf stayed stale.
+5. **The AI Teacher is pinned to the single active book and to one chapter.**
+   `TeacherScreen` scopes only `currentOutlineProvider` (`teacher_screen.dart:100`), and
+   `_scopeIn` drops any scope whose book is not the active book (`:368-387`); there was no way to
+   switch books from the teacher. `TutorScope` required a chapter and always sent
+   `chapter_ids` (`core/content/scope.dart:14,34`), and a book without chapters gave no scope at
+   all (`teacher_screen.dart:381`), so whole-book questions were impossible.
+6. Side issues seen while tracing (not fixed here, other owners):
+   - Guided setup keeps the old `bookId`/`revisionId` when the class or version changes
+     (`features/account/presentation/onboarding_screen.dart:114-129`), so the saved selection
+     names a book that is not in the new class and `_activeBook` throws `notFound` until a book
+     is chosen again. Owner: account (unassigned in the contract).
+   - `scopeFor` used the saved class even when the book does not cover it
+     (`scope.dart:67`); fixed in this branch (falls back to the book's own class).
+
+## What changed
+
+- `features/curriculum/presentation/choose_book_screen.dart`: the chooser now also shows
+  "Add from NCTB 2026" for the chosen class and version, from its own
+  `officialBooksForProvider(grade, medium)` (independent of the saved selection). "Add" reuses
+  G's `addToLibraryProvider` (download from NCTB + SHA-256 + `POST /v1/library`), refreshes the
+  shelves, finds the held revision in any edition (`findHeldBookProvider`) and makes it the
+  current book, then returns (to Learn, or to the AI Teacher when opened from there). Class 10
+  maps to the combined books filed under Class 9 (`shelfGrade`, marked `ponytail:`), with a note.
+  Rights are unchanged: only books the server lists as held can be selected.
+- Router/routes: `/teacher/books` opens the same chooser from the AI Teacher ("Change book" in
+  the teacher toolbar); choosing pops back to the teacher.
+- AI Teacher: "Whole book" in the learning-context list (no `chapter_ids`, contract 4.1),
+  chapters as before, page scope from the reader. A book with no chapters gets a whole-book
+  scope. Restored conversations with no stored chapters reopen as whole-book.
+- Original page view (`SourcePageScreen.page`): "Ask about this page" (book + page, no chapter).
+  The reader's per-page "Ask about this page" already existed and is unchanged.
+- Answer UI (contract 4.2): verification badges (Source verified / Calculation verified /
+  Calculation check failed / Evidence insufficient / Verification unavailable; no
+  percentages), a worked-maths card (concept, given, formula, steps, final answer, check), a
+  visualization slot, and a `needs_clarification` card whose candidates re-ask about exactly
+  that page, with "Choose a page in the book" falling back to Learn (reader page selection).
+  Guide Me / Test Me withholding also hides the maths and the visualization.
+- l10n: one contiguous block at the end of `app_en.arb` / `app_bn.arb` (22 keys).
+
+## Edits to files owned by other workstreams (coordinator please confirm)
+
+Both are small and additive; I could not ask before editing.
+- `core/content/scope.dart` (G): `TutorScope.chapter` is now nullable; `toJson` omits
+  `chapter_ids` when it is null; `scopeFor` takes `Chapter?` and only uses the saved class
+  when the book covers it. Practice always passes a chapter, so its requests are unchanged.
+- `core/content/models.dart` (G): `TutorAnswer.extras` keeps the raw 4.2 objects
+  (`verification`, `reference`, `math`, `visualization`) and survives `withCitations`. Typed
+  reading lives in `features/tutor/data/answer_extras.dart`.
+
+Not edited (G owns): `official_books.dart` and `official_books_screen.dart`. Suggested for G:
+make `officialBooksProvider` a family on (grade, medium) and give the screen the same class and
+version chips, invalidate `catalogueBooksProvider` in `addToLibraryProvider`, and select the
+added book. Until then the chooser is the path that works for every class.
+
+## Visualization stub (coordinator swap)
+
+`features/tutor/presentation/visualization_view_stub.dart` defines
+`VisualizationView({required Map<String, dynamic> payload})` and renders only `alt_text`.
+When D's widget is merged: in `features/tutor/presentation/answer_extras_view.dart` replace
+`import 'visualization_view_stub.dart';` with D's file under `features/visual/`, and delete the
+stub.
+
+## Dependency on B
+
+Whole-book and page-only scopes need B's contract 4.1 (`chapter_ids` optional). The schema on
+`2aa1e12` requires at least one chapter (`services/api/schemas.py:250`), so against the old API
+(:8303) a whole-book question would be rejected as invalid (not tried live). Chapter scope stays
+the default and works as before.
+
+## Tests and how to resume
+
+`apps/mobile/test/features/flagship_a_test.dart`: 7/7 pass. Regression (targeted):
+i01b_advanced_tutor, aurora_teacher, answer_kind: 58/58; teacher_wide,
+catalogue_overlay_lifecycle, aurora_v3_u02c_library_reader, open_session, core/content,
+core/backend_contract, reader_journey, core/official_books: 127/127. `flutter analyze lib test`:
+no issues. Goldens not run (contract). `aurora_teacher_test.dart:68` now reads `chapter?.id`.
+Run through the lock from `apps/mobile`:
+`heavy.sh 900 flutter test test/features/flagship_a_test.dart` and
+`heavy.sh 600 flutter analyze lib test/features/flagship_a_test.dart`.
