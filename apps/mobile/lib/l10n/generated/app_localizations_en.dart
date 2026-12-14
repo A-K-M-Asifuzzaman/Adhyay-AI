@@ -2261,10 +2261,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clarifyPickPage => 'Choose a page in the book';
 
   @override
-  String get chooseAddFromNctb => 'Add from NCTB 2026';
+  String get officialChooseAddFromNctb => 'Add from NCTB 2026';
 
   @override
-  String get chooseAdding => 'Downloading from NCTB and checking the file…';
+  String get officialChooseAdding =>
+      'Downloading from NCTB and checking the file…';
 
   @override
   String get chooseCombinedClasses => 'Classes 9 and 10 use the same books.';

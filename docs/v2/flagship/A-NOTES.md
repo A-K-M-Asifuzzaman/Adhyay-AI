@@ -146,3 +146,13 @@ Run through the lock from `apps/mobile`:
   `grades: [9]` (`reader.py:187`), so dropping the alias needs the client filter changed too.
 - Tests: `flagship_a_transcription_test.dart` 4/4; with `flagship_a_test` and
   `aurora_teacher_test` 21/21; `flutter analyze lib` clean.
+
+## Round 4
+
+- l10n: `chooseAddFromNctb`/`chooseAdding` renamed `officialChooseAddFromNctb`/`officialChooseAdding`
+  (source_claims_test allows NCTB only in `official…` strings).
+- stop_lifecycle 9 and 10: root cause was `NetworkStatus.reached` (`core/network/network_status.dart`):
+  after a lost connection, the next response started `refreshAccessWith(ref.read)` unawaited; it read
+  providers after an await, when the status provider was already disposed, and the throw surfaced
+  as an uncaught error. The refresh now drops silently once its provider is disposed (other
+  errors still surface). Tests unchanged; stop_lifecycle + source_claims + flagship_a: 26/26.

@@ -4088,17 +4088,17 @@ abstract class AppLocalizations {
   /// **'Choose a page in the book'**
   String get clarifyPickPage;
 
-  /// No description provided for @chooseAddFromNctb.
+  /// No description provided for @officialChooseAddFromNctb.
   ///
   /// In en, this message translates to:
   /// **'Add from NCTB 2026'**
-  String get chooseAddFromNctb;
+  String get officialChooseAddFromNctb;
 
-  /// No description provided for @chooseAdding.
+  /// No description provided for @officialChooseAdding.
   ///
   /// In en, this message translates to:
   /// **'Downloading from NCTB and checking the file…'**
-  String get chooseAdding;
+  String get officialChooseAdding;
 
   /// No description provided for @chooseCombinedClasses.
   ///

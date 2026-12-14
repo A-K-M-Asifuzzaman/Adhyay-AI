@@ -2248,10 +2248,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get clarifyPickPage => 'বইয়ের একটি পৃষ্ঠা বেছে নাও';
 
   @override
-  String get chooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
+  String get officialChooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
 
   @override
-  String get chooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
+  String get officialChooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
 
   @override
   String get chooseCombinedClasses => 'নবম ও দশম শ্রেণির বই একই।';
