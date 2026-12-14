@@ -197,10 +197,15 @@ class Place:
     candidates: tuple = ()
 
 
+def grade_of(grade: int) -> str:
+    """NCTB's class 9-10 books are one book, stored as grade-9."""
+    return "grade-9" if grade == 10 else f"grade-{grade}"
+
+
 def mismatch(ref: Ref, revision) -> list[str]:
     """What the question names that this session's book is not (class, version, subject)."""
     out = []
-    if ref.grade is not None and f"grade-{ref.grade}" != revision.grade_id:
+    if ref.grade is not None and grade_of(ref.grade) != revision.grade_id:
         out.append("grade")
     if ref.medium is not None and ref.medium != revision.medium:
         out.append("medium")
@@ -378,7 +383,7 @@ def held_books(revision, ref: Ref) -> list[dict]:
     out = []
     for r in rows:
         if (
-            (ref.grade is None or r.grade_id == f"grade-{ref.grade}")
+            (ref.grade is None or r.grade_id == grade_of(ref.grade))
             and (ref.medium is None or r.medium == ref.medium)
             and subject_matches(ref.subject, f"{r.subject_title} {r.title}")
             and student_visible(r)
