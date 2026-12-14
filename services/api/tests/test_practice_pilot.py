@@ -74,7 +74,11 @@ def rev(connection, blob_dir, monkeypatch):  # noqa: F811
 
 def test_learner_ready_includes_machine_checked_only_with_the_checked_states():
     assert set(LEARNER_READY) == {"developer_checked", "machine_checked", "teacher_reviewed"}
-    assert PROVENANCE == {"self_authored_demo": "mock", "ai_generated_grounded": "ai_generated"}
+    assert PROVENANCE == {
+        "self_authored_demo": "mock",
+        "ai_generated_grounded": "ai_generated",
+        "generated_learner_copy": "auto_generated",  # flagship E: never in LEARNER_READY
+    }
 
 
 def test_wire_question_accepts_ai_generated_and_nothing_unlisted():

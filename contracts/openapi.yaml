@@ -9270,6 +9270,23 @@
             ],
             "title": "Selection",
             "type": "string"
+          },
+          "generate": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mcq",
+                  "fill_blank",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Generate"
           }
         },
         "required": [
@@ -14823,7 +14840,8 @@
             "enum": [
               "mock",
               "human_reviewed",
-              "ai_generated"
+              "ai_generated",
+              "auto_generated"
             ],
             "title": "Provenance Status",
             "type": "string"

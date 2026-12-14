@@ -1,0 +1,60 @@
+// Flagship E: an official book's chapter offers practice generated from the learner's own
+// textbook, in a chosen format, labelled as not official NCTB or teacher-reviewed, and the
+// result offers similar practice.
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'practice_ai_notice_test.dart' show ProvenanceServer, answerAllAndSubmit;
+import 'practice_test.dart';
+import 'reader_journey_test.dart' show tapVisible;
+
+const label =
+    'Generated from your textbook — not official NCTB or teacher-reviewed';
+
+Map<String, Object?> body(Object? data) =>
+    (data is String ? jsonDecode(data) : data)! as Map<String, Object?>;
+
+void main() {
+  testWidgets('an official chapter generates practice in the chosen format', (
+    tester,
+  ) async {
+    final server = ProvenanceServer('auto_generated', officialBook: true);
+    await pumpPractice(tester, server);
+    expect(find.text('Start practice'), findsNothing);
+    expect(find.text('Question format'), findsWidgets);
+    await tapVisible(tester, find.text('Multiple choice').first);
+    await tapVisible(
+      tester,
+      find.text('Generate practice for this chapter').first,
+    );
+    final sent = body(server.posts('/v1/assessments').single.data);
+    expect(sent['generate'], 'mcq');
+    expect(sent['difficulty'], 'any');
+    expect(find.text('Question 1 of 3'), findsOneWidget);
+    expect(find.text(label), findsOneWidget); // on the attempt
+    await answerAllAndSubmit(tester);
+    expect(find.text(label), findsOneWidget); // on the result
+    await tapVisible(tester, find.text('Practise similar questions'));
+    final again = body(server.posts('/v1/assessments').last.data);
+    expect(server.posts('/v1/assessments'), hasLength(2));
+    expect(again['generate'], 'mcq');
+    expect(again['scope'], isA<Map>());
+  });
+
+  testWidgets('a demonstration book keeps its bank and has no generate entry', (
+    tester,
+  ) async {
+    final server = ProvenanceServer('mock');
+    await pumpPractice(tester, server);
+    expect(find.text('Generate practice for this chapter'), findsNothing);
+    expect(find.text(label), findsNothing);
+    await start(tester);
+    expect(
+      body(server.posts('/v1/assessments').single.data).containsKey('generate'),
+      isFalse,
+    );
+    await answerAllAndSubmit(tester);
+    expect(find.text('Practise similar questions'), findsNothing);
+  });
+}

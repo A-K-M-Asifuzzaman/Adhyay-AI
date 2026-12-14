@@ -498,11 +498,18 @@ class AssessmentCreate(Wire):
     # F-05: how questions are chosen. "adaptive" uses the learner's mastery estimates,
     # "weak" only their weakest concepts, "mistakes" only questions they last got wrong.
     selection: Literal["random", "adaptive", "weak", "mistakes"] = "random"
+    # Flagship E: generate verified questions from the learner's own copy of an official book
+    # (learner-copy basis only), in these formats. Difficulty is not calibrated: "any" only.
+    generate: Literal["mcq", "fill_blank", "mixed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exam_has_a_time_limit(self):
         if (self.mode == "exam") != (self.time_limit_minutes is not None):
             raise ValueError("an exam needs a time limit, and only an exam has one")
+        if self.generate is not None and self.difficulty != "any":
+            raise ValueError("generated practice has no calibrated difficulty: use any")
         return self
 
 
@@ -532,7 +539,9 @@ class Question(Wire):
     time_limit_seconds: Annotated[int, Field(ge=10, le=3600)]
     # "mock": self-authored for a demonstration book. "ai_generated": written by an AI model
     # from the cited page and checked against it by software, not reviewed by a teacher.
-    provenance_status: Literal["mock", "human_reviewed", "ai_generated"]
+    # "auto_generated": built by local deterministic code from the learner's own copy, not
+    # official NCTB material and not reviewed by a teacher (flagship E).
+    provenance_status: Literal["mock", "human_reviewed", "ai_generated", "auto_generated"]
 
     @model_validator(mode="after")
     def options_match_kind(self):

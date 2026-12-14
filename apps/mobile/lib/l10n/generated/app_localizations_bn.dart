@@ -854,6 +854,28 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই পাঠ্যবইয়ের পৃষ্ঠা থেকে এআই দিয়ে লেখা অনুশীলনী প্রশ্ন, যা সফটওয়্যার দিয়ে সেই পৃষ্ঠাগুলোর সঙ্গে মিলিয়ে দেখা হয়েছে। এগুলো এনসিটিবির অফিসিয়াল প্রশ্ন নয়, কোনো শিক্ষকও যাচাই করেননি।';
 
   @override
+  String get practiceGeneratedNotice =>
+      'তোমার পাঠ্যবই থেকে তৈরি — এনসিটিবির অফিসিয়াল বা শিক্ষকের যাচাই করা নয়';
+
+  @override
+  String get practiceGenerate => 'এই অধ্যায়ের অনুশীলন তৈরি করো';
+
+  @override
+  String get practiceFormatLabel => 'প্রশ্নের ধরন';
+
+  @override
+  String get practiceFormatMcq => 'বহুনির্বাচনী';
+
+  @override
+  String get practiceFormatFill => 'শূন্যস্থান পূরণ';
+
+  @override
+  String get practiceFormatMixed => 'দুটোই';
+
+  @override
+  String get practiceSimilar => 'একই ধরনের আরও অনুশীলন';
+
+  @override
   String get practiceChaptersTitle => 'একটি অধ্যায় অনুশীলন করো';
 
   @override

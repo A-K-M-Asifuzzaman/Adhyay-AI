@@ -1598,6 +1598,48 @@ abstract class AppLocalizations {
   /// **'AI-generated practice questions, written from this textbook\'s pages and checked against them by software. Not official NCTB questions and not reviewed by a teacher.'**
   String get practiceAiNotice;
 
+  /// No description provided for @practiceGeneratedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated from your textbook — not official NCTB or teacher-reviewed'**
+  String get practiceGeneratedNotice;
+
+  /// No description provided for @practiceGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate practice for this chapter'**
+  String get practiceGenerate;
+
+  /// No description provided for @practiceFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question format'**
+  String get practiceFormatLabel;
+
+  /// No description provided for @practiceFormatMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get practiceFormatMcq;
+
+  /// No description provided for @practiceFormatFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the blank'**
+  String get practiceFormatFill;
+
+  /// No description provided for @practiceFormatMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get practiceFormatMixed;
+
+  /// No description provided for @practiceSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise similar questions'**
+  String get practiceSimilar;
+
   /// No description provided for @practiceChaptersTitle.
   ///
   /// In en, this message translates to:
