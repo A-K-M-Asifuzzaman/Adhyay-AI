@@ -7,6 +7,7 @@ import '../design/aurora/aurora_v3_components.dart';
 import '../design/aurora/aurora_v3_motion.dart';
 import '../design/aurora/aurora_v3_tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../shared/offline_banner.dart';
 
 /// Five primary destinations in the Aurora 3.0 application shell:
 /// Home | Learn | AI Teacher (central featured) | Practice | Profile.
@@ -127,10 +128,21 @@ class AppShell extends StatelessWidget {
             ),
             bottomNavigationBar: wide || hideBottomBar
                 ? null
-                : AuroraV3NavigationBar(
-                    items: items,
-                    selectedIndex: shell.currentIndex,
-                    onSelect: _select,
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AuroraSpace.md,
+                        ),
+                        child: OfflineBanner(),
+                      ),
+                      AuroraV3NavigationBar(
+                        items: items,
+                        selectedIndex: shell.currentIndex,
+                        onSelect: _select,
+                      ),
+                    ],
                   ),
           );
         },

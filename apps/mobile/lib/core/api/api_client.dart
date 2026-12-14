@@ -124,8 +124,10 @@ class ApiException implements Exception {
 /// yet", "not found" or "forbidden" kept a new learner's Home on a skeleton for 79–110 s
 /// (two providers, each retried 10 times). Only retryable failures (network, timeout, a
 /// server error marked retryable) and non-API errors keep the default backoff.
+/// An unreachable server is not retried either: the offline banner shows at once and
+/// [NetworkStatus] brings the app back when `/health` answers.
 Duration? providerRetry(int retryCount, Object error) =>
-    error is ApiException && !error.retryable
+    error is ApiException && (!error.retryable || error.serverUnreachable)
     ? null
     : ProviderContainer.defaultRetry(retryCount, error);
 
