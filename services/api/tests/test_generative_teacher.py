@@ -359,3 +359,27 @@ def test_a_stray_not_found_flag_beside_checked_sentences_does_not_discard_them()
     t, model = teacher(say((GOOD_1, [1]), status="not_found"), FakeNLI(true={GOOD_1}))
     assert run(t.teach("What is evaporation?", "en", books(PASSAGES))).kind == "generative_verified"
     assert "status" not in model.seen[0][2]["properties"]
+
+
+def test_an_unrelated_window_cannot_outvote_stronger_support():
+    from services.api.entailment import Judgement
+    from services.api.generative_teacher import LocalClaimVerifier
+
+    class Windows:  # the first window supports, the unrelated ones "contradict" more weakly
+        def __init__(self, support, against):
+            self.support, self.against = support, against
+
+        async def judge(self, passage, statement):
+            if "leaves" in passage:
+                return Judgement(self.support, 1 - self.support, 0.0)
+            return Judgement(0.0, 1 - self.against, self.against)
+
+    quote = "Food is made in the leaves. Winter is cold. Farmers water fields. Roots are long."
+
+    def verdict(support, against):
+        verifier = LocalClaimVerifier(Windows(support, against))
+        return run(verifier.judge("Food is made in the leaves.", [quote])).verdict.value
+
+    assert verdict(0.95, 0.7) == "supported"
+    assert verdict(0.7, 0.95) == "contradicted"
+    assert verdict(0.2, 0.6) == "contradicted"

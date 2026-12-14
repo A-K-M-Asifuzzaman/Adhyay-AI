@@ -124,8 +124,10 @@ class LocalClaimVerifier:
     """Semantic claim judgments from the local multilingual NLI model (mDeBERTa), in the shape
     `semantic_verifier.decide` reads. Nothing leaves the process.
 
-    A claim is SUPPORTED when some window of its cited passages entails it with at least
-    `entail` probability and no window contradicts it with at least `contradict`.
+    A claim is CONTRADICTED when some window of its cited passages contradicts it with at
+    least `contradict` probability, at least as strongly as any window entails it; otherwise
+    SUPPORTED when some window entails it with at least `entail`. (A page has sentences about
+    other things: one of them "contradicting" a sentence the page states outright is noise.)
     ponytail: thresholds are argmax-level defaults checked on self-authored items only; calibrate
     on a labelled set before relying on them for more than the fallback decision.
     """
@@ -154,12 +156,17 @@ class LocalClaimVerifier:
         if key in self._seen:  # the tutor re-judges the claims this provider already checked
             return self._seen[key]
         best, worst, where = 0.0, 0.0, ""
-        for w in self.windows(quotes):
-            j = await self.entailment.judge(w, claim)
+        windows = self.windows(quotes)
+        pairs = [(w, claim) for w in windows]
+        if hasattr(self.entailment, "judge_many"):
+            judged = await self.entailment.judge_many(pairs)
+        else:
+            judged = [await self.entailment.judge(*p) for p in pairs]
+        for w, j in zip(windows, judged):
             worst = max(worst, j.contradiction)
             if j.entailment > best:
                 best, where = j.entailment, w
-        if worst >= self.contradict:
+        if worst >= self.contradict and worst >= best:
             verdict = Verdict.CONTRADICTED
         elif best >= self.entail:
             verdict = Verdict.SUPPORTED
