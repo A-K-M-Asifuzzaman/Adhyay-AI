@@ -330,3 +330,9 @@ def test_typed_maths_gets_a_checked_explanation_and_a_wrong_one_is_left_out(reco
     t, _ = teacher(maths("Divide by 2, so x = 3."))
     answer, _, _ = run(answer_turn(DemoRetriever(), t, "Solve 2x+3=7", "en", records, (), scope))
     assert answer.explanation is None and answer.math.final_answer == "x = 2"
+
+
+def test_a_stray_not_found_flag_beside_checked_sentences_does_not_discard_them():
+    t, model = teacher(say((GOOD_1, [1]), status="not_found"), FakeNLI(true={GOOD_1}))
+    assert run(t.teach("What is evaporation?", "en", books(PASSAGES))).kind == "generative_verified"
+    assert list(model.seen[0][2]["properties"])[0] == "status"  # decided before the sentences

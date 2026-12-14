@@ -211,13 +211,12 @@ def _schema(cited: bool) -> dict:
          "cites": {"type": "array", "items": {"type": "integer"}}}, "required": ["text", "cites"]}
         if cited else {"type": "string"}
     )  # fmt: skip
-    props = {
+    props = {"status": {"type": "string", "enum": ["answer", "not_found"]}} if cited else {}
+    props |= {
         "sentences": {"type": "array", "items": sentence, "maxItems": MAX_SENTENCES},
         "visual": {"type": "string", "enum": list(VISUALS)},
         "similar": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
     }
-    if cited:
-        props["status"] = {"type": "string", "enum": ["answer", "not_found"]}
     return {"type": "object", "properties": props, "required": list(props)}
 
 
@@ -361,7 +360,9 @@ class LocalTeacher:
             _schema(cited=True),
         )  # fmt: skip
         sentences = raw.get("sentences") or []
-        if raw.get("status") == "not_found" or not sentences:
+        # Small models sometimes set "not_found" beside real sentences: the sentence checks
+        # decide, not the flag.
+        if not sentences:
             return fallback("model_not_found")
         stats = {"generated": len(sentences), "wrong_language": 0, "bad_cite": 0,
                  "unsupported": 0, "contradicted": 0}  # fmt: skip
