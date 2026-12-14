@@ -2179,4 +2179,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get officialAddOffline => 'Adding a book needs a connection.';
+
+  @override
+  String get teacherWholeBook => 'Whole book';
+
+  @override
+  String get teacherChangeBook => 'Change book';
+
+  @override
+  String get verifySourceVerified => 'Source verified';
+
+  @override
+  String get verifyCalculationVerified => 'Calculation verified';
+
+  @override
+  String get verifyCalculationFailed => 'Calculation check failed';
+
+  @override
+  String get verifyEvidenceInsufficient => 'Evidence insufficient';
+
+  @override
+  String get verifyUnavailable => 'Verification unavailable';
+
+  @override
+  String get mathConcept => 'Concept';
+
+  @override
+  String get mathGiven => 'Given';
+
+  @override
+  String get mathFormula => 'Formula';
+
+  @override
+  String get mathFinalAnswer => 'Final answer';
+
+  @override
+  String get mathCheckPassed => 'Check passed';
+
+  @override
+  String get mathCheckFailed => 'Check did not pass';
+
+  @override
+  String get clarifyTitle => 'Which one do you mean?';
+
+  @override
+  String get clarifyBody =>
+      'This matches more than one place in the book. Pick the page you mean.';
+
+  @override
+  String get clarifyNoCandidates =>
+      'I couldn\'t tell which page you mean. Open the page in the book and ask about it there.';
+
+  @override
+  String clarifyPage(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get clarifyPickPage => 'Choose a page in the book';
+
+  @override
+  String get chooseAddFromNctb => 'Add from NCTB 2026';
+
+  @override
+  String get chooseAdding => 'Downloading from NCTB and checking the file…';
+
+  @override
+  String get chooseCombinedClasses => 'Classes 9 and 10 use the same books.';
 }

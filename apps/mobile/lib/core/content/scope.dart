@@ -5,19 +5,21 @@ import '../auth/auth.dart';
 import 'content_repository.dart';
 import 'models.dart';
 
-/// A curriculum scope: what the teacher may search and what a practice set covers. Mirrors contract `Scope`: one exact book revision and the
-/// chapters within it (the server requires at least one).
+/// A curriculum scope: what the teacher may search and what a practice set covers. Mirrors
+/// contract `Scope`: one exact book revision and, optionally, one chapter within it. No
+/// chapter means the whole book (contract 4.1; the server applies the same rights checks).
+/// Practice always passes a chapter.
 @immutable
 class TutorScope {
   const TutorScope({
     required this.book,
-    required this.chapter,
+    this.chapter,
     required this.grade,
     this.pageId,
   });
 
   final Book book;
-  final Chapter chapter;
+  final Chapter? chapter;
   final int grade;
   final String? pageId;
 
@@ -31,7 +33,7 @@ class TutorScope {
     'edition_id': book.editionId,
     'book_id': book.id,
     'revision_id': ?book.revisionId,
-    'chapter_ids': [chapter.id],
+    if (chapter case final c?) 'chapter_ids': [c.id],
     'page_id': ?pageId,
   };
 
@@ -42,7 +44,7 @@ class TutorScope {
     book.editionId,
     book.id,
     book.revisionId,
-    chapter.id,
+    chapter?.id,
     pageId,
   ];
 
@@ -54,18 +56,22 @@ class TutorScope {
   int get hashCode => Object.hashAll(_identity);
 }
 
-/// The scope for a chapter of the active book, in the learner's chosen class.
+/// The scope for a chapter (or, with none, the whole) of [book], in the learner's chosen
+/// class when the book covers it, else the book's own class.
 TutorScope scopeFor(
   WidgetRef ref,
   Book book,
-  Chapter chapter, {
+  Chapter? chapter, {
   String? pageId,
-}) => TutorScope(
-  pageId: pageId,
-  book: book,
-  chapter: chapter,
-  grade: ref.read(catalogueSelectionProvider)?.grade ?? book.grades.first,
-);
+}) {
+  final chosen = ref.read(catalogueSelectionProvider)?.grade;
+  return TutorScope(
+    pageId: pageId,
+    book: book,
+    chapter: chapter,
+    grade: book.grades.contains(chosen) ? chosen! : book.grades.first,
+  );
+}
 
 /// The chapter the learner last chose to ask about from outside the AI Teacher (Home,
 /// the reader). The teacher starts from it and follows later changes.

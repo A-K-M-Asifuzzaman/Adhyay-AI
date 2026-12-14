@@ -446,7 +446,9 @@ class DemoTutorRepository implements TutorRepository {
     await Future<void>.delayed(step);
     final inScope = {
       for (final s in bundle.sections)
-        if (s.chapterId == attempt.scope.chapter.id) ...s.sourcePageIds,
+        // No chapter: the whole book.
+        if (s.chapterId == (attempt.scope.chapter?.id ?? s.chapterId))
+          ...s.sourcePageIds,
     };
     final key = normalize(attempt.question);
     TutorAnswer? answer;

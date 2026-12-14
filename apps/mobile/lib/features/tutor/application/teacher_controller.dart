@@ -483,14 +483,19 @@ class TeacherController extends Notifier<TeacherState> {
           outline.book.id == stored.bookId &&
           (stored.revisionId.isEmpty ||
               outline.book.revisionId == stored.revisionId)) {
+        final grade = stored.grade > 0
+            ? stored.grade
+            : outline.book.grades.first;
+        // No chapters stored: a whole-book conversation (contract 4.1).
+        if (stored.chapterIds.isEmpty) {
+          scope = TutorScope(book: outline.book, grade: grade);
+        }
         for (final (chapter, _) in outline.chapters) {
           if (stored.chapterIds.contains(chapter.id)) {
             scope = TutorScope(
               book: outline.book,
               chapter: chapter,
-              grade: stored.grade > 0
-                  ? stored.grade
-                  : outline.book.grades.first,
+              grade: grade,
             );
             break;
           }

@@ -2166,4 +2166,71 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get officialAddOffline => 'বই যোগ করতে সংযোগ লাগবে।';
+
+  @override
+  String get teacherWholeBook => 'পুরো বই';
+
+  @override
+  String get teacherChangeBook => 'বই বদলাও';
+
+  @override
+  String get verifySourceVerified => 'উৎস যাচাই করা হয়েছে';
+
+  @override
+  String get verifyCalculationVerified => 'হিসাব যাচাই করা হয়েছে';
+
+  @override
+  String get verifyCalculationFailed => 'হিসাব যাচাইয়ে মেলেনি';
+
+  @override
+  String get verifyEvidenceInsufficient => 'প্রমাণ যথেষ্ট নয়';
+
+  @override
+  String get verifyUnavailable => 'যাচাই এখন সম্ভব নয়';
+
+  @override
+  String get mathConcept => 'ধারণা';
+
+  @override
+  String get mathGiven => 'দেওয়া আছে';
+
+  @override
+  String get mathFormula => 'সূত্র';
+
+  @override
+  String get mathFinalAnswer => 'চূড়ান্ত উত্তর';
+
+  @override
+  String get mathCheckPassed => 'যাচাই মিলেছে';
+
+  @override
+  String get mathCheckFailed => 'যাচাই মেলেনি';
+
+  @override
+  String get clarifyTitle => 'তুমি কোনটি বোঝাচ্ছ?';
+
+  @override
+  String get clarifyBody =>
+      'বইয়ের একাধিক জায়গার সঙ্গে এটি মেলে। তুমি যে পৃষ্ঠাটি বোঝাচ্ছ সেটি বেছে নাও।';
+
+  @override
+  String get clarifyNoCandidates =>
+      'কোন পৃষ্ঠার কথা বলছ বুঝতে পারিনি। বইয়ে পৃষ্ঠাটি খুলে সেখান থেকে জিজ্ঞেস করো।';
+
+  @override
+  String clarifyPage(String page) {
+    return 'পৃষ্ঠা $page';
+  }
+
+  @override
+  String get clarifyPickPage => 'বইয়ের একটি পৃষ্ঠা বেছে নাও';
+
+  @override
+  String get chooseAddFromNctb => 'এনসিটিবি ২০২৬ থেকে যোগ করো';
+
+  @override
+  String get chooseAdding => 'এনসিটিবি থেকে নামানো ও ফাইল যাচাই হচ্ছে…';
+
+  @override
+  String get chooseCombinedClasses => 'নবম ও দশম শ্রেণির বই একই।';
 }

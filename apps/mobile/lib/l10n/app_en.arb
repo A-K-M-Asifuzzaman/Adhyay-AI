@@ -1187,5 +1187,33 @@
       }
     }
   },
-  "officialAddOffline": "Adding a book needs a connection."
+  "officialAddOffline": "Adding a book needs a connection.",
+  "teacherWholeBook": "Whole book",
+  "teacherChangeBook": "Change book",
+  "verifySourceVerified": "Source verified",
+  "verifyCalculationVerified": "Calculation verified",
+  "verifyCalculationFailed": "Calculation check failed",
+  "verifyEvidenceInsufficient": "Evidence insufficient",
+  "verifyUnavailable": "Verification unavailable",
+  "mathConcept": "Concept",
+  "mathGiven": "Given",
+  "mathFormula": "Formula",
+  "mathFinalAnswer": "Final answer",
+  "mathCheckPassed": "Check passed",
+  "mathCheckFailed": "Check did not pass",
+  "clarifyTitle": "Which one do you mean?",
+  "clarifyBody": "This matches more than one place in the book. Pick the page you mean.",
+  "clarifyNoCandidates": "I couldn't tell which page you mean. Open the page in the book and ask about it there.",
+  "clarifyPage": "Page {page}",
+  "@clarifyPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "clarifyPickPage": "Choose a page in the book",
+  "chooseAddFromNctb": "Add from NCTB 2026",
+  "chooseAdding": "Downloading from NCTB and checking the file…",
+  "chooseCombinedClasses": "Classes 9 and 10 use the same books."
 }
