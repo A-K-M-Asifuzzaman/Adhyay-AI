@@ -557,6 +557,9 @@ def prior_turn(db, session, turn_id, records, scope):
     shown = issuable(db, session.owner_uid, records[0].revision, answer) if records else None
     cited = {c.source_chunk_id for c in shown.citations if c.id in issued} if shown else set()
     if not cited:
+        t = answer.transcription
+        if t is not None and t.status != "confirmed":
+            return [], answer  # flagship B: an unconfirmed exercise reading cites nothing
         missing()
     return [e for e in records if e.block.id in cited], answer
 
