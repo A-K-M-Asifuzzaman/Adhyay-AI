@@ -247,7 +247,7 @@ def create_assessment(
             missing()
         from services.api.practice_generator import FORMATS, ensure
 
-        ensure(db, r, scope.chapter_ids, user.uid)
+        ensure(db, r, scope.chapter_ids, user.uid, local_entails(request))
         which = [
             QuestionRow.owner_uid == user.uid,
             QuestionRow.review_status == "auto_verified",
@@ -325,6 +325,18 @@ def create_assessment(
     )
     db.flush()
     return result
+
+
+def local_entails(request: Request):
+    """The server's local NLI model as `entails(premise, hypothesis) -> probability`, or None
+    when this server runs without one (then the deterministic rules alone decide)."""
+    model = getattr(getattr(request.app.state, "retriever", None), "entailment", None)
+    if model is None:
+        return None
+    from anyio.from_thread import run
+
+    # The route runs in a worker thread; the model serialises its own calls on the loop.
+    return lambda premise, hypothesis: run(model.judge, premise, hypothesis).entailment
 
 
 def get_assessment(request: Request, user: User, db: DB, assessment_id: Id):

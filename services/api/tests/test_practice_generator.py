@@ -103,3 +103,20 @@ def test_english_article_does_not_give_the_answer_away():
         if item.kind == "mcq" and before in (["a"], ["an"]):
             vowel = {o[0] in "aeiou" for o in item.options}
             assert len(vowel) == 1
+
+
+def test_nli_check_drops_unclear_sentences_and_entailed_distractors():
+    from services.api.practice_generator import Report, nli_check
+
+    def entails(premise, hypothesis):
+        if premise == hypothesis:
+            return 0.2 if "solid" in premise else 0.95  # the "solid" sentence reads as unclear
+        return 0.9 if "_____" not in hypothesis and "compound" in hypothesis else 0.1
+
+    report = Report()
+    items = generate(EN).items
+    kept = nli_check(items, entails, report)
+    assert all(i.candidate.term != "solid" for i in kept)
+    assert all("compound" not in i.options or i.candidate.term == "compound" for i in kept)
+    assert report.rejected["nli_unclear"] >= 1 and report.rejected["nli_distractor_entailed"] >= 1
+    assert all("nli_self_entailed" in i.checks for i in kept)

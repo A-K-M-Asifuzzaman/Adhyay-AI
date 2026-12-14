@@ -181,3 +181,23 @@ def test_generation_options_and_scope(connection, blob_dir, monkeypatch):
         # A self-authored demonstration book has no learner-copy basis: no generation.
         demo = dict(DEMO_SCOPE, book_id=DEMO_BOOK)
         assert create(c, demo, key="gen-demo-0001").status_code == 404
+
+
+def test_the_local_nli_model_gates_generation_when_configured(connection, blob_dir, monkeypatch):
+    from services.api.entailment import Judgement
+
+    class Unconvinced:  # stands in for the local model: entails nothing
+        async def judge(self, premise, hypothesis):
+            return Judgement(0.0, 1.0, 0.0)
+
+    scope = book(connection, monkeypatch)
+    with client_for(connection, blob_dir) as c:
+        hold(c, "a")
+        c.app.state.retriever.entailment = Unconvinced()
+        assert create(c, scope).status_code == 404  # every item rejected: nothing to show
+        del c.app.state.retriever.entailment
+        data = create(c, scope, key="gen-0009").json()["data"]
+        stored = keys(connection, [q["id"] for q in data["questions"]])
+        assert all(
+            p["verification"]["method"] == "deterministic_rules" for *_, p in stored.values()
+        )

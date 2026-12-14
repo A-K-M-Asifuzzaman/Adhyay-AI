@@ -234,11 +234,20 @@ def frame(sentence: str, term: str) -> str | None:
     return None
 
 
-def fits_frame(stem: str, term: str, chapter: list[str]) -> bool:
+def index(chapter: list[str]) -> dict[str, list[str]]:
+    """word -> the chapter sentences containing it, so a frame check reads only those."""
+    out: dict[str, list[str]] = {}
+    for s in chapter:
+        for w in set(words(s)):
+            out.setdefault(w, []).append(s)
+    return out
+
+
+def fits_frame(stem: str, term: str, chapter: dict[str, list[str]]) -> bool:
     """Does any chapter sentence use `term` in (nearly) this stem's frame? Then filling the
     blank with `term` is something the chapter states: not a safe distractor."""
     key = " ".join(words(stem.replace(BLANK, " ")))
-    for s in chapter:
+    for s in chapter.get((words(term) or [""])[0], []):
         if occurrences(s, term) == 0:
             continue
         other = frame(s, term)
@@ -284,6 +293,7 @@ def generate(blocks: list[Block], kinds: tuple[str, ...] = ("mcq", "fill_blank")
                 report.rejected[reason] += 1
             else:
                 found.append(c)
+    chapter = index(chapter)
     stems, used = set(), set()
     terms: dict[str, Candidate] = {}
     for c in found:
@@ -334,6 +344,39 @@ def checks(distractors: bool = False) -> tuple[str, ...]:
         if distractors
         else ("no_other_term_fits_blank",)
     )
+
+
+NLI_THRESHOLD = 0.5
+
+
+def nli_check(items: list[Item], entails, report: Report | None = None) -> list[Item]:
+    """Second check with a local NLI model, `entails(premise, hypothesis) -> probability`.
+    An item stays only when its evidence sentence entails itself (an unreadable or garbled
+    sentence often does not) and, for an MCQ, entails none of the distractor-filled
+    sentences. Rejections are counted on `report`."""
+    own: dict[str, bool] = {}
+    kept = []
+    for item in items:
+        c = item.candidate
+        if c.sentence not in own:
+            own[c.sentence] = entails(c.sentence, c.sentence) >= NLI_THRESHOLD
+        reason = None if own[c.sentence] else "nli_unclear"
+        if reason is None and item.kind == "mcq":
+            if any(
+                entails(c.sentence, c.stem.replace(BLANK, d)) >= NLI_THRESHOLD
+                for d in item.options
+                if d != c.term
+            ):
+                reason = "nli_distractor_entailed"
+        if reason:
+            if report is not None:
+                report.rejected[reason] += 1
+            continue
+        extra = ("nli_self_entailed",) + (
+            ("nli_distractors_not_entailed",) if item.kind == "mcq" else ()
+        )
+        kept.append(Item(item.kind, c, item.options, item.checks + extra))
+    return kept
 
 
 FORMATS = {"mcq": ("mcq",), "fill_blank": ("fill_blank",), "mixed": ("mcq", "fill_blank")}
@@ -397,14 +440,24 @@ def question_row(uid: str, revision_id: str, chapter_id: str, item: Item):
             "citation_id": c.block.citation_id,
             "sentence_sha256": digest(c.sentence),
             "pattern": f"{c.language}:{c.family}",
-            "verification": {"method": "deterministic_rules", "passed": list(item.checks)},
+            "verification": {
+                "method": "deterministic_rules+local_nli"
+                if "nli_self_entailed" in item.checks
+                else "deterministic_rules",
+                "passed": list(item.checks),
+            },
         },
     )
 
 
-def ensure(db, r, chapter_ids: list[str], uid: str) -> None:
+def checked(items: list[Item], entails) -> list[Item]:
+    return items if entails is None else nli_check(items, entails)
+
+
+def ensure(db, r, chapter_ids: list[str], uid: str, entails=None) -> None:
     """Stores, for this learner, every verified item of these chapters not stored yet. The
-    items are deterministic, so a repeat request adds nothing."""
+    items are deterministic, so a repeat request adds nothing. With `entails` (the local NLI
+    model) items also pass `nli_check`."""
     from sqlalchemy import select
 
     from services.api.practice import QuestionRow
@@ -412,7 +465,7 @@ def ensure(db, r, chapter_ids: list[str], uid: str) -> None:
     rows = [
         question_row(uid, r.id, chapter_id, item)
         for chapter_id in chapter_ids
-        for item in generate(chapter_blocks(db, r.id, chapter_id)).items
+        for item in checked(generate(chapter_blocks(db, r.id, chapter_id)).items, entails)
     ]
     have = set(db.scalars(select(QuestionRow.id).where(QuestionRow.id.in_([q.id for q in rows]))))
     db.add_all(q for q in rows if q.id not in have)
