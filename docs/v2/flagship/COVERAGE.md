@@ -85,6 +85,22 @@ What this means:
 - No exercise in any official maths book is solved and cited directly from the page.
 - Typed problems still go through the maths engine.
 
+## Practice reconciliation
+
+E-COVERAGE.md reports **160 revisions**. In this coverage table the same data gives **157 books with candidates**. Both are correct:
+- `adhyay_flagship` holds one revision per imported book, so the 160 revisions are the 160 imported unique books.
+- The generator ran over all 160 and accepted at least one item in 157.
+- The three with no accepted item are the Arabic books: সচিত্র আরবি পাঠ (Class 6) and সহজ আরবি পাঠ (Classes 7 and 8).
+
+| Stage | Count | Source |
+|---|---:|---|
+| Revisions scanned by `local-cloze-v1` | 160 (1,311 chapters) | E-COVERAGE-chapters.csv |
+| Candidates passing the rules | 9,291 | accepted plus NLI-rejected (854 unclear, 299 distractor entailed) |
+| Accepted after the local NLI gate | 8,138 (MCQ 2,884, fill-blank 5,254), in 157 books and 1,040 chapters | same |
+| Written to any database | 0 | E wrote nothing; `practice_questions` has 0 NCTB rows in `adhyay_flagship` |
+| Earlier 26-question NCTB pilot (`ai_generated_grounded`, `machine_checked`) | 26 rows each in `adhyay_d01_combined_test` and `adhyay_d02_demo_test` only | read-only count over every local `adhyay*` database |
+| Available to learners with default settings (`ADHYAY_GENERATED_PRACTICE` off) | NCTB: 0 books, 0 questions; synthetic demo book: 6 questions | coverage.py `served_practice` |
+
 ## Root cause of the 109 generic-probe `unsupported` books
 
 `diagnose.py` reran the generic probe in-process, through the API's own `answer_turn`, retriever, cross-encoder and NLI models against `adhyay_flagship`. It records the stage that rejected the answer and the scores ([eval/diagnosis.csv](eval/diagnosis.csv)). The in-process status agrees with the live API probe on **160/160** books (109 unsupported, 51 grounded).
