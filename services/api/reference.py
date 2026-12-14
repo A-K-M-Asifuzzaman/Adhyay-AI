@@ -279,8 +279,8 @@ TEXT = {
         "পৃষ্ঠা {page}-এ {item} পেয়েছি, কিন্তু সমস্যাটি নির্ভরযোগ্যভাবে পড়তে পারিনি। রাশিটি লিখে পাঠাও (যেমন 2x + 3 = 7), ধাপে ধাপে সমাধান করে দেব।",
     ),
     "confirm": (
-        "Page {page}, {item}, as read from the scan: {problem}. Check that this matches your book; the working is below. If it differs, type the problem.",
-        "পৃষ্ঠা {page}, {item}, স্ক্যান থেকে যেভাবে পড়া গেছে: {problem}। তোমার বইয়ের সাথে মিলিয়ে নাও; সমাধান নিচে দেওয়া হলো। না মিললে সমস্যাটি লিখে পাঠাও।",
+        "Page {page}, {item}, as read from the scan: {problem}. Check it against your book, then confirm it or send the corrected problem and the working will follow.",
+        "পৃষ্ঠা {page}, {item}, স্ক্যান থেকে যেভাবে পড়া গেছে: {problem}। বইয়ের সাথে মিলিয়ে নিশ্চিত করো, না মিললে সঠিক সমস্যাটি লিখে পাঠাও; তারপর সমাধান দেখানো হবে।",
     ),
     "confirmed": (
         "Page {page}, {item}, confirmed: {problem}. The working is below.",
@@ -307,6 +307,8 @@ TEXT = {
         "এ রকম অনুশীলনের প্রশ্ন এই অধ্যায়ের অনুশীলন অংশে আছে।",
     ),
 }  # fmt: skip
+# Characters OCR leaves where it lost a symbol (an exponent read as "?" or "®", a box glyph).
+OCR_DAMAGE = re.compile(r"[?®©¤§¶|¦�□■]")
 SCAN_NOTE = (
     "The problem was read from a scan of the page and is not quoted as evidence; check it against your book.",
     "সমস্যাটি পৃষ্ঠার স্ক্যান থেকে পড়া, তাই প্রমাণ হিসেবে উদ্ধৃত নয়; তোমার বইয়ের সাথে মিলিয়ে নাও।",
@@ -548,18 +550,20 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         # Read from unreliable OCR: never quoted as evidence. If the item still parses, the
         # working is offered provisionally and the learner is asked to confirm the problem.
         # The page image is read first when local vision is configured (with_vision).
+        # Never solved from OCR: a clean, fully checked reading is offered as provisional
+        # (no working until the learner confirms it); damaged text falls through to type-it.
         read = maths_problem(segment, language, only=whole)
-        if read is not None:
-            answer = transcribed(solved(read, language, mode, (), reference), "provisional", "text",
-                                 page, read, read, vision_checks(segment, read))  # fmt: skip
-            return Routed(vision=_vision(revision, page, ref, typed), answer=answer.model_copy(update={
-                "answer_status": "needs_clarification",
-                "text": say("confirm", language, item=item_name(ref, language),
-                            page=page.printed_page_label or "", problem=read),
-                "limitations": [*answer.limitations,
-                                *([SCAN_NOTE[language == "bn"]] if any(uncertain(e) for e in cited) else []),
-                                *([PART_NOTE[language == "bn"]] if whole else [])],
-            }), reference=reference, problem=read)  # fmt: skip
+        checks = [*vision_checks(segment, read),
+                  {"name": "no_ocr_damage", "passed": not OCR_DAMAGE.search(segment)}]  # fmt: skip
+        if read is not None and all(c["passed"] for c in checks):
+            answer = clarify(say("confirm", language, item=item_name(ref, language),
+                                 page=page.printed_page_label or "", problem=read), reference)  # fmt: skip
+            answer = answer.model_copy(update={"limitations": [
+                *([SCAN_NOTE[language == "bn"]] if any(uncertain(e) for e in cited) else []),
+                *([PART_NOTE[language == "bn"]] if whole else [])]})  # fmt: skip
+            answer = transcribed(answer, "provisional", "text", page, read, read, checks)
+            return Routed(vision=_vision(revision, page, ref, typed), answer=answer,
+                          reference=reference, problem=read)  # fmt: skip
     problem = typed or (None if scanned else maths_problem(segment, language))
     method = "learner_typed" if typed else "text"
     if problem is not None and cited and not scanned:
@@ -570,7 +574,7 @@ def route(question: str, language: str, records, scope, mode: str = "explain") -
         answer = solved(problem, language, mode, (), reference)
         return Routed(answer=transcribed(answer, "confirmed", method, page, problem, problem),
                       reference=reference, problem=problem)  # fmt: skip
-    if is_maths_book(revision) or not cited:
+    if is_maths_book(revision) or not cited or scanned:  # an unreadable scan: never searched
         # Nothing read yet: the learner's typed problem (a follow-up) is confirmed against
         # this page (reference.confirm).
         return Routed(answer=transcribed(clarify(

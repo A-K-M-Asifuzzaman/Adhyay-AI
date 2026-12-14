@@ -286,9 +286,23 @@ def test_unreliable_ocr_is_never_quoted_and_the_read_problem_must_be_confirmed()
     records = book(text_source="ocr", kind="pdf_fallback")
     a = ask(records, "page 19 2(ক)")[0].answer
     assert a.answer_status == "needs_clarification" and not a.citations and not a.claims
-    assert a.math.final_answer == "x = ২" and a.reference.page_id == "flb-p1"
-    assert indicators(a).model_dump() == {"source": "insufficient", "calculation": "verified"}
+    assert a.math is None and a.reference.page_id == "flb-p1"  # never solved from OCR
+    assert (a.transcription.status, a.transcription.read_method) == ("provisional", "text")
+    assert indicators(a).model_dump() == {"source": "insufficient", "calculation": "unavailable"}
     verify_answer(a, records, scope_for(records[0].revision, None))
+    from services.api.reference import confirm
+
+    confirmed = confirm("হ্যাঁ", a, "bn", "step_by_step")  # solved only once confirmed
+    assert confirmed.math.final_answer == "x = ২" and confirmed.transcription.status == "confirmed"
+    damaged = book(
+        texts=(P18, P19.replace("৩ = ৭", "৩? = ৭")), text_source="ocr", kind="pdf_fallback"
+    )
+    d = ask(damaged, "page 19 2(ক)")[0].answer  # an OCR-damage mark: type it, nothing offered
+    assert (d.transcription.status, d.transcription.math_expression, d.math) == (
+        "failed",
+        None,
+        None,
+    )
     unread = ask(records, "page 19 question 3")[0].answer  # nothing parses: type it
     assert unread.answer_status == "needs_clarification" and unread.math is None
 
