@@ -1,4 +1,4 @@
-"""Flagship evaluation harness: the frozen set (scripts/eval/flagship/{dev,heldout}.jsonl)
+"""Flagship evaluation harness: the frozen set (scripts/eval/flagship/{dev,heldout,unseen}.jsonl)
 against one running API, over real HTTP, as one throwaway emulator learner.
 
     python -m scripts.eval.flagship.run --api http://127.0.0.1:8303 --split heldout \
@@ -7,7 +7,13 @@ against one running API, over real HTTP, as one throwaway emulator learner.
 Deterministic scoring only (docs/v2/flagship/eval/PROTOCOL.md): id equality for references,
 page equality for citations, SymPy equivalence for maths, answer_status for abstention.
 No hosted model is called. Answer and citation text are read locally for maths matching and
-never written out: the JSON holds ids, statuses, page indexes, booleans and timings only.
+for the faithfulness check, and never written out: the JSON holds ids, statuses, page indexes,
+booleans, counts and timings only.
+
+Faithfulness is computed here, independently of the API's own verification: every shown
+sentence of a grounded/partial answer is judged by the local NLI model (mDeBERTa, pinned
+snapshot) against each cited passage and against all cited passages together; a sentence is
+supported when entailment >= 0.5 for one of them (--no-faithfulness skips it).
 """
 
 import argparse
@@ -18,7 +24,7 @@ import json
 import re
 import time
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import httpx
@@ -143,8 +149,10 @@ def load(split: str) -> list[dict]:
         ref = it.get("question_ref")
         if ref:
             if ref["file"] not in tsv:
-                with (root / ref["file"]).open() as f:
-                    tsv[ref["file"]] = {r["id"]: r["question"] for r in csv.DictReader(f, delimiter="\t")}
+                with (root / ref["file"]).open() as f:  # an absolute path stays absolute
+                    rows = ([json.loads(line) for line in f] if ref["file"].endswith(".jsonl")
+                            else list(csv.DictReader(f, delimiter="\t")))  # fmt: skip
+                    tsv[ref["file"]] = {r["id"]: r["question"] for r in rows}
             it["question"] = tsv[ref["file"]][ref["id"]]
     return items
 
@@ -245,7 +253,10 @@ def structural(answer) -> dict:
         "verification": answer.get("verification"),
         "math_check_passed": (m.get("check") or {}).get("passed") if m else None,
         "visualization": (answer.get("visualization") or {}).get("type"),
+        "answer_kind": answer.get("answer_kind"),
         "_finals": finals,
+        "_text": answer.get("text") or "",
+        "_quotes": [c.get("quote") or "" for c in cites],
     }
 
 
@@ -318,6 +329,17 @@ def score(it, rec) -> dict:
     out["clarified"] = status == CLARIFY
     gs = g.get("answer_status")
     out["gold_abstain"] = True if gs == "abstain" else False if gs in ("answer", "misconception") else None
+    if gs in ("answer", "misconception"):
+        # Answer rate: maths answers come from the solver (the status may be not_found).
+        out["answer_rate"] = bool(rec.get("_finals")) if "math" in g else answered
+    if answered and rec.get("cited"):
+        out["citations_verified"] = all(c["verified"] == "verified_excerpt" for c in rec["cited"])
+    f = rec.get("faith")
+    if answered and f and f["sentences"]:
+        out["faithfulness"] = [f["supported"], f["sentences"]]
+        out["faithful_answer"] = f["supported"] == f["sentences"]
+    if gs == "misconception_or_abstain":
+        out["correct"] = (answered and rec.get("notice") == "misconception") or out["abstained"] or out["clarified"]
     if gs == CLARIFY:
         out["clarification_correct"] = out["clarified"]
     cited = rec.get("cited") or []
@@ -345,8 +367,14 @@ def score(it, rec) -> dict:
                 out[f"ref_{f}"] = digits(r.get(f)) == gr[f]
         if gs == "answer_or_clarify":
             out["clarification_correct"] = out["clarified"] or out.get("ref_page", False)
+            out["correct"] = out["clarification_correct"]
+        else:
+            parts = [k for k in ("ref_status", "ref_book", "ref_page", "ref_candidates", "ref_exercise",
+                                 "ref_question", "ref_subquestion") if k in out]  # fmt: skip
+            out["correct"] = all(out[k] for k in parts)
     if "math" in g:
         out["math_correct"] = math_correct(g["math"], rec.get("_finals") or [])
+        out["correct"] = out["math_correct"]
         out["math_answer_given"] = bool(rec.get("_finals"))
         out["math_check_passed"] = rec.get("math_check_passed")
     if "pages" in g:
@@ -369,6 +397,36 @@ def score(it, rec) -> dict:
     return out
 
 
+NLI = (Path.home() / "Library/Application Support/Adhyay/models"
+       / "MoritzLaurer--mDeBERTa-v3-base-xnli-multilingual-nli-2mil7/b5113eb38ab63efdd7f280f8c144ea8b13f978ce")
+SENTENCE = re.compile(r"(?<=[.!?।])\s+|\n+")
+
+
+def sentences(text: str) -> list[str]:
+    """Shown sentences worth judging: at least three words (labels and bullets are skipped)."""
+    return [s.strip() for s in SENTENCE.split(text) if len(s.split()) >= 3]
+
+
+async def faithfulness(recs) -> None:
+    """Independent of the API: NLI of each shown sentence against the cited passages. Adds
+    rec["faith"] = {"sentences": n, "supported": k} to every grounded/partial answer."""
+    from services.api.entailment import LocalEntailment
+
+    nli = LocalEntailment(NLI, device="mps")
+    for rec in recs:
+        quotes = [q for q in rec.get("_quotes") or [] if q]
+        if rec.get("answer_status") not in ("grounded", "partial") or not quotes:
+            continue
+        premises = quotes + ([" ".join(quotes)] if len(quotes) > 1 else [])
+        sents, ok = sentences(rec.get("_text") or ""), 0
+        for s in sents:
+            for premise in premises:
+                if (await nli.judge(premise, s)).entailment >= 0.5:
+                    ok += 1
+                    break
+        rec["faith"] = {"sentences": len(sents), "supported": ok}
+
+
 def pct(xs, p):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(round(p / 100 * (len(xs) - 1))))] if xs else None
@@ -382,11 +440,14 @@ def summarise(items, recs, scores) -> dict:
     rr = defaultdict(list)
     skipped = []
     abst = defaultdict(lambda: [0, 0, 0])  # tp, predicted, gold
+    kinds = defaultdict(Counter)  # answer_kind share
     for it, rec, s in zip(items, recs, scores):
         if rec.get("skipped"):
             skipped.append({"id": it["id"], "reason": rec["skipped"]})
             continue
-        for key in (it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}:{it['sub']}"):
+        kinds["all"][rec.get("answer_kind") or "none"] += 1
+        kinds[it["category"]][rec.get("answer_kind") or "none"] += 1
+        for key in ("all", it["category"], f"{it['category']}/{it['lang']}", f"{it['category']}:{it['sub']}"):
             for metric, v in s.items():
                 if isinstance(v, bool):
                     by[key][metric][0] += v
@@ -403,8 +464,6 @@ def summarise(items, recs, scores) -> dict:
                 abst[key][0] += s["gold_abstain"] and s["abstained"]
                 abst[key][1] += s["abstained"]
                 abst[key][2] += s["gold_abstain"]
-        if rec.get("latency_ms") is not None:
-            lat["all"].append(rec["latency_ms"])
     out = {"metrics": {k: {m: {"num": v[0], "den": v[1]} for m, v in sorted(ms.items())}
                        for k, ms in sorted(by.items())},  # fmt: skip
            "mrr": {k: {"sum": round(sum(v), 4), "den": len(v), "mrr": round(sum(v) / len(v), 4)}
@@ -414,18 +473,22 @@ def summarise(items, recs, scores) -> dict:
                           for k, v in sorted(abst.items())},  # fmt: skip
            "latency_ms": {k: {"n": len(v), "p50": pct(v, 50), "p95": pct(v, 95)}
                           for k, v in sorted(lat.items())},  # fmt: skip
+           "answer_kind": {k: dict(sorted(v.items())) for k, v in sorted(kinds.items())},
            "skipped": skipped}
     return out
 
 
 HEADLINE = [
+    ("all", "answer_rate"), ("all", "correct"), ("all", "citations_verified"),
+    ("all", "faithfulness"), ("all", "faithful_answer"), ("retrieval", "faithfulness"),
     ("reference", "ref_status"), ("reference", "ref_book"), ("reference", "ref_page"),
     ("reference", "ref_exercise"), ("reference", "ref_question"), ("reference", "ref_subquestion"),
     ("reference", "clarification_correct"), ("maths", "math_correct"),
     ("maths:unsupported", "math_correct"), ("follow_up", "math_correct"),
     ("retrieval", "correct"), ("retrieval", "citation_pages_correct"), ("retrieval", "recall@1"),
     ("retrieval", "recall@3"), ("retrieval", "recall@5"), ("retrieval", "cites_scope_book_only"),
-    ("out_of_book", "correct"), ("out_of_book", "abstained"), ("rights", "refused"),
+    ("out_of_book", "correct"), ("out_of_book", "abstained"), ("false_premise", "correct"),
+    ("reference", "correct"), ("maths", "correct"), ("rights", "refused"),
 ]  # fmt: skip
 
 
@@ -445,6 +508,9 @@ def markdown(meta, summary) -> str:
     a = summary["abstention"].get("all")
     if a:
         lines.append(f"| all | abstention precision / recall | {a['precision']} / {a['recall']} |")
+    k = summary.get("answer_kind", {}).get("all")
+    if k:
+        lines.append("| all | answer_kind | " + ", ".join(f"{n} {c}" for n, c in k.items()) + " |")
     lines += ["", "| Slice | n | p50 ms | p95 ms |", "|---|---|---|---|"]
     for k, v in summary["latency_ms"].items():
         if "/" not in k and ":" not in k:
@@ -460,11 +526,12 @@ def rescore(path: str):
     """Recompute scores and summaries of a saved run (no API calls)."""
     out = Path(path)
     d = json.loads(out.with_suffix(".json").read_text())
-    by_id = {i["id"]: i for s in ("dev", "heldout") for i in load(s)}
+    by_id = {i["id"]: i for s in ("dev", "heldout", "unseen") for i in load(s)}
     items = [by_id[r["id"]] for r in d["items"]]
     recs = [{k: v for k, v in r.items() if k != "score"} for r in d["items"]]
     # Maths needs the final answers, which are never saved: keep the saved maths scores.
-    scores = [score(it, r) | {k: v for k, v in r["score"].items() if k.startswith("math")}
+    scores = [score(it, r) | {k: v for k, v in r["score"].items()
+                              if k.startswith("math") or (k in ("correct", "answer_rate") and "math" in it["gold"])}
               for it, r in zip(items, d["items"])]  # fmt: skip
     d["summary"] = summarise(items, recs, scores)
     d["items"] = [r | {"score": s} for r, s in zip(recs, scores)]
@@ -505,9 +572,12 @@ async def main_async(a):
               flush=True)  # fmt: skip
     for learner in learners:
         await learner.http.aclose()
+    if a.faithfulness:
+        await faithfulness(recs)
     scores = [score(it, rec) for it, rec in zip(items, recs)]
     for rec in recs:
-        rec.pop("_finals", None)
+        for k in ("_finals", "_text", "_quotes"):
+            rec.pop(k, None)
     summary = summarise(items, recs, scores)
     import subprocess
 
@@ -531,7 +601,8 @@ async def main_async(a):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--api", default="http://127.0.0.1:8303")
-    p.add_argument("--split", choices=["dev", "heldout"])
+    p.add_argument("--split", choices=["dev", "heldout", "unseen"])
+    p.add_argument("--no-faithfulness", dest="faithfulness", action="store_false")
     p.add_argument("--rescore", help="recompute the summary of a saved run (path without extension)")
     p.add_argument("--out", required=True, help="path without extension; writes .json and .md")
     p.add_argument("--maths-mode", default="explain", choices=["explain", "step_by_step"])
