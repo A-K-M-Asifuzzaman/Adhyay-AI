@@ -86,7 +86,7 @@ class Settings(BaseModel):
     # Workstream H: ADHYAY_TUTOR=local_llm explains from the retrieved passages with a model on
     # this machine (Ollama on loopback only), checked sentence by sentence with the local NLI
     # model; any failure or a late reply falls back to the textbook's own words.
-    local_llm_model: str = "qwen3.5:9b"
+    local_llm_model: str = "qwen3.5:2b"  # docs/v2/flagship/eval/GENERATIVE-BENCH.md
     local_llm_url: str = "http://127.0.0.1:11434"
     # Generation plus checks, inside the turn budget (which also covers retrieval).
     local_llm_timeout_seconds: float = Field(default=20.0, ge=2.0, le=40.0)

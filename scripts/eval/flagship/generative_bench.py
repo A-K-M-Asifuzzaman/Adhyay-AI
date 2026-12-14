@@ -53,7 +53,7 @@ class Memory(threading.Thread):
 
     def run(self):
         while not self.stop:
-            runner = subprocess.run(["pgrep", "-f", "ollama runner"], capture_output=True,
+            runner = subprocess.run(["pgrep", "-f", "llama-server|ollama runner"], capture_output=True,
                                     text=True, timeout=10).stdout.split()  # fmt: skip
             sample = {"api": self.rss([self.api_pid] if self.api_pid else []),
                       "ollama_runner": self.rss(runner), "bench": self.rss([os.getpid()])}  # fmt: skip
