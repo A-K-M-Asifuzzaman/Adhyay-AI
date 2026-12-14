@@ -642,3 +642,25 @@ def test_ordinal_question_numbers_are_read():
     assert SOLVE.search(parse("page 49 1 (is)").rest)
     assert SOLVE.search(parse("solve page 49").rest)
     assert not SOLVE.search(parse("explain page 49").rest)
+
+
+def test_question_and_part_are_found_on_the_page_layout():
+    from services.api.reference import parse
+    from services.api.vision_exercise import find_question
+
+    for asked, part in (("page 51 1 no question 1 solve", "1"), ("page 51 1(2)", "2"),
+                        ("page 51 question 1 part 3", "3")):  # fmt: skip
+        ref = parse(asked)
+        assert (ref.page, ref.question, ref.subquestion) == ("51", "1", part)
+
+    def word(text, left, top):
+        return (text, left, top, 20, 20)
+
+    # A worked example "1)" above the exercise is not part of question 1.
+    words = [word("1)", 200, 100), word("Exercise", 150, 300), word("1.", 120, 380),
+             word("Find", 180, 380), word("1)", 200, 430), word("2)", 500, 430),
+             word("2.", 120, 600), word("1)", 200, 650)]  # fmt: skip
+    stem, parts, bottom = find_question(words, 1000, "1")
+    assert [w[0] for w in stem] == ["1.", "Find"]
+    assert sorted(parts) == ["1", "2"] and parts["1"][2] == 430 and bottom < 600
+    assert find_question(words, 1000, "7") is None
