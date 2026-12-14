@@ -56,12 +56,14 @@ the shared bank, the SMS/USSD channel (`applink/channel.py`) and concept maps (`
   2884 MCQ and 5254 fill-in-the-blank from 522557 sentences; NLI rejected 854 (unclear) + 299 (entailed distractor).
   Generation per chapter: median 99 ms, max 17610 ms on this machine. The request path generates synchronously, so the
   slowest chapters make the learner's first request for that chapter slow; later requests reuse the stored rows.
+  Determinism check: a rules-only run per class (4 batches) gave MCQ 345+501+603+2077 = 3526 and fill-in
+  727+944+985+3109 = 5765, the same as the earlier rules-only run over all 160 revisions.
 
 ## Human review still needed
 
 Rules and NLI check form, not educational correctness. Before any wider use the team must review a sample:
-`E-REVIEW-FORM.csv` lists 40 accepted items by ids only (revision, chapter, page, printed page, block, kind, sentence
-hash). A reviewer holding the book opens that page, or runs locally (prints textbook text; humans only):
+`E-REVIEW-FORM.csv` lists 40 accepted items (10 per class, deterministic sample, each passed rules + NLI) by ids only
+(revision, chapter, page, printed page, block, kind, sentence hash). A reviewer holding the book opens that page, or runs locally (prints textbook text; humans only):
 `python -m scripts.practice_coverage --database-url postgresql+psycopg:///adhyay_flagship --show <block_id>`, and fills
 answer correct, distractors all wrong, sentence readable, usefulness 1–3. No accuracy figure is claimed until then.
 
@@ -91,6 +93,9 @@ validator line), `contracts/openapi.yaml` (regenerated), `docs/data-model.md` (E
 | backend/app/services/spaced_repetition.py | REFERENCE_ONLY | Textbook SM-2; useful for flashcards, outside E's scope; no license file, nothing copied |
 
 ## Resume
+
+Coverage in batches (one class per heavy lock): `heavy.sh 600 python -m scripts.practice_coverage --database-url
+postgresql+psycopg:///adhyay_flagship --grade grade-6 [--nli] [--sample-csv F --sample 10]`.
 
 Test DB: `adhyay_fl_e_test` (created by E, disposable marker). Backend: `ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_fl_e_test`
 with `PGHOST`/`PGPORT` from the contract, run `test_practice_generator.py`, `test_practice_generated_api.py`.

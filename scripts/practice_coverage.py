@@ -42,6 +42,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--database-url", required=True)
     ap.add_argument("--limit", type=int, default=1000, help="at most this many revisions")
+    ap.add_argument("--grade", help="only this class, e.g. grade-6 (run classes in batches)")
     ap.add_argument("--markdown")
     ap.add_argument("--csv")
     ap.add_argument("--nli", action="store_true")
@@ -68,7 +69,10 @@ def main(argv=None) -> int:
         db.execute(text("SET TRANSACTION READ ONLY"))
         revisions = db.scalars(
             select(RevisionRow)
-            .where(RevisionRow.source_kind == "official_pdf")
+            .where(
+                RevisionRow.source_kind == "official_pdf",
+                *([RevisionRow.grade_id == args.grade] if args.grade else []),
+            )
             .order_by(RevisionRow.grade_id, RevisionRow.medium, RevisionRow.title)
             .limit(args.limit)
         ).all()
@@ -114,7 +118,12 @@ def main(argv=None) -> int:
     if args.markdown:
         Path(args.markdown).write_text(markdown(books, total, chapters, nli))
     if args.sample_csv:
-        write_form(args.sample_csv, sample, args.sample)
+        if entails is None:  # rules only for the run: the sample still passes the NLI gate
+            from services.api.entailment import LocalEntailment
+
+            model = LocalEntailment(NLI)
+            entails = lambda p, h: model._run(p, h).entailment  # noqa: E731
+        write_form(args.sample_csv, sample, args.sample, entails)
     if args.csv:
         with open(args.csv, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(chapters[0]))
@@ -128,12 +137,17 @@ FORM = ["n", "revision_id", "chapter_id", "page_id", "printed_page", "block_id",
         "sentence_readable_y_n", "useful_1_to_3", "reviewer", "notes"]  # fmt: skip
 
 
-def write_form(path, items, n) -> None:
+def write_form(path, items, n, entails) -> None:
     """Ids only, so the form can be shared: a reviewer opens the page in the book, or runs
     `--show BLOCK_ID` locally, and fills in the right-hand columns."""
     from services.api.practice_generator import digest
 
-    picked = sorted(items, key=lambda x: digest(GENERATOR, x[2].candidate.sentence, x[2].kind))
+    ordered = sorted(items, key=lambda x: digest(GENERATOR, x[2].candidate.sentence, x[2].kind))
+    picked = []
+    for r, ch, item in ordered:
+        if len(picked) == n:
+            break
+        picked += [(r, ch, i) for i in nli_check([item], entails)]
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(FORM)
