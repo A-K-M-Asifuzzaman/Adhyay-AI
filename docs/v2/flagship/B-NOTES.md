@@ -63,6 +63,37 @@ Done and tested (`services/api/tests/test_flagship_reasoning.py`):
 - `ConversationSummary.chapter_ids` is `[]` for a book-wide conversation.
 - No answer cache was added.
 
+## Page-image reading (scanned maths exercises)
+
+- `services/api/vision_exercise.py`: when the resolved exercise page is OCR (or the item does
+  not parse), the page is rendered locally with pdftoppm and sent to a loopback Ollama vision
+  model (`ADHYAY_EXERCISE_VISION_URL`; off when unset, refused when not loopback). Two reads
+  (`qwen3.5:2b`, then `qwen3.5:9b`), `think: false`, `num_predict` 200, `keep_alive` 60 s,
+  20 s per read. Output is untrusted: only a parser-accepted expression and a bounded
+  `problem_text` are kept.
+- Every image reading is `provisional`. Agreement is not proof: the working is attached only
+  when both reads agree and every check passes (symbols, brackets, numbers, variables,
+  fractions, powers against the transcribed text, labels, no figure needed). Otherwise the
+  candidate is shown without working; a figure-dependent or unreadable item is `failed`, never
+  made up. A follow-up turn (`follow_up_to`) with "yes" confirms the reading; an edited
+  expression is solved as `learner_typed`.
+- Answer payload `transcription`: status, problem_text, math_expression, read_method
+  (`page_image_local_model` | `text` | `learner_typed`), page_id, printed_page, checks, models,
+  read_ms. Replay checks the expression matches the maths shown and a failed one carries none.
+- Synthetic images (own text, PIL), 8 cases per model: `qwen3.5:2b` parsed 7/8, labels matched
+  3/8, matched the expected expression on 2 of the 5 cases that have one, and read an item not
+  on the page (rejected by the labels check); `qwen3.5:9b` 0/8, every read hit the 12 s limit
+  used then (now 20 s).
+- Live on :8304 (adhyay_flagship, vision on, two runs; structural fields only), owner case
+  "Class 9 Mathematics, English Version, page 19, question 1(a)" plus the Bangla-question
+  variant and the Bangla edition's 1(ক): 6/6 turns resolved the right book, printed page 19 =
+  PDF index 23 and the requested item, with no citation of the scan. 6/6 image reads came back
+  `failed`: neither model returned the item's labels or a parseable expression (5/10 checks
+  passed, the five content checks failed), image read 19.5-28.5 s per turn. Nothing was made
+  up: no maths, `calculation: unavailable`, the learner is asked to type the problem. The
+  confirm step was therefore not reached from an image reading; it is covered by tests and by
+  a learner-typed correction run (below, when the lock frees).
+
 ## Tools
 
 - `scripts/ops/exercise_coverage.py`: aggregate per-book counts only (run through `heavy.sh`).

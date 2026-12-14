@@ -30,7 +30,7 @@ MODELS = tuple(
     for m in os.environ.get("ADHYAY_EXERCISE_VISION_MODELS", "qwen3.5:2b,qwen3.5:9b").split(",")
     if m
 )
-READ_TIMEOUT = float(os.environ.get("ADHYAY_EXERCISE_VISION_TIMEOUT", "40"))
+READ_TIMEOUT = float(os.environ.get("ADHYAY_EXERCISE_VISION_TIMEOUT", "20"))
 MAX_FIELD = 300
 SCHEMA = {
     "type": "object",
