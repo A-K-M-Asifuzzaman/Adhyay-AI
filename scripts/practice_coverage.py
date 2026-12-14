@@ -45,9 +45,18 @@ def main(argv=None) -> int:
     ap.add_argument("--markdown")
     ap.add_argument("--csv")
     ap.add_argument("--nli", action="store_true")
+    ap.add_argument("--sample-csv", help="write a review form: ids of a deterministic sample")
+    ap.add_argument("--sample", type=int, default=40)
+    ap.add_argument(
+        "--show",
+        metavar="BLOCK_ID",
+        help="FOR HUMAN REVIEWERS ONLY: print the items of one block, with textbook text",
+    )
     args = ap.parse_args(argv)
+    if args.show:
+        return show(args.database_url, args.show)
     engine = create_engine(args.database_url)
-    books, chapters = [], []
+    books, chapters, sample = [], [], []
     entails = None
     if args.nli:
         from services.api.entailment import LocalEntailment
@@ -85,6 +94,7 @@ def main(argv=None) -> int:
                 unknown = set(report.rejected) - set(REASONS)
                 assert not unknown, unknown
                 chapters.append(row)
+                sample.extend((r, ch, i) for i in report.items)
                 book.update({k: v for k, v in row.items() if isinstance(v, int)})
                 book["chapters"] += 1
                 book["chapters_with_items"] += bool(report.items)
@@ -103,11 +113,51 @@ def main(argv=None) -> int:
     nli = args.nli
     if args.markdown:
         Path(args.markdown).write_text(markdown(books, total, chapters, nli))
+    if args.sample_csv:
+        write_form(args.sample_csv, sample, args.sample)
     if args.csv:
         with open(args.csv, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(chapters[0]))
             w.writeheader()
             w.writerows(chapters)
+    return 0
+
+
+FORM = ["n", "revision_id", "chapter_id", "page_id", "printed_page", "block_id", "kind",
+        "sentence_sha256", "verification", "answer_correct_y_n", "distractors_all_wrong_y_n",
+        "sentence_readable_y_n", "useful_1_to_3", "reviewer", "notes"]  # fmt: skip
+
+
+def write_form(path, items, n) -> None:
+    """Ids only, so the form can be shared: a reviewer opens the page in the book, or runs
+    `--show BLOCK_ID` locally, and fills in the right-hand columns."""
+    from services.api.practice_generator import digest
+
+    picked = sorted(items, key=lambda x: digest(GENERATOR, x[2].candidate.sentence, x[2].kind))
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(FORM)
+        for k, (r, ch, item) in enumerate(picked[:n], 1):
+            b = item.candidate.block
+            method = "rules+nli" if "nli_self_entailed" in item.checks else "rules"
+            w.writerow([k, r.id, ch.id, b.page_id, b.page_label, b.id, item.kind,
+                        digest(item.candidate.sentence), method] + [""] * 6)  # fmt: skip
+
+
+def show(url, block_id) -> int:
+    """Prints the generated items of one block. Prints textbook text: for a human reviewer
+    holding the book, never for automated runs or logs."""
+    from services.api.sources import BlockRow, PageRow
+
+    engine = create_engine(url)
+    with Session(engine) as db:
+        db.execute(text("SET TRANSACTION READ ONLY"))
+        b = db.get(BlockRow, block_id)
+        p = db.get(PageRow, b.page_id)
+        for item in generate(chapter_blocks(db, p.revision_id, p.chapter_id)).items:
+            if item.candidate.block.id == block_id:
+                print(item.kind, item.prompt, list(item.options), "answer:", item.candidate.term)
+    engine.dispose()
     return 0
 
 
