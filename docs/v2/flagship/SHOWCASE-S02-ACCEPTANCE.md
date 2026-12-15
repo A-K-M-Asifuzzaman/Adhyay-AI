@@ -2,28 +2,28 @@
 
 15 December 2026, Asia/Dhaka. Engineering freeze target is 1:10 PM. Showcase starts at 1:30 PM.
 
-## Current decision
+## Freeze decision
 
-**Conditional GO.** The Mac backend and accepted APK are ready. The verified live sequence uses the demo book, page-scoped official questions, typed maths and the demo practice bank. Budget 30–35 seconds per official answer. Keep the private recording ready while the phone is being set up.
+**Conditional GO.** The Mac backend is ready and the accepted APK is installed on the Nothing Phone (3a) Pro over USB. The verified live sequence uses the demo book, page-scoped official questions, typed maths and the demo practice bank. Budget roughly 30–35 seconds per official answer. The official latency targets were missed, and the USB link required one recovery. Keep the private recording ready.
 
-| Journey | S02 evidence while the physical phone is pending |
+| Journey | S02 acceptance evidence |
 |---|---|
-| A. Home and Curriculum | Intended account authenticated on the Mac. Both Class 9 editions and the Real Numbers chapter are available to that account. Scope across app tabs still requires the physical device. |
-| B. English AI Teacher | Demo explanation generated and verified. D-7 opened over the API. The contextual follow-up returned a verified extract from D-7. |
-| C. Official Bangla AI Teacher | Page 6 returned a generated and verified Bangla answer. Its quotation matched and the cited page returned 200. |
-| D. Official English AI Teacher | Page 2 returned a verified textbook extract. Its quotation matched and the cited page returned 200. |
-| E. Mathematics | Standalone solver returned x = 4 and the balance payload. Touch controls still require device interaction. |
-| F. Practice | Demo bank scored 1 of 6 and returned six feedback items, progress and history. |
-| G. Offline and reconnect | Both authorized server packs returned 200. Android offline banner, cached reading and reconnect still require the physical device. |
+| A. Home and Curriculum | Passed on the phone. Signed in, selected Class 9 and the 2026 NCTB Mathematics edition in each version, and opened Real Numbers. Home and Learn reflected the selected book. The demo selection carried from Home and Learn into AI Teacher and the Changes of state practice set. |
+| B. English AI Teacher | Passed on the phone. The evaporation explanation was generated and verified. Opened source D-7, then used Ask a follow-up. The same session returned a verified extract from D-7. |
+| C. Official Bangla AI Teacher | Passed on the phone. The exact Bangla question returned a verified Bangla textbook extract, and the page 6 citation opened. The measured Mac API run also produced a generated and verified Bangla answer for this scope. |
+| D. Official English AI Teacher | Passed on the phone. Page 2 returned the labelled textbook extract, with a verified page 2 source. Opened the citation from AI Teacher. |
+| E. Mathematics | Passed on the phone. Typed `2x+3=11` and verified x = 4. Step back moved the balance from step 5 to step 4. Step forward restored step 5. |
+| F. Practice | Passed on the phone. Started the demo bank, answered all six questions and submitted. The server graded 1 of 6. Verified feedback in the result and the attempt in Your practice and My learning. |
+| G. Offline and reconnect | Passed on the phone. Downloaded English Mathematics, removed only the API reverse mapping and restarted the app. Real Numbers opened from the download with the offline banner. Restoring the mappings returned Learn to the online library. |
 
-The [earlier emulator rehearsal](ANDROID-ACCEPTANCE.md) also exercised the app's curriculum, citations, balance controls, practice and offline/reconnect. Physical acceptance is separate. At this checkpoint neither USB nor wireless ADB listed an authorized phone.
+The [earlier emulator rehearsal](ANDROID-ACCEPTANCE.md) also exercised the app's curriculum, citations, balance controls, practice and offline/reconnect. Physical checks used the Nothing Phone (3a) Pro, model A059P, via USB. Both reverse mappings were verified. The installed base APK matched the accepted SHA-256, with versionCode 2002 and versionName 1.0.0-academic-demo. Installation preserved app data. The cable connection dropped during rehearsal and the app recovered after both mappings were reapplied.
 
 ## Candidate and recovery
 
 - Functional checkout `showcase/s01-hardening` at `09a1ff60d9856aacc4873e9228c4838b7ac0fe47` before this control sheet. Last code commit `d8b1e672269b91dd20f953d7c6b4ef7f86f3488d`. PR #20 remains open into `dev`.
 - The accepted ARM64 APK is `~/Adhyay-Codex-Delivery/adhyay-flagship-arm64-release-TESTSIGNED-d8aa410.apk`. It is the test-signed package `bd.adhyay.adhyay.academicdemo`. SHA-256 verified as `c49b7ce3a2463383e948e8db981cbce4dcc1ee198c0e7b96f9c3a7e0a518625b`.
-- The Mac had 35 days of uptime, 43.4 GiB swap used and 53 GiB internal space available at 11:55 AM. The owner elected to continue without rebooting. Both external SSD mount paths were present. The three old Adhyay listeners on 8000, 8301 and 8303 were stopped before acceptance.
-- PostgreSQL 55480 was ready and `adhyay_flagship` was at migration 0022. Qdrant was green, its optimizer was OK and the exact count was 65,116. Firebase 9099 contained all 200 saved accounts plus one existing account. The intended account signed in. The running service was retained to preserve its live state. Ollama 11435 served the exact evaluated Q8 digest `0689d44085e0`. API 8311 reported ready with CPU embedding.
+- The Mac had 35 days of uptime, 43.4 GiB swap used and 53 GiB internal space available at 11:55 AM. The owner elected to continue without rebooting. Both external SSD mount paths were present. The three old Adhyay listeners on 8000, 8301 and 8303 were stopped before acceptance. At 12:42 PM the Mac showed 32.7 GiB swap used, 25% system-wide memory free and 62 GiB internal space available.
+- PostgreSQL 55480 was ready and `adhyay_flagship` was at migration 0022. Qdrant was green, its optimizer was OK and the exact count was 65,116. Firebase 9099 contained all 200 saved accounts plus one existing account. The intended account signed in. The running service was retained to preserve its live state. Ollama 11435 served the exact evaluated Q8 digest `0689d44085e0`. API 8311 reported ready with CPU embedding. The demonstrated model was kept resident through 3:40 PM.
 - The three original APK checksums matched the showcase manifest. The port-8303 fallback has its source, PDF store, BGE snapshot and `adhyay_d03_demo_test` at its expected migration 0021. Its runtime remains stopped. The fallback's performance was not measured in S02.
 
 ## Start or recover
@@ -65,7 +65,7 @@ If using the physical phone over Wi-Fi, pair it from Android's Wireless debuggin
 |---|---|
 | 0:00–0:45 | Open Home and Learn. Show Class 9 Mathematics in both versions and the Real Numbers chapter. Use the pre-added copies. |
 | 0:45–1:50 | Class 6 *Changes of state*. Ask “What does evaporation do?” Open the source. Ask “Explain it more simply” in the same conversation. Read the on-screen answer label. |
-| 1:50–3:25 | Class 9 Real Numbers. In the reader use **Ask about this page**, printed page 6 for “মূলদ সংখ্যা কাকে বলে?” and page 2 for “What is a rational number?”. Budget roughly 30–35 seconds per turn. Open the cited page. If a turn stalls, switch to the recorded example or keep the other official question for rehearsal. |
+| 1:50–3:25 | Class 9 Real Numbers. In the reader use **Ask about this page**, printed page 6 for “মূলদ সংখ্যা কাকে বলে?” and page 2 for “What is a rational number?”. Budget roughly 30–35 seconds per turn. Open the cited page. If a turn stalls, switch to the recorded example or keep the other official question for rehearsal. Both official answers on the phone were textbook extracts. |
 | 3:25–4:10 | Standalone Solve. Enter `2x+3=11`, show `x = 4`, then use the balance step controls. |
 | 4:10–5:30 | Return to the demonstration book and choose **Start practice**. Submit, show the server's grading and feedback, then open My learning and practice history. |
 | 5:30–6:00 | Show the downloaded book and summarize local reading. Keep the phone connected during the live demo. Only use an offline/reconnect demonstration if it passed on this device. |
@@ -88,6 +88,8 @@ The cold run recycled API 8311 and unloaded Ollama before the request. The Mac i
 | Resident Bangla, printed page 2 | 70 ms | 1 ms | No model call | 202, unsupported, no citation |
 | Standalone maths | 36 ms first after restart, 106 and 7 ms resident | — | — | 200, x = 4 and a balance visualization payload |
 
+For requests from the Nothing Phone, API processing took 4.74 s for demo evaporation, 10.36 s for the same-session follow-up, 33.50 s for Bangla page 6, and 33.02 s and 20.43 s for two English page 2 requests. Each turn returned 202 and a complete event with a verified source. The standalone solve request took 37.5 ms. These timings come from server request logs.
+
 The two maths copies were pre-added from their SHA-256-matched local originals. Neither file was uploaded to a hosted service.
 
 The one final page-scoped CPU sequence produced five consecutive 202/complete turns with verified citations and page HTTP 200s. The two official turns and retrieval still missed the 15 s and 5 s targets. The two exact-source demo turns and standalone maths fit the practical showcase budget. Chapter-wide official queries are excluded from the live run.
@@ -107,7 +109,7 @@ An authenticated API practice run submitted six demo-bank answers and scored 1 o
 
 ## Owner actions before the live run
 
-- Complete Wireless debugging pairing on the Nothing Phone and connect on its debug port if ADB discovery does not connect automatically. Keep the phone unlocked and on the Mac's network.
+- Keep the Nothing Phone unlocked and connected to the Mac by USB. If the cable disconnects, reconnect it and reapply both reverse mappings.
 - Leave both ADB mappings in place. Use the pre-added books and the demo practice bank. Use the private recording if the phone connection fails.
 - Keep offline/reconnect as a rehearsal check. During the showcase, leave the phone connected.
 
