@@ -126,12 +126,20 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         client = QdrantClient(path=settings.qdrant_path)
     if settings.retrieval == "multilingual":
         from pathlib import Path
-        from services.api.multilingual_index import EmbeddingSpec, LocalQwenEmbedder, VersionedIndex
+        from services.api.multilingual_index import (
+            EmbeddingSpec,
+            LocalQwenEmbedder,
+            VersionedIndex,
+            resolve_device,
+        )
         from services.api.multilingual_rag import MultilingualRetriever, Relevance
         from services.api.turn_admission import TurnAdmission
 
         embedder = (
-            LocalQwenEmbedder(Path(settings.local_embedding_snapshot))
+            LocalQwenEmbedder(
+                Path(settings.local_embedding_snapshot),
+                resolve_device(settings.local_embedding_device),
+            )
             if settings.local_embedding_snapshot
             else HashEmbedder()
         )
