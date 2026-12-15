@@ -89,6 +89,14 @@ SUB_ALONE = re.compile(
 
 # "page 49 1 (is)", "page 49 solution": something on the page is to be worked out.
 SOLVE = re.compile(r"\bsolv\w*|\bsolution|\banswer|\bsum\b|সমাধান|করে\s*দা[ওও]|\d", re.I)
+# A question and its numbered part: "1 no question 1", "1(3)", "question 1 part 3".
+PART_NUMBER = re.compile(
+    r"(?<![\d.])(\d{1,2})\s*(?:no\.?|number|নং)\s*(?:question|q\b|sum|math|প্রশ্ন|অংক|অঙ্ক)\S*"
+    r"\s*(?:er|এর)?\s*(?:part\s*|অংশ\s*)?[(\[]?\s*(\d{1,2})(?!\d)[)\]]?"
+    r"|(?<![\d.])(\d{1,2})\s*\(\s*(\d{1,2})\s*\)"
+    r"|(?:\bquestion|\bq\.?|প্রশ্ন)\s*(\d{1,2})\s*,?\s*(?:part|অংশ)\s*(\d{1,2})",
+    re.I,
+)
 INTENTS = [
     ("practice", re.compile(
         r"\b(?:similar|more|practice|extra)\s+(?:questions?|problems?|exercises?|maths?|sums?)\b"
@@ -151,6 +159,11 @@ def parse(question: str) -> Ref:
         found.pop("grade")
     for medium, p in MEDIUM:
         take(p, "medium", lambda m, medium=medium: medium)
+    m = PART_NUMBER.search(text)
+    if m:
+        number, part = [g for g in m.groups() if g is not None][:2]
+        found["question"], found["subquestion"] = str(int(number)), str(int(part))
+        text = text[: m.start()] + " ¦ " + text[m.end() :]
     m = EXERCISE_ITEM.search(text)
     if m:
         found["question"], found["subquestion"] = str(int(m.group(1))), _sub(m.group(2))
@@ -287,6 +300,10 @@ TEXT = {
     "which_item": (
         "Which question on page {page}? Write it like “page {page} 1(a)”, or type the problem itself (for example 2x + 3 = 7) and I will solve it.",
         "পৃষ্ঠা {page}-এর কোন প্রশ্ন? এভাবে লেখো: “পৃষ্ঠা {page} ১(ক)”, অথবা সমস্যাটি লিখে পাঠাও (যেমন 2x + 3 = 7), সমাধান করে দেব।",
+    ),
+    "which_part": (
+        "{item} on page {page} has parts {parts}. Which one? Write it like “page {page} {item} part 1”.",
+        "পৃষ্ঠা {page}-এর {item}-এ {parts} অংশ আছে। কোনটি? এভাবে লেখো: “পৃষ্ঠা {page} প্রশ্ন ১ অংশ ১”।",
     ),
     "item_missing": (
         "I could not find {item} on page {page}. Check the exercise and question number, or type the problem.",
@@ -673,6 +690,13 @@ async def with_vision(routed: Routed, language: str, mode: str) -> Routed:
         return routed
     revision, page, question, sub = routed.vision
     result = await vision_exercise.read_page_item(revision, page.pdf_page_index, question, sub)
+    if result.status == "which_part":
+        answer = routed.answer.model_copy(update={"math": None, "text": say(
+            "which_part", language, item=item_name(Ref(question=question), language),
+            page=page.printed_page_label or "", parts=", ".join(result.parts))})  # fmt: skip
+        return replace(routed, answer=answer)
+    if result.cropped and result.expression:
+        return _cropped_reading(routed, result, page, question, sub, language, mode)
     if not result.models:  # no PDF or renderer: the text-based answer stands
         return routed
     checks = [*vision_checks(result.problem_text, result.expression),
@@ -700,6 +724,28 @@ async def with_vision(routed: Routed, language: str, mode: str) -> Routed:
         text = say("image_candidate", language, item=item, page=label, problem=result.expression)
     answer = answer.model_copy(update={
         "answer_status": "needs_clarification", "text": text,
+        "limitations": [IMAGE_NOTE[language == "bn"]],
+    })  # fmt: skip
+    answer = transcribed(answer, "provisional", "page_image_local_model", page, result.problem_text,
+                         result.expression, checks, result.models, result.ms)  # fmt: skip
+    return replace(routed, answer=answer, problem=result.expression)
+
+
+def _cropped_reading(routed: Routed, result, page, question, sub, language: str, mode: str):
+    """One part read from its own crop. When the two reads agree the working is shown at once,
+    stating what was read so the learner can check it; otherwise only the reading is shown."""
+    item = item_name(Ref(question=question, subquestion=sub), language)
+    label = page.printed_page_label or ""
+    agreed = result.status == "agreed"
+    checks = [{"name": "reads_agree", "passed": agreed}]
+    if agreed:
+        answer = solved(result.expression, language, mode, (), routed.reference)
+    else:
+        answer = routed.answer.model_copy(update={"math": None})
+    key = "image_read" if agreed else "image_candidate"
+    answer = answer.model_copy(update={
+        "answer_status": "needs_clarification",
+        "text": say(key, language, item=item, page=label, problem=result.expression),
         "limitations": [IMAGE_NOTE[language == "bn"]],
     })  # fmt: skip
     answer = transcribed(answer, "provisional", "page_image_local_model", page, result.problem_text,

@@ -23,12 +23,17 @@ A Flutter learning app for Class 6–10 students in Bangladesh. The AI Teacher a
 
 ## 15 December academic showcase
 
-Use the [stage runbook](docs/v2/d01/DEMO-RUNBOOK.md) and [release rehearsal record](docs/v2/d04/RELEASE-REHEARSAL.md) for this branch. The earlier walkthrough and example screens below illustrate the bundled-book journey. The showcase runs a different configuration.
+| | Current candidate | Fallback |
+|---|---|---|
+| API | port 8311, `ADHYAY_TUTOR=local_llm` | port 8303, `ADHYAY_TUTOR=demo` |
+| AI Teacher | explanation written by a model running on the Mac, with a labelled textbook extract when it cannot be verified | textbook extracts only |
+| Code | `d8aa410` app, accepted with the backend at `6981fc0` ([Android acceptance](docs/v2/flagship/ANDROID-ACCEPTANCE.md)) | branch `release/demo-2026-12-15` ([stage runbook](docs/v2/d01/DEMO-RUNBOOK.md), [rehearsal](docs/v2/d04/RELEASE-REHEARSAL.md)) |
 
-- Check out `release/demo-2026-12-15`. The presentation Mac serves the prepared library and demonstration book on port 8303, with local Firebase Auth on 9099. The library needs the external SSD, local model snapshots and the existing Qdrant collection.
-- The Android candidate from `66adf53` is a debug-signed, release-mode academic TEST APK. The presenters have it locally. A hosted download for this specific build is pending.
-- The official catalogue lists 160 textbooks. The device downloads the chosen file from NCTB and checks its digest. The AI Teacher selects textbook excerpts locally on the server. Use only the labelled, self-authored Water changes demonstration book for practice.
-- AppLink provider acceptance is pending. GitHub Actions is blocked by billing. All showcase checks are local.
+- Both run on the presentation Mac with local Firebase Auth on 9099. No hosted model is used.
+- The Android APKs are debug-signed academic TEST builds, held by the presenters.
+- Backend changes made after `6981fc0` (claim checking, question numbers, reading a question part from a page) have automated tests but were **not re-tested on an Android device**.
+- The official catalogue lists 160 textbooks. The device downloads the chosen file from NCTB and checks its digest. Use only the labelled, self-authored Water changes demonstration book for practice.
+- AppLink provider acceptance is pending.
 
 ## Contents
 
@@ -56,6 +61,8 @@ Use the [stage runbook](docs/v2/d01/DEMO-RUNBOOK.md) and [release rehearsal reco
 | 🔐 | **Authentication** | Sign-up, sign-in, sign-out and password reset with Firebase Authentication. The session survives app restarts, and failed sign-ins show plain-language errors |
 | 📚 | **Textbook reader** | Pick a class, medium and subject, then read a section beside the original PDF page, with pinch-to-zoom and native rendering |
 | 🧑‍🏫 | **AI Teacher** | Ask in English, বাংলা or Banglish. Answers cite the **printed** page number, every quotation is checked against the page, and off-book questions are refused |
+| 💬 | **Follow-ups** | "Explain it more simply" and similar keep the context of the last answer |
+| 🔢 | **Maths** | Typed problems are solved step by step, with interactive visualisations. Questions can be asked by page and number |
 | 📄 | **Citation navigation** | Tap a source to open the exact original page, with the quoted span highlighted |
 | 📝 | **Practice Arena** | Chapter quizzes graded **on the server** (no answer key on the device), with explanations linked to source pages, history and retry |
 | 📈 | **Learning progress** | Continue reading, completed chapters, recent scores and chapters to revise |
@@ -86,11 +93,24 @@ Use the [stage runbook](docs/v2/d01/DEMO-RUNBOOK.md) and [release rehearsal reco
 
 <p align="center"><img src="docs/screenshots/ipad/tablet-02-answer-beside-sources.png" width="520" alt="Tablet layout: answer beside its sources"><br><sub>Tablet: the answer beside its verified sources</sub></p>
 
-> The bundled books are **self-authored demonstration content, not NCTB textbooks**, and the app labels them that way. Bundled examples have prepared answers. The showcase uses extractive tutoring on official books. Hosted generation is outside this presentation.
+> The bundled books are **self-authored demonstration content, not NCTB textbooks**, and the app labels them that way. Bundled examples have prepared answers.
+
+## Asking about a textbook exercise
+
+On a scanned maths page, ask by page, question and part:
+
+```text
+page 51 1 no question 1 solve      → page 51, question 1, part 1
+page 51 question 1                 → asks which part
+```
+
+The server finds the question on the page image, reads only the requested part with the local model, applies the instruction printed above it, and shows **what it read** so you can compare it with your book. The reading is marked provisional.
+
+Tested on page 51 of the Class 9–10 Mathematics book (English version). It handles instructions to square, cube, factorise, expand, simplify or solve. Word problems, proofs, figures and the Bangla version are not verified.
 
 ## Architecture
 
-The illustrations below describe earlier configurations. The presentation uses the local retrieval path documented in the stage runbook. The course report requires separate drawings by team members.
+The illustrations below describe earlier configurations: they do not show the local generation model or page reading. The presentation runs retrieval, generation and claim checking on the Mac (PostgreSQL, Qdrant, local embedding, reranking and entailment models, and Qwen 3.5 2B through Ollama). The course report requires separate drawings by team members.
 
 <p align="center"><img src="docs/media/architecture.svg" alt="Animated system architecture" width="900"></p>
 
@@ -246,15 +266,17 @@ stateDiagram-v2
 | Backend | Python 3.12 · FastAPI 0.141 · Pydantic 2.13 · Uvicorn 0.37 · firebase-admin 7.7 |
 | Data | PostgreSQL 16 · SQLAlchemy 2.0 · Alembic 1.20 |
 | Retrieval | BM25 with Bangla stemming and Banglish expansion · Qdrant 1.20 (Docker on the presentation Mac) · reciprocal-rank fusion |
-| Optional generation outside the showcase | OpenAI Responses API (server-side key, strict JSON, `store: false`, capped spend ledger) |
+| Local generation and page reading | Qwen 3.5 2B through Ollama · Tesseract (page layout) · mDeBERTa NLI (claim checking) |
+| Optional hosted generation, not used in the showcase | OpenAI Responses API (server-side key, strict JSON, `store: false`, capped spend ledger) |
 | Contract | OpenAPI 3.1, generated from the wire types ([contracts/openapi.yaml](contracts/openapi.yaml)) |
-| CI configuration, currently billing-blocked | GitHub Actions: backend tests on PostgreSQL, Flutter analyze and test |
+| CI | GitHub Actions: backend tests on PostgreSQL, Flutter analyze and test, golden tests |
 
 ## Getting started
 
 ### Prerequisites
 
 - Flutter 3.44 (Xcode for iOS; Android SDK for Android)
+- For the local AI Teacher and page reading: Ollama, Tesseract (English and Bangla data), `pdftoppm`, the local models and a Qdrant collection
 - Python 3.12 with [uv](https://docs.astral.sh/uv/)
 - PostgreSQL 16
 - Firebase CLI (for the local Auth Emulator)
@@ -306,15 +328,15 @@ The development backend accepts only loopback callers with emulator tokens. Do n
 ## Testing
 
 ```sh
-ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_test uv run pytest -q   # backend: 460 tests
-cd apps/mobile && flutter analyze && flutter test                               # app: 338 tests (3 opt-in live tests skipped)
+ADHYAY_TEST_DATABASE_URL=postgresql+psycopg:///adhyay_test uv run pytest -q   # backend: 1455 tests
+cd apps/mobile && flutter analyze && flutter test                               # app: 671 non-golden tests (4 skipped)
 ```
 
 | Suite | Coverage |
 |---|---|
 | Backend (pytest) | Contract, authentication, learner isolation, idempotency, SSE replay, citation and number verification, practice grading, progress, retrieval, Banglish, spending controls |
 | Flutter unit and widget | Repositories, controllers, layering rule, contrast, accessibility guidelines, large text, offline reading, practice, photo, interface wording |
-| Golden tests | 62 images: 320 dp at 200% text, 390 dp light and dark, 700×450 landscape, tablet |
+| Golden tests | 82 images (baselines currently fail on the Linux CI runner): 320 dp at 200% text, 390 dp light and dark, 700×450 landscape, tablet |
 | Integration (`integration_test/`) | Full journeys on the Android emulator and iOS simulators, including offline reading with the API stopped and a tablet layout |
 
 Details and device results: [docs/testing.md](docs/testing.md).
@@ -380,15 +402,20 @@ CSE 464 Mobile App Development · East Delta University · Fall 2026
 
 - Official textbook practice remains disabled pending documented permission.
 - Many valid Banglish questions are still refused; refusing is the safe failure.
+- A generated answer is often not verifiable on official books, so the labelled textbook extract is shown.
+- On the presentation Mac, a tutor turn took 8 to 42 seconds at Android acceptance; the server limit is 45 seconds.
+- Reading scanned maths is limited to the case described above.
 - Photos are stored, not yet understood.
 - Development sign-in uses the Firebase Auth Emulator; a production Firebase project and an HTTPS deployment are still needed.
 - Device testing so far used emulators and simulators.
+- Golden tests fail on CI.
 
 **Roadmap:**
 
 - Review textbook practice only after documented permission.
 - A teacher-reviewed terminology list and evaluation sets.
 - Production Firebase, HTTPS deployment and a Play Store release.
+- Faster tutor turns and wider scanned-exercise coverage.
 - On-device text recognition for photo questions.
 - Spaced revision.
 
