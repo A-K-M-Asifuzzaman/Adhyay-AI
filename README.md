@@ -15,7 +15,7 @@ A Flutter learning app for Class 6–10 students in Bangladesh. The AI Teacher a
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)
 ![Firebase Auth](https://img.shields.io/badge/Firebase-Auth-FFCA28?logo=firebase)
 
-<img src="docs/media/walkthrough.gif" width="300" alt="Animated walkthrough: sign in, choose a class, read, ask the AI Teacher, open the cited page, refusal, practice, results, progress, offline reading, photo question">
+<img src="docs/media/walkthrough.gif" width="300" alt="Walkthrough: sign in, home, choose a book, read, ask the AI Teacher, open the cited page, refusal, practice, result, my learning, study plan">
 
 </div>
 
@@ -72,26 +72,24 @@ A Flutter learning app for Class 6–10 students in Bangladesh. The AI Teacher a
 
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/android/journey/01-sign-in.png" width="180"><br><sub>Sign in</sub></td>
-<td align="center"><img src="docs/screenshots/android/home.png" width="180"><br><sub>Home · Learning Atlas</sub></td>
-<td align="center"><img src="docs/screenshots/android/journey/04-reader.png" width="180"><br><sub>Reader</sub></td>
-<td align="center"><img src="docs/screenshots/android/journey/05-answer.png" width="180"><br><sub>AI Teacher answer</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/01-sign-in.png" width="180"><br><sub>Sign in</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/02-home.png" width="180"><br><sub>Home</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/03-choose-book.png" width="180"><br><sub>Choose a book</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/04-library.png" width="180"><br><sub>Library</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/android/journey/06-verified-source-pdf.png" width="180"><br><sub>Cited original page</sub></td>
-<td align="center"><img src="docs/screenshots/android/journey/08-unsupported.png" width="180"><br><sub>Honest refusal</sub></td>
-<td align="center"><img src="docs/screenshots/ios/features/04-question.png" width="180"><br><sub>Practice question</sub></td>
-<td align="center"><img src="docs/screenshots/ios/features/07-result.png" width="180"><br><sub>Server-graded result</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/05-reader.png" width="180"><br><sub>Reader</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/06-answer.png" width="180"><br><sub>AI Teacher answer</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/07-cited-page.png" width="180"><br><sub>Cited original page</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/08-refusal.png" width="180"><br><sub>Honest refusal</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/ios/features/08-progress.png" width="180"><br><sub>Progress</sub></td>
-<td align="center"><img src="docs/screenshots/ios/features/02-downloaded.png" width="180"><br><sub>Offline download</sub></td>
-<td align="center"><img src="docs/screenshots/ios/features/09-photo.png" width="180"><br><sub>Photo question</sub></td>
-<td align="center"><img src="docs/screenshots/android/large-text/teacher.png" width="180"><br><sub>200% text, small phone</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/09-practice.png" width="180"><br><sub>Practice question</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/10-result.png" width="180"><br><sub>Server-graded result</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/11-my-learning.png" width="180"><br><sub>My learning</sub></td>
+<td align="center"><img src="docs/screenshots/aurora/12-study-plan.png" width="180"><br><sub>Study plan</sub></td>
 </tr>
 </table>
-
-<p align="center"><img src="docs/screenshots/ipad/tablet-02-answer-beside-sources.png" width="520" alt="Tablet layout: answer beside its sources"><br><sub>Tablet: the answer beside its verified sources</sub></p>
 
 > The bundled books are **self-authored demonstration content, not NCTB textbooks**, and the app labels them that way. Bundled examples have prepared answers.
 
@@ -346,7 +344,7 @@ Details and device results: [docs/testing.md](docs/testing.md).
 ```text
 Adhyay-AI/
 ├── apps/mobile/                 Flutter app
-│   ├── lib/app/                 composition root: router, shell, Jamdani theme
+│   ├── lib/app/                 composition root: router, shell, theme
 │   ├── lib/core/                api, auth, content, offline, photo, progress, settings
 │   ├── lib/features/            account · curriculum · home · reader · tutor · practice
 │   ├── lib/shared/widgets/      reusable components (HeroPanel, DemoNotice, states…)
@@ -363,14 +361,10 @@ A feature never imports another feature. This rule is enforced by `test/architec
 
 ## Design
 
-The **Jamdani** design system is named after Bangladesh's hand-woven muslin: an indigo ground, marigold accents, and diamond motifs that mark progress.
+The app uses the **Aurora 3.0** design system: deep forest and emerald on soft ivory, violet for the AI Teacher, and amber for demonstration notices. Tokens and components are in [apps/mobile/lib/design/aurora/](apps/mobile/lib/design/aurora/).
 
-- **Typography:** Anek Bangla for headings, Inter and Noto Sans Bengali for the interface, Tiro Bangla for textbook passages.
-- **Contrast:** every colour pair is checked by a test (4.5:1 for text, 3:1 for edges).
-- **Design files:**
-  - [design system](docs/design/JAMDANI.md);
-  - [Figma package](docs/design/figma/README.md): tokens, components, 66 screens, annotations;
-  - [store assets](docs/design/store/).
+- **Contrast:** colour pairs are checked by tests (4.5:1 for text).
+- **Earlier design (Jamdani), kept for reference:** [design system](docs/design/JAMDANI.md) · [Figma package](docs/design/figma/README.md) · [store assets](docs/design/store/).
 
 **Figma prototype:** _link to be added_
 
