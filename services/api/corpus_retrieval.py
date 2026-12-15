@@ -196,9 +196,12 @@ class SharedCorpusIndex:
     """The app's per-scope dense index (VersionedIndex's interface) backed by the shared corpus
     index. A passage already embedded there (same block ID and exact text, so the same point
     ID) is never embedded again; anything else, such as the demonstration books, goes to the
-    in-memory `fallback` as before. Scores are cosine in both, so they merge directly."""
+    in-memory `fallback` as before. Scores are cosine in both, so they merge directly. One
+    question vector serves both: they must share one embedding identity."""
 
     def __init__(self, client, spec, fallback):
+        if fallback.spec != spec:
+            raise ValueError("The shared and fallback indexes need the same embedding identity")
         self.client, self.fallback = client, fallback
         self.embedder, self.spec = fallback.embedder, spec
         self.name = ci.collection_for(spec)
@@ -225,8 +228,7 @@ class SharedCorpusIndex:
         if not shared_ids:
             return await self.fallback.search(question, docs, limit)
         stored = await asyncio.to_thread(self._stored, shared_ids)
-        encode = getattr(self.embedder, "embed_queries", self.embedder.embed)
-        vector = (await encode([question]))[0]
+        vector = await self.fallback.embed_query(question)
 
         def shared():
             if not stored:
@@ -240,5 +242,5 @@ class SharedCorpusIndex:
         hits = await asyncio.to_thread(shared)
         rest = [d for d in docs if d.id not in stored]
         if rest:
-            hits += await self.fallback.search(question, rest, limit)
+            hits += await self.fallback.search(question, rest, limit, vector=vector)
         return sorted(hits, key=lambda h: -h[1])[:limit]
