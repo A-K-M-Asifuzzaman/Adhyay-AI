@@ -10,9 +10,9 @@ because it is swapping heavily. They can only be judged after a clean reboot.
 | Item | Value |
 |---|---|
 | Baseline (rollback) | `d8a115352fa3ca9923e9c4d3ab4eb3e6615b5f80`, local tag `s01-baseline-d8a1153`, remote `improve/phase-02-intelligence` |
-| Hardening branch | `showcase/s01-hardening`, pushed to `origin` |
+| Hardening branch | `showcase/s01-hardening`, pushed to `origin`; pull request #20 into `dev`, not merged |
 | Last code commit | `d8b1e672269b91dd20f953d7c6b4ef7f86f3488d` (only this document comes after it) |
-| `feature/instructor-mandatory-completion` | Was at `06f74c1`, with no commits of its own; a plain fast-forward to `d8a1153` is safe |
+| `feature/instructor-mandatory-completion` | Fast-forwarded from `06f74c1` to `d8a1153` (no commits of its own, no force) |
 
 | Commit | Change |
 |---|---|
@@ -187,16 +187,16 @@ cd .. && nohup zsh start-candidate.zsh > api-8311.log 2>&1 &
 
 There is no migration or data change to undo.
 
-## 11. Acceptance targets (none met or confirmed yet)
+## 11. Acceptance targets (S01 measurements, before the reboot)
 
 | Target | Now |
 |---|---|
-| Warm demonstration explanation under 10 s | Not measured |
+| Warm demonstration explanation under 10 s | Not met: 41.7, 44.7 and 25.4 s, swapping (two generated, one textbook words) |
 | Warm official Bangla explanation under 15 s | Not met: 28 to 46 s, swapping |
 | Warm official English grounded answer under 15 s | Not met reliably: 8 to 45 s, swapping |
 | Warm retrieval under 5 s | Not met reliably: 1.3 to 27 s, swapping |
 | Five consecutive turns without an MPS or backend crash | CPU: no crash, one 504. MPS: see section 5 |
-| Standalone maths solve under 500 ms | Not measured in S01 |
+| Standalone maths solve under 500 ms | Met when warm: 30, 210 and 10 ms. The first call took 598 ms |
 | No regression in citations or verification | Test suite and claim check agree with the baseline |
 | Physical phone, offline reading, reconnect | Not tested in S01 |
 | APK checksum unchanged | Confirmed |
