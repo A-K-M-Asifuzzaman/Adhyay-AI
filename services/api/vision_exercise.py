@@ -57,6 +57,15 @@ PROMPT = (
 BN_TO_EN = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
 
+def keep_alive(model: str) -> str:
+    """How long Ollama keeps `model` loaded after a read. For the AI Teacher's own model it is
+    the teacher's setting, or each page read would cut that model's stay short; any other
+    reader model, or no setting, keeps the short stay."""
+    if model == os.environ.get("ADHYAY_LOCAL_LLM_MODEL"):
+        return os.environ.get("ADHYAY_LOCAL_LLM_KEEP_ALIVE") or "60s"
+    return "60s"
+
+
 def endpoint() -> str | None:
     """The configured local model server, only if it is on this machine."""
     url = os.environ.get("ADHYAY_EXERCISE_VISION_URL", "")
@@ -199,7 +208,7 @@ async def read_once(client, url, model, image: bytes, question, sub, prompt=PROM
         "model": model,
         "stream": False,
         "think": False,
-        "keep_alive": "60s",
+        "keep_alive": keep_alive(model),
         "format": SCHEMA,
         "options": {"temperature": 0, "num_predict": 200},
         "messages": [{
