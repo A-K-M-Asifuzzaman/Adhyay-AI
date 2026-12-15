@@ -3,6 +3,7 @@ verification indicators. Every page text here is self-authored synthetic fixture
 imitates the NCTB layout; no textbook text is used."""
 
 import asyncio
+import json
 
 import pytest
 import sympy as sp
@@ -466,6 +467,41 @@ def test_vision_is_off_unless_a_local_model_server_is_configured(monkeypatch):
     assert v.endpoint() is None  # never a hosted endpoint
     monkeypatch.setenv("ADHYAY_EXERCISE_VISION_URL", "http://127.0.0.1:11434")
     assert v.endpoint() == "http://127.0.0.1:11434"
+
+
+@pytest.mark.parametrize(
+    "env,expected",
+    [
+        ({"ADHYAY_LOCAL_LLM_MODEL": "m", "ADHYAY_LOCAL_LLM_KEEP_ALIVE": "60m"}, "60m"),
+        ({"ADHYAY_LOCAL_LLM_MODEL": "other", "ADHYAY_LOCAL_LLM_KEEP_ALIVE": "60m"}, "60s"),
+        ({"ADHYAY_LOCAL_LLM_MODEL": "m"}, "60s"),
+        ({}, "60s"),
+    ],
+    ids=["teacher-model", "another-model", "no-stay-set", "nothing-set"],
+)
+def test_a_page_read_keeps_the_teachers_model_loaded(monkeypatch, env, expected):
+    import httpx
+
+    from services.api import vision_exercise as v
+
+    for name in ("ADHYAY_LOCAL_LLM_MODEL", "ADHYAY_LOCAL_LLM_KEEP_ALIVE"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    sent = []
+
+    def reply(request):
+        sent.append((json.loads(request.content), request.extensions["timeout"]["read"]))
+        return httpx.Response(200, json={"message": {"content": "{}"}})
+
+    async def read():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(reply)) as http:
+            await v.read_once(http, "http://127.0.0.1:1", "m", b"png", "1", "a")
+
+    asyncio.run(read())
+    [(body, timeout)] = sent
+    assert body["keep_alive"] == expected and timeout == v.READ_TIMEOUT
+    assert body["model"] == "m" and body["options"] == {"temperature": 0, "num_predict": 200}
 
 
 def _seen(monkeypatch, status, expression, text, labels=True):

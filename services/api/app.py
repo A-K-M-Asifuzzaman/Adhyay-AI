@@ -49,7 +49,7 @@ IMPLEMENTED = {"listGrades": catalog.list_grades}
 class JsonFormatter(logging.Formatter):
     """One JSON object per line. Only allowlisted fields: never headers, bodies or query strings."""
 
-    FIELDS = ("request_id", "method", "route", "status", "duration_ms")
+    FIELDS = ("request_id", "method", "route", "status", "duration_ms", "fallback")
 
     def __init__(self, traces: bool):
         super().__init__()
@@ -71,9 +71,11 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(settings: Settings) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter(traces=False))
-    log.handlers[:] = [handler]
-    log.setLevel(settings.log_level)
-    log.propagate = False
+    # The local teacher's fallback reasons (counts and codes only) go to the same stream.
+    for logger in (log, logging.getLogger("adhyay.generative")):
+        logger.handlers[:] = [handler]
+        logger.setLevel(settings.log_level)
+        logger.propagate = False
 
 
 PHOTO_ROUTES = {"/v1/photo/text", "/v1/photo/vision"}
@@ -124,12 +126,20 @@ def configure_ai(app: FastAPI, settings: Settings, provider=None) -> None:
         client = QdrantClient(path=settings.qdrant_path)
     if settings.retrieval == "multilingual":
         from pathlib import Path
-        from services.api.multilingual_index import EmbeddingSpec, LocalQwenEmbedder, VersionedIndex
+        from services.api.multilingual_index import (
+            EmbeddingSpec,
+            LocalQwenEmbedder,
+            VersionedIndex,
+            resolve_device,
+        )
         from services.api.multilingual_rag import MultilingualRetriever, Relevance
         from services.api.turn_admission import TurnAdmission
 
         embedder = (
-            LocalQwenEmbedder(Path(settings.local_embedding_snapshot))
+            LocalQwenEmbedder(
+                Path(settings.local_embedding_snapshot),
+                resolve_device(settings.local_embedding_device),
+            )
             if settings.local_embedding_snapshot
             else HashEmbedder()
         )

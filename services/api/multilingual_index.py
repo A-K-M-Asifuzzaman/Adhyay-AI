@@ -26,6 +26,23 @@ def on_gpu(device: str):
     return GPU if device != "cpu" else nullcontext()
 
 
+def resolve_device(requested: str) -> str:
+    """The device to load a local model on, decided once at start-up and never changed while
+    running. "auto" takes the Apple GPU when there is one; an explicit "mps" without one stops
+    the start-up, so a wrong setting is seen at once (restart with "cpu")."""
+    if requested == "cpu":
+        return "cpu"
+    if requested not in ("mps", "auto"):
+        raise ValueError(f"Unknown device {requested!r}: use cpu, mps or auto")
+    import torch
+
+    if torch.backends.mps.is_available():
+        return "mps"
+    if requested == "mps":
+        raise ValueError("No Apple GPU here: set ADHYAY_LOCAL_EMBEDDING_DEVICE=cpu")
+    return "cpu"
+
+
 class PassBatcher:
     """One model, many concurrent callers. Calls that arrive while a pass runs wait and share
     the next pass, up to `cap` items; an idle model starts at once, so a lone caller never
@@ -164,16 +181,24 @@ class VersionedIndex:
                         wait=True,
                     )
 
-    async def search(self, question, docs: Sequence[SourceDocument], limit: int):
-        if not docs:
-            return []
+    async def embed_query(self, question) -> list[float]:
         encode = getattr(self.embedder, "embed_queries", self.embedder.embed)
         vectors = await encode([question])
         self._validate(vectors, 1)
+        return vectors[0]
+
+    async def search(self, question, docs: Sequence[SourceDocument], limit: int, *, vector=None):
+        """`vector`: this index's own `embed_query(question)`, when the caller already has it."""
+        if not docs:
+            return []
+        if vector is None:
+            vector = await self.embed_query(question)
+        else:
+            self._validate([vector], 1)
         allowed = {d.id: d for d in docs}
         hits = self.client.query_points(
             self.collection,
-            query=vectors[0],
+            query=vector,
             query_filter=models.Filter(must=[models.HasIdCondition(has_id=list(allowed))]),
             limit=limit,
             with_payload=True,
@@ -194,7 +219,8 @@ class LocalQwenEmbedder:
 
     def __init__(self, path: Path, device: str = "cpu"):
         # "mps" (Apple GPU) gives the same float32 vectors (cosine >= 0.9999998 vs CPU,
-        # measured N-01) about twice as fast; it is for batch indexing, serving stays on CPU.
+        # measured N-01) about twice as fast; batch indexing uses it, serving stays on CPU unless
+        # ADHYAY_LOCAL_EMBEDDING_DEVICE says otherwise (see `resolve_device`).
         self.path, self.device = path, device
         if (
             not re.fullmatch(r"[a-f0-9]{40}", path.name)

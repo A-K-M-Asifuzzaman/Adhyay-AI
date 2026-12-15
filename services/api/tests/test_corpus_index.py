@@ -170,3 +170,71 @@ def test_verify_tolerates_server_float_rounding():
     assert not _same({"c": 0.95, "t": "x"}, {"c": 0.957, "t": "x"})
     assert not _same({"c": 0.957}, {"c": 0.957, "t": "x"})
     assert not _same({"c": None}, {"c": 0.957})
+
+
+def _mixed(tmp_path, stored=3, plain=2):
+    """A shared index holding `stored` passages, plus `plain` ones only the fallback has."""
+    from services.api.corpus_retrieval import SharedCorpusIndex
+    from services.api.multilingual_index import SourceDocument, VersionedIndex
+    from services.api.retrieval import Doc
+
+    client, emb = QdrantClient(":memory:"), Fake()
+    asyncio.run(ci.index(args(tmp_path, CHUNKS[:3]), emb, client))
+    docs = [SourceDocument(Doc(c["id"], c["text"]), {}) for c in CHUNKS[:stored]] + [
+        SourceDocument(
+            Doc(f"demo-{i}", f"Rain falls from cloud {i}."), {}, shared_corpus=i % 2 == 0
+        )
+        for i in range(plain)
+    ]
+    index = SharedCorpusIndex(client, SPEC, VersionedIndex(emb, SPEC))
+    asyncio.run(index.ensure(docs))
+    emb.queries = []
+    inner = emb.embed_queries
+
+    async def counted(texts):
+        emb.queries += texts
+        return await inner(texts)
+
+    emb.embed_queries = counted
+    return index, emb, docs
+
+
+@pytest.mark.parametrize(
+    "stored,plain", [(3, 2), (3, 0), (0, 2)], ids=["mixed", "all-shared", "all-fallback"]
+)
+def test_one_question_embedding_and_the_exact_cosine_ranking(tmp_path, stored, plain):
+    index, emb, docs = _mixed(tmp_path, stored, plain)
+    question = "Water evaporates and condenses, page 1."
+    hits = asyncio.run(index.search(question, docs, 4))
+    assert emb.queries == [question]  # once, however many indexes are searched
+    q = emb.vec(question)
+    exact = {d.doc.id: sum(a * b for a, b in zip(q, emb.vec(d.doc.text))) for d in docs}
+    want = sorted(exact.items(), key=lambda h: -h[1])[:4]
+    assert [h[0] for h in hits] == [w[0] for w in want]
+    assert [h[1] for h in hits] == pytest.approx([w[1] for w in want], abs=1e-5)
+
+
+def test_no_documents_means_no_question_embedding(tmp_path):
+    index, emb, _ = _mixed(tmp_path)
+    assert asyncio.run(index.search("q", [], 4)) == []
+    assert asyncio.run(index.fallback.search("q", [], 4, vector=[0.1] * 8)) == []
+    assert emb.queries == []
+
+
+@pytest.mark.parametrize("vector", [[0.1] * 7, [0.1] * 9, [], [math.nan] + [0.1] * 7])
+def test_a_supplied_vector_is_validated(tmp_path, vector):
+    index, emb, docs = _mixed(tmp_path)
+    with pytest.raises(ValueError, match="Embedding shape or value"):
+        asyncio.run(index.fallback.search("q", docs[3:], 4, vector=vector))
+    assert emb.queries == []
+
+
+def test_indexes_with_different_embedding_identities_are_never_combined():
+    from dataclasses import replace
+
+    from services.api.corpus_retrieval import SharedCorpusIndex
+    from services.api.multilingual_index import VersionedIndex
+
+    for other in (replace(SPEC, revision="e" * 40), replace(SPEC, input_policy="other")):
+        with pytest.raises(ValueError, match="same embedding identity"):
+            SharedCorpusIndex(None, other, VersionedIndex(Fake(), SPEC))
