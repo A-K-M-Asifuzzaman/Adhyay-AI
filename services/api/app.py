@@ -49,7 +49,7 @@ IMPLEMENTED = {"listGrades": catalog.list_grades}
 class JsonFormatter(logging.Formatter):
     """One JSON object per line. Only allowlisted fields: never headers, bodies or query strings."""
 
-    FIELDS = ("request_id", "method", "route", "status", "duration_ms")
+    FIELDS = ("request_id", "method", "route", "status", "duration_ms", "fallback")
 
     def __init__(self, traces: bool):
         super().__init__()
@@ -71,9 +71,11 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(settings: Settings) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter(traces=False))
-    log.handlers[:] = [handler]
-    log.setLevel(settings.log_level)
-    log.propagate = False
+    # The local teacher's fallback reasons (counts and codes only) go to the same stream.
+    for logger in (log, logging.getLogger("adhyay.generative")):
+        logger.handlers[:] = [handler]
+        logger.setLevel(settings.log_level)
+        logger.propagate = False
 
 
 PHOTO_ROUTES = {"/v1/photo/text", "/v1/photo/vision"}

@@ -11,6 +11,7 @@ from services.api.entailment import Judgement
 from services.api.generative_teacher import (
     LocalClaimVerifier,
     LocalTeacher,
+    ModelUnavailable,
     OllamaClient,
     SYSTEM,
     answer_kind,
@@ -383,3 +384,42 @@ def test_an_unrelated_window_cannot_outvote_stronger_support():
     assert verdict(0.95, 0.7) == "supported"
     assert verdict(0.7, 0.95) == "contradicted"
     assert verdict(0.2, 0.6) == "contradicted"
+
+
+def test_fallback_log_has_reason_counts_and_time_but_never_text():
+    import io
+    import logging
+    from types import SimpleNamespace
+
+    from services.api.app import configure_logging
+    from services.api.generative_teacher import log_fallback
+
+    names = ("adhyay.api", "adhyay.generative")
+    before = {n: (logging.getLogger(n).handlers[:], logging.getLogger(n).level,
+                  logging.getLogger(n).propagate) for n in names}  # fmt: skip
+    out = io.StringIO()
+    try:
+        configure_logging(SimpleNamespace(log_level="INFO"))
+        logging.getLogger("adhyay.generative").handlers[0].setStream(out)
+        ev, question = books(PASSAGES), "Zebra question: what is evaporation?"
+        t, _ = teacher(say((INVENTED, [1]), (GOOD_1, [9])))
+        assert run(t.teach(question, "en", ev)).stats["reason"] == "verification"
+        down, _ = teacher(None, error=ModelUnavailable("Zebra detail"))
+        run(down.teach(question, "en", ev))
+        good, _ = teacher(say((GOOD_1, [1])), FakeNLI(true={GOOD_1}))
+        run(good.teach(question, "en", ev))  # a verified answer logs nothing
+        log_fallback({"reason": "verification", "kept": 0, "text": "Zebra"}, 0.0)
+    finally:
+        for n, (handlers, level, propagate) in before.items():
+            logger = logging.getLogger(n)
+            logger.handlers[:], logger.level, logger.propagate = handlers, level, propagate
+            logger.setLevel(level)
+    lines = [json.loads(x) for x in out.getvalue().splitlines()]
+    first, second, third = (x["fallback"] for x in lines)
+    assert first.pop("ms") >= 0
+    assert first == {"reason": "verification", "generated": 2, "kept": 0, "unsupported": 1,
+                     "contradicted": 0, "bad_cite": 1, "wrong_language": 0}  # fmt: skip
+    assert second["reason"] == "model_unavailable" and second["error"] == "ModelUnavailable"
+    assert set(third) == {"reason", "ms", "kept"}
+    raw = out.getvalue()
+    assert not any(x in raw for x in ("Zebra", INVENTED, GOOD_1, *PASSAGES))

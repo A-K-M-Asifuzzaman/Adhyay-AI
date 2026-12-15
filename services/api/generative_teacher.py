@@ -28,6 +28,7 @@ import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from time import perf_counter
 from urllib.parse import urlparse
 
 import httpx
@@ -251,6 +252,19 @@ class Taught:
     stats: dict = field(default_factory=dict)  # counts and reasons only, never text
 
 
+COUNTS = ("generated", "kept", "unsupported", "contradicted", "bad_cite", "wrong_language")
+
+
+def log_fallback(stats: dict, started: float, error: str | None = None) -> None:
+    """Why the textbook's own words were shown: a reason code, counts, the error's type name and
+    the time taken. Fields are named one by one, so text added to `stats` can never be logged."""
+    detail = {"reason": stats["reason"], "ms": round((perf_counter() - started) * 1000)}
+    detail |= {k: int(stats[k]) for k in COUNTS if k in stats}
+    if error:
+        detail["error"] = error
+    log.info("local teacher fell back", extra={"fallback": detail})
+
+
 @dataclass
 class Explained:
     sentences: list[str]
@@ -350,18 +364,21 @@ class LocalTeacher:
             return Taught(extractive_answer(evidence, language, notice=notice), "extractive",
                           stats={"reason": reason})  # fmt: skip
 
+        started, error = perf_counter(), None
         try:
             async with asyncio.timeout(self.budget):
-                return await self._teach(question, language, evidence, previous, fallback, mode)
+                taught = await self._teach(question, language, evidence, previous, fallback, mode)
         except TimeoutError:
-            log.info("local teacher fell back: time budget")
-            return fallback("timeout", "ai_unavailable")
+            taught = fallback("timeout", "ai_unavailable")
         except ModelUnavailable as exc:
-            log.info("local teacher fell back: model unavailable (%s)", exc)
-            return fallback("model_unavailable", "ai_unavailable")
+            error = type(exc.__cause__ or exc).__name__
+            taught = fallback("model_unavailable", "ai_unavailable")
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            log.info("local teacher fell back: unusable reply (%s)", type(exc).__name__)
-            return fallback("bad_reply")
+            error = type(exc).__name__
+            taught = fallback("bad_reply")
+        if taught.kind == "extractive":
+            log_fallback(taught.stats, started, error)
+        return taught
 
     async def _teach(self, question, language, evidence, previous, fallback, mode) -> Taught:
         citations = {i + 1: make_citation(e) for i, e in enumerate(evidence)}
