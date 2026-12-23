@@ -84,6 +84,7 @@ Every criterion is checkable by a test, a measurement or a named person's record
 - AC-W01-6: CSP with nonces and Trusted Types active; a Playwright test fails on any CSP violation.
 - AC-W01-7: Mobile goldens job green on `dev`.
 - AC-W01-8: Bangla reading test completed and its issues resolved or ticketed.
+- AC-W01-9: Backend OSV step green on `dev`, with any accepted advisory recorded with a reason and an expiry date.
 
 ### W02
 

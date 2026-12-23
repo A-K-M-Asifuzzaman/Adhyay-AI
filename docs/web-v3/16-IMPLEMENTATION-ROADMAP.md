@@ -51,7 +51,7 @@ W06 can run beside W04 and W05 once W03 is done. W09's dataset building starts d
 
 | Field | Content |
 |---|---|
-| Scope | `apps/web/` scaffold; design tokens; typography and font pipeline; primitives and product patterns in a component catalogue; app shell with navigation for phone, tablet, desktop; i18n (bn, en); light and dark themes; generated API types and SSE reader; CI jobs for the web; golden test recovery for the mobile app |
+| Scope | `apps/web/` scaffold; design tokens; typography and font pipeline; primitives and product patterns in a component catalogue; app shell with navigation for phone, tablet, desktop; i18n (bn, en); light and dark themes; generated API types and SSE reader; CI jobs for the web; golden test recovery for the mobile app; clearing the OSV failure (D-09) |
 | Dependencies | W00 accepted |
 | Deliverables | Running shell with public landing and catalogue pages, a signed-out app shell, component catalogue, CI (types, lint, unit, component, visual, a11y, Lighthouse, bundle budgets), [ADR 0009](../adr/0009-web-frontend-nextjs.md), [0010](../adr/0010-same-origin-api-routing.md), [0015](../adr/0015-contract-first-typescript-client.md) implemented |
 | Exclusions | Sign-in, learner data, reader, AI Teacher |

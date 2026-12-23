@@ -28,6 +28,7 @@ Likelihood (L) and impact (I) are rated 1 (low) to 3 (high); score is L × I. Ow
 | R-20 | Firebase is a single identity provider; outage or policy change locks learners out | 1 | 3 | 3 | Identity behind the `Principal` boundary (exists); provider export plan; status page | Backend lead | W10 |
 | R-21 | Open PR #20 (showcase hardening) diverges from `dev` and later conflicts with 3.0 work | 2 | 1 | 2 | Owner decides to merge or close before W01 starts | Owner | Before W01 |
 | R-22 | Codegen tools for the TypeScript client are not yet evaluated on this contract | 2 | 1 | 2 | W01 spike compares tools on the real contract; fallback is hand-written types checked by a test | Frontend lead | W01 |
+| R-23 | New advisories make the OSV gate fail on unchanged lockfiles (D-09), and with Dependabot off nobody is told until CI runs | 3 | 2 | 6 | Upgrade in W01; enable Dependabot alerts; add dated accepted-risk entries to the check so one unfixable advisory does not block every PR | Backend lead | W01 |
 
 ## Closed risks
 

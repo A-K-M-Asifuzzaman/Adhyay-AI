@@ -29,6 +29,26 @@ GitHub Actions run `49457607970` (push of `5ad28fb` to `dev`, 15 December 2026):
 
 The local backend run passed one more test than CI because the test CI skips runs on macOS. The golden failures predate W00. They are recorded in the [audit](../01-EXISTING-SYSTEM-AUDIT.md#known-defects) and scheduled for W01.
 
+### CI on the W00 branch
+
+GitHub Actions run `51438182812` (push of the W00 branch, 24 December 2026). The branch changes only files under `docs/`; `uv.lock` and `pubspec.lock` are identical to `5ad28fb`.
+
+| Job | Result |
+|---|---|
+| backend | **Failure** at the OSV step. Lint and format passed; tests 1,454 passed, 1 skipped |
+| mobile | Success |
+| goldens | **Failure** (as on `dev`) |
+
+The OSV step reported three advisories on locked Python packages that were not reported when `5ad28fb` was checked on 15 December:
+
+| Package (locked) | Advisory | Severity | Published | Fixed in | Use in this code |
+|---|---|---|---|---|---|
+| pypdf 6.21.4 | GHSA-vxwm-8m4v-3m2w, excessive memory use through crafted CMap entries | High | 22 Dec 2026 | 7.2.0 | Parses approved local book PDFs only (`services/api/sources.py`, `services/ingestion/`); never student uploads |
+| transformers 5.17.0 | GHSA-p9cj-vqc4-6qf6, model-pin bypass in the `serve` command | High | 6 Dec 2026 | 5.25.0 | The `serve` command is not used |
+| pillow 13.0.0 | GHSA-rr9w-vmjp-9cg9, hardware exception from `ImageMath` integer division | Moderate | 22 Dec 2026 | No fixed release listed | `ImageMath` is not used |
+
+Advisory details were read from the public OSV database on 24 December 2026. Exposure in the current code paths looks low, but `dev` will fail the same step on its next run. The upgrade is recorded as defect D-09 and is a W01 entry task, because it changes the lockfile and needs packages downloaded and the backend suite re-run.
+
 ## Multi-user load, model-free (F-02 run A, repeated)
 
 `python -m scripts.eval.f02_load` with the hash embedder and the harness's 55 ms mocked tutor, one FastAPI process, in-process HTTP transport, a disposable PostgreSQL 16 cluster seeded only with the self-authored demonstration books. Raw output: [`load-model-free-5ad28fb.json`](load-model-free-5ad28fb.json).

@@ -40,10 +40,11 @@ All on 24 December 2026, at `5ad28fb`, on the development machine (Apple M3 Pro,
 
 - Backend: 1,455 tests passed, 0 failed, 0 skipped. Lint, format, OpenAPI validity and drift checks pass.
 - Mobile: 671 passed, 4 skipped; analyze and format clean. Goldens were not run locally; CI shows 1 passed and 284 failed.
+- CI on the W00 branch: backend tests 1,454 passed and 1 skipped, but the backend job fails at the OSV step because of three advisories published after the last `dev` run (D-09). Mobile passes; goldens fail as on `dev`.
 - Model-free multi-user load at 1, 5, 10 and 20 learners: no unexpected statuses, full learner isolation, cross-account reads denied, turn p95 from 82 ms to 634 ms, queue wait p95 up to 570 ms at 20 learners.
 - Web feasibility probes: no CORS on the API, every operation needs a bearer token (so `EventSource` cannot be used), the stream replays a finished turn, the official PDF host does not allow cross-origin reads.
 
-Not measured in W00: real model latency, live generation, phone performance, coverage percentages, dependency vulnerabilities locally. Those figures are cited from earlier reports and labelled [R].
+Not measured in W00: real model latency, live generation, phone performance, coverage percentages. Those figures are cited from earlier reports and labelled [R].
 
 ## Decisions requested from the owner
 
@@ -69,8 +70,9 @@ Not measured in W00: real model latency, live generation, phone performance, cov
 W01 can start when items 1 to 4 above are decided. Its entry tasks are:
 
 1. Recover the mobile golden tests on the CI runner (D-01), so CI is green before web jobs are added.
-2. A short spike comparing TypeScript generators on the real contract ([ADR 0015](../adr/0015-contract-first-typescript-client.md)). This needs permission to download the candidate tools from the npm registry.
-3. Choose the component primitive library and Bangla interface font through the checks in [10](10-DESIGN-SYSTEM-STRATEGY.md).
+2. Clear the OSV failure (D-09): upgrade pypdf and transformers, re-run the backend suite, and decide how to handle the pillow advisory until a fix is released.
+3. A short spike comparing TypeScript generators on the real contract ([ADR 0015](../adr/0015-contract-first-typescript-client.md)). This needs permission to download the candidate tools from the npm registry.
+4. Choose the component primitive library and Bangla interface font through the checks in [10](10-DESIGN-SYSTEM-STRATEGY.md).
 
 Nothing in W00 blocks W01 technically: the contract, identity verification and rights checks the web needs already exist.
 

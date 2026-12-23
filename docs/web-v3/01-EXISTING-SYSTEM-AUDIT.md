@@ -41,7 +41,7 @@ The backend is the project's main asset and should be kept. It has a generated, 
 | Flutter app | `apps/mobile/` (about 40,000 lines in `lib/`, 103 test files) | 1 | 671 tests pass [M]; academic submission history depends on it. Kept as it is; it gains new API features only if a later phase chooses to |
 | Mobile design system (Aurora) | `apps/mobile/lib/design/aurora/` | 2 | Source of brand colours and type choices for the web tokens ([10](10-DESIGN-SYSTEM-STRATEGY.md)); not code-shared |
 | CI | `.github/workflows/ci.yml` | 2 | Backend, mobile, goldens, OSV dependency check, OpenAPI drift; all actions pinned by commit. Goldens fail (below). Web jobs to be added in W01 |
-| Dependency security | `scripts/ci/osv_check.py` over both lockfiles | 2 | Runs in CI. Dependabot alerts and updates are disabled on the repository |
+| Dependency security | `scripts/ci/osv_check.py` over both lockfiles | 2 | Runs in CI and now fails: three advisories published after the last `dev` run (D-09). The check has no way to record an accepted risk with an expiry. Dependabot alerts and updates are disabled on the repository |
 | Secret handling | `.env.example`, settings with `SecretStr`, keys only in the backend | 2 | No secret in the client. GitHub secret scanning and push protection are disabled on a public repository |
 | Evaluation tooling | `scripts/eval/` (31 scripts), `docs/v2/flagship/eval/` | 2 | Frozen held-out and unseen sets, fixed scorer, single runs. Items were written within the project and not reviewed by teachers |
 | Teacher workspace | none | 4 | No roles, cohorts, assignments or teacher views |
@@ -92,10 +92,11 @@ No line coverage figure exists for either codebase.
 | D-06 | Official-book answers took 20 to 38 s on the phone [R] | Unusable wait for many students | W04, W09 |
 | D-07 | A page-19 exercise is located but not read automatically [R] | Students must type the problem | W05 |
 | D-08 | No server-side account deletion or export | Cannot honour a deletion request fully | W02 (deletion), W10 (export) |
+| D-09 | The OSV check fails on the locked pypdf 6.21.4 and transformers 5.17.0 (high) and pillow 13.0.0 (moderate) [M on CI] ([evidence](evidence/W00-BASELINE.md#ci-on-the-w00-branch)) | Backend CI is red on every branch, including `dev`; the affected functions are not used on untrusted input today | Upgrade pypdf and transformers, re-run the backend suite; for pillow, wait for a fix or add a dated accepted-risk entry to the check (W01 entry task) |
 
 ## Limitations of this audit
 
 - Live generation, the real embedding and reranking models and the phone were not exercised in W00; their figures are recorded results from 14 and 15 December.
 - PR #20's changes were read but not tested in W00.
 - The NCTB cross-origin finding is one observation on one date.
-- Dependency vulnerability status was not re-checked locally; the OSV job passed on CI for `5ad28fb`.
+- Dependency vulnerability status was not re-checked locally. The OSV job passed on CI for `5ad28fb` on 15 December and failed on the W00 branch on 24 December with an unchanged lockfile (D-09).
