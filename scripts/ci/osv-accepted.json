@@ -1,0 +1,9 @@
+[
+  {
+    "id": "GHSA-rr9w-vmjp-9cg9",
+    "package": "pillow",
+    "version": "13.0.0",
+    "expires": "2027-01-16",
+    "reason": "Crash in ImageMath integer division only. No code here and no locked dependency calls ImageMath (guarded by services/api/tests/test_osv_check.py). The fix is merged upstream but not released; Pillow 13.1.0 is due 2027-01-02. Upgrade then."
+  }
+]

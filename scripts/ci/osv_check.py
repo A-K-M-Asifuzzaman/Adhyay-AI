@@ -1,11 +1,19 @@
 """Fail when a locked dependency has a known advisory (QA-01 H01/L05). Queries OSV.dev
-with package names and versions only. usage: osv_check.py uv.lock apps/mobile/pubspec.lock"""
+with package names and versions only. usage: osv_check.py uv.lock apps/mobile/pubspec.lock
+
+An advisory with no released fix can be accepted in osv-accepted.json, for one exact package
+version, with a reason and an expiry date. It is still printed on every run, and it fails again
+once the date passes, the version changes or OSV lists a fixed release."""
 
 import json
 import re
 import sys
 import tomllib
 import urllib.request
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+ACCEPTED = Path(__file__).with_name("osv-accepted.json")
 
 
 def locked(uv_lock, pub_lock):
@@ -28,26 +36,57 @@ def locked(uv_lock, pub_lock):
     return pkgs
 
 
+def fetch(url, body=None):
+    req = urllib.request.Request(
+        url, body, {"Content-Type": "application/json", "User-Agent": "adhyay-ci"}
+    )
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+def has_fix(advisory, package):
+    return any(
+        "fixed" in event
+        for a in advisory.get("affected", [])
+        if a.get("package", {}).get("name", "").lower() == package.lower()
+        for r in a.get("ranges", [])
+        for event in r.get("events", [])
+    )
+
+
+def refusal(hit, accepted, today, advisory):
+    """Why this (ecosystem, package, version, id) still fails, or None when it is accepted."""
+    entry = next((a for a in accepted if (a["package"], a["id"]) == (hit[1], hit[3])), None)
+    if entry is None:
+        return "not accepted"
+    if entry["version"] != hit[2]:
+        return f"accepted for {entry['version']} only"
+    if not entry["reason"].strip():
+        return "accepted without a reason"
+    if today > date.fromisoformat(entry["expires"]):
+        return f"acceptance expired on {entry['expires']}"
+    if has_fix(advisory(hit[3]), hit[1]):
+        return "a fixed release exists: upgrade"
+    return None
+
+
 def main():
     pkgs = locked(*sys.argv[1:3])
     body = json.dumps(
         {"queries": [{"package": {"name": n, "ecosystem": e}, "version": v} for e, n, v in pkgs]}
     )
-    req = urllib.request.Request(
-        "https://api.osv.dev/v1/querybatch",
-        body.encode(),
-        {"Content-Type": "application/json", "User-Agent": "adhyay-ci"},
-    )
-    results = json.load(urllib.request.urlopen(req, timeout=60))["results"]
-    hits = [
-        (e, n, v, [x["id"] for x in r["vulns"]])
-        for (e, n, v), r in zip(pkgs, results)
-        if r.get("vulns")
-    ]
+    results = fetch("https://api.osv.dev/v1/querybatch", body.encode())["results"]
     print(f"checked {len(pkgs)} locked packages")
-    for h in hits:
-        print("ADVISORY", *h)
-    sys.exit(1 if hits else 0)
+    accepted = json.loads(ACCEPTED.read_text())
+    today, failed = datetime.now(UTC).date(), False
+    for pkg, result in zip(pkgs, results, strict=True):
+        for vuln in result.get("vulns") or []:
+            hit = (*pkg, vuln["id"])
+            why = refusal(
+                hit, accepted, today, lambda i: fetch(f"https://api.osv.dev/v1/vulns/{i}")
+            )
+            print("ADVISORY" if why else "ACCEPTED", *hit, f"({why})" if why else "")
+            failed |= bool(why)
+    sys.exit(failed)
 
 
 if __name__ == "__main__":
