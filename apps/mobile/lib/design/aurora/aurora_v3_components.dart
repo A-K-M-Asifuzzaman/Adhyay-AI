@@ -1314,7 +1314,10 @@ TextScaler _wholeWordScaler(
   double width,
 ) {
   final system = MediaQuery.textScalerOf(context);
-  final style = _navLabelStyle(AuroraV3Theme.of(context));
+  // The style Text will use: its inherited part also decides how the line sits in its height.
+  final style = DefaultTextStyle.of(
+    context,
+  ).style.merge(_navLabelStyle(AuroraV3Theme.of(context)));
   var widest = 0.0;
   for (final word in labels.expand((label) => label.split(' '))) {
     final painter = TextPainter(
