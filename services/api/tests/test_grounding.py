@@ -253,13 +253,21 @@ def test_legacy_fixtures_remain_valid_without_new_fields():
     SessionCreate(scope=__import__("contracts.seed", fromlist=["SCOPE"]).SCOPE)
 
 
+def test_a_pdf_library_upgrade_keeps_stored_page_text_valid():
+    """Pages stored earlier must equal today's extraction, or every one of them answers 503."""
+    examples = Path("contracts/http/examples")
+    stored = [json.loads((examples / f"page-{i}.json").read_text()) for i in (0, 1)]
+    assert [digest(t) for t in pdf_texts(PDF.read_bytes())] == [p["text_sha256"] for p in stored]
+
+
 def test_active_pdf_content_is_rejected(records):
     from io import BytesIO
     from pypdf import PdfReader, PdfWriter
+    from pypdf.actions import JavaScript
 
     writer = PdfWriter()
     writer.append(PdfReader(BytesIO(PDF.read_bytes())))
-    writer.add_js('app.alert("not allowed")')
+    writer.add_open_action(JavaScript('app.alert("not allowed")'))
     output = BytesIO()
     writer.write(output)
     r = records[0].revision

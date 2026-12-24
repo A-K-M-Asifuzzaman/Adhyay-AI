@@ -9,7 +9,7 @@ dependencies = [
   "httpx==0.28.1",
   "psycopg[binary]==3.3.6",
   "pydantic==2.13.5",
-  "pypdf==6.21.4",
+  "pypdf==7.2.0",
   "qdrant-client==1.20.0",
   "sqlalchemy==2.0.54",
   "sympy==1.14.0",
@@ -28,7 +28,7 @@ dev = [
 # Opt-in local models for offline retrieval evaluation and serving (F-02); not needed for tests.
 ml = [
   "torch==2.14.0",
-  "transformers==5.17.0",
+  "transformers==5.25.0",
 ]
 
 [tool.pytest.ini_options]
