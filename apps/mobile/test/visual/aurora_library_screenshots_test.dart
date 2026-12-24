@@ -141,7 +141,7 @@ void main() {
         await tapVisible(tester, find.byTooltip('Table of contents'));
       }
       if (page == 'appearance') {
-        await tapVisible(tester, find.byTooltip('Reading appearance'));
+        await tapReaderAction(tester, 'Reading appearance');
       }
       if (page == 'math') {
         await tester.scrollUntilVisible(

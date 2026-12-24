@@ -26,8 +26,7 @@ void main() {
           tester.element(find.byType(Scaffold).first),
         ).go(Routes.section('demo-ch-1', 'demo-sec-1-1'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Reading appearance'));
-        await tester.pumpAndSettle();
+        await tapReaderAction(tester, 'Reading appearance');
         await tester.tap(find.text('Warm paper'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Close'));

@@ -290,7 +290,9 @@ void main() {
       find.text('Evaporation changes liquid water into water vapour.'),
     );
     await shot('b2-12-offline-reader');
-    await tester.tap(find.byTooltip('Open original page'));
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open original page'));
     await waitFor(
       tester,
       find.byWidgetPredicate(

@@ -468,6 +468,7 @@ class ProfileScreen extends ConsumerWidget {
           ? BackButton(onPressed: () => router!.pop())
           : null,
       children: [
+        const SizedBox(height: AuroraSpace.md),
         heroCard,
         const SizedBox(height: AuroraSpace.lg),
         if (wide)

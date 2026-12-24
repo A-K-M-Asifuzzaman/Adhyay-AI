@@ -14,6 +14,7 @@ import '../features/backend_mode_test.dart' show ask, pumpBackend, question;
 import '../features/open_session_test.dart'
     show RevocableBackend, evaporation, openSection, text;
 import '../features/reader_journey_test.dart' show tapNav, tapVisible;
+import '../helpers.dart' show tapReaderAction;
 
 const step = Duration(seconds: 1);
 final cover = find.byKey(const Key('privacy-cover'));
@@ -247,7 +248,7 @@ void main() {
     testWidgets('the original page', (tester) async {
       await pumpBackend(tester, RevocableBackend());
       await openSection(tester, 'Evaporation');
-      await tapVisible(tester, find.byTooltip('Open original page'));
+      await tapReaderAction(tester, 'Open original page');
       await covers(tester, find.byType(Scaffold));
     });
 

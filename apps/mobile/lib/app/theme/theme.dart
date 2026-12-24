@@ -25,6 +25,9 @@ abstract final class Space {
 
 /// Layout breakpoints, measured on the width a screen actually has (after the nav rail).
 abstract final class Breakpoints {
+  /// Narrower than this is a phone: toolbars keep the main actions and put the rest in a menu.
+  static const phone = 600.0;
+
   /// Two columns: a main column and an aside, or reading beside the original page.
   static const wide = 840.0;
 

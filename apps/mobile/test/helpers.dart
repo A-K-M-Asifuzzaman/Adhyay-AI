@@ -32,6 +32,19 @@ final onePixelPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
+/// Runs a reader toolbar action: a button on wide screens, an item of its menu on phones.
+Future<void> tapReaderAction(WidgetTester tester, String label) async {
+  final button = find.byTooltip(label);
+  if (button.evaluate().isNotEmpty) {
+    await tester.tap(button);
+  } else {
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+  }
+  await tester.pumpAndSettle();
+}
+
 class FakePdfRenderer implements PdfPageRenderer {
   final requests = <int>[];
   final digests = <String>[];

@@ -159,6 +159,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final contextChapter = allowed ? displayed.chapter : null;
     final v3 = theme.extension<AuroraV3Theme>() ?? AuroraV3Theme.of(context);
 
+    void enterFocus() {
+      AuroraHaptics.trigger(AuroraHapticKind.selection);
+      setState(() => _focusMode = true);
+    }
+
+    void openOriginal() =>
+        context.push(Routes.page(displayed!.section.sourcePageIds.first));
+    final hasOriginal = allowed && displayed.section.sourcePageIds.isNotEmpty;
+    final focusLabel = bn ? 'মনোযোগ মোড' : 'Focus mode';
+    // Six buttons leave a phone's title only a few letters, so the ones that change how the
+    // page is shown move into a menu there.
+    final narrow = MediaQuery.sizeOf(context).width < Breakpoints.phone;
+
     return Theme(
       data: theme,
       child: Scaffold(
@@ -170,8 +183,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 surfaceTintColor: Colors.transparent,
                 title: Text(
                   contextChapter?.title ?? '',
-                  maxLines: 1,
+                  maxLines: narrow ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
+                  style: narrow ? v3.typography.titleSmall : null,
                 ),
                 bottom: allowed
                     ? PreferredSize(
@@ -193,11 +207,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       )
                     : null,
                 actions: [
-                  IconButton(
-                    tooltip: l10n.readerAppearance,
-                    onPressed: () => showReadingAppearance(context),
-                    icon: const Icon(Icons.text_fields_rounded),
-                  ),
+                  if (!narrow)
+                    IconButton(
+                      tooltip: l10n.readerAppearance,
+                      onPressed: () => showReadingAppearance(context),
+                      icon: const Icon(Icons.text_fields_rounded),
+                    ),
                   if (allowed) ...[
                     IconButton(
                       tooltip: l10n.readerContents,
@@ -212,23 +227,44 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     if (ref.watch(usesApiProvider) &&
                         displayed.book.revisionId != null)
                       _BookmarkButton(found: displayed),
-                    if (displayed.section.sourcePageIds.isNotEmpty)
-                      IconButton(
-                        tooltip: l10n.readerOpenOriginal,
-                        onPressed: () => context.push(
-                          Routes.page(displayed.section.sourcePageIds.first),
+                    if (!narrow) ...[
+                      if (hasOriginal)
+                        IconButton(
+                          tooltip: l10n.readerOpenOriginal,
+                          onPressed: openOriginal,
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
                         ),
-                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                      IconButton(
+                        tooltip: focusLabel,
+                        onPressed: enterFocus,
+                        icon: const Icon(Icons.fullscreen_rounded),
                       ),
-                    IconButton(
-                      tooltip: bn ? 'মনোযোগ মোড' : 'Focus mode',
-                      onPressed: () {
-                        AuroraHaptics.trigger(AuroraHapticKind.selection);
-                        setState(() => _focusMode = true);
-                      },
-                      icon: const Icon(Icons.fullscreen_rounded),
-                    ),
+                    ],
                   ],
+                  if (narrow)
+                    PopupMenuButton<VoidCallback>(
+                      icon: const Icon(Icons.more_vert_rounded),
+                      onSelected: (action) => action(),
+                      itemBuilder: (context) => [
+                        _menuItem(
+                          Icons.text_fields_rounded,
+                          l10n.readerAppearance,
+                          () => showReadingAppearance(this.context),
+                        ),
+                        if (hasOriginal)
+                          _menuItem(
+                            Icons.picture_as_pdf_outlined,
+                            l10n.readerOpenOriginal,
+                            openOriginal,
+                          ),
+                        if (allowed)
+                          _menuItem(
+                            Icons.fullscreen_rounded,
+                            focusLabel,
+                            enterFocus,
+                          ),
+                      ],
+                    ),
                 ],
               ),
         body: Stack(
@@ -1051,6 +1087,21 @@ class GlossaryText extends StatelessWidget {
     );
   }
 }
+
+PopupMenuItem<VoidCallback> _menuItem(
+  IconData icon,
+  String label,
+  VoidCallback action,
+) => PopupMenuItem(
+  value: action,
+  child: Row(
+    children: [
+      Icon(icon),
+      const SizedBox(width: AuroraSpace.sm),
+      Expanded(child: Text(label)),
+    ],
+  ),
+);
 
 class _BookmarkButton extends ConsumerWidget {
   const _BookmarkButton({required this.found});
