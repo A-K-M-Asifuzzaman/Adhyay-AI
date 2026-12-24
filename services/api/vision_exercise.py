@@ -61,7 +61,10 @@ def keep_alive(model: str) -> str:
     """How long Ollama keeps `model` loaded after a read. For the AI Teacher's own model it is
     the teacher's setting, or each page read would cut that model's stay short; any other
     reader model, or no setting, keeps the short stay."""
-    if model == os.environ.get("ADHYAY_LOCAL_LLM_MODEL"):
+    from services.api.settings import Settings
+
+    default = Settings.model_fields["local_llm_model"].default
+    if model == (os.environ.get("ADHYAY_LOCAL_LLM_MODEL") or default):
         return os.environ.get("ADHYAY_LOCAL_LLM_KEEP_ALIVE") or "60s"
     return "60s"
 

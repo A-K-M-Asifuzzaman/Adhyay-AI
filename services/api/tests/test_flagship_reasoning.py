@@ -475,9 +475,10 @@ def test_vision_is_off_unless_a_local_model_server_is_configured(monkeypatch):
         ({"ADHYAY_LOCAL_LLM_MODEL": "m", "ADHYAY_LOCAL_LLM_KEEP_ALIVE": "60m"}, "60m"),
         ({"ADHYAY_LOCAL_LLM_MODEL": "other", "ADHYAY_LOCAL_LLM_KEEP_ALIVE": "60m"}, "60s"),
         ({"ADHYAY_LOCAL_LLM_MODEL": "m"}, "60s"),
+        ({"ADHYAY_LOCAL_LLM_KEEP_ALIVE": "60m"}, "60s"),
         ({}, "60s"),
     ],
-    ids=["teacher-model", "another-model", "no-stay-set", "nothing-set"],
+    ids=["teacher-model", "another-model", "no-stay-set", "other-than-default", "nothing-set"],
 )
 def test_a_page_read_keeps_the_teachers_model_loaded(monkeypatch, env, expected):
     import httpx
@@ -502,6 +503,16 @@ def test_a_page_read_keeps_the_teachers_model_loaded(monkeypatch, env, expected)
     [(body, timeout)] = sent
     assert body["keep_alive"] == expected and timeout == v.READ_TIMEOUT
     assert body["model"] == "m" and body["options"] == {"temperature": 0, "num_predict": 200}
+
+
+def test_a_page_read_recognises_the_teachers_default_model(monkeypatch):
+    from services.api.settings import Settings
+    from services.api.vision_exercise import keep_alive
+
+    monkeypatch.delenv("ADHYAY_LOCAL_LLM_MODEL", raising=False)
+    monkeypatch.setenv("ADHYAY_LOCAL_LLM_KEEP_ALIVE", "60m")
+    assert keep_alive(Settings.model_fields["local_llm_model"].default) == "60m"
+    assert keep_alive("another-model") == "60s"
 
 
 def _seen(monkeypatch, status, expression, text, labels=True):
