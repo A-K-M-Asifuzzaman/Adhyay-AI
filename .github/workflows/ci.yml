@@ -36,7 +36,7 @@ jobs:
       # and Poppler, and the photo test a printed-sheet font; without them they would skip
       # silently (QA-01 L05).
       - name: OCR tools
-        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ben tesseract-ocr-ara poppler-utils fonts-liberation
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ben tesseract-ocr-ara poppler-utils fonts-dejavu-core
       - run: uv sync --locked
       - name: Lint and format
         run: make check
