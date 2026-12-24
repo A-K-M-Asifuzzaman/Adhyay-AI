@@ -173,17 +173,21 @@ def test_the_revision_lookup_checks_every_candidate_in_order(connection, blob_di
             ))  # fmt: skip
         db.flush()
         # Changing an indexed column (and back) writes a new row version and new index
-        # entries after those of the rows inserted above, so both a sequential scan and
-        # the book_id index meet the authorized revision last.
-        for book in (r.book_id + "~", r.book_id):
-            db.execute(
-                text("UPDATE source_revisions SET book_id = :b WHERE id = :id"),
-                {"b": book, "id": r.id},
-            )
-        db.expire_all()
-        first_three = db.scalars(
-            candidates().where(RevisionRow.book_id == r.book_id).limit(3)
-        ).all()
+        # entries. That version can land in space a vacuum freed before the rows inserted
+        # above, so repeat: this transaction cannot reuse its own dead versions, and the
+        # authorized revision ends up last for a sequential scan and for the book_id index.
+        for _ in range(50):
+            for book in (r.book_id + "~", r.book_id):
+                db.execute(
+                    text("UPDATE source_revisions SET book_id = :b WHERE id = :id"),
+                    {"b": book, "id": r.id},
+                )
+            db.expire_all()
+            first_three = db.scalars(
+                candidates().where(RevisionRow.book_id == r.book_id).limit(3)
+            ).all()
+            if r.id not in {x.id for x in first_three}:
+                break
         assert r.id not in {x.id for x in first_three}, "fixture: authorized row must be 4th+"
         assert revision(db, r.book_id, None).id == r.id
 
