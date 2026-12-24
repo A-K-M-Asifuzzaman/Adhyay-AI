@@ -257,7 +257,9 @@ def test_a_pdf_library_upgrade_keeps_stored_page_text_valid():
     """Pages stored earlier must equal today's extraction, or every one of them answers 503."""
     examples = Path("contracts/http/examples")
     stored = [json.loads((examples / f"page-{i}.json").read_text()) for i in (0, 1)]
-    assert [digest(t) for t in pdf_texts(PDF.read_bytes())] == [p["text_sha256"] for p in stored]
+    assert [digest(t) for t in pdf_texts(PDF.read_bytes())] == [
+        p["data"]["text_sha256"] for p in stored
+    ]
 
 
 def test_active_pdf_content_is_rejected(records):
