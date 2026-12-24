@@ -165,11 +165,14 @@ final _recWeakFixture = [
   }),
 ];
 
+// Fixed, or the planner golden shows a different date every day.
+final _today = DateTime(2026, 12, 11);
+
 final _planFixture = StudyPlan.fromJson({
   'id': 'plan-demo',
   'revision_id': 'demo-water-r1',
   'chapter_ids': ['demo-r1-changes'],
-  'exam_date': _isoDay(DateTime.now().add(const Duration(days: 10))),
+  'exam_date': _isoDay(_today.add(const Duration(days: 10))),
   'daily_minutes': 45,
   'weekday_minutes': null,
   'unscheduled_minutes': 15,
@@ -178,7 +181,7 @@ final _planFixture = StudyPlan.fromJson({
   'activities': [
     {
       'id': 'a1',
-      'day': _isoDay(DateTime.now()),
+      'day': _isoDay(_today),
       'kind': 'revise',
       'chapter_id': 'demo-r1-changes',
       'concept_id': 'bank-condensation',
@@ -188,7 +191,7 @@ final _planFixture = StudyPlan.fromJson({
     },
     {
       'id': 'a2',
-      'day': _isoDay(DateTime.now()),
+      'day': _isoDay(_today),
       'kind': 'practice',
       'chapter_id': 'demo-r1-changes',
       'concept_id': 'bank-evaporation',
@@ -198,7 +201,7 @@ final _planFixture = StudyPlan.fromJson({
     },
     {
       'id': 'a3',
-      'day': _isoDay(DateTime.now().add(const Duration(days: 1))),
+      'day': _isoDay(_today.add(const Duration(days: 1))),
       'kind': 'learn',
       'chapter_id': 'demo-r1-changes',
       'concept_id': 'bank-heat-transfer',
@@ -208,7 +211,7 @@ final _planFixture = StudyPlan.fromJson({
     },
     {
       'id': 'a4',
-      'day': _isoDay(DateTime.now().add(const Duration(days: 2))),
+      'day': _isoDay(_today.add(const Duration(days: 2))),
       'kind': 'mock_exam',
       'chapter_id': 'demo-r1-changes',
       'concept_id': null,
@@ -687,7 +690,7 @@ void main() {
     final repo = LearningRepository(ApiClient(dio));
     await _pumpScreen(
       tester,
-      const PlanScreen(),
+      PlanScreen(now: () => _today),
       overrides: [
         learningRepositoryProvider.overrideWithValue(repo),
         studyPlanProvider.overrideWith((ref) async => _planFixture),
