@@ -613,14 +613,17 @@ class WeeklyChart extends StatelessWidget {
 // ============================================================================
 
 class PlanScreen extends ConsumerStatefulWidget {
-  const PlanScreen({super.key});
+  const PlanScreen({super.key, this.now = DateTime.now});
+
+  /// The clock; tests pass a fixed one so "today" does not move.
+  final DateTime Function() now;
 
   @override
   ConsumerState<PlanScreen> createState() => _PlanScreenState();
 }
 
 class _PlanScreenState extends ConsumerState<PlanScreen> {
-  DateTime _exam = DateTime.now().add(const Duration(days: 14));
+  late DateTime _exam = widget.now().add(const Duration(days: 14));
   double _minutes = 45;
   final Set<String> _chapters = {};
   bool _creating = false;
@@ -737,8 +740,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                               : () async {
                                   final picked = await showDatePicker(
                                     context: context,
-                                    firstDate: DateTime.now(),
-                                    lastDate: DateTime.now().add(
+                                    firstDate: widget.now(),
+                                    lastDate: widget.now().add(
                                       const Duration(days: 365),
                                     ),
                                     initialDate: _exam,
@@ -853,7 +856,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               );
             }
             final days = byDay.keys.toList()..sort();
-            final today = DateUtils.dateOnly(DateTime.now());
+            final today = DateUtils.dateOnly(widget.now());
             final daysLeft = p.examDate.difference(today).inDays.clamp(0, 999);
             final doneCount = p.activities
                 .where((a) => a.status == 'done')
