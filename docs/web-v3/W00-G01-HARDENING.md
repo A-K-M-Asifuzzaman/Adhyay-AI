@@ -164,9 +164,15 @@ ADRs 0009 to 0018 stay **Proposed**. PR #21 now has a review packet, `docs/adr/R
 | CI `mobile` | Passed | Passed |
 | CI `goldens` | Failed, 284 of 285 | Passed |
 
-The "before" column is run 51438182812, on the architecture branch, which has the same application code as `dev`. The last column is run 51526140525 on `9b375fb272fbaa3cd0fe7d656af8fd9f2f49f6b0`. Later commits on this branch change only this report and its images; their CI result is shown on the pull request.
+The "before" column is run 51438182812, on the architecture branch, which has the same application code as `dev`. The last column is run 51526140525 on `9b375fb272fbaa3cd0fe7d656af8fd9f2f49f6b0`. Later commits change this report and one test's setup; their CI results are shown on the pull request.
 
 The previous run, 51525877251 on `7e50b3e`, failed one backend test because the new stored-text test read the wrong field. `9b375fb` corrected it.
+
+### An unreliable test
+
+On commit `7dcaac8` the same code passed the pull request run (51528340681) and failed one backend test in the push run (51528329783). The test, `test_the_revision_lookup_checks_every_candidate_in_order`, is older than this branch. Its setup assumed that PostgreSQL returns an updated row last when no order is requested. That is not true when a vacuum has freed space earlier in the table. The product code was not at fault, because it does request an order.
+
+In 5,000 trials on a table with the same history of rolled-back rows, the old setup failed 476 times and the corrected setup never failed. The test still fails when the original defect is put back. This matters more now that `backend` is a required check.
 
 ### Commits
 
@@ -177,6 +183,8 @@ The previous run, 51525877251 on `7e50b3e`, failed one backend test because the 
 | `9931add` | Dated Pillow exception and stricter check |
 | `7e50b3e` | Golden baselines from the CI runner |
 | `9b375fb` | Correction to the new stored-text test |
+| `7dcaac8` | This report |
+| The commit after it | Reliable setup for the revision lookup test |
 
 ## 7. Remaining risks and approvals
 
