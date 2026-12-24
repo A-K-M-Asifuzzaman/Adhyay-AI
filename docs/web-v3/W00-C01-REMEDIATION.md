@@ -26,7 +26,7 @@ All ten records stay **Proposed**.
 | M-2: nonces and static pages exclude each other | ADR 0011 uses script hashes. On a throwaway Next.js build in Chromium, the page did not start with a plain strict policy and started without violations once the hashes were added |
 | M-3: streaming would have needed a contract change, and a crash left a turn running for ever | ADR 0012 keeps the three existing stages, adds leases, a sweep and recovery tests, and sends something at least every 10 seconds |
 | M-4: MFA, App Check and revocation | ADR 0011: the API checks the second factor itself, App Check is left out of 3.0, and the revocation check has a limit to be measured in W02 |
-| M-5: consent could open conversations to teachers | ADR 0013 and seven other documents follow the owner's decision: conversations are private, teachers see aggregates only |
+| M-5: consent could open conversations to teachers | ADR 0013 and every document that mentions teacher access follow the owner's decision: conversations are private, teachers see aggregates only |
 | M-6: inference service and container image | ADR 0017 adds authentication, logging rules and an exact address allowlist. Pillow is now a production dependency (#25) |
 | ADR 0009: no budgets or fallback rule | Budgets with numbers, and three triggers for moving to Vite. The old 100 KB budget for public pages was impossible: an empty page is 120 KB |
 | ADR 0016: deletion could wait behind a long job | Account deletion has its own worker |
