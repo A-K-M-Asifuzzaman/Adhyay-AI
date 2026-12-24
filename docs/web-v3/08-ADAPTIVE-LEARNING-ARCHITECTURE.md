@@ -107,8 +107,8 @@ A learned recommendation policy is not planned for 3.0. It would need outcome da
 | Audience | Shown | Never shown |
 |---|---|---|
 | Student | Evidence counts, estimate band (not yet started, insufficient data, developing, secure), reason, next step | A precise percentage without its basis; comparisons with named classmates |
-| Teacher (consented cohort) | Per concept: number of students in each band, with counts; per student, the same as the student sees if consent covers it | Estimates for groups too small to be non-identifying in aggregate views; conversations unless separately consented |
-| Administrator | Aggregates for evaluation | Individual learner data outside the break-glass path |
+| Teacher (consented cohort) | Per concept: number of students in each band, with counts | Figures for groups of fewer than 10; any one student's estimate; conversations |
+| Administrator | Aggregates for evaluation | Individual learner data |
 
 ## Research questions for the pilot
 

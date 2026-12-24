@@ -6,7 +6,7 @@
 
 ## Context
 
-`contracts/openapi.yaml` is generated from the backend's Pydantic schemas and route table, and CI fails if the committed file differs from a fresh build. It has 65 operations, each with an `operationId`, and 174 component schemas without `oneOf`, `anyOf` or discriminators [M]. Tutor stream events are described in a vendor extension, `x-event-schema`, with a discriminator on the `event` field; standard generators ignore vendor extensions.
+`contracts/openapi.yaml` is generated from the backend's Pydantic schemas and route table, and CI fails if the committed file differs from a fresh build. It has 65 operations, each with an `operationId`, and 174 component schemas [M]. Of these, 68 contain a union: 67 use `anyOf` and one uses `oneOf` with a discriminator. All but one of the unions only say that a field may be null. Tutor stream events are described in a vendor extension, `x-event-schema`, with a discriminator on the `event` field; standard generators ignore vendor extensions.
 
 ## Decision
 

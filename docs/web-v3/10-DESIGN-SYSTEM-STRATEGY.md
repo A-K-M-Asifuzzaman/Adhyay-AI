@@ -72,7 +72,7 @@ Built on headless, accessible primitives (W01 chooses between React Aria Compone
 |---|---|
 | Citation chip and citation inspector | Page label, quoted span, verification state, "why this passage", open at page |
 | Answer block | Sentence-by-sentence verified text with inline citations; label for source type (book's words, verified explanation, general guidance) |
-| Progress-in-answer | Searching, found pages, writing, checking: compact, informative, not a spinner |
+| Progress-in-answer | Searching, writing, checking: compact, informative, not a spinner |
 | Refusal block | What was searched, why nothing matched, what to try |
 | Page viewer | Original page with highlight overlay, text view, split view, zoom, keyboard navigation |
 | Question card | All practice item kinds, answer states, feedback with source |

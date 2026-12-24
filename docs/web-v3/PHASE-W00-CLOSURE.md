@@ -6,7 +6,7 @@
 | Date | 24 December 2026 (Asia/Dhaka) |
 | Baseline | `dev` at `5ad28fb` |
 | Branch | `feature/web-v3-w00-architecture` |
-| Status | Ready for independent architecture review. Not accepted until that review and the owner decisions below are recorded |
+| Status | Independently audited on 24 December 2026; changes were requested and made. Waiting for a closure review, a person's acceptance of the ADRs and the owner decisions below |
 
 ## Deliverables
 
@@ -61,33 +61,46 @@ Not measured in W00: real model latency, live generation, phone performance, cov
 | 9 | Consent age, guardian consent flow and the legal reviewer | Appoint a reviewer | W02 |
 | 10 | Default answer generator and whether a hosted generator may be used with a cap; whether that amends ADR 0003 | Keep local by default; compare in W09 | W09 |
 | 11 | Whether to offer a clearly labelled general-guidance tier when the textbook has no answer (RAG-14) | Not before W09 evaluation | W04 |
-| 12 | Whether teachers may ever see AI Teacher conversations | Default no; aggregates only | W08 |
+| 12 | Whether teachers may ever see AI Teacher conversations | Decided: no (below) | n/a |
 | 13 | Analytics: none, or privacy-preserving aggregate analytics without third-party scripts | Aggregate only, self-hosted | W10 |
 | 14 | Whether to keep the personal email metadata in published commit history | Keep history; use the noreply address from now on | Any time |
+| 15 | Whether the learner-copy basis may stay in use, and whether offline text under it counts as redistribution ([14](14-CONTENT-PERMISSIONS-AND-REVIEW.md#what-the-code-allows-today)) | Get a legal opinion; until then no public release that relies on it | Any public release |
+| 16 | Whether teachers may see one student's results on work they assigned | Class-level results only until decided | W08 |
+| 17 | Upgrade the Firebase project to Identity Platform, which authenticator-app MFA requires | Upgrade before staff accounts exist | W02 |
+| 18 | Agree the budgets and Vite fallback triggers in [ADR 0009](../adr/0009-web-frontend-nextjs.md#performance-budgets) | Agree | W01 |
 
 ## Owner decisions received on 24 December 2026
 
 | # | Decision | State |
 |---|---|---|
-| 1 | The preferred architecture is Next.js and TypeScript, FastAPI, PostgreSQL, Qdrant, Python AI services and hardened Firebase authentication, with the mobile app kept | Direction confirmed. The ADRs stay Proposed until the independent review, which starts from the [review packet](../adr/REVIEW-PACKET-0009-0018.md) |
+| 1 | The preferred architecture is Next.js and TypeScript, FastAPI, PostgreSQL, Qdrant, Python AI services and hardened Firebase authentication, with the mobile app kept | Direction confirmed. The ADRs stay Proposed until a person accepts them, starting from the [review packet](../adr/REVIEW-PACKET-0009-0018.md) |
 | 2, 3 | Enable repository security features and protect `dev` and `main` | Applied and read back on 24 December. Details are in the W00-G01 hardening report |
 | 4 | Evaluate PR #20 | Assessed in the W00-G01 hardening report. Merging is still the owner's decision |
-| 5, 6 | Redistribution and practice derived from official textbooks stay behind documented permission | Confirmed. The request to NCTB and the legal opinion on learner-provided copies are still open |
-| 12 | Student conversations are private by default; teachers see authorised learning aggregates only | Decided |
+| 5, 6 | Redistribution and practice derived from official textbooks stay behind documented permission | Confirmed. Offline text on the learner-copy basis does not clearly fit this and needs decision 15. The request to NCTB and the legal opinion are still open |
+| 12 | Student conversations are private by default; teachers see authorised learning aggregates only | Decided; written into ADR 0013 and TCH-11 |
 | 14 | History is not rewritten; future commits use the GitHub noreply address | Decided |
 
-Decisions 7 to 11 and 13 are still open.
+Decisions 7 to 11, 13 and 15 to 18 are still open.
 
 ## W01 readiness
 
-W01 can start when the ADRs have been reviewed and the W00-G01 remediation is merged. Tasks 1 and 2 are addressed there. The entry tasks were:
+**W01 is not ready to start.** It can start when all of these are true:
+
+- the W00-G01 remediation (PR #25) is merged with the owner's written approval of the Pillow exception;
+- this pull request has passed a closure review and is merged;
+- a person has accepted ADRs 0009, 0010 and 0015 and the content security policy part of 0011;
+- the owner has decided what happens to PR #20.
+
+The learner-copy security review does not block W01, which shows no book text. It must be closed before W02.
+
+The original entry tasks were (1 and 2 are addressed in PR #25, 3 is done):
 
 1. Recover the mobile golden tests on the CI runner (D-01), so CI is green before web jobs are added.
 2. Clear the OSV failure (D-09): upgrade pypdf and transformers, re-run the backend suite, and decide how to handle the pillow advisory until a fix is released.
 3. A short spike comparing TypeScript generators on the real contract ([ADR 0015](../adr/0015-contract-first-typescript-client.md)). This needs permission to download the candidate tools from the npm registry.
 4. Choose the component primitive library and Bangla interface font through the checks in [10](10-DESIGN-SYSTEM-STRATEGY.md).
 
-Nothing in W00 blocks W01 technically: the contract, identity verification and rights checks the web needs already exist.
+The contract and identity verification that W01 needs already exist.
 
 ## Limitations
 

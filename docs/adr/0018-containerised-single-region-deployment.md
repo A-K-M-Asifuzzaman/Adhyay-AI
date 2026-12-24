@@ -1,7 +1,7 @@
 # ADR 0018: Containerised modular monolith, single region, no orchestrator
 
 - Date: 2026-12-24 (Asia/Dhaka)
-- Status: Proposed (W00). Awaits the independent architecture review and the owner's hosting decision.
+- Status: Proposed (W00). Revised on 24 December 2026 after the independent audit. Needs a person's acceptance and the owner's hosting decision.
 - Context: [15 Deployment and operations](../web-v3/15-DEPLOYMENT-AND-OPERATIONS.md), [12 Performance](../web-v3/12-PERFORMANCE-AND-SCALABILITY.md).
 
 ## Context
@@ -10,9 +10,9 @@ The system is one API, one web server, one worker type, one inference service, P
 
 ## Decision
 
-1. Every service ships as a container image built reproducibly in CI from pinned lockfiles, scanned before release, and tagged by commit.
+1. Every service ships as a container image built reproducibly in CI from pinned lockfiles, scanned before release, and tagged by commit. Images install production dependencies only. Pillow is imported by the page-reading code but is declared as a development dependency on `dev`; it must become a production dependency before the first image is built, and CI runs the service's import check inside the image.
 2. Production runs on **Docker Compose on one or two hosts** (application host; a GPU or high-memory host for inference if needed), behind the reverse proxy from [ADR 0010](0010-same-origin-api-routing.md). PostgreSQL is a managed service where the chosen provider offers one in or near Bangladesh; otherwise a container with streaming backups.
-3. Environments: `local`, `staging` (same images, synthetic data only), `production`. Configuration only through environment variables and secret files, validated at start-up (the existing `Settings` model).
+3. Environments: `local`, `staging` (same images, synthetic data only), `production`. Configuration only through environment variables and secret files, validated at start-up (the existing `Settings` model). That includes the model address and service secret from [ADR 0017](0017-model-provider-independence.md) and the trusted proxy address from [ADR 0010](0010-same-origin-api-routing.md).
 4. Deployment is a scripted pull-and-restart with health and readiness checks, and rollback by redeploying the previous tag. Database migrations are backward compatible for one release so that rollback does not need a down-migration.
 5. Hosting region and provider are owner decisions, made against latency to Bangladesh, data-protection terms, cost and support.
 

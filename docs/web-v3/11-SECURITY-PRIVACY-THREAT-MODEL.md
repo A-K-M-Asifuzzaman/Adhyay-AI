@@ -36,10 +36,11 @@ Status: **E** exists in code today · **P** planned, with the phase.
 |---|---|---|
 | Stolen or forged token | Firebase Admin verification with signature, audience, issuer, expiry and revocation check; bounded `auth_time ≤ iat ≤ now < exp` | E |
 | Emulator tokens accepted in production | Emulator mode only when explicitly configured and only from loopback clients; start-up refuses an inconsistent environment | E |
-| Token theft through XSS | Strict CSP with nonces, Trusted Types, no third-party scripts on authenticated pages, all untrusted text rendered as text ([ADR 0011](../adr/0011-browser-authentication.md)) | P W01, W02 |
-| Shared computer left signed in | Session persistence by default; "keep me signed in" is opt-in; idle sign-out for staff | P W02 |
-| Credential stuffing, bot sign-ups | Firebase protections, App Check, rate limits on sign-up per IP range, email verification before staff roles | P W02 |
-| Staff account takeover | MFA required for every staff role; hardware or app factor for platform admins | P W02, W08 |
+| Token theft through XSS | Strict CSP with script hashes and no `unsafe-inline`, Trusted Types, no third-party scripts on authenticated pages, all untrusted text rendered as text ([ADR 0011](../adr/0011-browser-authentication.md)) | P W01, W02 |
+| Shared computer left signed in | Session persistence by default (ends when the tab closes); "keep me signed in" is opt-in; idle sign-out for staff | P W02 |
+| Credential stuffing, bot sign-ups | Firebase protections, rate limits at the proxy on sign-up per IP range, email verification before staff roles | P W02 |
+| Staff account takeover | Authenticator-app MFA for every staff role, enforced by the API from the token's second-factor claim | P W02, W08 |
+| Client forges its network address through a forwarding header | The API trusts the header only from the proxy's exact address, and the proxy overwrites it. Uvicorn's default trusts loopback only ([ADR 0010](../adr/0010-same-origin-api-routing.md)) | E (default), P W01, W10 |
 | Lost access to all sessions | "Sign out everywhere" revokes refresh tokens | P W02 |
 
 ### Cross-user data leakage and broken access control
@@ -47,11 +48,11 @@ Status: **E** exists in code today · **P** planned, with the phase.
 | Threat | Control | Status |
 |---|---|---|
 | A learner reads another learner's data (IDOR) | Every learner query filters by verified `owner_uid`; denials return "not found", not "forbidden" | E, tested in load runs [M] |
-| A teacher reads a student outside their cohort | One policy function with membership and consent checks; default deny; audit on every allowed cross-user read ([ADR 0013](../adr/0013-server-side-roles-and-cohort-authorisation.md)) | P W08 |
+| A teacher reads a student outside their cohort | One policy function with membership and consent checks, aggregates only; row-level security behind it; default deny; audit on every allowed cross-user read ([ADR 0013](../adr/0013-server-side-roles-and-cohort-authorisation.md)) | P W08 |
 | Privilege escalation by editing client state | Roles only from PostgreSQL; client-side role hints are cosmetic | P W02 |
-| Small-group re-identification in teacher aggregates | Minimum group size for aggregates; per-student views only with consent | P W08 |
+| Small-group re-identification in teacher aggregates | Minimum group of 10 for aggregates, including by subtraction; no per-student view | P W08 |
 | Cached private responses | `Cache-Control: no-store` on every API response; learner data never rendered on the Node server | E (API), P W01 (web) |
-| Insider access by administrators | Break-glass grants, second-person approval, time limit, audit | P W08 |
+| Insider access by administrators | No product path to learner content until a second administrator can approve one; database access logged | P W08 |
 
 ### Web application attacks
 
@@ -139,14 +140,14 @@ As in [05](05-DATA-ARCHITECTURE.md#deletion-and-export). Retention periods for a
 
 ## Content licensing
 
-Rights are enforced per exact file and per use ([14](14-CONTENT-PERMISSIONS-AND-REVIEW.md)). Access to a textbook does not establish permission to redistribute it, to display it on another platform, to send it to an AI provider, or to build a commercial question bank from it.
+Rights are enforced per exact file and per use, on a recorded grant or on the learner-copy basis that the code gives official books and learners' own files ([14](14-CONTENT-PERMISSIONS-AND-REVIEW.md#what-the-code-allows-today)). Access to a textbook does not establish permission to redistribute it, to display it on another platform, to send it to an AI provider, or to build a commercial question bank from it.
 
 ## Verification
 
 | Control area | Test | Phase |
 |---|---|---|
 | Learner isolation | Existing cross-account tests plus the load harness denials | E, extended W08 |
-| Role and consent matrix | Generated allow and deny tests for every role, action and consent state | W08 |
+| Role and consent matrix | Generated allow and deny tests for every role, action and consent state; conversations denied in all of them | W08 |
 | Web headers | Automated header and CSP checks; CSP violation reports fail Playwright runs | W01 |
 | XSS | Fuzzed rendering tests with injected HTML, scripts and KaTeX macros in every text channel | W01, W04 |
 | Prompt injection | Adversarial evaluation slice, zero unsafe displayed outputs ([13](13-TESTING-AND-AI-EVALUATION.md)) | W04, W09 |

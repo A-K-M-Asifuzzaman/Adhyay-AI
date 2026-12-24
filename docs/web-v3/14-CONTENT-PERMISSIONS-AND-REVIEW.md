@@ -6,8 +6,34 @@ This document is an engineering plan, not legal advice. The evidence gathered so
 
 - NCTB textbooks state that all rights are reserved by the publisher, and that the books are for free distribution by the government. Free distribution is not a licence to copy, adapt, redistribute or send the text to third parties.
 - **No NCTB book holds any grant in Adhyay.** A permission request was drafted and has not been sent.
-- The software enforces this: `rights.py` denies every use that no current grant covers, per exact file hash, use, audience and processor.
+- **The software does not limit itself to grants.** For official books and learners' own files it also accepts a second basis, the *learner copy*. The next section says exactly what that allows.
 - Demonstrations use self-authored books that are labelled as such on every page.
+
+## What the code allows today
+
+`services/api/rights.py` answers every rights question. It looks for a recorded grant first. If there is none, `services/api/content_policy.py` decides whether the learner-copy basis covers the use. Everything else is denied.
+
+The learner-copy basis applies when the signed-in learner's library holds that exact file (by SHA-256). The policy describes it as processing a copy on behalf of the learner who has it. The same file states that it is not a grant from NCTB and is never recorded as one.
+
+| Use of an official NCTB book | Without any grant, for a learner whose library holds the file | For anyone else |
+|---|---|---|
+| Link to the official page | Allowed | Allowed |
+| Server-side processing, search and AI Teacher answers with local models | **Allowed** | Denied |
+| Showing whole pages of text from the server's copy | **Allowed** | Denied |
+| Keeping the page text on the device for offline use | **Allowed** (text only) | Denied |
+| The PDF file from Adhyay | Denied. The app opens NCTB's own download | Denied |
+| Practice questions made from the book | Denied by default. A deployment setting (`generated_practice`) can switch it on for the learner's own use | Denied |
+| Sending text to an outside AI provider | Denied; needs a grant naming the processor | Denied |
+| SMS and USSD answers | Denied; needs a grant | Denied |
+
+A learner's own imported PDF has the same basis, for that learner only, and can also be downloaded again by its owner.
+
+What this means in practice:
+
+- Before any learner asks, the server has already processed the official books. The project's records show 160 of 162 official files imported, with 65,116 passages in the search index [R]. Extracted text and embeddings are stored on the project's server without a grant.
+- Offline text is a copy of the book's text on a device. The owner directed on 24 December 2026 that redistribution stays behind documented permission. Whether offline text on the learner-copy basis is redistribution in that sense is an owner decision, and until it is made the two do not agree.
+- How the server establishes that a learner holds a file is under security review. Nothing for the web may rely on this basis until that review is closed ([ADR 0014](../adr/0014-official-textbooks-on-the-web.md)).
+- Whether the basis is lawful has not been answered by a lawyer. Until it is, treat it as an engineering default with legal risk and not as permission.
 
 ## Uses that need a decision
 
@@ -20,9 +46,9 @@ The grant model has four uses. The web adds questions within them that the earli
 | `student_display` | Showing excerpts or whole pages to an audience | Is a public website audience different from an app audience? Are teachers and school administrators within the audience? | Rights holder |
 | `redistribution` | Offline copies on devices; whole-PDF download | In a browser, displaying a full PDF transfers the file; does full-page display therefore need `redistribution`? | Rights holder; legal review |
 | Derived materials | Not yet a separate use: explanations, generated questions, glossaries, translations | Needed before NCTB-derived practice or a commercial question bank | Rights holder |
-| Learner-provided copy | The learner's own downloaded file, used only on their device ([ADR 0014](../adr/0014-official-textbooks-on-the-web.md)) | Is asking the AI Teacher about one's own copy acceptable when the answer is computed on Adhyay's servers from Adhyay's index? | Legal review |
+| Learner copy | On the phone today: the uses in the table above. On the web: the learner's own downloaded file, shown on their device ([ADR 0014](../adr/0014-official-textbooks-on-the-web.md)) | May Adhyay store, index and display its own processed copy of a book to a learner who has the same file? May that text be kept offline? Is asking the AI Teacher about it acceptable when the answer comes from Adhyay's index? | Legal review; owner |
 
-**Recommendation to the owner:** send one written request to NCTB that names each use above, the audiences (pilot schools, then all learners), the processors (if any) and attribution. Until a reply, the platform launches with self-authored and openly licensed content plus official links, and says so.
+**Recommendation to the owner:** get the legal opinion on the learner-copy basis first, because the phone app already relies on it, and send one written request to NCTB that names each use above, the audiences (pilot schools, then all learners), the processors (if any) and attribution. Until a reply, the web platform launches with self-authored and openly licensed content plus official links, and says so.
 
 ## Engineering rules
 

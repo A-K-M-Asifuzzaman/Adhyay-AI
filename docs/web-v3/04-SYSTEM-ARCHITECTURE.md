@@ -15,9 +15,10 @@ flowchart LR
   A[Admin / reviewer] --> W
   W["Adhyay web<br/>(browser)"] -->|"sign-in"| FA["Firebase Authentication"]
   W -->|"HTTPS, one origin"| P["Reverse proxy"]
-  P -->|"/"| N["Next.js server<br/>public pages, app shell"]
-  P -->|"/api/v1/*"| API["FastAPI API"]
-  M["Flutter app (existing)"] -->|"HTTPS"| P
+  P -->|"everything else"| N["Next.js server<br/>public pages, app shell"]
+  P -->|"/api/ (prefix stripped),<br/>/v1/, /health, /applink/"| API["FastAPI API"]
+  M["Flutter app (existing)"] -->|"HTTPS, /v1/ and /health"| P
+  X["SMS and USSD provider"] -->|"/applink/ (when enabled)"| P
   API --> PG[("PostgreSQL")]
   API --> Q[("Qdrant")]
   API --> B[("Blob store")]
@@ -29,7 +30,7 @@ flowchart LR
   W -. "official link only, unless a grant allows more" .-> NCTB["nctb.gov.bd"]
 ```
 
-The Flutter app keeps working against the same API. Nothing in the web plan changes the mobile contract except additive operations.
+The Flutter app keeps working against the same API. Nothing in the web plan changes the mobile contract except additive operations, and the proxy keeps the paths the app uses today ([ADR 0010](../adr/0010-same-origin-api-routing.md)).
 
 ## Containers and responsibilities
 
@@ -73,7 +74,7 @@ The backend is already split by module with a dependency test (`services/api/tes
 | Concern | Decision | Reason |
 |---|---|---|
 | Framework | Next.js App Router, React, TypeScript strict | Public, indexable bilingual pages plus an app shell in one deployable; built-in font and code-splitting pipeline. ADR [0009](../adr/0009-web-frontend-nextjs.md) |
-| Rendering | Public pages static or server-rendered. Authenticated workspace rendered on the client inside a server-rendered shell | Learner data never passes through the Node server; caching of private data on the server is impossible by construction |
+| Rendering | Public pages and the app shell pre-rendered at build time. Authenticated workspace rendered on the client inside that shell | Learner data never passes through the Node server; caching of private data on the server is impossible by construction |
 | Mutations | Always the FastAPI API from the browser. No Next.js server actions for learner data | One authority for authorisation and validation |
 | API client | Generated from `contracts/openapi.yaml`; typed SSE reader from the contract's `x-event-schema` | ADR [0015](../adr/0015-contract-first-typescript-client.md) |
 | Server state | TanStack Query: caching, retries with backoff, request cancellation, offline pause | Replaces hand-written loading and error logic; mirrors what Riverpod does in the app |
@@ -119,10 +120,10 @@ sequenceDiagram
   API->>API: verify token, owner, scope, rights, admission
   API-->>B: 202 turn_id
   B->>API: GET /v1/tutor/turns/{id}/events (Bearer, Last-Event-ID)
-  API-->>B: status: searching
+  API-->>B: start, then status: retrieving
   API->>R: scoped hybrid retrieval
   R->>I: embed, rerank
-  API-->>B: status: found pages (citations pending verification)
+  API-->>B: status: answering
   API->>I: generate (cited passages only)
   loop each sentence
     API->>V: claim check + NLI + numbers
@@ -132,7 +133,7 @@ sequenceDiagram
   API-->>B: complete
 ```
 
-Steps 6 to 10 describe the target in ADR [0012](../adr/0012-progressive-verified-tutor-streaming.md). Today the API computes the whole answer inside the `POST` and the event stream replays stored events, so the first visible text arrives only when everything is finished.
+The steps after the `202` describe the target in ADR [0012](../adr/0012-progressive-verified-tutor-streaming.md). Today the API computes the whole answer inside the `POST` and the event stream replays stored events, so the first visible text arrives only when everything is finished.
 
 ### Open a cited page
 
@@ -140,7 +141,7 @@ The citation carries `revision_id`, `page_id` and span offsets. The browser load
 
 ### Teacher views a cohort
 
-The API resolves the teacher's memberships, checks that each student in the cohort has an active membership and a consent record covering the requested data, and returns aggregates computed on the server. Small cells are suppressed. Every such read writes an audit event.
+The API resolves the teacher's memberships, checks that each student in the cohort has an active membership and a consent record covering the requested data, and returns aggregates computed on the server. Groups of fewer than 10 students are not shown. There is no operation that returns a student's conversations. Every such read writes an audit event.
 
 ## The proposed stack, checked against the existing system
 
@@ -148,9 +149,9 @@ The API resolves the teacher's memberships, checks that each student in the coho
 |---|---|---|---|
 | Web frontend | Next.js, React, TypeScript | **Adopt, conservatively** | Needed for public bilingual pages and a fast app shell. Used without server actions or server-side learner data ([0009](../adr/0009-web-frontend-nextjs.md)) |
 | UI architecture | Reusable accessible component system | **Adopt** | Built on headless primitives in W01 |
-| Application backend | Existing FastAPI | **Reuse** | 65 contract operations, 1,474 backend tests [R], rights and verification logic that took months to get right |
+| Application backend | Existing FastAPI | **Reuse** | 65 contract operations, 1,455 backend tests [M], rights and verification logic that took months to get right |
 | API contracts | OpenAPI with generated TypeScript client | **Adopt** | The contract is already generated from code and drift-checked in CI [M] |
-| Authentication | Existing Firebase, hardened for web | **Reuse with changes** | Bearer tokens work unchanged; web adds App Check, MFA for staff, session policy ([0011](../adr/0011-browser-authentication.md)) |
+| Authentication | Existing Firebase, hardened for web | **Reuse with changes** | Bearer tokens work unchanged; web adds server-enforced MFA for staff, a session policy and "sign out everywhere" ([0011](../adr/0011-browser-authentication.md)) |
 | Relational database | PostgreSQL | **Reuse** | 32 tables, 22 migrations, integrity rules in the database |
 | Vector retrieval | Qdrant | **Reuse** | Versioned collections already keyed by embedding spec |
 | AI processing | Python | **Reuse** | All model, retrieval and verification code is Python |

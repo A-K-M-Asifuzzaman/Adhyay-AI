@@ -12,10 +12,10 @@ Each requirement has an ID (`STU-`, `RDR-`, `TCH-` and so on), a priority and a 
 |---|---|---|---|
 | Student | Class 6 to 10 learner | Their own data only | Email and password today; phone or school-issued accounts are an owner decision (see [closure](PHASE-W00-CLOSURE.md)) |
 | Guardian | Parent or carer of a student under the consent age | Consent record and, if the product offers it, a summary of their child | Separate account, linked by an invitation the student or school issues |
-| Teacher | Subject or class teacher | Students in cohorts they are assigned to, and only data those students' consent covers | School-verified account |
+| Teacher | Subject or class teacher | Learning aggregates for cohorts they are assigned to, as far as consent covers them. Never AI Teacher conversations | School-verified account |
 | School administrator | Head teacher or coordinator | Their school's cohorts, teachers and aggregate reports | School-verified account |
 | Content reviewer | Subject expert | Review queues for book revisions, concepts, questions and evaluation items | Invited account |
-| Platform administrator | Adhyay operations | Operational data, configuration and audit logs; learner content only through an audited break-glass path | Invited account with hardware-key MFA |
+| Platform administrator | Adhyay operations | Operational data, configuration and audit logs; no learner content ([ADR 0013](../adr/0013-server-side-roles-and-cohort-authorisation.md)) | Invited account with authenticator-app MFA |
 
 A person may hold several roles. Roles are granted in the database by an authorised person and checked on every request (ADR [0013](../adr/0013-server-side-roles-and-cohort-authorisation.md)). Today the backend knows only a verified user ID; there are no roles.
 
@@ -72,7 +72,7 @@ A person may hold several roles. Roles are granted in the database by an authori
 | TUT-10 | Citation inspection panel: the passage, its page, why it was chosen, and the verification result. | P1 | Partial (data exists in events; no "why chosen" field) |
 | TUT-11 | Mathematical reasoning with a symbolic engine, every step verified, with interactive visualisation. | P0 | Exists for supported problem types (linear, quadratic, simultaneous, factorising, percentage, basic measurement) |
 | TUT-12 | Grounded visual explanations (diagram, number line, balance) generated from verified content only. | P2 | Partial (maths visualisations only) |
-| TUT-13 | Visible progress while an answer is prepared: searching, found pages, checking, then verified text. | P0 | Missing on the wire: the stream is replayed after the answer is complete (see [07](07-ADVANCED-RAG-ARCHITECTURE.md), ADR [0012](../adr/0012-progressive-verified-tutor-streaming.md)) |
+| TUT-13 | Visible progress while an answer is prepared: searching, writing, checking, then verified text. | P0 | Missing on the wire: the stream is replayed after the answer is complete (see [07](07-ADVANCED-RAG-ARCHITECTURE.md), ADR [0012](../adr/0012-progressive-verified-tutor-streaming.md)) |
 | TUT-14 | Stop, retry and rate an answer; report a wrong answer with a reason. | P0 | Exists (`cancelTurn`, `createFeedback`) |
 | TUT-15 | History of conversations, renamable and deletable; deletion erases question and answer text. | P0 | Exists |
 
@@ -125,10 +125,10 @@ A person may hold several roles. Roles are granted in the database by an authori
 | TCH-05 | Assessment management: choose approved items, set time and attempts, view item statistics. | P1 | Missing |
 | TCH-06 | Common misconceptions per assignment, with example wrong answers. | P1 | Missing |
 | TCH-07 | Intervention suggestions (who to regroup, what to reteach), explained and dismissible. | P2 | Missing |
-| TCH-08 | Written feedback to a student on an attempt. | P1 | Missing |
+| TCH-08 | Written feedback to a student on an attempt. | P1 | Missing. On hold: needs an owner decision on whether assigned work is an authorised view of one student |
 | TCH-09 | Curriculum coverage of the cohort against the chapter list. | P1 | Missing |
 | TCH-10 | Export a cohort report (PDF and CSV) containing only what the teacher may see. | P1 | Missing |
-| TCH-11 | A teacher never sees a student's AI Teacher conversations unless the school's policy and the student's consent both allow it. | P0 | Missing (policy decision; default is no access) |
+| TCH-11 | A teacher never sees a student's AI Teacher conversations. No policy setting or consent changes this. | P0 | Decided by the owner on 24 December 2026; enforced in W08 |
 
 ## H. Administration and operations
 

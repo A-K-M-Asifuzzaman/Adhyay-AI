@@ -8,7 +8,7 @@ The authoritative contract is [`contracts/openapi.yaml`](../../contracts/openapi
 |---|---|
 | Version | OpenAPI 3.1.0, contract `1.0.0-draft.1` |
 | Operations | 65, all with an `operationId` [M] |
-| Schemas | 174 component schemas, no `oneOf`, `anyOf` or discriminators [M] |
+| Schemas | 174 component schemas [M]. 68 contain a union (67 `anyOf`, one `oneOf` with a discriminator); all but one only say that a field may be null |
 | Security | Every operation requires `FirebaseBearer` (Firebase ID token) |
 | Errors | One `ErrorResponse` shape with `request_id`, `status`, `code`, `message`; never echoes input |
 | Idempotency | `Idempotency-Key` on creating writes (turns, attempts, submissions, feedback) |
@@ -40,7 +40,7 @@ All additive. Names follow the existing style. Each is specified in full (schema
 | Account | `deleteAccount` (starts the deletion job), `revokeSessions` (sign out everywhere), `exportAccount` | W02, W10 |
 | Annotations | `listAnnotations`, `createAnnotation`, `updateAnnotation`, `deleteAnnotation` (with `version` for conflict detection) | W03 |
 | Reader | `searchChapter`; `getPageLayout` (block geometry) | W03 |
-| Tutor | none new; `status` event values extended ([ADR 0012](../adr/0012-progressive-verified-tutor-streaming.md)); `citation` event gains `reason` (why this passage) | W04 |
+| Tutor | none new; the existing `status` stages are sent earlier ([ADR 0012](../adr/0012-progressive-verified-tutor-streaming.md)); `citation` event gains an optional `reason` (why this passage) | W04 |
 | Uploads | `createImageQuestion` (consent flag, returns transcription candidates), `confirmTranscription` | W05 |
 | Practice | `listAssignedPractice`, timed-test start and resume operations | W06 |
 | Learning | `listConcepts`, `getConceptGraph`, `getMisconceptions` | W07 |
@@ -53,14 +53,14 @@ All additive. Names follow the existing style. Each is specified in full (schema
 ### Rules for new operations
 
 - Every operation names its required role. The generator emits it as an `x-required-role` extension so the web can hide controls the user cannot use; the server still decides.
-- Cross-user reads return only aggregates unless the consent scope allows per-student detail.
+- Cross-user reads by teachers and schools return aggregates only, and no operation returns another person's conversations ([ADR 0013](../adr/0013-server-side-roles-and-cohort-authorisation.md)).
 - Lists are paginated with an opaque cursor and a maximum page size.
 - No operation returns an answer key, a grant's evidence reference or another user's free text unless that is its documented purpose and the caller's role allows it.
 - Errors use the existing codes. Two codes are added: `consent_required` and `role_required`.
 
 ## Versioning
 
-- Additive changes (new operations, new optional fields, new enum values that clients must already tolerate) keep the major version. Both clients must ignore unknown fields and unknown `status` values.
+- Additive changes (new operations, new optional fields, new enum values that every released client already tolerates) keep the major version. The current Flutter app does not tolerate a new `status` stage: it shows it as "Starting". A new stage therefore waits until a released app handles unknown stages, and is recorded in the contract changelog.
 - A breaking change needs a new path version (`/v2/...`) served alongside `/v1` until the Flutter app has a release that no longer uses the old one.
 - The contract version moves from `1.0.0-draft.1` to `1.0.0` when W02 lands; from then a changelog records every contract change.
 

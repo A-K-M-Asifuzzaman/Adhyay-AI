@@ -115,10 +115,10 @@ Geometry comes from the PDF text layer for digital pages and from OCR word boxes
 | Class | Examples | Where | Who can read | Retention |
 |---|---|---|---|---|
 | Public | Catalogue metadata, public pages | PostgreSQL, web build | Anyone | Indefinite |
-| Licensed content | Page text, page images, PDFs, vectors | PostgreSQL, blob store, Qdrant | As each grant allows | Until the grant ends; then deleted or retained only as the grant says |
-| Learner identity | Firebase UID, email (in Firebase), display name, grade, version | Firebase, PostgreSQL profile fields | The learner; staff with a role and consent | Until account deletion |
-| Learner free text | Questions, notes, feedback text | PostgreSQL | The learner only by default | Until the learner deletes it or the account; questions in AI logs never |
-| Learner performance | Attempts, answers, scores, events | PostgreSQL | The learner; consented teachers in aggregate or per student as consent allows | Until account deletion; aggregates without identifiers may be kept |
+| Licensed content | Page text, page images, PDFs, vectors | PostgreSQL, blob store, Qdrant | As each grant allows, or under the learner-copy basis ([14](14-CONTENT-PERMISSIONS-AND-REVIEW.md#what-the-code-allows-today)) | Until the grant or basis ends; then deleted or retained only as the grant says |
+| Learner identity | Firebase UID, email (in Firebase), display name, grade, version | Firebase, PostgreSQL profile fields | The learner; school staff see the names in their own cohort's list | Until account deletion |
+| Learner free text | Questions, notes, feedback text, AI Teacher conversations | PostgreSQL | The learner only | Until the learner deletes it or the account; questions in AI logs never |
+| Learner performance | Attempts, answers, scores, events | PostgreSQL | The learner; teachers of a consented cohort in aggregate only | Until account deletion; aggregates without identifiers may be kept |
 | Derived estimates | Mastery, recommendations, plans | PostgreSQL | As performance | Recomputable; deleted with the account |
 | Uploaded images | Photographed questions | Blob store, uploads area | The learner | Hours by default (W05 sets the exact period), never used for training without separate consent |
 | Staff and consent records | Memberships, consents, guardian links | PostgreSQL | Platform admins; the people concerned | Per legal review; consent records kept as evidence after withdrawal |

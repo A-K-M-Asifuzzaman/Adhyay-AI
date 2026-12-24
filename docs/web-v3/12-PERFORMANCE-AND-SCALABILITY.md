@@ -30,14 +30,15 @@ Separate budgets for each kind of wait. All are server-side p95 at the pilot cap
 | Synchronous application actions (catalogue, reader page, progress, notes, practice submit) | p95 ≤ 250 ms server; ≤ 1 s to usable UI on the reference phone | 32 ms p50 at 20 learners, model-free [M] | Likely met; confirm with a mixed-workload load test in W10 |
 | Practice grading on submit | p95 ≤ 300 ms | Included above | Confirm in W06 |
 | Retrieval (scope resolution, lexical, dense, rerank, gate) | p95 ≤ 800 ms | 744 ms single, 413 ms under load (chapter) [R]; 8.85 s per request at 20 learners in the sustained D-03 run [R] | The sustained figure must come down: inference service with batching, adequate memory, index tuning (W09) |
-| Time to first tutor event | p95 ≤ 300 ms | Equals full answer time | [ADR 0012](../adr/0012-progressive-verified-tutor-streaming.md) (W04) |
+| Time to first tutor event | p95 ≤ 300 ms, including while the turn waits in the queue | Equals full answer time | The 202 comes before the queue: [ADR 0012](../adr/0012-progressive-verified-tutor-streaming.md) (W04) |
+| Revocation check with Firebase, per request | p95 ≤ 50 ms added | Not measured; every recorded run used the emulator or a fake | [ADR 0011](../adr/0011-browser-authentication.md) decision 8 (W02). Included in the budgets above |
 | Time to first verified sentence | p95 ≤ 5 s | Not measurable today | Streaming generation plus sentence verification; generator choice (RAG-11) |
 | Full verified answer | p95 ≤ 15 s; hard limit 45 s | 12.8 s held-out, 20–38 s official books [R] | Generator and hardware (RAG-11, W09); measured on official-book items specifically |
 | Maths solve | p95 ≤ 1 s | 0.04 s [R] | Met for typed problems |
 | Image question to confirmed transcription | p95 ≤ 8 s | Not measured | W05 |
 | Model service availability | 99.5 % monthly for the pilot | None | W10 monitoring |
 
-Client-side timeouts follow the budgets: 10 s for synchronous calls (then a retry option), stream idle timeout 20 s, total turn display limit 50 s.
+Client-side timeouts follow the budgets: 10 s for synchronous calls (then a retry option), stream idle timeout 20 s (the server sends something at least every 10 s; the Flutter app gives up after 15 s), total turn display limit 50 s.
 
 ## Capacity targets
 
@@ -67,10 +68,13 @@ Reference device: a mid-range Android phone with 3 to 4 GB of memory, Chrome, on
 | Largest Contentful Paint, p75 | ≤ 2.5 s public pages; ≤ 3.0 s app dashboard |
 | Interaction to Next Paint, p75 | ≤ 200 ms |
 | Cumulative Layout Shift, p75 | ≤ 0.1 |
-| JavaScript, compressed, first load | ≤ 100 KB public pages; ≤ 200 KB app shell; reader and pdf.js loaded on demand |
+| Total Blocking Time, lab | ≤ 200 ms public pages; ≤ 300 ms app shell |
+| JavaScript, Brotli, first load | ≤ 150 KB public pages; ≤ 200 KB app shell; reader and pdf.js loaded on demand. Framework code alone is 120 KB [M] |
 | Fonts, first load | ≤ 150 KB per language |
 | Memory in the reader | No crash on the reference device with a 300-page book; pages outside the viewport released |
 | Offline shell | App shell opens with no network after first visit |
+
+[ADR 0009](../adr/0009-web-frontend-nextjs.md#performance-budgets) sets out how each is measured and which misses trigger the fallback to Vite.
 
 ## Browser support
 

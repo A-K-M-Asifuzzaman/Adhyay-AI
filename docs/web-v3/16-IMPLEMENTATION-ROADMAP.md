@@ -56,7 +56,7 @@ W06 can run beside W04 and W05 once W03 is done. W09's dataset building starts d
 | Deliverables | Running shell with public landing and catalogue pages, a signed-out app shell, component catalogue, CI (types, lint, unit, component, visual, a11y, Lighthouse, bundle budgets), [ADR 0009](../adr/0009-web-frontend-nextjs.md), [0010](../adr/0010-same-origin-api-routing.md), [0015](../adr/0015-contract-first-typescript-client.md) implemented |
 | Exclusions | Sign-in, learner data, reader, AI Teacher |
 | Acceptance | AC-W01-* in [18](18-ACCEPTANCE-CRITERIA.md) |
-| Security | CSP with nonces, Trusted Types, frame-ancestors, no third-party scripts; bundle secret scan |
+| Security | CSP with script hashes and no `unsafe-inline`, Trusted Types, frame-ancestors, no third-party scripts; bundle secret scan |
 | Performance | Frontend budgets in [12](12-PERFORMANCE-AND-SCALABILITY.md#frontend-budgets) on public pages and the shell |
 | Evaluation | Bangla reading test with at least five readers |
 | Testing | Component tests for every state in bn and en; visual baselines from CI only; axe clean |
@@ -73,7 +73,7 @@ W06 can run beside W04 and W05 once W03 is done. W09's dataset building starts d
 | Deliverables | STU-01, STU-03, ADM-06 (deletion), contract operations listed for W02 in [06](06-API-CONTRACTS.md#additions-for-30), migrations for memberships, consents, guardian links, audit events, jobs |
 | Exclusions | Teacher features; reader |
 | Acceptance | AC-W02-* |
-| Security | [ADR 0011](../adr/0011-browser-authentication.md) controls; MFA enforced for staff roles; App Check on staging; deletion covers every owner table (test) |
+| Security | [ADR 0011](../adr/0011-browser-authentication.md) controls; MFA for staff roles enforced by the API; revocation check measured from the chosen region; deletion covers every owner table (test) |
 | Performance | Synchronous budget for catalogue and profile |
 | Evaluation | None |
 | Testing | E2E J1 to the library; deletion J9; role matrix for student role; isolation tests extended |
@@ -94,7 +94,7 @@ W06 can run beside W04 and W05 once W03 is done. W09's dataset building starts d
 | Performance | Reader memory and page-turn latency on the reference phone |
 | Evaluation | Highlight accuracy on a labelled sample of 200 citations (target ≥ 95 % correctly placed for digital pages) |
 | Testing | E2E reading journeys; revocation; offline; large scanned book on a device |
-| Human gate | Owner and legal decision on the learner-provided copy path before it is enabled |
+| Human gate | Until the owner and a legal reviewer decide otherwise, official books use the official-link path only. The learner-provided copy path also needs the learner-copy security review to be closed |
 | Decisions expected | OPFS versus IndexedDB for offline storage; geometry extraction method |
 | Rollback | Delivery paths behind flags; geometry optional per block |
 
@@ -170,17 +170,17 @@ W06 can run beside W04 and W05 once W03 is done. W09's dataset building starts d
 
 | Field | Content |
 |---|---|
-| Scope | Cohorts, invitations, consent UI, cohort summaries, mastery heatmap, misconceptions, assignments, feedback, coverage, exports; admin: content and review queues, rights, concepts, questions, users, schools, evaluation runs, jobs, audit log; break-glass access |
+| Scope | Cohorts, invitations, consent UI, cohort summaries, mastery heatmap, misconceptions, assignments, feedback, coverage, exports; admin: content and review queues, rights, concepts, questions, users, schools, evaluation runs, jobs, audit log |
 | Dependencies | W02, W07 |
 | Deliverables | TCH-01 to TCH-11, ADM-01 to ADM-08, ADM-10 |
-| Exclusions | Intervention suggestions (TCH-07) unless evidence supports them |
+| Exclusions | Intervention suggestions (TCH-07) unless evidence supports them; any view of one student's work or conversations; break-glass access |
 | Acceptance | AC-W08-* |
-| Security | Role and consent matrix tests; small-group suppression; audit of every cross-user read; MFA for staff |
+| Security | Row-level security on learner tables before the first cross-user read; role and consent matrix tests; groups under 10 suppressed; audit of every cross-user read; MFA for staff |
 | Performance | Cohort views within the synchronous budget for 60-student cohorts |
 | Evaluation | Usability sessions with at least three teachers |
 | Testing | E2E J7, J8; authorisation matrix; export content checks |
 | Human gate | School partner review of teacher views; legal review of teacher access to student data |
-| Decisions expected | Whether teachers can ever see AI Teacher conversations |
+| Decisions expected | Whether results of work a teacher assigned may be shown per student (needed for TCH-08) |
 | Rollback | Teacher features per school flag |
 
 ## W09 Advanced RAG, AI evaluation and performance optimisation

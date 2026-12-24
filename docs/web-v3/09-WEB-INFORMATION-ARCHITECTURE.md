@@ -46,7 +46,6 @@ Every route exists in both languages under a locale prefix. The locale is part o
 | `teach/cohorts/{cohort}` | Overview: activity, coverage, assignment status |
 | `teach/cohorts/{cohort}/mastery` | Concept heatmap with evidence counts |
 | `teach/cohorts/{cohort}/misconceptions` | Common wrong answers and their misconceptions |
-| `teach/cohorts/{cohort}/students/{student}` | One student, within consent |
 | `teach/assignments/new`, `teach/assignments/{id}` | Create and review assignments |
 | `teach/reports` | Exportable reports |
 

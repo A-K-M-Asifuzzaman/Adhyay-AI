@@ -29,7 +29,7 @@ flowchart LR
 
 Rules:
 
-- `dev` and `main` are protected: required checks, at least one approving review, no force-push. Today neither branch is protected; enabling it is an owner action listed in the [closure](PHASE-W00-CLOSURE.md).
+- `dev` and `main` are protected: required checks, at least one approving review, no force-push. This has been in force since 24 December 2026. Administrators can bypass the review, and only the review, inside a pull request.
 - Every release has a changelog, the contract version, the migration list and the evaluation report of the pipeline it ships.
 - Database migrations run before the new application version starts, and are backward compatible with the previous version.
 - **Rollback:** redeploy the previous image tag. Because migrations are backward compatible for one release, rollback needs no database change. A model or pipeline rollback is a configuration change back to the previous accepted pipeline version.
@@ -39,7 +39,7 @@ Rules:
 - Secrets come from the host's secret store or files mounted at runtime; never from images or the repository.
 - The web bundle contains no secret; a CI check scans the built output for key patterns.
 - Provider keys are scoped to the minimum permissions and rotated on a schedule and after any suspected exposure.
-- Repository protections to enable (owner action): secret scanning, push protection, Dependabot alerts.
+- Secret scanning, push protection and Dependabot alerts are on (24 December 2026).
 
 ## Observability
 

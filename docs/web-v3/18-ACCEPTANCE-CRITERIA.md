@@ -78,10 +78,10 @@ Every criterion is checkable by a test, a measurement or a named person's record
 
 - AC-W01-1: `apps/web` builds in CI; types, lint, unit, component, visual, axe and Lighthouse jobs run on every PR and are green.
 - AC-W01-2: Every component in the catalogue has tests for each state in bn and en, light and dark; 0 serious axe violations.
-- AC-W01-3: Public landing and catalogue pages meet the public-page Web Vitals and bundle budgets.
+- AC-W01-3: Public pages and the shell meet the budgets in [ADR 0009](../adr/0009-web-frontend-nextjs.md#performance-budgets), measured values recorded. If a fallback trigger is met, the owner has decided on it.
 - AC-W01-4: Generated API types compile; the drift check fails on a deliberate contract change (tested once).
 - AC-W01-5: The typed SSE reader parses a recorded stream fixture and rejects a malformed event.
-- AC-W01-6: CSP with nonces and Trusted Types active; a Playwright test fails on any CSP violation.
+- AC-W01-6: Hash-based CSP without `unsafe-inline` or `unsafe-eval`, and Trusted Types, active on pre-rendered pages in both languages. A Playwright test loads each page, navigates between pages in Chromium, Firefox and WebKit, and fails on any CSP violation. Pages stay pre-rendered (checked in the build output).
 - AC-W01-7: Mobile goldens job green on `dev`.
 - AC-W01-8: Bangla reading test completed and its issues resolved or ticketed.
 - AC-W01-9: Backend OSV step green on `dev`, with any accepted advisory recorded with a reason and an expiry date.
@@ -90,7 +90,7 @@ Every criterion is checkable by a test, a measurement or a named person's record
 
 - AC-W02-1: J1 passes end to end up to opening a book, in bn and en, on all "Full" browsers.
 - AC-W02-2: No credential cookie is ever set; tokens refresh before expiry during a 60-minute session.
-- AC-W02-3: Staff roles are unusable without MFA (test).
+- AC-W02-3: The API refuses staff roles for a token without a second factor (test against the API, not the interface).
 - AC-W02-4: Account deletion removes data from every owner-keyed table (test enumerates tables).
 - AC-W02-5: Consent records written with policy version; withdrawal effective on the next request.
 - AC-W02-6: Legal review of consent and privacy text recorded before any non-synthetic account is created.
@@ -137,8 +137,8 @@ Every criterion is checkable by a test, a measurement or a named person's record
 
 ### W08
 
-- AC-W08-1: Role and consent matrix 100 % (Q-41).
-- AC-W08-2: Aggregates suppressed below the minimum group size.
+- AC-W08-1: Role and consent matrix 100 % (Q-41). No role, policy or consent state gives access to another person's conversations, and row-level security denies the same reads on its own.
+- AC-W08-2: No figure for a group of fewer than 10 students, directly or by subtraction.
 - AC-W08-3: Every cross-user read writes an audit event (test).
 - AC-W08-4: J7 and J8 pass; usability sessions with three teachers recorded.
 - AC-W08-5: Exports contain only fields the teacher may see (test).

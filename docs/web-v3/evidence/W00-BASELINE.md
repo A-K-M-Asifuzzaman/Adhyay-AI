@@ -73,9 +73,33 @@ These numbers match the F-02 report's run A within noise ([`docs/v2/f02/MULTI-US
 | Does the API accept browser cross-origin requests? | Read `services/api/app.py` | No CORS middleware. A browser on another origin cannot call the API. Same-origin routing is needed ([ADR 0010](../../adr/0010-same-origin-api-routing.md)) |
 | Can a browser read the tutor event stream? | Read `tutor.py` `read_events` and the contract | `GET` with a Bearer header and `Last-Event-ID`. `EventSource` cannot send an `Authorization` header, so the web must read the stream with `fetch` and a streaming body parser |
 | Is the stream incremental? | Read `tutor.py` `create_turn` | No. The answer is computed inside `POST .../turns` (202) and the events endpoint replays stored events ([ADR 0012](../../adr/0012-progressive-verified-tutor-streaming.md)) |
-| Can a typed client be generated? | Contract inspection | 65 operations, all with `operationId`; no `oneOf`, `anyOf` or discriminators in component schemas; stream events typed through the `x-event-schema` extension with a discriminator on `event`. Generators ignore the extension, so the SSE reader is typed from the referenced component schemas ([ADR 0015](../../adr/0015-contract-first-typescript-client.md)). Running a generator needs a package download and is a W01 task |
+| Can a typed client be generated? | Contract inspection | 65 operations, all with `operationId`; 68 of the 174 component schemas contain a union (67 `anyOf`, one `oneOf` with a discriminator), and all but one only allow null; stream events typed through the `x-event-schema` extension with a discriminator on `event`. Generators ignore the extension, so the SSE reader is typed from the referenced component schemas ([ADR 0015](../../adr/0015-contract-first-typescript-client.md)). Running a generator needs a package download and is a W01 task |
 | Can a browser fetch an official NCTB PDF directly, as the phone does? | One `OPTIONS` and one `GET` to the official distribution URL of one catalogue book, with `Origin: http://localhost:3000` | The preflight answers `Access-Control-Allow-Origin: *`, but the `GET` response carries no `Access-Control-Allow-Origin` header and ignores `Range`. A browser would block the read. The phone's download-and-verify flow cannot be copied into a web page ([ADR 0014](../../adr/0014-official-textbooks-on-the-web.md)). One observation on one date; NCTB's host may change |
 | Do all operations require sign-in? | Contract inspection | Yes: all 65 operations use the `FirebaseBearer` scheme. Public pages cannot call the API without a new, explicitly public endpoint |
+
+## Web framework spike
+
+A throwaway build, run on 24 December 2026 outside the repository to test the budgets in ADR 0009 and the policy in ADR 0011. Nothing from it is kept in the product.
+
+| Item | Value |
+|---|---|
+| Next.js | 16.5.3 with React 19.3.1, default settings, two routes with almost no content, `next build` |
+| Comparison | Vite 8.4.6, React 19.3.1, React Router 8.5.5, one route |
+| Size measured | Every script the page loads, compressed at the highest setting, without the legacy polyfill file (another 39 KB gzip that modern browsers skip) |
+
+| Page | Brotli | gzip |
+|---|---|---|
+| Next.js, static page with one link | 119.6 KB | 139.9 KB |
+| Next.js, client-rendered page | 116.8 KB | 136.8 KB |
+| Vite with React Router | 84.4 KB | 97.3 KB |
+
+| Policy sent with the client-rendered page | Inline scripts | Page became interactive |
+|---|---|---|
+| `script-src 'self'` | Blocked | No |
+| `script-src 'self'` plus the SHA-256 of each inline script | Allowed | Yes, no violations |
+| The same, plus `require-trusted-types-for 'script'` | Allowed | Yes, no violations |
+
+One page in one browser (headless Chromium). Navigation between pages, other browsers, sign-in code and real content were not tested.
 
 ## Environment notes
 
