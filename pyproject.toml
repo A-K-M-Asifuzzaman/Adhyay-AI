@@ -28,7 +28,7 @@ dev = [
 # Opt-in local models for offline retrieval evaluation and serving (F-02); not needed for tests.
 ml = [
   "torch==2.14.0",
-  "transformers==5.17.0",
+  "transformers==5.25.0",
 ]
 
 [tool.pytest.ini_options]
