@@ -7,6 +7,7 @@ dependencies = [
   "fastapi==0.141.1",
   "firebase-admin==7.7.0",
   "httpx==0.28.1",
+  "pillow==13.0.0",
   "psycopg[binary]==3.3.6",
   "pydantic==2.13.5",
   "pypdf==7.2.0",
@@ -23,7 +24,6 @@ dev = [
   "jsonschema==4.25.1",
   "openapi-spec-validator==0.7.2",
   "ruff==0.13.3",
-  "pillow==13.0.0",
 ]
 # Opt-in local models for offline retrieval evaluation and serving (F-02); not needed for tests.
 ml = [
