@@ -84,7 +84,7 @@ No line coverage figure exists for either codebase.
 
 | ID | Defect | Impact | Planned |
 |---|---|---|---|
-| D-01 | 284 of 285 golden tests fail on CI. The baselines were recorded on 10 December and screens changed afterwards; most differences are small | CI is red on every push; real visual regressions would be hidden | Re-record and review on the CI runner (W01 entry task) |
+| D-01 | 284 of 285 golden tests fail on CI. Two causes: the committed images were rendered on a developer Mac, not on the CI runner that checks them (145 differ only in text smoothing), and 140 also predate the redesign that followed. The planner golden also contained today's date | CI is red on every push; real visual regressions would be hidden | Addressed in the W00-G01 remediation pull request: reviewed baselines rendered on the CI runner, and a fixed clock for the planner |
 | D-02 | The tutor event stream replays a finished answer | No early feedback; long silent waits on official books | ADR 0012, W04 |
 | D-03 | Every factorise item returned HTTP 503 in the last evaluation (2 held-out, 4 unseen) [R] | Maths answers failed for a supported type | Commit `cbc2bf0` on `dev` addresses it, with tests; the evaluation was not re-run. Re-measure in W05 |
 | D-04 | Four maths follow-up items returned 404 in both baseline and final runs [R] | Follow-ups on maths answers failed | Same commit `cbc2bf0`; re-measure in W05 |
@@ -92,7 +92,7 @@ No line coverage figure exists for either codebase.
 | D-06 | Official-book answers took 20 to 38 s on the phone [R] | Unusable wait for many students | W04, W09 |
 | D-07 | A page-19 exercise is located but not read automatically [R] | Students must type the problem | W05 |
 | D-08 | No server-side account deletion or export | Cannot honour a deletion request fully | W02 (deletion), W10 (export) |
-| D-09 | The OSV check fails on the locked pypdf 6.21.4 and transformers 5.17.0 (high) and pillow 13.0.0 (moderate) [M on CI] ([evidence](evidence/W00-BASELINE.md#ci-on-the-w00-branch)) | Backend CI is red on every branch, including `dev`; the affected functions are not used on untrusted input today | Upgrade pypdf and transformers, re-run the backend suite; for pillow, wait for a fix or add a dated accepted-risk entry to the check (W01 entry task) |
+| D-09 | The OSV check fails on the locked pypdf 6.21.4 and transformers 5.17.0 (high) and pillow 13.0.0 (moderate) [M on CI] ([evidence](evidence/W00-BASELINE.md#ci-on-the-w00-branch)) | Backend CI is red on every branch, including `dev`; the affected functions are not used on untrusted input today | Upgrade pypdf and transformers, re-run the backend suite; for pillow, wait for a fix or add a dated accepted-risk entry to the check (addressed in the W00-G01 remediation pull request) |
 
 ## Limitations of this audit
 

@@ -23,4 +23,6 @@ Each record states one decision, the alternatives considered and how the decisio
 | [0017](0017-model-provider-independence.md) | Provider interfaces and a separate inference service | Proposed (W00); amends 0003 only if accepted by the owner |
 | [0018](0018-containerised-single-region-deployment.md) | Containerised modular monolith, single region | Proposed (W00) |
 
+The [review packet](REVIEW-PACKET-0009-0018.md) lists trade-offs, risks, feasibility evidence and open questions for the independent reviewer.
+
 Records 0009 to 0018 were written in W00 for the web platform described in [`docs/web-v3/`](../web-v3/README.md).

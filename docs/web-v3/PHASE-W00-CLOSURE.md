@@ -32,7 +32,7 @@
 | Risk register | [17](17-RISK-REGISTER.md) |
 | Acceptance criteria and quality gates | [18](18-ACCEPTANCE-CRITERIA.md) |
 | Baseline evidence | [evidence/W00-BASELINE.md](evidence/W00-BASELINE.md), [load output](evidence/load-model-free-5ad28fb.json) |
-| Architecture decision records | [ADR index](../adr/README.md), ADRs 0009 to 0018 (all Proposed) |
+| Architecture decision records | [ADR index](../adr/README.md), ADRs 0009 to 0018 (all Proposed), [review packet](../adr/REVIEW-PACKET-0009-0018.md) |
 
 ## Evidence produced in W00
 
@@ -65,9 +65,22 @@ Not measured in W00: real model latency, live generation, phone performance, cov
 | 13 | Analytics: none, or privacy-preserving aggregate analytics without third-party scripts | Aggregate only, self-hosted | W10 |
 | 14 | Whether to keep the personal email metadata in published commit history | Keep history; use the noreply address from now on | Any time |
 
+## Owner decisions received on 24 December 2026
+
+| # | Decision | State |
+|---|---|---|
+| 1 | The preferred architecture is Next.js and TypeScript, FastAPI, PostgreSQL, Qdrant, Python AI services and hardened Firebase authentication, with the mobile app kept | Direction confirmed. The ADRs stay Proposed until the independent review, which starts from the [review packet](../adr/REVIEW-PACKET-0009-0018.md) |
+| 2, 3 | Enable repository security features and protect `dev` and `main` | Applied and read back on 24 December. Details are in the W00-G01 hardening report |
+| 4 | Evaluate PR #20 | Assessed in the W00-G01 hardening report. Merging is still the owner's decision |
+| 5, 6 | Redistribution and practice derived from official textbooks stay behind documented permission | Confirmed. The request to NCTB and the legal opinion on learner-provided copies are still open |
+| 12 | Student conversations are private by default; teachers see authorised learning aggregates only | Decided |
+| 14 | History is not rewritten; future commits use the GitHub noreply address | Decided |
+
+Decisions 7 to 11 and 13 are still open.
+
 ## W01 readiness
 
-W01 can start when items 1 to 4 above are decided. Its entry tasks are:
+W01 can start when the ADRs have been reviewed and the W00-G01 remediation is merged. Tasks 1 and 2 are addressed there. The entry tasks were:
 
 1. Recover the mobile golden tests on the CI runner (D-01), so CI is green before web jobs are added.
 2. Clear the OSV failure (D-09): upgrade pypdf and transformers, re-run the backend suite, and decide how to handle the pillow advisory until a fix is released.
