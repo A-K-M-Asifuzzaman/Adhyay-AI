@@ -205,7 +205,7 @@ void main() {
     await pumpBackend(tester, backend);
     await openSection(tester, 'Evaporation');
     backend.revoked = true;
-    await tapVisible(tester, find.byTooltip('Open original page'));
+    await tapReaderAction(tester, 'Open original page');
     expect(
       find.text("The quote matches this page's text exactly."),
       findsNothing,

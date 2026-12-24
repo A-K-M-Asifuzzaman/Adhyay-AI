@@ -112,7 +112,8 @@ void main() {
     await shot('00-reader');
     if (const bool.fromEnvironment('QA01R1_WARM_PAPER')) {
       // UI-07's journey switched the reader to its light "Warm paper" appearance first.
-      await tap(find.byTooltip('Reading appearance'));
+      await tap(find.byTooltip('Show menu'));
+      await tap(find.text('Reading appearance'));
       await tap(find.text('Warm paper'));
       await tap(find.text('Close'));
       await shot('00-reader-warm-paper');

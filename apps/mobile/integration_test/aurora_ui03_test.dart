@@ -63,7 +63,8 @@ void main() {
           matching: find.text('১.২ সালোকসংশ্লেষণ'),
         ),
       );
-      await tap('reading appearance', find.byTooltip('Reading appearance'));
+      await tap('reader menu', find.byTooltip('Show menu'));
+      await tap('reading appearance', find.text('Reading appearance'));
       await tap('warm paper', find.text('Warm paper'));
       await tap('close appearance', find.text('Close'));
       await shot('reader-warm');
@@ -75,7 +76,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       scroll.finish();
-      await tap('open original page', find.byTooltip('Open original page'));
+      await tap('reader menu', find.byTooltip('Show menu'));
+      await tap('open original page', find.text('Open original page'));
       final zoom = find.text('Zoom page');
       if (zoom.evaluate().isEmpty) {
         await tester.scrollUntilVisible(

@@ -47,8 +47,7 @@ void main() {
       final router = stateOf(tester).read(routerProvider);
       router.go(Routes.section('demo-ch-1', 'demo-sec-1-2'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Reading appearance'));
-      await tester.pumpAndSettle();
+      await tapReaderAction(tester, 'Reading appearance');
       for (final label in [
         'Warm paper',
         'Larger reading text',
@@ -119,8 +118,7 @@ void main() {
     final backend = RevocableBackend();
     await pumpBackend(tester, backend, pdf: FakePdfRenderer());
     await openSection(tester, 'Evaporation');
-    await tester.tap(find.byTooltip('Open original page'));
-    await tester.pumpAndSettle();
+    await tapReaderAction(tester, 'Open original page');
     await tapVisible(tester, find.text('Zoom page'));
     expect(find.byType(PdfZoomViewer), findsOneWidget);
     await tester.tap(find.byTooltip('Zoom in'));

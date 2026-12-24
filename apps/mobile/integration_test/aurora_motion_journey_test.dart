@@ -295,7 +295,8 @@ void main() {
             matching: find.text('Condensation'),
           ),
         );
-        await tap(find.byTooltip('Reading appearance'));
+        await tap(find.byTooltip('Show menu'));
+        await tap(find.text('Reading appearance'));
         await tap(find.text('Warm paper'));
         await tap(find.text('Close'));
       });
@@ -441,7 +442,8 @@ void main() {
       await back();
       await nav('Learn');
       await phase('pdf', () async {
-        await tap(find.byTooltip('Open original page'));
+        await tap(find.byTooltip('Show menu'));
+        await tap(find.text('Open original page'));
         final zoom = find.text('Zoom page');
         await tester.scrollUntilVisible(
           zoom,
