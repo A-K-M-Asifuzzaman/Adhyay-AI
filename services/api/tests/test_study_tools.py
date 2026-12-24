@@ -78,11 +78,17 @@ def png(lines: list[tuple[str, str]]) -> bytes:
     return out.getvalue()
 
 
-PRINT_FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"  # a typical printed-sheet font
+# A typical printed-sheet font on macOS and on the CI runner. This checks that the two passes
+# are combined, not how well print is read: some fonts (Liberation Sans, for one) are misread.
+PRINT_FONTS = [
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+]
+PRINT_FONT = next((f for f in PRINT_FONTS if Path(f).exists()), None)
 
 
 @pytest.mark.skipif(
-    shutil.which("tesseract") is None or not Path(PRINT_FONT).exists(),
+    shutil.which("tesseract") is None or PRINT_FONT is None,
     reason="Tesseract or the print font is not installed",
 )
 def test_a_photo_question_is_read_on_the_server_in_bangla_and_english(client):  # noqa: F811

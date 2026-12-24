@@ -296,7 +296,10 @@ def pdf_texts(data: bytes) -> tuple[str, ...]:
         raise ValueError("unsupported PDF")
     if any(p.get("/Annots") or p.get("/AA") for p in reader.pages):
         raise ValueError("active PDF content")
-    return tuple(p.extract_text() for p in reader.pages)
+    # Stored pages must equal this text exactly. pypdf 7 dropped the final newline that 6 wrote,
+    # so end every page with one. A page stored with pypdf 6 stays valid if its text ended in
+    # newlines, as the demonstration book's does; any other mismatch is still refused (503).
+    return tuple(p.extract_text().rstrip("\n") + "\n" for p in reader.pages)
 
 
 def blob_path(sha256: str) -> Path:

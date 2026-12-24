@@ -295,9 +295,10 @@ def test_tampered_files_and_text_fail_closed(connection, blob_dir):  # noqa: F81
 
 def test_book_pdfs_with_scripts_are_rejected(blob_dir):
     from pypdf import PdfReader, PdfWriter
+    from pypdf.actions import JavaScript
 
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(scanned_pdf(2))))
-    writer.add_js("app.alert('x');")
+    writer.add_open_action(JavaScript("app.alert('x');"))
     out = io.BytesIO()
     writer.write(out)
     with pytest.raises(ValueError, match="active"):
