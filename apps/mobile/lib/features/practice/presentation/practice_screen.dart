@@ -260,6 +260,7 @@ class PracticeScreen extends ConsumerWidget {
     return TabPage(
       title: l10n.practiceTitle,
       children: [
+        const SizedBox(height: AuroraSpace.md),
         ArenaIntro(
           title: l10n.practiceArenaTitle,
           description: l10n.practiceArenaIntro,
