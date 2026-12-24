@@ -1256,26 +1256,37 @@ class AuroraV3NavigationBar extends StatelessWidget {
                   horizontal: largeText ? 2 : 6,
                   vertical: 5,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _AuroraV3NavTile(
-                          item: items[i],
-                          selected: i == safeIndex,
-                          largeText: largeText,
-                          onTap: () {
-                            AuroraHaptics.trigger(
-                              items[i].featured
-                                  ? AuroraHapticKind.light
-                                  : AuroraHapticKind.selection,
-                            );
-                            onSelect(i);
-                          },
-                        ),
-                      ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final labelScaler = _wholeWordScaler(
+                      context,
+                      [for (final item in items) item.label],
+                      box.maxWidth / math.max(1, items.length) -
+                          2 * _AuroraV3NavTile.sideInset(largeText),
+                    );
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: _AuroraV3NavTile(
+                              item: items[i],
+                              selected: i == safeIndex,
+                              largeText: largeText,
+                              labelScaler: labelScaler,
+                              onTap: () {
+                                AuroraHaptics.trigger(
+                                  items[i].featured
+                                      ? AuroraHapticKind.light
+                                      : AuroraHapticKind.selection,
+                                );
+                                onSelect(i);
+                              },
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -1286,18 +1297,59 @@ class AuroraV3NavigationBar extends StatelessWidget {
   }
 }
 
+TextStyle _navLabelStyle(AuroraV3Theme v3, {bool strong = true}) =>
+    v3.typography.caption.copyWith(
+      fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+      fontSize: 11.5,
+      height: 1.15,
+    );
+
+/// The system text scale, or the largest smaller one at which every word of [labels] fits
+/// [width]. Five tabs on a narrow phone cannot hold "Practice" at 200%, and a word broken in
+/// the middle is harder to read than a smaller one. One scale for all tabs, so they match;
+/// a long press shows the label at the full system scale.
+TextScaler _wholeWordScaler(
+  BuildContext context,
+  List<String> labels,
+  double width,
+) {
+  final system = MediaQuery.textScalerOf(context);
+  final style = _navLabelStyle(AuroraV3Theme.of(context));
+  var widest = 0.0;
+  for (final word in labels.expand((label) => label.split(' '))) {
+    final painter = TextPainter(
+      text: TextSpan(text: word, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: system,
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  if (widest <= width || width <= 0) return system;
+  final size = style.fontSize!;
+  // One percent less, for rounding between this measure and the laid-out line.
+  return TextScaler.linear(system.scale(size) / size * width / widest * 0.99);
+}
+
 class _AuroraV3NavTile extends StatefulWidget {
   const _AuroraV3NavTile({
     required this.item,
     required this.selected,
     required this.largeText,
     required this.onTap,
+    this.labelScaler,
   });
+
+  static double sideInset(bool largeText) => largeText ? 1 : 2;
 
   final AuroraV3NavItem item;
   final bool selected;
   final bool largeText;
   final VoidCallback onTap;
+
+  /// The label's text scale; the system's when null.
+  final TextScaler? labelScaler;
 
   @override
   State<_AuroraV3NavTile> createState() => _AuroraV3NavTileState();
@@ -1437,7 +1489,7 @@ class _AuroraV3NavTileState extends State<_AuroraV3NavTile>
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     vertical: 3,
-                    horizontal: widget.largeText ? 1 : 2,
+                    horizontal: _AuroraV3NavTile.sideInset(widget.largeText),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1496,14 +1548,11 @@ class _AuroraV3NavTileState extends State<_AuroraV3NavTile>
                         item.label,
                         textAlign: TextAlign.center,
                         softWrap: true,
-                        style: v3.typography.caption.copyWith(
-                          color: labelColor,
-                          fontWeight: selected || item.featured
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          fontSize: 11.5,
-                          height: 1.15,
-                        ),
+                        textScaler: widget.labelScaler,
+                        style: _navLabelStyle(
+                          v3,
+                          strong: selected || item.featured,
+                        ).copyWith(color: labelColor),
                       ),
                     ],
                   ),
