@@ -57,16 +57,16 @@ OSV lists no advisory for pypdf 7.2.0, transformers 5.25.0 or torch 2.14.0. The 
 
 ### Pillow
 
-- Removal is not practical. Page cropping uses Pillow.
+- Removal is not practical. Page cropping uses Pillow. The API imports it at run time, so it is now listed as a production dependency; before, an install without the development group could not read pages.
 - A downgrade is worse. Pillow 12.3.0 has more than 40 published advisories.
 - Nothing in the repository or its locked dependencies calls `ImageMath`. A test now fails if repository code starts to.
 - The fix is merged upstream (pull request 10641) and due in 13.1.0 on 2 January 2027.
 
-The exception is in `scripts/ci/osv-accepted.json`. It names one advisory, one package and one version, and expires on 16 January 2027. The CI check prints it on every run. It fails if the exception expires, if the locked version changes, or if a fixed release appears. Any other advisory still fails the build. **This acceptance needs the owner's approval, which merging this pull request would give.**
+The exception is in `scripts/ci/osv-accepted.json`. It names one advisory, one package and one version, and expires on 16 January 2027. The CI check prints it on every run. It fails if the exception expires, if the locked version changes, or if the OSV record names a fixed version. OSV currently records only the last affected version, so a new Pillow release does not by itself fail the check. CI also runs only on pushes and pull requests. Someone has to look on 2 January 2027; Dependabot alerts and the expiry date are the backstop. Checked again on 24 December 2026: 13.0.0 is still the newest release. Any other advisory still fails the build. **This acceptance needs the owner's approval, which merging this pull request would give.**
 
 ### What the pypdf upgrade would have broken
 
-pypdf 7 no longer ends extracted text with a newline. The API compares stored page text with a fresh extraction before it shows a page. In a database seeded with the old version, both demonstration pages returned 503 after the upgrade. `pdf_texts` in `services/api/sources.py` now normalises the ending, and a new test covers it. The check itself is as strict as before.
+pypdf 7 no longer ends extracted text with a newline. The API compares stored page text with a fresh extraction before it shows a page. In a database seeded with the old version, both demonstration pages returned 503 after the upgrade. `pdf_texts` in `services/api/sources.py` now normalises the ending, and a new test covers it. This keeps old pages valid only where the stored text ended in newlines. That holds for the demonstration book, the only one that takes this path. Any other stored page that differs is refused with a 503 and has to be imported again. The check itself is as strict as before.
 
 pypdf 7 also removed `add_js`, which two tests used to build unsafe PDFs. They now build the same structure with `add_open_action`, and those PDFs are still rejected under both versions.
 
@@ -193,7 +193,6 @@ In 5,000 trials on a table with the same history of rolled-back rows, the old se
 | Independent review of this branch and of ADRs 0009 to 0018 | A reviewer who did not write them |
 | Pillow exception, until 13.1.0 is released | Owner approves. Upgrade before 16 January 2027 |
 | VR-1, VR-2 and VR-3 | Owner decides when to fix them |
-| Pillow is imported by `services/api/vision_exercise.py` but listed only in the development dependencies, so page reading would fail in an install without them | Fix before the first container image |
 | Official textbook redistribution and derived practice | Needs NCTB permission. Stays disabled |
 | The `goldens` check depends on GitHub's macOS image. A new image could change text smoothing and block merging | Render the baselines again with the CI job, and review them |
 | Rulesets were read back but not attacked, and administrators can edit them | Owner reviews them when collaborators change |
