@@ -55,6 +55,9 @@ class Settings(BaseModel):
     # The shared corpus index (Qdrant server): passages embedded there are not embedded again.
     corpus_qdrant_url: str | None = None
     local_embedding_snapshot: str | None = None
+    # Where the question embedder runs. "mps" (Apple GPU) and "auto" are experimental for
+    # serving; "cpu" is the supported default and the recovery setting (restart to change).
+    local_embedding_device: Literal["cpu", "mps", "auto"] = "cpu"
     # Optional pinned local cross-encoder (BAAI/bge-reranker-v2-m3) for reranking and
     # answerability in the multilingual pipeline; it needs the local embedding snapshot too.
     local_reranker_snapshot: str | None = None
