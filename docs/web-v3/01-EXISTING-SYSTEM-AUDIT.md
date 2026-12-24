@@ -84,7 +84,7 @@ No line coverage figure exists for either codebase.
 
 | ID | Defect | Impact | Planned |
 |---|---|---|---|
-| D-01 | 284 of 285 golden tests fail on CI. Two causes: the committed images were rendered on a developer Mac, not on the CI runner that checks them (145 differ only in text smoothing), and 140 also predate the redesign that followed. The planner golden also contained today's date | CI is red on every push; real visual regressions would be hidden | Addressed in the W00-G01 remediation pull request: reviewed baselines rendered on the CI runner, and a fixed clock for the planner |
+| D-01 | 284 of 285 golden tests fail on CI. Two causes: the committed images were rendered on a developer Mac, not on the CI runner that checks them (145 differ only in text smoothing), 139 predate the redesign that followed, and the planner golden contained today's date | CI is red on every push; real visual regressions would be hidden | Addressed in the W00-G01 remediation pull request: reviewed baselines rendered on the CI runner, and a fixed clock for the planner |
 | D-02 | The tutor event stream replays a finished answer | No early feedback; long silent waits on official books | ADR 0012, W04 |
 | D-03 | Every factorise item returned HTTP 503 in the last evaluation (2 held-out, 4 unseen) [R] | Maths answers failed for a supported type | Commit `cbc2bf0` on `dev` addresses it, with tests; the evaluation was not re-run. Re-measure in W05 |
 | D-04 | Four maths follow-up items returned 404 in both baseline and final runs [R] | Follow-ups on maths answers failed | Same commit `cbc2bf0`; re-measure in W05 |

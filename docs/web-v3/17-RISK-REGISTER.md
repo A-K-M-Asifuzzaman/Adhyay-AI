@@ -7,12 +7,12 @@ Likelihood (L) and impact (I) are rated 1 (low) to 3 (high); score is L × I. Ow
 | ID | Risk | L | I | Score | Mitigation | Owner | Phase |
 |---|---|---|---|---|---|---|---|
 | R-01 | NCTB has not granted permission for AI processing, display or redistribution of its textbooks; the web cannot serve them the way the app does | 3 | 3 | 9 | One written request ([14](14-CONTENT-PERMISSIONS-AND-REVIEW.md)); [ADR 0014](../adr/0014-official-textbooks-on-the-web.md) paths that work without a grant; product value from project-written and openly licensed content | Owner | Before W03 |
-| R-02 | Public repository with secret scanning, push protection and Dependabot alerts disabled | 2 | 3 | 6 | Enable all three (owner action); history scan for secrets once; CI secret scan on the web bundle | Owner | Now |
-| R-03 | No branch protection and no reviews: 19 merged PRs with 0 reviews | 3 | 2 | 6 | Protect `dev` and `main`; require one review and green checks | Owner | Now |
+| R-02 | Public repository with secret scanning, push protection and Dependabot alerts disabled | 2 | 3 | 6 | All three enabled and read back on 24 December 2026; no open secret alerts. Still to do: CI secret scan on the web bundle | Owner | Mitigated |
+| R-03 | No branch protection and no reviews: 19 merged PRs with 0 reviews | 3 | 2 | 6 | Both branches protected on 24 December 2026: pull requests, green checks, no force-push, one approval. Administrators can bypass the approval inside a pull request, because there is no active second reviewer yet | Owner | Reduced; review the bypass when a second reviewer is active |
 | R-04 | Full answers on official books take 20 to 38 s on the phone, far above the 15 s budget | 3 | 2 | 6 | Progressive verified streaming ([ADR 0012](../adr/0012-progressive-verified-tutor-streaming.md)); generator comparison; inference service; honest progress states | AI lead | W04, W09 |
 | R-05 | Answer correctness 73 to 75 % on project-written items; Banglish and maths far lower | 3 | 3 | 9 | Experiments RAG-01 to RAG-18 with frozen sets; ship only measured improvements; abstain rather than guess | AI lead | W04, W05, W09 |
 | R-06 | Classroom bursts: 2 active turns per process means 40 students asking together get many 429s | 3 | 2 | 6 | Inference service and more API workers; admission queue sized by measurement; client retry with honest wait message | Backend lead | W09, W10 |
-| R-07 | Mobile golden tests fail on `dev` (284 of 285), hiding visual regressions | 3 | 1 | 3 | Golden recovery is the first task of W01 | Mobile lead | W01 |
+| R-07 | Mobile golden tests fail on `dev` (284 of 285), hiding visual regressions | 3 | 1 | 3 | Fixed in the W00-G01 remediation pull request, which also lists three visual regressions still to fix | Mobile lead | On merge |
 | R-08 | Consent and data protection rules for school-age learners in Bangladesh are not confirmed by a qualified reviewer | 2 | 3 | 6 | Legal review before any real student signs up; conservative defaults (minimisation, no tracking, no ads, short retention) | Owner | Before W02 ends |
 | R-09 | Scanned maths pages: exercise text is located but rarely solved (0 of 10 in the coverage run) | 3 | 2 | 6 | OCR comparison; transcription confirmation by the learner; abstain with a page link when unreadable | AI lead | W05 |
 | R-10 | Model memory: embedder, reranker, NLI and generator share one process; more workers multiply memory | 2 | 2 | 4 | Inference service ([ADR 0017](../adr/0017-model-provider-independence.md)); measured memory per model | Backend lead | W09 |
@@ -28,7 +28,7 @@ Likelihood (L) and impact (I) are rated 1 (low) to 3 (high); score is L × I. Ow
 | R-20 | Firebase is a single identity provider; outage or policy change locks learners out | 1 | 3 | 3 | Identity behind the `Principal` boundary (exists); provider export plan; status page | Backend lead | W10 |
 | R-21 | Open PR #20 (showcase hardening) diverges from `dev` and later conflicts with 3.0 work | 2 | 1 | 2 | Owner decides to merge or close before W01 starts | Owner | Before W01 |
 | R-22 | Codegen tools for the TypeScript client are not yet evaluated on this contract | 2 | 1 | 2 | W01 spike compares tools on the real contract; fallback is hand-written types checked by a test | Frontend lead | W01 |
-| R-23 | New advisories make the OSV gate fail on unchanged lockfiles (D-09), and with Dependabot off nobody is told until CI runs | 3 | 2 | 6 | Upgrade in W01; enable Dependabot alerts; add dated accepted-risk entries to the check so one unfixable advisory does not block every PR | Backend lead | W01 |
+| R-23 | New advisories make the OSV gate fail on unchanged lockfiles (D-09), and with Dependabot off nobody is told until CI runs | 3 | 2 | 6 | Dependabot is on. Upgrades and dated exceptions are in the W00-G01 remediation pull request. The Pillow exception expires on 16 January 2027 | Backend lead | On merge |
 
 ## Closed risks
 
