@@ -174,6 +174,10 @@ On commit `7dcaac8` the same code passed the pull request run (51528340681) and 
 
 In 5,000 trials on a table with the same history of rolled-back rows, the old setup failed 476 times and the corrected setup never failed. The test still fails when the original defect is put back. This matters more now that `backend` is a required check.
 
+### A skipped test that hid a weakness
+
+CI used to skip the photo question test because the runner had no suitable font. The runner now installs one, so the test runs. The first font tried, Liberation Sans, showed that reading an equation from a photo depends on the typeface. The same picture of `2x + 3 = 11` under a Bangla line was drawn in eight fonts and read on macOS. Five were read correctly: Arial, Times New Roman, Georgia, Verdana and DejaVu Serif. Three were not: Liberation Sans, DejaVu Sans and Inter. Liberation Sans failed in the same way on the Linux runner. The app asks the learner to check the recognised text before using it, which limits the harm. The CI test uses DejaVu Serif and proves that the Bangla and English readings are combined. It does not measure reading quality; that needs the evaluation set planned for W05.
+
 ### Commits
 
 | Commit | Change |
@@ -185,6 +189,7 @@ In 5,000 trials on a table with the same history of rolled-back rows, the old se
 | `9b375fb` | Correction to the new stored-text test |
 | `7dcaac8` | This report |
 | The commit after it | Reliable setup for the revision lookup test |
+| Later commits | Changes after the independent audit: Pillow as a production dependency, corrected notes, the photo test on CI |
 
 ## 7. Remaining risks and approvals
 

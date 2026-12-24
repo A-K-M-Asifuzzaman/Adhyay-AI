@@ -78,10 +78,11 @@ def png(lines: list[tuple[str, str]]) -> bytes:
     return out.getvalue()
 
 
-# A typical printed-sheet font: Arial on macOS, its metric twin on the CI runner.
+# A typical printed-sheet font on macOS and on the CI runner. This checks that the two passes
+# are combined, not how well print is read: some fonts (Liberation Sans, for one) are misread.
 PRINT_FONTS = [
     "/System/Library/Fonts/Supplemental/Arial.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
 ]
 PRINT_FONT = next((f for f in PRINT_FONTS if Path(f).exists()), None)
 
